@@ -84,6 +84,8 @@ h1{font-size:38px;line-height:1.05;margin:2px 0 0;letter-spacing:.04em}
 .card p{color:var(--udim);margin:4px 0 18px}
 .card .row{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
 .card .row button{background:var(--ucard2);color:var(--uink)}
+.card .home{width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:6px;background:transparent;color:var(--udim);box-shadow:0 0 0 1px #2c4570 inset;font-size:15px}
+.card .home svg{width:18px;height:18px}
 .card .row button.main{background:var(--ac);color:#2a0f14;font-weight:700}
 .cat{display:none}
 
@@ -254,6 +256,7 @@ h1{font-size:38px;line-height:1.05;margin:2px 0 0;letter-spacing:.04em}
       <button id="oa">再玩一次</button>
       <button id="ob" class="main">下一關</button>
     </div>
+    <button id="ohome" class="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>回首頁</button>
   </div>
 </div>
 
@@ -1635,6 +1638,7 @@ function play(g,n){
   $('undo').hidden=!ctrl.undo;$('hint').hidden=!ctrl.hint;
 }
 $('back').onclick=()=>levels(curG);
+$('ohome').onclick=home;
 /* 點擊漣漪、音效開關、背景氣泡 */
 $('stage').addEventListener('pointerdown',e=>FX.ripple(e.clientX,e.clientY,accent()),true);
 const SND_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>',
