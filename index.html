@@ -208,6 +208,42 @@ h1{font-size:38px;line-height:1.05;margin:2px 0 0;letter-spacing:.04em}
 .nd{filter:drop-shadow(0 0 6px #ffffff66)}
 .m3 i.sel{box-shadow:0 0 0 3px var(--glow) inset,0 0 16px var(--glow)}
 @media (prefers-reduced-motion:reduce){#amb,#amb::before,#amb i{animation:none!important;display:none}.stars span.on{animation:none;opacity:1;transform:none}.card::before{animation:none}#intro.on{animation:none}#stage.shake{animation:none}}
+
+/* ===== 選關卡（章節航線） ===== */
+#levels{background:radial-gradient(90% 40% at 50% 0%,color-mix(in srgb,var(--ac) 20%,transparent),transparent 70%),linear-gradient(180deg,#10203a,#0a1424 70%,#08101d)}
+.hero{grid-template-columns:84px minmax(0,1fr);position:relative;overflow:hidden;box-shadow:0 0 0 1px color-mix(in srgb,var(--ac) 35%,#2c4570) inset,0 12px 30px #0007,0 0 50px -20px var(--ac)}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--ac) 30%,transparent),transparent 70%);pointer-events:none}
+.hero .ic{width:84px;height:84px;border-radius:22px;box-shadow:0 0 0 1px #ffffff14 inset,0 8px 20px #0006}
+.hero svg{width:64px;height:64px}
+.hero .stat{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hero .stat div{background:#0a142488;border-radius:14px;padding:6px 0;text-align:center;box-shadow:0 0 0 1px #2c457088 inset}
+.hero .stat b{display:block;font-size:18px;line-height:1.2}
+.hero .stat small{font-size:11px;color:var(--udim)}
+.hero .stat .sv b{color:var(--glow)}
+.hero .go{grid-column:1/-1;min-height:52px;border-radius:16px;font-weight:800;font-size:17px;color:#1a0d10;background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 75%,#fff),var(--ac));box-shadow:0 8px 22px -6px var(--ac)}
+.chap{position:relative;margin:0 0 14px;padding:12px 12px 6px;border-radius:22px;background:linear-gradient(170deg,#1a2c4a,#111e33);box-shadow:0 0 0 1px #2c4570 inset,0 8px 24px #0006;overflow:hidden}
+.chap.lock{opacity:.55}
+.chap h3{display:flex;align-items:baseline;justify-content:space-between;margin:0 4px 2px;font-size:15px}
+.chap h3 span{font-size:11px;letter-spacing:.2em;color:color-mix(in srgb,var(--ac) 70%,#fff);margin-right:6px}
+.chap h3 small{font-size:12px;color:var(--glow);font-weight:700}
+.chap h3 small.dim{color:var(--udim);font-weight:400}
+.route{position:relative;height:168px}
+.route svg.trk{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.trk path{fill:none;stroke-linecap:round}
+.trk .bg{stroke:#0a1424;stroke-width:12}
+.trk .dash{stroke:#2c4570;stroke-width:3;stroke-dasharray:2 9}
+.trk .lit{stroke:var(--ac);stroke-width:4;filter:drop-shadow(0 0 4px var(--ac))}
+.nd2{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;padding:0;min-height:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;background:linear-gradient(180deg,#23395d,#182a47);color:var(--uink);box-shadow:0 0 0 2px #2c4570 inset,0 5px 0 #0a1424,0 8px 14px #0007}
+.nd2.done{background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 70%,#fff),var(--ac));color:#1a0d10;box-shadow:0 0 0 2px #ffffff55 inset,0 5px 0 color-mix(in srgb,var(--ac) 45%,#000),0 8px 14px #0007}
+.nd2.cur{width:62px;height:62px;margin:-31px 0 0 -31px;font-size:22px;background:linear-gradient(180deg,#fff,#dfeaf7);color:#0f1a2b;box-shadow:0 0 0 4px var(--ac),0 5px 0 #0a1424,0 0 26px var(--ac);animation:cur 1.6s ease-in-out infinite}
+@keyframes cur{50%{box-shadow:0 0 0 6px var(--ac),0 5px 0 #0a1424,0 0 40px var(--ac)}}
+.nd2:disabled{background:#121f35;color:#4a6185;box-shadow:0 0 0 2px #1f3150 inset;cursor:default}
+.nd2:disabled svg{width:18px;height:18px}
+.nd2 .st{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:0;color:#3a4d6c;white-space:nowrap;text-shadow:0 1px 2px #000}
+.nd2 .st i{font-style:normal}.nd2 .st i.on{color:var(--glow)}
+.nd2.cur .st{bottom:-19px}
+.nd2 .flag{position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px;background:var(--ac);color:#1a0d10;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.nd2.cur{animation:none}}
 </style>
 </head>
 <body>
@@ -224,7 +260,7 @@ h1{font-size:38px;line-height:1.05;margin:2px 0 0;letter-spacing:.04em}
 
 <section id="levels" class="scr">
   <div class="in top"><button id="lvback" class="rb" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="t" id="lvttl"></div><div class="mv"></div></div>
-  <div class="scroll" style="flex:1"><div class="in"><div class="hero" id="hero"><div class="ic" id="lvic"></div><p id="lvdesc"></p><div class="pg" id="lvpg"></div></div><div class="lv" id="lv"></div></div></div>
+  <div class="scroll" style="flex:1"><div class="in"><div class="hero" id="hero"><div class="ic" id="lvic"></div><p id="lvdesc"></p><div class="stat" id="lvpg"></div><button class="go" id="lvgo"></button></div><div id="lv"></div></div></div>
 </section>
 
 <section id="play" class="scr">
@@ -1583,16 +1619,35 @@ function home(){
 }
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b){tab=b.dataset.c;home()}});
 $('cards').addEventListener('click',e=>{const b=e.target.closest('.gc');if(b)levels(GAMES[+b.dataset.k])});
+const CHAP=['淺灘','珊瑚礁','海草林','沉船灣','深淵','海溝'];
+const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
+const RX=[11,30,50,70,89],RY=[30,76];
 function levels(g){
   stop();curG=g;
   document.documentElement.style.setProperty('--ac',g.color);
   $('lvttl').textContent=g.name;$('lvdesc').textContent=g.desc;
   $('lvic').innerHTML=`<svg viewBox="0 0 76 76" aria-hidden="true">${g.icon}</svg>`;
   const b=best(g),p=prog(g);let cur=-1;for(let n=0;n<TOTAL;n++)if(b[n]===undefined&&unlocked(g,n)){cur=n;break}
-  $('lvpg').innerHTML=`<span class="pb"><i style="width:${p.done/TOTAL*100}%"></i></span>${p.done} / ${TOTAL} 關・★ ${p.stars}`;
-  $('lv').innerHTML=Array.from({length:TOTAL},(_,n)=>`<button data-n="${n}" class="${b[n]!==undefined?'done':''}${n===cur?' cur':''}" ${unlocked(g,n)?'':'disabled'} aria-label="第 ${n+1} 關">${n+1}<small>${b[n]!==undefined?'★'.repeat(b[n]):''}</small></button>`).join('');
+  const three=Object.values(b).filter(v=>v===3).length;
+  $('lvpg').innerHTML=`<div><b>${p.done}<small> / ${TOTAL}</small></b><small>已過關</small></div><div class="sv"><b>★ ${p.stars}</b><small>星星 / ${TOTAL*3}</small></div><div><b>${three}</b><small>三星關卡</small></div>`;
+  const goN=cur<0?TOTAL-1:cur;$('lvgo').textContent=cur<0?'全部通關！再玩最後一關':p.done?`繼續第 ${goN+1} 關`:'開始第 1 關';
+  $('lvgo').onclick=()=>play(g,goN);
+  const per=10;let html='';
+  for(let ch=0;ch<TOTAL/per;ch++){
+    const ns=Array.from({length:per},(_,k)=>ch*per+k);
+    const pos=k=>{const row=k<5?0:1,col=row?4-(k-5):k;return[RX[col],RY[row]]};
+    const pts=ns.map((_,k)=>pos(k));
+    const path=pts.map(([x,y],k)=>{if(!k)return`M${x} ${y}`;const [px,py]=pts[k-1];return py===y?`L${x} ${y}`:`C${x+9} ${py} ${x+9} ${y} ${x} ${y}`}).join(' ');
+    const doneIn=ns.filter(n=>b[n]!==undefined).length,starIn=ns.reduce((a,n)=>a+(b[n]||0),0);
+    let litK=-1;ns.forEach((n,k)=>{if(b[n]!==undefined)litK=k});
+    const lit=litK>0?pts.slice(0,litK+1).map(([x,y],k)=>{if(!k)return`M${x} ${y}`;const [px,py]=pts[k-1];return py===y?`L${x} ${y}`:`C${x+9} ${py} ${x+9} ${y} ${x} ${y}`}).join(' '):'';
+    html+=`<section class="chap${unlocked(g,ns[0])?'':' lock'}"><h3><div><span>第 ${ch+1} 章</span>${CHAP[ch]||''}</div>${doneIn?`<small>★ ${starIn} / ${per*3}</small>`:`<small class="dim">${ns[0]+1}–${ns[per-1]+1} 關</small>`}</h3><div class="route"><svg class="trk" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="bg" d="${path}" vector-effect="non-scaling-stroke"/><path class="dash" d="${path}" vector-effect="non-scaling-stroke"/>${lit?`<path class="lit" d="${lit}" vector-effect="non-scaling-stroke"/>`:''}</svg>`+
+      ns.map((n,k)=>{const [x,y]=pts[k],ok=unlocked(g,n),d=b[n]!==undefined;
+        return`<button class="nd2${d?' done':''}${n===cur?' cur':''}" style="left:${x}%;top:${y}%" data-n="${n}" ${ok?'':'disabled'} aria-label="第 ${n+1} 關${d?`，${b[n]} 星`:''}">${n===cur?'<span class="flag">現在</span>':''}${ok?n+1:LOCK}${d?`<span class="st">${[0,1,2].map(i=>`<i class="${i<b[n]?'on':''}">★</i>`).join('')}</span>`:''}</button>`}).join('')+`</div></section>`;
+  }
+  $('lv').innerHTML=html;
   show('levels');
-  const c=$('lv').querySelector('.cur');if(c&&cur>24)c.scrollIntoView({block:'center'});
+  const c=$('lv').querySelector('.cur');if(c&&cur>=10)c.scrollIntoView({block:'center'});
 }
 
 $('lv').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(b&&!b.disabled)play(curG,+b.dataset.n)});
