@@ -1493,6 +1493,8 @@ const crowd={id:'crowd',cat:'act',name:'人潮大砲',color:'#4cc9f0',desc:'按�
     if(n>=20)G.push({y:rows[rows.length-1]-60>200?rows[rows.length-1]-60:470,w:70,ph:r()*6+1.5,sp:0.5+r()*0.5,op:['巨人',1,0],giant:1,x:200});
     /* v21 企劃①：火焰門（第 4 章起，士兵帶燃燒範圍傷）；企劃③：蓄力王牌炮（第 2 章起） */
     if(n>=30)G.push({y:500,w:76,ph:r()*6+4,sp:.55+r()*.4,op:['火焰',1,0],fire:1,x:200});
+    /* v22 企劃②：翻轉門（第 2 章起）：每 2.5 秒在 ×2 和 -3 之間翻面 */
+    if(n>=10)G.push({y:rows[0]+70<520?rows[0]+70:330,w:84,ph:r()*6+2,sp:.5+r()*.4,op:['×2',2,0],flip:1,ft:2.5,x:200});
     let chg=0,king=null;
     const erate=0.9+n*0.06;let goldT=5;
     const A=arena(el,{
@@ -1501,7 +1503,7 @@ const crowd={id:'crowd',cat:'act',name:'人潮大砲',color:'#4cc9f0',desc:'按�
         if(A.ptr.down&&(fire-=dt)<=0){fire=0.07;U.push({x:cx+(Math.random()-0.5)*8,y:560,g:0})}
         if(n>=10){if(A.ptr.down&&!king)chg+=dt/6;if(chg>=1){chg=0;king={x:cx,y:540};JOY.pop('巨無霸星靈王！','#ffd166','一路撞飛敵兵')}
           if(king){king.y-=220*dt;E.forEach(e=>{if(!e.dead&&Math.abs(e.x-king.x)<30&&Math.abs(e.y-king.y)<30){e.dead=1;PX.burst(e.x,e.y,'#ffd98a',4,120,2)}});if(king.y<60){base-=15;PX.burst(king.x,70,'#ffd166',30,240,4);king=null}}}
-        G.forEach(g=>{g.x=200+Math.sin(A.t*g.sp+g.ph)*(200-g.w/2-10);g.gold=Math.max(0,(g.gold||0)-dt)});
+        G.forEach(g=>{g.x=200+Math.sin(A.t*g.sp+g.ph)*(200-g.w/2-10);g.gold=Math.max(0,(g.gold||0)-dt);if(g.flip&&(g.ft-=dt)<=0){g.ft=2.5;g.op=g.op[2]<0?['×2',2,0]:['-3',1,-3];beep(520,0.05,'square',0.03)}});
         if((goldT-=dt)<=0){goldT=8+Math.random()*5;const pos=G.filter(g=>g.op[2]>=0);if(pos.length){const g=pick(Math.random,pos);g.gold=4;PX.txt(g.x,g.y-34,'黃金門 ×5！','#ffd166',22);beep(1175,0.12,'sine',0.06)}}
         if((es-=dt)<=0){es=1/erate;const gx=60+Math.random()*280,k=1+Math.floor(Math.random()*(2+n/15));for(let i=0;i<k;i++)E.push({x:gx+(i%3)*9-9,y:70-Math.floor(i/3)*9})}
         const add=[];
@@ -1754,6 +1756,8 @@ const plane={id:'plane',cat:'act',name:'紙飛機',color:'#2ec4b6',desc:'往後�
     let ph='aim',x=0,y=430,vx=0,vy=0,a=0,s=0,best=0,trail=[];
     // v18：第3章起上升氣流柱（飛進綠色螺旋會被免費抬升）
     const UPD=[];if(n>=20)for(let i=0;i<30;i++)UPD.push({x:900+i*(700+r()*500)});
+    /* v22 企劃①：雷雨雲（第 3 章起）：飛進去會被往下壓、掉速 */
+    const STM=[];if(n>=20)for(let i=0;i<26;i++)STM.push({x:1400+i*(800+r()*600),y:90+r()*220});
     /* v21 企劃②：連穿 3 個光圈觸發超音速衝刺（第 2 章起） */
     let combo=0,lastRing=-1,sonic=0;
     const rings=[],birds=[];let rocket=0;for(let i=0;i<60;i++){rings.push({x:500+i*(260+r()*200),y:120+r()*280,hit:0,rb:i%5===3});if(n>=8&&r()<0.4+n*0.006)birds.push({x:700+i*(300+r()*250),y:100+r()*320,hit:0})}
@@ -1764,6 +1768,7 @@ const plane={id:'plane',cat:'act',name:'紙飛機',color:'#2ec4b6',desc:'往後�
         if(A.ptr.down)a-=1.7*dt;else a+=0.9*dt;a=clamp(a,-1.1,1.2);
         s+= (Math.sin(a)*260-0.06*s)*dt+wind*dt;if(s<60){a+=2*dt}s=clamp(s,30,900);
         x+=Math.cos(a)*s*dt;y+=Math.sin(a)*s*dt+35*dt;if(y<20){y=20;a=Math.max(a,0)}
+        for(const q of STM)if(Math.abs(q.x-x)<60&&Math.abs(q.y-y)<40){a+=3*dt;s=Math.max(120,s-260*dt);if(!q.hit){q.hit=1;PX.txt(120,y-30,'雷雨雲！被壓下去','#c8b8ff',18);beep(110,0.3,'sawtooth',0.05)}}
         for(const u of UPD)if(Math.abs(u.x-x)<45){a-=2.4*dt;s+=60*dt;if(!u.hit){u.hit=1;PX.txt(120,y-30,'上升氣流！','#7dffcf',18);beep(740,0.1,'sine',0.04)}}
         trail.push([x,y]);if(trail.length>40)trail.shift();
         if(sonic>0){sonic-=dt;a=0;s=Math.max(s,700);y-=35*dt}
@@ -1776,6 +1781,7 @@ const plane={id:'plane',cat:'act',name:'紙飛機',color:'#2ec4b6',desc:'往後�
       draw(c){
         const cam=Math.max(0,x-120);
         scene(c,'plane');
+        STM.forEach(q=>{const sx=q.x-cam;if(sx<-90||sx>490)return;[[-36,6,30],[-10,-8,36],[22,0,32],[44,10,24]].forEach(([dx,dy,r0])=>D.ci(c,sx+dx,q.y+dy,r0,'#4a4f6a'));[[-24,-14,22],[8,-20,24]].forEach(([dx,dy,r0])=>D.ci(c,sx+dx,q.y+dy,r0,'#6a7090'));if(Math.sin(A.t*7+q.x)>.92){c.strokeStyle='#fff6a0';c.lineWidth=3;c.beginPath();c.moveTo(sx,q.y+30);c.lineTo(sx-8,q.y+52);c.lineTo(sx+4,q.y+52);c.lineTo(sx-6,q.y+78);c.stroke()}});
         UPD.forEach(u=>{const sx=u.x-cam;if(sx<-60||sx>460)return;c.save();c.globalAlpha=.22;const g=c.createLinearGradient(sx-45,0,sx+45,0);g.addColorStop(0,'#7dffcf00');g.addColorStop(.5,'#7dffcf');g.addColorStop(1,'#7dffcf00');c.fillStyle=g;c.fillRect(sx-45,0,90,640);c.globalAlpha=.6;c.strokeStyle='#d8fff0';c.lineWidth=2;for(let k=0;k<6;k++){const yy=((k*110-A.t*160)%660+660)%660;c.beginPath();c.ellipse(sx,yy,30,8,0,0,7);c.stroke()}c.restore()});
         const ridge=(k,base,amp,col,f)=>{c.beginPath();c.moveTo(0,640);for(let sx=0;sx<=400;sx+=8){const w=(sx+cam*k)*f;c.lineTo(sx,base-amp*(Math.sin(w)*.5+Math.sin(w*2.3+1)*.3+Math.sin(w*5.1)*.12+.5))}c.lineTo(400,640);c.closePath();c.fillStyle=col;c.fill()};
         ridge(.08,470,170,'#5a3a7a',.007);
@@ -1931,13 +1937,13 @@ const archery={id:'archery',cat:'act',name:'射箭對決',color:'#8ac926',desc:'
     const sim=(s,dt)=>{s.vx+=wind*dt;s.vy+=grav*dt;s.x+=s.vx*dt;s.y+=s.vy*dt};
     let apple={x:130+r()*90,y:170+r()*170},fire=false,magA=false;
     /* v21 企劃①：元素箭矢輪換（第 2 章起）：輪到你時隨機拿到火焰箭或磁力箭 */
-    const deal=()=>{if(n<10||fire||magA)return;const k=Math.random();if(k<.25){fire=true;PX.txt(200,560,'拿到火焰箭！傷害 +2','#ffb347',18)}else if(k<.5){magA=true;PX.txt(200,560,'拿到磁力箭！會自動吸向頭部','#9be7ff',18)}};
+    let spl=false;const deal=()=>{if(n<10||fire||magA||spl)return;const k=Math.random();if(k<.17){spl=true;PX.txt(200,560,'拿到分裂箭！一次射三支','#b6ff9a',18)}else if(k<.34){fire=true;PX.txt(200,560,'拿到火焰箭！傷害 +2','#ffb347',18)}else if(k<.5){magA=true;PX.txt(200,560,'拿到磁力箭！會自動吸向頭部','#9be7ff',18)}};
     const hitT=(t,s)=>hyp(s.x-t.x,s.y-(t.y-34))<11?2:(Math.abs(s.x-t.x)<9&&s.y>t.y-24&&s.y<t.y+20)?1:0;
     const A=arena(el,{
-      up(x,y,dx,dy){if(turn!=='me'||ar)return;const d=hyp(dx,dy);if(d<15)return;const p=Math.min(d,160)/160*720;ar={x:P.x,y:P.y-20,vx:-dx/d*p,vy:-dy/d*p,who:'me',fire,mag:magA};fire=false;magA=false;beep(400,0.08)},
+      up(x,y,dx,dy){if(turn!=='me'||ar)return;const d=hyp(dx,dy);if(d<15)return;const p=Math.min(d,160)/160*720;ar={x:P.x,y:P.y-20,vx:-dx/d*p,vy:-dy/d*p,who:'me',fire,mag:magA,spl};fire=false;magA=false;spl=false;beep(400,0.08)},
       update(dt){
         if(apple&&n>=20){apple.x+=Math.sin(A.t*1.3)*40*dt;apple.y+=Math.cos(A.t*1.1)*30*dt}
-        if(ar){for(let k=0;k<4;k++){sim(ar,dt/4);if(ar.mag){const t=ar.who==='me'?Q:P,hx=t.x-ar.x,hy=t.y-34-ar.y,hd=hyp(hx,hy);if(hd<90&&hd>1){ar.x+=hx/hd*120*dt/4;ar.y+=hy/hd*120*dt/4}}const t=ar.who==='me'?Q:P,h0=hitT(t,ar),h=h0&&ar.fire?h0+2:h0;
+        if(ar){for(let k=0;k<4;k++){sim(ar,dt/4);if(ar.mag){const t=ar.who==='me'?Q:P,hx=t.x-ar.x,hy=t.y-34-ar.y,hd=hyp(hx,hy);if(hd<90&&hd>1){ar.x+=hx/hd*120*dt/4;ar.y+=hy/hd*120*dt/4}}const t=ar.who==='me'?Q:P,h0=hitT(t,ar)||(ar.spl?hitT(t,{...ar,y:ar.y-18})||hitT(t,{...ar,y:ar.y+18}):0),h=h0&&ar.fire?h0+2:h0;
             if(apple&&ar.who==='me'&&hyp(ar.x-apple.x,ar.y-apple.y)<16){PX.burst(apple.x,apple.y,'#ff6f61',18,180,3);PX.txt(apple.x,apple.y-26,'射中蘋果！回 1 血','#8ac926',18);P.hp=Math.min(3,P.hp+1);apple=null;JOY.bonus('射中蘋果');beep(1046,0.15,'sine',0.06)}
             if(h){t.hp-=h;if(ar.fire)PX.burst(ar.x,ar.y,'#ffb347',26,220,4);PX.burst(ar.x,ar.y,'#ff6f61',12,160,3);PX.txt(t.x,t.y-62,h0===2?`爆頭！-${h}`:`-${h}`,'#ffd166',h0===2?24:18);msg=h0===2?'爆頭！':ar.fire?'火焰箭命中！':'命中';beep(h0===2?900:700,0.12);ar=null;break}
             if(ar.y>600||ar.x<-50||ar.x>450){msg='沒射中';ar=null;break}}
@@ -1964,8 +1970,8 @@ const archery={id:'archery',cat:'act',name:'射箭對決',color:'#8ac926',desc:'
         if(turn==='me'&&!ar&&A.ptr.down){const dx=A.ptr.x-A.ptr.sx,dy=A.ptr.y-A.ptr.sy,d=hyp(dx,dy);if(d>10){const p=Math.min(d,160)/160*720,s={x:P.x,y:P.y-20,vx:-dx/d*p,vy:-dy/d*p};
           for(let i=0;i<14;i++){sim(s,0.03);c.globalAlpha=1-i/16;D.ci(c,s.x,s.y,2.5,'#ffffff');c.globalAlpha=1}D.bar(c,140,600,120,8,Math.min(d,160)/160,'#8ac926')}}
         if(apple){const ay=apple.y+Math.sin(A.t*2)*4;D.ln(c,apple.x,ay-12,apple.x+2,ay-18,2.5,'#5a4028');SP.poly(c,[[apple.x+2,ay-16],[apple.x+11,ay-20],[apple.x+5,ay-12]],'#8ac926');D.ci(c,apple.x,ay,10,'#ff4d5e')}
-        if(ar&&ar.fire)SP.glow(c,ar.x,ar.y,22,'#ffb347',.9);if(ar&&ar.mag)SP.glow(c,ar.x,ar.y,22,'#9be7ff',.9);
-        if(turn==='me'&&!ar&&(fire||magA)){D.rr(c,24,560,130,26,13,'#0a1222cc');D.tx(c,fire?'🔥 火焰箭':'🧲 磁力箭',89,573,13,fire?'#ffb347':'#9be7ff')}
+        if(ar&&ar.fire)SP.glow(c,ar.x,ar.y,22,'#ffb347',.9);if(ar&&ar.mag)SP.glow(c,ar.x,ar.y,22,'#9be7ff',.9);if(ar&&ar.spl){const an=Math.atan2(ar.vy,ar.vx);for(const o of[-18,18]){D.ln(c,ar.x-Math.cos(an)*16,ar.y+o-Math.sin(an)*16,ar.x,ar.y+o,2.5,'#b6ff9a')}}
+        if(turn==='me'&&!ar&&(fire||magA||spl)){D.rr(c,24,560,130,26,13,'#0a1222cc');D.tx(c,spl?'🏹 分裂箭':fire?'🔥 火焰箭':'🧲 磁力箭',89,573,13,spl?'#b6ff9a':fire?'#ffb347':'#9be7ff')}
         if(fire&&turn==='me'&&!ar)D.tx(c,'火焰箭準備好了！',200,120,15,'#ffb347');
         if(ar){const a=Math.atan2(ar.vy,ar.vx),cs2=Math.cos(a),sn=Math.sin(a);D.ln(c,ar.x-cs2*22,ar.y-sn*22,ar.x,ar.y,2.5,'#c9a26a');SP.poly(c,[[ar.x+cs2*5,ar.y+sn*5],[ar.x-sn*3.5,ar.y+cs2*3.5],[ar.x+sn*3.5,ar.y-cs2*3.5]],'#e8f1ff');
           SP.poly(c,[[ar.x-cs2*22,ar.y-sn*22],[ar.x-cs2*16-sn*4,ar.y-sn*16+cs2*4],[ar.x-cs2*14,ar.y-sn*14]],'#ff6f61')}
@@ -2028,7 +2034,9 @@ const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'左�
   start(n,el,ui){
     const r=rng(n*97+4),L=3500+n*70,f=[r()*6,r()*6,r()*6],amp=50+n*0.9,wd=Math.max(80,130-n*0.7);
     const cxAt=d=>200+Math.sin(d/260+f[0])*amp+Math.sin(d/130+f[1])*amp*0.45+Math.sin(d/520+f[2])*amp*0.6;
-    let d=0,sp=200,px=cxAt(0),fall=0,tb=0,inT=0,cap=440;const bots=[0,1,2,3].map(i=>({d:-20-i*25,sp:300+n*2.2+(r()-0.5)*40,off:(i-1.5)*20,c:['#ff6f61','#8ac926','#b388ff','#ffd166'][i]}));
+    let d=0,sp=200,px=cxAt(0),fall=0,tb=0,inT=0,cap=440;/* v22：對手分強弱（小弱、中等、強敵），撞翻比你弱的搶加速 */const TRS=[['小弱',.9],['中等',1],['強敵',1.07]],BT=n<10?[0,0,1,2]:n<30?[0,1,1,2]:[1,1,2,2],BN=['咕嚕','阿肥','焰焰','金金'];
+    const bots=[0,1,2,3].map(i=>({d:-20-i*25,sp:(300+n*2.2+(r()-0.5)*30)*TRS[BT[i]][1],t:BT[i],nm:TRS[BT[i]][0]+'・'+BN[i],off:(i-1.5)*20,c:['#ff6f61','#8ac926','#b388ff','#ffd166'][i]}));let air=0;
+    const RAMPS=[];if(n>=10)for(let q=900;q<L-400;q+=1100+((q*13)%400))RAMPS.push({d:q,hit:0});
     // v18：第3章起星塵加速帶（滑過金色加速帶直接衝刺）
     const PADS=[];if(n>=20)for(let q=600;q<L-300;q+=500+((q*7)%300))PADS.push({d:q,hit:0});
     const A=arena(el,{
@@ -2036,11 +2044,14 @@ const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'左�
       update(dt){
         if(fall>0){fall-=dt;if(fall<=0){px=cxAt(d);sp=160}}
         else{tb=Math.max(0,tb-dt);inT+=dt;if(inT>=6){inT=0;if(cap<560){cap+=40;PX.txt(200,400,'順流加速！極速提高','#9be7ff',20);beep(988,0.1,'sine',0.05)}}
-          sp=tb>0?660:Math.min(sp+70*dt,cap);d+=sp*dt;if(tb<=0&&Math.abs(px-cxAt(d))>wd/2+6){fall=1.1;inT=0;beep(180,0.3,'sine',0.06)}else if(tb>0)px+=(cxAt(d)-px)*Math.min(1,dt*6)}
+          if(air>0){air-=dt;px+=(cxAt(d)-px)*Math.min(1,dt*4)}sp=air>0?560:tb>0?660:Math.min(sp+70*dt,cap);d+=sp*dt;if(air<=0&&tb<=0&&Math.abs(px-cxAt(d))>wd/2+6){fall=1.1;inT=0;beep(180,0.3,'sine',0.06)}else if(tb>0)px+=(cxAt(d)-px)*Math.min(1,dt*6)}
+        if(!fall&&air<=0)for(const p of RAMPS)if(!p.hit&&d>=p.d&&d<p.d+120){p.hit=1;if(Math.abs(px-cxAt(p.d))<wd*.45){air=1.3;PX.txt(200,380,'飛躍跳台！','#9be7ff',22);beep(784,0.1,'sine',0.05);beep(1175,0.15,'sine',0.05,0.1)}}
         if(!fall)for(const p of PADS)if(!p.hit&&d>=p.d&&d<p.d+120){p.hit=1;if(Math.abs(px-cxAt(p.d))<wd*.45){tb=1.4;PX.txt(200,400,'星塵加速！','#ffd166',20);beep(1175,0.12,'sine',0.05)}}
         bots.forEach(b=>{b.d+=b.sp*(0.95+0.1*Math.sin(A.t+b.off))*dt;
           /* v21 企劃②：側面撞擊（第 2 章起）把對手撞慢，自己獲得衝撞加速 */
-          if(n>=10&&!fall){b.bc=Math.max(0,(b.bc||0)-dt);if(!b.bc&&Math.abs(b.d-d)<22&&Math.abs(cxAt(b.d)+b.off-px)<28){b.bc=2;b.d-=60;tb=Math.max(tb,.6);PX.txt(200,420,'撞飛！衝撞加速','#ff9fd2',20);PX.burst(px,470,'#9be7ff',12,160,3);beep(260,0.12,'square',0.05)}}});
+          if(!fall&&air<=0){b.bc=Math.max(0,(b.bc||0)-dt);if(!b.bc&&Math.abs(b.d-d)<22&&Math.abs(cxAt(b.d)+b.off-px)<28){b.bc=2;
+            if(b.t<2){b.d-=b.t?90:150;tb=Math.max(tb,b.t?.8:1.1);PX.txt(200,420,`撞翻${b.nm}！搶到加速`,'#ff9fd2',18);PX.burst(px,470,'#9be7ff',16,180,3);beep(260,0.12,'square',0.05)}
+            else{sp*=.55;b.d+=25;PX.txt(200,420,`被${b.nm}擠開！強敵別硬碰`,'#ff8fa3',18);beep(140,0.2,'sawtooth',0.05)}}}});
         if(d>=L){const place=1+bots.filter(b=>b.d>=L).length;place<=3?A.end(ui,true,4-place,`第 ${place} 名抵達終點`):A.end(ui,false,0,`第 ${place} 名`,'沒進前三名')}
       },
       draw(c){
@@ -2052,8 +2063,9 @@ const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'左�
         PADS.forEach(p=>{const sy=Y-(p.d-d);if(sy<-40||sy>680||p.hit)return;const x=cxAt(p.d);c.save();c.globalAlpha=.85;for(let k=0;k<3;k++){c.fillStyle=k%2?'#ffd166':'#ffb703';c.beginPath();c.moveTo(x-wd*.3,sy-k*12);c.lineTo(x,sy-14-k*12);c.lineTo(x+wd*.3,sy-k*12);c.lineTo(x+wd*.3,sy+6-k*12);c.lineTo(x,sy-8-k*12);c.lineTo(x-wd*.3,sy+6-k*12);c.fill()}c.restore()});
         if(L-d<500){const sy=Y-(L-d),fx=cxAt(L);for(let i=0;i<Math.ceil(wd/12)+2;i++)for(let j=0;j<2;j++)D.rr(c,fx-wd/2-12+i*12,sy-12+j*12,12,12,0,(i+j)%2?'#0a1222':'#fff');D.rr(c,fx-wd/2-18,sy-60,8,70,3,'#c9d6e8');D.rr(c,fx+wd/2+10,sy-60,8,70,3,'#c9d6e8');D.rr(c,fx-wd/2-18,sy-66,wd+36,22,8,'#ff6f61');D.tx(c,'終點',fx,sy-55,14,'#fff')}
         const rider=(x,y,col,me)=>{SP.shadow(c,x+3,y+8,15,6,.35);D.ci(c,x,y,15,col);D.ci(c,x,y,7,shade(col,-.5));SP.blob(c,x,y-6,8,me?'#ffd6b0':'#ffe1c4',{kind:'blob',up:1,noShadow:1});if(me)D.ci(c,x,y-14,4,'#ff6f61')};
-        bots.forEach(b=>{const sy=Y-(b.d-d);if(sy>-20&&sy<660)rider(cxAt(b.d)+b.off,sy,b.c)});
-        if(fall>0){c.globalAlpha=0.5;rider(px,Y,'#ff9fd2',1);c.globalAlpha=1;for(let i=0;i<6;i++)D.ci(c,px+Math.cos(A.t*9+i)*22*(1.1-fall),Y+Math.sin(A.t*9+i)*12,4,'#9be7ff');D.tx(c,'衝出滑道了！',200,300,22,'#fff')}else rider(px,Y,'#ff9fd2',1);
+        RAMPS.forEach(p=>{const sy=Y-(p.d-d);if(sy<-40||sy>680||p.hit)return;const x=cxAt(p.d);D.rr(c,x-wd*.32,sy-26,wd*.64,30,6,'#c98a24');D.rr(c,x-wd*.32,sy-26,wd*.64,10,6,'#ffd98a');D.tx(c,'跳台',x,sy-8,12,'#5a3408')});
+        bots.forEach(b=>{const sy=Y-(b.d-d);if(sy>-20&&sy<660){rider(cxAt(b.d)+b.off,sy,b.c);D.tx(c,b.nm,cxAt(b.d)+b.off,sy-30,11,b.t===2?'#ff8fa3':b.t?'#ffd447':'#9be7a0')}});
+        if(fall>0){c.globalAlpha=0.5;rider(px,Y,'#ff9fd2',1);c.globalAlpha=1;for(let i=0;i<6;i++)D.ci(c,px+Math.cos(A.t*9+i)*22*(1.1-fall),Y+Math.sin(A.t*9+i)*12,4,'#9be7ff');D.tx(c,'衝出滑道了！',200,300,22,'#fff')}else if(air>0){const k=1+Math.sin(Math.min(1,1.3-air)*Math.PI)*.35;SP.shadow(c,px+18,Y+22,14,5,.3);c.save();c.translate(px,Y);c.scale(k,k);rider(0,-12*k,'#ff9fd2',1);c.restore()}else rider(px,Y,'#ff9fd2',1);
         D.rr(c,12,8,376,48,14,'#0a1222aa');D.bar(c,20,16,300,10,d/L,'#4cc9f0');const place=1+bots.filter(b=>b.d>d).length;D.tx(c,`第 ${place} 名`,380,22,16,'#ffd166','right');
         D.tx(c,`${Math.round(sp/4)} km/h`,20,42,13,'#fff','left');if(A.t<3)D.tx(c,'左右拖動控制方向',200,560,18,'#fff');
         if(tb>0){c.save();c.globalAlpha=.6;for(let i=0;i<8;i++){const lx=(i*53+A.t*300)%400;D.ln(c,lx,Y+20+i*12,lx,Y+70+i*12,3,'#fff')}c.restore();D.tx(c,'衝浪加速中！',200,300,20,'#ffd166')}
@@ -2130,6 +2142,8 @@ const blast={id:'blast',cat:'act',name:'彈球爆破',color:'#ff9fd2',desc:'左�
     let PW=[],spread=0,frz=0;
     const A=arena(el,{
       move(x,y,dx){cx=clamp(cx+dx*1.2,24,376)},
+      /* v22 企劃③：連點兩下閃現衝刺（第 2 章起）：往點的方向瞬移，0.6 秒無敵，冷卻 2 秒 */
+      down(x){if(n>=10&&A.t-(this.lt||-9)<.3&&A.t>=(this.dc||0)){const to=clamp(cx+(x<cx?-110:110),24,376);PX.burst(cx,600,'#9be7ff',14,200,3);cx=to;inv=Math.max(inv,.6);this.dc=A.t+2;PX.txt(cx,540,'閃現！','#9be7ff',18);beep(1400,0.08,'sine',0.05)}this.lt=A.t},
       update(dt){
         inv=Math.max(0,inv-dt);
         queue=queue.filter(q=>{if(A.t>=q.t){const L=Math.random()<0.5;B.push({x:L?-30:430,y:140,vx:L?70:-70,vy:0,size:q.size,hp:q.hp,mhp:q.hp,c:q.c,arm:q.arm||0});return false}return true});
@@ -3612,6 +3626,121 @@ SCN.lord=x=>{skyGrad(x,'#6ab0e8','#cfe9ff');const r=srnd(77);x.fillStyle='#fffff
   x.fillStyle='#7fb07a';x.beginPath();x.moveTo(0,220);for(let i=0;i<=400;i+=20)x.lineTo(i,190-40*Math.sin(i*.018)-r()*8);x.lineTo(400,640);x.lineTo(0,640);x.fill();
   x.fillStyle='#9aa0b4';x.fillRect(130,150,140,70);for(let i=0;i<7;i++)x.fillRect(130+i*21,141,13,12);[122,278].forEach(px=>{x.fillRect(px-14,120,28,100);SP.poly(x,[[px-18,122],[px,88],[px+18,122]],'#3a5aa8')});x.fillStyle='#2a2030';x.beginPath();x.arc(200,220,16,Math.PI,0);x.fill();
   x.save();x.translate(0,218);grassTex(x,400,422,'#4f8f3f',41,.6);x.restore()};
+/* v22 新遊戲：星蛇大亂鬥（貪食蛇對戰玩法原創版：強弱電腦蛇、碰到比你短的蛇就吞掉它） */
+const SKEY='puzzlebox.serp';
+const sLoad=()=>{let s=null;try{s=JSON.parse(localStorage.getItem(SKEY))}catch(e){}if(!s||typeof s!=='object')s={};s.best=s.best|0;s.coin=s.coin|0;s.runs=s.runs|0;s.wins=s.wins|0;s.ar=s.ar|0;s.up=s.up||{};return s};
+const sSave=s=>{try{localStorage.setItem(SKEY,JSON.stringify(s))}catch(e){}};
+const SAR=[['新手草原','大多是小弱蛇，先練手感',0,'#5ee07a'],['霓虹都市','弱中強混戰，搶地盤',60,'#3ad0ff'],['強者競技場','一堆強敵會主動獵殺你',140,'#ff5a6e']];
+const SUP=[['len','起始長度','開局多 4 節',5],['boost','衝刺耐力','衝刺消耗少 15%',4],['mag','吸星範圍','吃星屑的範圍變大',4]];
+const sCost=(u,lv)=>30+lv*35;
+const serpent={id:'serpent',cat:'act',endless:true,name:'星蛇大亂鬥',color:'#5ee07a',
+  desc:'控制星蛇吃星屑變長。碰到比你短的蛇（頭或身體都行）就把它整條吞掉；撞上比你長的蛇身就出局。電腦蛇分小弱、中等、強敵。時間到最長的贏，賺的星幣可以永久升級。',
+  icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><path d="M16 54c8-14 20 4 28-10s-6-22 8-26" stroke="#5ee07a" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="52" cy="18" r="6" fill="#5ee07a"/><circle cx="54" cy="16" r="2" fill="#fff"/><circle cx="22" cy="24" r="4" fill="#ffd447"/><circle cx="56" cy="50" r="3" fill="#ff5a6e"/><path d="M30 60c4-2 8-2 12 0" stroke="#ff9fd2" stroke-width="6" fill="none" stroke-linecap="round"/>',
+  prog(){const s=sLoad();return`<span class="new">${s.best?`最長 ${s.best} 節`:'對戰模式'}</span>`},
+  lobby(pg,go,box,run){
+    const s=sLoad();
+    pg.innerHTML=`<div><b>${s.best}</b><small>最長紀錄</small></div><div class="sv"><b>✦ ${s.coin}</b><small>星幣</small></div><div><b>${s.wins}</b><small>拿下第一</small></div>`;
+    go.textContent=s.runs?'再開一場':'開始對戰';go.onclick=run;
+    box.innerHTML=`<section class="chap"><h3><div><span>競技場</span>選一個開打</div></h3><div class="dxh">${SAR.map((a,i)=>{const ok=s.best>=a[2];
+        return`<button class="dxb${s.ar===i&&ok?' on':''}" data-a="${i}" ${ok?'':'disabled'} style="--hc:${a[3]}"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="${ok?a[3]:'#4a5d7c'}"/><path d="M10 26c6-8 12 2 20-8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg><b>${a[0]}</b><small>${ok?a[1]:`最長到 ${a[2]} 節解鎖`}</small></button>`}).join('')}</div></section>`+
+      `<section class="chap"><h3><div><span>永久升級</span>用星幣變強</div><small>✦ ${s.coin}</small></h3>${SUP.map(u=>{const lv=s.up[u[0]]|0,mx=lv>=u[3],c=sCost(u,lv);
+        return`<div class="dxu"><div><b>${u[1]} <small>Lv ${lv} / ${u[3]}</small></b><small>${u[2]}</small></div><button data-u="${u[0]}" ${mx||s.coin<c?'disabled':''}>${mx?'已滿':'✦ '+c}</button></div>`}).join('')}</section>`+
+      `<section class="chap"><h3><div><span>小訣竅</span>怎麼當蛇王</div></h3><p class="dxp">名字旁邊的數字是長度。比你短的蛇是獵物，直接撞上去就能吞掉，牠會散成一大堆星屑；比你長的蛇身千萬別碰。按住右下角「衝刺」可以加速，但會掉長度。強敵會繞到你前面截你，小弱只會亂逛。</p></section>`;
+    box.onclick=e=>{const a=e.target.closest('[data-a]'),u=e.target.closest('[data-u]'),s2=sLoad();
+      if(a&&!a.disabled){s2.ar=+a.dataset.a;sSave(s2);beep(660,0.08);this.lobby(pg,go,box,run)}
+      else if(u&&!u.disabled){const d=SUP.find(x=>x[0]===u.dataset.u),lv=s2.up[d[0]]|0,c=sCost(d,lv);
+        if(s2.coin>=c&&lv<d[3]){s2.coin-=c;s2.up[d[0]]=lv+1;sSave(s2);[660,880].forEach((f,k)=>beep(f,0.1,'sine',0.06,k*0.07));this.lobby(pg,go,box,run)}}};
+  },
+  start(n,el,ui){
+    const sv=sLoad();sv.runs++;sSave(sv);const ar=Math.min(sv.ar,SAR.length-1),up=sv.up;
+    const WW=1500,WH=1500,SPC=7,T=120;
+    const TIER=[['小弱',.78,2.6,180,0],['中等',.9,3.6,320,.25],['強敵',1,4.6,480,.8]];
+    const mix=[[0,0,0,0,0,1,1,2],[0,0,0,1,1,1,2,2],[0,1,1,1,2,2,2,2]][ar];
+    const NMS=['咕嚕','啾啾','阿肥','小捲','嘶嘶','毛毛','翠翠','焰焰','金金','藍藍','布丁','麻糬'];
+    const COLS=[['#ff5a6e','#ffb0b8'],['#ffd447','#fff0a0'],['#3ad0ff','#b0ecff'],['#b06bff','#e0c0ff'],['#ff9f40','#ffd8a8'],['#ff7ad9','#ffc8ee'],['#4f7bff','#b8c8ff'],['#f4f4f4','#9aa7c0']];
+    const F=[];const food=(x,y,v,c)=>F.push({x,y,v:v||1,c:c||pick(Math.random,['#ffd447','#5ee07a','#3ad0ff','#ff9fd2','#ff9f40','#b06bff']),r:v>1?5:3.2,t:Math.random()*6});
+    for(let i=0;i<420;i++)food(30+Math.random()*(WW-60),30+Math.random()*(WH-60));
+    const mk=(x,y,a,len,o)=>{const s={x,y,a,len,pts:[],sp:105,turn:3,alive:1,kills:0,boost:0,acc:0,...o};for(let i=0;i<len*1.2;i++)s.pts.push([x-Math.cos(a)*i*SPC,y-Math.sin(a)*i*SPC]);return s};
+    const me=mk(WW/2,WH/2,-Math.PI/2,10+(up.len|0)*4,{nm:'你',me:1,prot:5,c:['#5ee07a','#c8ffd0'],turn:5.2,sk:1});
+    const S=[me];shuffle(Math.random,NMS);
+    mix.forEach((t,i)=>{const [tn,sk,tr,rg,hunt]=TIER[t];const a=Math.random()*6.28,d=380+Math.random()*300;
+      S.push(mk(clamp(WW/2+Math.cos(a)*d,80,WW-80),clamp(WH/2+Math.sin(a)*d,80,WH-80),Math.random()*6.28,[6,11,15][t]+Math.floor(Math.random()*5),{nm:`${tn}・${NMS[i]}`,tier:t,sk,turn:tr,rg,hunt:hunt*(ar?1:.45),c:COLS[i%COLS.length],think:0,tx:0,ty:0}))});
+    const rad=s=>7+Math.min(9,s.len/14);
+    let left=T,done=0,boostBtn=false,gold=0;const cam={x:me.x,y:me.y,z:1};
+    const kill=(v,by)=>{v.alive=0;const st=Math.max(1,Math.floor(v.pts.length/Math.max(1,v.len*1.2)*1));
+      for(let i=0;i<v.pts.length;i+=2){const p=v.pts[i];food(p[0]+(Math.random()-.5)*10,p[1]+(Math.random()-.5)*10,2,v.c[0])}
+      if(by){by.kills++;by.len+=Math.ceil(v.len*.35)}
+      if(by===me){gold+=3+v.tier*4;const [sx,sy]=scr(v.x,v.y);PX.burst(sx,sy,v.c[0],34,280,4);JOY.pop(`吞掉 ${v.nm}！`,v.c[0],`+${Math.ceil(v.len*.35)} 節・✦ ${3+v.tier*4}`);beep(1320,0.2,'sine',0.07);[880,1100].forEach((f,k)=>beep(f,0.1,'sine',0.05,k*.08))}
+      if(!v.me){v.respawn=4}};
+    const scr=(x,y)=>[(x-cam.x)*cam.z+200,(y-cam.y)*cam.z+330];
+    const steer=(s,ta,dt)=>{let d=ta-s.a;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;s.a+=clamp(d,-s.turn*dt,s.turn*dt)};
+    const A=arena(el,{
+      update(dt){
+        if(!done)left-=dt;if(me.prot>0)me.prot-=dt;
+        /* 玩家：拖曳方向 */
+        if(me.alive&&A.ptr.down&&!inR(A.ptr.sx,A.ptr.sy,[300,540,92,92])){const dx=A.ptr.x-A.ptr.sx,dy=A.ptr.y-A.ptr.sy;if(hyp(dx,dy)>8)steer(me,Math.atan2(dy,dx),dt)}
+        me.boost=boostBtn&&me.len>8;
+        for(const s of S){
+          if(!s.alive){if(s.respawn!==undefined&&(s.respawn-=dt)<=0){const a=Math.random()*6.28,x=80+Math.random()*(WW-160),y=80+Math.random()*(WH-160);Object.assign(s,mk(x,y,a,[7,12,18][s.tier]+Math.floor(Math.random()*5),{}),{alive:1,respawn:undefined,kills:s.kills,nm:s.nm,c:s.c,tier:s.tier,sk:s.sk,turn:s.turn,rg:s.rg,hunt:s.hunt,think:0})}continue}
+          if(!s.me){/* 電腦 */
+            if((s.think-=dt)<=0){s.think=.25;let best=-1;s.tx=s.x+Math.cos(s.a)*100;s.ty=s.y+Math.sin(s.a)*100;
+              for(const f of F){const d=Math.abs(f.x-s.x)+Math.abs(f.y-s.y);if(d<s.rg){const v=f.v/(d+30);if(v>best){best=v;s.tx=f.x;s.ty=f.y}}}
+              for(const q of S)if(q!==s&&q.alive){const d=hyp(q.x-s.x,q.y-s.y);
+                if(q.len<s.len*.9&&d<s.rg&&A.t>8&&!(q.me&&me.prot>0)&&Math.random()<s.hunt){s.tx=q.x+Math.cos(q.a)*40;s.ty=q.y+Math.sin(q.a)*40;s.boost=s.tier===2&&d<160&&s.len>14}
+                else if(q.len>s.len){for(let i=0;i<q.pts.length;i+=4){const p=q.pts[i];if(Math.abs(p[0]-s.x)<55&&Math.abs(p[1]-s.y)<55){s.tx=s.x-(p[0]-s.x)*3;s.ty=s.y-(p[1]-s.y)*3;break}}}}
+              if(s.x<70)s.tx=s.x+200;if(s.x>WW-70)s.tx=s.x-200;if(s.y<70)s.ty=s.y+200;if(s.y>WH-70)s.ty=s.y-200;
+              if(Math.random()<.3)s.boost=0}
+            steer(s,Math.atan2(s.ty-s.y,s.tx-s.x),dt)}
+          const sp=(s.boost?190:105)*(s.sk||1)*(1+Math.min(.25,s.len/400));
+          if(s.boost){s.acc+=dt*(s.me?2.2*(1-.15*(up.boost|0)):2.2);if(s.acc>=1){s.acc--;s.len--;const p=s.pts[s.pts.length-1];if(p)food(p[0],p[1],1,s.c[0])}}
+          s.x+=Math.cos(s.a)*sp*dt;s.y+=Math.sin(s.a)*sp*dt;
+          if(s.x<8||s.y<8||s.x>WW-8||s.y>WH-8){s.x=clamp(s.x,8,WW-8);s.y=clamp(s.y,8,WH-8);s.a+=Math.PI*.6}
+          const h=s.pts[0];if(hyp(s.x-h[0],s.y-h[1])>=SPC)s.pts.unshift([s.x,s.y]);while(s.pts.length>s.len*1.2)s.pts.pop();
+          /* 吃星屑 */
+          const R=rad(s)+(s.me?6+(up.mag|0)*6:4);
+          for(let i=F.length-1;i>=0;i--){const f=F[i];const dx=f.x-s.x,dy=f.y-s.y;if(Math.abs(dx)<R+20&&Math.abs(dy)<R+20){const d=hyp(dx,dy);
+            if(d<R){F.splice(i,1);s.acc-=f.v*.35;while(s.acc<0){s.acc+=1;s.len++}if(s.me&&Math.random()<.25)beep(900+Math.random()*300,0.03,'sine',0.02)}
+            else if(s.me&&d<R+20){f.x-=dx/d*120*dt;f.y-=dy/d*120*dt}}}}
+        /* 碰撞：碰到比你短的蛇就吞掉；頭撞上比你長的蛇身就出局 */
+        for(const s of S){if(!s.alive)continue;const r1=rad(s);
+          for(const q of S){if(q===s||!q.alive)continue;const r2=rad(q);if(Math.abs(q.x-s.x)>q.pts.length*SPC+40||Math.abs(q.y-s.y)>q.pts.length*SPC+40)continue;
+            for(let i=0;i<q.pts.length;i+=2){const p=q.pts[i];if(Math.abs(p[0]-s.x)<r1+r2&&Math.abs(p[1]-s.y)<r1+r2&&hyp(p[0]-s.x,p[1]-s.y)<(r1+r2)*.8){
+              if(q.len<s.len*.95){if(!(q.me&&me.prot>0))kill(q,s)}else if(s.len<q.len*.95&&!(s.me&&me.prot>0)){kill(s,q);if(s.me&&!done){done=1;const [sx,sy]=scr(s.x,s.y);PX.burst(sx,sy,'#5ee07a',40,300,5);beep(160,0.4,'sawtooth',0.06);setTimeout(()=>finish(false,`被 ${q.nm} 吞掉了`),900)}}
+              break}}
+            if(!s.alive)break}}
+        for(const f of F)f.t+=dt;
+        if(F.length<380&&Math.random()<.5)food(30+Math.random()*(WW-60),30+Math.random()*(WH-60));
+        cam.x+=(me.x-cam.x)*Math.min(1,dt*6);cam.y+=(me.y-cam.y)*Math.min(1,dt*6);cam.z+=(clamp(1.15-me.len/260,.55,1.1)-cam.z)*Math.min(1,dt*1.5);
+        if(!done&&left<=0){done=1;const rk=[...S].filter(s=>s.alive).sort((a,b)=>b.len-a.len);finish(rk[0]===me,'時間到')}
+      },
+      draw(c){
+        const z=cam.z;D.rr(c,0,0,400,640,0,'#0b1020');c.save();c.translate(200-cam.x*z,330-cam.y*z);c.scale(z,z);
+        c.fillStyle=pattern(c,'serpbg',90,78,(x,w,h)=>{x.fillStyle='#101830';x.fillRect(0,0,w,h);x.strokeStyle='#1f2c4f';x.lineWidth=2;const hx=(cx,cy)=>{x.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3+Math.PI/6;x.lineTo(cx+Math.cos(a)*24,cy+Math.sin(a)*24)}x.closePath();x.stroke()};hx(22,26);hx(67,65);hx(67,-13);x.fillStyle='#ffffff10';x.beginPath();x.arc(22,26,8,0,7);x.fill()});
+        c.fillRect(0,0,WW,WH);c.lineWidth=10;c.strokeStyle='#ff5a6e88';c.strokeRect(0,0,WW,WH);
+        const vx0=cam.x-220/z,vx1=cam.x+220/z,vy0=cam.y-350/z,vy1=cam.y+330/z;
+        for(const f of F){if(f.x<vx0||f.x>vx1||f.y<vy0||f.y>vy1)continue;const p=1+Math.sin(f.t*4)*.2;c.globalAlpha=.25;D.ci(c,f.x,f.y,f.r*2.2*p,f.c);c.globalAlpha=1;D.ci(c,f.x,f.y,f.r*p,f.c)}
+        for(const s of S){if(!s.alive)continue;const r=rad(s);
+          for(let i=s.pts.length-1;i>=0;i-=1){const p=s.pts[i];if(p[0]<vx0-20||p[0]>vx1+20||p[1]<vy0-20||p[1]>vy1+20)continue;D.ci(c,p[0],p[1],r*(i>s.pts.length-6?.7+.3*(s.pts.length-i)/6:1),(i>>1)%3?s.c[0]:s.c[1])}
+          if(s.boost){c.globalAlpha=.35;D.ci(c,s.x,s.y,r*1.8,s.c[1]);c.globalAlpha=1}
+          if(s.me&&s.prot>0){c.globalAlpha=.3+.2*Math.sin(A.t*10);D.ci(c,s.x,s.y,r*2.4,'#9be7ff');c.globalAlpha=1}const ex=Math.cos(s.a),ey=Math.sin(s.a);D.ci(c,s.x,s.y,r*1.1,s.c[0]);
+          for(const k of[-1,1]){const px=s.x+ex*r*.35-ey*r*.5*k,py=s.y+ey*r*.35+ex*r*.5*k;D.ci(c,px,py,r*.38,'#fff');D.ci(c,px+ex*r*.12,py+ey*r*.12,r*.2,'#111')}
+          D.tx(c,`${s.nm} ${s.len}`,s.x,s.y-r-12,Math.max(11,10/z),s.me?'#fff':(s.len<me.len*.95?'#9be7a0':s.len>me.len*1.05?'#ff8fa3':'#ffd447'))}
+        c.restore();
+        /* 排行榜 */
+        const rk=[...S].filter(s=>s.alive).sort((a,b)=>b.len-a.len).slice(0,5);D.rr(c,10,8,190,20+rk.length*16,12,'#0a1222cc');
+        rk.forEach((s,i)=>D.tx(c,`${i+1}. ${s.nm} ${s.len}`,20,22+i*16,12,s.me?'#5ee07a':'#dfeaf7','left'));
+        D.rr(c,300,8,90,40,12,'#0a1222cc');D.tx(c,`${Math.ceil(Math.max(0,left))} 秒`,345,22,16,left<15?'#ff8fa3':'#ffcf8a');D.tx(c,`✦ ${gold+Math.floor(me.len/6)}`,345,40,12,'#ffd447');
+        /* 衝刺鈕 */
+        boostBtn=A.ptr.down&&inR(A.ptr.sx,A.ptr.sy,[300,540,92,92]);
+        D.ci(c,346,586,40,boostBtn?'#5ee07a':'#0a1222cc');D.tx(c,'衝刺',346,586,16,boostBtn?'#0a1222':'#5ee07a');
+        if(A.ptr.down&&!boostBtn){c.save();c.globalAlpha=.5;c.beginPath();c.arc(A.ptr.sx,A.ptr.sy,32,0,7);c.lineWidth=3;c.strokeStyle='#ffffff55';c.stroke();const dx=A.ptr.x-A.ptr.sx,dy=A.ptr.y-A.ptr.sy,d=Math.min(32,hyp(dx,dy))/(hyp(dx,dy)||1);D.ci(c,A.ptr.sx+dx*d,A.ptr.sy+dy*d,13,'#ffffff');c.restore()}
+        if(A.t<4)D.tx(c,'按住往想去的方向拖；綠色名字的蛇比你短，撞上去吞掉！',200,500,13,'#fff');
+      }});
+    function finish(win,why){if(A.done)return;const s=sLoad();const g2=gold+Math.floor(me.len/6);s.coin+=g2;const nb=me.len>s.best;if(nb)s.best=me.len;if(win)s.wins++;sSave(s);
+      const rk=[...S].sort((a,b)=>b.len-a.len),pos=rk.indexOf(me)+1;const txt=`${why}・長度 ${me.len}${nb?'（新紀錄）':''}・吞掉 ${me.kills} 條蛇・第 ${pos} 名・賺到 ✦ ${g2}`;
+      A.end(ui,win,me.kills>=3?3:2,txt,win?'':`第 ${pos} 名`)}
+    return{_S:S,destroy:A.stop,gift(){if(A.done)return'';me.len+=8;return'星蛇多長 8 節'}};
+  }};
 const lord={id:'lord',cat:'act',name:'領主遠征',color:'#ffb703',
   chap:LCH.map(c=>c.nm),
   desc:'出征前用金幣升級領地建築。行軍時左右拖動帶著部隊穿過數字門：藍色的「+」「×」會加兵，紅色的「−」「÷」會減兵，要算算哪邊比較划算。撞上敵軍會互相消耗，閃開鋸片和滾木，最後兵力比守軍多就攻下城堡。',
@@ -4745,17 +4874,17 @@ kings.twists=[{ch:2,title:'部位破壞',desc:'沒被打中的情況下連續打
 
 /* v21 補上企劃的其他規則 */
 const _tw=(g,a)=>{g.twists=(g.twists||[]).concat(a).sort((x,y)=>x.ch-y.ch)};
-_tw(crowd,[{ch:2,title:'蓄力王牌炮',desc:'一直按住發射 6 秒集滿能量條，射出巨無霸星靈，撞穿整排還轟基地'},{ch:4,title:'火焰門',desc:'穿過火焰門的星靈全身著火，碰到的敵人直接燒掉'}]);
+_tw(crowd,[{ch:2,title:'翻轉門',desc:'有一道門每 2.5 秒在 ×2 和 -3 之間翻面，抓準時機'},{ch:2,title:'蓄力王牌炮',desc:'一直按住發射 6 秒集滿能量條，射出巨無霸星靈，撞穿整排還轟基地'},{ch:4,title:'火焰門',desc:'穿過火焰門的星靈全身著火，碰到的敵人直接燒掉'}]);
 hole.twists=[{ch:1,title:'城市大亂鬥',desc:'電腦黑洞一起搶食，比對手大 1.2 倍就能吞掉它'},{ch:2,title:'第四個對手＋魔法塔',desc:'多一個電腦黑洞；吞掉魔法塔 6 秒磁力'},{ch:3,title:'長腳寶箱怪',desc:'會逃跑的寶箱怪，追上吞掉體型暴增'},{ch:4,title:'摩天大樓區',desc:'更多摩天大樓，太大吞不下的會先搖晃、再崩塌成碎塊'}];
 _tw(draft,[{ch:2,title:'站位換位',desc:'開戰前點兩張卡就能互換前後排'},{ch:3,title:'神器附魔',desc:'選完四人後再三選一神器：吸血劍、守護盾、疾風弓'},{ch:1,title:'職業羈絆',desc:'湊兩個同職業觸發羈絆：雙法流星雨、雙盾荊棘反傷、雙弓齊射'}]);
-_tw(plane,[{ch:2,title:'星環連擊',desc:'連續穿過 3 個星環觸發超音速衝刺'}]);
+_tw(plane,[{ch:2,title:'星環連擊',desc:'連續穿過 3 個星環觸發超音速衝刺'},{ch:3,title:'雷雨雲',desc:'灰色雷雨雲會把你往下壓、掉速，繞過去'}]);
 _tw(paint,[{ch:2,title:'巨型染缸',desc:'6 能量派出大染缸，走到中線爆開塗滿一大片'},{ch:3,title:'中立圖騰',desc:'先把中央圖騰四周塗成自己顏色，圖騰會往敵陣噴一整條'},{ch:4,title:'冰封領域',desc:'佔領上方角落，那一區凍結 10 秒，敵人塗不掉'}]);
 _tw(gears,[{ch:2,title:'重裝齒輪',desc:'新的重裝齒輪會做出血很厚的大騎士'}]);
-_tw(archery,[{ch:2,title:'元素箭',desc:'有時拿到火焰箭（傷害加倍）或磁力箭（自動追頭）'}]);
+_tw(archery,[{ch:2,title:'元素箭',desc:'有時拿到分裂箭（一次三支）、火焰箭（傷害加倍）或磁力箭（自動追頭）'}]);
 _tw(kings,[{ch:2,title:'完美閃避',desc:'怪物出手前最後一刻閃開，額外充能'},{ch:4,title:'舉盾彈反',desc:'怪物蓄力時往上滑，擋下攻擊還反彈傷害'}]);
-_tw(slide,[{ch:2,title:'碰撞撞飛',desc:'撞到對手會把他擠退，自己還加速一下'}]);
+_tw(slide,[{ch:1,title:'強弱對手',desc:'撞翻小弱、中等對手能搶到加速；強敵會把你擠開，要繞過去'},{ch:2,title:'飛躍跳台',desc:'衝上金色跳台會飛起來，空中不怕甩出滑道'}]);
 _tw(survivor,[{ch:2,title:'超武進化',desc:'攻速和多一發都拿兩次，進化成環繞你的流星風暴'}]);
-_tw(blast,[{ch:2,title:'金屬護甲球',desc:'有些隕石外面包一層鐵甲，要先打破甲'}]);
+_tw(blast,[{ch:2,title:'金屬護甲球＋閃現',desc:'有些隕石包著鐵甲要先破甲；連點兩下可以閃現衝刺、短暫無敵'}]);
 _tw(bag,[{ch:1,title:'武器升階',desc:'把兩把一樣的 1 級武器疊在一起，合成 ★2 星光武器'},{ch:2,title:'皮袋擴充',desc:'第一波後可以拿到皮袋，背包多一排格子'},{ch:3,title:'煉金套裝',desc:'背包同時有炸彈、藥水、磨刀石，開打先轟掉敵人 30% 血'}]);
 _tw(bounce,[{ch:2,title:'稜鏡彈柱',desc:'彈珠撞到稜鏡會一分為二'},{ch:3,title:'傳送門',desc:'彈珠掉進藍色門會從橘色門加速飛出'},{ch:4,title:'冰塊怪',desc:'打碎冰塊怪，下回合全部怪物凍住不前進'}]);
 _tw(conveyor,[{ch:2,title:'連鎖閃電',desc:'連續 3 張卡直接進箱，下一個箱子只要 2 張就滿'}]);
@@ -4889,6 +5018,14 @@ const LUX=(()=>{
   const hero=(x,y,s,c='#3ad0ff')=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="16" rx="12" ry="3.5" fill="#0006"/><path d="M-10 14q0-18 10-18t10 18z" fill="${c}"/><circle cy="-10" r="9" fill="#ffd9b8"/><path d="M-10-12q2-10 10-10t10 10q-4-3-10-3t-10 3z" fill="url(#qg)"/><circle cx="-3" cy="-9" r="1.4" fill="#222"/><circle cx="3" cy="-9" r="1.4" fill="#222"/><path d="M12-2l10-22" stroke="#e6f6ff" stroke-width="3.5" stroke-linecap="round"/><path d="M8 0h8" stroke="url(#qg)" stroke-width="3"/></g>`;
   const card=(x,y,c,rot,t)=>`<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-17" y="-24" width="34" height="48" rx="5" fill="#0007" transform="translate(2 3)"/><rect x="-17" y="-24" width="34" height="48" rx="5" fill="url(#qg)"/><rect x="-14" y="-21" width="28" height="42" rx="4" fill="${c}"/><circle cy="-4" r="9" fill="#fff" opacity=".85"/>${t||''}<rect x="-14" y="-21" width="28" height="14" rx="4" fill="#fff" opacity=".2"/></g>`;
   Object.assign(SC,{
+    serpent:()=>{let s=`<rect x="0" y="0" width="200" height="240" fill="#101830"/>`+glow(100,120,90,.25);
+      for(let i=0;i<6;i++)for(let j=0;j<6;j++)s+=`<circle cx="${18+i*34+(j%2)*17}" cy="${20+j*40}" r="14" fill="none" stroke="#1f2c4f" stroke-width="2"/>`;
+      const body=(pts,c1,c2,r)=>pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${i%3?c1:c2}"/>`).join('');
+      const path=(x0,y0,a,b,n,f)=>Array.from({length:n},(_,i)=>[x0+i*a,y0+Math.sin(i*f)*b]);
+      s+=body(path(20,180,9,14,14,.55).reverse(),'#ff5a6e','#ffb0b8',9);
+      s+=body(path(30,110,10,22,16,.4).reverse(),'#5ee07a','#c8ffd0',13);
+      ['#ffd447','#3ad0ff','#ff9fd2','#b06bff','#ff9f40'].forEach((c,i)=>{s+=`<circle cx="${30+i*34}" cy="${60+(i%2)*120}" r="5" fill="${c}"/><circle cx="${30+i*34}" cy="${60+(i%2)*120}" r="10" fill="${c}" opacity=".25"/>`});
+      s+=`<circle cx="186" cy="112" r="15" fill="#5ee07a"/><circle cx="190" cy="104" r="5" fill="#fff"/><circle cx="190" cy="120" r="5" fill="#fff"/><circle cx="192" cy="104" r="2.5" fill="#111"/><circle cx="192" cy="120" r="2.5" fill="#111"/>`;return s},
     hole:()=>{let s=`<ellipse cx="100" cy="190" rx="90" ry="34" fill="#2a3a2a"/>`+glow(100,170,60,.3)+`<ellipse cx="100" cy="172" rx="46" ry="16" fill="#05030c" stroke="#b06bff" stroke-width="3"/><ellipse cx="100" cy="172" rx="34" ry="11" fill="none" stroke="#7d4bff" stroke-opacity=".6" stroke-dasharray="4 5"/>`;
       const R=rnd('hole');for(let i=0;i<9;i++){const a=R()*6.28,d=40+R()*40;s+=tile(100+Math.cos(a)*d*1.5-7,150+Math.sin(a)*d*.5-20,14,14,PAL[i%7],3)}
       s+=`<g transform="rotate(-20 100 120)"><rect x="80" y="96" width="40" height="30" rx="4" fill="#b0702c" stroke="url(#qg)" stroke-width="2"/><path d="M80 106h40" stroke="#6b3c16" stroke-width="3"/></g>`+orb(64,110,9,'#ff5a6e')+orb(140,100,7,'#ffd447');return s},
@@ -5073,9 +5210,9 @@ ${B} rect[fill="#1f3150"],${B} rect[fill="#1a2c4a"]{fill:url(#vTileO);stroke:url
 $('ohome').onclick=()=>home();$('lvback').onclick=()=>home();
 }
 
-GAMES.push(drip);
+GAMES.push(drip);GAMES.push(serpent);
 home();
-const APP_VER='v21';
+const APP_VER='v22';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
