@@ -367,8 +367,11 @@ h1{font-size:38px;line-height:1.05;margin:2px 0 0;letter-spacing:.04em}
 <button id="cfgimp" class="cfgb">匯入存檔（檔案）</button>
 <input id="cfgfile" type="file" accept=".json,application/json" hidden>
 <details style="margin:10px 0"><summary style="color:#9fb4d6">進階：Google 用戶端 ID</summary><input id="cfgcid" placeholder="xxxx.apps.googleusercontent.com" style="width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid #2c4570;background:#0f1a2b;color:#fff;box-sizing:border-box"></details>
+<button id="cfgup" class="cfgb" style="background:#1f8a5b">檢查更新</button>
+<p id="cfgver" style="margin:0 0 6px;color:#9fb4d6;font-size:13px;text-align:center"></p>
 <button id="cfgx" class="cfgb" style="background:#1f3150">關閉</button></div></div>
 <style>.cfgb{display:block;width:100%;margin:8px 0;padding:13px;border-radius:14px;background:#2f6fe0;color:#fff;font-size:16px;font-weight:700}</style>
+<button id="updbar" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:70;display:none;padding:11px 18px;border-radius:999px;background:#1f8a5b;color:#fff;font-weight:700;font-size:15px;box-shadow:0 4px 16px #0008">有新版，點此更新</button>
 <div id="ov" role="dialog" aria-modal="true">
   <div class="card" id="ocard">
     <span class="lvl" id="olv"></span>
@@ -3603,7 +3606,25 @@ $('hint').onclick=()=>ctrl&&ctrl.hint&&ctrl.hint();
 
 GAMES.push(drip);
 home();
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+const APP_VER='v13';
+$('cfgver').textContent='目前版本 '+APP_VER;
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
+  const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
+  const showUpd=()=>{ready=true;$('updbar').style.display='block'};
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)showUpd()});
+  navigator.serviceWorker.register('sw.js').then(r=>{reg=r;if(had&&r.waiting)showUpd()}).catch(()=>{});
+  $('updbar').onclick=()=>location.reload();
+  $('cfgup').onclick=async()=>{
+    if(ready){location.reload();return}
+    if(!navigator.onLine){cfgMsg('沒有網路，無法檢查更新');return}
+    cfgMsg('檢查中…');
+    try{const r=reg||await navigator.serviceWorker.getRegistration();if(!r)throw 0;await r.update();
+      await new Promise(f=>setTimeout(f,2500));
+      if(ready||r.waiting){if(r.waiting)r.waiting.postMessage('skip');location.reload()}
+      else if(r.installing)cfgMsg('新版下載中，請稍後再按一次');
+      else cfgMsg('已經是最新版（'+APP_VER+'）')}
+    catch(e){cfgMsg('檢查失敗，請確認網路後再試')}}
+}else $('cfgup').onclick=()=>cfgMsg('此環境不支援更新檢查')}catch(e){}
 window.__T={lGen,wGen,kGen,wSolve,pGen,sGen,sdGen,ppGen,sbGen,sbSolve,mnGen,nlGen,tlGen,tlSolve,scGen,buGen,hxGen};
 }
 </script>
