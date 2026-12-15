@@ -1545,9 +1545,32 @@ const crowd={id:'crowd',cat:'act',name:'人潮大砲',color:'#4cc9f0',desc:'按�
   }};
 
 /* 2 黑洞吞吞 */
-const hole={id:'hole',cat:'act',name:'黑洞吞吞',color:'#b388ff',desc:'城市大亂鬥！你和電腦黑洞同時開吃：拖動移動，比你小的人、車、樹、大樓都會被吸進去，大樓會傾倒碎裂。比對手大就能把它吞掉。時間到最大的贏，先長到目標大小直接獲勝。',
+/* v23 黑洞聯賽：永久升級三分支＋主動技能；電腦黑洞有不同個性 */
+const HKEY='puzzlebox.hole';
+const hLoad=()=>{let s=null;try{s=JSON.parse(localStorage.getItem(HKEY))}catch(e){}if(!s||typeof s!=='object')s={};s.lg=s.lg|0;s.coin=s.coin|0;s.wins=s.wins|0;s.runs=s.runs|0;s.sk=s.sk|0;s.up=s.up||{};return s};
+const hSave=s=>{try{localStorage.setItem(HKEY,JSON.stringify(s))}catch(e){}};
+const HBR=[['機動系','#3ad0ff',[['spd','渦輪引擎','移動速度 +8%'],['cd','技能充能','主動技能冷卻 -20%']]],['吞噬系','#ff5a6e',[['pull','強力吸引','吸力範圍變大，東西更早倒向你'],['bite','大口吞','比你稍大一點的東西也吞得下']]],['成長系','#5ee07a',[['size','起步加大','開局黑洞更大'],['grow','高效消化','每吞一樣東西長得更多']]]];
+const HSK=[['震波','把周圍大樓全震倒，吞不下的直接崩成碎塊',s=>1,'#ffd447'],['衝刺','2 秒內速度變 2.2 倍，追人逃命都好用',s=>s.lg>=2,'#3ad0ff','聯賽 Lv 3 解鎖'],['磁暴','6 秒超強吸力，把一整條街吸過來',s=>s.wins>=4,'#b388ff','拿 4 次冠軍解鎖']];
+const HPER={sweep:['吸塵器','專吃路人和小東西，長得穩'],coward:['膽小鬼','看到別的黑洞就閃'],glutton:['大胃王','只挑大樓吃，長得慢但後勁強'],thief:['搗蛋鬼','搶金星、魔法塔、寶箱怪'],assassin:['刺客','比你大就一路追殺你']};
+const hCost=lv=>50+lv*50;
+const hole={id:'hole',cat:'act',endless:true,name:'黑洞吞吞',color:'#b388ff',desc:'城市大亂鬥！你和電腦黑洞同時開吃：拖動移動，比你小的人、車、樹、大樓都會被吸進去，大樓會傾倒碎裂。比對手大就能把它吞掉。時間到最大的贏，先長到目標大小直接獲勝。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><rect x="14" y="12" width="12" height="26" rx="2" fill="#7f8fb0"/><rect x="48" y="16" width="12" height="20" rx="2" fill="#9fb4d0"/><circle cx="30" cy="48" r="13" fill="#050a14" stroke="#b388ff" stroke-width="3"/><circle cx="54" cy="54" r="7" fill="#050a14" stroke="#ff6f61" stroke-width="2.5"/>',
-  start(n,el,ui){
+  prog(){const s=hLoad();return`<span class="new">${s.wins?`聯賽 Lv ${s.lg+1}・冠軍 ${s.wins}`:'聯賽模式'}</span>`},
+  lobby(pg,go,box,run){
+    const s=hLoad();
+    pg.innerHTML=`<div><b>Lv ${s.lg+1}</b><small>聯賽等級</small></div><div class="sv"><b>● ${s.coin}</b><small>金幣</small></div><div><b>${s.wins}</b><small>冠軍次數</small></div>`;
+    go.textContent=`聯賽 Lv ${s.lg+1} 開打`;go.onclick=run;
+    const card=(on,ok,col,attr,t,d)=>`<button class="dxb${on?' on':''}" ${attr} ${ok?'':'disabled'} style="--hc:${col}"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="#05030c" stroke="${ok?col:'#4a5d7c'}" stroke-width="4"/></svg><b>${t}</b><small>${d}</small></button>`;
+    box.innerHTML=`<section class="chap"><h3><div><span>主動技能</span>右下角按鈕施放</div></h3><div class="dxh">${HSK.map((k,i)=>{const ok=k[2](s);return card(s.sk===i&&ok,ok,k[3],`data-k="${i}"`,k[0],ok?k[1]:k[4])}).join('')}</div></section>`+
+      HBR.map(([bn,bc,list])=>`<section class="chap"><h3><div><span style="color:${bc}">${bn}</span>永久升級</div><small>● ${s.coin}</small></h3>${list.map(u=>{const lv=s.up[u[0]]|0,mx=lv>=3,c=hCost(lv);
+        return`<div class="dxu"><div><b>${u[1]} <small>Lv ${lv} / 3</small></b><small>${u[2]}</small></div><button data-u="${u[0]}" ${mx||s.coin<c?'disabled':''}>${mx?'已滿':'● '+c}</button></div>`}).join('')}</section>`).join('')+
+      `<section class="chap"><h3><div><span>認識對手</span>聯賽越高，對手個性越刁鑽</div></h3><p class="dxp">${Object.values(HPER).map(v=>`<b>${v[0]}</b>：${v[1]}`).join('。')}。拿第一名聯賽升級，換來更多摩天大樓、寶箱怪和更狡猾的對手；沒拿第一也會拿到金幣。</p></section>`;
+    box.onclick=e=>{const k=e.target.closest('[data-k]'),u=e.target.closest('[data-u]'),s2=hLoad();
+      if(k&&!k.disabled){s2.sk=+k.dataset.k;hSave(s2);beep(760,0.08);this.lobby(pg,go,box,run)}
+      else if(u&&!u.disabled){const key=u.dataset.u,lv=s2.up[key]|0,c=hCost(lv);if(s2.coin>=c&&lv<3){s2.coin-=c;s2.up[key]=lv+1;hSave(s2);[660,880].forEach((f,q)=>beep(f,0.1,'sine',0.06,q*0.07));this.lobby(pg,go,box,run)}}};
+  },
+  start(n0,el,ui){
+    const hv=hLoad();hv.runs++;hSave(hv);const n=Math.min(59,hv.lg*5),HU=k=>hv.up[k]|0,skI=HSK[hv.sk]&&HSK[hv.sk][2](hv)?hv.sk:0;let skCd=0,dashT=0;
     const r=rng(n*157+5),O=[],TS=160,BW=6,BH=8,WW=TS*BW,WH=TS*BH,T=90;
     const WIN=['#ffe7a3','#ffd98a','#fff2c8','#9fd3ff'],WALL=['#7f8fb0','#9aa7c0','#b6a38e','#8fa4a8','#a38fb6','#c9b48f'],CARC=['#ff5a6e','#ffd447','#3ad0ff','#f4f4f4','#5ee07a','#ff9f40','#2c3a55'];
     const add=o=>{o.a=1;o.tilt=0;o.vx=0;o.vy=0;o.hold=0;O.push(o);return o};
@@ -1584,26 +1607,37 @@ const hole={id:'hole',cat:'act',name:'黑洞吞吞',color:'#b388ff',desc:'城市
     const tot=O.reduce((a,o)=>a+o.s*o.s,0),goalR=Math.sqrt(13*13+tot*.16*(.38+Math.min(n,40)*.002));
     /* 黑洞們：你＋電腦 */
     /* 電腦對手分強弱：弱的長得慢、容易被你吃掉；強的會追殺你 */
-    const up=Math.min(.1,n*.0025),TIER=[['你','#b388ff',1,13,0,0],['小弱・咕嚕','#7fd6ff',.42+up,11,130,1.3],['小弱・啾啾','#ff9fd2',.42+up,11,130,1.3],['中等・紅焰','#ff5a6e',.55+up,13,240,.8],['強敵・金沙','#ffd447',.62+up,14,400,.5]];
-    const NM=n<10?[0,1,2,3]:n<30?[0,1,2,3,4]:[0,1,3,4];
-    const SP0=[[WW/2,WH/2],[160,200],[WW-160,300],[WW/2,WH-200],[160,WH-260]];
-    const H=NM.map((t,i)=>{const [nm,col,sk,r0,rg,th]=TIER[t];return{nm,col,sk,rg,th,me:!t,x:SP0[i][0],y:SP0[i][1],r:r0,r0,tx:0,ty:0,think:0,dead:0,ate:0}});const me=H[0];
+    /* 對手：依聯賽等級排出不同個性 */
+    const up=Math.min(.08,hv.lg*.01),PN=['咕嚕','啾啾','紅焰','金沙','阿影'],PC=['#7fd6ff','#ff9fd2','#ff5a6e','#ffd447','#5ee07a'];
+    const LINE=[[['sweep',.42,11],['coward',.42,11],['glutton',.55,13]],[['sweep',.45,11],['thief',.5,12],['glutton',.55,13]],[['sweep',.48,12],['thief',.52,12],['glutton',.58,13],['assassin',.55,13]],[['coward',.5,12],['thief',.55,12],['glutton',.6,14],['assassin',.6,14]],[['sweep',.52,12],['thief',.56,12],['glutton',.62,14],['assassin',.62,14],['assassin',.58,13]]][Math.min(4,hv.lg)];
+    const SP0=[[WW/2,WH/2],[160,200],[WW-160,300],[WW/2,WH-200],[160,WH-260],[WW-160,WH-260]];
+    const H=[{nm:'你',col:'#b388ff',sk:1,me:1,r:13+HU('size')*1.5,r0:13}].concat(LINE.map(([b,sk,r0],i)=>({nm:`${HPER[b][0]}・${PN[i]}`,beh:b,col:PC[i],sk:sk+up,r:r0,r0,rg:b==='sweep'?220:b==='coward'?260:420,th:b==='sweep'?.5:.6})));
+    H.forEach((h,i)=>Object.assign(h,{x:SP0[i][0],y:SP0[i][1],tx:0,ty:0,think:0,dead:0,ate:0}));const me=H[0];
     let left=T,mag=0,done=0;
-    const grow=(h,s)=>{h.r=Math.sqrt(h.r*h.r+s*s*.16)};
+    const grow=(h,s)=>{h.r=Math.sqrt(h.r*h.r+s*s*.16*(h.me?1+.08*HU('grow'):1))};
     const crumble=o=>{o.a=0;const k=o.s*.55;for(let q=0;q<4;q++)add({t:'rub',x:o.x+(q%2?k:-k)*.8,y:o.y+(q<2?-k:k)*.8,s:k*.9,c:o.c,vx:(q%2?1:-1)*60,vy:(q<2?-1:1)*60,rot:r()*6});PX.burst(0,0,'#000',0,0,0);};
     const scr=(x,y)=>{const z=cam.z;return[(x-cam.x)*z+200,(y-cam.y)*z+330]};
     const cam={x:me.x,y:me.y,z:1};
+    const skMax=()=>12*(1-.2*HU('cd'));
+    const useSk=()=>{if(skCd>0||me.dead||done)return;skCd=skMax();const [sx,sy]=scr(me.x,me.y);
+      if(skI===0){PX.ring(sx,sy,'#ffd447',140);beep(90,0.4,'sawtooth',0.07);JOY.pop('震波！','#ffd447');for(const o of O)if(o.a>=1&&o.t==='b'&&hyp(o.x-me.x,o.y-me.y)<170+me.r){if(o.s>=me.r*.95)crumble(o);else{o.vx+=(me.x-o.x)*1.5;o.vy+=(me.y-o.y)*1.5;o.tilt=(me.x<o.x?-1:1)*.6}}}
+      if(skI===1){dashT=2;PX.burst(sx,sy,'#3ad0ff',20,220,3);beep(1200,0.15,'sine',0.06);JOY.pop('衝刺！','#3ad0ff')}
+      if(skI===2){mag=6;PX.ring(sx,sy,'#b388ff',160);beep(700,0.3,'sine',0.06);JOY.pop('磁暴！','#b388ff')}};
     const A=arena(el,{
+      down(x,y){if(inR(x,y,[300,540,92,92]))useSk()},
       update(dt){
         left-=dt;if(mag>0)mag-=dt;
-        if(A.ptr.down&&!me.dead){const dx=A.ptr.x-A.ptr.sx,dy=A.ptr.y-A.ptr.sy,d=hyp(dx,dy);if(d>6){const sp=Math.min(1,d/50)*(150+me.r);me.x+=dx/d*sp*dt;me.y+=dy/d*sp*dt}}
+        if(skCd>0)skCd-=dt;if(dashT>0)dashT-=dt;
+        if(A.ptr.down&&!me.dead&&!inR(A.ptr.sx,A.ptr.sy,[300,540,92,92])){const dx=A.ptr.x-A.ptr.sx,dy=A.ptr.y-A.ptr.sy,d=hyp(dx,dy);if(d>6){const sp=Math.min(1,d/50)*(150+me.r)*(1+.08*HU('spd'))*(dashT>0?2.2:1);me.x+=dx/d*sp*dt;me.y+=dy/d*sp*dt}}
         /* 電腦：找最划算的目標、躲大的、追小的 */
         for(const h of H){if(h.dead){h.dead-=dt;if(h.dead<=0){h.dead=0;h.x=80+Math.random()*(WW-160);h.y=80+Math.random()*(WH-160)}continue}
           h.x=clamp(h.x,h.r,WW-h.r);h.y=clamp(h.y,h.r,WH-h.r);if(h.me)continue;
           if((h.think-=dt)<=0){h.think=h.th;let best=-1;h.tx=h.x;h.ty=h.y;
-            for(const o of O)if(o.a>=1&&o.s<h.r*.95){const d=hyp(o.x-h.x,o.y-h.y);if(d<h.rg){const v=o.s*o.s/(d+50);if(v>best){best=v;h.tx=o.x;h.ty=o.y}}}
+            for(const o of O)if(o.a>=1&&o.s<h.r*.95){const d=hyp(o.x-h.x,o.y-h.y);if(d<h.rg){
+              const sp=o.t==='gold'||o.t==='mimic'||o.t==='tower';const v=h.beh==='glutton'?(o.t==='b'?o.s*o.s*o.s:o.s)/(d+80):h.beh==='thief'&&sp?999/(d+1):h.beh==='sweep'?(o.s<6?3:1)/(d+20):o.s*o.s/(d+50);if(v>best){best=v;h.tx=o.x;h.ty=o.y}}}
             if(best<0){h.tx=clamp(h.x+(Math.random()-.5)*400,40,WW-40);h.ty=clamp(h.y+(Math.random()-.5)*400,40,WH-40)}
-            for(const q of H)if(q!==h&&!q.dead){const d=hyp(q.x-h.x,q.y-h.y);if(q.r>h.r*1.15&&d<q.r+150){h.tx=h.x+(h.x-q.x)*2;h.ty=h.y+(h.y-q.y)*2;break}if(h.r>q.r*1.25&&d<280&&Math.random()<h.sk){h.tx=q.x;h.ty=q.y}}}
+            if(h.beh==='assassin'&&!me.dead&&h.r>me.r*1.22&&hyp(me.x-h.x,me.y-h.y)<520){h.tx=me.x;h.ty=me.y}
+            for(const q of H)if(q!==h&&!q.dead){const d=hyp(q.x-h.x,q.y-h.y);if((q.r>h.r*1.15||(h.beh==='coward'&&q.r>h.r*.9))&&d<q.r+(h.beh==='coward'?260:150)){h.tx=h.x+(h.x-q.x)*2;h.ty=h.y+(h.y-q.y)*2;break}if(h.beh!=='coward'&&h.r>q.r*1.25&&d<280&&Math.random()<h.sk){h.tx=q.x;h.ty=q.y}}}
           const dx=h.tx-h.x,dy=h.ty-h.y,d=hyp(dx,dy);if(d>4){const sp=(110+h.r*.8)*h.sk;h.x+=dx/d*sp*dt;h.y+=dy/d*sp*dt}}
         /* 黑洞互吞 */
         for(const a of H)for(const b of H)if(a!==b&&!a.dead&&!b.dead&&a.r>b.r*1.2&&hyp(a.x-b.x,a.y-b.y)<a.r-b.r*.3){grow(a,b.r*1.6);a.ate++;b.r=Math.max(b.r0,b.r*.55);b.dead=2.5;if(a.me&&b.sk<.7){grow(a,b.r*.8)}
@@ -1619,9 +1653,9 @@ const hole={id:'hole',cat:'act',name:'黑洞吞吞',color:'#b388ff',desc:'城市
           o.vx*=Math.pow(.2,dt);o.vy*=Math.pow(.2,dt);o.x=clamp(o.x+o.vx*dt,4,WW-4);o.y=clamp(o.y+o.vy*dt,4,WH-4);
           if(!near){o.tilt*=.9;continue}
           const d=nd+near.r,R=near.r;
-          if(o.s<R*.95){
+          if(o.s<R*(near.me?.95+.03*HU('bite'):.95)){
             /* 吸力：越近越強，物件朝黑洞傾倒 */
-            const pull=R*1.8+(near.me&&mag>0?140:0);
+            const pull=R*(near.me?1.8+.25*HU('pull'):1.8)+(near.me&&mag>0?140:0);
             if(d<pull){const f=(1-d/pull)*(70+R*2.2)*(o.t==='b'?.25:1);o.vx+=(near.x-o.x)/(d||1)*f*dt*3;o.vy+=(near.y-o.y)/(d||1)*f*dt*3;const want=Math.atan2(near.x-o.x,o.y-near.y)*.0+(near.x<o.x?-1:1)*(1-d/pull)*.9;o.tilt+=(want-o.tilt)*dt*6}else o.tilt*=.9;
             if(d<R-o.s*.2){o.a=.99;o.by=near;grow(near,o.s);if(near.me){beep(420+o.s*12,0.05,'sine',0.035);if(o.s>14){const [sx,sy]=scr(o.x,o.y);PX.burst(sx,sy,o.c||'#aaa',14,180,3)}}
               if(o.t==='gold'){grow(near,near.r*.5);if(near.me){JOY.pop('金星！體型暴增','#ffd166')}}
@@ -1635,7 +1669,7 @@ const hole={id:'hole',cat:'act',name:'黑洞吞吞',color:'#b388ff',desc:'城市
         if(done)return;
         const rank=[...H].sort((a,b)=>b.r-a.r);
         const big=rank[0];
-        if(big.r>=goalR||left<=0){done=1;const pos=rank.indexOf(me)+1;const tbl=rank.map((h,i)=>`${i+1}. ${h.nm} ${Math.round(h.r*2)} 公尺`).join('、');
+        if(big.r>=goalR||left<=0){done=1;const pos=rank.indexOf(me)+1;{const s2=hLoad();const g=[40,25,15,10,6,4][pos-1]+Math.round(me.r);s2.coin+=g;if(pos===1){s2.wins++;s2.lg++}hSave(s2);setTimeout(()=>{const op=$('op');if(op)op.textContent+=`・賺到 ● ${g}${pos===1?`・聯賽升到 Lv ${s2.lg+1}`:''}`},900)}const tbl=rank.map((h,i)=>`${i+1}. ${h.nm} ${Math.round(h.r*2)} 公尺`).join('、');
           if(pos===1)A.end(ui,true,me.r>=rank[1].r*1.25||me.r>=goalR?3:2,`${me.r>=goalR?'最先長到目標大小！':'時間到，你最大！'}${tbl}`);
           else A.end(ui,false,0,`你第 ${pos} 名。${tbl}`,big.r>=goalR?`${big.nm}先長到目標了`:'時間到，有人比你大')}
       },
@@ -1680,9 +1714,10 @@ const hole={id:'hole',cat:'act',name:'黑洞吞吞',color:'#b388ff',desc:'城市
         D.rr(c,270,8,120,40,12,'#0a1222cc');D.tx(c,`${Math.ceil(Math.max(0,left))} 秒`,330,22,16,left<15?'#ff8fa3':'#ffcf8a');D.tx(c,`目標 ${Math.round(goalR*2)} 公尺`,330,40,11,'#c8d2e2');
         if(mag>0)D.tx(c,`磁力 ${Math.ceil(mag)}`,200,96,14,'#b388ff');
         if(me.dead)D.tx(c,'重生中…',200,330,24,'#ff8fa3');
-        if(A.ptr.down){c.save();c.globalAlpha=.5;c.beginPath();c.arc(A.ptr.sx,A.ptr.sy,32,0,7);c.lineWidth=3;c.strokeStyle='#ffffff55';c.stroke();const dx=A.ptr.x-A.ptr.sx,dy=A.ptr.y-A.ptr.sy,d=Math.min(32,hyp(dx,dy))/(hyp(dx,dy)||1);D.ci(c,A.ptr.sx+dx*d,A.ptr.sy+dy*d,13,'#ffffff');c.restore()}
+        {const k=HSK[skI];D.ci(c,346,586,40,'#0a1222cc');c.beginPath();c.moveTo(346,586);c.arc(346,586,40,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-Math.max(0,skCd)/skMax()));c.fillStyle=k[3]+'66';c.fill();D.tx(c,k[0],346,586,15,skCd>0?'#c8d2e2':k[3])}
+        if(A.ptr.down&&!inR(A.ptr.sx,A.ptr.sy,[300,540,92,92])){c.save();c.globalAlpha=.5;c.beginPath();c.arc(A.ptr.sx,A.ptr.sy,32,0,7);c.lineWidth=3;c.strokeStyle='#ffffff55';c.stroke();const dx=A.ptr.x-A.ptr.sx,dy=A.ptr.y-A.ptr.sy,d=Math.min(32,hyp(dx,dy))/(hyp(dx,dy)||1);D.ci(c,A.ptr.sx+dx*d,A.ptr.sy+dy*d,13,'#ffffff');c.restore()}
         if(A.t<3)D.tx(c,'按住往想去的方向拖，先吃人和車！',200,580,16,'#fff');
-        else if(A.t<6)D.tx(c,'小弱黑洞吞掉有額外養分，小心強敵！',200,580,15,'#ffd166');
+        else if(A.t<6)D.tx(c,'吞掉比你小的黑洞有額外養分，小心刺客！',200,580,15,'#ffd166');
       }});
     return{_H:H,_O:O,_g:()=>goalR,destroy:A.stop,gift(){if(A.done)return'';grow(me,me.r*.9);return'黑洞瞬間變大'}};
   }};
@@ -3626,86 +3661,106 @@ SCN.lord=x=>{skyGrad(x,'#6ab0e8','#cfe9ff');const r=srnd(77);x.fillStyle='#fffff
   x.fillStyle='#7fb07a';x.beginPath();x.moveTo(0,220);for(let i=0;i<=400;i+=20)x.lineTo(i,190-40*Math.sin(i*.018)-r()*8);x.lineTo(400,640);x.lineTo(0,640);x.fill();
   x.fillStyle='#9aa0b4';x.fillRect(130,150,140,70);for(let i=0;i<7;i++)x.fillRect(130+i*21,141,13,12);[122,278].forEach(px=>{x.fillRect(px-14,120,28,100);SP.poly(x,[[px-18,122],[px,88],[px+18,122]],'#3a5aa8')});x.fillStyle='#2a2030';x.beginPath();x.arc(200,220,16,Math.PI,0);x.fill();
   x.save();x.translate(0,218);grassTex(x,400,422,'#4f8f3f',41,.6);x.restore()};
-/* v22 新遊戲：星蛇大亂鬥（貪食蛇對戰玩法原創版：強弱電腦蛇、碰到比你短的蛇就吞掉它） */
+/* v22/v23 新遊戲：星蛇大亂鬥（貪食蛇對戰玩法原創版）
+   永久升級三條分支＋出戰天賦；電腦蛇有不同個性（亂逛、膽小、獵人、圍堵、毒蛇、蛇王），競技場越後面花樣越多 */
 const SKEY='puzzlebox.serp';
-const sLoad=()=>{let s=null;try{s=JSON.parse(localStorage.getItem(SKEY))}catch(e){}if(!s||typeof s!=='object')s={};s.best=s.best|0;s.coin=s.coin|0;s.runs=s.runs|0;s.wins=s.wins|0;s.ar=s.ar|0;s.up=s.up||{};return s};
+const sLoad=()=>{let s=null;try{s=JSON.parse(localStorage.getItem(SKEY))}catch(e){}if(!s||typeof s!=='object')s={};s.best=s.best|0;s.coin=s.coin|0;s.runs=s.runs|0;s.wins=s.wins|0;s.kills=s.kills|0;s.ar=s.ar|0;s.tal=s.tal|0;s.up=s.up||{};return s};
 const sSave=s=>{try{localStorage.setItem(SKEY,JSON.stringify(s))}catch(e){}};
-const SAR=[['新手草原','大多是小弱蛇，先練手感',0,'#5ee07a'],['霓虹都市','弱中強混戰，搶地盤',60,'#3ad0ff'],['強者競技場','一堆強敵會主動獵殺你',140,'#ff5a6e']];
-const SUP=[['len','起始長度','開局多 4 節',5],['boost','衝刺耐力','衝刺消耗少 15%',4],['mag','吸星範圍','吃星屑的範圍變大',4]];
-const sCost=(u,lv)=>30+lv*35;
+const SAR=[['新手草原','亂逛、膽小的蛇為主，混一條獵人',0,'#5ee07a'],['霓虹都市','加入圍堵蛇和會留毒霧的毒蛇',60,'#3ad0ff'],['蛇王競技場','獵人、圍堵蛇成群，還有巨大的蛇王',140,'#ff5a6e']];
+const SBR=[['獵殺系','#ff5a6e',[['fang','毒牙','碰到跟你差不多長的蛇也吞得下'],['dash','獵豹衝刺','衝刺更快、掉的長度更少'],['digest','飽餐消化','吞掉蛇時長得更多']]],
+  ['生存系','#3ad0ff',[['shield','星盾','每場擋下致命一擊（3 級擋兩次）'],['len','壯碩開局','開局多 4 節'],['slim','滑溜鱗片','身體判定變小，不怕毒霧']]],
+  ['收集系','#ffd447',[['mag','吸星','吃星屑的範圍變大'],['dbl','雙份星屑','星屑有機率算兩份'],['gold','招財','每場賺的星幣變多']]]];
+const STAL=[['狂暴','每吞一條蛇，免費衝刺 4 秒',s=>1,'#ff5a6e'],['幻影','開場 25 秒電腦蛇看不到你',s=>s.best>=40,'#b06bff','最長到 40 節解鎖'],['分裂','被吃掉一次會留一半長度復活',s=>s.wins>=1,'#5ee07a','拿下一次第一解鎖'],['磁暴','每 10 秒把附近星屑全吸過來',s=>s.kills>=15,'#ffd447','累計吞 15 條蛇解鎖']];
+const sCost=lv=>40+lv*45;
 const serpent={id:'serpent',cat:'act',endless:true,name:'星蛇大亂鬥',color:'#5ee07a',
-  desc:'控制星蛇吃星屑變長。碰到比你短的蛇（頭或身體都行）就把它整條吞掉；撞上比你長的蛇身就出局。電腦蛇分小弱、中等、強敵。時間到最長的贏，賺的星幣可以永久升級。',
+  desc:'控制星蛇吃星屑變長。碰到比你短的蛇（頭或身體都行）就整條吞掉；撞上比你長的蛇身就出局。電腦蛇個性各不相同：有的會獵殺你、有的會繞圈圍堵、有的留毒霧。星幣可以升級三條分支、搭配出戰天賦。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><path d="M16 54c8-14 20 4 28-10s-6-22 8-26" stroke="#5ee07a" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="52" cy="18" r="6" fill="#5ee07a"/><circle cx="54" cy="16" r="2" fill="#fff"/><circle cx="22" cy="24" r="4" fill="#ffd447"/><circle cx="56" cy="50" r="3" fill="#ff5a6e"/><path d="M30 60c4-2 8-2 12 0" stroke="#ff9fd2" stroke-width="6" fill="none" stroke-linecap="round"/>',
   prog(){const s=sLoad();return`<span class="new">${s.best?`最長 ${s.best} 節`:'對戰模式'}</span>`},
   lobby(pg,go,box,run){
     const s=sLoad();
     pg.innerHTML=`<div><b>${s.best}</b><small>最長紀錄</small></div><div class="sv"><b>✦ ${s.coin}</b><small>星幣</small></div><div><b>${s.wins}</b><small>拿下第一</small></div>`;
     go.textContent=s.runs?'再開一場':'開始對戰';go.onclick=run;
-    box.innerHTML=`<section class="chap"><h3><div><span>競技場</span>選一個開打</div></h3><div class="dxh">${SAR.map((a,i)=>{const ok=s.best>=a[2];
-        return`<button class="dxb${s.ar===i&&ok?' on':''}" data-a="${i}" ${ok?'':'disabled'} style="--hc:${a[3]}"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="${ok?a[3]:'#4a5d7c'}"/><path d="M10 26c6-8 12 2 20-8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg><b>${a[0]}</b><small>${ok?a[1]:`最長到 ${a[2]} 節解鎖`}</small></button>`}).join('')}</div></section>`+
-      `<section class="chap"><h3><div><span>永久升級</span>用星幣變強</div><small>✦ ${s.coin}</small></h3>${SUP.map(u=>{const lv=s.up[u[0]]|0,mx=lv>=u[3],c=sCost(u,lv);
-        return`<div class="dxu"><div><b>${u[1]} <small>Lv ${lv} / ${u[3]}</small></b><small>${u[2]}</small></div><button data-u="${u[0]}" ${mx||s.coin<c?'disabled':''}>${mx?'已滿':'✦ '+c}</button></div>`}).join('')}</section>`+
-      `<section class="chap"><h3><div><span>小訣竅</span>怎麼當蛇王</div></h3><p class="dxp">名字旁邊的數字是長度。比你短的蛇是獵物，直接撞上去就能吞掉，牠會散成一大堆星屑；比你長的蛇身千萬別碰。按住右下角「衝刺」可以加速，但會掉長度。強敵會繞到你前面截你，小弱只會亂逛。</p></section>`;
-    box.onclick=e=>{const a=e.target.closest('[data-a]'),u=e.target.closest('[data-u]'),s2=sLoad();
+    const card=(on,ok,col,attr,ic,t,d)=>`<button class="dxb${on?' on':''}" ${attr} ${ok?'':'disabled'} style="--hc:${col}"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="${ok?col:'#4a5d7c'}"/>${ic}</svg><b>${t}</b><small>${d}</small></button>`;
+    box.innerHTML=`<section class="chap"><h3><div><span>競技場</span>每一場的對手不一樣</div></h3><div class="dxh">${SAR.map((a,i)=>{const ok=s.best>=a[2];return card(s.ar===i&&ok,ok,a[3],`data-a="${i}"`,'<path d="M10 26c6-8 12 2 20-8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>',a[0],ok?a[1]:`最長到 ${a[2]} 節解鎖`)}).join('')}</div></section>`+
+      `<section class="chap"><h3><div><span>出戰天賦</span>選一個流派</div></h3><div class="dxh">${STAL.map((t,i)=>{const ok=t[2](s);return card(s.tal===i&&ok,ok,t[3],`data-t="${i}"`,'<path d="M20 9l3 8h8l-6 5 2 8-7-5-7 5 2-8-6-5h8z" fill="#fff"/>',t[0],ok?t[1]:t[4])}).join('')}</div></section>`+
+      SBR.map(([bn,bc,list])=>`<section class="chap"><h3><div><span style="color:${bc}">${bn}</span>永久升級</div><small>✦ ${s.coin}</small></h3>${list.map(u=>{const lv=s.up[u[0]]|0,mx=lv>=3,c=sCost(lv);
+        return`<div class="dxu"><div><b>${u[1]} <small>Lv ${lv} / 3</small></b><small>${u[2]}</small></div><button data-u="${u[0]}" ${mx||s.coin<c?'disabled':''}>${mx?'已滿':'✦ '+c}</button></div>`}).join('')}</section>`).join('')+
+      `<section class="chap"><h3><div><span>認識對手</span>名字前面就是牠的個性</div></h3><p class="dxp">亂逛：只會找星屑。膽小：看到比牠長的就衝刺逃跑。獵人：專找比牠短的蛇，會繞到你前面截你。圍堵：繞著獵物轉圈，把你困在牠身體裡。毒蛇：身後留紫色毒霧，碰到會一直掉長度。蛇王：又大又慢，吞掉牠星幣大豐收。名字綠色＝比你短可以吃，紅色＝比你長要躲。</p></section>`;
+    box.onclick=e=>{const a=e.target.closest('[data-a]'),t=e.target.closest('[data-t]'),u=e.target.closest('[data-u]'),s2=sLoad();
       if(a&&!a.disabled){s2.ar=+a.dataset.a;sSave(s2);beep(660,0.08);this.lobby(pg,go,box,run)}
-      else if(u&&!u.disabled){const d=SUP.find(x=>x[0]===u.dataset.u),lv=s2.up[d[0]]|0,c=sCost(d,lv);
-        if(s2.coin>=c&&lv<d[3]){s2.coin-=c;s2.up[d[0]]=lv+1;sSave(s2);[660,880].forEach((f,k)=>beep(f,0.1,'sine',0.06,k*0.07));this.lobby(pg,go,box,run)}}};
+      else if(t&&!t.disabled){s2.tal=+t.dataset.t;sSave(s2);beep(760,0.08);this.lobby(pg,go,box,run)}
+      else if(u&&!u.disabled){const k=u.dataset.u,lv=s2.up[k]|0,c=sCost(lv);
+        if(s2.coin>=c&&lv<3){s2.coin-=c;s2.up[k]=lv+1;sSave(s2);[660,880].forEach((f,k)=>beep(f,0.1,'sine',0.06,k*0.07));this.lobby(pg,go,box,run)}}};
   },
   start(n,el,ui){
-    const sv=sLoad();sv.runs++;sSave(sv);const ar=Math.min(sv.ar,SAR.length-1),up=sv.up;
+    const sv=sLoad();sv.runs++;sSave(sv);const ar=Math.min(sv.ar,SAR.length-1),U=k=>sv.up[k]|0,tal=STAL[sv.tal]&&STAL[sv.tal][2](sv)?sv.tal:0;
     const WW=1500,WH=1500,SPC=7,T=120;
-    const TIER=[['小弱',.78,2.6,180,0],['中等',.9,3.6,320,.25],['強敵',1,4.6,480,.8]];
-    const mix=[[0,0,0,0,0,1,1,2],[0,0,0,1,1,1,2,2],[0,1,1,1,2,2,2,2]][ar];
+    const TIER=[['小',.8,2.8,180],['中',.92,3.8,320],['大',1,4.6,480]];
+    const BEH={wander:'亂逛',coward:'膽小',hunter:'獵人',coil:'圍堵',poison:'毒蛇',king:'蛇王'};
+    const roster=[[['wander',0],['wander',0],['coward',0],['coward',1],['wander',1],['hunter',1],['wander',0],['coward',0]],
+      [['wander',0],['coward',1],['hunter',1],['coil',1],['poison',1],['poison',2],['hunter',2],['coward',0]],
+      [['hunter',1],['coil',1],['poison',1],['coil',2],['hunter',2],['coward',1],['poison',2],['king',2]]][ar];
     const NMS=['咕嚕','啾啾','阿肥','小捲','嘶嘶','毛毛','翠翠','焰焰','金金','藍藍','布丁','麻糬'];
     const COLS=[['#ff5a6e','#ffb0b8'],['#ffd447','#fff0a0'],['#3ad0ff','#b0ecff'],['#b06bff','#e0c0ff'],['#ff9f40','#ffd8a8'],['#ff7ad9','#ffc8ee'],['#4f7bff','#b8c8ff'],['#f4f4f4','#9aa7c0']];
-    const F=[];const food=(x,y,v,c)=>F.push({x,y,v:v||1,c:c||pick(Math.random,['#ffd447','#5ee07a','#3ad0ff','#ff9fd2','#ff9f40','#b06bff']),r:v>1?5:3.2,t:Math.random()*6});
+    const F=[],PZ=[];const food=(x,y,v,c)=>F.push({x,y,v:v||1,c:c||pick(Math.random,['#ffd447','#5ee07a','#3ad0ff','#ff9fd2','#ff9f40','#b06bff']),r:v>1?5:3.2,t:Math.random()*6});
     for(let i=0;i<420;i++)food(30+Math.random()*(WW-60),30+Math.random()*(WH-60));
-    const mk=(x,y,a,len,o)=>{const s={x,y,a,len,pts:[],sp:105,turn:3,alive:1,kills:0,boost:0,acc:0,...o};for(let i=0;i<len*1.2;i++)s.pts.push([x-Math.cos(a)*i*SPC,y-Math.sin(a)*i*SPC]);return s};
-    const me=mk(WW/2,WH/2,-Math.PI/2,10+(up.len|0)*4,{nm:'你',me:1,prot:5,c:['#5ee07a','#c8ffd0'],turn:5.2,sk:1});
+    const mk=(x,y,a,len,o)=>{const s={x,y,a,len,pts:[],turn:3,alive:1,kills:0,boost:0,acc:0,...o};for(let i=0;i<len*1.2;i++)s.pts.push([x-Math.cos(a)*i*SPC,y-Math.sin(a)*i*SPC]);return s};
+    const me=mk(WW/2,WH/2,-Math.PI/2,10+U('len')*4,{nm:'你',me:1,prot:5,shield:U('shield')>=3?2:U('shield')?1:0,split:tal===2?1:0,c:['#5ee07a','#c8ffd0'],turn:5.2,sk:1});
     const S=[me];shuffle(Math.random,NMS);
-    mix.forEach((t,i)=>{const [tn,sk,tr,rg,hunt]=TIER[t];const a=Math.random()*6.28,d=380+Math.random()*300;
-      S.push(mk(clamp(WW/2+Math.cos(a)*d,80,WW-80),clamp(WH/2+Math.sin(a)*d,80,WH-80),Math.random()*6.28,[6,11,15][t]+Math.floor(Math.random()*5),{nm:`${tn}・${NMS[i]}`,tier:t,sk,turn:tr,rg,hunt:hunt*(ar?1:.45),c:COLS[i%COLS.length],think:0,tx:0,ty:0}))});
-    const rad=s=>7+Math.min(9,s.len/14);
-    let left=T,done=0,boostBtn=false,gold=0;const cam={x:me.x,y:me.y,z:1};
-    const kill=(v,by)=>{v.alive=0;const st=Math.max(1,Math.floor(v.pts.length/Math.max(1,v.len*1.2)*1));
-      for(let i=0;i<v.pts.length;i+=2){const p=v.pts[i];food(p[0]+(Math.random()-.5)*10,p[1]+(Math.random()-.5)*10,2,v.c[0])}
-      if(by){by.kills++;by.len+=Math.ceil(v.len*.35)}
-      if(by===me){gold+=3+v.tier*4;const [sx,sy]=scr(v.x,v.y);PX.burst(sx,sy,v.c[0],34,280,4);JOY.pop(`吞掉 ${v.nm}！`,v.c[0],`+${Math.ceil(v.len*.35)} 節・✦ ${3+v.tier*4}`);beep(1320,0.2,'sine',0.07);[880,1100].forEach((f,k)=>beep(f,0.1,'sine',0.05,k*.08))}
-      if(!v.me){v.respawn=4}};
+    roster.forEach(([b,t],i)=>{const [,sk,tr,rg]=TIER[t];const a=Math.random()*6.28,d=380+Math.random()*300;const king=b==='king';
+      S.push(mk(clamp(WW/2+Math.cos(a)*d,80,WW-80),clamp(WH/2+Math.sin(a)*d,80,WH-80),Math.random()*6.28,king?70:[6,11,15][t]+Math.floor(Math.random()*5),
+        {nm:king?'蛇王・'+NMS[i]:`${BEH[b]}・${NMS[i]}`,beh:b,tier:t,sk:king?.72:sk,turn:king?2:tr,rg,c:king?['#ffd447','#ff9f40']:b==='poison'?['#8a4bd0','#c8a0ff']:COLS[i%COLS.length],think:0,tx:0,ty:0,orb:Math.random()*6,pz:0}))});
+    const rad=s=>(s.beh==='king'?10:7)+Math.min(9,s.len/14);
+    let left=T,done=0,boostBtn=false,gold=0,rage=tal===0?2:0,magT=10;const cam={x:me.x,y:me.y,z:1};
     const scr=(x,y)=>[(x-cam.x)*cam.z+200,(y-cam.y)*cam.z+330];
+    const eatT=s=>s.me?.95+.04*U('fang'):.95;
+    function kill(v,by){
+      if(v.me&&v.shield>0){v.shield--;v.prot=U('shield')>=2?3:1.5;const [sx,sy]=scr(v.x,v.y);PX.ring(sx,sy,'#9be7ff',60);JOY.pop('星盾擋下了！','#9be7ff',`還剩 ${v.shield} 層`);beep(1200,0.15,'sine',0.06);v.a+=Math.PI;return}
+      v.alive=0;for(let i=0;i<v.pts.length;i+=2){const p=v.pts[i];food(p[0]+(Math.random()-.5)*10,p[1]+(Math.random()-.5)*10,v.beh==='king'?3:2,v.c[0])}
+      if(by){by.kills++;by.len+=Math.ceil(v.len*(by.me?.35+.1*U('digest'):.35))}
+      if(by===me){const g=(v.beh==='king'?30:3+v.tier*4);gold+=g;sv.kills++;const [sx,sy]=scr(v.x,v.y);PX.burst(sx,sy,v.c[0],34,280,4);JOY.pop(`吞掉 ${v.nm}！`,v.c[0],`+${Math.ceil(v.len*(.35+.1*U('digest')))} 節・✦ ${g}`);beep(1320,0.2,'sine',0.07);if(tal===0)rage=4}
+      if(v.me&&v.split){v.split=0;Object.assign(v,mk(80+Math.random()*(WW-160),80+Math.random()*(WH-160),Math.random()*6,Math.max(8,Math.ceil(v.len/2)),{}),{alive:1,prot:3});JOY.pop('分裂復活！','#5ee07a','留下一半長度');return}
+      if(v.me&&!done){done=1;const [sx,sy]=scr(v.x,v.y);PX.burst(sx,sy,'#5ee07a',40,300,5);beep(160,0.4,'sawtooth',0.06);setTimeout(()=>finish(false,`被 ${by?by.nm:'毒霧'} 吞掉了`),900)}
+      if(!v.me)v.respawn=4}
     const steer=(s,ta,dt)=>{let d=ta-s.a;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;s.a+=clamp(d,-s.turn*dt,s.turn*dt)};
+    const seen=q=>!(q.me&&(me.prot>0||(tal===1&&A.t<25)));
     const A=arena(el,{
       update(dt){
-        if(!done)left-=dt;if(me.prot>0)me.prot-=dt;
-        /* 玩家：拖曳方向 */
+        if(!done)left-=dt;if(me.prot>0)me.prot-=dt;if(rage>0)rage-=dt;
+        if(tal===3&&me.alive&&(magT-=dt)<=0){magT=10;for(const f of F){const d=hyp(f.x-me.x,f.y-me.y);if(d<220){f.x=me.x+(f.x-me.x)*.2;f.y=me.y+(f.y-me.y)*.2}}const [sx,sy]=scr(me.x,me.y);PX.ring(sx,sy,'#ffd447',120);beep(980,0.1,'sine',0.05)}
         if(me.alive&&A.ptr.down&&!inR(A.ptr.sx,A.ptr.sy,[300,540,92,92])){const dx=A.ptr.x-A.ptr.sx,dy=A.ptr.y-A.ptr.sy;if(hyp(dx,dy)>8)steer(me,Math.atan2(dy,dx),dt)}
-        me.boost=boostBtn&&me.len>8;
+        me.boost=(boostBtn||rage>0&&boostBtn)&&me.len>8;
         for(const s of S){
-          if(!s.alive){if(s.respawn!==undefined&&(s.respawn-=dt)<=0){const a=Math.random()*6.28,x=80+Math.random()*(WW-160),y=80+Math.random()*(WH-160);Object.assign(s,mk(x,y,a,[7,12,18][s.tier]+Math.floor(Math.random()*5),{}),{alive:1,respawn:undefined,kills:s.kills,nm:s.nm,c:s.c,tier:s.tier,sk:s.sk,turn:s.turn,rg:s.rg,hunt:s.hunt,think:0})}continue}
-          if(!s.me){/* 電腦 */
-            if((s.think-=dt)<=0){s.think=.25;let best=-1;s.tx=s.x+Math.cos(s.a)*100;s.ty=s.y+Math.sin(s.a)*100;
+          if(!s.alive){if(s.respawn!==undefined&&(s.respawn-=dt)<=0){const x=80+Math.random()*(WW-160),y=80+Math.random()*(WH-160);Object.assign(s,mk(x,y,Math.random()*6.28,s.beh==='king'?50:[6,11,15][s.tier]+Math.floor(Math.random()*5),{}),{alive:1,respawn:undefined,think:0})}continue}
+          if(!s.me){
+            if((s.think-=dt)<=0){s.think=s.beh==='wander'?.6:.25;let best=-1;s.tx=s.x+Math.cos(s.a)*100;s.ty=s.y+Math.sin(s.a)*100;s.boost=0;
               for(const f of F){const d=Math.abs(f.x-s.x)+Math.abs(f.y-s.y);if(d<s.rg){const v=f.v/(d+30);if(v>best){best=v;s.tx=f.x;s.ty=f.y}}}
               for(const q of S)if(q!==s&&q.alive){const d=hyp(q.x-s.x,q.y-s.y);
-                if(q.len<s.len*.9&&d<s.rg&&A.t>8&&!(q.me&&me.prot>0)&&Math.random()<s.hunt){s.tx=q.x+Math.cos(q.a)*40;s.ty=q.y+Math.sin(q.a)*40;s.boost=s.tier===2&&d<160&&s.len>14}
-                else if(q.len>s.len){for(let i=0;i<q.pts.length;i+=4){const p=q.pts[i];if(Math.abs(p[0]-s.x)<55&&Math.abs(p[1]-s.y)<55){s.tx=s.x-(p[0]-s.x)*3;s.ty=s.y-(p[1]-s.y)*3;break}}}}
-              if(s.x<70)s.tx=s.x+200;if(s.x>WW-70)s.tx=s.x-200;if(s.y<70)s.ty=s.y+200;if(s.y>WH-70)s.ty=s.y-200;
-              if(Math.random()<.3)s.boost=0}
-            steer(s,Math.atan2(s.ty-s.y,s.tx-s.x),dt)}
-          const sp=(s.boost?190:105)*(s.sk||1)*(1+Math.min(.25,s.len/400));
-          if(s.boost){s.acc+=dt*(s.me?2.2*(1-.15*(up.boost|0)):2.2);if(s.acc>=1){s.acc--;s.len--;const p=s.pts[s.pts.length-1];if(p)food(p[0],p[1],1,s.c[0])}}
+                if(q.len>s.len){if(s.beh==='coward'&&d<220){s.tx=s.x-(q.x-s.x)*2;s.ty=s.y-(q.y-s.y)*2;s.boost=s.len>9;break}
+                  for(let i=0;i<q.pts.length;i+=4){const p=q.pts[i];if(Math.abs(p[0]-s.x)<55&&Math.abs(p[1]-s.y)<55){s.tx=s.x-(p[0]-s.x)*3;s.ty=s.y-(p[1]-s.y)*3;break}}}
+                else if(q.len<s.len*.9&&d<s.rg&&A.t>8&&seen(q)){
+                  if(s.beh==='hunter'){s.tx=q.x+Math.cos(q.a)*60;s.ty=q.y+Math.sin(q.a)*60;s.boost=d<170&&s.len>14;break}
+                  if(s.beh==='coil'&&s.len>q.len*1.4){s.orb+=.5;const R=40+s.len*1.6;s.tx=q.x+Math.cos(s.orb)*R*.5;s.ty=q.y+Math.sin(s.orb)*R*.5;break}}}
+              if(s.x<70)s.tx=s.x+200;if(s.x>WW-70)s.tx=s.x-200;if(s.y<70)s.ty=s.y+200;if(s.y>WH-70)s.ty=s.y-200}
+            steer(s,Math.atan2(s.ty-s.y,s.tx-s.x),dt);
+            if(s.beh==='poison'&&(s.pz-=dt)<=0){s.pz=.35;const p=s.pts[Math.min(s.pts.length-1,6)];if(p)PZ.push({x:p[0],y:p[1],t:6,by:s})}}
+          const fast=s.me?1+.1*U('dash'):1;
+          const sp=(s.boost||(s.me&&rage>0&&boostBtn)?190*fast:105)*(s.sk||1)*(1+Math.min(.25,s.len/400));
+          if(s.boost&&!(s.me&&rage>0)){s.acc+=dt*(s.me?2.2*(1-.2*U('dash')):2.2);if(s.acc>=1){s.acc--;s.len--;const p=s.pts[s.pts.length-1];if(p)food(p[0],p[1],1,s.c[0])}}
           s.x+=Math.cos(s.a)*sp*dt;s.y+=Math.sin(s.a)*sp*dt;
           if(s.x<8||s.y<8||s.x>WW-8||s.y>WH-8){s.x=clamp(s.x,8,WW-8);s.y=clamp(s.y,8,WH-8);s.a+=Math.PI*.6}
           const h=s.pts[0];if(hyp(s.x-h[0],s.y-h[1])>=SPC)s.pts.unshift([s.x,s.y]);while(s.pts.length>s.len*1.2)s.pts.pop();
-          /* 吃星屑 */
-          const R=rad(s)+(s.me?6+(up.mag|0)*6:4);
+          const R=rad(s)+(s.me?6+U('mag')*6:4);
           for(let i=F.length-1;i>=0;i--){const f=F[i];const dx=f.x-s.x,dy=f.y-s.y;if(Math.abs(dx)<R+20&&Math.abs(dy)<R+20){const d=hyp(dx,dy);
-            if(d<R){F.splice(i,1);s.acc-=f.v*.35;while(s.acc<0){s.acc+=1;s.len++}if(s.me&&Math.random()<.25)beep(900+Math.random()*300,0.03,'sine',0.02)}
-            else if(s.me&&d<R+20){f.x-=dx/d*120*dt;f.y-=dy/d*120*dt}}}}
-        /* 碰撞：碰到比你短的蛇就吞掉；頭撞上比你長的蛇身就出局 */
-        for(const s of S){if(!s.alive)continue;const r1=rad(s);
-          for(const q of S){if(q===s||!q.alive)continue;const r2=rad(q);if(Math.abs(q.x-s.x)>q.pts.length*SPC+40||Math.abs(q.y-s.y)>q.pts.length*SPC+40)continue;
+            if(d<R){F.splice(i,1);const v=f.v*(s.me&&Math.random()<.15*U('dbl')?2:1);s.acc-=v*.35;while(s.acc<0){s.acc+=1;s.len++}if(s.me&&Math.random()<.25)beep(900+Math.random()*300,0.03,'sine',0.02)}
+            else if(s.me&&d<R+20){f.x-=dx/d*120*dt;f.y-=dy/d*120*dt}}}
+          /* 毒霧 */
+          if(s.beh!=='poison'&&!(s.me&&U('slim')>=1))for(const z of PZ)if(Math.abs(z.x-s.x)<14&&Math.abs(z.y-s.y)<14){s.pzT=(s.pzT||0)+dt;if(s.pzT>.3){s.pzT=0;s.len--;if(s.me){const [sx,sy]=scr(s.x,s.y);PX.txt(sx,sy-20,'中毒 -1','#c8a0ff',13)}if(s.len<4)kill(s,z.by)}break}}
+        for(let i=PZ.length-1;i>=0;i--)if((PZ[i].t-=dt)<=0)PZ.splice(i,1);
+        for(const s of S){if(!s.alive)continue;const r1=rad(s)*(s.me?1-.08*U('slim'):1);
+          for(const q of S){if(q===s||!q.alive)continue;const r2=rad(q)*(q.me?1-.08*U('slim'):1);if(Math.abs(q.x-s.x)>q.pts.length*SPC+40||Math.abs(q.y-s.y)>q.pts.length*SPC+40)continue;
             for(let i=0;i<q.pts.length;i+=2){const p=q.pts[i];if(Math.abs(p[0]-s.x)<r1+r2&&Math.abs(p[1]-s.y)<r1+r2&&hyp(p[0]-s.x,p[1]-s.y)<(r1+r2)*.8){
-              if(q.len<s.len*.95){if(!(q.me&&me.prot>0))kill(q,s)}else if(s.len<q.len*.95&&!(s.me&&me.prot>0)){kill(s,q);if(s.me&&!done){done=1;const [sx,sy]=scr(s.x,s.y);PX.burst(sx,sy,'#5ee07a',40,300,5);beep(160,0.4,'sawtooth',0.06);setTimeout(()=>finish(false,`被 ${q.nm} 吞掉了`),900)}}
+              if(q.len<s.len*eatT(s)){if(!(q.me&&me.prot>0))kill(q,s)}else if(s.len<q.len*eatT(q)&&!(s.me&&me.prot>0))kill(s,q);
               break}}
             if(!s.alive)break}}
         for(const f of F)f.t+=dt;
@@ -3718,25 +3773,26 @@ const serpent={id:'serpent',cat:'act',endless:true,name:'星蛇大亂鬥',color:
         c.fillStyle=pattern(c,'serpbg',90,78,(x,w,h)=>{x.fillStyle='#101830';x.fillRect(0,0,w,h);x.strokeStyle='#1f2c4f';x.lineWidth=2;const hx=(cx,cy)=>{x.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3+Math.PI/6;x.lineTo(cx+Math.cos(a)*24,cy+Math.sin(a)*24)}x.closePath();x.stroke()};hx(22,26);hx(67,65);hx(67,-13);x.fillStyle='#ffffff10';x.beginPath();x.arc(22,26,8,0,7);x.fill()});
         c.fillRect(0,0,WW,WH);c.lineWidth=10;c.strokeStyle='#ff5a6e88';c.strokeRect(0,0,WW,WH);
         const vx0=cam.x-220/z,vx1=cam.x+220/z,vy0=cam.y-350/z,vy1=cam.y+330/z;
+        for(const p of PZ){if(p.x<vx0||p.x>vx1||p.y<vy0||p.y>vy1)continue;c.globalAlpha=Math.min(.5,p.t/6);D.ci(c,p.x,p.y,13,'#8a4bd0');c.globalAlpha=1}
         for(const f of F){if(f.x<vx0||f.x>vx1||f.y<vy0||f.y>vy1)continue;const p=1+Math.sin(f.t*4)*.2;c.globalAlpha=.25;D.ci(c,f.x,f.y,f.r*2.2*p,f.c);c.globalAlpha=1;D.ci(c,f.x,f.y,f.r*p,f.c)}
-        for(const s of S){if(!s.alive)continue;const r=rad(s);
-          for(let i=s.pts.length-1;i>=0;i-=1){const p=s.pts[i];if(p[0]<vx0-20||p[0]>vx1+20||p[1]<vy0-20||p[1]>vy1+20)continue;D.ci(c,p[0],p[1],r*(i>s.pts.length-6?.7+.3*(s.pts.length-i)/6:1),(i>>1)%3?s.c[0]:s.c[1])}
-          if(s.boost){c.globalAlpha=.35;D.ci(c,s.x,s.y,r*1.8,s.c[1]);c.globalAlpha=1}
-          if(s.me&&s.prot>0){c.globalAlpha=.3+.2*Math.sin(A.t*10);D.ci(c,s.x,s.y,r*2.4,'#9be7ff');c.globalAlpha=1}const ex=Math.cos(s.a),ey=Math.sin(s.a);D.ci(c,s.x,s.y,r*1.1,s.c[0]);
-          for(const k of[-1,1]){const px=s.x+ex*r*.35-ey*r*.5*k,py=s.y+ey*r*.35+ex*r*.5*k;D.ci(c,px,py,r*.38,'#fff');D.ci(c,px+ex*r*.12,py+ey*r*.12,r*.2,'#111')}
-          D.tx(c,`${s.nm} ${s.len}`,s.x,s.y-r-12,Math.max(11,10/z),s.me?'#fff':(s.len<me.len*.95?'#9be7a0':s.len>me.len*1.05?'#ff8fa3':'#ffd447'))}
+        for(const s of S){if(!s.alive)continue;const r=rad(s);if(s.me&&tal===1&&A.t<25)c.globalAlpha=.55;
+          for(let i=s.pts.length-1;i>=0;i--){const p=s.pts[i];if(p[0]<vx0-20||p[0]>vx1+20||p[1]<vy0-20||p[1]>vy1+20)continue;D.ci(c,p[0],p[1],r*(i>s.pts.length-6?.7+.3*(s.pts.length-i)/6:1),(i>>1)%3?s.c[0]:s.c[1])}
+          if(s.boost||(s.me&&rage>0&&boostBtn)){c.globalAlpha=.35;D.ci(c,s.x,s.y,r*1.8,s.c[1]);c.globalAlpha=1}
+          if(s.me&&(s.prot>0||s.shield)){c.globalAlpha=s.prot>0?.3+.2*Math.sin(A.t*10):.18;D.ci(c,s.x,s.y,r*2.2,'#9be7ff');c.globalAlpha=1}
+          const ex=Math.cos(s.a),ey=Math.sin(s.a);D.ci(c,s.x,s.y,r*1.1,s.c[0]);if(s.beh==='king')for(let k=-1;k<=1;k++)D.ci(c,s.x-ey*k*r*.6-ex*r*.6,s.y+ex*k*r*.6-ey*r*.6,r*.3,'#ffd447');
+          for(const k of[-1,1]){const px=s.x+ex*r*.35-ey*r*.5*k,py=s.y+ey*r*.35+ex*r*.5*k;D.ci(c,px,py,r*.38,'#fff');D.ci(c,px+ex*r*.12,py+ey*r*.12,r*.2,s.beh==='hunter'||s.beh==='coil'?'#c00':'#111')}
+          c.globalAlpha=1;D.tx(c,`${s.nm} ${s.len}`,s.x,s.y-r-12,Math.max(11,10/z),s.me?'#fff':(s.len<me.len*eatT(me)?'#9be7a0':s.len>me.len*1.05?'#ff8fa3':'#ffd447'))}
         c.restore();
-        /* 排行榜 */
         const rk=[...S].filter(s=>s.alive).sort((a,b)=>b.len-a.len).slice(0,5);D.rr(c,10,8,190,20+rk.length*16,12,'#0a1222cc');
         rk.forEach((s,i)=>D.tx(c,`${i+1}. ${s.nm} ${s.len}`,20,22+i*16,12,s.me?'#5ee07a':'#dfeaf7','left'));
         D.rr(c,300,8,90,40,12,'#0a1222cc');D.tx(c,`${Math.ceil(Math.max(0,left))} 秒`,345,22,16,left<15?'#ff8fa3':'#ffcf8a');D.tx(c,`✦ ${gold+Math.floor(me.len/6)}`,345,40,12,'#ffd447');
-        /* 衝刺鈕 */
+        D.tx(c,`${STAL[tal][0]}${me.shield?`・星盾 ${me.shield}`:''}${rage>0?'・狂暴中':''}${tal===1&&A.t<25?`・隱身 ${Math.ceil(25-A.t)}`:''}`,20,36+rk.length*16,11,'#c8b8ff','left');
         boostBtn=A.ptr.down&&inR(A.ptr.sx,A.ptr.sy,[300,540,92,92]);
-        D.ci(c,346,586,40,boostBtn?'#5ee07a':'#0a1222cc');D.tx(c,'衝刺',346,586,16,boostBtn?'#0a1222':'#5ee07a');
+        D.ci(c,346,586,40,boostBtn?'#5ee07a':'#0a1222cc');D.tx(c,rage>0?'免費衝刺':'衝刺',346,586,rage>0?13:16,boostBtn?'#0a1222':rage>0?'#ff5a6e':'#5ee07a');
         if(A.ptr.down&&!boostBtn){c.save();c.globalAlpha=.5;c.beginPath();c.arc(A.ptr.sx,A.ptr.sy,32,0,7);c.lineWidth=3;c.strokeStyle='#ffffff55';c.stroke();const dx=A.ptr.x-A.ptr.sx,dy=A.ptr.y-A.ptr.sy,d=Math.min(32,hyp(dx,dy))/(hyp(dx,dy)||1);D.ci(c,A.ptr.sx+dx*d,A.ptr.sy+dy*d,13,'#ffffff');c.restore()}
         if(A.t<4)D.tx(c,'按住往想去的方向拖；綠色名字的蛇比你短，撞上去吞掉！',200,500,13,'#fff');
       }});
-    function finish(win,why){if(A.done)return;const s=sLoad();const g2=gold+Math.floor(me.len/6);s.coin+=g2;const nb=me.len>s.best;if(nb)s.best=me.len;if(win)s.wins++;sSave(s);
+    function finish(win,why){if(A.done)return;const s=sLoad();const g2=Math.round((gold+Math.floor(me.len/6))*(1+.25*U('gold')));s.coin+=g2;s.kills=Math.max(s.kills,sv.kills);const nb=me.len>s.best;if(nb)s.best=me.len;if(win)s.wins++;sSave(s);
       const rk=[...S].sort((a,b)=>b.len-a.len),pos=rk.indexOf(me)+1;const txt=`${why}・長度 ${me.len}${nb?'（新紀錄）':''}・吞掉 ${me.kills} 條蛇・第 ${pos} 名・賺到 ✦ ${g2}`;
       A.end(ui,win,me.kills>=3?3:2,txt,win?'':`第 ${pos} 名`)}
     return{_S:S,destroy:A.stop,gift(){if(A.done)return'';me.len+=8;return'星蛇多長 8 節'}};
@@ -5212,7 +5268,7 @@ $('ohome').onclick=()=>home();$('lvback').onclick=()=>home();
 
 GAMES.push(drip);GAMES.push(serpent);
 home();
-const APP_VER='v22';
+const APP_VER='v23';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
