@@ -32,6 +32,13 @@ h1{font-size:38px;line-height:1.05;margin:2px 0 0;letter-spacing:.04em}
 .sum{text-align:right;background:var(--ucard);border-radius:16px;padding:8px 14px;box-shadow:0 0 0 1px #2c4570 inset,0 8px 24px #0006}
 .sum b{display:block;font-size:20px;color:var(--glow);line-height:1.2}
 .sum small{font-size:12px;color:var(--udim)}
+.gc{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.cards.ed .gc{touch-action:none;animation:jig .35s infinite alternate}
+.cards.ed .gc.drag{animation:none;z-index:9;opacity:.92;box-shadow:0 14px 34px #000a;transition:none}
+@keyframes jig{from{rotate:-1.2deg}to{rotate:1.2deg}}
+.edbar{display:none;position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 8px 24px #000a;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;border-radius:14px;background:var(--ucard);color:var(--udim);font-size:14px}
+.edbar.on{display:flex}
+.edbar button{min-height:34px;padding:0 16px;border-radius:999px;background:var(--uink);color:var(--ubg);font-weight:700}
 .tabs{display:flex;gap:8px;margin:0 0 14px;overflow-x:auto}
 .tabs button{flex:none;min-height:38px;padding:0 16px;border-radius:999px;background:var(--ucard);color:var(--udim);font-size:15px;box-shadow:0 0 0 1px #2c4570 inset,0 8px 24px #0006}
 .tabs button.on{background:var(--uink);color:var(--ubg);font-weight:700}
@@ -301,6 +308,7 @@ h1{font-size:38px;line-height:1.05;margin:2px 0 0;letter-spacing:.04em}
       <div class="sum"><button id="cfg" class="rb" aria-label="存檔與雲端同步" style="margin-bottom:6px;margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 010-8 5.5 5.5 0 0110.6 1.5A3.4 3.4 0 0117 18z"/></svg></button><b id="sumstar">★ 0</b><small id="sumdone">0 關</small></div>
     </header>
     <div class="tabs" id="tabs"></div>
+    <div class="edbar" id="edbar"><span>拖曳卡片調整位置</span><button id="eddone">完成</button></div>
     <div class="cards" id="cards"></div>
   </div>
 </section>
@@ -2874,7 +2882,11 @@ window.addEventListener('online',()=>{if(localStorage.getItem('puzzlebox.sync.on
 
 
 function show(id){for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);$('ov').classList.remove('on')}
-let tab='all';
+let tab='all',editing=false;
+const OKEY='puzzlebox.order';
+let order=[];try{const o=JSON.parse(localStorage.getItem(OKEY));if(Array.isArray(o))order=o}catch(e){}
+const sortedGames=()=>{const i=g=>{const k=order.indexOf(g.id);return k<0?1e6:k};return GAMES.map((g,k)=>[g,k]).sort((a,b)=>i(a[0])-i(b[0])||a[1]-b[1]).map(x=>x[0])};
+const saveOrder=ids=>{order=ids;try{localStorage.setItem(OKEY,JSON.stringify(order))}catch(e){}};
 const CATS=[['all','全部',g=>true],['puz','益智解謎',g=>g.cat!=='act'],['act','動作策略',g=>g.cat==='act']];
 const prog=g=>{const b=best(g);return{done:Object.keys(b).length,stars:Object.values(b).reduce((a,v)=>a+v,0)}};
 function home(){
@@ -2883,12 +2895,32 @@ function home(){
   $('sumstar').textContent=`★ ${ss}`;$('sumdone').textContent=`已過 ${sd} / ${GAMES.length*TOTAL} 關`;
   $('tabs').innerHTML=CATS.map(([id,name,f])=>`<button data-c="${id}" class="${id===tab?'on':''}">${name} ${GAMES.filter(f).length}</button>`).join('');
   const f=CATS.find(c=>c[0]===tab)[2];
-  $('cards').innerHTML=GAMES.map((g,k)=>{if(!f(g))return'';const p=prog(g);
-    return `<button class="gc" data-k="${k}" style="--ac:${g.color}"><span class="ic"><svg viewBox="0 0 76 76" aria-hidden="true">${g.icon}</svg></span><b>${g.name}</b><span class="pg">${p.done?`<span class="pb"><i style="width:${p.done/TOTAL*100}%"></i></span>${p.done}/${TOTAL}`:'<span class="new">開始玩</span>'}</span></button>`}).join('');
+  $('cards').innerHTML=sortedGames().map(g=>{if(!f(g))return'';const p=prog(g);
+    return `<button class="gc" data-id="${g.id}" style="--ac:${g.color}"><span class="ic"><svg viewBox="0 0 76 76" aria-hidden="true">${g.icon}</svg></span><b>${g.name}</b><span class="pg">${p.done?`<span class="pb"><i style="width:${p.done/TOTAL*100}%"></i></span>${p.done}/${TOTAL}`:'<span class="new">開始玩</span>'}</span></button>`}).join('');
+  $('cards').classList.toggle('ed',editing);$('edbar').classList.toggle('on',editing);
   show('home');
 }
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b){tab=b.dataset.c;home()}});
-$('cards').addEventListener('click',e=>{const b=e.target.closest('.gc');if(b)levels(GAMES[+b.dataset.k])});
+$('cards').addEventListener('click',e=>{const b=e.target.closest('.gc');if(b&&!editing)levels(GAMES.find(g=>g.id===b.dataset.id))});
+$('eddone').onclick=()=>{editing=false;home()};
+(()=>{const box=$('cards');let tm=0,dr=null,sx=0,sy=0,gx=0,gy=0,lp=0;
+  const place=(px,py)=>{dr.style.transform='none';const r=dr.getBoundingClientRect();dr.style.transform=`translate(${px-gx-(r.left+r.width/2)}px,${py-gy-(r.top+r.height/2)}px)`};
+  box.addEventListener('pointerdown',e=>{const c=e.target.closest('.gc');if(!c)return;sx=e.clientX;sy=e.clientY;
+    const begin=()=>{if(!editing){editing=true;box.classList.add('ed');$('edbar').classList.add('on');lp=Date.now()}
+      dr=c;const r=c.getBoundingClientRect();gx=sx-(r.left+r.width/2);gy=sy-(r.top+r.height/2);c.classList.add('drag');c.style.pointerEvents='none';try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}place(sx,sy)};
+    clearTimeout(tm);if(editing)begin();else tm=setTimeout(begin,380)});
+  addEventListener('pointermove',e=>{if(!dr){if(tm&&Math.hypot(e.clientX-sx,e.clientY-sy)>10){clearTimeout(tm);tm=0}return}
+    const o=document.elementFromPoint(e.clientX,e.clientY),t=o&&o.closest&&o.closest('.gc');
+    if(t&&t!==dr&&t.parentNode===box){const kids=[...box.children];box.insertBefore(dr,kids.indexOf(t)>kids.indexOf(dr)?t.nextSibling:t)}
+    place(e.clientX,e.clientY)});
+  addEventListener('touchmove',e=>{if(dr&&e.cancelable)e.preventDefault()},{passive:false});
+  const end=()=>{clearTimeout(tm);tm=0;if(!dr)return;dr.classList.remove('drag');dr.style.pointerEvents='';dr.style.transform='';dr=null;
+    const vis=[...box.children].map(x=>x.dataset.id);
+    // 可見卡片依新順序，重新放回它們原本佔的位置
+    const all=sortedGames().map(g=>g.id),slots=all.map((id,i)=>vis.includes(id)?i:-1).filter(i=>i>=0),res=all.slice();slots.forEach((p,i)=>res[p]=vis[i]);saveOrder(res)};
+  addEventListener('pointerup',end);addEventListener('pointercancel',end);
+  box.addEventListener('contextmenu',e=>e.preventDefault());
+})();
 const CHAP=['淺灘','珊瑚礁','海草林','沉船灣','深淵','海溝'];
 const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
 const RX=[11,30,50,70,89],RY=[30,76];
