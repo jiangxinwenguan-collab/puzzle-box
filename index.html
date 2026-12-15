@@ -3030,6 +3030,8 @@ const drip={id:'drip',cat:'act',endless:true,name:'彈珠瀑布',color:'#ffb84d'
       }});
     startWave();
     return{destroy(){bank();A.stop()},_s:()=>({wave,wall,phase,ammo,kills,coins,cups:rows.map(r=>r.lock?[]:r.cups.map(c=>[Math.round(c.x),c.m])),M:M.length,B:B.length}),_pick:choose};
+  }};
+
 /* 34 領主遠征：數字門行軍。左右拖動帶隊穿門（+ × 加兵、− ÷ 減兵），擊破攔路敵軍，閃過陷阱，攻下城堡；拿金幣升級領地建築 */
 const LKEY='puzzlebox.lord';
 const LBLD=[{k:'兵營',d:'起始兵力',f:lv=>`${5+lv*3} 人`},{k:'鍛造所',d:'每名士兵戰力',f:lv=>`×${(1+lv*.15).toFixed(2)}`},{k:'農莊',d:'金幣收入',f:lv=>`+${lv*20}%`},{k:'號角塔',d:'援軍號角',f:lv=>lv?`+${lv*8} 人`:'未解鎖'}];
@@ -3048,7 +3050,7 @@ const lCost=lv=>Math.round(30*Math.pow(1.55,lv));
 const lApply=(c,o)=>o[0]==='+'?c+o[1]:o[0]==='−'?c-o[1]:o[0]==='×'?c*o[1]:Math.ceil(c/o[1]);
 const lGood=o=>o[0]==='+'||o[0]==='×';
 /* 關卡產生：門、敵軍、陷阱、金幣，並用最佳路線推算守軍人數 */
-function lGen(n){
+function lordGen(n){
   const r=rng(n*131+17),L=1500+n*45,S=[];let y=430,c=5,k=0;
   while(y<L-320){
     const p=r();let t;
@@ -3148,7 +3150,7 @@ const lord={id:'lord',cat:'act',name:'領主遠征',color:'#ffb703',
   desc:'出征前用金幣升級領地建築。行軍時左右拖動帶著部隊穿過數字門：藍色的「+」「×」會加兵，紅色的「−」「÷」會減兵，要算算哪邊比較划算。撞上敵軍會互相消耗，閃開鋸片和滾木，最後兵力比守軍多就攻下城堡。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#3d6b34"/><rect x="24" y="8" width="28" height="60" fill="#c9a46a"/><rect x="12" y="16" width="24" height="12" rx="3" fill="#1f5fc0"/><text x="24" y="25.5" font-size="9" font-weight="900" text-anchor="middle" fill="#fff">×2</text><rect x="40" y="16" width="24" height="12" rx="3" fill="#b3122a"/><text x="52" y="25.5" font-size="9" font-weight="900" text-anchor="middle" fill="#fff">−5</text><g fill="#4c8cf0" stroke="#14101c" stroke-width="1"><circle cx="30" cy="48" r="3.5"/><circle cx="38" cy="46" r="3.5"/><circle cx="46" cy="48" r="3.5"/><circle cx="34" cy="55" r="3.5"/><circle cx="42" cy="55" r="3.5"/></g><path d="M38 34l-3 6h6z" fill="#ffd166"/>',
   start(n,el,ui){
-    const S=lLoad(),lv=lGen(n),ch=Math.min(5,Math.floor(n/10)),T=LCH[ch];
+    const S=lLoad(),lv=lordGen(n),ch=Math.min(5,Math.floor(n/10)),T=LCH[ch];
     let ph='prep',cnt=0,pow=1,d=0,ax=200,horn=0,gold0=0,coins=0,fight=null,G=lv.G,owned=false,endT=0,res=null,flash=0,msg='',msgT=0;
     const U=[];const AY=500;
     const title=()=>LTITLE[Math.min(6,Math.floor(S.b.reduce((a,b)=>a+b,0)/6))];
