@@ -406,12 +406,13 @@ h1{font-size:38px;line-height:1.05;margin:2px 0 0;letter-spacing:.04em}
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="cfgov" style="position:fixed;inset:0;z-index:60;background:#000a;display:none;align-items:center;justify-content:center;padding:18px"><div style="background:#172640;border-radius:22px;padding:20px;max-width:420px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 0 0 1px #2c4570 inset;color:#e8f0ff;font-size:15px;line-height:1.5">
 <h2 style="margin:0 0 6px;font-size:20px">存檔與雲端同步</h2>
-<p id="cfgst" style="margin:0 0 12px;color:#9fb4d6">尚未連結</p>
+<p id="cfgst" style="margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#0f1a2b;color:#cfe0ff">尚未連結</p><div id="cfgguide" style="display:none;margin:0 0 12px;padding:12px;border-radius:12px;background:#2a2410;color:#ffe6a3;font-size:14px"></div>
 <button id="cfgsync" class="cfgb">連結 Google 雲端硬碟並同步</button>
+<button id="cfgredir" class="cfgb" style="background:#1f3150;font-size:14px" hidden>彈窗沒反應？改用跳轉登入</button>
 <button id="cfgexp" class="cfgb">匯出存檔（檔案）</button>
 <button id="cfgimp" class="cfgb">匯入存檔（檔案）</button>
 <input id="cfgfile" type="file" accept=".json,application/json" hidden>
-<details style="margin:10px 0"><summary style="color:#9fb4d6">進階：Google 用戶端 ID</summary><input id="cfgcid" placeholder="xxxx.apps.googleusercontent.com" style="width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid #2c4570;background:#0f1a2b;color:#fff;box-sizing:border-box"></details>
+<details id="cfgdet" style="margin:10px 0"><summary style="color:#9fb4d6">進階：Google 用戶端 ID</summary><input id="cfgcid" placeholder="xxxx.apps.googleusercontent.com" style="width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid #2c4570;background:#0f1a2b;color:#fff;box-sizing:border-box"></details>
 <button id="cfgup" class="cfgb" style="background:#1f8a5b">檢查更新</button>
 <p id="cfgver" style="margin:0 0 6px;color:#9fb4d6;font-size:13px;text-align:center"></p>
 <button id="cfgx" class="cfgb" style="background:#1f3150">關閉</button></div></div>
@@ -3489,7 +3490,7 @@ function dl(){const b=new Blob([JSON.stringify(snapshot())],{type:'application/j
 function loadGIS(){return new Promise((ok,no)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>no(new Error('離線中，無法連線 Google'));document.head.appendChild(s)})}
 function getTok(interactive){return new Promise((ok,no)=>{if(SYNC.tok&&Date.now()<SYNC.exp)return ok(SYNC.tok);
   if(!SYNC.cid)return no(new Error('尚未設定 Google 用戶端 ID'));
-  loadGIS().then(()=>{const c=google.accounts.oauth2.initTokenClient({client_id:SYNC.cid,scope:'https://www.googleapis.com/auth/drive.appdata',callback:r=>{if(r.access_token){SYNC.tok=r.access_token;SYNC.exp=Date.now()+(r.expires_in-60)*1000;try{localStorage.setItem('puzzlebox.sync.on','1')}catch(e){}ok(SYNC.tok)}else no(new Error('授權失敗')) },error_callback:()=>no(new Error('授權被取消'))});
+  loadGIS().then(()=>{if(!(window.google&&google.accounts&&google.accounts.oauth2))throw new Error('Google 登入元件載入失敗');const c=google.accounts.oauth2.initTokenClient({client_id:SYNC.cid,scope:'https://www.googleapis.com/auth/drive.appdata',callback:r=>{if(r.access_token){SYNC.tok=r.access_token;SYNC.exp=Date.now()+(r.expires_in-60)*1000;try{localStorage.setItem('puzzlebox.sync.on','1')}catch(e){}ok(SYNC.tok)}else no(new Error('授權失敗')) },error_callback:e=>no(new Error(e&&e.type==='popup_failed_to_open'?'登入彈窗被擋住（iPhone 主畫面模式常見），請改按「改用跳轉登入」':'授權被取消或彈窗被關閉'))});
     c.requestAccessToken({prompt:interactive?'':'none'})}).catch(no)})}
 async function drive(path,opt,tok){const r=await fetch('https://www.googleapis.com'+path,Object.assign({},opt,{headers:Object.assign({Authorization:'Bearer '+tok},opt&&opt.headers)}));if(!r.ok)throw new Error('雲端硬碟錯誤 '+r.status);return r}
 let syncing=false;
@@ -3505,12 +3506,22 @@ async function syncNow(interactive){
     const mp='--'+bd+'\r\nContent-Type: application/json\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+bd+'\r\nContent-Type: application/json\r\n\r\n'+body+'\r\n--'+bd+'--';
     await drive('/upload/drive/v3/files'+(id?'/'+id:'')+'?uploadType=multipart',{method:id?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:mp},tok);
     cfgMsg('已同步 '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}));home();
-  }catch(e){cfgMsg(interactive?('同步失敗：'+e.message):'已連結，連上網後按「同步」')}
+  }catch(e){cfgMsg(interactive?('同步失敗：'+e.message):'已連結，連上網後按「同步」');if(interactive)$('cfgredir').hidden=false}
   finally{syncing=false}}
 $('cfg').onclick=()=>{$('cfgcid').value=SYNC.cid;cfgMsg(localStorage.getItem('puzzlebox.sync.on')?'已連結 Google 雲端硬碟':'尚未連結（本機存檔一直都在）');$('cfgov').style.display='flex'};
 $('cfgx').onclick=()=>{$('cfgov').style.display='none'};
 $('cfgcid').onchange=e=>{SYNC.cid=e.target.value.trim();try{localStorage.setItem('puzzlebox.sync.cid',SYNC.cid)}catch(x){}};
-$('cfgsync').onclick=()=>{SYNC.cid=$('cfgcid').value.trim()||SYNC.cid;try{localStorage.setItem('puzzlebox.sync.cid',SYNC.cid)}catch(x){}cfgMsg('同步中…');syncNow(true)};
+const REDIR=()=>location.origin+location.pathname;
+const GUIDE='還沒設定 Google 用戶端 ID，所以無法連線。請先做：<br>1. 到 console.cloud.google.com 建專案，啟用「Google Drive API」。<br>2. 「OAuth 同意畫面」選外部，把你的 Gmail 加到測試使用者。<br>3. 「憑證」→ 建立 OAuth 用戶端 ID →「網頁應用程式」。已授權的 JavaScript 來源填 <b>https://jiangxinwenguan-collab.github.io</b>；已授權的重新導向 URI 填 <b>'+REDIR()+'</b>。<br>4. 把產生的用戶端 ID 貼到下方「進階：Google 用戶端 ID」欄位，再按同步。<br><small>不想設定的話，用「匯出／匯入存檔」就能備份。</small>';
+function needCid(){$('cfgguide').innerHTML=GUIDE;$('cfgguide').style.display='block';$('cfgdet').open=true;cfgMsg('請先貼上 Google 用戶端 ID');try{$('cfgcid').focus()}catch(e){}}
+function redirLogin(){SYNC.cid=$('cfgcid').value.trim()||SYNC.cid;if(!SYNC.cid)return needCid();try{localStorage.setItem('puzzlebox.sync.cid',SYNC.cid)}catch(x){}
+  location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:SYNC.cid,redirect_uri:REDIR(),response_type:'token',scope:'https://www.googleapis.com/auth/drive.appdata',state:'pbx',prompt:'select_account'})}
+$('cfgredir').onclick=redirLogin;
+try{const h=new URLSearchParams(location.hash.slice(1));if(h.get('state')==='pbx'){history.replaceState(null,'',location.pathname+location.search);
+  if(h.get('access_token')){SYNC.tok=h.get('access_token');SYNC.exp=Date.now()+((+h.get('expires_in')||3600)-60)*1000;try{localStorage.setItem('puzzlebox.sync.on','1')}catch(e){}
+    setTimeout(()=>{$('cfgov').style.display='flex';cfgMsg('同步中…');syncNow(false)},300)}
+  else setTimeout(()=>{$('cfgov').style.display='flex';cfgMsg('Google 登入失敗：'+(h.get('error')||'未知原因'));$('cfgredir').hidden=false},300)}}catch(e){}
+$('cfgsync').onclick=()=>{if(!($('cfgcid').value.trim()||SYNC.cid))return needCid();$('cfgguide').style.display='none';SYNC.cid=$('cfgcid').value.trim()||SYNC.cid;try{localStorage.setItem('puzzlebox.sync.cid',SYNC.cid)}catch(x){}cfgMsg('同步中…（若彈出 Google 視窗請登入並同意）');syncNow(true).catch(e=>cfgMsg('同步失敗：'+e.message))};
 $('cfgexp').onclick=()=>{dl();cfgMsg('已匯出，可存到 iCloud 雲碟或 Google 雲端硬碟')};
 $('cfgimp').onclick=()=>$('cfgfile').click();
 $('cfgfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{cfgMsg(applySnap(JSON.parse(r.result))?'匯入完成（已與本機合併）':'檔案格式不對');home()}catch(x){cfgMsg('檔案格式不對')}};r.readAsText(f);e.target.value=''};
