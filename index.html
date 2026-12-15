@@ -298,7 +298,7 @@ h1{font-size:38px;line-height:1.05;margin:2px 0 0;letter-spacing:.04em}
   <div class="in">
     <header class="hd">
       <div><p class="eyebrow">離線小遊戲</p><h1>益智合輯</h1></div>
-      <div class="sum"><b id="sumstar">★ 0</b><small id="sumdone">0 關</small></div>
+      <div class="sum"><button id="cfg" class="rb" aria-label="存檔與雲端同步" style="margin-bottom:6px;margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 010-8 5.5 5.5 0 0110.6 1.5A3.4 3.4 0 0117 18z"/></svg></button><b id="sumstar">★ 0</b><small id="sumdone">0 關</small></div>
     </header>
     <div class="tabs" id="tabs"></div>
     <div class="cards" id="cards"></div>
@@ -329,6 +329,16 @@ h1{font-size:38px;line-height:1.05;margin:2px 0 0;letter-spacing:.04em}
 
 <div id="intro" aria-hidden="true"><div></div></div>
 <canvas id="fx" aria-hidden="true"></canvas>
+<div id="cfgov" style="position:fixed;inset:0;z-index:60;background:#000a;display:none;align-items:center;justify-content:center;padding:18px"><div style="background:#172640;border-radius:22px;padding:20px;max-width:420px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 0 0 1px #2c4570 inset;color:#e8f0ff;font-size:15px;line-height:1.5">
+<h2 style="margin:0 0 6px;font-size:20px">存檔與雲端同步</h2>
+<p id="cfgst" style="margin:0 0 12px;color:#9fb4d6">尚未連結</p>
+<button id="cfgsync" class="cfgb">連結 Google 雲端硬碟並同步</button>
+<button id="cfgexp" class="cfgb">匯出存檔（檔案）</button>
+<button id="cfgimp" class="cfgb">匯入存檔（檔案）</button>
+<input id="cfgfile" type="file" accept=".json,application/json" hidden>
+<details style="margin:10px 0"><summary style="color:#9fb4d6">進階：Google 用戶端 ID</summary><input id="cfgcid" placeholder="xxxx.apps.googleusercontent.com" style="width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid #2c4570;background:#0f1a2b;color:#fff;box-sizing:border-box"></details>
+<button id="cfgx" class="cfgb" style="background:#1f3150">關閉</button></div></div>
+<style>.cfgb{display:block;width:100%;margin:8px 0;padding:13px;border-radius:14px;background:#2f6fe0;color:#fff;font-size:16px;font-weight:700}</style>
 <div id="ov" role="dialog" aria-modal="true">
   <div class="card" id="ocard">
     <span class="lvl" id="olv"></span>
@@ -2813,6 +2823,55 @@ const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 const best=g=>save[g.id]||(save[g.id]={});
 const unlocked=(g,n)=>n===0||best(g)[n-1]!==undefined;
 let curG=null,curN=0,ctrl=null;
+
+/* ========== 存檔同步（Google 雲端硬碟 appDataFolder）與匯出/匯入 ========== */
+const SYNC={cid:'',fname:'puzzlebox-save.json',tok:null,exp:0};
+try{SYNC.cid=localStorage.getItem('puzzlebox.sync.cid')||SYNC.cid}catch(e){}
+const isSaveKey=k=>k.indexOf('puzzlebox.')===0&&k.indexOf('puzzlebox.sync')!==0;
+const snapshot=()=>{const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(isSaveKey(k))d[k]=localStorage.getItem(k)}}catch(e){}return{app:'puzzlebox',t:Date.now(),data:d}};
+function mergeVal(a,b){ // 數字取大；物件逐項合併；其他以本機為主
+  if(typeof a==='number'&&typeof b==='number')return Math.max(a,b);
+  if(a&&b&&typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){const o=Object.assign({},b);for(const k in a)o[k]=k in b?mergeVal(a[k],b[k]):a[k];return o}
+  return a===undefined||a===null?b:a}
+function applySnap(sn){ // 合併進本機
+  if(!sn||sn.app!=='puzzlebox'||!sn.data)return false;
+  for(const k in sn.data){if(!isSaveKey(k))continue;let nv=sn.data[k];
+    if(k!=='puzzlebox.mute'){const lo=localStorage.getItem(k);if(lo!==null){try{nv=JSON.stringify(mergeVal(JSON.parse(lo),JSON.parse(sn.data[k])))}catch(e){nv=lo}}}
+    try{localStorage.setItem(k,nv)}catch(e){}}
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object')save=s}catch(e){}
+  return true}
+const cfgMsg=t=>{$('cfgst').textContent=t};
+function dl(){const b=new Blob([JSON.stringify(snapshot())],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='益智合輯存檔.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function loadGIS(){return new Promise((ok,no)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>no(new Error('離線中，無法連線 Google'));document.head.appendChild(s)})}
+function getTok(interactive){return new Promise((ok,no)=>{if(SYNC.tok&&Date.now()<SYNC.exp)return ok(SYNC.tok);
+  if(!SYNC.cid)return no(new Error('尚未設定 Google 用戶端 ID'));
+  loadGIS().then(()=>{const c=google.accounts.oauth2.initTokenClient({client_id:SYNC.cid,scope:'https://www.googleapis.com/auth/drive.appdata',callback:r=>{if(r.access_token){SYNC.tok=r.access_token;SYNC.exp=Date.now()+(r.expires_in-60)*1000;try{localStorage.setItem('puzzlebox.sync.on','1')}catch(e){}ok(SYNC.tok)}else no(new Error('授權失敗')) },error_callback:()=>no(new Error('授權被取消'))});
+    c.requestAccessToken({prompt:interactive?'':'none'})}).catch(no)})}
+async function drive(path,opt,tok){const r=await fetch('https://www.googleapis.com'+path,Object.assign({},opt,{headers:Object.assign({Authorization:'Bearer '+tok},opt&&opt.headers)}));if(!r.ok)throw new Error('雲端硬碟錯誤 '+r.status);return r}
+let syncing=false;
+async function syncNow(interactive){
+  if(syncing)return;syncing=true;
+  try{const tok=await getTok(interactive);
+    const q=encodeURIComponent("name='"+SYNC.fname+"'");
+    const l=await(await drive('/drive/v3/files?spaces=appDataFolder&fields=files(id)&q='+q,{},tok)).json();
+    const id=l.files&&l.files[0]&&l.files[0].id;
+    if(id){const r=await(await drive('/drive/v3/files/'+id+'?alt=media',{},tok)).json();applySnap(r)}
+    const body=JSON.stringify(snapshot()),bd='pbx'+Date.now();
+    const meta=id?{name:SYNC.fname}:{name:SYNC.fname,parents:['appDataFolder']};
+    const mp='--'+bd+'\r\nContent-Type: application/json\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+bd+'\r\nContent-Type: application/json\r\n\r\n'+body+'\r\n--'+bd+'--';
+    await drive('/upload/drive/v3/files'+(id?'/'+id:'')+'?uploadType=multipart',{method:id?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:mp},tok);
+    cfgMsg('已同步 '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}));home();
+  }catch(e){cfgMsg(interactive?('同步失敗：'+e.message):'已連結，連上網後按「同步」')}
+  finally{syncing=false}}
+$('cfg').onclick=()=>{$('cfgcid').value=SYNC.cid;cfgMsg(localStorage.getItem('puzzlebox.sync.on')?'已連結 Google 雲端硬碟':'尚未連結（本機存檔一直都在）');$('cfgov').style.display='flex'};
+$('cfgx').onclick=()=>{$('cfgov').style.display='none'};
+$('cfgcid').onchange=e=>{SYNC.cid=e.target.value.trim();try{localStorage.setItem('puzzlebox.sync.cid',SYNC.cid)}catch(x){}};
+$('cfgsync').onclick=()=>{SYNC.cid=$('cfgcid').value.trim()||SYNC.cid;try{localStorage.setItem('puzzlebox.sync.cid',SYNC.cid)}catch(x){}cfgMsg('同步中…');syncNow(true)};
+$('cfgexp').onclick=()=>{dl();cfgMsg('已匯出，可存到 iCloud 雲碟或 Google 雲端硬碟')};
+$('cfgimp').onclick=()=>$('cfgfile').click();
+$('cfgfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{cfgMsg(applySnap(JSON.parse(r.result))?'匯入完成（已與本機合併）':'檔案格式不對');home()}catch(x){cfgMsg('檔案格式不對')}};r.readAsText(f);e.target.value=''};
+window.addEventListener('online',()=>{if(localStorage.getItem('puzzlebox.sync.on'))syncNow(false)});
+
 
 function show(id){for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);$('ov').classList.remove('on')}
 let tab='all';
