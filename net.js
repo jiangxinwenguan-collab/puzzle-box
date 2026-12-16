@@ -295,19 +295,28 @@ const LBURL='https://puzzle-box-rank-default-rtdb.asia-southeast1.firebasedataba
 const lbUrl=()=>{try{const x=localStorage.getItem('puzzlebox.lburl');if(x)return x.replace(/\/$/,'')}catch(e){}return LBURL};
 const pid=()=>{const s=nLoad();if(!/^[a-z0-9]{12}$/.test(s.pid||'')){s.pid=Array.from({length:12},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random()*36)]).join('');nSave(s)}return s.pid};
 const LB={cache:{},busy:{}};
+/* 防作弊第 1 層（資料庫規則也會擋）：90 秒內不可能超過 LBMAX 節；同一人一分鐘最多上傳一次；一定要附走位影子 */
+const LBMAX=400;
+async function lbReport(d,id,btn){const u=lbUrl();if(!u||id===pid())return;const s=nLoad();s.rep=s.rep||{};if(s.rep[d+'/'+id]){btn.textContent='已檢舉';return}
+  if(!confirm('檢舉這筆成績？3 個人檢舉就會先隱藏，等管理員確認。'))return;
+  try{const r=await fetch(`${u}/rep/${d}/${id}/${pid()}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:'true'});
+    if(r.ok||r.status===401){s.rep[d+'/'+id]=1;const ks=Object.keys(s.rep);while(ks.length>200)delete s.rep[ks.shift()];nSave(s);btn.textContent='已檢舉';btn.disabled=true;delete LB.cache[d]}}catch(e){btn.textContent='失敗'}}
 async function lbFetch(d,force){const u=lbUrl();if(!u)return null;const c=LB.cache[d];if(c&&!force&&Date.now()-c.at<60000)return c.list;
   if(LB.busy[d])return LB.busy[d];
   LB.busy[d]=(async()=>{try{const r=await fetch(`${u}/serp/${d}.json?orderBy=${encodeURIComponent('"s"')}&limitToLast=50`,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json()||{};
-    const list=Object.entries(j).filter(([k,v])=>v&&typeof v.s==='number').map(([k,v])=>({id:k,n:cleanName(v.n)||'玩家',s:v.s|0,k:v.k|0,g:typeof v.g==='string'?v.g:''})).sort((a,b)=>b.s-a.s);
+    const [rep,ban]=await Promise.all([fetch(`${u}/rep/${d}.json`,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch(`${u}/ban.json`,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]);
+    /* 防作弊第 3 層：黑名單直接拿掉；3 人以上檢舉先隱藏，等管理員處理 */
+    const nRep=id=>rep&&rep[id]&&typeof rep[id]==='object'?Object.keys(rep[id]).length:0;
+    const list=Object.entries(j).filter(([k,v])=>v&&typeof v.s==='number'&&v.s<=LBMAX&&!(ban&&ban[k])&&nRep(k)<3).map(([k,v])=>({id:k,n:cleanName(v.n)||'玩家',s:v.s|0,k:v.k|0,g:typeof v.g==='string'?v.g:''})).sort((a,b)=>b.s-a.s);
     LB.cache[d]={at:Date.now(),list};return list}catch(e){return c?c.list:null}finally{LB.busy[d]=null}})();return LB.busy[d]}
-async function lbPost(d,e){const u=lbUrl();if(!u||d!==today())return false;
+async function lbPost(d,e){const u=lbUrl();if(!u||d!==today()||!(e.s>0&&e.s<=LBMAX)||!e.g||e.g.length<40)return false;
   try{const r=await fetch(`${u}/serp/${d}/${pid()}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:cleanName(e.n)||'神秘玩家',s:e.s|0,k:e.k|0,g:e.g||'',t:{'.sv':'timestamp'}})});
     if(r.ok){delete LB.cache[d];return true}}catch(e){}return false}
 function lbHtml(list,d){if(!lbUrl())return'';const me=pid();
   if(list===null)return`<p class="dxp">連不上排行榜（需要網路）。</p>`;if(!list)return`<p class="dxp">排行榜載入中…</p>`;
   if(!list.length)return`<p class="dxp">今天還沒有人上榜，打一場就是第一名！</p>`;
   const i=list.findIndex(x=>x.id===me);
-  return`<ul>${list.slice(0,10).map((r,k)=>`<li class="${r.id===me?'me':''}">${k<3?['🥇','🥈','🥉'][k]:k+1+'.'} ${esc(r.n)}${r.id===me?'（你）':''}<b>${r.s} 節</b>${r.id!==me&&r.g?` <button class="b" style="flex:0 0 auto;height:30px;padding:0 10px;font-size:12px" data-k="ghost" data-g="${esc(r.g)}">比影子</button>`:''}</li>`).join('')}</ul>
+  return`<ul>${list.slice(0,10).map((r,k)=>`<li class="${r.id===me?'me':''}">${k<3?['🥇','🥈','🥉'][k]:k+1+'.'} ${esc(r.n)}${r.id===me?'（你）':''}<b>${r.s} 節</b>${r.id!==me&&r.g?` <button class="b" style="flex:0 0 auto;height:30px;padding:0 10px;font-size:12px" data-k="ghost" data-g="${esc(r.g)}">比影子</button>`:''}${r.id!==me?` <button class="b" style="flex:0 0 auto;height:30px;padding:0 8px;font-size:12px;background:#3a2430;color:#ffb0b8" data-k="report" data-d="${esc(d)}" data-id="${esc(r.id)}" ${nLoad().rep&&nLoad().rep[d+'/'+r.id]?'disabled':''} aria-label="檢舉 ${esc(r.n)} 的成績">${nLoad().rep&&nLoad().rep[d+'/'+r.id]?'已檢舉':'檢舉'}</button>`:''}</li>`).join('')}</ul>
     <p class="dxp" style="margin:2px 4px">${i>=0?`你今天第 ${i+1} 名，共 ${list.length}${list.length>=50?'+':''} 人上榜`:nLoad().daily[d]?'你今天還沒擠進前 50 名':'打一場今日挑戰就能上榜'}</p>`}
 /* 排行榜區塊：先畫「載入中」，抓到資料再補上 */
 function lbMount(el,d){if(!el)return;el.innerHTML=lbHtml(LB.cache[d]?LB.cache[d].list:undefined,d);lbFetch(d).then(l=>{if(el.isConnected)el.innerHTML=lbHtml(l,d)})}
@@ -399,6 +408,7 @@ box.addEventListener('click',async e=>{const b=e.target.closest('[data-k]');if(!
   else if(k==='sharerun'){const s=nLoad(),m=s.daily[today()];if(!m)return;const r=unpackRun(m.g);if(r&&myName()&&r.h.n!==myName()){r.h.n=myName();m.g=packRun(r.h,r.smp);nSave(s)}
     const t=await share(`${baseUrl()}#g=${m.g}`,`我在星蛇大亂鬥今日挑戰長到 ${m.s} 節，敢來跟我的影子比嗎？`);if(t){b.textContent=t}}
   else if(k==='ghost'){const r=unpackRun(b.dataset.g);if(r){view='menu';startDaily(r)}}
+  else if(k==='report')lbReport(b.dataset.d,b.dataset.id,b);
   else if(k==='race'){const r=arg;view='menu';startDaily(r)}});
 
 /* ================= 掛進星蛇大廳 ================= */
@@ -417,7 +427,8 @@ serpent.lobby=function(pg,go,bx,run){L0.call(serpent,pg,go,bx,run);
   sec.addEventListener('click',e=>{const b=e.target.closest('[data-net],[data-k]');if(!b)return;e.stopPropagation();beep(660,0.06);
     if(b.dataset.net==='room')panel(NET.state==='idle'?'menu':view==='daily'||view==='invite'?'menu':undefined);
     else if(b.dataset.net==='daily')startDaily(null);
-    else if(b.dataset.k==='ghost'){const r=unpackRun(b.dataset.g);if(r)startDaily(r)}})};
+    else if(b.dataset.k==='ghost'){const r=unpackRun(b.dataset.g);if(r)startDaily(r)}
+    else if(b.dataset.k==='report')lbReport(b.dataset.d,b.dataset.id,b)})};
 window.addEventListener('hashchange',readHash);
 setTimeout(readHash,300);
 window.__NET={NET,lbFetch,lbPost,Sim,packRun,unpackRun,startDaily,createRoom,joinRoom,startHost,panel,leave,addBoard};
