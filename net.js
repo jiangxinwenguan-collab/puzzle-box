@@ -284,7 +284,33 @@ function dailyEnd(d,me,smp,gr,ui){
   const s=nLoad(),prev=s.daily[d]||null,score=me.peak,nb=!prev||score>prev.s;
   if(nb){s.daily[d]={s:score,k:me.kills,g:packRun({v:1,d,n:myName()||'神秘玩家',s:score,k:me.kills},smp)};const ks=Object.keys(s.daily).sort();while(ks.length>7)delete s.daily[ks.shift()];nSave(s)}
   if(nb||gr&&score>gr.h.s){FX_conf();[660,880,1175].forEach((f,k)=>beep(f,0.18,'sine',0.07,k*0.09))}else beep(440,0.2,'sine',0.06);
-  panel('daily',{d,score,kills:me.kills,nb,prev:prev&&prev.s,gr:gr&&gr.h,run:gr||null})}
+  panel('daily',{d,score,kills:me.kills,nb,prev:prev&&prev.s,gr:gr&&gr.h,run:gr||null});
+  if(nb&&d===today()){const m=nLoad().daily[d];lbPost(d,{n:myName(),s:m.s,k:m.k,g:m.g}).then(()=>lbMount($('netlb2'),d))}}
+
+
+/* ================= 全部玩家排行榜（Firebase 即時資料庫，用 REST 直接讀寫，不用裝套件） =================
+   資料放在 /serp/<日期>/<玩家隨機 id>：{n 暱稱, s 最長節數, k 吞蛇數, g 影子連結, t 伺服器時間}。
+   資料庫規則限制格式與大小、只能往上改成績；沒設定網址時整個排行榜自動隱藏。 */
+const LBURL='';
+const lbUrl=()=>{try{const x=localStorage.getItem('puzzlebox.lburl');if(x)return x.replace(/\/$/,'')}catch(e){}return LBURL};
+const pid=()=>{const s=nLoad();if(!/^[a-z0-9]{12}$/.test(s.pid||'')){s.pid=Array.from({length:12},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random()*36)]).join('');nSave(s)}return s.pid};
+const LB={cache:{},busy:{}};
+async function lbFetch(d,force){const u=lbUrl();if(!u)return null;const c=LB.cache[d];if(c&&!force&&Date.now()-c.at<60000)return c.list;
+  if(LB.busy[d])return LB.busy[d];
+  LB.busy[d]=(async()=>{try{const r=await fetch(`${u}/serp/${d}.json?orderBy=${encodeURIComponent('"s"')}&limitToLast=50`,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json()||{};
+    const list=Object.entries(j).filter(([k,v])=>v&&typeof v.s==='number').map(([k,v])=>({id:k,n:cleanName(v.n)||'玩家',s:v.s|0,k:v.k|0,g:typeof v.g==='string'?v.g:''})).sort((a,b)=>b.s-a.s);
+    LB.cache[d]={at:Date.now(),list};return list}catch(e){return c?c.list:null}finally{LB.busy[d]=null}})();return LB.busy[d]}
+async function lbPost(d,e){const u=lbUrl();if(!u||d!==today())return false;
+  try{const r=await fetch(`${u}/serp/${d}/${pid()}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:cleanName(e.n)||'神秘玩家',s:e.s|0,k:e.k|0,g:e.g||'',t:{'.sv':'timestamp'}})});
+    if(r.ok){delete LB.cache[d];return true}}catch(e){}return false}
+function lbHtml(list,d){if(!lbUrl())return'';const me=pid();
+  if(list===null)return`<p class="dxp">連不上排行榜（需要網路）。</p>`;if(!list)return`<p class="dxp">排行榜載入中…</p>`;
+  if(!list.length)return`<p class="dxp">今天還沒有人上榜，打一場就是第一名！</p>`;
+  const i=list.findIndex(x=>x.id===me);
+  return`<ul>${list.slice(0,10).map((r,k)=>`<li class="${r.id===me?'me':''}">${k<3?['🥇','🥈','🥉'][k]:k+1+'.'} ${esc(r.n)}${r.id===me?'（你）':''}<b>${r.s} 節</b>${r.id!==me&&r.g?` <button class="b" style="flex:0 0 auto;height:30px;padding:0 10px;font-size:12px" data-k="ghost" data-g="${esc(r.g)}">比影子</button>`:''}</li>`).join('')}</ul>
+    <p class="dxp" style="margin:2px 4px">${i>=0?`你今天第 ${i+1} 名，共 ${list.length}${list.length>=50?'+':''} 人上榜`:nLoad().daily[d]?'你今天還沒擠進前 50 名':'打一場今日挑戰就能上榜'}</p>`}
+/* 排行榜區塊：先畫「載入中」，抓到資料再補上 */
+function lbMount(el,d){if(!el)return;el.innerHTML=lbHtml(LB.cache[d]?LB.cache[d].list:undefined,d);lbFetch(d).then(l=>{if(el.isConnected)el.innerHTML=lbHtml(l,d)})}
 
 /* ================= 分享與收連結 ================= */
 const baseUrl=()=>location.origin+location.pathname;
@@ -343,13 +369,14 @@ function panel(v,a,code){
         :`<p>${NET.state==='wait'?'這場正在進行，下一場就能加入。':'等房主按開始…'}</p>`}
       ${NET.msg?`<p class="err">${esc(NET.msg)}</p>`:''}
       <div class="row"><button class="b" data-k="leave">離開房間</button></div>`}
-  nc.innerHTML=h;box.classList.add('on')}
+  nc.innerHTML=h;box.classList.add('on');if(view==='daily'&&arg&&$('netlb2'))lbMount($('netlb2'),arg.d)}
 function boardHtml(d,meScore){const s=nLoad(),b=(s.board[d]||[]).slice(),mine=s.daily[d];const rows=b.map(e=>({...e,me:0}));if(mine)rows.push({n:(myName()||'你')+'（你）',s:mine.s,k:mine.k,me:1});rows.sort((a,c)=>c.s-a.s);
   if(!rows.length)return'<p class="dxp">還沒有好友成績。打完後按「分享成績」傳給朋友，他們點開就能跟你的影子比。</p>';
   return`<ul>${rows.slice(0,10).map((r,i)=>`<li class="${r.me?'me':''}">${i+1}. ${esc(r.n)}<b>${r.s} 節</b>${!r.me&&r.g?` <button class="b" style="flex:0 0 auto;height:30px;padding:0 10px;font-size:12px" data-k="ghost" data-g="${esc(r.g)}">比影子</button>`:''}</li>`).join('')}</ul>`}
 function dailyHtml(a){const s=nLoad(),mine=s.daily[a.d];
   return`<button class="x" data-k="close" aria-label="關閉">×</button><h2>${a.gr?(a.score>a.gr.s?`贏過 ${esc(a.gr.n)} 的影子！`:a.score===a.gr.s?'跟影子平手！':`差 ${a.gr.s-a.score} 節追上 ${esc(a.gr.n)}`):a.nb?'今日新紀錄！':'挑戰結束'}</h2>
     <p>這次最長 <b style="color:#7ef09a">${a.score} 節</b>、吞掉 ${a.kills} 條蛇${mine?`，今天最佳 ${mine.s} 節`:''}。每天地圖都不一樣，明天再來。</p>
+    ${lbUrl()&&a.d===today()?`<p><b style="color:#9be7ff">全部玩家排行</b>（${a.d}）</p><div id="netlb2">${lbHtml(LB.cache[a.d]?LB.cache[a.d].list:undefined,a.d)}</div>`:''}
     <p><b style="color:#ffd166">今日好友榜</b>（${a.d}）</p>${boardHtml(a.d)}
     ${a.d===today()?`<div class="row"><input id="nnm" maxlength="8" placeholder="分享時顯示的暱稱" value="${esc(myName())}"></div><div class="row"><button class="b y" data-k="sharerun">分享成績給朋友</button></div>`:''}
     <div class="row"><button class="b p" data-k="again">再挑戰一次</button><button class="b" data-k="lobby">回大廳</button></div>`}
@@ -383,7 +410,9 @@ serpent.lobby=function(pg,go,bx,run){L0.call(serpent,pg,go,bx,run);
   bx.insertAdjacentHTML('afterbegin',`<section class="chap" id="netsec"><h3><div><span style="color:#3ad0ff">連線對戰</span>跟朋友一起玩</div></h3><div class="dxh">
     <button class="dxb" data-net="room" style="--hc:#3ad0ff"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="#3ad0ff"/>${ic1}</svg><b>好友房間</b><small>${NET.state!=='idle'&&NET.code?`房間 ${esc(NET.code)} 進行中`:'開房給房號，2–8 人即時對戰'}</small></button>
     <button class="dxb" data-net="daily" style="--hc:#ffd447"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="#ffd447"/>${ic2}</svg><b>今日挑戰</b><small>${mine?`今天最佳 ${mine.s} 節`:'每天一張新地圖、90 秒一條命'}</small></button></div>
+    ${lbUrl()?`<p class="dxp" style="margin:4px 4px 2px"><b style="color:#9be7ff">今日全部玩家排行</b></p><div id="netlb"></div>`:''}
     <p class="dxp" style="margin:4px 4px 2px"><b style="color:#ffd166">今日好友榜</b></p>${boardHtml(d)}</section>`);
+  lbMount(bx.querySelector('#netlb'),d);
   const sec=bx.querySelector('#netsec');
   sec.addEventListener('click',e=>{const b=e.target.closest('[data-net],[data-k]');if(!b)return;e.stopPropagation();beep(660,0.06);
     if(b.dataset.net==='room')panel(NET.state==='idle'?'menu':view==='daily'||view==='invite'?'menu':undefined);
@@ -391,5 +420,5 @@ serpent.lobby=function(pg,go,bx,run){L0.call(serpent,pg,go,bx,run);
     else if(b.dataset.k==='ghost'){const r=unpackRun(b.dataset.g);if(r)startDaily(r)}})};
 window.addEventListener('hashchange',readHash);
 setTimeout(readHash,300);
-window.__NET={NET,Sim,packRun,unpackRun,startDaily,createRoom,joinRoom,startHost,panel,leave,addBoard};
+window.__NET={NET,lbFetch,lbPost,Sim,packRun,unpackRun,startDaily,createRoom,joinRoom,startHost,panel,leave,addBoard};
 })();
