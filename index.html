@@ -705,7 +705,7 @@ const light={id:'light',name:'折光',color:'#ffcf8a',desc:'點鏡子讓它轉�
 const SHAPES=['X','XX','X/X','XXX','X/X/X','XX/XX','XXXX','X/X/X/X','XX/X.','XX/.X','X./XX','.X/XX','XXX/.X.','.X./XXX','X./XX/X.','.X/XX/.X','XX./.XX','.XX/XX.','X./X./XX','XXX/X..','XX/.X/.X','..X/XXX','XXX/XXX/XXX','XXXXX','X/X/X/X/X','X../X../XXX','XXX/XXX'].map(s=>{
   const c=[];s.split('/').forEach((row,y)=>[...row].forEach((ch,x)=>ch==='X'&&c.push([x,y])));
   return{c,w:Math.max(...c.map(v=>v[0]))+1,h:Math.max(...c.map(v=>v[1]))+1}});
-const blocks={id:'blocks',name:'方塊填滿',color:'#4cc9f0',desc:'把下方的形狀拖進格子。排滿一整行或一整列就會消除，消到目標行數就過關；放不下就輸了。',
+const blocks={id:'blocks',name:'方塊填滿',color:'#4cc9f0',desc:'把下方的形狀拖進格子，三塊都放完才會補新的。排滿一整行或一整列就會消除，消到目標行數就過關；放不下就輸了。一次消多行有 Combo 加倍分數，連續幾回合都有消除是 Streak 連擊，分數越滾越高，會記下每關最高分。',
   icon:'<g fill="#1f3150"><rect x="8" y="8" width="60" height="60" rx="8"/></g><g fill="#4cc9f0"><rect x="14" y="44" width="11" height="11" rx="2"/><rect x="27" y="44" width="11" height="11" rx="2"/><rect x="40" y="44" width="11" height="11" rx="2"/><rect x="53" y="44" width="11" height="11" rx="2"/></g><g fill="#ffd166"><rect x="27" y="18" width="11" height="11" rx="2"/><rect x="27" y="31" width="11" height="11" rx="2"/><rect x="40" y="31" width="11" height="11" rx="2"/></g>',
   start(n,el,ui){
     const r=rng(n*4111+9),N=8,goal=Math.min(3+Math.floor(n/2),26);
@@ -722,7 +722,8 @@ const blocks={id:'blocks',name:'方塊填滿',color:'#4cc9f0',desc:'把下方的
     const ROT=n>=10,ICE=n>=30?2+Math.floor((n-30)/12):0,NOVAON=n>=40;let ice={};
     {let t=0;while(Object.keys(ice).length<ICE&&t++<200){const i=Math.floor(r()*N*N);if(!B[i])ice[i]=2}}
     const refill=()=>{tray=[0,1,2].map(()=>{const s=Math.floor(r()*maxShape);return{s,col:COLORS[s%10]}});if(n>2&&Math.random()<0.1)tray[Math.floor(Math.random()*3)]=BOMB()};
-    let streak=0;
+    /* 對照原作 Block Blast：三塊一組、Combo（一次多行）與 Streak（連續消除）計分、最高分 */
+    let streak=0,score=0;const BK='puzzlebox.blockbest';let best=0;try{best=(JSON.parse(localStorage.getItem(BK))||{})[n]||0}catch(e){}
     refill();
     el.innerHTML=`<div class="bk"><div class="grid8">${'<i></i>'.repeat(N*N)}</div><div class="tray"><div data-k="0"></div><div data-k="1"></div><div data-k="2"></div></div></div>`;
     const grid=el.querySelector('.grid8'),cellsEl=[...grid.children],trayEl=el.querySelector('.tray');
@@ -737,7 +738,7 @@ const blocks={id:'blocks',name:'方塊填滿',color:'#4cc9f0',desc:'把下方的
         d.innerHTML=`<div class="pc" style="grid-template-columns:repeat(${sh.w},${cs}px);grid-template-rows:repeat(${sh.h},${cs}px)">${sh.c.map(([x,y])=>`<i style="grid-column:${x+1};grid-row:${y+1};background:${p.col}${p.bomb?';display:grid;place-items:center;color:#fff;font-size:14px;box-shadow:0 0 12px #ffd166':''}">${p.nova?'✦':p.bomb?'✹':''}</i>`).join('')}</div>${ROT&&!p.bomb&&sh.w*sh.h>1?'<b class="rot">⟳</b>':''}`;
         d.style.opacity=anyFit(sh)?1:.35;d.style.position='relative';
       });
-      ui.moves(used);ui.tip(`已消除 ${lines} / ${goal} 行`+(ROT&&used<2?'・點一下形狀可以旋轉':''));
+      ui.moves(used);ui.tip(`已消除 ${lines} / ${goal} 行・分數 ${score}`+(best?`（最高 ${best}）`:'')+(ROT&&used<2?'・點一下形狀可以旋轉':''));
     }
     let drag=null;
     function geom(){const rc=grid.getBoundingClientRect();const cs=(rc.width-12-3*(N-1))/N;return{rc,cs}}
@@ -770,7 +771,7 @@ const blocks={id:'blocks',name:'方塊填滿',color:'#4cc9f0',desc:'把下方的
       cellsEl.forEach(c=>c.classList.remove('pv'));
       if(!mv&&ROT&&!p.bomb){tray[k]=Object.assign({},p,{sh:rotSh(shp(p))});beep(700,0.05);draw();return}
       if(ok){
-        hist.push({B:B.slice(),tray:tray.slice(),lines,used,ice:Object.assign({},ice)});
+        hist.push({B:B.slice(),tray:tray.slice(),lines,used,ice:Object.assign({},ice),score,streak});
         if(p.nova){for(let q=0;q<N;q++){B[gy*N+q]=null;B[q*N+gx]=null;cellsEl[gy*N+q].classList.add('pop');cellsEl[q*N+gx].classList.add('pop')}
           lines++;JOY.pop('超新星！','#a855f7','十字雷射清空一整排');beep(1175,0.2,'sine',0.06)}
         else if(p.bomb){for(let y=gy-1;y<=gy+1;y++)for(let x=gx-1;x<=gx+1;x++)if(x>=0&&y>=0&&x<N&&y<N){B[y*N+x]=null;cellsEl[y*N+x].classList.add('pop')}
@@ -783,8 +784,9 @@ const blocks={id:'blocks',name:'方塊填滿',color:'#4cc9f0',desc:'把下方的
         for(let y=0;y<N;y++)if([...Array(N)].every((_,x)=>B[y*N+x]))cnt++;
         for(let x=0;x<N;x++)if([...Array(N)].every((_,y)=>B[y*N+x])){cnt++;for(let y=0;y<N;y++)full.push(y*N+x)}
         streak=cnt?streak+1:p.bomb?streak:0;
-        if(cnt&&streak>=2){lines++;JOY.pop(`連擊 ×${streak}`,'#4cc9f0','多送 1 行')}
-        else if(cnt>=2)JOY.pop(`一次消 ${cnt} 行！`,'#ffd166');
+        if(!p.bomb&&!p.nova)score+=shp(p).c.length;if(cnt){const gain=Math.round(cnt*10*cnt*(1+Math.max(0,streak-1)*.5));score+=gain;}
+        if(cnt&&streak>=2){lines++;JOY.pop(`Streak ×${streak}`,'#4cc9f0',cnt>=2?`Combo ×${cnt}，分數大爆發`:'連續消除，多送 1 行')}
+        else if(cnt>=2)JOY.pop(`Combo ×${cnt}！`,'#ffd166',`一次消 ${cnt} 行，分數 ×${cnt}`);
         if(NOVAON&&cnt&&streak>0&&streak%3===0){const e=tray.findIndex((v,q)=>q!==k&&!v);tray[e<0?k:e]=NOVA();JOY.pop('連鎖超新星','#a855f7','連續 3 回合消除，送你十字星爆方塊')}
         if(cnt){
           [...new Set(full)].forEach(i=>{if(ice[i]){ice[i]--;if(!ice[i]){delete ice[i];lines+=2;JOY.sparkEl(cellsEl[i],'#7dd3fc',1);JOY.pop('冰封寶箱打開！','#7dd3fc','多算 2 行')}}});
@@ -795,13 +797,13 @@ const blocks={id:'blocks',name:'方塊填滿',color:'#4cc9f0',desc:'把下方的
         draw();
         if(cnt)[...new Set(full)].forEach(i=>{cellsEl[i].classList.add('pop')});
         setTimeout(()=>cellsEl.forEach(c=>c.classList.remove('pop')),320);
-        if(lines>=goal){over=true;const s=used<=goal*4?3:2;ui.win(s,`用了 ${used} 個方塊，消除 ${lines} 行`)}
+        if(lines>=goal){over=true;const s=used<=goal*4?3:2;const nb=score>best;if(nb){try{const o=JSON.parse(localStorage.getItem(BK))||{};o[n]=score;localStorage.setItem(BK,JSON.stringify(o))}catch(e){}}ui.win(s,`分數 ${score}${nb?'（新紀錄！）':''}，消除 ${lines} 行`)}
         else if(!tray.some(v=>v&&(anyFit(shp(v))||(ROT&&!v.bomb&&[1,2,3].some(q=>{let t=shp(v);for(let z=0;z<q;z++)t=rotSh(t);return anyFit(t)}))))){over=true;ui.lose('沒有地方可以放了',`消除了 ${lines} / ${goal} 行`)}
       }else draw();
     };
     trayEl.addEventListener('pointerup',end);trayEl.addEventListener('pointercancel',end);
     draw();
-    return{undo(){if(over||!hist.length)return;const h=hist.pop();B=h.B;tray=h.tray;lines=h.lines;used=h.used;ice=h.ice||ice;beep(380);draw()},
+    return{undo(){if(over||!hist.length)return;const h=hist.pop();B=h.B;tray=h.tray;lines=h.lines;used=h.used;ice=h.ice||ice;score=h.score||0;streak=h.streak||0;beep(380);draw()},
       gift(){if(over)return'';const k=tray.findIndex(v=>!v);tray[k<0?0:k]=BOMB();draw();return'炸彈方塊：放下去炸掉 3×3'},
       destroy(){drag&&drag.el.remove()}};
   }};
@@ -987,58 +989,107 @@ const knot={id:'knot',name:'解開繩結',color:'#7ee0c3',desc:'拖動圓點，�
 
 /* ========== 遊戲：寶石三連 ========== */
 const GEMS=['<circle cx="20" cy="20" r="15"/>','<path d="M20 3L37 20L20 37L3 20Z"/>','<rect x="6" y="6" width="28" height="28" rx="6"/>','<path d="M20 4L37 34H3Z"/>','<path d="M20 3L35 11.5V28.5L20 37L5 28.5V11.5Z"/>','<path d="M20 3L25 15L38 15L27.5 23L31.5 36L20 28L8.5 36L12.5 23L2 15L15 15Z"/>'];
-const match3={id:'match',name:'寶石三連',color:'#b388ff',desc:'交換相鄰的兩顆寶石，讓三顆以上同色連成一線就會消除。在步數用完前消除足夠的寶石就過關。',
+const match3={id:'match',name:'寶石三連',color:'#b388ff',desc:'交換相鄰的兩顆寶石，讓三顆以上同色連成一線就會消除。四顆一線變條紋寶石（清整排）、L 或 T 形變爆彈寶石（炸 3×3 兩次）、五顆一線變彩虹寶石（和任何寶石交換就清掉那個顏色）。兩顆特殊寶石互換還有組合技。在步數用完前消除足夠的寶石就過關。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><g transform="translate(12 26) scale(.55)" fill="#b388ff">'+GEMS[0]+'</g><g transform="translate(29 26) scale(.55)" fill="#b388ff">'+GEMS[0]+'</g><g transform="translate(46 26) scale(.55)" fill="#b388ff">'+GEMS[0]+'</g><g transform="translate(29 44) scale(.55)" fill="#ffd166">'+GEMS[1]+'</g><g transform="translate(12 44) scale(.55)" fill="#4cc9f0">'+GEMS[3]+'</g><g transform="translate(46 44) scale(.55)" fill="#ff6f61">'+GEMS[2]+'</g>',
   start(n,el,ui){
-    const r=rng(n*613+1),N=8,K=n<30?5:6,need=Math.round(18+n*1.5),M=Math.max(18,28-Math.floor(n/6));
-    let g=[],left=M,got=0,busy=false,sel=-1,over=false;
+    /* 對照原作 Candy Crush 類：4 連生條紋寶石（清整排）、L/T 生爆彈寶石（3×3 爆兩次）、5 連生彩虹寶石（清同色）、特殊寶石互換組合技 */
+    const r=rng(n*613+1),N=8,K=n<30?5:6,need=Math.round(18+n*1.5),M=Math.max(18,28-Math.floor(n/6)),CB=9;
+    let g=[],sp=Array(N*N).fill(0),left=M,got=0,busy=false,sel=-1,over=false;
     const col=k=>COLORS[[0,1,2,3,4,7][k]];
     const rnd=()=>Math.floor(r()*K);
     function fill(){g=[];for(let i=0;i<N*N;i++){let c;do c=rnd();while((i%N>=2&&g[i-1]===c&&g[i-2]===c)||(i>=2*N&&g[i-N]===c&&g[i-2*N]===c));g.push(c)}}
     // v18：第2章起星座圖騰（L、T、十字形消除召喚流星），第4章起暗影史萊姆（在旁邊消除就淨化並噴出彩虹石）
     const TOTEM=n>=10,SLIME=n>=30?Math.min(4,2+Math.floor((n-30)/15)):0;let cross=false;
-    function matches(){
-      const s=new Set(),h=new Set();cross=false;
-      for(let y=0;y<N;y++)for(let x=0;x<N;){let e=x;while(e<N&&g[y*N+e]===g[y*N+x]&&g[y*N+x]!=null&&g[y*N+x]>=0)e++;if(e-x>=3)for(let k=x;k<e;k++){s.add(y*N+k);h.add(y*N+k)}x=e>x?e:x+1}
-      for(let x=0;x<N;x++)for(let y=0;y<N;){let e=y;while(e<N&&g[e*N+x]===g[y*N+x]&&g[y*N+x]!=null&&g[y*N+x]>=0)e++;if(e-y>=3)for(let k=y;k<e;k++){if(h.has(k*N+x))cross=true;s.add(k*N+x)}y=e>y?e:y+1}
-      return s;
-    }
-    const sw=(a,b)=>{[g[a],g[b]]=[g[b],g[a]]};
-    function hasMove(){for(let i=0;i<N*N;i++)for(const j of [i+1,i+N]){if((j===i+1&&i%N===N-1)||j>=N*N)continue;sw(i,j);const ok=matches().size>0;sw(i,j);if(ok)return[i,j]}return null}
+    const ok=v=>v!=null&&v>=0&&v!==CB;
+    function runs(){const R=[];
+      for(let y=0;y<N;y++)for(let x=0;x<N;){let e=x;while(e<N&&ok(g[y*N+x])&&g[y*N+e]===g[y*N+x])e++;if(e-x>=3)R.push({d:'h',c:[...Array(e-x)].map((_,k)=>y*N+x+k)});x=e>x?e:x+1}
+      for(let x=0;x<N;x++)for(let y=0;y<N;){let e=y;while(e<N&&ok(g[y*N+x])&&g[e*N+x]===g[y*N+x])e++;if(e-y>=3)R.push({d:'v',c:[...Array(e-y)].map((_,k)=>(y+k)*N+x)});y=e>y?e:y+1}
+      return R}
+    function matches(){const s=new Set(),h=new Set();cross=false;runs().forEach(q=>q.c.forEach(i=>{if(q.d==='h')h.add(i);else if(h.has(i))cross=true;s.add(i)}));return s}
+    const sw=(a,b)=>{[g[a],g[b]]=[g[b],g[a]];[sp[a],sp[b]]=[sp[b],sp[a]]};
+    function hasMove(){for(let i=0;i<N*N;i++){if(g[i]===CB){const j=[i+1,i-1,i+N,i-N].find(j=>j>=0&&j<N*N&&g[j]!=null&&g[j]>=0&&(Math.abs(j-i)===N||Math.floor(j/N)===Math.floor(i/N)));if(j!=null)return[i,j]}
+      for(const j of [i+1,i+N]){if((j===i+1&&i%N===N-1)||j>=N*N)continue;if(sp[i]&&sp[j]&&g[i]>=0&&g[j]>=0)return[i,j];sw(i,j);const okm=matches().size>0;sw(i,j);if(okm)return[i,j]}}return null}
     do{fill();if(SLIME){let t=0,p=0;while(p<SLIME&&t++<99){const i=N*2+Math.floor(r()*N*(N-3));if(g[i]>=0&&g[i-1]!==-1&&g[i+1]!==-1&&g[i-N]!==-1&&g[i+N]!==-1){g[i]=-1;p++}}}}while(!hasMove()||matches().size);
-    const SLSVG='<svg viewBox="0 0 40 40"><path d="M6 32Q4 14 20 8Q36 14 34 32Q28 36 20 33Q12 36 6 32Z" fill="#3b1a5a" stroke="#a855f7" stroke-width="2.5"/><circle cx="15" cy="21" r="4" fill="#fff"/><circle cx="26" cy="21" r="4" fill="#fff"/><circle cx="16" cy="22" r="2" fill="#1a0a2a"/><circle cx="27" cy="22" r="2" fill="#1a0a2a"/><path d="M14 28Q20 31 26 28" stroke="#a855f7" stroke-width="2" fill="none"/></svg>';
+    const SLSVG='<svg viewBox="0 0 40 40"><path d="M6 32Q4 14 20 8Q36 14 34 32Q28 36 20 33Q12 36 6 32Z" fill="#3b1a5a" stroke="#a855f7" stroke-width="2.5"/><circle cx="15" cy="21" r="4" fill="#fff"/><circle cx="26" cy="21" r="4" fill="#fff"/><circle cx="15" cy="22" r="2" fill="#1a0b2e"/><circle cx="26" cy="22" r="2" fill="#1a0b2e"/></svg>';
+    const CBSVG='<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#241a3a" stroke="#fff" stroke-width="2"/>'+[0,1,2,3,4,5].map(k=>`<circle cx="${20+Math.cos(k*1.047)*9}" cy="${20+Math.sin(k*1.047)*9}" r="4" fill="${col(k%K)}"/>`).join('')+'<circle cx="20" cy="20" r="4" fill="#fff"/></svg>';
+    const OV={h:'<rect x="3" y="16" width="34" height="8" rx="4" fill="#fff" opacity=".9"/><rect x="3" y="18.5" width="34" height="3" rx="1.5" fill="#0a1222" opacity=".35"/>',v:'<rect x="16" y="3" width="8" height="34" rx="4" fill="#fff" opacity=".9"/><rect x="18.5" y="3" width="3" height="34" rx="1.5" fill="#0a1222" opacity=".35"/>',w:'<rect x="2.5" y="2.5" width="35" height="35" rx="10" fill="none" stroke="#fff" stroke-width="3.5"/><rect x="7" y="7" width="26" height="26" rx="7" fill="none" stroke="#0a1222" stroke-width="1.2" opacity=".5"/>'};
     el.innerHTML=`<div class="grid8 m3">${'<i></i>'.repeat(N*N)}</div>`;
     const grid=el.firstChild,cs=[...grid.children];
     function draw(pop){
-      cs.forEach((c,i)=>{c.className=(i===sel?'sel ':'')+(pop&&pop.has(i)?'pop':'');c.innerHTML=g[i]==null?'':g[i]<0?SLSVG:`<svg viewBox="0 0 40 40" fill="${col(g[i])}">${GEMS[g[i]]}</svg>`});
+      cs.forEach((c,i)=>{c.className=(i===sel?'sel ':'')+(pop&&pop.has(i)?'pop':'');c.innerHTML=g[i]==null?'':g[i]===CB?CBSVG:g[i]<0?SLSVG:`<svg viewBox="0 0 40 40" fill="${col(g[i])}">${GEMS[g[i]]}${sp[i]?OV[sp[i]]:''}</svg>`});
       ui.moves(M-left);ui.tip(`已消除 ${Math.min(got,need)} / ${need} 顆・剩 ${left} 步`);
     }
     const wait=ms=>new Promise(res=>setTimeout(res,ms));
-    async function resolve(){
+    const rowOf=i=>[...Array(N)].map((_,x)=>Math.floor(i/N)*N+x),colOf=i=>[...Array(N)].map((_,y)=>y*N+i%N);
+    const box=(i,rad)=>{const o=[],y0=Math.floor(i/N),x0=i%N;for(let dy=-rad;dy<=rad;dy++)for(let dx=-rad;dx<=rad;dx++){const y=y0+dy,x=x0+dx;if(x>=0&&y>=0&&x<N&&y<N)o.push(y*N+x)}return o};
+    const pend=[];// 爆彈寶石的第二爆
+    function expand(m){const q=[...m],seen=new Set();while(q.length){const i=q.pop();if(seen.has(i))continue;seen.add(i);const t=sp[i];if(!t)continue;sp[i]=0;
+        const add=t==='h'?rowOf(i):t==='v'?colOf(i):box(i,1);if(t==='w')pend.push(i);add.forEach(j=>{if(g[j]!=null&&g[j]!==-1){m.add(j);q.push(j)}});
+        beep(t==='w'?220:900,0.08,'square',0.03)}
+      return m}
+    async function clearSet(m,combo){
+      if(SLIME){const adj=[];m.forEach(i=>[i-N,i+N,i%N?i-1:-1,i%N<N-1?i+1:-1].forEach(j=>{if(j>=0&&j<N*N&&g[j]===-1&&!m.has(j))adj.push(j)}));
+        if(adj.length){new Set(adj).forEach(j=>{m.add(j);const y=Math.floor(j/N),x=j%N;for(let q=0;q<N;q++){if(g[y*N+q]>=0)m.add(y*N+q);if(g[q*N+x]>=0)m.add(q*N+x)}});JOY.pop('淨化史萊姆！','#a855f7','噴出彩虹光束')}}
+      expand(m);got+=m.size;beep(500+combo*120,0.1,'sine',0.06);
+      draw(m);await wait(230);m.forEach(i=>{g[i]=null;sp[i]=0});
+      for(let x=0;x<N;x++){const cv=[];for(let y=N-1;y>=0;y--)if(g[y*N+x]!=null)cv.push([g[y*N+x],sp[y*N+x]]);for(let y=N-1,k=0;y>=0;y--,k++){const v=k<cv.length?cv[k]:[rnd(),0];g[y*N+x]=v[0];sp[y*N+x]=v[1]}}
+      draw();await wait(160)}
+    async function resolve(swapAt){
       busy=true;let combo=0;
       for(let m=matches();m.size;m=matches()){
         combo++;
-        if(TOTEM&&cross){const pool=[...Array(N*N).keys()].filter(i=>!m.has(i)&&g[i]>=0);shuffle(r,pool).slice(0,6).forEach(i=>m.add(i));JOY.pop('星座圖騰！','#38bdf8','召喚流星炸掉 6 顆寶石');beep(1320,0.15,'sine',0.05)}
-        if(SLIME){const adj=[];m.forEach(i=>[i-N,i+N,i%N?i-1:-1,i%N<N-1?i+1:-1].forEach(j=>{if(j>=0&&j<N*N&&g[j]===-1&&!m.has(j))adj.push(j)}));
-          if(adj.length){new Set(adj).forEach(j=>{m.add(j);const y=Math.floor(j/N),x=j%N;for(let q=0;q<N;q++){if(g[y*N+q]>=0)m.add(y*N+q);if(g[q*N+x]>=0)m.add(q*N+x)}});JOY.pop('淨化史萊姆！','#a855f7','噴出彩虹石，清掉十字一整排')}}
-        if(m.size>=5&&!cross){const y=Math.floor([...m][0]/N);for(let x=0;x<N;x++)m.add(y*N+x);JOY.pop('超級消除！','#b388ff','整排一起清掉')}
-        got+=m.size;beep(500+combo*120,0.1,'sine',0.06);
-        draw(m);await wait(230);
-        m.forEach(i=>g[i]=null);
-        for(let x=0;x<N;x++){const colv=[];for(let y=N-1;y>=0;y--)if(g[y*N+x]!=null)colv.push(g[y*N+x]);for(let y=N-1,k=0;y>=0;y--,k++)g[y*N+x]=k<colv.length?colv[k]:rnd()}
-        draw();await wait(160);
+        if(TOTEM&&cross){const pool=[...Array(N*N).keys()].filter(i=>!m.has(i)&&g[i]>=0&&g[i]!==CB);shuffle(r,pool).slice(0,6).forEach(i=>m.add(i));JOY.pop('星座圖騰！','#38bdf8','召喚流星炸掉 6 顆寶石');beep(1320,0.12)}
+        // 生成特殊寶石
+        const R0=runs(),mk=[],cellCnt={};R0.forEach(q=>q.c.forEach(i=>cellCnt[i]=(cellCnt[i]||0)+1));
+        R0.forEach(q=>{const at=(swapAt&&swapAt.find(i=>q.c.includes(i)))??q.c[Math.floor(q.c.length/2)];
+          if(q.c.length>=5)mk.push([at,'c',g[at]]);else{const xs=q.c.find(i=>cellCnt[i]>1);if(xs!=null)mk.push([xs,'w',g[xs]]);else if(q.c.length===4)mk.push([at,q.d==='h'?'v':'h',g[at]])}});
+        const made=new Map();mk.forEach(([i,t,c])=>{const pr=made.get(i);if(!pr||t==='c'||(t==='w'&&pr[0]!=='c'))made.set(i,[t,c])});
+        const keep=new Map();made.forEach(([t,c],i)=>{if(!sp[i]){keep.set(i,[t,c]);m.delete(i)}});
+        // 先記住要留下的位置，清掉後再放回
+        const snap=[...keep];
+        await clearSetKeep(m,combo,snap);
+        swapAt=null;
+        while(pend.length){const i=pend.shift();const m2=new Set(box(i,1).filter(j=>g[j]!=null&&g[j]!==-1));if(m2.size){await clearSet(m2,combo)}}
       }
       busy=false;
       if(combo>=3&&got<need){left++;JOY.pop(`連鎖 ×${combo}`,'#ffd166','多送 1 步')}
+      finish();
+    }
+    async function clearSetKeep(m,combo,snap){
+      // 被消掉的格子裡如果有要生成特殊寶石的位置，先排除；清完後在原位放特殊寶石（重力前）
+      if(SLIME){const adj=[];m.forEach(i=>[i-N,i+N,i%N?i-1:-1,i%N<N-1?i+1:-1].forEach(j=>{if(j>=0&&j<N*N&&g[j]===-1&&!m.has(j))adj.push(j)}));
+        if(adj.length){new Set(adj).forEach(j=>{m.add(j);const y=Math.floor(j/N),x=j%N;for(let q=0;q<N;q++){if(g[y*N+q]>=0)m.add(y*N+q);if(g[q*N+x]>=0)m.add(q*N+x)}});JOY.pop('淨化史萊姆！','#a855f7','噴出彩虹光束')}}
+      expand(m);snap.forEach(([i])=>m.delete(i));got+=m.size+snap.length;beep(500+combo*120,0.1,'sine',0.06);
+      draw(m);await wait(230);m.forEach(i=>{g[i]=null;sp[i]=0});
+      snap.forEach(([i,[t,c]])=>{if(t==='c'){g[i]=CB;sp[i]=0;JOY.pop('彩虹寶石！','#ffd166','和任何寶石交換，清掉那個顏色')}else{g[i]=c;sp[i]=t;if(t==='w')JOY.pop('爆彈寶石！','#ff9f40','消除時炸開 3×3 兩次');else JOY.pop('條紋寶石！','#9be7ff','消除時清掉一整排')}});
+      for(let x=0;x<N;x++){const cv=[];for(let y=N-1;y>=0;y--)if(g[y*N+x]!=null)cv.push([g[y*N+x],sp[y*N+x]]);for(let y=N-1,k=0;y>=0;y--,k++){const v=k<cv.length?cv[k]:[rnd(),0];g[y*N+x]=v[0];sp[y*N+x]=v[1]}}
+      draw();await wait(160)}
+    function finish(){
       if(got>=need){over=true;const s=left>=M*0.1?3:2;ui.win(s,`剩下 ${left} 步，消除 ${got} 顆`)}
       else if(left<=0){over=true;ui.lose('步數用完了',`消除了 ${got} / ${need} 顆`)}
-      else if(!hasMove()){ui.tip('沒有可以消的了，重新洗牌！');do{shuffle(r,g)}while(matches().size||!hasMove());draw()}
+      else if(!hasMove()){ui.tip('沒有可以消的了，重新洗牌！');do{for(let i=N*N-1;i>0;i--){const j=Math.floor(r()*(i+1));sw(i,j)}}while(matches().size||!hasMove());draw()}
+    }
+    async function special(a,b){
+      busy=true;left--;const A0=g[a],B0=g[b],ta=sp[a],tb=sp[b];let m=new Set();
+      if(A0===CB&&B0===CB){for(let i=0;i<N*N;i++)if(g[i]!=null&&g[i]!==-1)m.add(i);JOY.pop('雙彩虹！','#ffd166','整盤清空');g[a]=g[b]=0}
+      else if(A0===CB||B0===CB){const [cb,o]=A0===CB?[a,b]:[b,a],cc=g[o],t=sp[o];g[cb]=cc;sp[cb]=0;m.add(cb);
+        for(let i=0;i<N*N;i++)if(g[i]===cc){m.add(i);if(t)sp[i]=t==='w'?'w':(Math.random()<.5?'h':'v')}JOY.pop(t?'彩虹＋特殊！':'彩虹寶石！','#ffd166',t?'同色全部變成特殊寶石':'清掉同色寶石')}
+      else{// 兩個特殊寶石互換
+        const set=new Set([ta,tb]);sp[a]=sp[b]=0;m.add(a);m.add(b);
+        if(set.has('w')&&set.size===1){box(b,2).forEach(i=>m.add(i));JOY.pop('雙爆彈！','#ff9f40','5×5 大爆炸')}
+        else if(set.has('w')){[-1,0,1].forEach(d=>{const y=Math.floor(b/N)+d,x=b%N+d;if(y>=0&&y<N)rowOf(y*N).forEach(i=>m.add(i));if(x>=0&&x<N)colOf(x).forEach(i=>m.add(i))});JOY.pop('巨型十字！','#9be7ff','三排加三列')}
+        else{rowOf(b).forEach(i=>m.add(i));colOf(b).forEach(i=>m.add(i));JOY.pop('十字條紋！','#9be7ff','一整排加一整列')}}
+      [...m].forEach(i=>{if(g[i]===-1)m.delete(i)});
+      await clearSet(m,1);while(pend.length){const i=pend.shift();const m2=new Set(box(i,1).filter(j=>g[j]!=null&&g[j]!==-1));if(m2.size)await clearSet(m2,1)}
+      busy=false;await resolve(null);
     }
     async function trySwap(a,b){
       if(busy||over)return;sel=-1;
+      if(g[a]===-1||g[b]===-1){draw();return}
+      if(g[a]===CB||g[b]===CB||(sp[a]&&sp[b])){sw(a,b);draw();await wait(120);return special(b,a)}
       sw(a,b);
       if(!matches().size){draw();beep(160,0.08,'sine',0.05);await wait(160);sw(a,b);draw();return}
-      left--;await resolve();
+      left--;await resolve([a,b]);
     }
     let down=null;
     const cellAt=e=>{const rc=grid.getBoundingClientRect(),x=Math.floor((e.clientX-rc.left)/rc.width*N),y=Math.floor((e.clientY-rc.top)/rc.height*N);return x>=0&&y>=0&&x<N&&y<N?y*N+x:-1};
@@ -1053,18 +1104,20 @@ const match3={id:'match',name:'寶石三連',color:'#b388ff',desc:'交換相鄰�
       if(adj)trySwap(a,i);else{sel=i===sel?-1:i;draw()}
     });
     draw();
-    return{gift(){if(over)return'';left+=5;draw();return'多送 5 步'},
+    return{gift(){if(over)return'';left+=5;const ks=[...Array(N*N).keys()].filter(i=>g[i]>=0&&g[i]!==CB&&!sp[i]);if(ks.length){const i=pick(r,ks);g[i]=CB;}draw();return'多送 5 步，還有一顆彩虹寶石'},
       hint(){if(busy||over)return;const h=hasMove();if(!h)return;sel=-1;draw();h.forEach(i=>cs[i].classList.add('sel'))}};
   }};
 
+
 /* ========== 遊戲：數字合併 ========== */
-const merge={id:'merge',name:'數字合併',color:'#f8961e',desc:'往上下左右滑動，所有數字會一起移動，相同的兩個數字碰在一起就合成兩倍。做出目標數字就過關。',
+const merge={id:'merge',name:'數字合併',color:'#f8961e',desc:'往上下左右滑動，所有數字會一起移動，相同的兩個數字碰在一起就合成兩倍，每次合成都會加分。每滑一次會冒出一個 2（偶爾是 4）。做出目標數字就過關，會記下每關最高分。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><g font-family="system-ui" font-weight="700" font-size="15" text-anchor="middle"><rect x="13" y="13" width="23" height="23" rx="5" fill="#ffd166"/><text x="24.5" y="30" fill="#3a1f00">2</text><rect x="40" y="13" width="23" height="23" rx="5" fill="#ffd166"/><text x="51.5" y="30" fill="#3a1f00">2</text><rect x="13" y="40" width="50" height="23" rx="5" fill="#f8961e"/><text x="38" y="57" fill="#3a1f00">4</text></g>',
   start(n,el,ui){
     const r=rng(n*2203+11),S=n<30?4:5,target=2**Math.min(5+Math.floor((n%30)/5)+(n>=30?2:0),11);
     let b=Array(S*S).fill(0),moves=0,hist=[],over=false;
     const rocks=n<10?0:n<30?Math.min(1+Math.floor((n-10)/7),3):Math.min(1+Math.floor((n-30)/8),4);
     for(let k=0;k<rocks;k++){let i;do i=Math.floor(r()*S*S);while(b[i]);b[i]=-1}
+    /* 對照原作 2048：合成加分、最高分紀錄 */let score=0,bestS=0;const MK='puzzlebox.mergebest';try{bestS=(JSON.parse(localStorage.getItem(MK))||{})[n]||0}catch(e){}
     let lucky=false,maxV=4;
     const spawn=()=>{const e=b.map((v,i)=>v?-1:i).filter(i=>i>=0);if(e.length){const i=pick(r,e);b[i]=r()<0.9?2:4;if(lucky&&Math.random()<0.05&&target>16){b[i]=8;JOY.pop('天降 8！','#f8961e')}}};
     spawn();spawn();lucky=true;
@@ -1088,12 +1141,12 @@ const merge={id:'merge',name:'數字合併',color:'#f8961e',desc:'往上下左�
     const tint=v=>{const k=Math.log2(v);return['','#ffe9b8','#ffd166','#f8961e','#ff6f61','#ff4d6d','#ff9fd2','#b388ff','#4cc9f0','#2ec4b6','#8ac926','#ffffff'][Math.min(k,11)]};
     function draw(newI){
       cs.forEach((c,i)=>{const v=b[i];c.className=(v===-1?'rock':v?'t'+(i===newI?' pop2':''):'')+(i===rune?' rune':'');c.style.background=v>0?tint(v):'';c.textContent=v>0?v:'';c.style.fontSize=v>=1000?'0.7em':v>=100?'0.85em':''});
-      ui.moves(moves);ui.tip(`做出 ${target}`+(HOLE?(hole?`・黑洞 ×${hole}：點數字吸掉`:`・黑洞充能 ${hstep}/8`):''));
+      ui.moves(moves);ui.tip(`做出 ${target}・分數 ${score}`+(bestS?`（最高 ${bestS}）`:'')+(HOLE?(hole?`・黑洞 ×${hole}：點數字吸掉`:`・黑洞充能 ${hstep}/8`):''));
     }
     function go(d){
       if(over)return;const nb=slide(d,b);if(!nb){beep(160,0.05,'sine',0.04);return}
       const cnt=v=>v.filter(x=>x>0).length,mg=cnt(b)-cnt(nb);
-      const mpos=lastM.slice();hist.push(b);b=nb;moves++;
+      const mpos=lastM.slice();hist.push(b);hist[hist.length-1].sc=score;b=nb;moves++;mpos.forEach(i=>score+=b[i]);
       if(n>=10)mpos.forEach(i=>{const x=i%S,y=Math.floor(i/S);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=S||Y>=S)return;const j=Y*S+X;if(b[j]!==-1)return;crack[j]=(crack[j]||0)+1;
         if(crack[j]>=2){b[j]=0;delete crack[j];JOY.sparkEl(cs[j],'#c9a7ff',2);JOY.pop('暗物質震碎了！','#c9a7ff','多出一格空間')}else JOY.sparkEl(cs[j],'#c9a7ff',0)})});
       if(RUNE&&rune>=0&&b[rune]>0){b[rune]*=2;JOY.sparkEl(cs[rune],'#ffd166',1);beep(990,0.1,'sine',0.05);if(moves<40)JOY.pop('符文翻倍！','#ffd166',`變成 ${b[rune]}`);rune=-2}
@@ -1101,7 +1154,7 @@ const merge={id:'merge',name:'數字合併',color:'#f8961e',desc:'往上下左�
       const mx=Math.max(...b);if(mx>maxV&&mx>=32&&mx<target){JOY.pop(`做出 ${mx}！`,'#f8961e')}else if(mg>=3)JOY.pop(`一次合併 ${mg} 組`,'#ffd166');maxV=Math.max(maxV,mx);
       const before=b.slice();spawn();const ni=b.findIndex((v,i)=>v!==before[i]);if(RUNE&&(rune<0||b[rune]))newRune();
       beep(440+Math.random()*60,0.06);draw(ni);
-      if(b.some(v=>v>=target)){over=true;const s=moves<=target*0.9?3:2;ui.win(s,`用了 ${moves} 步做出 ${target}`)}
+      if(b.some(v=>v>=target)){over=true;const s=moves<=target*0.9?3:2,nb2=score>bestS;if(nb2){try{const o=JSON.parse(localStorage.getItem(MK))||{};o[n]=score;localStorage.setItem(MK,JSON.stringify(o))}catch(e){}}ui.win(s,`${moves} 步做出 ${target}・分數 ${score}${nb2?'（新紀錄！）':''}`)}
       else if([0,1,2,3].every(k=>!slide(k,b))){over=true;ui.lose('沒地方可以動了',`最大做到 ${Math.max(...b)}`)}
     }
     let st=null;
@@ -1113,7 +1166,7 @@ const merge={id:'merge',name:'數字合併',color:'#f8961e',desc:'往上下左�
     document.addEventListener('keydown',key);
     el.style.touchAction='none';
     draw();
-    return{undo(){if(over||!hist.length)return;b=hist.pop();moves++;beep(380);draw()},
+    return{undo(){if(over||!hist.length)return;b=hist.pop();if(b.sc!=null)score=b.sc;moves++;beep(380);draw()},
       gift(){if(over)return'';const lo=Math.min(...b.filter(v=>v>0));if(b.filter(v=>v>0).length<3)return'';b=b.map(v=>v===lo?0:v);if(!b.some(v=>v>0))spawn();draw();return`大掃除：清掉所有 ${lo}`},
       destroy(){document.removeEventListener('keydown',key);el.style.touchAction=''}};
   }};
@@ -2753,13 +2806,14 @@ function sdGen(n){
   }
   return{N,bw,bh,bx,sol,g};
 }
-const sudoku={id:'sudoku',name:'數獨',color:'#ffd166',desc:'點一格再按下方數字填入。每一橫列、每一直行、每個粗框區塊裡，數字都不能重複。填錯的數字會變紅色。',
+const sudoku={id:'sudoku',name:'數獨',color:'#ffd166',desc:'點一格再按下方數字填入。每一橫列、每一直行、每個粗框區塊裡，數字都不能重複。填錯的數字會變紅色。按「✎」切換筆記模式，可以在格子裡寫小小的候選數字；填對一格時，同排、同列、同宮的筆記會自動擦掉。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><path d="M28 8V68M48 8V68M8 28H68M8 48H68" stroke="#2c4570" stroke-width="3"/><g font-size="15" font-weight="800" text-anchor="middle" font-family="system-ui"><text x="18" y="24" fill="#eaf4ff">3</text><text x="58" y="44" fill="#eaf4ff">1</text><text x="38" y="64" fill="#ffd166">2</text><text x="38" y="24" fill="#ffd166">4</text></g>',
   start(n,el,ui){
     const S=sdGen(n),{N,bw,bh,bx,sol}=S,g=S.g.slice(),giv=S.g.map(v=>v>0),Z=100,T=N*Z;
     let sel=giv.indexOf(false),moves=0,miss=0,hints=0,won=false,hist=[];
+    /* 對照原作經典數獨 App：筆記（候選數字）模式＋自動清除筆記 */let noteM=false;const NT=[...Array(N*N)].map(()=>new Set());
     let cells='',lines='';
-    for(let i=0;i<N*N;i++){const x=i%N*Z,y=Math.floor(i/N)*Z;cells+=`<rect id="r${i}" x="${x}" y="${y}" width="${Z}" height="${Z}"/><text id="t${i}" x="${x+50}" y="${y+53}" text-anchor="middle" dominant-baseline="middle" font-size="${N===9?60:64}" font-weight="700"></text>`}
+    for(let i=0;i<N*N;i++){const x=i%N*Z,y=Math.floor(i/N)*Z;cells+=`<rect id="r${i}" x="${x}" y="${y}" width="${Z}" height="${Z}"/><text id="t${i}" x="${x+50}" y="${y+53}" text-anchor="middle" dominant-baseline="middle" font-size="${N===9?60:64}" font-weight="700"></text><g id="n${i}" font-size="26" font-weight="700" fill="#2f6fd0" text-anchor="middle" dominant-baseline="middle" pointer-events="none"></g>`}
     for(let k=0;k<=N;k++){lines+=`<line x1="${k*Z}" y1="0" x2="${k*Z}" y2="${T}" stroke="${k%bw?'#2c4570':'#8fa6c4'}" stroke-width="${k%bw?2:6}"/><line x1="0" y1="${k*Z}" x2="${T}" y2="${k*Z}" stroke="${k%bh?'#2c4570':'#8fa6c4'}" stroke-width="${k%bh?2:6}"/>`}
     // v18：第2章起鍊金珍珠（兩格之間的白珍珠＝兩數差 1），第4章起殺手求和框（虛線框裡的數字加起來等於角落的數）
     let extra='';const rx=rng(n*131+17);
@@ -2770,7 +2824,7 @@ const sudoku={id:'sudoku',name:'數獨',color:'#ffd166',desc:'點一格再按下
         const nb2=[c[1]+1,c[1]+N].filter(j=>j<N*N&&(j!==c[1]+1||c[1]%N<N-1)&&!used.has(j)&&!giv[j]&&!c.includes(j));if(nb2.length&&rx()<.5)c.push(pick(rx,nb2));c.forEach(j=>used.add(j));cg.push(c)}
       cg.forEach(c=>{const m=Math.min(...c);c.forEach(j=>{const x=j%N*Z,y=Math.floor(j/N)*Z;extra+=`<rect class="cage" x="${x+7}" y="${y+7}" width="${Z-14}" height="${Z-14}" rx="8"/>`});
         const sum=c.reduce((t,j)=>t+sol[j],0);extra+=`<text class="cgs" x="${m%N*Z+12}" y="${Math.floor(m/N)*Z+26}">${sum}</text>`})}
-    el.innerHTML=`<div class="bk" style="gap:12px"><svg class="board" style="flex:1;min-height:0" viewBox="-6 -6 ${T+12} ${T+12}" preserveAspectRatio="xMidYMid meet">${cells}${lines}${extra}</svg><div class="pad" style="grid-template-columns:repeat(${N+1},minmax(0,1fr))">${[...Array(N)].map((_,k)=>`<button data-v="${k+1}">${k+1}</button>`).join('')}<button data-v="0" aria-label="清除">⌫</button></div></div>`;
+    el.innerHTML=`<div class="bk" style="gap:12px"><svg class="board" style="flex:1;min-height:0" viewBox="-6 -6 ${T+12} ${T+12}" preserveAspectRatio="xMidYMid meet">${cells}${lines}${extra}</svg><div class="pad" style="grid-template-columns:repeat(${N+2},minmax(0,1fr))">${[...Array(N)].map((_,k)=>`<button data-v="${k+1}">${k+1}</button>`).join('')}<button data-v="0" aria-label="清除">⌫</button><button data-v="-1" class="sdn" aria-label="筆記">✎</button></div></div>`;
     const svg=el.querySelector('svg'),q=s=>svg.querySelector(s);
     const peer=(a,b)=>a%N===b%N||((a/N)|0)===((b/N)|0)||bx[a]===bx[b];
     function draw(){
@@ -2778,12 +2832,16 @@ const sudoku={id:'sudoku',name:'數獨',color:'#ffd166',desc:'點一格再按下
       for(let i=0;i<N*N;i++){
         q('#r'+i).setAttribute('fill',i===sel?'#3b5d8f':sv&&g[i]===sv?'#2f4d78':sel>=0&&peer(i,sel)?'#1a2c4a':'#1f3150');
         const t=q('#t'+i);t.textContent=g[i]||'';t.setAttribute('fill',giv[i]?'#eaf4ff':g[i]!==sol[i]?'#ff6f61':'#ffd166');
+        const nt=q('#n'+i),x0=i%N*Z,y0=Math.floor(i/N)*Z;nt.innerHTML=g[i]?'':[...NT[i]].map(d=>`<text x="${x0+20+((d-1)%3)*30}" y="${y0+22+Math.floor((d-1)/3)*29}">${d}</text>`).join('');
       }
+      const nb=el.querySelector('.sdn');if(nb){nb.style.background=noteM?'#ffd166':'';nb.style.color=noteM?'#2a0f14':''}
       ui.moves(moves);ui.tip(miss?`填錯 ${miss} 次`:n===0?'點空格，再按下面的數字。':'');
     }
     svg.addEventListener('click',e=>{if(won)return;const v=svgPt(svg,e),x=Math.floor(v.x/Z),y=Math.floor(v.y/Z);if(x<0||y<0||x>=N||y>=N)return;sel=y*N+x;beep(480,0.03);draw()});
-    el.querySelector('.pad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||won||sel<0||giv[sel])return;const v=+b.dataset.v;if(g[sel]===v)return;
-      hist.push([sel,g[sel]]);g[sel]=v;if(v){moves++;if(v!==sol[sel]){miss++;streak=0;beep(200,0.12,'sine')}else{beep(520+v*20);streak++;unit(sel)}}draw();
+    el.querySelector('.pad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||won)return;const v=+b.dataset.v;if(v<0){noteM=!noteM;beep(600,0.04);draw();ui.tip(noteM?'筆記模式：點數字寫候選，再點一次擦掉':'');return}if(sel<0||giv[sel])return;
+      if(noteM&&v>0&&!g[sel]){hist.push(['note',sel,v]);NT[sel].has(v)?NT[sel].delete(v):NT[sel].add(v);beep(700,0.03);draw();return}
+      if(g[sel]===v)return;
+      hist.push([sel,g[sel]]);g[sel]=v;if(v){moves++;if(v!==sol[sel]){miss++;streak=0;beep(200,0.12,'sine')}else{beep(520+v*20);streak++;unit(sel);for(let j=0;j<N*N;j++)if(peer(j,sel))NT[j].delete(v)}}draw();
       if(streak>=6){streak=0;const i=reveal(1);if(i.length)JOY.pop('手感正熱！','#ffd166','連對 6 格，送你 1 格')}check()});
     let streak=0;
     function reveal(k){const e=shuffle(Math.random,[...Array(N*N).keys()].filter(i=>g[i]!==sol[i])).slice(0,k);e.forEach(i=>{g[i]=sol[i];JOY.sparkEl(q('#r'+i),'#ffd166')});draw();return e}
@@ -2791,7 +2849,7 @@ const sudoku={id:'sudoku',name:'數獨',color:'#ffd166',desc:'點一格再按下
       [ok(j=>((j/N)|0)===y),ok(j=>j%N===x),ok(j=>bx[j]===bx[i])].forEach((c,k)=>{if(c)c.forEach((j,m)=>{if(m%2===0)JOY.sparkEl(q('#r'+j),['#ffd166','#4cc9f0','#ff9fd2'][k],m/2)})})}
     function check(){if(g.every((v,i)=>v===sol[i])){won=true;let s=miss<=3&&hints<3?3:2;winFx();ui.win(s,miss?`填錯 ${miss} 次`:'一次都沒填錯！')}}
     draw();
-    return{undo(){if(won||!hist.length)return;const [i,p]=hist.pop();g[i]=p;sel=i;beep(380);draw()},
+    return{undo(){if(won||!hist.length)return;const h=hist.pop();if(h[0]==='note'){const [,i,d]=h;NT[i].has(d)?NT[i].delete(d):NT[i].add(d);sel=i;beep(380);draw();return}const [i,p]=h;g[i]=p;sel=i;beep(380);draw()},
       hint(){if(won)return;let i=sel>=0&&!giv[sel]&&g[sel]!==sol[sel]?sel:g.findIndex((v,k)=>v!==sol[k]);if(i<0)return;g[i]=sol[i];giv[i]=true;sel=i;hints++;beep(660,0.12);draw();check()},
       gift(){if(won)return'';
       /* v21 企劃③：透視鏡（第 2 章起）：一次揭開還沒填完的一整個宮格 */
@@ -3213,7 +3271,7 @@ function scGen(n){
   }
 }
 const PLC=['#6f86a8','#8a6f5a','#5f7f6a','#7a6a92','#94805a','#5a7f8f'];
-const screws={id:'screw',name:'螺絲分色',color:'#9fb4d0',desc:'點螺絲把它拆下來：顏色和上面的箱子一樣就直接裝進去，不一樣會先放到暫存格。被別的板子壓住的螺絲拆不了，板子上的螺絲拆光就會掉下去。暫存格滿了就輸。',
+const screws={id:'screw',name:'螺絲分色',color:'#9fb4d0',desc:'點螺絲把它拆下來：顏色和上面的箱子一樣就直接裝進去，不一樣會先放到暫存格。被別的板子壓住的螺絲拆不了，板子上的螺絲拆光就會掉下去。暫存格滿了就輸。後面會出現冰凍螺絲（先拆掉別的 3 顆才會融化）、炸彈螺絲（數字歸零前要拆掉）、上鎖螺絲（先拆掉帶鑰匙的螺絲）。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><rect x="14" y="30" width="40" height="30" rx="6" fill="#6f86a8"/><rect x="26" y="16" width="36" height="26" rx="6" fill="#8a6f5a"/><circle cx="34" cy="29" r="6" fill="#ff6f61"/><circle cx="54" cy="29" r="6" fill="#4cc9f0"/><circle cx="22" cy="52" r="6" fill="#ffd166"/><circle cx="46" cy="52" r="6" fill="#ff6f61"/>',
   start(n,el,ui){
     const G=scGen(n),{pl,sc,boxes}=G,T=boxes.length;
@@ -3221,6 +3279,12 @@ const screws={id:'screw',name:'螺絲分色',color:'#9fb4d0',desc:'點螺絲把�
     el.innerHTML='<svg class="board" viewBox="0 0 400 640" preserveAspectRatio="xMidYMid meet"></svg>';
     // v18：第2章起磁力擴充槽（連續 5 顆直接裝箱，暫存格 +1），第4章起萬用熔爐（暫存格滿時熔掉 3 顆救急）
     let streak=0,boost=0,furnace=n>=30?3:0;const MAGX=n>=10;
+    /* 對照原作 Screw Jam：冰凍螺絲、炸彈倒數、鑰匙與鎖（照產生器的解法順序挑，保證有解） */
+    let ICE=new Map(),BOMB=new Map(),lockId=-1,keyId=-1;{const ord=G.order,rr=rng(n*29+3);
+      if(n>=4)ord.forEach((id,i)=>{if(i>=4&&rr()<.12)ICE.set(id,3)});
+      if(n>=8){const c=ord.filter((id,i)=>i>=2&&i<ord.length-2&&!ICE.has(id));if(c.length){const id=pick(rr,c);BOMB.set(id,ord.indexOf(id)+8)}}
+      if(n>=12&&ord.length>8){const li=4+Math.floor(rr()*(ord.length-5)),ki=Math.floor(rr()*li);if(!ICE.has(ord[li])&&!BOMB.has(ord[li])&&ord[ki]!==ord[li]){lockId=ord[li];keyId=ord[ki]}}}
+    const blocked=id=>ICE.get(id)>0||(id===lockId&&rem.has(keyId));
     const svg=el.firstChild,cov=s=>[...alive].some(k=>k>s.p&&inPl(pl[k],s));
     function draw(){
       let s='';
@@ -3233,12 +3297,18 @@ const screws={id:'screw',name:'螺絲分色',color:'#9fb4d0',desc:'點螺絲把�
       for(let k=0;k<BUF;k++){const x=200+(k-(BUF-1)/2)*(BUF>5?56:64);s+=`<rect x="${x-26}" y="138" width="52" height="52" rx="14" fill="#0a1322" stroke="${k>=5?'#ffd166':Q.buf.length>=BUF-1?'#ff6f61':'#2c4570'}" stroke-width="2"/>`;if(Q.buf[k]!==undefined)s+=screwHead(x,164,JC[Q.buf[k]],18)}
       pl.forEach((p,k)=>{if(!alive.has(k))return;
         s+=`<rect x="${scX(p.x)-33}" y="${scY(p.y)-33}" width="${(p.w-1)*72+66}" height="${(p.h-1)*72+66}" rx="20" fill="${PLC[k%PLC.length]}" stroke="#0a1322" stroke-width="3" opacity=".94"/>`;
-        sc.forEach(t=>{if(t.p!==k)return;s+=rem.has(t.id)?screwHead(scX(t.c),scY(t.r),JC[G.col[t.id]]):`<circle cx="${scX(t.c)}" cy="${scY(t.r)}" r="9" fill="#0a1322" opacity=".6"/>`})});
+        sc.forEach(t=>{if(t.p!==k)return;const X=scX(t.c),Y=scY(t.r);if(!rem.has(t.id)){s+=`<circle cx="${X}" cy="${Y}" r="9" fill="#0a1322" opacity=".6"/>`;return}s+=screwHead(X,Y,JC[G.col[t.id]]);
+          if(ICE.get(t.id)>0)s+=`<circle cx="${X}" cy="${Y}" r="22" fill="#dff6ff" opacity=".78" stroke="#9be7ff" stroke-width="3"/><text x="${X}" y="${Y+6}" text-anchor="middle" font-size="17" font-weight="900" fill="#2a6a9a">❄${ICE.get(t.id)}</text>`;
+          if(BOMB.has(t.id))s+=`<circle cx="${X}" cy="${Y}" r="24" fill="none" stroke="#ff4d5e" stroke-width="4"/><circle cx="${X+18}" cy="${Y-18}" r="11" fill="#ff4d5e"/><text x="${X+18}" y="${Y-13}" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">${BOMB.get(t.id)}</text>`;
+          if(t.id===lockId&&rem.has(keyId))s+=`<g transform="translate(${X} ${Y})"><rect x="-13" y="-4" width="26" height="20" rx="4" fill="#ffd166" stroke="#7a4a0e" stroke-width="2"/><path d="M-7 -4V-10A7 7 0 0 1 7 -10V-4" fill="none" stroke="#ffd166" stroke-width="4"/></g>`;
+          if(t.id===keyId)s+=`<g transform="translate(${X+17} ${Y+17})"><circle r="10" fill="#ffd166" stroke="#7a4a0e" stroke-width="2"/><text y="5" text-anchor="middle" font-size="12" font-weight="900" fill="#5a3408">鑰</text></g>`})});
       svg.innerHTML=s;ui.moves(taps);ui.tip(n===0?'點沒被壓住的螺絲，顏色對上箱子就會裝進去。':`剩 ${rem.size} 顆螺絲`);
     }
     function take(id){
-      hist.push({rem:new Set(rem),alive:new Set(alive),Q:JSON.parse(JSON.stringify(Q)),taps,furnace});
-      taps++;rem.delete(id);const p=sc[id].p;if(![...rem].some(j=>sc[j].p===p)){alive.delete(p);beep(300,0.15,'sine')}
+      hist.push({rem:new Set(rem),alive:new Set(alive),Q:JSON.parse(JSON.stringify(Q)),taps,furnace,ICE:new Map(ICE),BOMB:new Map(BOMB)});
+      taps++;rem.delete(id);ICE.forEach((v,k)=>{if(v>0&&k!==id)ICE.set(k,v-1)});BOMB.delete(id);BOMB.forEach((v,k)=>BOMB.set(k,v-1));
+      if(id===keyId&&rem.has(lockId))JOY.pop('拿到鑰匙！','#ffd166','上鎖的螺絲可以拆了');
+      if([...BOMB.values()].some(v=>v<=0)){dead=true;draw();ui.lose('炸彈螺絲爆炸了','炸彈螺絲上的數字歸零前要先拆掉它。');return}const p=sc[id].p;if(![...rem].some(j=>sc[j].p===p)){alive.delete(p);beep(300,0.15,'sine')}
       const inBox=Q.A.some(b=>boxes[b]===G.col[id]&&Q.fill[b]<3);
       const n0=Q.next,a0=alive.size;
       if(MAGX){streak=inBox?streak+1:0;if(streak>=5&&BUF<7&&boost<2){streak=0;boost++;BUF++;JOY.pop('磁力擴充槽！','#9fb4d0','連續 5 顆直接裝箱，暫存格 +1')}}
@@ -3251,10 +3321,10 @@ const screws={id:'screw',name:'螺絲分色',color:'#9fb4d0',desc:'點螺絲把�
     }
     svg.addEventListener('click',e=>{if(won||dead)return;const v=svgPt(svg,e);
       const c=sc.filter(s=>rem.has(s.id)&&Math.hypot(v.x-scX(s.c),v.y-scY(s.r))<36).sort((a,b)=>b.p-a.p)[0];
-      if(!c)return;if(cov(c)){beep(140,0.06,'sine',0.05);return}take(c.id)});
+      if(!c)return;if(cov(c)){beep(140,0.06,'sine',0.05);return}if(blocked(c.id)){beep(140,0.06,'sine',0.05);ui.tip(ICE.get(c.id)>0?`冰凍中：再拆 ${ICE.get(c.id)} 顆別的螺絲就會融化`:'上鎖了：先拆掉帶「鑰」的螺絲');return}take(c.id)});
     draw();
-    return{undo(){if(won||dead||!hist.length)return;const h=hist.pop();rem=h.rem;alive=h.alive;Q=h.Q;taps=h.taps;furnace=h.furnace;beep(380);draw()},
-      hint(){if(won||dead)return;const av=[...rem].filter(id=>!cov(sc[id]));if(!av.length)return;
+    return{undo(){if(won||!hist.length)return;dead=false;const h=hist.pop();rem=h.rem;alive=h.alive;Q=h.Q;taps=h.taps;furnace=h.furnace;ICE=h.ICE;BOMB=h.BOMB;beep(380);draw()},
+      hint(){if(won||dead)return;const av=[...rem].filter(id=>!cov(sc[id])&&!blocked(id));if(!av.length)return;
         const m=av.filter(id=>Q.A.some(b=>boxes[b]===G.col[id]&&Q.fill[b]<3));
         const id=(m.length?m:av).sort((a,b)=>G.order.indexOf(a)-G.order.indexOf(b))[0];hints++;take(id)},
       gift(){if(won||dead||BUF>=7)return'';BUF++;draw();return'暫存格多一格'}};
@@ -3344,7 +3414,7 @@ function hxSettle(st,start,NB){
     if(run>=10){s.splice(s.length-run,run);gain+=run;q.push(c,...NB[c])}else if(moved)q.push(c)}
   return gain;
 }
-const hexsort={id:'hexa',name:'六角疊色',color:'#ff9fd2',desc:'點下方一疊六角片，再點空的格子放上去。相鄰的疊子最上面顏色一樣會自動合在一起，同色疊到 10 片就消除。消除夠多片就過關，格子全滿就輸。',
+const hexsort={id:'hexa',name:'六角疊色',color:'#ff9fd2',desc:'點下方一疊六角片，再點空的格子放上去。相鄰的疊子最上面顏色一樣會自動合在一起，同色疊到 10 片就消除。消除夠多片就過關，格子全滿就輸。卡住時可以用道具：鎚子敲掉盤面上一疊、刷新換掉下方三疊（每關各 2 次）。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><g stroke="#0a1322" stroke-width="2"><path d="M26 52l10-6 10 6v12l-10 6-10-6z" fill="#4cc9f0"/><path d="M26 46l10-6 10 6v12l-10 6-10-6z" fill="#4cc9f0"/><path d="M26 40l10-6 10 6v12l-10 6-10-6z" fill="#ff9fd2"/><path d="M46 30l10-6 10 6v12l-10 6-10-6z" fill="#ffd166"/><path d="M10 26l10-6 10 6v12l-10 6-10-6z" fill="#ff9fd2"/></g>',
   start(n,el,ui){
     const G=hxGen(n),{cells,NB,blocked,goal}=G,Zs=G.R===2?54:40,S3=Math.sqrt(3);
@@ -3355,8 +3425,12 @@ const hexsort={id:'hexa',name:'六角疊色',color:'#ff9fd2',desc:'點下方一�
     const P=cells.map(([q,s])=>[Zs*S3*(q+s/2),Zs*1.5*s]),maxY=Math.max(...P.map(p=>p[1])),minY=Math.min(...P.map(p=>p[1])),maxX=Math.max(...P.map(p=>p[0]));
     const trayY=maxY+Zs*2.9,TX=[-Zs*3.4,0,Zs*3.4],hex=rad=>[...Array(6)].map((_,k)=>{const a=Math.PI/180*(60*k-90);return `${(rad*Math.cos(a)).toFixed(1)},${(rad*Math.sin(a)).toFixed(1)}`}).join(' ');
     const HX=hex(Zs*0.93),HS=hex(Zs*0.86),vx=-maxX-Zs*1.2,vy=minY-Zs*1.6,vw=(maxX+Zs*1.2)*2,vh=trayY+Zs*1.9-vy;
-    el.innerHTML=`<svg class="board" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid meet"></svg>`;
-    const svg=el.firstChild;
+    /* 對照原作 Hexa Sort：道具（鎚子、刷新） */let ham=2,rer=2,hamOn=false;const BS='min-height:40px;padding:0 18px;border-radius:999px;background:var(--ucard);box-shadow:0 0 0 1px #2c4570 inset;font-weight:700';
+    el.innerHTML=`<div class="bk" style="gap:8px"><div style="display:flex;gap:10px;justify-content:center"><button class="hxh" style="${BS}"></button><button class="hxr" style="${BS}"></button></div><svg class="board" style="flex:1;min-height:0" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid meet"></svg></div>`;
+    const svg=el.querySelector('svg'),bH=el.querySelector('.hxh'),bR=el.querySelector('.hxr');
+    const tb=()=>{bH.textContent=hamOn?'🔨 點一疊敲掉（再點取消）':`🔨 鎚子 ×${ham}`;bH.style.opacity=ham||hamOn?1:.4;bH.style.color=hamOn?'#ffd166':'';bR.textContent=`🔄 刷新 ×${rer}`;bR.style.opacity=rer?1:.4};
+    bH.onclick=()=>{if(won||dead||!ham)return;hamOn=!hamOn;beep(600,0.04);tb()};
+    bR.onclick=()=>{if(won||dead||!rer)return;rer--;hist.push({st:st.map(x=>x&&x.slice()),tray:tray.map(x=>x&&x.slice()),ptr,cleared,placed,sel,fz:[...FZ]});tray=[G.get(ptr),G.get(ptr+1),G.get(ptr+2)];ptr+=3;sel=0;beep(880,0.08);draw();tb()};
     const stack=(x,y,s)=>{let o='';const n0=Math.max(0,s.length-12),dy=Math.min(4.5,Zs*0.6/Math.max(1,s.length-n0));
       if(s[0]===-1)return`<polygon transform="translate(${x} ${y+3})" points="${HS}" fill="#3a2a5a"/><polygon transform="translate(${x} ${y})" points="${HS}" fill="url(#hxRb)" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+2}" text-anchor="middle" dominant-baseline="middle" font-size="${Zs*0.6}" font-weight="900" fill="#fff" stroke="#0008" stroke-width="3" paint-order="stroke">★</text>`;
       for(let k=n0;k<s.length;k++){const yy=y-(k-n0)*dy;o+=`<polygon transform="translate(${x} ${(yy+3).toFixed(1)})" points="${HS}" fill="${shade(HXC[s[k]],-.45)}"/><polygon transform="translate(${x} ${yy.toFixed(1)})" points="${HS}" fill="${HXC[s[k]]}" stroke="${shade(HXC[s[k]],-.6)}" stroke-width="2"/>`;if(k===s.length-1)o+=`<polygon transform="translate(${x} ${yy.toFixed(1)}) scale(.72)" points="${HS}" fill="url(#gGloss)" opacity=".9"/>`}
@@ -3369,7 +3443,7 @@ const hexsort={id:'hexa',name:'六角疊色',color:'#ff9fd2',desc:'點下方一�
         s+=`<polygon transform="translate(${x} ${y})" points="${HX}" fill="#1f3150" stroke="#2c4570" stroke-width="2"/>`;if(st[i].length)s+=stack(x,y,st[i])});
       s+=`<rect x="${vx+8}" y="${trayY-Zs*1.5}" width="${vw-16}" height="${Zs*3.1}" rx="${Zs*0.5}" fill="#172640"/>`;
       tray.forEach((t,k)=>{if(!t)return;if(k===sel)s+=`<circle cx="${TX[k]}" cy="${trayY-Zs*0.2}" r="${Zs*1.3}" fill="none" stroke="#ffd166" stroke-width="4"/>`;s+=stack(TX[k],trayY+Zs*0.2,t)});
-      svg.innerHTML=s;ui.moves(placed);ui.tip(`已消除 ${Math.min(cleared,goal)} / ${goal} 片${n===0?'・點下面一疊，再點空格放上去':''}`);
+      svg.innerHTML=s;tb();ui.moves(placed);ui.tip(`已消除 ${Math.min(cleared,goal)} / ${goal} 片${n===0?'・點下面一疊，再點空格放上去':''}`);
     }
     let hxStreak=0;
     function place(i,k){
@@ -3390,6 +3464,7 @@ const hexsort={id:'hexa',name:'六角疊色',color:'#ff9fd2',desc:'點下方一�
     svg.addEventListener('click',e=>{if(won||dead)return;const v=svgPt(svg,e);
       const k=TX.findIndex(x=>Math.hypot(v.x-x,v.y-trayY)<Zs*1.5);if(k>=0){if(tray[k]){sel=k;beep(520,0.04);draw()}return}
       let bi=-1,bd=Zs;P.forEach(([x,y],i)=>{const d=Math.hypot(v.x-x,v.y-y);if(d<bd){bd=d;bi=i}});
+      if(hamOn){if(bi>=0&&st[bi]&&st[bi].length){hist.push({st:st.map(x=>x&&x.slice()),tray:tray.map(x=>x&&x.slice()),ptr,cleared,placed,sel,fz:[...FZ]});JOY.sparkAt(svg,P[bi][0],P[bi][1],'#ffd166',2);st[bi]=[];ham--;hamOn=false;beep(180,0.2,'square',0.05);draw()}return}
       if(bi<0||!st[bi]||st[bi].length)return;if(sel<0||!tray[sel])sel=tray.findIndex(x=>x);place(bi,sel)});
     draw();
     return{undo(){if(won||dead||!hist.length)return;const h=hist.pop();({st,tray,ptr,cleared,placed,sel}=h);if(h.fz){FZ.clear();h.fz.forEach(f=>{FZ.add(f);st[f]=null})}beep(380);draw()},
@@ -5565,7 +5640,7 @@ $('ohome').onclick=()=>home();$('lvback').onclick=()=>home();
 
 GAMES.push(drip);GAMES.push(serpent);
 home();
-const APP_VER='v27';
+const APP_VER='v29';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
