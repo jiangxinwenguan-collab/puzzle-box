@@ -2372,60 +2372,289 @@ const kings={id:'kings',cat:'act',name:'王者之路',color:'#ff6f61',desc:'先�
     return{destroy:A.stop,giftAt:[4,10],gift(){if(A.done)return'';en=1;hp=Math.min(mhp,hp+3);return'必殺充滿，還回 3 格血'}};
   }};
 
-/* 9 水上滑道 */
-const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'左右拖動控制方向，留在滑道裡速度會越來越快。從側面撞對手會把他撞出滑道（從後面撞反而幫他加速）；速度夠快時衝出彎道會飛出去，對準下面的滑道落下就是抄捷徑，落空會掉進泳池耽誤好幾秒。黃色箭頭加速、橘色柵欄減速。前三名就過關。',
+/* 9 水上滑道（v32：3D 螺旋高塔滑道，從塔頂一路往下滑）
+   對照原作 aquapark.io：從高塔滑下、扭曲旋轉、陡降加速平段減速、側撞把對手擠出滑道、飛出滑道落到下層抄捷徑、掉在地上出局。
+   強化：空中可操控方向（慣性＋重力）、落點預測圈、中央終點泳池可以直接跳進去、扭轉水道、飛躍跳台、斷橋。 */
+const SLR=2.3,SLPH=1.42,SLPOOL=11.5,SLG=16,SLGA=15;
+function slGen(n){
+  const r=rng(n*97+4),V=S3.V;
+  const laps=Math.min(5.5,2.3+n*.055),Rs=34+Math.min(8,n*.13),Re=18,Th=laps*Math.PI*2;
+  const k1=1.5+r()*1.4,p1=r()*6.3,k2=3+r()*2.4,p2=r()*6.3,A1=3+Math.min(4,n*.07),A2=1+Math.min(2.5,n*.05);
+  const raw=[];
+  for(let th=0;th<=Th;th+=.003){const f=th/Th,fd=Math.min(1,th/1.5)*Math.min(1,(Th-th)/1.5),rad=Math.max(16.5,Rs+(Re-Rs)*f+(A1*Math.sin(k1*th+p1)+A2*Math.sin(k2*th+p2))*fd);raw.push([Math.cos(th)*rad,Math.sin(th)*rad])}
+  /* 最後一段轉進中央泳池 */
+  {let [x,z]=raw[raw.length-1];const [x0,z0]=raw[raw.length-2];let hx=x-x0,hz=z-z0;const hl=Math.hypot(hx,hz);hx/=hl;hz/=hl;
+    for(let k=0;k<400&&Math.hypot(x,z)>3;k++){const tl=Math.hypot(x,z),tx=-x/tl,tz=-z/tl,cr=hx*tz-hz*tx,dt=hx*tx+hz*tz;let a=Math.atan2(cr,dt);a=Math.max(-.07,Math.min(.07,a));const c=Math.cos(a),s=Math.sin(a);[hx,hz]=[hx*c-hz*s,hx*s+hz*c];x+=hx*.5;z+=hz*.5;raw.push([x,z])}}
+  /* 每 1 公尺取一點 */
+  const Q=[raw[0]];let acc=0;
+  for(let i=1;i<raw.length;i++){let a=raw[i-1];const b=raw[i];let L=Math.hypot(b[0]-a[0],b[1]-a[1]);while(acc+L>=1){const t=(1-acc)/L;a=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];Q.push(a);L=Math.hypot(b[0]-a[0],b[1]-a[1]);acc=0}acc+=L}
+  const N=Q.length;
+  /* 坡度分段：陡降（加速）、一般、平緩（減速） */
+  const slope=new Float32Array(N),zone=new Uint8Array(N),ZT=[];
+  for(let s=0,zi=0;s<N;zi++){const L=s===0?30:22+Math.floor(r()*35),t=s===0?1:(r()<.36?1:r()<.5?0:2),v=t===1?.27+Math.min(.12,n*.003)+r()*.05:t===2?.035:.13;
+    for(let i=s;i<Math.min(N,s+L);i++){slope[i]=v;zone[i]=zi}ZT.push(t);s+=L}
+  for(let i=Math.max(0,N-45);i<N;i++)slope[i]=.05;
+  const sl=new Float32Array(N);for(let i=0;i<N;i++){let a=0,c=0;for(let k=-6;k<=6;k++){const j=i+k;if(j>=0&&j<N){a+=slope[j];c++}}sl[i]=a/c}
+  const Y=new Float32Array(N);Y[N-1]=2.2;for(let i=N-2;i>=0;i--)Y[i]=Y[i+1]+sl[i];
+  const P=Q.map((p,i)=>[p[0],Y[i],p[1]]),T=[],S=[],U=[],K=new Float32Array(N),SL=new Float32Array(N);
+  for(let i=0;i<N;i++){T[i]=V.nrm(V.sub(P[Math.min(i+1,N-1)],P[Math.max(i-1,0)]));S[i]=V.nrm([-T[i][2],0,T[i][0]]);U[i]=V.cross(S[i],T[i]);SL[i]=Math.hypot(1,sl[i])}
+  for(let i=1;i<N-1;i++)K[i]=-V.dot(V.sub(T[i+1],T[i-1]),S[i])/2;
+  {const k2=K.slice();for(let i=2;i<N-2;i++)K[i]=(k2[i-2]+k2[i-1]+k2[i]+k2[i+1]+k2[i+2])/5}
+  /* 傾斜：彎道自動內傾＋扭轉水道（第 2 章起） */
+  const B=new Float32Array(N),tw=new Uint8Array(N);
+  for(let i=0;i<N;i++)B[i]=Math.max(-.55,Math.min(.55,Math.atan(17*17*K[i]/SLG)*.55));
+  if(n>=10){const cnt=Math.min(4,1+Math.floor((n-10)/12));for(let q=0;q<cnt;q++){const s0=60+Math.floor(r()*(N-160)),L=40;for(let i=s0;i<s0+L&&i<N;i++){const e=Math.sin((i-s0)/L*Math.PI);B[i]+=.8*e*Math.sin((i-s0)/L*Math.PI*3);tw[i]=1}}}
+  {const b2=B.slice();for(let i=3;i<N-3;i++){let a=0;for(let k=-3;k<=3;k++)a+=b2[i+k];B[i]=a/7}}
+  const Sb=[],Ub=[];for(let i=0;i<N;i++){const c=Math.cos(B[i]),s=Math.sin(B[i]);Sb[i]=V.add(V.mul(S[i],c),V.mul(U[i],s));Ub[i]=V.sub(V.mul(U[i],c),V.mul(S[i],s))}
+  /* 斷橋（第 4 章起）、飛躍跳台（第 3 章起）、加速墊、逆流減速墊 */
+  const gap=new Uint8Array(N),kick=new Uint8Array(N),pad=new Int8Array(N);
+  const busy=i=>{for(let k=i-14;k<i+14;k++)if(k>=0&&k<N&&(gap[k]||kick[k]||pad[k]||tw[k]))return true;return false};
+  if(n>=30){const cnt=n>=45?2:1;for(let q=0,tries=0;q<cnt&&tries<80;tries++){const i=80+Math.floor(r()*(N-200));if(busy(i)||sl[i]<.12)continue;const g=5+Math.floor(n/25);kick[i-1]=2;for(let k=i;k<i+g;k++)gap[k]=1;q++}}
+  if(n>=20){const cnt=1+Math.floor((n-20)/15);for(let q=0,tries=0;q<cnt&&tries<80;tries++){const i=60+Math.floor(r()*(N-140));if(busy(i))continue;kick[i]=1;q++}}
+  for(let i=40;i<N-40;i+=70+Math.floor(r()*45))if(!busy(i))pad[i]=1;
+  if(n>=4)for(let i=95;i<N-40;i+=110+Math.floor(r()*70))if(!busy(i))pad[i]=r()<.5?-2:2;
+  /* 空間格子：找落點 */
+  const grid=new Map(),gk=(x,z)=>(Math.floor(x/5)+500)*4096+(Math.floor(z/5)+500);
+  for(let i=0;i<N;i++){const k=gk(P[i][0],P[i][2]);let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(i)}
+  const near=(x,z,f)=>{const cx=Math.floor(x/5),cz=Math.floor(z/5);for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const a=grid.get((cx+dx+500)*4096+(cz+dz+500));if(a)for(const i of a)if(f(i))return true}return false};
+  /* 捷徑標記：從內側邊緣飛出去，下面一圈的滑道就在附近 */
+  const mark=new Map();
+  for(let i=30;i<N-60;i+=3){if(gap[i]||kick[i])continue;const sg=V.dot(S[i],[-P[i][0],0,-P[i][2]])>0?1:-1,L=V.add(V.add(P[i],V.mul(Sb[i],sg*SLR)),V.mul(Ub[i],SLR));let best=-1;
+    if(Math.hypot(L[0],L[2])<SLPOOL+9&&N-i>45)best=N;
+    else{for(let j=i+60;j<N;j+=2){const d=V.sub(P[j],L);if(d[1]>-6||d[1]<-34)continue;const h=Math.hypot(d[0],d[2]),fw=V.dot(d,T[i]);if(h<15&&h>2&&fw>-3&&fw<22)best=j}}
+    if(best>i+70){let ok=true;for(let k=i-12;k<i;k++)if(mark.has(k))ok=false;if(ok)mark.set(i,{sg,j:best})}}
+  /* 落點判定：滑道、泳池、地面 */
+  function hit(p,v){
+    if(Math.hypot(p[0],p[2])<SLPOOL&&p[1]<.5)return{pool:1};
+    if(p[1]<.05)return{ground:1};
+    let res=null;
+    near(p[0],p[2],i=>{if(gap[i]||i>=N-1)return false;const d=V.sub(p,P[i]);if(Math.abs(V.dot(d,T[i]))>.8)return false;const lat=V.dot(d,Sb[i]);if(Math.abs(lat)>SLR*.98)return false;
+      const ph=Math.asin(lat/SLR),sf=SLR*(1-Math.cos(ph)),up=V.dot(d,Ub[i]);if(up<sf-.6||up>sf+1.6)return false;if(v&&V.dot(v,Ub[i])>0)return false;res={i:i+Math.max(0,Math.min(.99,V.dot(d,T[i]))),phi:ph};return true});
+    return res}
+  return{N,P,T,S,Sb,Ub,K,B,SL,Y,zone,ZT,tw,gap,kick,pad,mark,hit,near,laps};
+}
+const SLC=['#ff7aa8','#ffc93c','#4fd18b','#a77bff','#ff9a3c','#4cc9f0'];
+/* 3D 模型工具 */
+function slMeshBuilder(){
+  const P=[],Nn=[],C=[],V=S3.V,rgb=S3.rgb;
+  const tri=(a,b,c,n,col)=>{const k=rgb(col);if(!n)n=V.nrm(V.cross(V.sub(b,a),V.sub(c,a)));for(const p of [a,b,c]){P.push(p[0],p[1],p[2]);Nn.push(n[0],n[1],n[2]);C.push(k[0],k[1],k[2])}};
+  const quad=(a,b,c,d,col,n,n2)=>{if(n2){const k=rgb(col);[[a,n],[b,n],[c,n2],[a,n],[c,n2],[d,n2]].forEach(([p,q])=>{P.push(...p);Nn.push(...q);C.push(...k)})}else{tri(a,b,c,n,col);tri(a,c,d,n,col)}};
+  const box=(x,y,z,hx,hy,hz,col)=>{const v=(i,j,k)=>[x+i*hx,y+j*hy,z+k*hz];
+    quad(v(-1,1,-1),v(1,1,-1),v(1,1,1),v(-1,1,1),col,[0,1,0]);quad(v(-1,-1,-1),v(1,-1,-1),v(1,-1,1),v(-1,-1,1),shade(col,-.3),[0,-1,0]);
+    quad(v(-1,-1,1),v(1,-1,1),v(1,1,1),v(-1,1,1),shade(col,-.05),[0,0,1]);quad(v(-1,-1,-1),v(1,-1,-1),v(1,1,-1),v(-1,1,-1),shade(col,-.12),[0,0,-1]);
+    quad(v(1,-1,-1),v(1,1,-1),v(1,1,1),v(1,-1,1),shade(col,-.08),[1,0,0]);quad(v(-1,-1,-1),v(-1,1,-1),v(-1,1,1),v(-1,-1,1),shade(col,-.15),[-1,0,0])};
+  const cone=(x,y,z,r0,r1,h,col,seg=10)=>{for(let k=0;k<seg;k++){const a=k/seg*6.283,b=(k+1)/seg*6.283,sl=(r0-r1)/h;
+    const p=(ang,rr,yy)=>[x+Math.cos(ang)*rr,yy,z+Math.sin(ang)*rr],na=V.nrm([Math.cos(a),sl,Math.sin(a)]),nb=V.nrm([Math.cos(b),sl,Math.sin(b)]);
+    quad(p(a,r0,y),p(b,r0,y),p(b,r1,y+h),p(a,r1,y+h),col,na,nb)}};
+  const sphere=(x,y,z,rx,ry,rz,col,seg=10)=>{for(let i=0;i<seg/2;i++)for(let k=0;k<seg;k++){const f=(a,b)=>{const t=a/(seg/2)*Math.PI,u=b/seg*6.283;return[Math.sin(t)*Math.cos(u),Math.cos(t),Math.sin(t)*Math.sin(u)]};
+    const q=[f(i,k),f(i,k+1),f(i+1,k+1),f(i+1,k)].map(d=>[[x+d[0]*rx,y+d[1]*ry,z+d[2]*rz],d]);const k3=rgb(col);[[0,1,2],[0,2,3]].forEach(t=>t.forEach(j=>{P.push(...q[j][0]);Nn.push(...q[j][1]);C.push(...k3)}))}};
+  const torus=(x,y,z,R,r,col,su=16,sv=8)=>{const k3=rgb(col);for(let i=0;i<su;i++)for(let j=0;j<sv;j++){const f=(a,b)=>{const u=a/su*6.283,v=b/sv*6.283,c=[Math.cos(u),0,Math.sin(u)],n=[c[0]*Math.cos(v),Math.sin(v),c[2]*Math.cos(v)];return[[x+c[0]*R+n[0]*r,y+n[1]*r,z+c[2]*R+n[2]*r],n]};
+    const q=[f(i,j),f(i+1,j),f(i+1,j+1),f(i,j+1)];[[0,1,2],[0,2,3]].forEach(t=>t.forEach(m=>{P.push(...q[m][0]);Nn.push(...q[m][1]);C.push(...k3)}))}};
+  const disc=(x,y,z,r0,r1,col,seg=48)=>{for(let k=0;k<seg;k++){const a=k/seg*6.283,b=(k+1)/seg*6.283;quad([x+Math.cos(a)*r0,y,z+Math.sin(a)*r0],[x+Math.cos(b)*r0,y,z+Math.sin(b)*r0],[x+Math.cos(b)*r1,y,z+Math.sin(b)*r1],[x+Math.cos(a)*r1,y,z+Math.sin(a)*r1],col,[0,1,0])}};
+  return{P,N:Nn,C,tri,quad,box,cone,sphere,torus,disc};
+}
+function slUpload(gl,m){const n=m.P.length/3,buf=new Float32Array(n*9);for(let i=0;i<n;i++){buf[i*9]=m.P[i*3];buf[i*9+1]=m.P[i*3+1];buf[i*9+2]=m.P[i*3+2];buf[i*9+3]=m.N[i*3];buf[i*9+4]=m.N[i*3+1];buf[i*9+5]=m.N[i*3+2];buf[i*9+6]=m.C[i*3];buf[i*9+7]=m.C[i*3+1];buf[i*9+8]=m.C[i*3+2]}
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);return{b,n}}
+function slWorld(G,n){
+  const m=slMeshBuilder(),V=S3.V,{N,P,T,Sb,Ub,zone,gap,kick,pad,mark}=G,NS=12;
+  const at=(s,ph,rr=SLR)=>{const i=Math.max(0,Math.min(N-2,Math.floor(s))),f=Math.max(0,Math.min(1,s-i)),L=(a,b)=>V.add(V.mul(a[i],1-f),V.mul(a[i+1],f)),p=L(P),sb=L(Sb),ub=L(Ub),c=V.add(p,V.mul(ub,SLR));
+    return{p:V.add(c,V.add(V.mul(sb,Math.sin(ph)*rr),V.mul(ub,-Math.cos(ph)*rr))),n:V.nrm(V.add(V.mul(sb,-Math.sin(ph)),V.mul(ub,Math.cos(ph)))),sb,ub,t:L(T)}};
+  /* 滑道本體：內側水面、兩邊彩色管壁、外殼、白色邊緣 */
+  for(let i=0;i<N-1;i++){if(gap[i])continue;const zc=SLC[zone[i]%SLC.length],band=(i>>1)%2;
+    for(let k=0;k<NS;k++){const a=-SLPH+2*SLPH*k/NS,b=-SLPH+2*SLPH*(k+1)/NS,A0=at(i,a),A1=at(i+1,a),B0=at(i,b),B1=at(i+1,b),mid=Math.abs((a+b)/2);
+      const col=mid<.75?(band?'#46c8f6':'#5ad3fb'):mid<1.05?(band?'#8fe3ff':'#a8ebff'):(band?zc:shade(zc,.12));
+      m.quad(A0.p,A1.p,B1.p,B0.p,col,A0.n,B0.n);
+      const O=(s,ph)=>at(s,ph,SLR+.22);const oa0=O(i,a),ob0=O(i,b);m.quad(oa0.p,O(i+1,a).p,O(i+1,b).p,ob0.p,shade(zc,-.18),V.mul(A0.n,-1),V.mul(B0.n,-1))}
+    for(const e of [-SLPH,SLPH]){const a=at(i,e),b=at(i+1,e),c=at(i+1,e,SLR+.22),d=at(i,e,SLR+.22);m.quad(a.p,b.p,c.p,d.p,'#ffffff',a.ub);const lift=V.mul(a.ub,.06);m.quad(V.add(a.p,lift),V.add(b.p,lift),V.add(c.p,lift),V.add(d.p,lift),'#ffffff',a.ub)}}
+  /* 加速墊（黃色箭頭）、逆流墊（紅白條紋，在半邊）、跳台、捷徑旗 */
+  const flat=(s0,s1,p0,p1,col,lift=.04)=>{const a=at(s0,p0),b=at(s1,p0),c=at(s1,p1),d=at(s0,p1);m.quad(V.add(a.p,V.mul(a.n,lift)),V.add(b.p,V.mul(b.n,lift)),V.add(c.p,V.mul(c.n,lift)),V.add(d.p,V.mul(d.n,lift)),col,a.n)};
+  for(let i=0;i<N;i++){
+    if(pad[i]===1)for(let q=0;q<3;q++){const s=i+q*1.3;flat(s,s+.55,-.5,-.05,'#ffd166',.05);flat(s+.55,s+1.1,-.05,-.5,'#ffb703',.05);flat(s,s+.55,.05,.5,'#ffd166',.05);flat(s+.55,s+1.1,.5,.05,'#ffb703',.05)}
+    if(Math.abs(pad[i])===2){const sg=Math.sign(pad[i]);for(let q=0;q<4;q++)flat(i+q*.8,i+q*.8+.8,sg*.1,sg*1.05,q%2?'#ffffff':'#ff4d5e',.05)}
+    if(kick[i]){const a0=at(i-2.5,-.75),a1=at(i,-.75),b0=at(i-2.5,.75),b1=at(i,.75),h=kick[i]===2?.9:.7;
+      const up=(o,k)=>V.add(o.p,V.mul(o.n,k));m.quad(up(a0,.05),up(a1,h),up(b1,h),up(b0,.05),'#ffd166',a1.n);m.quad(up(a1,.05),up(a1,h),up(b1,h),up(b1,.05),'#c98a24',a1.t);
+      for(let q=0;q<3;q++){const s=i-2.2+q*.7;flat(s,s+.35,-.6,.6,'#ff9a3c',.08+(h-.05)*((s+2.5-i)/2.5))}}
+    const mk=mark.get(i);if(mk){const l=at(i,mk.sg*SLPH,SLR+.1),bp=V.add(l.p,V.mul(l.ub,.15)),out=V.nrm([l.sb[0]*mk.sg,0,l.sb[2]*mk.sg]),gold=mk.j>=N?'#7ff0ff':'#ffd166';
+      m.box(bp[0],bp[1]+.6,bp[2],.06,.6,.06,'#ffffff');const top=[bp[0],bp[1]+1.25,bp[2]];m.tri(V.add(top,V.mul(l.t,-.55)),V.add(top,V.mul(l.t,.55)),V.add(top,V.mul(out,1.2)),[0,1,0],gold);
+      m.tri(V.add(V.add(top,[0,-.35,0]),V.mul(l.t,-.4)),V.add(V.add(top,[0,-.35,0]),V.mul(l.t,.4)),V.add(V.add(top,[0,-.35,0]),V.mul(out,.9)),[0,1,0],shade(gold,-.2))}}
+  /* 支柱：下面沒有別的滑道才立 */
+  for(let i=4;i<N-6;i+=7){if(gap[i])continue;const b=V.sub(P[i],V.mul(Ub[i],.3)),x=b[0],z=b[2];if(Math.hypot(x,z)<SLPOOL+2)continue;
+    if(G.near(x,z,j=>P[j][1]<b[1]-1.5&&Math.hypot(P[j][0]-x,P[j][2]-z)<3.6))continue;
+    m.box(x,b[1]/2,z,.22,b[1]/2,.22,'#e9eef5');if(b[1]>8)for(let yy=6;yy<b[1]-1;yy+=9)m.box(x,yy,z,.36,.1,.36,'#b8c6da')}
+  /* 起點高塔 */
+  {const p=P[0],t=T[0],c=V.sub(p,V.mul(t,3)),h=p[1]-.4;m.box(c[0],h/2,c[2],2.4,h/2,2.4,'#dfe7f2');for(let y=4;y<h;y+=6)m.box(c[0],y,c[2],2.55,.25,2.55,'#ff7aa8');m.box(c[0],h+.2,c[2],3.4,.25,3.4,'#ff7aa8');
+    m.box(c[0]-3.2,h+1.2,c[2],.12,1,3.4,'#ffffff');m.box(c[0]+3.2,h+1.2,c[2],.12,1,3.4,'#ffffff')}
+  /* 地面、終點泳池、樹、遠山 */
+  m.disc(0,0,0,0,320,'#6cc46a',64);m.disc(0,.01,0,SLPOOL+3.6,SLPOOL+6,'#8fd47f',48);
+  m.disc(0,.05,0,SLPOOL,SLPOOL+3.6,'#f3e3c3',48);m.disc(0,.08,0,SLPOOL,SLPOOL+.6,'#ffffff',48);m.disc(0,.03,0,0,SLPOOL,'#2fb8ef',48);m.disc(0,.035,0,0,SLPOOL*.55,'#4fd0fa',32);
+  for(let k=0;k<10;k++){const a=k/10*6.283;m.sphere(Math.cos(a)*(SLPOOL-1.3),.1,Math.sin(a)*(SLPOOL-1.3),.35,.35,.35,k%2?'#ff6f61':'#ffffff',8)}
+  const r=rng(n*31+7);
+  for(let k=0;k<90;k++){const a=r()*6.283,d=48+r()*110,x=Math.cos(a)*d,z=Math.sin(a)*d;if(G.near(x,z,()=>true))continue;const h=2.2+r()*2;
+    if(r()<.35){m.box(x,h/2,z,.18,h/2,.18,'#9a6a40');for(let q=0;q<5;q++){const b=q/5*6.283;m.tri([x,h+.2,z],[x+Math.cos(b)*2.2,h-.6,z+Math.sin(b)*2.2],[x+Math.cos(b+.5)*2.2,h-.5,z+Math.sin(b+.5)*2.2],null,'#3fae5a')}}
+    else{m.box(x,.8,z,.25,.8,.25,'#8a5a3a');const c=r()<.5?'#2f8f4e':'#3fa35a';m.cone(x,1.4,z,1.9,0,3.2,c,8);m.cone(x,2.9,z,1.4,0,2.6,shade(c,.1),8)}}
+  for(let k=0;k<12;k++){const a=k/12*6.283+r()*.3,d=230+r()*40,h=40+r()*45;m.cone(Math.cos(a)*d,0,Math.sin(a)*d,40+r()*25,0,h,k%2?'#8fc9a0':'#79b78e',12)}
+  return{m,at};
+}
+function slRiderMesh(){const t=slMeshBuilder(),h=slMeshBuilder();
+  t.torus(0,.28,0,.62,.24,'#ffffff');t.sphere(0,.62,.08,.32,.38,.3,'#e6e6e6',10);t.box(.36,.6,-.05,.08,.08,.28,'#dddddd');t.box(-.36,.6,-.05,.08,.08,.28,'#dddddd');
+  h.sphere(0,1.12,0,.26,.26,.26,'#ffd9b8',12);h.sphere(.09,1.17,-.22,.05,.06,.04,'#1a1a2a',6);h.sphere(-.09,1.17,-.22,.05,.06,.04,'#1a1a2a',6);h.sphere(0,1.3,.04,.24,.12,.24,'#5a3a2a',10);
+  const g=slMeshBuilder();g.torus(0,0,0,1,.12,'#ffffff',24,4);return{t,h,g}}
+
+const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'3D 高塔滑水道：從塔頂一路往下滑，螺旋、扭轉、陡降會加速，平緩段會減速。左右拖動控制位置，速度太快過彎會被甩出滑道。飛出去後一樣能拖動控制方向（有慣性也會被重力往下拉）：落在下面那一圈滑道就是抄捷徑，掉進中央泳池直接抵達終點，掉在地上就摔落。金色小旗是可以跳的捷徑點。從側面撞對手能把他擠出滑道。前三名過關。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><path d="M30 10C60 24 16 44 46 66" fill="none" stroke="#4cc9f0" stroke-width="14" stroke-linecap="round"/><circle cx="38" cy="38" r="5" fill="#ffd166"/>',
   start(n,el,ui){
-    const r=rng(n*97+4),L=3500+n*70,f=[r()*6,r()*6,r()*6],amp=50+n*0.9,wd=Math.max(80,130-n*0.7);
-    const cxAt=d=>200+Math.sin(d/260+f[0])*amp+Math.sin(d/130+f[1])*amp*0.45+Math.sin(d/520+f[2])*amp*0.6;
-    let d=0,sp=200,px=cxAt(0),fall=0,tb=0,inT=0,cap=440;/* v22：對手分強弱（小弱、中等、強敵），撞翻比你弱的搶加速 */const TRS=[['小弱',.9],['中等',1],['強敵',1.07]],BT=n<10?[0,0,1,2]:n<30?[0,1,1,2]:[1,1,2,2],BN=['咕嚕','阿肥','焰焰','金金'];
-    const bots=[0,1,2,3].map(i=>({d:-20-i*25,sp:(300+n*2.2+(r()-0.5)*30)*TRS[BT[i]][1],t:BT[i],nm:TRS[BT[i]][0]+'・'+BN[i],off:(i-1.5)*20,c:['#ff6f61','#8ac926','#b388ff','#ffd166'][i]}));let air=0;
-    const RAMPS=[];if(n>=10)for(let q=900;q<L-400;q+=1100+((q*13)%400))RAMPS.push({d:q,hit:0});
-    // v18：第3章起星塵加速帶（滑過金色加速帶直接衝刺）
-    /* 對照原作 aquapark.io：側撞淘汰、後撞助推、飛出滑道抄捷徑、加速箭頭與減速柵欄；強化：連撞獎勵 */
-    let lat=0,latV=0,glide=0,ko=0,koT=0,koC=0,gd=0;const BARS=[];if(n>=4)for(let q=1300;q<L-300;q+=700+((q*11)%500))BARS.push({d:q,side:((q/100)|0)%2?1:-1,hit:0});
-    const PADS=[];if(n>=2)for(let q=600;q<L-300;q+=500+((q*7)%300))PADS.push({d:q,hit:0});
-    const A=arena(el,{
-      move(x,y,dx){if(fall<=0){px+=dx*1.1;lat+=dx}},
-      update(dt){
-        latV=latV*.8+(lat/Math.max(dt,.001))*.2;lat=0;koT=Math.max(0,koT-dt);if(!koT)koC=0;
-        if(glide>0){glide-=dt;d+=sp*1.25*dt;gd+=sp*1.25*dt;if(glide<=0){if(Math.abs(px-cxAt(d))<wd/2+4){tb=Math.max(tb,1);PX.txt(200,380,'抄捷徑成功！','#ffd166',22);beep(1175,0.15,'sine',0.06);PX.burst(px,470,'#9be7ff',20,200,3)}else{fall=2.4;inT=0;JOY.pop('掉進泳池！','#4cc9f0','沒對準下面的滑道');beep(150,0.4,'sine',0.07)}}}
-        else if(fall>0){fall-=dt;if(fall<=0){fall=0;px=cxAt(d);sp=160}}
-        else{tb=Math.max(0,tb-dt);inT+=dt;if(inT>=6){inT=0;if(cap<560){cap+=40;PX.txt(200,400,'順流加速！極速提高','#9be7ff',20);beep(988,0.1,'sine',0.05)}}
-          if(air>0){air-=dt;px+=(cxAt(d)-px)*Math.min(1,dt*4)}sp=air>0?560:tb>0?660:Math.min(sp+70*dt,cap);d+=sp*dt;if(air<=0&&tb<=0&&Math.abs(px-cxAt(d))>wd/2+6){if(sp>=400&&n>=2){glide=1.1;gd=0;inT=0;PX.txt(200,380,'飛出滑道！對準下面落下','#fff',18);beep(660,0.2,'sine',0.05)}else{fall=1.1;inT=0;beep(180,0.3,'sine',0.06)}}else if(tb>0)px+=(cxAt(d)-px)*Math.min(1,dt*6)}
-        if(fall<=0&&air<=0)for(const p of RAMPS)if(!p.hit&&d>=p.d&&d<p.d+120){p.hit=1;if(Math.abs(px-cxAt(p.d))<wd*.45){air=1.3;PX.txt(200,380,'飛躍跳台！','#9be7ff',22);beep(784,0.1,'sine',0.05);beep(1175,0.15,'sine',0.05,0.1)}}
-        if(fall<=0&&glide<=0)for(const b of BARS)if(!b.hit&&d>=b.d&&d<b.d+60){b.hit=1;const cx0=cxAt(b.d);if((px-cx0)*b.side>-4&&air<=0){sp*=.5;tb=0;PX.txt(200,400,'撞到柵欄！減速','#ff9f40',20);beep(160,0.2,'square',0.05)}}
-        if(fall<=0&&glide<=0)for(const p of PADS)if(!p.hit&&d>=p.d&&d<p.d+120){p.hit=1;if(Math.abs(px-cxAt(p.d))<wd*.45){tb=1.4;PX.txt(200,400,'星塵加速！','#ffd166',20);beep(1175,0.12,'sine',0.05)}}
-        bots.forEach(b=>{b.d+=b.sp*(0.95+0.1*Math.sin(A.t+b.off))*dt;
-          /* v21 企劃②：側面撞擊（第 2 章起）把對手撞慢，自己獲得衝撞加速 */
-          if(b.out>0){b.out-=dt;b.d-=b.sp*dt*.95;if(b.out<=0)b.d=Math.max(b.d,d-300);return}
-          if(fall<=0&&air<=0&&!glide){b.bc=Math.max(0,(b.bc||0)-dt);const bx=cxAt(b.d)+b.off;if(!b.bc&&Math.abs(b.d-d)<22&&Math.abs(bx-px)<28){b.bc=1.5;
-            const side=Math.abs(latV)>60&&Math.sign(latV)===Math.sign(bx-px);
-            if(!side&&d<b.d){b.d+=60;PX.txt(200,420,`從後面撞只會幫${b.nm}加速`,'#ffcf8a',16);beep(300,0.08)}
-            else if(side&&(b.t<2||tb>0)){b.out=2.2;ko++;koC++;koT=4;tb=Math.max(tb,.6+.3*Math.min(koC,3));PX.burst(bx,470-(b.d-d),'#9be7ff',24,220,4);PX.txt(200,420,koC>1?`連撞 ×${koC}！加速更久`:`把${b.nm}撞出滑道！`,'#ff9fd2',18);beep(260,0.12,'square',0.05);beep(880,0.1,'sine',0.05,0.08)}
-            else if(b.t>=2){sp*=.55;b.d+=25;PX.txt(200,420,`${b.nm}太重了！加速時再撞`,'#ff8fa3',18);beep(140,0.2,'sawtooth',0.05)}
-            else{b.d-=60;tb=Math.max(tb,.5);beep(260,0.1)}}}});
-        if(d>=L){const place=1+bots.filter(b=>b.d>=L).length;place<=3?A.end(ui,true,4-place,`第 ${place} 名抵達終點`+(ko?`，撞出 ${ko} 人`:'')):A.end(ui,false,0,`第 ${place} 名`,'沒進前三名')}
-      },
-      draw(c){
-        const Y=470;
-        c.fillStyle=pattern(c,'park',128,128,(q,w,h)=>{grassTex(q,w,h,'#2f6b3f',77,1.4)});c.save();c.translate(0,(d%128));c.fillRect(0,-128,400,800);c.restore();
-        for(let s=Math.floor((d-260)/90);s<(d+560)/90;s++){const sy=Y-(s*90-d),h=((s*2654435761)>>>0)%1000/1000,cx0=cxAt(s*90),side=h<.5?-1:1,tx=cx0+side*(wd/2+40+h*90);if(tx>-30&&tx<430)tree(c,tx,sy,16+h*12,h<.3?'#2a6e44':h<.6?'#3f8f4a':'#5a9a3a')}
-        for(let sy=-20;sy<660;sy+=10){const dd=d+(Y-sy),x=cxAt(dd);D.rr(c,x-wd/2-12,sy,wd+24,11,0,'#00000030');D.rr(c,x-wd/2-8,sy,wd+16,11,0,'#f4f7fb');D.rr(c,x-wd/2-8,sy,5,11,0,'#c9d6e8');D.rr(c,x-wd/2,sy,wd,11,0,'#2f95c8');D.rr(c,x-wd*.3,sy,wd*.6,11,0,'#4fb8e6');
-          const fl=(dd+A.t*240)%70;if(fl<10){c.fillStyle='#ffffffaa';c.fillRect(x-wd*.35+((dd*7)%(wd*.5)),sy,wd*.18,3)}}
-        PADS.forEach(p=>{const sy=Y-(p.d-d);if(sy<-40||sy>680||p.hit)return;const x=cxAt(p.d);c.save();c.globalAlpha=.85;for(let k=0;k<3;k++){c.fillStyle=k%2?'#ffd166':'#ffb703';c.beginPath();c.moveTo(x-wd*.3,sy-k*12);c.lineTo(x,sy-14-k*12);c.lineTo(x+wd*.3,sy-k*12);c.lineTo(x+wd*.3,sy+6-k*12);c.lineTo(x,sy-8-k*12);c.lineTo(x-wd*.3,sy+6-k*12);c.fill()}c.restore()});
-        if(L-d<500){const sy=Y-(L-d),fx=cxAt(L);for(let i=0;i<Math.ceil(wd/12)+2;i++)for(let j=0;j<2;j++)D.rr(c,fx-wd/2-12+i*12,sy-12+j*12,12,12,0,(i+j)%2?'#0a1222':'#fff');D.rr(c,fx-wd/2-18,sy-60,8,70,3,'#c9d6e8');D.rr(c,fx+wd/2+10,sy-60,8,70,3,'#c9d6e8');D.rr(c,fx-wd/2-18,sy-66,wd+36,22,8,'#ff6f61');D.tx(c,'終點',fx,sy-55,14,'#fff')}
-        BARS.forEach(b=>{const sy=Y-(b.d-d);if(sy<-40||sy>680)return;const x=cxAt(b.d),x0=b.side>0?x:x-wd/2;c.save();if(b.hit)c.globalAlpha=.35;for(let k=0;k<4;k++)D.rr(c,x0+k*wd/8,sy-10,wd/8-2,14,3,k%2?'#fff':'#ff8a1f');D.rr(c,x0,sy+2,wd/2,4,2,'#8a3a08');c.restore()});
-        const rider=(x,y,col,me)=>{SP.shadow(c,x+3,y+8,15,6,.35);D.ci(c,x,y,15,col);D.ci(c,x,y,7,shade(col,-.5));SP.blob(c,x,y-6,8,me?'#ffd6b0':'#ffe1c4',{kind:'blob',up:1,noShadow:1});if(me)D.ci(c,x,y-14,4,'#ff6f61')};
-        RAMPS.forEach(p=>{const sy=Y-(p.d-d);if(sy<-40||sy>680||p.hit)return;const x=cxAt(p.d);D.rr(c,x-wd*.32,sy-26,wd*.64,30,6,'#c98a24');D.rr(c,x-wd*.32,sy-26,wd*.64,10,6,'#ffd98a');D.tx(c,'跳台',x,sy-8,12,'#5a3408')});
-        bots.forEach(b=>{const sy=Y-(b.d-d);if(b.out>0){if(sy>-20&&sy<660){const ox2=cxAt(b.d)+(b.off>0?1:-1)*(wd/2+30+(2.2-b.out)*30);c.save();c.globalAlpha=.6;rider(ox2,sy,b.c);c.restore();D.tx(c,'出局',ox2,sy-28,11,'#ff8fa3')}return}if(sy>-20&&sy<660){rider(cxAt(b.d)+b.off,sy,b.c);D.tx(c,b.nm,cxAt(b.d)+b.off,sy-30,11,b.t===2?'#ff8fa3':b.t?'#ffd447':'#9be7a0')}});
-        if(glide>0){const tx=cxAt(d+sp*1.25*glide);SP.shadow(c,px,Y+40,16,6,.25);c.save();c.globalAlpha=.5+.3*Math.sin(A.t*12);c.strokeStyle='#ffd166';c.lineWidth=3;c.beginPath();c.arc(tx,Y+40,wd/2,0,7);c.stroke();c.restore();c.save();c.translate(px,Y-30);c.scale(1.3,1.3);rider(0,0,'#ff9fd2',1);c.restore();D.tx(c,'拖到黃圈裡落下！',200,300,20,'#ffd166')}
-        else if(fall>0){c.globalAlpha=0.5;rider(px,Y,'#ff9fd2',1);c.globalAlpha=1;for(let i=0;i<6;i++)D.ci(c,px+Math.cos(A.t*9+i)*22*(1.1-fall),Y+Math.sin(A.t*9+i)*12,4,'#9be7ff');D.tx(c,'衝出滑道了！',200,300,22,'#fff')}else if(air>0){const k=1+Math.sin(Math.min(1,1.3-air)*Math.PI)*.35;SP.shadow(c,px+18,Y+22,14,5,.3);c.save();c.translate(px,Y);c.scale(k,k);rider(0,-12*k,'#ff9fd2',1);c.restore()}else rider(px,Y,'#ff9fd2',1);
-        D.rr(c,12,8,376,48,14,'#0a1222aa');D.bar(c,20,16,300,10,d/L,'#4cc9f0');const place=1+bots.filter(b=>b.d>d).length;D.tx(c,`第 ${place} 名`,380,22,16,'#ffd166','right');
-        D.tx(c,`${Math.round(sp/4)} km/h`+(ko?`・撞出 ${ko} 人`:''),20,42,13,'#fff','left');if(A.t<3)D.tx(c,'左右拖動控制方向',200,560,18,'#fff');
-        if(tb>0){c.save();c.globalAlpha=.6;for(let i=0;i<8;i++){const lx=(i*53+A.t*300)%400;D.ln(c,lx,Y+20+i*12,lx,Y+70+i*12,3,'#fff')}c.restore();D.tx(c,'衝浪加速中！',200,300,20,'#ffd166')}
-      }});
-    return{destroy:A.stop,giftAt:[4,10],gift(){if(A.done)return'';tb=3;fall=0;return'衝浪加速 3 秒，不會掉出去'}};
+    const G=slGen(n),{N,P,T,S,Sb,Ub,K,SL,gap,kick,pad,mark,hit}=G,{M,V}=S3;
+    el.innerHTML='<div class="sl3"><canvas class="gl"></canvas><canvas class="ov"></canvas></div>';
+    const wrap=el.firstChild,cv=wrap.querySelector('.gl'),ov=wrap.querySelector('.ov'),ox=ov.getContext('2d');
+    const gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false});
+    if(!gl){el.innerHTML='<p style="padding:20px">這台裝置不支援 3D 畫面（WebGL）。</p>';return{}}
+    gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);gl.enableVertexAttribArray(2);gl.enable(gl.DEPTH_TEST);
+    const PR=S3.prog(gl,S3.VS,S3.FS),W3=slWorld(G,n),at=W3.at,world=slUpload(gl,W3.m),RM=slRiderMesh(),mT=slUpload(gl,RM.t),mH=slUpload(gl,RM.h),mG=slUpload(gl,RM.g);
+    let W=1,H=1,dpr=Math.min(2,window.devicePixelRatio||1);
+    function resize(){const r=wrap.getBoundingClientRect();W=Math.max(10,r.width);H=Math.max(10,r.height);cv.width=ov.width=Math.round(W*dpr);cv.height=ov.height=Math.round(H*dpr)}
+    /* 參賽者 */
+    const TR=[['小弱',n<10?1.2:1.12,5,1.6,.8],['中等',1,11,3.2,1],['強敵',.9-Math.min(.06,n*.001),19,5,1.5]],BTt=n<10?[0,0,0,1,1]:n<20?[0,0,1,1,2]:n<40?[0,1,1,2,2]:[1,1,2,2,2],BN=['咕嚕','阿肥','焰焰','金金','小藍'],BC=['#ff6f61','#8ac926','#b388ff','#ffd166','#4cc9f0'];
+    const mk=(o)=>Object.assign({s:1,phi:0,phv:0,v:4,air:null,dead:0,fin:0,lastS:1,pd:-1,kk:-1,plan:null,lane:0,boost:0,inv:0,spin:0},o);
+    TR.forEach(x=>x[1]*=1+Math.max(0,.16-n*.0032));const me=mk({me:1,nm:'你',col:'#ff9fd2',tier:1,cd:1,phi:0});
+    const bots=BTt.map((t,i)=>mk({nm:TR[t][0]+'・'+BN[i],col:BC[i],tier:t,cd:TR[t][1],kp:TR[t][2],kd:TR[t][3],wt:TR[t][4],phi:[-.9,.9,-.9,0,.9][i],s:[4,4,1.5,1.5,1.5][i],lane:[-.5,-.25,.25,.5,0][i]}));
+    const all=[me,...bots];me.s=4;
+    const HEART0=n<10?3:n<30?2:1;let hearts=HEART0,finCnt=0,t=0,done=false,ko=0,shortN=0,raf=0,lastT=0,gone=false,steer=0,msg=[],respawnT=0,endT=0;
+    const toast=(s,c='#fff',z=22)=>{const o=msg.find(m=>m.s===s);if(o){o.t=1.6;return}msg.push({s,c,z,t:1.6})};
+    /* 物理 */
+    const gfrom=R=>{const i=Math.max(0,Math.min(N-2,Math.floor(R.s)));return i};
+    function launch(R,extra){const i=gfrom(R),a=at(R.s,R.phi),cs=V.add(V.mul(Sb[i],Math.cos(R.phi)),V.mul(Ub[i],Math.sin(R.phi)));
+      const v=V.add(V.add(V.mul(T[i],R.v),V.mul(cs,R.phv*SLR*.8)),extra||[0,0,0]);R.air={p:V.add(a.p,V.mul(a.n,.3)),v,t:0,from:R.s};R.spin=0;
+      if(R.plan&&!R.me){const A=R.air,tg=R.plan.j>=N?[0,0,0]:V.add(P[R.plan.j],V.mul(Ub[R.plan.j],.4)),dy=A.p[1]-tg[1],tf=(A.v[1]+Math.sqrt(Math.max(0,A.v[1]*A.v[1]+2*SLG*Math.max(.1,dy))))/SLG,miss=br()<[.4,.15,.05][R.tier]?1.35:1;
+        const want=[(tg[0]-A.p[0])/tf*miss,(tg[2]-A.p[2])/tf*miss],dv=[want[0]-A.v[0],want[1]-A.v[2]],l=Math.hypot(...dv),k=Math.min(1,12/(l||1));A.v[0]+=dv[0]*k;A.v[2]+=dv[1]*k;R.plan.go=1}
+      if(R.me){beep(660,0.15,'sine',0.05);if(!extra)toast('飛出滑道！拖動控制方向','#fff',19)}}
+    function land(R,h){const from=R.air.from;R.air=null;R.s=h.i;R.phi=Math.max(-SLPH+.05,Math.min(SLPH-.05,h.phi));R.phv=0;R.v=Math.max(5,R.v*.85);R.lastS=R.s;R.plan=null;
+      if(R.me){const gain=Math.round(R.s-from);beep(520,0.1,'sine',0.05);const b=wrap.getBoundingClientRect();FX.burst(b.left+W/2,b.top+H*.62,'#9be7ff',14);
+        if(gain>40){shortN++;toast(`抄捷徑！+${gain} 公尺`,'#ffd166',26);beep(1175,0.15,'sine',0.06,.08)}else if(gain<-5)toast(`掉回後面了 ${gain} 公尺`,'#ff9f40',20);else toast('落回滑道','#9be7ff',18)}}
+    function die(R){R.air=null;if(R.me){hearts--;beep(150,0.4,'sine',0.07);const b=wrap.getBoundingClientRect();FX.burst(b.left+W/2,b.top+H*.6,'#ff6f61',18);
+        if(hearts<=0){R.dead=1;endT=1.2;JOY.pop('摔落地面！','#ff6f61','沒有命了');return}R.dead=2;respawnT=1.8;JOY.pop('摔落地面！','#ff6f61',`剩 ${hearts} 條命，從剛剛的滑道重來`)}
+      else{R.dead=1;if(Math.abs(R.s-me.s)<120)toast(`${R.nm} 摔落出局`,'#ff8fa3',17)}}
+    function finish(R,how){R.fin=++finCnt;R.air=null;
+      if(R.me){winFxSlide(how)}else if(finCnt<=3&&!me.fin)toast(`${R.nm} 第 ${R.fin} 名抵達`,'#9be7ff',16)}
+    function winFxSlide(how){const p=me.fin;done=true;const b=wrap.getBoundingClientRect();FX.burst(b.left+W/2,b.top+H*.55,'#7ff0ff',30);
+      const extra=(how==='jump'?'直接跳進終點泳池！':'')+(shortN?`抄捷徑 ${shortN} 次`:'')+(ko?`・撞出 ${ko} 人`:'');
+      if(p<=3){if(how==='jump')JOY.pop('直接跳進終點！','#7ff0ff','從空中飛進泳池');setTimeout(()=>{if(!gone){winFx();ui.win(p===1?3:2,`第 ${p} 名抵達終點`+(extra?'，'+extra:''))}},how==='jump'?900:300)}
+      else setTimeout(()=>{if(!gone)ui.lose(`第 ${p} 名`,'要前三名才過關，試試抄捷徑！')},500)}
+    function ride(R,dt,ctl){
+      let i=gfrom(R);
+      if(R.s>=N-1.6){R.v=Math.min(R.v,7);launch(R,[0,2,0]);return}
+      if(gap[i]){launch(R,[0,0,0]);return}
+      if(kick[i]&&R.kk!==i&&Math.abs(R.phi)<.9){R.kk=i;let j=i+1;if(kick[i]===2){while(j<N-2&&gap[j])j++;j=Math.min(N-2,j+3)}else j=Math.min(N-2,i+Math.round(R.v*.8));
+        const p0=at(R.s,R.phi).p,dh=Math.hypot(P[j][0]-p0[0],P[j][2]-p0[2]),tf=dh/R.v,tu=kick[i]===2&&R.v<15?dh/15:tf*1.15,vy=(P[j][1]+.2-p0[1]+.5*SLG*tu*tu)/tu;R.air={p:V.add(p0,V.mul(Ub[i],.3)),v:[(P[j][0]-p0[0])/tf,vy,(P[j][2]-p0[2])/tf],t:0,from:R.s};R.spin=0;if(R.me){toast(kick[i]===2?'斷橋飛越！':'飛躍跳台！','#9be7ff',24);beep(784,0.1,'sine',0.05)}return}
+      if(pad[i]&&R.pd!==i){const pp=pad[i];if(pp===1&&Math.abs(R.phi)<.6){R.pd=i;R.v=Math.min(36,R.v+8);R.boost=1.2;if(R.me){toast('加速！','#ffd166',22);beep(1175,0.12,'sine',0.05)}}
+        else if(Math.abs(pp)===2&&R.phi*Math.sign(pp)>.05){R.pd=i;R.v*=.58;if(R.me){toast('逆流減速！','#ff4d5e',20);beep(160,0.2,'square',0.05)}}}
+      const sb=Sb[i],ub=Ub[i],c=Math.cos(R.phi),s=Math.sin(R.phi);
+      const aphi=(-SLGA*(c*sb[1]+s*ub[1])+R.v*R.v*K[i]*(c*V.dot(S[i],sb)+s*V.dot(S[i],ub)))/SLR;
+      R.phv+=aphi*dt;if(ctl)R.phv+=ctl*dt;R.phv*=Math.exp(-1.3*dt);R.phi+=R.phv*dt;
+      R.v+=(-14*T[i][1]-.0062*R.cd*R.v*R.v*(i>N-40?3:1)-.25)*dt;R.v=Math.max(3,R.v);R.boost=Math.max(0,R.boost-dt);
+      R.s+=R.v*dt/SL[i];R.lastS=R.s;
+      if(R.inv>0){R.phi=Math.max(-1.2,Math.min(1.2,R.phi));R.inv-=dt}
+      if(Math.abs(R.phi)>SLPH)launch(R);}
+    function fly(R,dt,acc){const A=R.air;A.t+=dt;if(acc){A.v[0]+=acc[0]*dt;A.v[2]+=acc[2]*dt}A.v[1]-=SLG*dt;A.v=V.mul(A.v,Math.exp(-.05*dt));A.p=V.add(A.p,V.mul(A.v,dt));R.spin+=dt;
+      if(A.t>.12){const h=hit(A.p,A.v);if(h){if(h.pool)finish(R,'jump');else if(h.ground)die(R);else land(R,h)}}
+      if(R.air&&(A.t>9||A.p[1]<-2))die(R)}
+    /* 預測落點（不再操控的話） */
+    function predict(){const A=me.air;let p=A.p.slice(),v=A.v.slice();for(let k=0;k<240;k++){v[1]-=SLG*.03;p=V.add(p,V.mul(v,.03));if(k>2){const h=hit(p,v);if(h)return{p,h}}}return null}
+    /* 機器人 */
+    const br=rng(n*53+11);
+    function botStep(R,dt){
+      if(R.air){let acc=null;if(R.plan){const tg=R.plan.j>=N?[0,0,0]:P[R.plan.j],A=R.air,dy=A.p[1]-tg[1],tt=(A.v[1]+Math.sqrt(Math.max(0,A.v[1]*A.v[1]+2*SLG*Math.max(0,dy))))/SLG,
+        dv=[(tg[0]-A.p[0])/Math.max(tt,.25)-A.v[0],0,(tg[2]-A.p[2])/Math.max(tt,.25)-A.v[2]],l=Math.hypot(dv[0],dv[2]),k=Math.min(l*4,14)/(l||1);acc=[dv[0]*k,0,dv[2]*k]}
+        fly(R,dt,R.plan&&R.plan.go===1?acc:null);return}
+      const i=gfrom(R),mkI=mark.get(i);
+      if(mkI&&!R.plan&&R.v>11&&br()<[.04,.25,.6][R.tier]*(n<10?.2:n<25?.55:1))R.plan={sg:mkI.sg,j:mkI.j,i};
+      if(R.plan&&R.s>R.plan.i+12)R.plan=null;
+      const tg=R.plan?R.plan.sg*2.4:R.lane+(Math.abs(pad[i+3]||0)===2?-Math.sign(pad[i+3])*.5:0);
+      const ctl=R.plan?(tg-R.phi)*14-R.phv*2:(tg-R.phi)*R.kp-R.phv*R.kd;
+      ride(R,dt,ctl)}
+    /* 碰撞 */
+    function bump(dt){if(t<5)return;for(const b of bots){if(b.dead||b.fin||b.air||me.air||me.dead||me.fin)continue;b.bc=Math.max(0,(b.bc||0)-dt);if(b.bc)continue;
+      const ds=b.s-me.s,dl=(b.phi-me.phi)*SLR;if(Math.abs(ds)>1.4||Math.abs(dl)>1.05)continue;b.bc=.6;
+      const side=Math.abs(dl)>.35||Math.abs(me.phv-b.phv)>1.2;
+      if(side){const sg=Math.sign(dl||1),pw=(1.3+Math.min(2,Math.abs(me.phv)*.5)+(me.boost>0?1.2:0))/b.wt;b.phv+=sg*pw*2.2;me.phv-=sg*b.wt*1.1;
+        if(me.me){beep(260,0.12,'square',0.05);if(pw>1.6){toast(`撞！${b.nm}`,'#ff9fd2',18);b.knock=1}else if(b.tier===2)toast(`${b.nm}太重了，加速時再撞`,'#ff8fa3',16)}}
+      else{if(ds>0){me.v=Math.max(3,me.v-2.5);b.v+=2.5;toast('從後面撞只會幫他加速','#ffcf8a',15)}else{me.v+=2.5;b.v=Math.max(3,b.v-2.5)}beep(300,0.08)}}}
+    /* 鏡頭 */
+    let eye=[95,P[0][1],0],look=[0,P[0][1]*.4,0],upv=[0,1,0],VP=M.id(),fov=1.05;
+    function camera(dt){let e,l,u=[0,1,0];
+      if(t<2.4&&!me.dead){const a=Math.atan2(P[0][2],P[0][0])-.9+t*.25,top=P[0][1];e=[Math.cos(a)*95,top*.85+18,Math.sin(a)*95];l=[0,top*.42,0]}
+      else if(me.air&&me.air.t>0||me.dead){const A=me.air||{p:me.deadP||eye,v:[0,0,0]},hv=V.nrm([A.v[0]||1e-3,0,A.v[2]||1e-3]);e=V.add(V.sub(A.p,V.mul(hv,8)),[0,4.5,0]);l=V.add(A.p,V.add(V.mul(hv,4),[0,-2.2,0]))}
+      else{const i=gfrom(me),a=at(me.s,me.phi*.4);e=V.add(V.sub(a.p,V.mul(T[i],9)),V.add([0,5.6,0],V.mul(Ub[i],.6)));l=V.add(a.p,V.add(V.mul(T[i],9),[0,-2.6,0]));u=V.nrm(V.add([0,1,0],V.mul(Sb[i],-Math.sin(G.B[i])*.5)))}
+      const k=t<2.4?1:Math.min(1,dt*(t<3.4?2.2:me.air?3.2:5.5));eye=V.add(eye,V.mul(V.sub(e,eye),k));look=V.add(look,V.mul(V.sub(l,look),Math.min(1,dt*7)));upv=V.nrm(V.add(upv,V.mul(V.sub(u,upv),k)));
+      fov+=((me.boost>0||me.v>24?1.22:1.05)-fov)*Math.min(1,dt*3);
+      const f=V.nrm(V.sub(look,eye)),s=V.nrm(V.cross(f,upv)),uu=V.cross(s,f),Vm=M.id();
+      Vm[0]=s[0];Vm[4]=s[1];Vm[8]=s[2];Vm[1]=uu[0];Vm[5]=uu[1];Vm[9]=uu[2];Vm[2]=-f[0];Vm[6]=-f[1];Vm[10]=-f[2];Vm[12]=-V.dot(s,eye);Vm[13]=-V.dot(uu,eye);Vm[14]=V.dot(f,eye);
+      VP=M.mul(M.P(fov,W/H,.3,700),Vm);return{s,f}}
+    let camS=[1,0,0];
+    function riderM(R){let x,y,z,o;
+      if(R.air){const f=V.nrm(R.air.v),rt=V.nrm(V.cross(f,[0,1,0])),up=V.cross(rt,f),a=Math.sin(R.spin*3)*.4;o=R.air.p;x=V.add(V.mul(rt,Math.cos(a)),V.mul(up,Math.sin(a)));z=V.mul(f,-1);y=V.cross(z,x)}
+      else{const a=at(R.s,R.phi),i=gfrom(R),cs=V.add(V.mul(a.sb,Math.cos(R.phi)),V.mul(a.ub,Math.sin(R.phi)));o=a.p;x=cs;y=a.n;z=V.mul(T[i],-1)}
+      const m=M.id();m[0]=x[0];m[1]=x[1];m[2]=x[2];m[4]=y[0];m[5]=y[1];m[6]=y[2];m[8]=z[0];m[9]=z[1];m[10]=z[2];m[12]=o[0];m[13]=o[1];m[14]=o[2];return m}
+    const bind=mm=>{gl.bindBuffer(gl.ARRAY_BUFFER,mm.b);gl.vertexAttribPointer(0,3,gl.FLOAT,false,36,0);gl.vertexAttribPointer(1,3,gl.FLOAT,false,36,12);gl.vertexAttribPointer(2,3,gl.FLOAT,false,36,24)};
+    const proj=p=>{const m=VP,x=m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],y=m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];return w>.1?[(x/w*.5+.5)*W,(1-(y/w*.5+.5))*H,w]:null};
+    let pred=null;
+    function draw(){
+      if(cv.width!==Math.round(W*dpr))resize();
+      gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(PR.p);
+      gl.uniformMatrix4fv(PR.u.uVP,false,VP);gl.uniform3f(PR.u.uCam,...eye);gl.uniform1f(PR.u.uA,1);gl.uniform1f(PR.u.uU,0);gl.uniform3f(PR.u.uHi,0,0,0);gl.uniformMatrix4fv(PR.u.uM,false,M.id());
+      bind(world);gl.drawArrays(gl.TRIANGLES,0,world.n);
+      for(const R of all){if(R.dead||(R.fin&&!R.air))continue;const m=riderM(R);if(!R.me&&Math.hypot(m[12]-eye[0],m[13]-eye[1],m[14]-eye[2])<3.2)continue;gl.uniformMatrix4fv(PR.u.uM,false,m);gl.uniform1f(PR.u.uU,1);gl.uniform3f(PR.u.uK,...S3.rgb(R.col));
+        gl.uniform3f(PR.u.uHi,R.me?.08:0,R.me?.05:0,R.me?.08:0);bind(mT);gl.drawArrays(gl.TRIANGLES,0,mT.n);gl.uniform1f(PR.u.uU,0);gl.uniform3f(PR.u.uHi,0,0,0);bind(mH);gl.drawArrays(gl.TRIANGLES,0,mH.n)}
+      if(pred){const p=pred.p,m=M.ch(M.T(p[0],p[1]+.15,p[2]),M.S(1.6+.25*Math.sin(t*10)));gl.uniformMatrix4fv(PR.u.uM,false,m);gl.uniform1f(PR.u.uU,1);
+        const c=pred.h.pool?'#7ff0ff':pred.h.ground?'#ff4d5e':pred.h.i-me.air.from>40?'#ffd166':'#ffffff';gl.uniform3f(PR.u.uK,...S3.rgb(c));gl.uniform3f(PR.u.uHi,.4,.4,.4);bind(mG);gl.drawArrays(gl.TRIANGLES,0,mG.n);gl.uniform3f(PR.u.uHi,0,0,0)}
+      hud()}
+    function rank(){const sc=R=>R.fin?1e6-R.fin:R.dead===1?-1:(R.air?R.air.from:R.s);const m=sc(me);return 1+bots.filter(b=>sc(b)>m).length}
+    function hud(){const c=ox;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+      const txt=(s,x,y,z,col,al='center',st=1)=>{c.font=`900 ${z}px -apple-system,"PingFang TC",system-ui,sans-serif`;c.textAlign=al;c.textBaseline='middle';if(st){c.lineWidth=4;c.strokeStyle='#0a1222';c.strokeText(s,x,y)}c.fillStyle=col;c.fillText(s,x,y)};
+      /* 名牌 */
+      for(const b of bots){if(b.dead||b.fin)continue;const p=b.air?b.air.p:at(b.s,b.phi).p,q=proj(V.add(p,[0,2,0]));if(!q||q[2]>70||q[2]<4)continue;txt(b.nm,q[0],q[1],Math.max(10,15-q[2]/10),b.tier===2?'#ff8fa3':b.tier?'#ffd447':'#9be7a0')}
+      /* 速度線 */
+      if((me.v>23||me.boost>0)&&!me.air&&!me.dead){c.save();c.globalAlpha=.35;c.strokeStyle='#fff';c.lineWidth=2;for(let k=0;k<14;k++){const a=k/14*6.283+t*.7,r0=Math.min(W,H)*.42,r1=r0+30+((t*400+k*37)%60);c.beginPath();c.moveTo(W/2+Math.cos(a)*r0,H*.55+Math.sin(a)*r0);c.lineTo(W/2+Math.cos(a)*r1,H*.55+Math.sin(a)*r1);c.stroke()}c.restore()}
+      /* 上方資訊 */
+      c.fillStyle='#0a1222b0';c.beginPath();c.roundRect?c.roundRect(10,8,W-20,50,14):c.rect(10,8,W-20,50);c.fill();
+      const prog=Math.max(0,Math.min(1,(me.fin?N:(me.air?me.air.from:me.s))/N));c.fillStyle='#ffffff22';c.fillRect(20,18,W-150,9);c.fillStyle='#4cc9f0';c.fillRect(20,18,(W-150)*prog,9);
+      for(const b of bots){if(b.dead)continue;const pb=Math.min(1,(b.fin?N:(b.air?b.air.from:b.s))/N);c.fillStyle=b.col;c.fillRect(20+(W-150)*pb-1.5,15,3,15)}
+      txt(`第 ${me.fin||rank()} 名`,W-22,24,17,'#ffd166','right');
+      txt(`${Math.round((me.air?Math.hypot(...me.air.v):me.v)*3.6)} km/h`,20,44,13,'#fff','left',0);
+      txt('❤'.repeat(Math.max(0,hearts))+'♡'.repeat(Math.max(0,HEART0-hearts)),W-22,44,14,'#ff6f81','right',0);
+      if(t<3.2&&!done){const k=Math.ceil(3-t);txt(k>0?String(k):'出發！',W/2,H*.38,k>0?64:44,'#fff');if(t<2.6)txt('左右拖動控制位置',W/2,H*.38+56,17,'#ffd166')}
+      if(me.air&&!me.dead){txt('空中也能拖動控制方向',W/2,H-64,16,'#fff');if(pred){const h=pred.h;txt(h.pool?'會掉進終點泳池！':h.ground?'會摔到地上！快拖回滑道':(h.i-me.air.from>40?`落點：下層滑道（捷徑 +${Math.round(h.i-me.air.from)} 公尺）`:'落點：滑道'),W/2,H-38,17,h.pool?'#7ff0ff':h.ground?'#ff6f81':'#ffd166')}}
+      else if(!me.dead&&!done&&t>3.2){const i=gfrom(me);for(let k=i;k<i+30;k++)if(mark.has(k)){txt(mark.get(k).j>=N?'金旗：往內側飛出去就是終點泳池！':'前面金旗：從那一側飛出去有捷徑',W/2,H-40,15,'#ffd166');break}}
+      msg.forEach((m,k)=>{c.save();c.globalAlpha=Math.min(1,m.t*2);txt(m.s,W/2,H*.3-k*30-(1.6-m.t)*20,m.z,m.c);c.restore()})}
+    function update(dt){t+=dt;
+        if(t>3){
+          const ctl=steer;steer=0;
+          if(me.dead===2){respawnT-=dt;if(respawnT<=0){me.dead=0;me.s=Math.max(1,me.lastS-6);me.phi=0;me.phv=0;me.v=6;me.inv=2;toast('重新出發！','#9be7ff',22)}}
+          else if(me.dead===1){endT-=dt;if(endT<=0&&!done){done=true;ui.lose('摔落地面','飛出去之前看一下落點圈：黃色是捷徑、紅色是地面。')}}
+          else if(!me.fin){if(me.air){const r=camS,hv=V.nrm([r[0],0,r[2]]);fly(me,dt,null);if(me.air){me.air.v[0]+=hv[0]*ctl*.05;me.air.v[2]+=hv[2]*ctl*.05}}else{me.phi+=ctl*.0105;if(ctl)me.phv+=(ctl*.0105/dt-me.phv)*.18;ride(me,dt,0)}}
+          for(const b of bots)if(!b.dead&&!b.fin)botStep(b,dt);
+          bump(dt);
+          if(!me.fin&&!done&&finCnt>=3){done=true;setTimeout(()=>{if(!gone)ui.lose('前三名都被搶走了','試試從金旗那邊飛出去抄捷徑')},400)}
+        }else steer=0;
+        msg.forEach(m=>m.t-=dt);msg=msg.filter(m=>m.t>0).slice(-3);
+        pred=me.air&&!me.dead?predict():null}
+    /* 主迴圈 */
+    function loop(ts){raf=0;if(gone)return;const dt=Math.min(.04,(ts-(lastT||ts))/1000);lastT=ts;
+      if(!PAUSED&&!done)update(dt);
+      if(me.dead&&!me.deadP)me.deadP=at(me.lastS,0).p;if(!me.dead)me.deadP=null;
+      camS=camera(dt).s;draw();if(!gone)raf=requestAnimationFrame(loop)}
+    /* 觸控 */
+    let lx=null;
+    const pd=e=>{e.preventDefault();lx=e.clientX;try{cv.setPointerCapture(e.pointerId)}catch(_){}};
+    const pm=e=>{if(lx===null)return;steer+=(e.clientX-lx)*(390/Math.max(300,W));lx=e.clientX};
+    const pu=()=>{lx=null};
+    cv.addEventListener('pointerdown',pd);cv.addEventListener('pointermove',pm);cv.addEventListener('pointerup',pu);cv.addEventListener('pointercancel',pu);
+    const keys={};const kd=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){keys[e.key]=1;e.preventDefault()}},ku=e=>{keys[e.key]=0};window.addEventListener('keydown',kd);window.addEventListener('keyup',ku);
+    const kt=setInterval(()=>{if(keys.ArrowLeft)steer-=9;if(keys.ArrowRight)steer+=9},16);
+    const ro=new ResizeObserver(resize);ro.observe(wrap);resize();
+    raf=requestAnimationFrame(loop);
+    return{destroy(){gone=true;if(raf)cancelAnimationFrame(raf);ro.disconnect();clearInterval(kt);window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku);const x=gl.getExtension('WEBGL_lose_context');x&&x.loseContext()},
+      giftAt:[6,14],gift(){if(done||me.dead||me.fin)return'';me.boost=4;me.inv=4;me.v=Math.min(36,me.v+8);return'衝浪加速 4 秒，不會被甩出去'},
+      _S:()=>({update,G,me,bots,all,ride,fly,launch,hit,get t(){return t},set steer(v){steer=v},predict})};
   }};
 
 /* 10 怪物倖存者 */
@@ -5820,7 +6049,7 @@ blast.twists=[{ch:2,title:'隕石掉寶',desc:'打爆大隕石會掉道具：綠
 survivor.twists=[{ch:2,title:'星辰磁石祭壇',desc:'碰到藍色祭壇，全地圖的經驗寶石一口氣吸過來'}];
 gears.twists=[{ch:1,title:'冰霜齒輪',desc:'商店開始賣冰霜齒輪：打中的敵人會變慢；新敵人快腿、坦克陸續出現'},{ch:2,title:'過載超頻',desc:'戰鬥中點馬達，5 秒內全部齒輪轉速 ×2，之後要冷卻；盾兵出現，砲台比弓箭有效'},{ch:3,title:'雷電齒輪',desc:'商店開始賣雷電齒輪：兩齒一發，連鎖打 3 隻'}];
 plane.twists=[{ch:2,title:'上升氣流柱',desc:'飛進綠色螺旋氣流會被免費往上抬'}];
-slide.twists=[{ch:2,title:'星塵加速帶',desc:'滑過滑道中央的金色箭頭會直接衝刺'}];
+slide.twists=[{ch:1,title:'扭轉水道',desc:'彩色扭轉段的滑道會左右翻轉傾斜，水流會把你往低的那邊推，要一直修正'},{ch:1,title:'強弱對手',desc:'強敵比較重、會抄捷徑；加速中從側面撞才擠得動他'},{ch:2,title:'飛躍跳台',desc:'衝上黃色跳台會飛起來，空中可以拖動，順勢落到下面那圈滑道'},{ch:3,title:'斷橋',desc:'滑道中間斷開一截，速度夠快才飛得過去，太慢就會掉下去'}];
 archery.twists=[{ch:2,title:'移動靶標',desc:'治療蘋果會在空中飄來飄去，射中回 1 血'}];
 conveyor.twists=[{ch:2,title:'萬用星卡',desc:'金色星卡送出去一定能直接裝進目前的箱子'}];
 kings.twists=[{ch:2,title:'部位破壞',desc:'沒被打中的情況下連續打 8 下，打碎星角讓巨獸暈眩 3 秒'}];
@@ -5834,7 +6063,6 @@ _tw(plane,[{ch:2,title:'星環連擊',desc:'連續穿過 3 個星環觸發超音
 _tw(paint,[{ch:2,title:'巨型染缸',desc:'6 能量派出大染缸，走到中線爆開塗滿一大片'},{ch:3,title:'中立圖騰',desc:'先把中央圖騰四周塗成自己顏色，圖騰會往敵陣噴一整條'},{ch:4,title:'冰封領域',desc:'佔領上方角落，那一區凍結 10 秒，敵人塗不掉'}]);
 _tw(archery,[{ch:2,title:'元素箭',desc:'有時拿到分裂箭（一次三支）、火焰箭（傷害加倍）或磁力箭（自動追頭）'}]);
 _tw(kings,[{ch:2,title:'完美閃避',desc:'怪物出手前最後一刻閃開，額外充能'},{ch:4,title:'舉盾彈反',desc:'怪物蓄力時往上滑，擋下攻擊還反彈傷害'}]);
-_tw(slide,[{ch:1,title:'強弱對手',desc:'撞翻小弱、中等對手能搶到加速；強敵會把你擠開，要繞過去'},{ch:2,title:'飛躍跳台',desc:'衝上金色跳台會飛起來，空中不怕甩出滑道'}]);
 _tw(survivor,[{ch:2,title:'超武進化',desc:'攻速和多一發都拿兩次，進化成環繞你的流星風暴'}]);
 _tw(blast,[{ch:2,title:'金屬護甲球＋閃現',desc:'有些隕石包著鐵甲要先破甲；連點兩下可以閃現衝刺、短暫無敵'}]);
 _tw(bag,[{ch:1,title:'武器升階',desc:'把兩把一樣的 1 級武器疊在一起，合成 ★2 星光武器'},{ch:2,title:'皮袋擴充',desc:'第一波後可以拿到皮袋，背包多一排格子'},{ch:3,title:'煉金套裝',desc:'背包同時有炸彈、藥水、磨刀石，開打先轟掉敵人 30% 血'}]);
@@ -6562,7 +6790,7 @@ jinnang.twists=[{ch:0,title:'錦囊妙計',desc:'擊倒敵人累積謀略，點�
 
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);
 home();
-const APP_VER='v31';
+const APP_VER='v32';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
@@ -6617,6 +6845,10 @@ window.__T={lGen,wGen,kGen,wSolve,pGen,sGen,sdGen,ppGen,sbGen,sbSolve,mnGen,nlGe
 <script src="net.js"></script>
 <style id="s3css">
 #stage:has(.s3){padding:0;overflow:hidden}
+#stage .sl3{position:absolute!important;inset:0;background:linear-gradient(#5ec8ff,#a9e4ff 45%,#e6f8ff 70%,#cfeedd)}
+#stage .sl3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage .sl3 canvas.gl{touch-action:none}
+#stage .sl3 canvas.ov{pointer-events:none}
 #stage .s3{position:absolute!important;inset:0;display:flex;flex-direction:column;background:radial-gradient(70% 55% at 50% 58%,#2c3f6e,#141d38 70%,#0b1024)}
 #stage .s3 .hud{width:100%;max-width:440px;margin:6px auto 0;flex:none;display:block}
 #stage .s3v{position:relative;flex:1;min-height:0}
