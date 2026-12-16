@@ -5330,7 +5330,7 @@ $('ohome').onclick=()=>home();$('lvback').onclick=()=>home();
 
 GAMES.push(drip);GAMES.push(serpent);
 home();
-const APP_VER='v24';
+const APP_VER='v25';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
@@ -5349,8 +5349,11 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.tes
       else cfgMsg('已經是最新版（'+APP_VER+'）')}
     catch(e){cfgMsg('檢查失敗，請確認網路後再試')}}
 }else $('cfgup').onclick=()=>cfgMsg('此環境不支援更新檢查')}catch(e){}
+/* 給 net.js（連線對戰）用的介面 */
+window.PBX={arena,D,PX,FX,JOY,beep,play,levels,home,serpent,hyp,clamp,inR,rng,pattern};
 window.__T={lGen,wGen,kGen,wSolve,pGen,sGen,sdGen,ppGen,sbGen,sbSolve,mnGen,nlGen,tlGen,tlSolve,scGen,buGen,hxGen};
 }
 </script>
+<script src="net.js"></script>
 </body>
 </html>
