@@ -2342,20 +2342,20 @@ const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'左�
     let lat=0,latV=0,glide=0,ko=0,koT=0,koC=0,gd=0;const BARS=[];if(n>=4)for(let q=1300;q<L-300;q+=700+((q*11)%500))BARS.push({d:q,side:((q/100)|0)%2?1:-1,hit:0});
     const PADS=[];if(n>=2)for(let q=600;q<L-300;q+=500+((q*7)%300))PADS.push({d:q,hit:0});
     const A=arena(el,{
-      move(x,y,dx){if(!fall){px+=dx*1.1;lat+=dx}},
+      move(x,y,dx){if(fall<=0){px+=dx*1.1;lat+=dx}},
       update(dt){
         latV=latV*.8+(lat/Math.max(dt,.001))*.2;lat=0;koT=Math.max(0,koT-dt);if(!koT)koC=0;
         if(glide>0){glide-=dt;d+=sp*1.25*dt;gd+=sp*1.25*dt;if(glide<=0){if(Math.abs(px-cxAt(d))<wd/2+4){tb=Math.max(tb,1);PX.txt(200,380,'抄捷徑成功！','#ffd166',22);beep(1175,0.15,'sine',0.06);PX.burst(px,470,'#9be7ff',20,200,3)}else{fall=2.4;inT=0;JOY.pop('掉進泳池！','#4cc9f0','沒對準下面的滑道');beep(150,0.4,'sine',0.07)}}}
-        else if(fall>0){fall-=dt;if(fall<=0){px=cxAt(d);sp=160}}
+        else if(fall>0){fall-=dt;if(fall<=0){fall=0;px=cxAt(d);sp=160}}
         else{tb=Math.max(0,tb-dt);inT+=dt;if(inT>=6){inT=0;if(cap<560){cap+=40;PX.txt(200,400,'順流加速！極速提高','#9be7ff',20);beep(988,0.1,'sine',0.05)}}
           if(air>0){air-=dt;px+=(cxAt(d)-px)*Math.min(1,dt*4)}sp=air>0?560:tb>0?660:Math.min(sp+70*dt,cap);d+=sp*dt;if(air<=0&&tb<=0&&Math.abs(px-cxAt(d))>wd/2+6){if(sp>=400&&n>=2){glide=1.1;gd=0;inT=0;PX.txt(200,380,'飛出滑道！對準下面落下','#fff',18);beep(660,0.2,'sine',0.05)}else{fall=1.1;inT=0;beep(180,0.3,'sine',0.06)}}else if(tb>0)px+=(cxAt(d)-px)*Math.min(1,dt*6)}
-        if(!fall&&air<=0)for(const p of RAMPS)if(!p.hit&&d>=p.d&&d<p.d+120){p.hit=1;if(Math.abs(px-cxAt(p.d))<wd*.45){air=1.3;PX.txt(200,380,'飛躍跳台！','#9be7ff',22);beep(784,0.1,'sine',0.05);beep(1175,0.15,'sine',0.05,0.1)}}
-        if(!fall&&!glide)for(const b of BARS)if(!b.hit&&d>=b.d&&d<b.d+60){b.hit=1;const cx0=cxAt(b.d);if((px-cx0)*b.side>-4&&air<=0){sp*=.5;tb=0;PX.txt(200,400,'撞到柵欄！減速','#ff9f40',20);beep(160,0.2,'square',0.05)}}
-        if(!fall&&!glide)for(const p of PADS)if(!p.hit&&d>=p.d&&d<p.d+120){p.hit=1;if(Math.abs(px-cxAt(p.d))<wd*.45){tb=1.4;PX.txt(200,400,'星塵加速！','#ffd166',20);beep(1175,0.12,'sine',0.05)}}
+        if(fall<=0&&air<=0)for(const p of RAMPS)if(!p.hit&&d>=p.d&&d<p.d+120){p.hit=1;if(Math.abs(px-cxAt(p.d))<wd*.45){air=1.3;PX.txt(200,380,'飛躍跳台！','#9be7ff',22);beep(784,0.1,'sine',0.05);beep(1175,0.15,'sine',0.05,0.1)}}
+        if(fall<=0&&glide<=0)for(const b of BARS)if(!b.hit&&d>=b.d&&d<b.d+60){b.hit=1;const cx0=cxAt(b.d);if((px-cx0)*b.side>-4&&air<=0){sp*=.5;tb=0;PX.txt(200,400,'撞到柵欄！減速','#ff9f40',20);beep(160,0.2,'square',0.05)}}
+        if(fall<=0&&glide<=0)for(const p of PADS)if(!p.hit&&d>=p.d&&d<p.d+120){p.hit=1;if(Math.abs(px-cxAt(p.d))<wd*.45){tb=1.4;PX.txt(200,400,'星塵加速！','#ffd166',20);beep(1175,0.12,'sine',0.05)}}
         bots.forEach(b=>{b.d+=b.sp*(0.95+0.1*Math.sin(A.t+b.off))*dt;
           /* v21 企劃②：側面撞擊（第 2 章起）把對手撞慢，自己獲得衝撞加速 */
           if(b.out>0){b.out-=dt;b.d-=b.sp*dt*.95;if(b.out<=0)b.d=Math.max(b.d,d-300);return}
-          if(!fall&&air<=0&&!glide){b.bc=Math.max(0,(b.bc||0)-dt);const bx=cxAt(b.d)+b.off;if(!b.bc&&Math.abs(b.d-d)<22&&Math.abs(bx-px)<28){b.bc=1.5;
+          if(fall<=0&&air<=0&&!glide){b.bc=Math.max(0,(b.bc||0)-dt);const bx=cxAt(b.d)+b.off;if(!b.bc&&Math.abs(b.d-d)<22&&Math.abs(bx-px)<28){b.bc=1.5;
             const side=Math.abs(latV)>60&&Math.sign(latV)===Math.sign(bx-px);
             if(!side&&d<b.d){b.d+=60;PX.txt(200,420,`從後面撞只會幫${b.nm}加速`,'#ffcf8a',16);beep(300,0.08)}
             else if(side&&(b.t<2||tb>0)){b.out=2.2;ko++;koC++;koT=4;tb=Math.max(tb,.6+.3*Math.min(koC,3));PX.burst(bx,470-(b.d-d),'#9be7ff',24,220,4);PX.txt(200,420,koC>1?`連撞 ×${koC}！加速更久`:`把${b.nm}撞出滑道！`,'#ff9fd2',18);beep(260,0.12,'square',0.05);beep(880,0.1,'sine',0.05,0.08)}
@@ -6518,7 +6518,7 @@ jinnang.twists=[{ch:0,title:'錦囊妙計',desc:'擊倒敵人累積謀略，點�
 
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);
 home();
-const APP_VER='v30';
+const APP_VER='v31';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
