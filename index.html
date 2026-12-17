@@ -180,6 +180,7 @@ h1{font-size:38px;line-height:1.05;margin:2px 0 0;letter-spacing:.04em}
 .tube i{display:block;height:34px;border-radius:8px}
 .tube i:first-child{border-radius:8px 8px 20px 20px}
 .tube.sel{transform:translateY(-16px);box-shadow:inset 0 0 0 3px var(--glow)}
+.tube{position:relative;height:162px}.tube canvas{position:absolute;left:0;top:0;pointer-events:none}
 .tube.full{box-shadow:inset 0 0 0 2px #fff9}
 /* 解開繩結 */
 .ed{stroke:#7ee0c3;stroke-width:9;stroke-linecap:round}
@@ -824,6 +825,24 @@ const blocks={id:'blocks',name:'方塊填滿',color:'#4cc9f0',desc:'把下方的
   }};
 
 /* ========== 遊戲：倒水分色 ========== */
+function wPoly(W,H){
+  // 試管內腔多邊形（相對中心）：上方小圓角、下方半圓
+  const l=-W/2+4,r=W/2-4,top=-H/2+3,R=(r-l)/2,cy=H/2-4-R,o=[];
+  o.push([l,top],[r,top]);
+  for(let k=0;k<=18;k++){const a=k/18*Math.PI;o.push([r-R+R*Math.cos(a),cy+R*Math.sin(a)])}
+  return o;
+}
+// 重力方向 (gx,gy)，面積 = 多邊形在 g·p ≥ s 那一側的面積
+function wArea(P,gx,gy,s){
+  const o=[],n=P.length;
+  for(let k=0;k<n;k++){
+    const a=P[k],b=P[(k+1)%n],da=a[0]*gx+a[1]*gy-s,db=b[0]*gx+b[1]*gy-s;
+    if(da>=0)o.push(a);
+    if((da>=0)!==(db>=0)){const f=da/(da-db);o.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f])}
+  }
+  let A=0;for(let k=0;k<o.length;k++){const a=o[k],b=o[(k+1)%o.length];A+=a[0]*b[1]-b[0]*a[1]}
+  return Math.abs(A)/2;
+}
 const CAP=4;
 const wDone=t=>t.every(x=>!x.length||(x.length===CAP&&x.every(c=>c===x[0])));
 function wPour(t,i,j){
@@ -882,45 +901,112 @@ const water={id:'water',name:'倒水分色',color:'#ff9fd2',desc:'點一管再�
     function draw(){
       t.forEach((x,i)=>{if(x.length)HID.delete(i+','+(x.length-1))});
       box.style.setProperty('--th',t.length>12?'25px':t.length>9?'29px':'34px');
-      box.innerHTML=t.map((x,i)=>`<button class="tube${i===sel?' sel':''}${i===cork?' cork':''}${x.length===CAP&&x.every(c=>c===x[0])?' full':''}" data-i="${i}" aria-label="試管 ${i+1}">${[0,1,2,3].map(s=>s<x.length&&HID.has(i+','+s)?'<i class="hid"></i>':`<i style="${s<x.length?'background:'+map(x[s]):''}"></i>`).join('')}</button>`).join('');
-      ui.moves(moves);
+      box.innerHTML=t.map((x,i)=>`<button class="tube${i===sel?' sel':''}${i===cork?' cork':''}${x.length===CAP&&x.every(c=>c===x[0])?' full':''}" data-i="${i}" aria-label="試管 ${i+1}"><canvas></canvas></button>`).join('');
+      paintAll();ui.moves(moves);
     }
     let busy=false;
-    // 倒水動畫：來源試管傾斜到目標上方、水柱流下、來源液面下降、目標液面上升
+    /* ===== 真實液體：玻璃試管固定不變形，液體用畫布畫，液面永遠對齊重力 ===== */
+    const TW=54,TH=162,TUNIT=(()=>{const A=wArea(wPoly(TW,TH),0,1,-1e4);return A/4.6})();
+    const TPOLY=wPoly(TW,TH);
+    const hidC='#2b3652';
+    const segsOf=(x,i)=>{const o=[];x.forEach((c,s)=>{const col=HID.has(i+','+s)?hidC:map(c);if(o.length&&o[o.length-1].c===col)o[o.length-1].a++;else o.push({c:col,a:1})});return o};
+    function trunc(sg,V){const o=[];let r=V;for(const q of sg){if(r<=1e-4)break;const a=Math.min(q.a,r);o.push({c:q.c,a});r-=a}return o}
+    function addTop(sg,c,a){const o=sg.map(q=>({c:q.c,a:q.a}));if(a<=1e-4)return o;if(o.length&&o[o.length-1].c===c)o[o.length-1].a+=a;else o.push({c,a});return o}
+    function paint(cv,sg,psi,amp,ph){
+      const dpr=Math.min(2,window.devicePixelRatio||1);
+      if(cv.width!==TW*dpr){cv.width=TW*dpr;cv.height=TH*dpr;cv.style.width=TW+'px';cv.style.height=TH+'px'}
+      const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,TW,TH);
+      const sx=Math.sin(psi),cy=Math.cos(psi);
+      g.save();g.beginPath();TPOLY.forEach((p,k)=>k?g.lineTo(p[0]+TW/2,p[1]+TH/2):g.moveTo(p[0]+TW/2,p[1]+TH/2));g.closePath();g.clip();
+      let tot=0;sg.forEach(q=>tot+=q.a);
+      if(tot>1e-3){
+        // 各層頂面位置：由上往下累計體積，二分搜尋
+        const tops=[];let cum=tot;
+        const lvl=v=>{let lo=-TH,hi=TH;for(let k=0;k<22;k++){const m=(lo+hi)/2;if(wArea(TPOLY,sx,cy,m)/TUNIT>v)lo=m;else hi=m}return(lo+hi)/2};
+        const cums=[];let c2=0;sg.forEach(q=>{c2+=q.a;cums.push(c2)});
+        const sTop=cums.map(lvl);
+        g.save();g.transform(cy,-sx,sx,cy,TW/2,TH/2);
+        for(let k=sg.length-1;k>=0;k--){
+          const top=sTop[k],A=k===sg.length-1?amp:0;
+          g.fillStyle=sg[k].c;g.beginPath();g.moveTo(-90,top+wv(-90,A,ph));
+          for(let x=-90;x<=90;x+=6)g.lineTo(x,top+wv(x,A,ph));
+          g.lineTo(90,TH);g.lineTo(-90,TH);g.closePath();g.fill();
+        }
+        // 液面高光
+        const k=sg.length-1,top=sTop[k];
+        g.strokeStyle='#ffffffb0';g.lineWidth=1.6;g.beginPath();
+        for(let x=-30;x<=30;x+=4){const y=top+wv(x,amp,ph)+.8;x===-30?g.moveTo(x,y):g.lineTo(x,y)}g.stroke();
+        for(let q=0;q<k;q++){g.strokeStyle='#ffffff30';g.lineWidth=1;g.beginPath();g.moveTo(-40,sTop[q]);g.lineTo(40,sTop[q]);g.stroke()}
+        g.restore();
+        // 立體感：左亮右暗
+        const gr=g.createLinearGradient(0,0,TW,0);gr.addColorStop(0,'#ffffff55');gr.addColorStop(.22,'#ffffff00');gr.addColorStop(.7,'#00000000');gr.addColorStop(1,'#00000066');
+        g.fillStyle=gr;g.fillRect(0,0,TW,TH);
+      }
+      g.restore();
+    }
+    function wv(x,A,ph){return A?A*Math.sin(x*.18+ph)+A*.4*Math.sin(x*.41-ph*1.7):0}
+    function paintAll(){[...box.children].forEach((b,i)=>{const cv=b.querySelector('canvas');if(cv)paint(cv,segsOf(t[i],i),0,0,0)})}
+    // 倒水動畫：來源試管繞著管口傾斜，液面保持水平，超過管口的液體變成水柱流進目標管
     function animPour(i,j,amt,done){
       const b1=box.children[i],b2=box.children[j];
-      if(!b1||!b2||!b1.animate||matchMedia('(prefers-reduced-motion:reduce)').matches){done();return}
+      if(!b1||!b2||matchMedia('(prefers-reduced-motion:reduce)').matches){done();return}
       busy=true;
-      const col=map(t[i][t[i].length-1]),r1=b1.getBoundingClientRect(),r2=b2.getBoundingClientRect();
-      const side=(r2.left+r2.width/2)>=(r1.left+r1.width/2)?1:-1,ang=side*72;
-      const mx=r2.left+r2.width/2-side*30,my=r2.top-22;
-      const dx=mx-(r1.left+r1.width/2),dy=my-r1.top;
-      const lipX=mx+side*26,lipY=my+10;
-      const kids=[...b1.children],lay=kids.slice(t[i].length-amt,t[i].length);
-      const th=kids[0].offsetHeight||34;
-      const surf=b2.children.length?b2.children[b2.children.length-1].getBoundingClientRect().top:r2.bottom-10;
-      b1.style.zIndex=50;b1.style.transformOrigin='50% 0';
-      const tilt=b1.animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px) rotate(${ang}deg)`}],{duration:320,easing:'cubic-bezier(.3,.8,.4,1)',fill:'forwards'});
-      const pd=130*amt+140;
-      tilt.onfinish=()=>{
-        beep(300,.35,'sine',.04);
-        const st=document.createElement('div');
-        st.style.cssText=`position:fixed;z-index:60;pointer-events:none;border-radius:4px;background:${col};width:7px;left:${lipX-3}px;top:${lipY}px;height:${Math.max(8,surf-lipY)}px;transform-origin:50% 0;box-shadow:0 0 8px ${col}`;
-        document.body.appendChild(st);
-        st.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:110,fill:'forwards'});
-        const add=[];
-        for(let q=0;q<amt;q++){const n=document.createElement('i');n.style.background=col;n.style.height='0px';b2.appendChild(n);add.push(n);
-          n.animate([{height:'0px'},{height:th+'px'}],{duration:130,delay:q*130+60,fill:'forwards',easing:'linear'})}
-        lay.reverse().forEach((n,q)=>{n.animate([{height:th+'px'},{height:'0px',marginBottom:'-4px'}],{duration:130,delay:q*130+60,fill:'forwards',easing:'linear'})});
-        // 氣泡
-        for(let q=0;q<5;q++){const bb=document.createElement('div');bb.style.cssText=`position:fixed;z-index:61;pointer-events:none;width:6px;height:6px;border-radius:50%;background:#fff9;left:${lipX-3+(q-2)*4}px;top:${surf-4}px`;document.body.appendChild(bb);
-          bb.animate([{transform:'translateY(0)',opacity:.9},{transform:`translateY(${-14-q*3}px)`,opacity:0}],{duration:420,delay:q*(pd/6),fill:'forwards'}).onfinish=()=>bb.remove()}
-        setTimeout(()=>{
-          st.animate([{transform:'scaleY(1)',transformOrigin:'50% 100%'},{transform:'scaleY(0)',transformOrigin:'50% 100%'}],{duration:120,fill:'forwards'}).onfinish=()=>st.remove();
-          const back=b1.animate([{transform:`translate(${dx}px,${dy}px) rotate(${ang}deg)`},{transform:'none'}],{duration:240,easing:'ease-in-out',fill:'forwards'});
-          back.onfinish=()=>{busy=false;done()};
-        },pd);
-      };
+      b1.classList.remove('sel');b1.style.transition='none';b1.style.zIndex=50;b1.style.transformOrigin='50% 0';
+      const c1=b1.querySelector('canvas'),c2=b2.querySelector('canvas');
+      const r1=b1.getBoundingClientRect(),r2=b2.getBoundingClientRect();
+      const ox=r1.left+r1.width/2,oy=r1.top;
+      const side=(r2.left+r2.width/2)>=ox?1:-1,lx=side*(TW/2-5),ly=3;
+      const tx=r2.left+r2.width/2,ty=r2.top-34;
+      const col=map(t[i][t[i].length-1]);
+      const sg1=segsOf(t[i],i),sg2=segsOf(t[j],j);
+      const V0=t[i].length,V2=t[j].length,Vf=V0-amt;
+      const vmax=th=>{const r=th*Math.PI/180;return wArea(TPOLY,Math.sin(r),Math.cos(r),(side*(TW/2-4))*Math.sin(r)+(-TH/2+3)*Math.cos(r))/TUNIT};
+      let thf=108;for(let d=0;d<=108;d++){if(vmax(side*d)<=Vf+.02){thf=d;break}}
+      thf*=side;
+      const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+      const tP=420+240*amt,hold=160,ret=340,tot=tP+hold+ret;
+      const ov=document.createElement('canvas');ov.width=innerWidth;ov.height=innerHeight;
+      ov.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:60';document.body.appendChild(ov);
+      const og=ov.getContext('2d');
+      let t0=0,last=0,V=V0,phi=0,phv=0,thPrev=0,wPrev=0,rip=0,sm=0,flowS=0;
+      function fin(){ov.remove();b1.style.transform='';b1.style.transition='';b1.style.zIndex='';b1.style.transformOrigin='';busy=false;done()}
+      function frame(now){
+        if(!t0){t0=now;last=now}
+        const tt=now-t0,dt=Math.min(.05,(now-last)/1000)||.016;last=now;
+        let th,e;
+        if(tt<tP){th=thf*ease(tt/tP);e=ease(tt/380)}
+        else if(tt<tP+hold){th=thf;e=1}
+        else{const q=ease((tt-tP-hold)/ret);th=thf*(1-q);e=1-q}
+        const r=th*Math.PI/180;
+        const prevV=V;
+        if(tt<tP)V=Math.max(Vf,Math.min(V,vmax(th)));else V=Vf;
+        const flow=(prevV-V)/dt;flowS+=(flow-flowS)*.35;
+        const rx=lx*Math.cos(r)-ly*Math.sin(r),ry=lx*Math.sin(r)+ly*Math.cos(r);
+        const Tx=(tx-ox-rx)*e,Ty=(ty-oy-ry)*e;
+        b1.style.transform=`translate(${Tx}px,${Ty}px) rotate(${th}deg)`;
+        // 晃動
+        const w=(r-thPrev)/dt;phv+=(-90*phi-5*phv)*dt-.35*(w-wPrev);phi+=phv*dt;phi=Math.max(-.5,Math.min(.5,phi));thPrev=r;wPrev=w;
+        paint(c1,trunc(sg1,V),r+phi,Math.min(1.6,Math.abs(phv)*1.2),tt*.012);
+        const poured=V0-V;rip=Math.max(rip*.96,Math.min(3,flowS*1.1));
+        const sgd=addTop(sg2,col,poured);
+        paint(c2,sgd,0,rip,tt*.02);
+        // 水柱
+        og.clearRect(0,0,ov.width,ov.height);
+        if(flowS>.05&&tt<tP+60){
+          const lipX=ox+Tx+rx,lipY=oy+Ty+ry;
+          let sS=0;{let lo=-TH,hi=TH;const v=V2+poured;for(let k=0;k<20;k++){const m=(lo+hi)/2;if(wArea(TPOLY,0,1,m)/TUNIT>v)lo=m;else hi=m}sS=lo}
+          const sy=r2.top+TH/2+sS,wd=2.5+Math.min(4.5,flowS*2);
+          og.fillStyle=col;og.globalAlpha=.92;
+          og.beginPath();og.moveTo(lipX-wd/2,lipY);og.quadraticCurveTo(lipX-wd/2+side*4,(lipY+sy)/2,tx-wd/2,sy);og.lineTo(tx+wd/2,sy);og.quadraticCurveTo(lipX+wd/2+side*4,(lipY+sy)/2,lipX+wd/2,lipY);og.closePath();og.fill();
+          og.globalAlpha=.5;og.fillStyle='#fff';og.fillRect(tx-wd/4,Math.min(lipY+6,sy-4),wd/4,Math.max(0,sy-lipY-12));
+          og.globalAlpha=.8;og.fillStyle=col;
+          for(let q=0;q<5;q++){const a=(tt*.01+q*1.3)%3,px=tx+(q%2?1:-1)*(3+a*5),py=sy-a*6+a*a*3;og.beginPath();og.arc(px,py,1.6,0,7);og.fill()}
+          og.globalAlpha=1;
+        }
+        if(tt<tot)requestAnimationFrame(frame);else fin();
+      }
+      beep(300,.5,'sine',.04);
+      requestAnimationFrame(frame);
     }
     function after(){
       if(wDone(t)){won=true;let s=moves<=G.par*2+4&&hints<3?3:2;
@@ -943,7 +1029,7 @@ const water={id:'water',name:'倒水分色',color:'#ff9fd2',desc:'點一管再�
       undo(){if(won||busy||!hist.length)return;t=hist.pop();sel=-1;moves++;beep(380);ui.tip('');draw()},
       hint(){if(won||busy)return;const s=plan&&plan.k===JSON.stringify(t)&&plan.m.length?plan.m:wSolve(cork>=0?t.filter((_,i)=>i!==cork):t,30000);
         if(!s||!s.length){ui.tip('這樣已經解不開了，先按「復原」往回走幾步。');return}
-        hints++;hist.push(t);t=wApply(t,s[0]);plan={m:s.slice(1),k:JSON.stringify(t)};moves++;sel=-1;beep(660,0.12);draw();after()},
+        hints++;const nt=wApply(t,s[0]),mv=s[0];plan={m:s.slice(1),k:JSON.stringify(nt)};hist.push(t);sel=-1;animPour(mv[0],mv[1],mv[2],()=>{t=nt;moves++;beep(660,0.12);draw();after()})},
       gift(){if(won)return'';if(cork>=0){t=[...t.slice(0,cork),[],...t.slice(cork)];hist=hist.map(h=>[...h.slice(0,cork),[],...h.slice(cork)]);cork++}else{t=[...t,[]];hist=hist.map(h=>[...h,[]])}sel=-1;draw();ui.tip('');return'多一根空試管'}};
   }};
 
@@ -7850,7 +7936,7 @@ jinnang.twists=[{ch:0,title:'錦囊妙計',desc:'擊倒敵人累積謀略，點�
 
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);
 home();
-const APP_VER='v41';
+const APP_VER='v42';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
