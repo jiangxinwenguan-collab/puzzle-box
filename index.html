@@ -2394,6 +2394,12 @@ function slGen(n){
   for(let s=0,zi=0;s<N;zi++){const L=s===0?30:22+Math.floor(r()*35),t=s===0?1:(r()<.36?1:r()<.5?0:2),v=t===1?.27+Math.min(.12,n*.003)+r()*.05:t===2?.035:.13;
     for(let i=s;i<Math.min(N,s+L);i++){slope[i]=v;zone[i]=zi}ZT.push(t);s+=L}
   for(let i=Math.max(0,N-45);i<N;i++)slope[i]=.05;
+  /* v34 真實水上設施：隧道滑道、上坡水上雲霄（噴射水柱推上坡）、垂直落體、龍捲漏斗、激流波浪 */
+  const FT=new Uint8Array(N),FEAT=[];/* 1 隧道 2 上坡 3 落體 4 漏斗 5 激流 */
+  {const pool=[[1,2,38],[5,8,30],[2,6,34],[3,12,16],[4,16,46]].filter(f=>n>=f[1]),cnt=Math.min(pool.length,n<2?0:n<8?1:n<25?2:3),fr=rng(n*131+17);
+    const order=pool.map(f=>[fr(),f]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,cnt);
+    for(const [k,,L] of order){const ext=k===2?16:0;for(let tries=0;tries<60;tries++){const s0=60+Math.floor(fr()*(N-150-L-ext));let ok=true;for(let i=s0-ext-22;i<s0+L+22;i++)if(i<0||i>=N||FT[i])ok=false;if(!ok)continue;
+      for(let i=s0;i<s0+L;i++)FT[i]=k;if(k===2){for(let i=s0-ext;i<s0;i++)slope[i]=.34;for(let i=s0;i<s0+L;i++)slope[i]=-.2}if(k===3)for(let i=s0;i<s0+L;i++)slope[i]=1.05;if(k===5)for(let i=s0;i<s0+L;i++)slope[i]=.2;FEAT.push([k,s0,L]);break}}}
   const sl=new Float32Array(N);for(let i=0;i<N;i++){let a=0,c=0;for(let k=-6;k<=6;k++){const j=i+k;if(j>=0&&j<N){a+=slope[j];c++}}sl[i]=a/c}
   const Y=new Float32Array(N);Y[N-1]=2.2;for(let i=N-2;i>=0;i--)Y[i]=Y[i+1]+sl[i];
   const P=Q.map((p,i)=>[p[0],Y[i],p[1]]),T=[],S=[],U=[],K=new Float32Array(N),SL=new Float32Array(N);
@@ -2404,11 +2410,13 @@ function slGen(n){
   const B=new Float32Array(N),tw=new Uint8Array(N);
   for(let i=0;i<N;i++)B[i]=Math.max(-.55,Math.min(.55,Math.atan(17*17*K[i]/SLG)*.55));
   if(n>=10){const cnt=Math.min(4,1+Math.floor((n-10)/12));for(let q=0;q<cnt;q++){const s0=60+Math.floor(r()*(N-160)),L=40;for(let i=s0;i<s0+L&&i<N;i++){const e=Math.sin((i-s0)/L*Math.PI);B[i]+=.8*e*Math.sin((i-s0)/L*Math.PI*3);tw[i]=1}}}
+  for(const [k,s0,L] of FEAT)if(k===4)for(let i=s0;i<s0+L;i++){const e=Math.sin((i-s0)/L*Math.PI);B[i]=1.05*e*Math.sin((i-s0)/L*Math.PI*4)}else if(k===3||k===1)for(let i=s0;i<s0+L;i++)B[i]*=.3;
   {const b2=B.slice();for(let i=3;i<N-3;i++){let a=0;for(let k=-3;k<=3;k++)a+=b2[i+k];B[i]=a/7}}
+  const PH=new Float32Array(N).fill(SLPH);for(let i=0;i<N;i++)PH[i]=FT[i]===1?Math.PI:FT[i]===4?1.95:SLPH;
   const Sb=[],Ub=[];for(let i=0;i<N;i++){const c=Math.cos(B[i]),s=Math.sin(B[i]);Sb[i]=V.add(V.mul(S[i],c),V.mul(U[i],s));Ub[i]=V.sub(V.mul(U[i],c),V.mul(S[i],s))}
   /* 斷橋（第 4 章起）、飛躍跳台（第 3 章起）、加速墊、逆流減速墊 */
   const gap=new Uint8Array(N),kick=new Uint8Array(N),pad=new Int8Array(N);
-  const busy=i=>{for(let k=i-14;k<i+14;k++)if(k>=0&&k<N&&(gap[k]||kick[k]||pad[k]||tw[k]))return true;return false};
+  const busy=i=>{for(let k=i-14;k<i+14;k++)if(k>=0&&k<N&&(gap[k]||kick[k]||pad[k]||tw[k]||FT[k]))return true;return false};
   if(n>=30){const cnt=n>=45?2:1;for(let q=0,tries=0;q<cnt&&tries<80;tries++){const i=80+Math.floor(r()*(N-200));if(busy(i)||sl[i]<.12)continue;const g=5+Math.floor(n/25);kick[i-1]=2;for(let k=i;k<i+g;k++)gap[k]=1;q++}}
   if(n>=20){const cnt=1+Math.floor((n-20)/15);for(let q=0,tries=0;q<cnt&&tries<80;tries++){const i=60+Math.floor(r()*(N-140));if(busy(i))continue;kick[i]=1;q++}}
   for(let i=40;i<N-40;i+=70+Math.floor(r()*45))if(!busy(i))pad[i]=1;
@@ -2419,9 +2427,9 @@ function slGen(n){
   const near=(x,z,f)=>{const cx=Math.floor(x/5),cz=Math.floor(z/5);for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const a=grid.get((cx+dx+500)*4096+(cz+dz+500));if(a)for(const i of a)if(f(i))return true}return false};
   /* 捷徑標記：從內側邊緣飛出去，下面一圈的滑道就在附近 */
   const mark=new Map();
-  for(let i=30;i<N-60;i+=3){if(gap[i]||kick[i])continue;const sg=V.dot(S[i],[-P[i][0],0,-P[i][2]])>0?1:-1,L=V.add(V.add(P[i],V.mul(Sb[i],sg*SLR)),V.mul(Ub[i],SLR));let best=-1;
+  for(let i=30;i<N-60;i+=3){if(gap[i]||kick[i]||FT[i]===1||FT[i]===3)continue;const sg=V.dot(S[i],[-P[i][0],0,-P[i][2]])>0?1:-1,L=V.add(V.add(P[i],V.mul(Sb[i],sg*SLR)),V.mul(Ub[i],SLR));let best=-1;
     if(Math.hypot(L[0],L[2])<SLPOOL+9&&N-i>45)best=N;
-    else{for(let j=i+60;j<N;j+=2){const d=V.sub(P[j],L);if(d[1]>-6||d[1]<-34)continue;const h=Math.hypot(d[0],d[2]),fw=V.dot(d,T[i]);if(h<15&&h>2&&fw>-3&&fw<22)best=j}}
+    else{for(let j=i+60;j<N;j+=2){const d=V.sub(P[j],L);if(d[1]>-6||d[1]<-34)continue;const h=Math.hypot(d[0],d[2]),fw=V.dot(d,T[i]);if(h<15&&h>2&&fw>-3&&fw<22&&FT[j]!==1)best=j}}
     if(best>i+70){let ok=true;for(let k=i-12;k<i;k++)if(mark.has(k))ok=false;if(ok)mark.set(i,{sg,j:best})}}
   /* 落點判定：滑道、泳池、地面 */
   function hit(p,v){
@@ -2431,7 +2439,7 @@ function slGen(n){
     near(p[0],p[2],i=>{if(gap[i]||i>=N-1)return false;const d=V.sub(p,P[i]);if(Math.abs(V.dot(d,T[i]))>.8)return false;const lat=V.dot(d,Sb[i]);if(Math.abs(lat)>SLR*.98)return false;
       const ph=Math.asin(lat/SLR),sf=SLR*(1-Math.cos(ph)),up=V.dot(d,Ub[i]);if(up<sf-.6||up>sf+1.6)return false;if(v&&V.dot(v,Ub[i])>0)return false;res={i:i+Math.max(0,Math.min(.99,V.dot(d,T[i]))),phi:ph};return true});
     return res}
-  return{N,P,T,S,Sb,Ub,K,B,SL,Y,zone,ZT,tw,gap,kick,pad,mark,hit,near,laps};
+  return{N,P,T,S,Sb,Ub,K,B,SL,Y,zone,ZT,tw,gap,kick,pad,mark,hit,near,laps,FT,FEAT,PH};
 }
 const SLC=['#ff7aa8','#ffc93c','#4fd18b','#a77bff','#ff9a3c','#4cc9f0'];
 /* 3D 模型工具 */
@@ -2460,12 +2468,13 @@ function slWorld(G,n){
   const at=(s,ph,rr=SLR)=>{const i=Math.max(0,Math.min(N-2,Math.floor(s))),f=Math.max(0,Math.min(1,s-i)),L=(a,b)=>V.add(V.mul(a[i],1-f),V.mul(a[i+1],f)),p=L(P),sb=L(Sb),ub=L(Ub),c=V.add(p,V.mul(ub,SLR));
     return{p:V.add(c,V.add(V.mul(sb,Math.sin(ph)*rr),V.mul(ub,-Math.cos(ph)*rr))),n:V.nrm(V.add(V.mul(sb,-Math.sin(ph)),V.mul(ub,Math.cos(ph)))),sb,ub,t:L(T)}};
   /* 滑道本體：內側水面、兩邊彩色管壁、外殼、白色邊緣 */
-  for(let i=0;i<N-1;i++){if(gap[i])continue;const zc=SLC[zone[i]%SLC.length],band=(i>>1)%2;
-    for(let k=0;k<NS;k++){const a=-SLPH+2*SLPH*k/NS,b=-SLPH+2*SLPH*(k+1)/NS,A0=at(i,a),A1=at(i+1,a),B0=at(i,b),B1=at(i+1,b),mid=Math.abs((a+b)/2);
-      const col=mid<.75?(band?'#46c8f6':'#5ad3fb'):mid<1.05?(band?'#8fe3ff':'#a8ebff'):(band?zc:shade(zc,.12));
+  const FC=G.FT,LIT=['#ff5fa2','#ffd166','#4cc9f0','#7cff9b','#b388ff'];
+  for(let i=0;i<N-1;i++){if(gap[i])continue;const ft=FC[i],ph=G.PH[i],ns=ph>2.5?24:ph>1.6?16:NS,zc=ft===4?'#ff9a3c':ft===2?'#4f7bff':SLC[zone[i]%SLC.length],band=(i>>1)%2;
+    for(let k=0;k<ns;k++){const a=-ph+2*ph*k/ns,b=-ph+2*ph*(k+1)/ns,A0=at(i,a),A1=at(i+1,a),B0=at(i,b),B1=at(i+1,b),mid=Math.abs((a+b)/2);
+      const col=ft===1?(mid<.75?(band?'#2f8fd0':'#3a9fe0'):i%6===0?LIT[(i/6|0)%5]:(mid>2.3?'#16214a':'#1e2d63')):mid<.75?(band?'#46c8f6':'#5ad3fb'):mid<1.05?(band?'#8fe3ff':'#a8ebff'):(band?zc:shade(zc,.12));
       m.quad(A0.p,A1.p,B1.p,B0.p,col,A0.n,B0.n);
       const O=(s,ph)=>at(s,ph,SLR+.22);const oa0=O(i,a),ob0=O(i,b);m.quad(oa0.p,O(i+1,a).p,O(i+1,b).p,ob0.p,shade(zc,-.18),V.mul(A0.n,-1),V.mul(B0.n,-1))}
-    for(const e of [-SLPH,SLPH]){const a=at(i,e),b=at(i+1,e),c=at(i+1,e,SLR+.22),d=at(i,e,SLR+.22);m.quad(a.p,b.p,c.p,d.p,'#ffffff',a.ub);const lift=V.mul(a.ub,.06);m.quad(V.add(a.p,lift),V.add(b.p,lift),V.add(c.p,lift),V.add(d.p,lift),'#ffffff',a.ub)}}
+    if(ph<3)for(const e of [-ph,ph]){const a=at(i,e),b=at(i+1,e),c=at(i+1,e,SLR+.22),d=at(i,e,SLR+.22);m.quad(a.p,b.p,c.p,d.p,'#ffffff',a.ub);const lift=V.mul(a.ub,.06);m.quad(V.add(a.p,lift),V.add(b.p,lift),V.add(c.p,lift),V.add(d.p,lift),'#ffffff',a.ub)}}
   /* 加速墊（黃色箭頭）、逆流墊（紅白條紋，在半邊）、跳台、捷徑旗 */
   const flat=(s0,s1,p0,p1,col,lift=.04)=>{const a=at(s0,p0),b=at(s1,p0),c=at(s1,p1),d=at(s0,p1);m.quad(V.add(a.p,V.mul(a.n,lift)),V.add(b.p,V.mul(b.n,lift)),V.add(c.p,V.mul(c.n,lift)),V.add(d.p,V.mul(d.n,lift)),col,a.n)};
   for(let i=0;i<N;i++){
@@ -2477,6 +2486,10 @@ function slWorld(G,n){
     const mk=mark.get(i);if(mk){const l=at(i,mk.sg*SLPH,SLR+.1),bp=V.add(l.p,V.mul(l.ub,.15)),out=V.nrm([l.sb[0]*mk.sg,0,l.sb[2]*mk.sg]),gold=mk.j>=N?'#7ff0ff':'#ffd166';
       m.box(bp[0],bp[1]+.6,bp[2],.06,.6,.06,'#ffffff');const top=[bp[0],bp[1]+1.25,bp[2]];m.tri(V.add(top,V.mul(l.t,-.55)),V.add(top,V.mul(l.t,.55)),V.add(top,V.mul(out,1.2)),[0,1,0],gold);
       m.tri(V.add(V.add(top,[0,-.35,0]),V.mul(l.t,-.4)),V.add(V.add(top,[0,-.35,0]),V.mul(l.t,.4)),V.add(V.add(top,[0,-.35,0]),V.mul(out,.9)),[0,1,0],shade(gold,-.2))}}
+  for(let i=0;i<N-2;i++){const ft=FC[i];
+    if(ft===2&&i%3===0){flat(i,i+.5,-.35,.35,'#e8fbff',.06);flat(i+.5,i+1.2,-.12,.12,'#9be7ff',.07)}
+    if(ft===5&&i%5===0){const a=at(i,-1.1),b=at(i,1.1),c=at(i+1.2,1.1),d=at(i+1.2,-1.1),mid0=at(i+.6,-1.1),mid1=at(i+.6,1.1),h=.35;
+      m.quad(a.p,V.add(mid0.p,V.mul(mid0.n,h)),V.add(mid1.p,V.mul(mid1.n,h)),b.p,'#e8fbff',a.n);m.quad(V.add(mid0.p,V.mul(mid0.n,h)),d.p,c.p,V.add(mid1.p,V.mul(mid1.n,h)),'#bdefff',a.n)}}
   /* 支柱：下面沒有別的滑道才立 */
   for(let i=4;i<N-6;i+=7){if(gap[i])continue;const b=V.sub(P[i],V.mul(Ub[i],.3)),x=b[0],z=b[2];if(Math.hypot(x,z)<SLPOOL+2)continue;
     if(G.near(x,z,j=>P[j][1]<b[1]-1.5&&Math.hypot(P[j][0]-x,P[j][2]-z)<3.6))continue;
@@ -2504,8 +2517,8 @@ const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'3D �
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><path d="M30 10C60 24 16 44 46 66" fill="none" stroke="#4cc9f0" stroke-width="14" stroke-linecap="round"/><circle cx="38" cy="38" r="5" fill="#ffd166"/>',
   start(n,el,ui){
     const G=slGen(n),{N,P,T,S,Sb,Ub,K,SL,gap,kick,pad,mark,hit}=G,{M,V}=S3;
-    el.innerHTML='<div class="sl3"><canvas class="gl"></canvas><canvas class="ov"></canvas></div>';
-    const wrap=el.firstChild,cv=wrap.querySelector('.gl'),ov=wrap.querySelector('.ov'),ox=ov.getContext('2d');
+    el.innerHTML='<div class="sl3"><canvas class="gl"></canvas><canvas class="ov"></canvas><button type="button" class="sldiff"></button></div>';
+    const wrap=el.firstChild,dbtn=wrap.querySelector('.sldiff'),cv=wrap.querySelector('.gl'),ov=wrap.querySelector('.ov'),ox=ov.getContext('2d');
     const gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false});
     if(!gl){el.innerHTML='<p style="padding:20px">這台裝置不支援 3D 畫面（WebGL）。</p>';return{}}
     gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);gl.enableVertexAttribArray(2);gl.enable(gl.DEPTH_TEST);
@@ -2514,11 +2527,13 @@ const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'3D �
     function resize(){const r=wrap.getBoundingClientRect();W=Math.max(10,r.width);H=Math.max(10,r.height);cv.width=ov.width=Math.round(W*dpr);cv.height=ov.height=Math.round(H*dpr)}
     /* 參賽者 */
     const TR=[['小弱',n<10?1.2:1.12,5,1.6,.8],['中等',1,11,3.2,1],['強敵',.9-Math.min(.06,n*.001),19,5,1.5]],BTt=n<10?[0,0,0,1,1]:n<20?[0,0,1,1,2]:n<40?[0,1,1,2,2]:[1,1,2,2,2],BN=['咕嚕','阿肥','焰焰','金金','小藍'],BC=['#ff6f61','#8ac926','#b388ff','#ffd166','#4cc9f0'];
+    const DIF=(()=>{const v=+localStorage.getItem('puzzlebox.slidediff');return v>=0&&v<=2&&localStorage.getItem('puzzlebox.slidediff')!==null?v:1})(),DN=['簡單','普通','困難'];
     const mk=(o)=>Object.assign({s:1,phi:0,phv:0,v:4,air:null,dead:0,fin:0,lastS:1,pd:-1,kk:-1,plan:null,lane:0,boost:0,inv:0,spin:0},o);
-    TR.forEach(x=>x[1]*=1+Math.max(0,.16-n*.0032));const me=mk({me:1,nm:'你',col:'#ff9fd2',tier:1,cd:1,phi:0});
+    TR.forEach(x=>x[1]*=(1+Math.max(0,.16-n*.0032))*[1.12,1,.95][DIF]);const me=mk({me:1,nm:'你',col:'#ff9fd2',tier:1,cd:1,phi:0});
     const bots=BTt.map((t,i)=>mk({nm:TR[t][0]+'・'+BN[i],col:BC[i],tier:t,cd:TR[t][1],kp:TR[t][2],kd:TR[t][3],wt:TR[t][4],phi:[-.9,.9,-.9,0,.9][i],s:[4,4,1.5,1.5,1.5][i],lane:[-.5,-.25,.25,.5,0][i]}));
-    const all=[me,...bots];me.s=4;
-    const HEART0=n<10?3:n<30?2:1;let hearts=HEART0,finCnt=0,t=0,done=false,ko=0,shortN=0,raf=0,lastT=0,gone=false,steer=0,msg=[],respawnT=0,endT=0;
+    const all=[me,...bots];me.s=4;dbtn.textContent=`難度：${DN[DIF]} ↻`;dbtn.onclick=()=>{localStorage.setItem('puzzlebox.slidediff',String((DIF+1)%3));play(slide,n)};
+    /* 對手個性：穩健（從不抄捷徑）、看心情、愛冒險；至少一個穩健 */{const pr=rng(n*71+5),ps=bots.map(()=>pr()<.34?0:pr()<.55?1:2);ps[Math.floor(pr()*5)]=0;bots.forEach((b,i)=>{b.pers=ps[i]})}
+    const HEART0=Math.max(1,(n<10?3:n<30?2:1)+[1,0,-1][DIF]);let hearts=HEART0,finCnt=0,t=0,done=false,ko=0,shortN=0,raf=0,lastT=0,gone=false,steer=0,msg=[],respawnT=0,endT=0;
     const toast=(s,c='#fff',z=22)=>{const o=msg.find(m=>m.s===s);if(o){o.t=1.6;return}msg.push({s,c,z,t:1.6})};
     /* 物理 */
     const gfrom=R=>{const i=Math.max(0,Math.min(N-2,Math.floor(R.s)));return i};
@@ -2547,13 +2562,16 @@ const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'3D �
         const p0=at(R.s,R.phi).p,dh=Math.hypot(P[j][0]-p0[0],P[j][2]-p0[2]),tf=dh/R.v,tu=kick[i]===2&&R.v<15?dh/15:tf*1.15,vy=(P[j][1]+.2-p0[1]+.5*SLG*tu*tu)/tu;R.air={p:V.add(p0,V.mul(Ub[i],.3)),v:[(P[j][0]-p0[0])/tf,vy,(P[j][2]-p0[2])/tf],t:0,from:R.s};R.spin=0;if(R.me){toast(kick[i]===2?'斷橋飛越！':'飛躍跳台！','#9be7ff',24);beep(784,0.1,'sine',0.05)}return}
       if(pad[i]&&R.pd!==i){const pp=pad[i];if(pp===1&&Math.abs(R.phi)<.6){R.pd=i;R.v=Math.min(36,R.v+8);R.boost=1.2;if(R.me){toast('加速！','#ffd166',22);beep(1175,0.12,'sine',0.05)}}
         else if(Math.abs(pp)===2&&R.phi*Math.sign(pp)>.05){R.pd=i;R.v*=.58;if(R.me){toast('逆流減速！','#ff4d5e',20);beep(160,0.2,'square',0.05)}}}
+      const ft=G.FT[i];if(R.me&&ft!==R.lf){R.lf=ft;const FN=['','進入隧道！','上坡水上雲霄：噴射水柱推你上坡','垂直落體！','龍捲漏斗：沿著高牆左右甩','激流波浪段：小心被彈飛'];if(ft){toast(FN[ft],ft===3?'#ff9fd2':'#9be7ff',ft===2||ft>=4?18:24);beep(880,0.1,'sine',0.05)}}
+      if(ft===2)R.v+=24*dt;
+      if(ft===5&&i%5===0&&R.bp!==i&&R.v>12){R.bp=i;launch(R,V.mul(Ub[i],2.5+R.v*.08));return}
       const sb=Sb[i],ub=Ub[i],c=Math.cos(R.phi),s=Math.sin(R.phi);
       const aphi=(-SLGA*(c*sb[1]+s*ub[1])+R.v*R.v*K[i]*(c*V.dot(S[i],sb)+s*V.dot(S[i],ub)))/SLR;
       R.phv+=aphi*dt;if(ctl)R.phv+=ctl*dt;R.phv*=Math.exp(-1.3*dt);R.phi+=R.phv*dt;
       R.v+=(-14*T[i][1]-.0062*R.cd*R.v*R.v*(i>N-40?3:1)-.25)*dt;R.v=Math.max(3,R.v);R.boost=Math.max(0,R.boost-dt);
       R.s+=R.v*dt/SL[i];R.lastS=R.s;
       if(R.inv>0){R.phi=Math.max(-1.2,Math.min(1.2,R.phi));R.inv-=dt}
-      if(Math.abs(R.phi)>SLPH)launch(R);}
+      if(ft===1){if(Math.abs(R.phi)>2.75){R.phi=Math.sign(R.phi)*2.75;R.phv*=-.4}}else if(Math.abs(R.phi)>G.PH[i])launch(R);}
     function fly(R,dt,acc){const A=R.air;A.t+=dt;if(acc){A.v[0]+=acc[0]*dt;A.v[2]+=acc[2]*dt}A.v[1]-=SLG*dt;A.v=V.mul(A.v,Math.exp(-.05*dt));if(A.slow){const q=Math.exp(-.35*dt);A.v[0]*=q;A.v[2]*=q}A.p=V.add(A.p,V.mul(A.v,dt));R.spin+=dt;
       if(A.t>.12){const h=hit(A.p,A.v);if(h){if(h.pool)finish(R,'jump');else if(h.ground)die(R);else land(R,h)}}
       if(R.air&&(A.t>9||A.p[1]<-2))die(R)}
@@ -2566,7 +2584,7 @@ const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'3D �
         dv=[(tg[0]-A.p[0])/Math.max(tt,.25)-A.v[0],0,(tg[2]-A.p[2])/Math.max(tt,.25)-A.v[2]],l=Math.hypot(dv[0],dv[2]),k=Math.min(l*4,14)/(l||1);acc=[dv[0]*k,0,dv[2]*k]}
         fly(R,dt,R.plan&&R.plan.go===1?acc:null);return}
       const i=gfrom(R),mkI=mark.get(i);
-      if(mkI&&!R.plan&&R.v>11&&br()<[.04,.25,.6][R.tier]*(n<10?.2:n<25?.55:1))R.plan={sg:mkI.sg,j:mkI.j,i};
+      if(mkI&&!R.plan&&R.v>11&&br()<[0,.28,.8][R.pers]*[.5,.8,1][R.tier]*[.3,1,1.5][DIF]*(n<10?.25:n<25?.6:1))R.plan={sg:mkI.sg,j:mkI.j,i};
       if(R.plan&&R.s>R.plan.i+12)R.plan=null;
       const tg=R.plan?R.plan.sg*2.4:R.lane+(Math.abs(pad[i+3]||0)===2?-Math.sign(pad[i+3])*.5:0);
       const ctl=R.plan?(tg-R.phi)*14-R.phv*2:(tg-R.phi)*R.kp-R.phv*R.kd;
@@ -2583,6 +2601,7 @@ const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'3D �
     function camera(dt){let e,l,u=[0,1,0];
       if(t<2.4&&!me.dead){const a=Math.atan2(P[0][2],P[0][0])-.9+t*.25,top=P[0][1];e=[Math.cos(a)*95,top*.85+18,Math.sin(a)*95];l=[0,top*.42,0]}
       else if(me.air&&me.air.t>0||me.dead){const A=me.air||{p:me.deadP||eye,v:[0,0,0]},h0=V.nrm([A.v[0]||1e-3,0,A.v[2]||1e-3]);camD=camD?V.nrm(V.add(camD,V.mul(V.sub(h0,camD),Math.min(1,dt*2)))):h0;const hv=camD;e=V.add(V.sub(A.p,V.mul(hv,8)),[0,4.5,0]);l=V.add(A.p,V.add(V.mul(hv,4),[0,-2.2,0]))}
+      else if(G.FT[gfrom(me)]===1){const i=gfrom(me),a=at(me.s,0);e=V.add(V.sub(a.p,V.mul(T[i],5)),V.mul(Ub[i],SLR*1.2));l=V.add(a.p,V.add(V.mul(T[i],7),V.mul(Ub[i],.7)));u=Ub[i]}
       else{const i=gfrom(me),a=at(me.s,me.phi*.4);e=V.add(V.sub(a.p,V.mul(T[i],9)),V.add([0,5.6,0],V.mul(Ub[i],.6)));l=V.add(a.p,V.add(V.mul(T[i],9),[0,-2.6,0]));u=V.nrm(V.add([0,1,0],V.mul(Sb[i],-Math.sin(G.B[i])*.5)))}
       if(!me.air)camD=null;const k=t<2.4?1:Math.min(1,dt*(t<3.4?2.2:me.air?2.6:5.5));eye=V.add(eye,V.mul(V.sub(e,eye),k));look=V.add(look,V.mul(V.sub(l,look),Math.min(1,dt*(me.air?4.5:7))));upv=V.nrm(V.add(upv,V.mul(V.sub(u,upv),k)));
       fov+=((me.boost>0||me.v>24?1.22:1.05)-fov)*Math.min(1,dt*3);
@@ -6790,7 +6809,7 @@ jinnang.twists=[{ch:0,title:'錦囊妙計',desc:'擊倒敵人累積謀略，點�
 
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);
 home();
-const APP_VER='v33';
+const APP_VER='v34';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
@@ -6849,6 +6868,7 @@ window.__T={lGen,wGen,kGen,wSolve,pGen,sGen,sdGen,ppGen,sbGen,sbSolve,mnGen,nlGe
 #stage .sl3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #stage .sl3 canvas.gl{touch-action:none}
 #stage .sl3 canvas.ov{pointer-events:none}
+#stage .sl3 .sldiff{position:absolute;top:64px;right:12px;z-index:3;border:0;border-radius:999px;padding:6px 12px;font:700 13px -apple-system,system-ui,sans-serif;color:#fff;background:#0a1222b0}
 #stage .s3{position:absolute!important;inset:0;display:flex;flex-direction:column;background:radial-gradient(70% 55% at 50% 58%,#2c3f6e,#141d38 70%,#0b1024)}
 #stage .s3 .hud{width:100%;max-width:440px;margin:6px auto 0;flex:none;display:block}
 #stage .s3v{position:relative;flex:1;min-height:0}
