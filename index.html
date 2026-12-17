@@ -524,10 +524,13 @@ const JOY=(()=>{/* note() 見下 */
   let found=[],tm=0,gift=null,owner=null,last=0;
   const host=()=>document.body;
   /* 開場說明卡：不會自己消失，遊戲先暫停，按「知道了」才開始 */
-  function note(title,desc,col,tag){document.querySelectorAll('.jnote').forEach(e=>e.remove());const d=document.createElement('div');d.className='jnote';d.style.setProperty('--jc',col||'#ffd166');
+  /* v41：同時有兩張說明卡時排隊，關一張才出下一張；build(d) 可自訂卡片內容 */
+  const NQ=[];
+  function note(title,desc,col,tag,build){if(document.querySelector('.jnote')){NQ.push([title,desc,col,tag,build]);return}const d=document.createElement('div');d.className='jnote';d.style.setProperty('--jc',col||'#ffd166');
     d.innerHTML='<div><em></em><b></b><p></p><button type="button">知道了，開始！</button></div>';d.querySelector('em').textContent=tag||'新機關';d.querySelector('b').textContent=title;d.querySelector('p').textContent=desc||'';
     const pz=document.getElementById('pz'),was=!!(pz&&pz.classList.contains('on'));if(typeof setPause==='function'){setPause(true);if(pz&&!was)pz.classList.remove('on')}
-    const close=()=>{d.remove();if(typeof setPause==='function'&&!was)setPause(false)};d.querySelector('button').onclick=close;d.onclick=e=>{if(e.target===d)close()};
+    if(build)build(d);
+    const close=()=>{d.remove();if(typeof setPause==='function'&&!was)setPause(false);const q=NQ.shift();if(q)setTimeout(()=>note(...q),180)};d.querySelector('button').onclick=close;d.onclick=e=>{if(e.target===d)close()};
     host().appendChild(d);beep(660,0.1,'sine',0.05);}
   function pop(text,col,sub){
     const now=performance.now();if(now-last<500){setTimeout(()=>pop(text,col,sub),520-(now-last));return}last=now;
@@ -564,7 +567,7 @@ const JOY=(()=>{/* note() 見下 */
     const [a,b]=ctrl.giftAt||[6,16];tm=setTimeout(()=>fly(ctrl),(a+Math.random()*(b-a))*1000);
   }
   function end(){const f=found.slice();clear();owner=null;return f}
-  return{pop,note,spark,sparkAt,sparkEl,bonus,begin,end,clear,get found(){return found}};
+  return{clearQ(){NQ.length=0},pop,note,spark,sparkAt,sparkEl,bonus,begin,end,clear,get found(){return found}};
 })();
 
 /* ========== 遊戲：折光 ========== */
@@ -1990,11 +1993,11 @@ const paint={id:'paint',cat:'act',name:'塗色大戰',color:'#4cc9f0',desc:'開�
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><rect x="12" y="12" width="52" height="24" rx="3" fill="#ff6f61"/><rect x="12" y="38" width="52" height="26" rx="3" fill="#4cc9f0"/><rect x="34" y="28" width="8" height="18" fill="#4cc9f0"/>',
   start(n,el,ui){const nE=AE(n);
     /* 對照原作 Color Clash!!：出戰帶 6 張牌（單位＋建築＋法術）、能量、手牌輪替、延長賽；強化：牌組存檔、對手招牌戰術 */
-    const C=10,R=14,cs=40,T=40,cards=[{k:'衝鋒',cost:2,sp:150,hp:1,f:'#4cc9f0',ic:'劍'},{k:'坦克',cost:4,sp:70,hp:3,f:'#2ec4b6',ic:'盾'},{k:'炸彈',cost:5,sp:100,hp:1,bomb:1,f:'#b388ff',ic:'炸彈'}];
+    const C=10,R=14,cs=40,T=40,cards=[{k:'衝鋒',cost:2,sp:150,hp:1,f:'#4cc9f0',ic:'劍',d:'跑最快|塗一直線'},{k:'坦克',cost:4,sp:70,hp:3,f:'#2ec4b6',ic:'盾',d:'3 條命|擋得住'},{k:'炸彈',cost:5,sp:100,hp:1,bomb:1,f:'#b388ff',ic:'炸彈',d:'撞到就炸|3×3'}];
     /* v21 企劃①：染缸大史萊姆（第 2 章起）走到中線自爆染 5×5 */
-    if(n>=10)cards.push({k:'染缸',cost:6,sp:60,hp:4,vat:1,f:'#ffd166',ic:'藥水'});
-    cards.push({k:'砲塔',cost:4,bld:'tur',f:'#ff9f40',ic:'弓',d:'一直往前噴漆'},{k:'加倍門',cost:3,bld:'gate',f:'#7ee0c3',ic:'速',d:'穿過的兵 ×2'},{k:'冰凍',cost:3,spell:'ice',f:'#bfefff',ic:'盾',d:'紅兵停 3 秒'},{k:'潑漆',cost:3,spell:'splash',f:'#ff9fd2',ic:'炸彈',d:'任一處塗 3×3'});
-    const DK='puzzlebox.paintdeck';let deck=(()=>{try{const d=JSON.parse(localStorage.getItem(DK));if(Array.isArray(d)&&d.length===6&&d.every(i=>i<cards.length))return d}catch(e){}return cards.length>=7?[0,1,2,4,5,7].filter(i=>i<cards.length):[0,1,2,3,4,5]})();
+    if(n>=10)cards.push({k:'染缸',cost:6,sp:60,hp:4,vat:1,f:'#ffd166',ic:'藥水',d:'走到中線|炸開 5×5'});
+    cards.push({k:'砲塔',cost:4,bld:'tur',f:'#ff9f40',ic:'弓',d:'往前噴漆|撐 16 秒'},{k:'加倍門',cost:3,bld:'gate',f:'#7ee0c3',ic:'速',d:'穿過的兵|變 2 隻'},{k:'冰凍',cost:3,spell:'ice',f:'#bfefff',ic:'盾',d:'紅兵全停|3 秒'},{k:'潑漆',cost:3,spell:'splash',f:'#ff9fd2',ic:'炸彈',d:'任一處|塗 3×3'});
+    const DK='puzzlebox.paintdeck';let deck=(()=>{try{const d=JSON.parse(localStorage.getItem(DK));if(Array.isArray(d)&&d.length===6&&d.every(i=>i<cards.length))return d}catch(e){}const d0=[0,1,2,4,5,7].filter(i=>i<cards.length);for(let i=0;d0.length<6&&i<cards.length;i++)if(!d0.includes(i))d0.push(i);return d0})();
     const UC=cards.filter(q=>!q.bld&&!q.spell);let hand=[],queue=[],phase='deck',ot=0,bld=[];const dealHand=()=>{const sh=deck.slice();hand=sh.slice(0,4);queue=sh.slice(4)};
     /* v21 企劃②：中央圖騰（第 3 章起）；企劃③：冰封角落（第 4 章起） */
     const TOT=n>=20?{x:4,y:6,cd:0,fire:0}:null,FZ=new Float32Array(C*R);let fzT=0;
@@ -2002,52 +2005,64 @@ const paint={id:'paint',cat:'act',name:'塗色大戰',color:'#4cc9f0',desc:'開�
     /* v24 工坊升級＋對手戰術個性 */const pk=k=>PK('paint',k);if(pk('tank'))cards[1].hp+=pk('tank');if(pk('bomb')>=3)cards[2].cost=4;
     const STY=[['rush','衝鋒型','一直派快兵亂衝'],['mirror','盯防型','專門派兵擋你那一欄'],['bomber','轟炸型','愛丟炸彈炸你塗好的地'],['turtle','存錢型','存滿能量一次派一大波'],['flank','側翼型','從兩邊包抄']],sty=n<5?STY[1]:STY[n%5];let wave=0;
     let me=[],foe=[],en=5+pk('cap')*1.5,een=5,sel=0,left=T,ai=1,buck=null,buckT=7-pk('buck');
-    const deckXY=i=>[12+(i%4)*96,100+Math.floor(i/4)*150],deckHit=(x,y)=>{for(let i=0;i<cards.length;i++){const [a,b]=deckXY(i);if(inR(x,y,[a,b,88,130]))return i}return -1};
     const spawn=(arr,col,card,dir)=>arr.push({x:col*cs+cs/2,y:dir<0?R*cs-cs/2:cs/2,dir,hp:card.hp,sp:card.sp,bomb:card.bomb,vat:card.vat});
     const setG=(i,v)=>{if(v<0&&FZ[i]>0)return;g[i]=v};
     const paintAt=(u,v)=>{const cx=Math.floor(u.x/cs),cy=Math.floor(u.y/cs);if(cy>=0&&cy<R&&cx>=0&&cx<C)setG(cy*C+cx,v)};
     const boom=(u,v,rr=1)=>{const cx=Math.floor(u.x/cs),cy=clamp(Math.floor(u.y/cs),0,R-1);for(let dy=-rr;dy<=rr;dy++)for(let dx=-rr;dx<=rr;dx++){const X=cx+dx,Y=cy+dy;if(X>=0&&Y>=0&&X<C&&Y<R)setG(Y*C+X,v)}};
-    const A=arena(el,{
-      up(x,y){
-        if(phase==='deck'){const i=deckHit(x,y);if(i>=0){const k=deck.indexOf(i);if(k>=0)deck.splice(k,1);else if(deck.length<6)deck.push(i);beep(500,0.04);return}
-          if(deck.length===6&&inR(x,y,[110,560,180,52])){try{localStorage.setItem(DK,JSON.stringify(deck))}catch(e){}dealHand();phase='play';beep(880,0.1)}return}
-        if(buck&&hyp(x-buck.x,y-buck.y)<32){const cx=Math.floor(buck.x/cs),cy=Math.floor(buck.y/cs);for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const X=cx+dx,Y=cy+dy;if(X>=0&&Y>=0&&X<C&&Y<R)g[Y*C+X]=1}
-          PX.burst(buck.x,buck.y,'#4cc9f0',30,240,4);PX.txt(buck.x,buck.y-30,'潑漆！','#ffd166',22);beep(520,0.2,'sine',0.06);buck=null;return}
-        if(y>565){const i=Math.floor(x/100);if(i>=0&&i<4){sel=i;beep(500,0.04)}return}
-        const cd=cards[hand[sel]];if(y>=R*cs||en<cd.cost)return;const cx=clamp(Math.floor(x/cs),0,C-1),cy=clamp(Math.floor(y/cs),0,R-1);
-        const mine=y>R*cs*0.45;if(!cd.spell&&!mine)return;
+    /* v41 介面重做：上方比分列、中間棋盤（依螢幕自動縮放）、下方能量格＋大手牌；新手引導與操作回饋 */
+    const BW=C*cs,BH=R*cs,MID=BH*0.45;let LY={k:1,ox:0,oy:64,hy:0},played=0,msg=null,flash=0,coach=n<3;
+    const lay=()=>{const H=A.H,hud=H>700?76:60,pan=H>700?168:138,av=H-hud-pan-10,k=Math.min(1,av/BH,388/BW);LY={k,ox:(400-BW*k)/2,oy:hud+Math.max(0,(av-BH*k)/2)+4,hy:H-pan,hud,pan};return LY};
+    const bx=x=>LY.ox+x*LY.k,by=y=>LY.oy+y*LY.k;
+    const pb=(x,y,...r)=>PX.burst(bx(x),by(y),...r),pt=(x,y,t,col,z)=>PX.txt(bx(x),by(y),t,col,z);
+    const say=(t,col)=>{msg={t,col:col||'#ffd166',l:1.6};beep(300,0.06,'sine',0.04)};
+    const cardR=i=>{const w=90,gap=(400-8*2-w*4)/3,h=LY.pan>140?102:84;return[8+i*(w+gap),LY.hy+LY.pan-h-16,w,h]};
+    const DCOL=4,deckR=i=>{const n0=cards.length,rows=Math.ceil(n0/DCOL),w=88,h=138,gy=14,top=Math.max(118,(A.H-rows*(h+gy)-110)/2+30);const inRow=Math.min(DCOL,n0-Math.floor(i/DCOL)*DCOL),x0=(400-inRow*w-(inRow-1)*8)/2;return[x0+(i%DCOL)*(w+8),top+Math.floor(i/DCOL)*(h+gy),w,h]};
+    const goR=()=>{const r=deckR(cards.length-1);return[100,Math.min(A.H-70,r[1]+r[3]+26),200,54]};
+    const A=arena(el,{tall:1,
+      up(x,y){lay();
+        if(phase==='deck'){for(let i=0;i<cards.length;i++)if(inR(x,y,deckR(i))){const k=deck.indexOf(i);if(k>=0)deck.splice(k,1);else if(deck.length<6)deck.push(i);else say('已經 6 張了，先點掉一張');beep(500,0.04);return}
+          if(inR(x,y,goR())){if(deck.length===6){try{localStorage.setItem(DK,JSON.stringify(deck))}catch(e){}dealHand();phase='play';A.t0=A.t;beep(880,0.1)}else say('還要再挑 '+(6-deck.length)+' 張')}return}
+        if(buck&&hyp(x-bx(buck.x),y-by(buck.y))<36*LY.k+6){const cx=Math.floor(buck.x/cs),cy=Math.floor(buck.y/cs);for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const X=cx+dx,Y=cy+dy;if(X>=0&&Y>=0&&X<C&&Y<R)g[Y*C+X]=1}
+          pb(buck.x,buck.y,'#4cc9f0',30,240,4);pt(buck.x,buck.y-30,'潑漆！','#ffd166',22);beep(520,0.2,'sine',0.06);buck=null;return}
+        if(y>=LY.hy){for(let i=0;i<4;i++)if(inR(x,y,cardR(i))){sel=i;beep(500,0.04);return}return}
+        const lx=(x-LY.ox)/LY.k,ly=(y-LY.oy)/LY.k;if(lx<0||lx>=BW||ly<0||ly>=BH)return;
+        const cd=cards[hand[sel]];if(en<cd.cost){say(`能量不夠：${cd.k}要 ${cd.cost}，等一下就回滿`,'#9be7ff');return}
+        const cx=clamp(Math.floor(lx/cs),0,C-1),cy=clamp(Math.floor(ly/cs),0,R-1);
+        const mine=ly>MID;if(!cd.spell&&!mine){flash=1;say('只能放在下半部的藍色區','#9be7ff');return}
         if(cd.bld){if(bld.some(b=>b.x===cx&&b.y===cy))return;bld.push({t:cd.bld,x:cx,y:cy,v:1,hp:3,cd:.5,l:cd.bld==='tur'?16:12})}
-        else if(cd.spell==='ice'){foe.forEach(u=>u.fz=3);PX.burst(200,200,'#bfefff',40,260,4);PX.txt(200,200,'冰凍！','#bfefff',24)}
-        else if(cd.spell==='splash'){boom({x:cx*cs+cs/2,y:cy*cs+cs/2},1);PX.burst(cx*cs+cs/2,cy*cs+cs/2,'#4cc9f0',26,220,4)}
+        else if(cd.spell==='ice'){foe.forEach(u=>u.fz=3);pb(200,200,'#bfefff',40,260,4);pt(200,200,'冰凍！','#bfefff',24)}
+        else if(cd.spell==='splash'){boom({x:cx*cs+cs/2,y:cy*cs+cs/2},1);pb(cx*cs+cs/2,cy*cs+cs/2,'#4cc9f0',26,220,4)}
         else spawn(me,cx,cd,-1);
+        pb(cx*cs+cs/2,cy*cs+cs/2,cd.f,10,140,3);played++;
         en-=cd.cost;const used=hand[sel];hand[sel]=queue.shift();queue.push(used);beep(600,0.05)
       },
       update(dt){
+        if(msg&&(msg.l-=dt)<=0)msg=null;flash=Math.max(0,flash-dt*1.5);
         if(phase==='deck')return;
         left-=dt;if(buck&&(buck.l-=dt)<=0)buck=null;
-        for(const b of bld){b.l-=dt;if(b.t==='tur'&&(b.cd-=dt)<=0){b.cd=1.5;for(let k=1;k<=3;k++){const yy=b.y-k*b.v;if(yy>=0&&yy<R)setG(yy*C+b.x,b.v)}const tg=(b.v>0?foe:me).find(u=>Math.abs(u.x-(b.x*cs+cs/2))<cs/2&&(b.v>0?u.y<b.y*cs&&u.y>b.y*cs-cs*4:u.y>b.y*cs&&u.y<b.y*cs+cs*4));if(tg){tg.hp--;if(tg.hp<=0)tg.dead=1}PX.burst(b.x*cs+cs/2,b.y*cs,b.v>0?'#4cc9f0':'#ff6f61',6,120,2)}
-          if(b.t==='gate')(b.v>0?me:foe).forEach(u=>{if(!u.dup&&!u.bomb&&!u.vat&&Math.abs(u.x-(b.x*cs+cs/2))<cs/2&&Math.abs(u.y-(b.y*cs+cs/2))<cs/2){u.dup=1;const nx=b.x<C-1?u.x+cs:u.x-cs;(b.v>0?me:foe).push({...u,x:nx,dup:1});PX.txt(u.x,u.y-16,'×2','#7ee0c3',16)}});
-          (b.v>0?foe:me).forEach(u=>{if(!u.dead&&Math.abs(u.x-(b.x*cs+cs/2))<cs*.6&&Math.abs(u.y-(b.y*cs+cs/2))<cs*.6){b.hp-=u.hp;u.dead=1;PX.burst(b.x*cs+cs/2,b.y*cs+cs/2,'#fff',8,120,2)}})}
+        for(const b of bld){b.l-=dt;if(b.t==='tur'&&(b.cd-=dt)<=0){b.cd=1.5;for(let k=1;k<=3;k++){const yy=b.y-k*b.v;if(yy>=0&&yy<R)setG(yy*C+b.x,b.v)}const tg=(b.v>0?foe:me).find(u=>Math.abs(u.x-(b.x*cs+cs/2))<cs/2&&(b.v>0?u.y<b.y*cs&&u.y>b.y*cs-cs*4:u.y>b.y*cs&&u.y<b.y*cs+cs*4));if(tg){tg.hp--;if(tg.hp<=0)tg.dead=1}pb(b.x*cs+cs/2,b.y*cs,b.v>0?'#4cc9f0':'#ff6f61',6,120,2)}
+          if(b.t==='gate')(b.v>0?me:foe).forEach(u=>{if(!u.dup&&!u.bomb&&!u.vat&&Math.abs(u.x-(b.x*cs+cs/2))<cs/2&&Math.abs(u.y-(b.y*cs+cs/2))<cs/2){u.dup=1;const nx=b.x<C-1?u.x+cs:u.x-cs;(b.v>0?me:foe).push({...u,x:nx,dup:1});pt(u.x,u.y-16,'×2','#7ee0c3',16)}});
+          (b.v>0?foe:me).forEach(u=>{if(!u.dead&&Math.abs(u.x-(b.x*cs+cs/2))<cs*.6&&Math.abs(u.y-(b.y*cs+cs/2))<cs*.6){b.hp-=u.hp;u.dead=1;pb(b.x*cs+cs/2,b.y*cs+cs/2,'#fff',8,120,2)}})}
         bld=bld.filter(b=>b.l>0&&b.hp>0);
         if((buckT-=dt)<=0){buckT=9+Math.random()*4-pk('buck')*1.5;buck={x:(1+Math.floor(Math.random()*(C-2)))*cs+cs/2,y:(1+Math.floor(Math.random()*5))*cs+cs/2,l:4};beep(1175,0.1,'sine',0.05)}
         en=Math.min(10,en+dt*(1+.08*pk('regen'))*(ot?2:1));een=Math.min(10,een+dt*(0.75+nE*0.012));
         if((ai-=dt)<=0){ai=0.4;const t=sty[0];
-          if(t==='turtle'){if(een>=9.5){een-=8;wave++;const c0=Math.floor(Math.random()*(C-2));for(let k=0;k<3;k++)spawn(foe,c0+k,cards[1],1);PX.txt(200,40,'存錢型：一大波坦克！','#ff8fa3',16)}}
+          if(t==='turtle'){if(een>=9.5){een-=8;wave++;const c0=Math.floor(Math.random()*(C-2));for(let k=0;k<3;k++)spawn(foe,c0+k,cards[1],1);pt(200,40,'存錢型：一大波坦克！','#ff8fa3',16)}}
           else{const cd=t==='rush'?(Math.random()<.75?cards[0]:pick(Math.random,UC)):t==='bomber'?(Math.random()<.5?cards[2]:pick(Math.random,UC)):pick(Math.random,UC);
             if(een>=cd.cost&&Math.random()<0.6){een-=cd.cost;let col=Math.floor(Math.random()*C);
               if(t==='mirror'&&me.length&&Math.random()<Math.min(0.85,.3+nE*0.02))col=Math.floor(pick(Math.random,me).x/cs);
               if(t==='bomber'&&cd.bomb){let bc=0,bv=-1;for(let x=0;x<C;x++){let v=0;for(let y=0;y<R;y++)if(g[y*C+x]>0)v++;if(v>bv){bv=v;bc=x}}col=bc}
               if(t==='flank')col=(wave++%2)?Math.floor(Math.random()*2):C-1-Math.floor(Math.random()*2);
               spawn(foe,col,cd,1)}
-            if((t==='turtle'||t==='mirror')&&n>=3&&een>=4&&Math.random()<.08&&bld.filter(b=>b.v<0).length<2){een-=4;bld.push({t:'tur',x:1+Math.floor(Math.random()*(C-2)),y:2+Math.floor(Math.random()*3),v:-1,hp:3,cd:1,l:16});PX.txt(200,60,'對手蓋了砲塔！','#ff8fa3',15)}
+            if((t==='turtle'||t==='mirror')&&n>=3&&een>=4&&Math.random()<.08&&bld.filter(b=>b.v<0).length<2){een-=4;bld.push({t:'tur',x:1+Math.floor(Math.random()*(C-2)),y:2+Math.floor(Math.random()*3),v:-1,hp:3,cd:1,l:16});pt(200,60,'對手蓋了砲塔！','#ff8fa3',15)}
             if(t==='rush'&&n>=3&&een>=3&&Math.random()<.06&&!bld.some(b=>b.v<0)){een-=3;bld.push({t:'gate',x:2+Math.floor(Math.random()*(C-4)),y:4,v:-1,hp:3,cd:0,l:12})}}}
-        for(const [arr,v] of [[me,1],[foe,-1]])for(const u of arr){if(u.fz>0){u.fz-=dt;continue}u.y+=u.dir*u.sp*dt;paintAt(u,v);if(v>0&&pk('trail')&&Math.random()<.04*pk('trail'))paintAt({x:u.x+(Math.random()<.5?-cs:cs),y:u.y},v);if(u.vat&&u.y<R*cs*.5){u.dead=1;boom(u,1,2);PX.burst(u.x,u.y,'#4cc9f0',40,260,5);PX.txt(u.x,u.y-30,'大染缸！','#ffd166',22);beep(330,0.3,'sine',0.07)}if(u.y<0||u.y>R*cs){u.dead=1;if(u.bomb)boom({x:u.x,y:clamp(u.y,0,R*cs-1)},v,v>0&&pk('bomb')>=2?2:1)}}
+        for(const [arr,v] of [[me,1],[foe,-1]])for(const u of arr){if(u.fz>0){u.fz-=dt;continue}u.y+=u.dir*u.sp*dt;paintAt(u,v);if(v>0&&pk('trail')&&Math.random()<.04*pk('trail'))paintAt({x:u.x+(Math.random()<.5?-cs:cs),y:u.y},v);if(u.vat&&u.y<R*cs*.5){u.dead=1;boom(u,1,2);pb(u.x,u.y,'#4cc9f0',40,260,5);pt(u.x,u.y-30,'大染缸！','#ffd166',22);beep(330,0.3,'sine',0.07)}if(u.y<0||u.y>R*cs){u.dead=1;if(u.bomb)boom({x:u.x,y:clamp(u.y,0,R*cs-1)},v,v>0&&pk('bomb')>=2?2:1)}}
         if(TOT){TOT.cd-=dt;TOT.fire=Math.max(0,TOT.fire-dt);const nb=[[0,-1],[0,1],[-1,0],[1,0]].map(([dx,dy])=>g[(TOT.y+dy)*C+TOT.x+dx]);
           if(TOT.cd<=0&&(nb.every(v=>v>0)||nb.every(v=>v<0))){const v=nb[0];TOT.cd=6;TOT.fire=.6;TOT.v=v;
             for(let y2=0;y2<R;y2++)for(const xx of [TOT.x-1,TOT.x,TOT.x+1])if(v>0?y2<TOT.y:y2>TOT.y)setG(y2*C+xx,v);
-            (v>0?foe:me).forEach(u=>{if(Math.abs(u.x-(TOT.x*cs+cs/2))<cs*1.6)u.dead=1});PX.txt(TOT.x*cs+cs/2,TOT.y*cs-20,v>0?'圖騰雷射！':'敵方圖騰！',v>0?'#ffd166':'#ff6f61',20);beep(980,0.25,'square',0.05)}}
+            (v>0?foe:me).forEach(u=>{if(Math.abs(u.x-(TOT.x*cs+cs/2))<cs*1.6)u.dead=1});pt(TOT.x*cs+cs/2,TOT.y*cs-20,v>0?'圖騰雷射！':'敵方圖騰！',v>0?'#ffd166':'#ff6f61',20);beep(980,0.25,'square',0.05)}}
         if(n>=30){for(let i=0;i<C*R;i++)if(FZ[i]>0)FZ[i]-=dt;
-          for(const cx of [0,C-2]){const ids=[cx,cx+1,C+cx,C+cx+1];if(ids.every(i=>g[i]>0&&!(FZ[i]>0))){for(let yy=0;yy<3;yy++)for(let xx=0;xx<3;xx++){const X=cx===0?xx:C-1-xx;FZ[yy*C+X]=10;g[yy*C+X]=1}PX.txt(cx*cs+cs,60,'冰封領域 10 秒','#bfefff',18);beep(1320,0.2,'sine',0.05)}}}
+          for(const cx of [0,C-2]){const ids=[cx,cx+1,C+cx,C+cx+1];if(ids.every(i=>g[i]>0&&!(FZ[i]>0))){for(let yy=0;yy<3;yy++)for(let xx=0;xx<3;xx++){const X=cx===0?xx:C-1-xx;FZ[yy*C+X]=10;g[yy*C+X]=1}pt(cx*cs+cs,60,'冰封領域 10 秒','#bfefff',18);beep(1320,0.2,'sine',0.05)}}}
         for(const a of me)for(const b of foe){if(!a.dead&&!b.dead&&Math.abs(a.x-b.x)<cs*0.6&&Math.abs(a.y-b.y)<cs*0.6){const h=Math.min(a.hp,b.hp);a.hp-=h;b.hp-=h;
           if(a.hp<=0){a.dead=1;if(a.bomb)boom(a,1,pk('bomb')>=2?2:1)}if(b.hp<=0){b.dead=1;if(b.bomb)boom(b,-1)}beep(240,0.05,'sine',0.04)}}
         me=me.filter(u=>!u.dead);foe=foe.filter(u=>!u.dead);
@@ -2055,32 +2070,76 @@ const paint={id:'paint',cat:'act',name:'塗色大戰',color:'#4cc9f0',desc:'開�
           if(!ot&&Math.abs(B-Rr)<=C*R*.04){ot=1;left=15;JOY.pop('延長賽！','#ffd166','差距太小，再打 15 秒，能量回復加倍');return}
           B>Rr?A.end(ui,true,lvStars(B/(B+Rr),0.62,0.55),`藍 ${B} 格 對 紅 ${Rr} 格`):A.end(ui,false,0,`藍 ${B} 格 對 紅 ${Rr} 格`,'紅隊贏了')}
       },
-      draw(c){
-        D.rr(c,0,0,400,640,0,'#13213a');
-        if(phase==='deck'){D.tx(c,'組牌：挑 6 張帶上場',200,40,22,'#ffe6a8');D.tx(c,`已選 ${deck.length} / 6（會記住）`,200,70,14,'#cfe0f5');
-          cards.forEach((cd,i)=>{const [x,y]=deckXY(i),on=deck.includes(i);c.save();if(!on)c.globalAlpha=.55;SP.card(c,x,y,88,130,cd.f,{ah:56});SP.icon(c,cd.ic,x+44,y+34,34);D.tx(c,cd.k,x+44,y+76,15,'#2a0f14');D.tx(c,`${cd.cost} 能量`,x+44,y+96,11,'#2a0f14');D.tx(c,cd.bld?'建築':cd.spell?'法術':'單位',x+44,y+114,11,'#5a1a10');c.restore();if(on){c.lineWidth=4;c.strokeStyle='#ffd166';c.beginPath();c.roundRect(x-2,y-2,92,134,14);c.stroke()}});
-          D.btn(c,110,560,180,52,deck.length===6?'開戰！':'再挑 '+(6-deck.length)+' 張',deck.length===6?'#4cc9f0':'#3a4a66');return}
-        g.forEach((v,i)=>{const X=i%C*cs,Y=Math.floor(i/C)*cs;D.rr(c,X+1,Y+1,cs-2,cs-2,6,v>0?'#2a8fc0':v<0?'#c04a44':'#24375a');
-          if(v){c.save();c.globalAlpha=.45;c.fillStyle=v>0?'#7fd8ff':'#ffa39a';const s=(i*37)%5;c.beginPath();c.arc(X+12+s*3,Y+14+s,5+s%3,0,7);c.arc(X+26-s,Y+26-s,4,0,7);c.arc(X+20,Y+11+s*2,2.5,0,7);c.fill();c.restore()}});
-        c.save();c.setLineDash([10,8]);D.ln(c,0,R*cs*0.45,400,R*cs*0.45,3,'#ffffff40');c.restore();
+      draw(c){lay();const H=A.H,k=LY.k;
+        D.rr(c,0,0,400,H,0,'#13213a');
+        const pill=(t,x,y,z,col,bg)=>{c.font=`700 ${z}px -apple-system,"PingFang TC",system-ui,sans-serif`;const w=c.measureText(t).width+z*1.6;c.fillStyle=bg||'#0a1222d0';c.beginPath();c.roundRect(x-w/2,y-z*.95,w,z*1.9,z);c.fill();D.tx(c,t,x,y+1,z,col)};
+        if(phase==='deck'){const r0=deckR(0);
+          D.tx(c,'出戰前組牌',200,r0[1]-78,24,'#ffe6a8');D.tx(c,'點卡片挑 6 張帶上場，戰鬥中手上隨時有 4 張輪替',200,r0[1]-48,13,'#cfe0f5');
+          pill(`已選 ${deck.length} / 6　（下次會記住）`,200,r0[1]-20,13,deck.length===6?'#7ee0c3':'#ffd166');
+          cards.forEach((cd,i)=>{const [x,y,w,h]=deckR(i),on=deck.includes(i),kind=cd.bld?'建築':cd.spell?'法術':'士兵';c.save();if(!on)c.globalAlpha=.5;SP.card(c,x,y,w,h,cd.f,{ah:54});SP.icon(c,cd.ic,x+w/2,y+32,32);
+            D.tx(c,cd.k,x+w/2,y+70,16,'#2a0f14');const dd=(cd.d||'').split('|');D.tx(c,dd[0]||'',x+w/2,y+90,11,'#3a1a14');D.tx(c,dd[1]||'',x+w/2,y+104,11,'#3a1a14');D.tx(c,kind,x+w/2,y+123,11,'#5a1a10');c.restore();
+            D.ci(c,x+10,y+10,12,'#1d6fd6');D.tx(c,String(cd.cost),x+10,y+11,14,'#fff');
+            if(on){c.lineWidth=4;c.strokeStyle='#ffd166';c.beginPath();c.roundRect(x-3,y-3,w+6,h+6,14);c.stroke();D.ci(c,x+w-8,y+8,11,'#ffd166');D.tx(c,'✓',x+w-8,y+9,14,'#2a0f14')}});
+          const [gx,gy,gw,gh]=goR(),ok=deck.length===6;c.save();if(ok){const s=1+.03*Math.sin(A.t*5);c.translate(gx+gw/2,gy+gh/2);c.scale(s,s);c.translate(-gx-gw/2,-gy-gh/2)}D.btn(c,gx,gy,gw,gh,ok?'開戰！':'再挑 '+(6-deck.length)+' 張',ok?'#4cc9f0':'#3a4a66',ok?'#0a2236':'#cfe0f5');c.restore();
+          D.tx(c,'藍色圓圈數字＝要花的能量',200,gy+gh+22,12,'#8fa6c4');
+          if(msg){c.save();c.globalAlpha=Math.min(1,msg.l*2);pill(msg.t,200,gy-22,14,msg.col);c.restore()}
+          return}
+        /* ---- 上方比分列 ---- */
+        const B=g.filter(v=>v>0).length,Rr=g.filter(v=>v<0).length,tot=C*R,hy0=LY.hud>70?14:8,bh=18;
+        const tl=Math.max(0,Math.ceil(left)),hot=tl<=10;
+        c.save();D.rr(c,10,hy0,380,bh+16,17,'#0a1222');D.rr(c,18,hy0+8,364*B/tot,bh,9,'#2a8fc0');D.rr(c,382-364*Rr/tot,hy0+8,364*Rr/tot,bh,9,'#c04a44');c.restore();
+        D.ln(c,200,hy0+4,200,hy0+bh+12,2,'#ffffff55');
+        D.tx(c,`藍 ${Math.round(B/tot*100)}%`,24,hy0+bh/2+8,13,'#e6f7ff','left');D.tx(c,`${Math.round(Rr/tot*100)}% 紅`,376,hy0+bh/2+8,13,'#ffe6e3','right');
+        const ty=hy0+bh+16+(LY.hud>70?14:10);
+        pill(`對手：${sty[1]}`,74,ty,12,'#ff9f8a');
+        c.save();const pr=hot?1+.08*Math.sin(A.t*12):1;c.translate(200,ty);c.scale(pr,pr);pill(ot?`延長 ${tl}`:`⏱ ${tl} 秒`,0,0,15,hot?'#ff6f61':'#fff',hot?'#3a0f14e0':'#0a1222e0');c.restore();
+        pill(`能量 ${Math.floor(en)}`,330,ty,12,'#9be7ff');
+        /* ---- 棋盤 ---- */
+        c.save();c.translate(LY.ox,LY.oy);c.scale(k,k);
+        c.fillStyle='#0a1222';c.beginPath();c.roundRect(-6,-6,BW+12,BH+12,14);c.fill();
+        const cd=hand.length?cards[hand[sel]]:null,zone=cd&&!cd.spell;
+        for(let i=0;i<C*R;i++){const v=g[i],X=i%C*cs,Y=Math.floor(i/C)*cs;c.fillStyle=v>0?'#2a8fc0':v<0?'#c04a44':(Y>=MID?'#253c62':'#1e2f4e');c.beginPath();c.roundRect(X+1.5,Y+1.5,cs-3,cs-3,6);c.fill();
+          if(v){c.fillStyle=v>0?'#5fc4f0':'#e2706a';c.fillRect(X+4,Y+3,cs-8,4);c.save();c.globalAlpha=.4;c.fillStyle=v>0?'#9fe4ff':'#ffb3ab';const s=(i*37)%5;c.beginPath();c.arc(X+12+s*3,Y+15+s,4+s%3,0,7);c.arc(X+26-s,Y+27-s,3.5,0,7);c.fill();c.restore()}}
+        if(zone||flash){c.save();c.globalAlpha=flash?.25+.35*flash:.10+.06*Math.sin(A.t*4);c.fillStyle='#7fd8ff';c.fillRect(0,MID,BW,BH-MID);c.restore()}
+        if(cd&&cd.spell){c.save();c.globalAlpha=.25+.15*Math.sin(A.t*5);c.strokeStyle=cd.f;c.lineWidth=4;c.beginPath();c.roundRect(-3,-3,BW+6,BH+6,12);c.stroke();c.restore()}
+        c.save();c.setLineDash([10,8]);D.ln(c,0,MID,BW,MID,3,'#ffffff55');c.restore();
+        if(A.t-(A.t0||0)<12||zone)pill('▼ 我方派兵區',BW/2,MID+16,11,'#bfeaff','#0a1222b0');
         for(let i=0;i<C*R;i++)if(FZ[i]>0){const X=i%C*cs,Y=Math.floor(i/C)*cs;c.save();c.globalAlpha=Math.min(.6,FZ[i]/3);D.rr(c,X+3,Y+3,cs-6,cs-6,6,'#dff6ff');c.restore()}
-        if(TOT){const tx=TOT.x*cs+cs/2,ty=TOT.y*cs+cs/2;SP.glow(c,tx,ty,40,'#ffd166',.4+.2*Math.sin(A.t*4));D.rr(c,tx-9,ty-22,18,40,5,'#8a5a14');D.rr(c,tx-12,ty-26,24,10,4,'#ffd166');D.ci(c,tx,ty-8,5,TOT.cd>0?'#5a4a3a':'#ff6f61');
-          if(TOT.fire>0){c.save();c.globalAlpha=TOT.fire/.6;D.rr(c,tx-cs*1.5,TOT.v>0?0:ty,cs*3,TOT.v>0?ty:R*cs-ty,8,TOT.v>0?'#ffe08a':'#ff8a80');c.restore()}}
-        bld.forEach(b=>{const X=b.x*cs+cs/2,Y=b.y*cs+cs/2,col=b.v>0?'#4cc9f0':'#ff6f61';c.save();if(b.l<2)c.globalAlpha=.5+.5*Math.sin(A.t*20);if(b.t==='tur'){D.rr(c,X-14,Y-10,28,24,6,'#3a2a1a');D.ci(c,X,Y-4,11,col);D.rr(c,X-4,Y-(b.v>0?24:-6),8,18,3,'#2a0f14')}else{D.rr(c,X-18,Y-16,8,32,3,'#7ee0c3');D.rr(c,X+10,Y-16,8,32,3,'#7ee0c3');D.rr(c,X-18,Y-20,36,10,4,b.v>0?'#2ec4b6':'#c04a44');D.tx(c,'×2',X,Y+2,13,'#fff')}c.restore()});
-        me.forEach(u=>u.vat?SP.blob(c,u.x,u.y,18,'#ffd166',{kind:'slime'}):u.bomb?SP.icon(c,'炸彈',u.x,u.y,26):SP.blob(c,u.x,u.y,u.hp>1?13:10,u.hp>1?'#2ec4b6':'#4cc9f0',{kind:'hero',up:1}));
-        foe.forEach(u=>{u.bomb?SP.icon(c,'炸彈',u.x,u.y,26):SP.blob(c,u.x,u.y,u.hp>1?13:10,u.hp>1?'#c1121f':'#ff6f61',{kind:'goblin'});if(u.fz>0){c.save();c.globalAlpha=.6;D.rr(c,u.x-14,u.y-14,28,28,6,'#dff6ff');c.restore()}});
-        const B=g.filter(v=>v>0).length,Rr=g.filter(v=>v<0).length;
-        D.rr(c,6,R*cs+3,388,18,9,'#0a1222');D.rr(c,6,R*cs+3,388*B/Math.max(1,B+Rr),18,9,'#2a8fc0');
-        D.tx(c,`藍 ${B}・紅 ${Rr}・${Math.ceil(left)} 秒・對手：${sty[1]}`,200,R*cs+12,12,'#fff');if(A.t<3.5)D.tx(c,`對手是${sty[1]}：${sty[2]}`,200,R*cs*.5,15,'#ffd166');
-        if(ot)D.tx(c,'延長賽！',200,R*cs*.45-14,16,'#ffd166');
-        hand.forEach((ci,i)=>{const cd=cards[ci],x=i*100+6,w=88,on=i===sel,yy=on?588:591;D.rr(c,x,yy+3,w,46,12,'#0a1222');D.rr(c,x,yy,w,46,12,on?cd.f:'#24375a');if(on){c.lineWidth=2;c.strokeStyle='#fff';c.beginPath();c.roundRect(x+1,yy+1,w-2,44,12);c.stroke()}
-          c.save();if(en<cd.cost)c.globalAlpha=.5;SP.icon(c,cd.ic,x+18,yy+23,22);D.tx(c,cd.k,x+w/2+10,yy+16,14,on?'#2a0f14':'#fff');c.restore();D.tx(c,`${cd.cost} 能量`,x+w/2+14,yy+34,11,on?'#2a0f14':'#8fa6c4')});
-        D.bar(c,10,R*cs+26,380,7,en/10,'#9be7ff');
-        if(buck){const k=Math.min(1,buck.l);c.save();c.globalAlpha=k;SP.glow(c,buck.x,buck.y,40,'#ffd166',.7);const by=buck.y+Math.sin(A.t*8)*3;D.rr(c,buck.x-14,by-12,28,26,6,'#ffd166');D.rr(c,buck.x-14,by-12,28,8,4,'#4cc9f0');D.ln(c,buck.x-12,by-14,buck.x+12,by-14,2,'#0a1222');D.tx(c,'點我',buck.x,by+26,12,'#fff');c.restore()}
-        if(A.t>6.5&&A.t<9.5)D.tx(c,'看到金色油漆桶就點它！',200,R*cs*0.5,16,'#ffd166');
+        if(TOT){const tx=TOT.x*cs+cs/2,ty2=TOT.y*cs+cs/2;SP.glow(c,tx,ty2,40,'#ffd166',.4+.2*Math.sin(A.t*4));D.rr(c,tx-9,ty2-22,18,40,5,'#8a5a14');D.rr(c,tx-12,ty2-26,24,10,4,'#ffd166');D.ci(c,tx,ty2-8,5,TOT.cd>0?'#5a4a3a':'#ff6f61');
+          if(TOT.fire>0){c.save();c.globalAlpha=TOT.fire/.6;D.rr(c,tx-cs*1.5,TOT.v>0?0:ty2,cs*3,TOT.v>0?ty2:R*cs-ty2,8,TOT.v>0?'#ffe08a':'#ff8a80');c.restore()}}
+        bld.forEach(b=>{const X=b.x*cs+cs/2,Y=b.y*cs+cs/2,col=b.v>0?'#4cc9f0':'#ff6f61';c.save();if(b.l<2)c.globalAlpha=.5+.5*Math.sin(A.t*20);if(b.t==='tur'){D.rr(c,X-14,Y-10,28,24,6,'#3a2a1a');D.ci(c,X,Y-4,11,col);D.rr(c,X-4,Y-(b.v>0?24:-6),8,18,3,'#2a0f14')}else{D.rr(c,X-18,Y-16,8,32,3,'#7ee0c3');D.rr(c,X+10,Y-16,8,32,3,'#7ee0c3');D.rr(c,X-18,Y-20,36,10,4,b.v>0?'#2ec4b6':'#c04a44');D.tx(c,'×2',X,Y+2,13,'#fff')}c.restore();
+          D.bar(c,X-15,Y+16,30,4,b.l/(b.t==='tur'?16:12),col)});
+        me.forEach(u=>{u.vat?SP.blob(c,u.x,u.y,19,'#ffd166',{kind:'slime'}):u.bomb?SP.icon(c,'炸彈',u.x,u.y,28):SP.blob(c,u.x,u.y,u.hp>1?15:12,u.hp>1?'#2ec4b6':'#4cc9f0',{kind:'hero',up:1});if(u.hp>1&&!u.bomb)D.tx(c,'♥'+u.hp,u.x,u.y+19,10,'#bff8ff')});
+        foe.forEach(u=>{u.bomb?SP.icon(c,'炸彈',u.x,u.y,28):SP.blob(c,u.x,u.y,u.hp>1?15:12,u.hp>1?'#c1121f':'#ff6f61',{kind:'goblin'});if(u.hp>1&&!u.bomb)D.tx(c,'♥'+u.hp,u.x,u.y-19,10,'#ffd6d2');if(u.fz>0){c.save();c.globalAlpha=.6;D.rr(c,u.x-15,u.y-15,30,30,6,'#dff6ff');c.restore()}});
+        if(buck){const kk=Math.min(1,buck.l);c.save();c.globalAlpha=kk;SP.glow(c,buck.x,buck.y,44,'#ffd166',.7);const yb=buck.y+Math.sin(A.t*8)*3;D.rr(c,buck.x-15,yb-13,30,28,6,'#ffd166');D.rr(c,buck.x-15,yb-13,30,8,4,'#4cc9f0');D.ln(c,buck.x-12,yb-15,buck.x+12,yb-15,2,'#0a1222');pill('點我！',buck.x,yb+28,11,'#ffd166');c.restore()}
+        c.restore();
+        /* 開場提示、教學手指 */
+        const st=A.t-(A.t0||0),cy0=by(MID)-34;
+        if(ot)pill('延長賽！能量回復加倍',200,cy0,15,'#ffd166');
+        else if(st<3.2)pill(`對手是${sty[1]}：${sty[2]}`,200,by(BH*.25),14,'#ffd166');
+        else if(buck&&st<16)pill('看到金色油漆桶就點它！',200,cy0,14,'#ffd166');
+        if(coach&&played<2&&st>0.6&&!PAUSED){const r=cardR(sel),hx=played===0?bx(BW*.5):bx(BW*.3),hyy=by(BH*.75),ph=(A.t*1.2)%2,goC=ph<1;
+          const fx=goC?r[0]+r[2]/2:hx,fy=goC?r[1]+r[3]*.45:hyy;
+          c.save();c.globalAlpha=.9;c.strokeStyle='#ffd166';c.lineWidth=3;c.beginPath();c.arc(fx,fy,14+(ph%1)*16,0,7);c.globalAlpha=1-(ph%1);c.stroke();c.restore();
+          c.save();c.translate(fx+8,fy+8);c.rotate(-.35);c.fillStyle='#fff';c.strokeStyle='#0a1222';c.lineWidth=2.5;c.beginPath();c.roundRect(-6,-2,12,26,6);c.fill();c.stroke();c.beginPath();c.roundRect(-11,14,22,22,7);c.fill();c.stroke();c.restore();
+          pill(played===0?(goC?'① 點一張手牌':'② 再點藍色區放下去'):'再放一張！派越多塗越快',200,by(BH*.62),14,'#ffd166')}
+        if(msg){c.save();c.globalAlpha=Math.min(1,msg.l*2);pill(msg.t,200,LY.hy-16,14,msg.col);c.restore()}
+        /* ---- 下方能量＋手牌 ---- */
+        const ey=LY.hy+(LY.pan>140?24:8),seg=10,sw=(384-9*3)/seg;
+        for(let i=0;i<seg;i++){const f=clamp(en-i,0,1),x=8+i*(sw+3);D.rr(c,x,ey,sw,12,5,'#0a1222');if(f>0){c.fillStyle=f>=1?'#4fd8ff':'#2a7fa8';c.beginPath();c.roundRect(x,ey,sw*f,12,5);c.fill()}}
+        if(cd){c.save();c.globalAlpha=.85;for(let i=0;i<cd.cost&&i<seg;i++){const x=8+i*(sw+3);c.strokeStyle=en>=cd.cost?'#ffffffcc':'#ffd16699';c.lineWidth=1.5;c.beginPath();c.roundRect(x+.5,ey+.5,sw-1,11,5);c.stroke()}c.restore()}
+        const nx=queue[0]!==undefined?cards[queue[0]]:null;if(nx&&LY.pan>140)D.tx(c,`下一張：${nx.k}`,392,ey-11,12,'#8fa6c4','right');
+        if(LY.pan>140)D.tx(c,'點手牌選卡 → 點棋盤放下',8,ey-11,12,'#8fa6c4','left');
+        hand.forEach((ci,i)=>{const q=cards[ci],[x,y0,w,h]=cardR(i),on=i===sel,y=y0-(on?8:0),ok=en>=q.cost;
+          if(on)SP.glow(c,x+w/2,y+h/2,w*.7,q.f,.35);
+          c.save();if(!ok)c.globalAlpha=.55;SP.card(c,x,y,w,h,ok||on?q.f:'#4a5a76',{ah:Math.round(h*.52)});c.restore();
+          if(!ok){c.save();c.fillStyle='#0a1222a0';c.beginPath();c.roundRect(x,y,w,h*(1-en/q.cost),12);c.fill();c.restore()}
+          SP.icon(c,q.ic,x+w/2,y+h*.3,h>90?34:28);D.tx(c,q.k,x+w/2,y+h*.68,15,'#2a0f14');D.tx(c,q.bld?'建築':q.spell?'法術':'士兵',x+w/2,y+h*.86,10,'#5a1a10');
+          D.ci(c,x+12,y+12,13,ok?'#1d6fd6':'#5a6a86');D.tx(c,String(q.cost),x+12,y+13,14,'#fff');
+          if(on){c.lineWidth=3;c.strokeStyle='#fff';c.beginPath();c.roundRect(x-2,y-2,w+4,h+4,14);c.stroke()}});
       }});
     return{destroy:A.stop,gift(){if(A.done)return'';for(let k=0;k<3;k++){let bi=0,bv=-1;for(let i=0;i<C*R;i++){let v=0;const X=i%C,Y=(i/C)|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const j=(Y+dy)*C+X+dx;if(X+dx>=0&&X+dx<C&&Y+dy>=0&&Y+dy<R&&g[j]<0)v++}if(v>bv){bv=v;bi=i}}
-      boom({x:bi%C*cs+cs/2,y:Math.floor(bi/C)*cs+cs/2},1);PX.burst(bi%C*cs+cs/2,Math.floor(bi/C)*cs+cs/2,'#4cc9f0',20,200,4)}return'三顆油漆炸彈炸成藍色'}};
+      boom({x:bi%C*cs+cs/2,y:Math.floor(bi/C)*cs+cs/2},1);pb(bi%C*cs+cs/2,Math.floor(bi/C)*cs+cs/2,'#4cc9f0',20,200,4)}return'三顆油漆炸彈炸成藍色'}};
   }};
 
 /* 6 齒輪工廠（v27 重做）：齒數＝攻擊頻率。買齒輪、同款同階合成升階、排在馬達附近轉得快 */
@@ -5768,7 +5827,7 @@ $('cfgfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new Fil
 window.addEventListener('online',()=>{if(localStorage.getItem('puzzlebox.sync.on'))syncNow(false)});
 
 
-function show(id){document.querySelectorAll('.jnote').forEach(e=>e.remove());for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);$('ov').classList.remove('on')}
+function show(id){JOY.clearQ();document.querySelectorAll('.jnote').forEach(e=>e.remove());for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);$('ov').classList.remove('on')}
 let tab='all',editing=false;
 const OKEY='puzzlebox.order';
 let order=[];try{const o=JSON.parse(localStorage.getItem(OKEY));if(Array.isArray(o))order=o}catch(e){}
@@ -7325,7 +7384,7 @@ jinnang.twists=[{ch:0,title:'錦囊妙計',desc:'擊倒敵人累積謀略，點�
 
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);
 home();
-const APP_VER='v40';
+const APP_VER='v41';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
@@ -7834,6 +7893,73 @@ const META=(()=>{
   window.addEventListener('online',()=>{lbQ.add('all');lbFlush()});
   return{M,open,askName,finish,omen,quests,restore,ACH,CUR,SER,grant,assemble,_sv:sv,hub,board,wkInfo,_ui:ui};
 })();
+/* ========== v41 操作說明：每款第一次進來自動跳出、右上「?」隨時再看 ========== */
+const HOWTO=(()=>{
+  const H={
+    light:[['t','點鏡子，它會轉個方向'],['g','把光線折到每一顆寶石上就過關'],['w','灰色鏡子轉不動，黑色方塊會擋光']],
+    blocks:[['d','把下方的形狀拖進格子放下'],['g','排滿一整行或一整列就消除，消到目標行數過關'],['w','三塊都放不下就輸了']],
+    water:[['t','先點一管，再點要倒進去的那一管'],['w','只能倒在同色上面或空管裡'],['g','每種顏色各自集中到一管就過關']],
+    knot:[['d','按住圓點拖到別的位置'],['w','紅色的線代表還有交叉'],['g','所有線都不交叉就過關']],
+    match:[['s','按住寶石往旁邊滑，和相鄰的交換（也可以先點一顆再點旁邊那顆）'],['g','三顆以上同色連成一線就消除'],['t','四顆、L 形、五顆會做出特殊寶石，兩顆特殊寶石互換有組合技']],
+    merge:[['s','往上下左右滑動，全部數字一起移動'],['g','相同數字碰在一起合成兩倍，做出目標數字過關']],
+    park:[['d','按住車子沿著它的方向前後拖'],['g','把路讓開，讓紅色的車從右邊出口開出去']],
+    stroke:[['d','從亮起的起點按住，一路拖過所有格子'],['w','每格只能走一次，往回拖可以收回']],
+    crowd:[['h','按住螢幕一直發射小人'],['d','按著左右拖動瞄準，穿過「×2」「+5」門會變多'],['g','衝垮上方的敵方基地；能量滿了會放出冠軍巨人']],
+    hole:[['d','手指在螢幕上拖，黑洞就往那個方向走'],['g','比你小的東西都會被吸進去，越吃越大'],['w','比電腦黑洞大才能吞掉它，反過來你也會被吞']],
+    draft:[['t','每回合從三張卡點一張加進隊伍'],['g','隊伍會自動對戰，先把對手 3 條命打光就贏'],['t','劍剋斧、斧剋槍、槍剋劍；同職業再選一次會升星']],
+    plane:[['d','按住飛機往後拉，放開用彈弓彈出去'],['h','飛行中按住螢幕機頭上揚，放開往下俯衝'],['g','穿過光圈加速、撿金幣，飛到目標距離過關']],
+    paint:[['t','開打前點卡片挑 6 張帶上場，再按「開戰」'],['t','點下方一張手牌選它，再點棋盤下半部（藍色區）放下去'],['g','士兵往上走把格子塗成藍色，時間到藍色多就贏'],['w','卡片要花能量，能量會慢慢回滿；看到金色油漆桶快點它']],
+    gears:[['t','點下方商店的齒輪用金幣買下'],['d','把齒輪拖到馬達那一串旁邊咬合；兩顆同款同階拖在一起合成升階'],['g','按「開戰」，齒輪轉越快打越快，擋住來犯的敵人']],
+    archery:[['t','開打前挑一把武器和一件防具'],['d','輪到你時往後拉瞄準，放開射出'],['g','射中頭部傷害加倍，先把對手血量打光就贏']],
+    kings:[['t','先選職業'],['s','怪物亮起左或右的警示時，往反方向滑開閃避'],['t','怪物喘氣時點螢幕攻擊，能量滿按「必殺」']],
+    slide:[['d','左右拖動控制在滑道上的位置'],['w','太快過彎會被甩出去；飛出去後還能拖動控制落點'],['g','掉進中央泳池直接到終點，前三名過關']],
+    survivor:[['d','手指拖動讓角色移動，會自動射擊'],['t','撿綠色寶石升級，三選一拿新武器或能力'],['g','撐過時間就過關']],
+    blast:[['d','左右拖動砲台，會自動往上射擊'],['g','球上的數字打到 0 會裂開，全部打爆就過關'],['w','被球砸到會扣一條命']],
+    bag:[['t','打完一波逛商店，點裝備買下'],['d','把裝備拖進背包擺好，兩件同款同級疊在一起合成'],['g','武器會自動攻擊，打完所有波次就贏']],
+    bounce:[['d','按住往上拖，看虛線瞄準'],['t','放開就發射一整串球'],['w','磚牆每回合往下兩排，碰到紅線就輸']],
+    conveyor:[['t','點每一疊最上面的卡片送出'],['g','顏色和箱子一樣就裝箱，裝完所有箱子過關'],['w','顏色不對先放暫存區，暫存區滿了就輸']],
+    hexdef:[['t','按「買塔」隨機得到一座砲塔'],['d','把兩座同種同級的拖在一起合成更強的'],['g','擋住每一波沿路下來的怪物']],
+    sudoku:[['t','點一格，再按下方數字填入'],['g','每列、每行、每個粗框裡數字都不能重複'],['t','按「✎」切換筆記模式寫候選數字']],
+    pipe:[['t','點水管讓它轉 90 度'],['g','讓水從中間流到每一格，而且沒有開口漏水']],
+    box:[['s','滑動或點旁邊的格子移動小人'],['w','只能推不能拉箱子'],['g','把每個箱子推到圓圈上就過關']],
+    mine:[['t','點格子挖開，數字是周圍八格的地雷數'],['h','長按（或切換「插旗」）標記地雷'],['g','挖開所有安全的格子就過關，不用猜']],
+    link:[['d','從一個圓點拖到同數字的另一個圓點'],['g','每一對都連起來、格子全部填滿就過關'],['w','線不能交叉']],
+    tiles:[['t','點和空格同一排或同一列的方塊，它就滑過去'],['g','排回 1、2、3…的順序，空格在右下角']],
+    screw:[['d','拖曳可以 360 度轉動物件，兩指拖動平移'],['t','點螺絲把它拆下來，顏色對上方箱子就裝進去'],['w','被擋住的螺絲拆不動，暫存格滿了就輸']],
+    bus:[['t','點乘客讓他走出去（前面要有路）'],['g','顏色跟公車一樣就上車，坐滿三人開走'],['w','顏色不對會坐候車位，候車位滿了就輸']],
+    hexa:[['t','點下方一疊六角片，再點空格放上去'],['g','相鄰同色會自動合在一起，疊到 10 片消除'],['w','格子全滿就輸，卡住時用鎚子或刷新']],
+    mmk:[['t','按「召喚」放出隨機魔物'],['d','把同種同階的魔物拖在一起合成進化'],['g','擋住一波波冒險者；怒氣滿了放「魔王之怒」']],
+    drip:[['h','按住倒出彈珠'],['d','按著左右拖動瞄準，掉進「×2」杯子會翻倍'],['g','砸倒往上爬的怪物，守住城牆撐越多波越好']],
+    serpent:[['d','手指拖動，星蛇往那個方向游'],['g','吃星屑變長；碰到比你短的蛇就整條吞掉'],['w','撞上比你長的蛇身就出局']],
+    lord:[['d','左右拖動，帶部隊穿過數字門'],['g','藍色「+」「×」加兵、紅色「−」「÷」減兵，挑划算的走'],['w','兵力要比守軍多才攻得下城堡']],
+    ballx:[['t','點場地讓球衝過去'],['t','下方三個技能可以自己按，或開「自動」'],['g','打倒一波波敵人，過關開寶箱換裝備']],
+    jinnang:[['d','把武將拖到陣位上，他會自動迎敵'],['t','每波打完三選一兵器；謀略滿了點錦囊妙計'],['g','護送小主公的車駕撐到最後']]
+  };
+  const ICON={
+    t:'<path d="M10 11V5.5a1.6 1.6 0 013.2 0V11l4.3.9a2 2 0 011.6 2.2l-.6 4.6A3 3 0 0115.5 21h-4a3 3 0 01-2.4-1.2L6 15.6a1.5 1.5 0 012.3-1.9L10 15.5" fill="currentColor"/><path d="M6.5 6.5a5 5 0 0110.2-.6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".6"/>',
+    d:'<circle cx="6" cy="16" r="3" fill="currentColor"/><path d="M8.5 14L18 6M13 6h5v5" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    s:'<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    h:'<circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8" fill="none" stroke-dasharray="3 3"/>',
+    g:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z" fill="currentColor"/>',
+    w:'<path d="M12 3L22 20H2z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 9v5M12 17v.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'
+  };
+  const LAB={t:'點',d:'拖',s:'滑',h:'按住',g:'目標',w:'注意'};
+  const KEY='puzzlebox.howto';let seen={};try{seen=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+  const steps=g=>H[g.id]||String(g.desc||'').split('。').filter(Boolean).slice(0,3).map((s,i)=>[i?'g':'t',s]);
+  function html(g){return`<ol class="hwl">${steps(g).map(([k,t])=>`<li class="hw-${k}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]||ICON.t}</svg><small>${LAB[k]||''}</small></i><span></span></li>`).join('')}</ol><details class="hwd"><summary>完整規則</summary><p></p></details>`}
+  function open(g){if(!g)return;const st=steps(g);
+    JOY.note(g.name,'',g.color,'怎麼玩',d=>{d.classList.add('hw');const p=d.querySelector('p');p.outerHTML=html(g);
+      d.querySelectorAll('.hwl span').forEach((s,i)=>s.textContent=st[i][1]);d.querySelector('.hwd p').textContent=g.desc||''});
+    seen[g.id]=1;try{localStorage.setItem(KEY,JSON.stringify(seen))}catch(e){}}
+  const P=play;play=function(g,n){P(g,n);if(!seen[g.id])setTimeout(()=>{if(curG===g&&$('play').classList.contains('on'))open(g)},450)};
+  const b=document.createElement('button');b.id='help';b.className='rb';b.setAttribute('aria-label','怎麼玩');b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 9a3 3 0 115.2 2c-1.2 1-2.4 1.6-2.4 3.2"/><path d="M12 18.2v.3"/></svg>';
+  b.onclick=()=>open(curG);$('reset').parentNode.insertBefore(b,$('reset'));
+  const pb=document.createElement('button');pb.className='pzb';pb.textContent='怎麼玩';pb.onclick=()=>{setPause(false);open(curG)};$('pzbk').after(pb);
+  /* 選關頁也放一顆「怎麼玩」 */
+  const lb=document.createElement('button');lb.id='lvhow';lb.type='button';lb.textContent='？ 怎麼玩';$('lvdesc').after(lb);
+  const L=levels;levels=function(g){L(g);lb.onclick=()=>open(g)};
+  return{open,H,seen:()=>seen};
+})();
 window.META=META;window.__allG=GAMES;home();
 
 window.PBX={arena,D,PX,FX,JOY,beep,play,levels,home,serpent,hyp,clamp,inR,rng,pattern};
@@ -7862,6 +7988,22 @@ window.__T={lGen,wGen,kGen,wSolve,pGen,sGen,sdGen,ppGen,sbGen,sbSolve,mnGen,nlGe
 .s3col>div.on{opacity:1;background:#ffffff1c}
 .s3col i{font-style:normal;font-size:26px;line-height:1.2}.s3col b{font-size:12px}.s3col small{font-size:11px;opacity:.7}
 .s3rec{display:flex;flex-wrap:wrap;gap:8px}.s3rec button{border:0;border-radius:12px;padding:8px 12px;background:#ffffff1a;color:inherit;font:inherit}
+</style>
+<style id="v41">
+/* v41 操作說明卡 */
+.jnote.hw>div{max-width:340px;text-align:left;padding:18px 18px 14px}
+.jnote.hw em,.jnote.hw b{text-align:center}.jnote.hw>div>em{display:table;margin:0 auto}
+.hwl{list-style:none;margin:4px 0 12px;padding:0;display:flex;flex-direction:column;gap:8px;counter-reset:hw}
+.hwl li{display:flex;align-items:center;gap:12px;padding:9px 12px 9px 9px;border-radius:14px;background:#ffffff0d;box-shadow:0 0 0 1px #ffffff14 inset;font-size:15px;line-height:1.45;color:#eef5ff}
+.hwl i{flex:none;width:48px;display:flex;flex-direction:column;align-items:center;gap:1px;font-style:normal}
+.hwl i svg{width:30px;height:30px;padding:6px;border-radius:50%;background:var(--jc);color:#1a1020;box-sizing:content-box}
+.hwl i small{font-size:11px;font-weight:900;color:var(--jc);letter-spacing:.05em}
+.hwl li.hw-g i svg{background:#ffd166}.hwl li.hw-g i small{color:#ffd166}
+.hwl li.hw-w i svg{background:#ff8f7a}.hwl li.hw-w i small{color:#ff9f8a}
+.hwd{margin:0 0 12px;font-size:13px;color:#b9c8e6}.hwd summary{cursor:pointer;font-weight:800;color:#cfe0ff;padding:2px 0}.hwd p{margin:6px 0 0!important;font-size:13px!important;line-height:1.6;color:#cbd8f0!important}
+#lvhow{grid-column:2;justify-self:start;white-space:nowrap;margin:-6px 0 0;padding:6px 14px;border:0;border-radius:999px;font:inherit;font-weight:800;font-size:14px;background:#ffffff1c;color:#ffe9b8;box-shadow:0 0 0 1.5px #ffd98a88 inset}
+#play .top .tools{gap:6px}
+@media (max-width:400px){#play .top .rb{width:38px;height:38px}#play .top .rb svg{width:20px;height:20px}}
 </style>
 </body>
 </html>
