@@ -7293,7 +7293,7 @@ jinnang.twists=[{ch:0,title:'錦囊妙計',desc:'擊倒敵人累積謀略，點�
 
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);
 home();
-const APP_VER='v37';
+const APP_VER='v38';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
@@ -7696,10 +7696,10 @@ const META=(()=>{
       B.querySelectorAll('[data-ti]').forEach(b=>b.onclick=()=>{M.title=b.dataset.ti;sv();lbPush('all');render()});
       B.querySelectorAll('[data-af]').forEach(b=>b.onclick=()=>{achF=b.dataset.af;render()})}
     else if(tabNow==='lb'){const opts=[['all','總榜（全部遊戲）'],...GAMES.map(g=>[g.id,g.name])];
-      B.innerHTML=`<div class="mname"><input id="mnm" maxlength="8" placeholder="輸入暱稱（8 字內）" value="${esc(myName())}"><button id="mnmok">儲存</button></div>
+      B.innerHTML=`<div class="mname"><span class="mnmv">👤 ${esc(myName()||'尚未取暱稱')}<small>${esc(title())}</small></span><button id="mnmok">改暱稱</button></div>
         <select class="mlbsel" id="mlbs">${opts.map(([v,n])=>`<option value="${v}" ${v===lbG?'selected':''}>${esc(n)}</option>`).join('')}</select>
         <p class="ds" id="mlbn">本週（${wkInfo().id}，每週一重置）比的是在這款遊戲賺到的星塵。載入中…</p><div class="mlb" id="mlbl"></div>`;
-      $('mnmok').onclick=()=>{setName($('mnm').value);toast('暱稱已儲存',myName()||'神秘玩家');lbPush('all');Object.keys(M.wk.g||{}).forEach(lbPush)};
+      $('mnmok').onclick=()=>askName(false);
       $('mlbs').onchange=e=>{lbG=e.target.value;drawLb()};drawLb()}}
   const qRow=q=>`<div class="${q.ok?'on':''}" style="--tc:#7dffcf"><i>${q.ok?'✓':''}</i><span><b>${esc(q.t)}</b><small>${q.ok?'已完成':`進度 ${Math.floor(q.p*10)/10} / ${q.goal}`}</small></span></div>`;
   async function drawLb(){const g=lbG,l=$('mlbl');if(!l)return;const pre=LB.cache[wkInfo().id+'/'+g];l.innerHTML=lbRows(board(g,pre||null));
@@ -7707,12 +7707,36 @@ const META=(()=>{
     $('mlbn').textContent=on?`本週（${wkInfo().id}）全球排行：比的是在${g==='all'?'所有遊戲':'這款遊戲'}賺到的星塵，每週一重置。`:`目前連不上全球排行，先跟星軌電腦對手比（他們的分數會隨著這週慢慢變高）。連上網後成績會自動上傳。`}
   const lbRows=L=>L.slice(0,40).map((x,i)=>`<div class="${x.me?'me':''}"><b>${i+1}</b><span>${esc(x.n)}${x.me?'（你）':''}<small>${esc(x.ti||'')}</small></span><em>✦ ${x.s}</em></div>`).join('');
 
+  /* ---------- 暱稱：第一次進遊戲就要取，全合輯（排行榜、星蛇、好友房、影子賽）共用 ---------- */
+  document.body.insertAdjacentHTML('beforeend',`<div id="mnmov"><div class="mnmc"><div class="mnmi">✦</div><h2 id="mnmt">歡迎來到星軌奇工坊</h2><p id="mnmd">先取一個暱稱，排行榜、星蛇對戰、好友房間都會用這個名字。</p><input id="mnmin" maxlength="8" placeholder="暱稱（1～8 個字）" autocomplete="nickname"><p class="mnme" id="mnme"></p><button id="mnmgo" class="mgo">開始冒險</button><button id="mnmx" class="mnmx">取消</button></div></div>`);
+  document.head.insertAdjacentHTML('beforeend',`<style>
+#mnmov{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:22px;background:#07051acc}
+#mnmov.on{display:flex}
+.mnmc{width:100%;max-width:340px;padding:24px 20px 18px;border-radius:26px;text-align:center;color:#efe6ff;background:radial-gradient(120% 80% at 80% 0%,#4b2fa0,#1d1450 60%,#120c34);box-shadow:0 0 0 2.5px #ffd98a,0 0 0 5px #7a4a0e,0 20px 60px #000c;animation:up .25s ease-out}
+.mnmi{width:64px;height:64px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;font-size:30px;color:#ffd166;background:#120c34;box-shadow:0 0 0 2.5px #ffd98a,0 0 24px #ffd16666}
+.mnmc h2{margin:0 0 6px;font-size:21px;color:#ffe9b8}.mnmc p{margin:0 0 12px;font-size:13.5px;line-height:1.5;color:#cfc2f5}
+#mnmin{width:100%;box-sizing:border-box;padding:13px;border-radius:14px;border:2px solid #ffd98a88;background:#120c34;color:#fff;font-size:18px;text-align:center}
+.mnme{min-height:18px;margin:6px 0 0!important;color:#ff9fb0!important;font-size:12.5px!important}
+.mnmx{display:block;width:100%;margin-top:8px;min-height:40px;border-radius:999px;background:transparent;color:#b9acdf;font-weight:700}
+.mnmv{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:6px 12px;border-radius:12px;background:#1d1550;box-shadow:0 0 0 1.5px #ffd98a66 inset;font-weight:800;font-size:15px}
+.mnmv small{font-size:11px;color:#b9acdf;font-weight:600}
+#mnmchip{display:inline-flex!important;align-items:center;gap:4px;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:9em;margin-left:6px;padding:3px 9px!important;line-height:1.3;border-radius:999px;font-size:11.5px;font-weight:800;color:#ffe9b8;background:#ffffff18;box-shadow:0 0 0 1px #ffd98a66 inset;vertical-align:middle;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+</style>`);
+  const BAD=/[\u0000-\u001f<>]/;
+  function askName(first){const ov=$('mnmov'),inp=$('mnmin');const cur=myName();first=first||!cur;
+    $('mnmt').textContent=first?'歡迎來到星軌奇工坊':'修改暱稱';$('mnmd').textContent=first?'先取一個暱稱，排行榜、星蛇對戰、好友房間都會用這個名字。':'改完之後，排行榜、星蛇對戰、好友房間都會一起換成新名字。';
+    $('mnmgo').textContent=first?'開始冒險':'儲存';$('mnmx').hidden=first;inp.value=cur;$('mnme').textContent='';ov.classList.add('on');setTimeout(()=>{try{inp.focus()}catch(e){}},250)}
+  $('mnmgo').onclick=()=>{const v=$('mnmin').value.trim();if(!v){$('mnme').textContent='請輸入暱稱';return}if(BAD.test(v)){$('mnme').textContent='暱稱不能有 < > 等符號';return}if([...v].length>8){$('mnme').textContent='最多 8 個字';return}
+    setName(v);$('mnmov').classList.remove('on');toast('你好，'+myName()+'！','暱稱已設定，全合輯都會用這個名字','#ffd166');beep(784,.12);lbPush('all');Object.keys(M.wk.g||{}).forEach(lbPush);nameChip();if($('meta').classList.contains('on'))render()};
+  $('mnmin').addEventListener('keydown',e=>{if(e.key==='Enter')$('mnmgo').click()});
+  $('mnmx').onclick=()=>$('mnmov').classList.remove('on');
+  function nameChip(){const h=document.querySelector('.L .who h1');if(!h)return;let c=$('mnmchip');if(!c){c=document.createElement('button');c.id='mnmchip';c.onclick=e=>{e.stopPropagation();askName(false)};}c.textContent='👤 '+(myName()||'取暱稱');if(c.parentNode!==h)h.appendChild(c)}
   /* ---------- 掛上原本的流程 ---------- */
   const W0=ui.win,L0=ui.lose;
   ui.win=function(s,text){const r=finish('win',Math.max(2,Math.min(3,s||2)),text);W0.call(ui,s,text);panel(r);if(r&&r.ach.length)r.ach.slice(0,2).forEach(a=>setTimeout(()=>toast('成就：'+a.n,a.d,TIER[a.tier][2]),900))};
   ui.lose=function(t,x){const r=finish('lose',0,t);L0.call(ui,t,x);panel(r);if(r&&r.ach&&r.ach.length)r.ach.slice(0,2).forEach(a=>setTimeout(()=>toast('成就：'+a.n,a.d,TIER[a.tier][2]),900))};
   const P0=play;play=function(g,n){P0(g,n);begin();panel(null)};
-  const H0=home;home=function(){H0();hub()};
+  const H0=home;home=function(){H0();hub();nameChip()};
   const V0=levels;levels=function(g){V0(g);registerWing(g);const gs=S.g[g.id]||{},wk=M.wk.id===wkInfo().id?(M.wk.g[g.id]|0):0,om=omen();buildAch();
     const ga=ACH.filter(a=>a.gid===g.id),gd=ga.filter(a=>M.ach[a.id]).length;
     const box=$('hero');box.querySelectorAll('.mlvc').forEach(e=>e.remove());
@@ -7722,8 +7746,9 @@ const META=(()=>{
   if(!M.boot){M.boot=1;GAMES.forEach(registerWing);let tot=0;GAMES.forEach(g=>{const p=prog(g);if(!p.stars)return;tot+=p.stars;M.wE[g.wing]=(M.wE[g.wing]||0)+p.stars*5;S.g[g.id]=S.g[g.id]||{f:p.done,d:0,w:p.done}});
     M.dust+=tot*3;M.life+=tot*3;sv();if(tot)setTimeout(()=>toast('星軌復興計畫開放！',`依你已拿到的 ${tot} 顆星，送 ${tot*3} 星塵與分館能量`,'#ffd166'),1200)}
   setTimeout(()=>checkAch(true),0);
+  if(!myName())setTimeout(()=>askName(true),600);
   window.addEventListener('online',()=>{lbQ.add('all');lbFlush()});
-  return{M,open,finish,omen,quests,restore,ACH,CUR,_sv:sv,hub,board,wkInfo,_ui:ui};
+  return{M,open,askName,finish,omen,quests,restore,ACH,CUR,_sv:sv,hub,board,wkInfo,_ui:ui};
 })();
 window.META=META;window.__allG=GAMES;home();
 

@@ -136,7 +136,7 @@ function leave(silent){
   Object.assign(NET,{peer:null,host:false,code:'',conn:null,players:[],state:'idle',myId:0,nextId:2,lastRank:null});NET.conns=new Map();
   if(!silent)panel()}
 async function createRoom(){
-  const nm=myName();if(!nm)return panel('menu','先取個暱稱吧');
+  const nm=myName();if(!nm){if(window.META)META.askName();return panel('menu','先取個暱稱吧')};
   NET.state='connecting';panel();
   try{await loadPeer()}catch(e){NET.state='idle';return panel('menu','連線元件下載失敗，請確認有網路')}
   const tryOpen=k=>{const code=newCode();const pr=new Peer(peerId(code),peerOpt());NET.peer=pr;
@@ -157,7 +157,7 @@ function dropPlayer(id){if(!id||!NET.host)return;const i=NET.players.findIndex(p
   if(NET.game&&NET.game.sim){const s=NET.game.sim.S.find(q=>q.id===id);if(s){s.alive=0;s.gone=1}}
   JOY.pop&&NET.state==='playing'&&JOY.pop(`${p.nm} 離開了`,'#9aa7c0');pushRoom()}
 async function joinRoom(code){
-  const nm=myName();if(!nm)return panel('menu','先取個暱稱吧');
+  const nm=myName();if(!nm){if(window.META)META.askName();return panel('menu','先取個暱稱吧')};
   code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5)return panel('menu','房號是 5 個英文或數字');
   NET.state='connecting';panel();
   try{await loadPeer()}catch(e){NET.state='idle';return panel('menu','連線元件下載失敗，請確認有網路')}
@@ -363,7 +363,7 @@ function panel(v,a,code){
   else if(NET.state==='connecting')h=`<h2>連線中…</h2><p>正在連上連線伺服器，大約幾秒鐘。</p><div class="row"><button class="b" data-k="leave">取消</button></div>`;
   else if(NET.state==='idle'){
     h=`${close}<h2>好友房間</h2><p>開一個房間，把房號或邀請連結傳給朋友，2–8 人同場比誰最長。需要網路；房主的手機負責算整場，建議訊號好的人開房。</p>
-      <div class="row"><input id="nnm" maxlength="8" placeholder="你的暱稱（最多 8 字）" value="${esc(myName())}"></div>
+      <div class="row"><input id="nnm" maxlength="8" readonly placeholder="你的暱稱" value="${esc(myName())}" title="暱稱在首頁右上角修改"></div>
       <div class="row"><button class="b p" data-k="create">開新房間</button></div>
       <div class="row"><input id="ncode" maxlength="5" placeholder="朋友給的 5 碼房號" autocapitalize="characters" autocomplete="off" value="${esc(preCode)}" style="text-transform:uppercase;letter-spacing:4px"><button class="b y" data-k="join" style="flex:0 0 96px">加入</button></div>
       ${err?`<p class="err">${esc(err)}</p>`:''}`}
@@ -387,7 +387,7 @@ function dailyHtml(a){const s=nLoad(),mine=s.daily[a.d];
     <p>這次最長 <b style="color:#7ef09a">${a.score} 節</b>、吞掉 ${a.kills} 條蛇${mine?`，今天最佳 ${mine.s} 節`:''}。每天地圖都不一樣，明天再來。</p>
     ${lbUrl()&&a.d===today()?`<p><b style="color:#9be7ff">全部玩家排行</b>（${a.d}）</p><div id="netlb2">${lbHtml(LB.cache[a.d]?LB.cache[a.d].list:undefined,a.d)}</div>`:''}
     <p><b style="color:#ffd166">今日好友榜</b>（${a.d}）</p>${boardHtml(a.d)}
-    ${a.d===today()?`<div class="row"><input id="nnm" maxlength="8" placeholder="分享時顯示的暱稱" value="${esc(myName())}"></div><div class="row"><button class="b y" data-k="sharerun">分享成績給朋友</button></div>`:''}
+    ${a.d===today()?`<div class="row"><input id="nnm" maxlength="8" readonly placeholder="你的暱稱" value="${esc(myName())}" title="暱稱在首頁右上角修改"></div><div class="row"><button class="b y" data-k="sharerun">分享成績給朋友</button></div>`:''}
     <div class="row"><button class="b p" data-k="again">再挑戰一次</button><button class="b" data-k="lobby">回大廳</button></div>`}
 function inviteHtml(r){return`<button class="x" data-k="close" aria-label="關閉">×</button><h2>${esc(r.h.n)} 向你挑戰！</h2>
     <p>${esc(r.h.n)} 在 ${r.h.d} 的今日挑戰長到 <b style="color:#ffd166">${r.h.s} 節</b>、吞掉 ${r.h.k} 條蛇。走位錄成了半透明影子，在同一張地圖比比看。${r.h.d===today()?'成績已加進你的今日好友榜。':''}</p>
