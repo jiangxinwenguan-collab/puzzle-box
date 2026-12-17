@@ -466,6 +466,8 @@ h1{font-size:38px;line-height:1.05;margin:2px 0 0;letter-spacing:.04em}
 <script>
 {
 const $=id=>document.getElementById(id);
+/* v39：每款 300 關、難度一路往上。lvU：第 60 關以後從 a 線性升到 b（第 n1 關封頂）；AE：動作類的強度等效關卡（60 關後放慢但持續上升） */
+const LVN=300,lvU=(n,a,b,n0=60,n1=299)=>a+(b-a)*Math.max(0,Math.min(1,(n-n0)/(n1-n0))),lvI=(n,a,b,n0,n1)=>Math.round(lvU(n,a,b,n0,n1)),AE=n=>n<60?n:60+(n-60)*.4;
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const pick=(r,a)=>a[Math.floor(r()*a.length)];
 function shuffle(r,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -591,9 +593,9 @@ function lTrace(L,orient,rec){
   return{pts:segs[0],segs,lit};
 }
 function lGen(n){
-  const size=n<8?5:n<22?6:n<40?7:8;
-  const P={size,turns:Math.min(2+Math.floor(n*0.3),size*2+1),gems:Math.min(2+Math.floor(n/9),7),
-    decoys:Math.min(Math.floor(n/4),size+2),walls:n<4?0:Math.min(1+Math.floor(n/7),size),fixed:n<10?0.45:n<30?0.3:0.18};
+  const size=n<8?5:n<22?6:n<40?7:n<120?8:9;
+  const P={size,turns:Math.min(2+Math.floor(n*0.3),size*2+1),gems:Math.min(2+Math.floor(n/9),n<120?7:8),
+    decoys:Math.min(Math.floor(n/4),size+2+lvI(n,0,6)),walls:n<4?0:Math.min(1+Math.floor(n/7),size+lvI(n,0,4)),fixed:n<10?0.45:n<30?0.3:n<60?0.18:lvU(n,.15,.04)};
   for(let a=0;a<2000;a++){
     const r=rng(n*7919+a*104729+17);
     const W=P.size,H=P.size,cells=Array.from({length:W*H},()=>({t:'.'}));
@@ -646,6 +648,7 @@ function lGen(n){
     const need=n<3?1:n<15?2:Math.min(pm.length,3+Math.floor(n/12));
     for(let t=0;t<50;t++){
       rot.forEach(c=>c.rot=Math.floor(r()*2));
+      if(n>=60)shuffle(r,pm.slice()).slice(0,Math.min(need,pm.length)).forEach(c=>c.rot=1-c.sol);
       const wrong=pm.filter(c=>ori(c)!==c.sol).length;
       if(wrong>=Math.min(need,pm.length)&&lTrace(L,ori).lit.size<L.gems){L.par=wrong;break}
     }
@@ -716,10 +719,10 @@ const SHAPES=['X','XX','X/X','XXX','X/X/X','XX/XX','XXXX','X/X/X/X','XX/X.','XX/
 const blocks={id:'blocks',name:'方塊填滿',color:'#4cc9f0',desc:'把下方的形狀拖進格子，三塊都放完才會補新的。排滿一整行或一整列就會消除，消到目標行數就過關；放不下就輸了。一次消多行有 Combo 加倍分數，連續幾回合都有消除是 Streak 連擊，分數越滾越高，會記下每關最高分。',
   icon:'<g fill="#1f3150"><rect x="8" y="8" width="60" height="60" rx="8"/></g><g fill="#4cc9f0"><rect x="14" y="44" width="11" height="11" rx="2"/><rect x="27" y="44" width="11" height="11" rx="2"/><rect x="40" y="44" width="11" height="11" rx="2"/><rect x="53" y="44" width="11" height="11" rx="2"/></g><g fill="#ffd166"><rect x="27" y="18" width="11" height="11" rx="2"/><rect x="27" y="31" width="11" height="11" rx="2"/><rect x="40" y="31" width="11" height="11" rx="2"/></g>',
   start(n,el,ui){
-    const r=rng(n*4111+9),N=8,goal=Math.min(3+Math.floor(n/2),26);
+    const r=rng(n*4111+9),N=8,goal=n<60?Math.min(3+Math.floor(n/2),26):lvI(n,27,48);
     const maxShape=n<5?13:n<15?22:SHAPES.length;
     let B=Array(N*N).fill(null),tray=[],lines=0,used=0,hist=[],over=false;
-    const rocks=Math.min(Math.floor(n/3),16);
+    const rocks=Math.min(Math.floor(n/3),16+lvI(n,0,8));
     for(let k=0;k<rocks;k++){const i=Math.floor(r()*N*N);B[i]='rock'}
     for(let y=0;y<N;y++){if([...Array(N)].every((_,x)=>B[y*N+x]))B[y*N]=null}
     for(let x=0;x<N;x++){if([...Array(N)].every((_,y)=>B[y*N+x]))B[x]=null}
@@ -727,9 +730,9 @@ const blocks={id:'blocks',name:'方塊填滿',color:'#4cc9f0',desc:'把下方的
     const shp=p=>p.sh||SHAPES[p.s];
     const rotSh=sh=>{const c=sh.c.map(([x,y])=>[sh.h-1-y,x]);return{c,w:sh.h,h:sh.w}};
     // v18 每章新機關：第2章起可點形狀旋轉；第4章起冰封寶箱格；第5章起連鎖超新星
-    const ROT=n>=10,ICE=n>=30?2+Math.floor((n-30)/12):0,NOVAON=n>=40;let ice={};
+    const ROT=n>=10,ICE=n>=30?Math.min(14,2+Math.floor((n-30)/12)):0,NOVAON=n>=40;let ice={};
     {let t=0;while(Object.keys(ice).length<ICE&&t++<200){const i=Math.floor(r()*N*N);if(!B[i])ice[i]=2}}
-    const refill=()=>{tray=[0,1,2].map(()=>{const s=Math.floor(r()*maxShape);return{s,col:COLORS[s%10]}});if(n>2&&Math.random()<0.1)tray[Math.floor(Math.random()*3)]=BOMB()};
+    const refill=()=>{tray=[0,1,2].map(()=>{const s=Math.floor(r()*maxShape);return{s,col:COLORS[s%10]}});if(n>2&&Math.random()<(n<60?0.1:lvU(n,.09,.04)))tray[Math.floor(Math.random()*3)]=BOMB()};
     /* 對照原作 Block Blast：三塊一組、Combo（一次多行）與 Streak（連續消除）計分、最高分 */
     let streak=0,score=0;const BK='puzzlebox.blockbest';let best=0;try{best=(JSON.parse(localStorage.getItem(BK))||{})[n]||0}catch(e){}
     refill();
@@ -848,14 +851,14 @@ function wSolve(t0,limit){
   return dfs(t0)?path:null;
 }
 function wGen(n){
-  const k=Math.min(3+Math.floor(n/5),12),empt=k>=10?3:2;
+  const k=Math.min(3+Math.floor(n/5),12),empt=k>=10&&n<150?3:2;
   for(let a=0;a<400;a++){
     const r=rng(n*131+a*7907+5);
     const balls=shuffle(r,[...Array(k*CAP)].map((_,i)=>(i%k).toString(36)));
     const tubes=[];for(let i=0;i<k;i++)tubes.push(balls.slice(i*CAP,i*CAP+CAP));
     if(tubes.some(x=>x.every(c=>c===x[0])))continue;
     for(let i=0;i<empt;i++)tubes.push([]);
-    const sol=wSolve(tubes,20000);
+    const sol=wSolve(tubes,n<60?20000:80000);
     if(sol)return{tubes,par:sol.length};
   }
 }
@@ -865,7 +868,7 @@ const water={id:'water',name:'倒水分色',color:'#ff9fd2',desc:'點一管再�
     const G=wGen(n);let t=G.tubes.map(x=>x.slice()),sel=-1,moves=0,hist=[],hints=0,won=false;
     const map=c=>COLORS[parseInt(c,36)];
     // v18：第2章起神秘藥層（下層先蓋住），第3章起軟木塞備用管（完成一管才彈開）
-    const HID=new Set();if(n>=10){const rh=rng(n*61+5),p=Math.min(.75,.35+(n-10)*.01);t.forEach((x,i)=>x.forEach((_,s)=>{if(s<x.length-1&&rh()<p)HID.add(i+','+s)}))}
+    const HID=new Set();if(n>=10){const rh=rng(n*61+5),p=n<60?Math.min(.75,.35+(n-10)*.01):lvU(n,.76,.95);t.forEach((x,i)=>x.forEach((_,s)=>{if(s<x.length-1&&rh()<p)HID.add(i+','+s)}))}
     let cork=n>=20?t.length:-1;if(cork>=0)t.push([]);
     el.innerHTML='<div class="tubes"></div>';const box=el.firstChild;
     const isFull=x=>x.length===CAP&&x.every(c=>c===x[0]);let fullN=0,lastFull=-9,plan=null;
@@ -917,7 +920,7 @@ function kCross(S,E,col){
   return{c,bad};
 }
 function kGen(n){
-  const N=Math.min(5+Math.floor(n*0.35),25),maxDeg=n<12?3:4;
+  const N=n<60?Math.min(5+Math.floor(n*0.35),25):lvI(n,25,38),maxDeg=n<12?3:4;
   for(let a=0;a<500;a++){
     const r=rng(n*977+a*31+3),P=[];
     for(let tr=0;P.length<N&&tr<6000;tr++){const p=[80+r()*840,80+r()*840];if(P.every(q=>Math.hypot(q[0]-p[0],q[1]-p[1])>560/Math.sqrt(N)))P.push(p)}
@@ -1001,13 +1004,13 @@ const match3={id:'match',name:'寶石三連',color:'#b388ff',desc:'交換相鄰�
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><g transform="translate(12 26) scale(.55)" fill="#b388ff">'+GEMS[0]+'</g><g transform="translate(29 26) scale(.55)" fill="#b388ff">'+GEMS[0]+'</g><g transform="translate(46 26) scale(.55)" fill="#b388ff">'+GEMS[0]+'</g><g transform="translate(29 44) scale(.55)" fill="#ffd166">'+GEMS[1]+'</g><g transform="translate(12 44) scale(.55)" fill="#4cc9f0">'+GEMS[3]+'</g><g transform="translate(46 44) scale(.55)" fill="#ff6f61">'+GEMS[2]+'</g>',
   start(n,el,ui){
     /* 對照原作 Candy Crush 類：4 連生條紋寶石（清整排）、L/T 生爆彈寶石（3×3 爆兩次）、5 連生彩虹寶石（清同色）、特殊寶石互換組合技 */
-    const r=rng(n*613+1),N=8,K=n<30?5:6,need=Math.round(18+n*1.5),M=Math.max(18,28-Math.floor(n/6)),CB=9;
+    const r=rng(n*613+1),N=8,K=n<30?5:6,need=n<60?Math.round(18+n*1.5):lvI(n,110,190),M=n<60?Math.max(18,28-Math.floor(n/6)):lvI(n,18,16),CB=9;
     let g=[],sp=Array(N*N).fill(0),left=M,got=0,busy=false,sel=-1,over=false;
     const col=k=>COLORS[[0,1,2,3,4,7][k]];
     const rnd=()=>Math.floor(r()*K);
     function fill(){g=[];for(let i=0;i<N*N;i++){let c;do c=rnd();while((i%N>=2&&g[i-1]===c&&g[i-2]===c)||(i>=2*N&&g[i-N]===c&&g[i-2*N]===c));g.push(c)}}
     // v18：第2章起星座圖騰（L、T、十字形消除召喚流星），第4章起暗影史萊姆（在旁邊消除就淨化並噴出彩虹石）
-    const TOTEM=n>=10,SLIME=n>=30?Math.min(4,2+Math.floor((n-30)/15)):0;let cross=false;
+    const TOTEM=n>=10,SLIME=n>=30?Math.min(4+lvI(n,0,5),2+Math.floor((n-30)/15)):0;let cross=false;
     const ok=v=>v!=null&&v>=0&&v!==CB;
     function runs(){const R=[];
       for(let y=0;y<N;y++)for(let x=0;x<N;){let e=x;while(e<N&&ok(g[y*N+x])&&g[y*N+e]===g[y*N+x])e++;if(e-x>=3)R.push({d:'h',c:[...Array(e-x)].map((_,k)=>y*N+x+k)});x=e>x?e:x+1}
@@ -1127,9 +1130,9 @@ const match3={id:'match',name:'寶石三連',color:'#b388ff',desc:'交換相鄰�
 const merge={id:'merge',name:'數字合併',color:'#f8961e',desc:'往上下左右滑動，所有數字會一起移動，相同的兩個數字碰在一起就合成兩倍，每次合成都會加分。每滑一次會冒出一個 2（偶爾是 4）。做出目標數字就過關，會記下每關最高分。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><g font-family="system-ui" font-weight="700" font-size="15" text-anchor="middle"><rect x="13" y="13" width="23" height="23" rx="5" fill="#ffd166"/><text x="24.5" y="30" fill="#3a1f00">2</text><rect x="40" y="13" width="23" height="23" rx="5" fill="#ffd166"/><text x="51.5" y="30" fill="#3a1f00">2</text><rect x="13" y="40" width="50" height="23" rx="5" fill="#f8961e"/><text x="38" y="57" fill="#3a1f00">4</text></g>',
   start(n,el,ui){
-    const r=rng(n*2203+11),S=n<30?4:5,target=2**Math.min(5+Math.floor((n%30)/5)+(n>=30?2:0),11);
+    const r=rng(n*2203+11),S=n<30?4:5,target=n<60?2**Math.min(5+Math.floor((n%30)/5)+(n>=30?2:0),11):n<180?2048:4096;
     let b=Array(S*S).fill(0),moves=0,hist=[],over=false;
-    const rocks=n<10?0:n<30?Math.min(1+Math.floor((n-10)/7),3):Math.min(1+Math.floor((n-30)/8),4);
+    const rocks=n<10?0:n<30?Math.min(1+Math.floor((n-10)/7),3):Math.min(1+Math.floor((n-30)/8),4+lvI(n,0,2));
     for(let k=0;k<rocks;k++){let i;do i=Math.floor(r()*S*S);while(b[i]);b[i]=-1}
     /* 對照原作 2048：合成加分、最高分紀錄 */let score=0,bestS=0;const MK='puzzlebox.mergebest';try{bestS=(JSON.parse(localStorage.getItem(MK))||{})[n]||0}catch(e){}
     let lucky=false,maxV=4;
@@ -1209,9 +1212,25 @@ function pSolve(cars,limit){
   }
   return null;
 }
+/* v39：60 關以後把隨機盤面推到「離終點最遠」的狀態，停車場才會真的越來越難 */
+function pFar(cars,limit,want){
+  const N=6,key=p=>p.join(','),start=cars.map(c=>c.h?c.x:c.y),seen=new Map([[key(start),start]]),adj=new Map();let q=[start];
+  while(q.length&&seen.size<limit){const nq=[];
+    for(const p of q){const occ=Array(N*N).fill(-1),nb=[];
+      cars.forEach((c,i)=>{for(let t=0;t<c.len;t++){const x=c.h?p[i]+t:c.x,y=c.h?c.y:p[i]+t;occ[y*N+x]=i}});
+      cars.forEach((c,i)=>{for(const dir of[-1,1])for(let s=1;;s++){const v=p[i]+dir*s,edge=dir<0?v:v+c.len-1;if(edge<0||edge>=N)break;const x=c.h?edge:c.x,y=c.h?c.y:edge;if(occ[y*N+x]!==-1)break;
+        const np=p.slice();np[i]=v;const k=key(np);nb.push(k);if(!seen.has(k)){seen.set(k,np);nq.push(np)}}});
+      adj.set(key(p),nb)}
+    q=nq}
+  if(q.length)return null;
+  const dist=new Map();let f=[];for(const [k,p] of seen)if(p[0]===N-cars[0].len){dist.set(k,0);f.push(k)}
+  if(!f.length)return null;const lay=[f];
+  while(f.length){const nf=[];for(const k of f)for(const j of adj.get(k)||[])if(!dist.has(j)){dist.set(j,dist.get(k)+1);nf.push(j)}if(nf.length)lay.push(nf);f=nf}
+  const L=lay[Math.min(lay.length-1,want||1e9)],p=seen.get(L[(L.length*0.37)|0]);return cars.map((c,i)=>c.h?{...c,x:p[i]}:{...c,y:p[i]});
+}
 function pGen(n){
-  const need=Math.min(2+Math.floor(n/3),18),count=Math.min(5+Math.floor(n/5),13);let best=null;
-  for(let a=0;a<70;a++){
+  const need=n<60?Math.min(2+Math.floor(n/3),18):lvI(n,15,27),count=Math.min(5+Math.floor(n/5),n<60?13:14);let best=null;
+  for(let a=0;a<(n<60?70:100)||(!best&&a<300);a++){
     const r=rng(n*3301+a*13+7),N=6,occ=Array(N*N).fill(false),cars=[];
     const put=c=>{for(let t=0;t<c.len;t++){const i=c.h?c.y*N+c.x+t:(c.y+t)*N+c.x;if(occ[i])return false}for(let t=0;t<c.len;t++)occ[c.h?c.y*N+c.x+t:(c.y+t)*N+c.x]=true;cars.push(c);return true};
     put({x:Math.floor(r()*2),y:2,len:2,h:true});
@@ -1219,10 +1238,11 @@ function pGen(n){
       const h=r()<0.5,len=r()<0.75?2:3,x=Math.floor(r()*(h?N-len+1:N)),y=Math.floor(r()*(h?N:N-len+1));
       if(h&&y===2)continue;put({x,y,len,h});
     }
-    const sol=pSolve(cars,12000);
+    if(n>=60&&a<200){const fc=pFar(cars,30000,need);if(!fc)continue;cars.length=0;fc.forEach(c=>cars.push(c))}
+    const sol=pSolve(cars,n<60?12000:40000);
     if(!sol||sol.length<2)continue;
     if(!best||sol.length>best.par)best={cars,par:sol.length};
-    if(sol.length>=need*0.75)break;
+    if(sol.length>=need*(n<60?0.75:0.85))break;
   }
   return best;
 }
@@ -1282,7 +1302,7 @@ const parking={id:'park',name:'停車場脫困',color:'#ff6f61',desc:'車子只�
 
 /* ========== 遊戲：一筆畫 ========== */
 function sGen(n,portal){
-  const [W,H]=n<10?[4,5]:n<25?[5,6]:n<42?[6,7]:[7,8],maxHoles=Math.min(1+Math.floor(n/6),Math.floor(W*H*0.2));
+  const [W,H]=n<10?[4,5]:n<25?[5,6]:n<42?[6,7]:n<110?[7,8]:n<200?[8,9]:[9,10],maxHoles=Math.min(1+Math.floor(n/6),Math.floor(W*H*0.2));
   for(let a=0;a<3000;a++){
     const r=rng(n*541+a*97+2),vis=new Set(),path=[];
     let c=Math.floor(r()*W*H);vis.add(c);path.push(c);
@@ -1309,7 +1329,7 @@ const stroke={id:'stroke',name:'一筆畫',color:'#2ec4b6',desc:'從亮起的起
     const S=sGen(n,n>=30),{W,H,hole}=S,total=W*H-hole.size;let p=[S.path[0]],strokes=0,hints=0,won=false,drawing=false;
     const PP=S.PA>=0?{[S.PA]:S.PB,[S.PB]:S.PA}:{},ARW={};
     if(n>=10){const ra=rng(n*71+9),c=[];for(let k=1;k<S.path.length-1;k++){const a=S.path[k-1],b=S.path[k],d=S.path[k+1];if(PP[a]!==undefined||PP[b]!==undefined||PP[d]!==undefined)continue;if(b-a===d-b)c.push([b,b-a])}
-      shuffle(ra,c).slice(0,Math.min(4,2+Math.floor((n-10)/20))).forEach(([i,dd])=>ARW[i]=dd)}
+      shuffle(ra,c).slice(0,Math.min(4+lvI(n,0,6),2+Math.floor((n-10)/20))).forEach(([i,dd])=>ARW[i]=dd)}
     const dirOk=(a,b)=>(ARW[a]===undefined||b-a===ARW[a])&&(ARW[b]===undefined||b-a===ARW[b]);
     const arwRot=d=>d===1?0:d===-1?180:d>0?90:-90;
     const STAR=shuffle(rng(n*17+3),S.path.slice(2)).slice(0,3),gotS=new Set();
@@ -1564,10 +1584,10 @@ const crowd={id:'crowd',cat:'act',name:'人潮大砲',color:'#4cc9f0',desc:'按�
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><rect x="26" y="12" width="24" height="10" rx="3" fill="#ff6f61"/><rect x="14" y="34" width="22" height="9" rx="3" fill="#8ac926"/><text x="25" y="41.5" font-size="8" font-weight="700" text-anchor="middle" fill="#132">×2</text><g fill="#4cc9f0"><circle cx="40" cy="28" r="2.5"/><circle cx="46" cy="32" r="2.5"/><circle cx="30" cy="48" r="2.5"/><circle cx="36" cy="52" r="2.5"/></g><rect x="30" y="56" width="16" height="9" rx="3" fill="#4cc9f0"/>',
   start(n,el,ui){
     /* v24 工坊升級＋敵軍兵種（盾兵、快腿、自爆兵） */const pk=k=>PK('crowd',k);
-    const r=rng(n*71+3),bhp=120+n*30;let hp=10+pk('hp')*2,base=bhp,cx=200,fire=0,es=0,U=[],E=[];
+    const nE=AE(n),r=rng(n*71+3),bhp=120+nE*30;let hp=10+pk('hp')*2,base=bhp,cx=200,fire=0,es=0,U=[],E=[];
     const ops=[['×2',2,0],['+5',1,5],['×3',3,0],['+8',1,8],['+3',1,3]];
     const G=[];const rows=n<10?[380]:n<30?[390,270]:[410,320,230];
-    rows.forEach((y,k)=>{const o=pick(r,ops.slice(0,n<5?2:5));G.push({y,w:96,ph:r()*6,sp:0.6+r()*0.8+n*0.01,op:o,x:200});if(n>=20&&r()<0.5)G.push({y,w:80,ph:r()*6+3,sp:0.7+r()*0.6,op:['-4',1,-4],x:200})});
+    rows.forEach((y,k)=>{const o=pick(r,ops.slice(0,n<5?2:5));G.push({y,w:96,ph:r()*6,sp:0.6+r()*0.8+nE*0.01,op:o,x:200});if(n>=20&&r()<0.5)G.push({y,w:80,ph:r()*6+3,sp:0.7+r()*0.6,op:['-4',1,-4],x:200})});
     // v18：第3章起巨人門（穿過的星靈變成重裝巨像，能撞倒 3 個敵人、對基地造成 3 倍傷害）
     if(n>=20)G.push({y:rows[rows.length-1]-60>200?rows[rows.length-1]-60:470,w:70,ph:r()*6+1.5,sp:0.5+r()*0.5,op:['巨人',1,0],giant:1,x:200});
     /* v21 企劃①：火焰門（第 4 章起，士兵帶燃燒範圍傷）；企劃③：蓄力王牌炮（第 2 章起） */
@@ -1575,7 +1595,7 @@ const crowd={id:'crowd',cat:'act',name:'人潮大砲',color:'#4cc9f0',desc:'按�
     /* v22 企劃②：翻轉門（第 2 章起）：每 2.5 秒在 ×2 和 -3 之間翻面 */
     if(n>=10)G.push({y:rows[0]+70<520?rows[0]+70:330,w:84,ph:r()*6+2,sp:.5+r()*.4,op:['×2',2,0],flip:1,ft:2.5,x:200});
     let chg=0,king=null;
-    const erate=0.9+n*0.06;let goldT=5-pk('goldg');
+    const erate=0.9+nE*0.06;let goldT=5-pk('goldg');
     const A=arena(el,{
       move(x){cx=clamp(x,30,370)},down(x){cx=clamp(x,30,370)},
       update(dt){
@@ -1584,7 +1604,7 @@ const crowd={id:'crowd',cat:'act',name:'人潮大砲',color:'#4cc9f0',desc:'按�
           if(king){king.y-=150*dt;if((king.jt-=dt)<=0){king.jt=.9;let k2=0;E.forEach(e=>{if(!e.dead&&hyp(e.x-king.x,e.y-king.y)<60){if(e.ty==='giant'&&(e.hp-=4)>0)return;e.dead=1;k2++}});PX.ring(king.x,king.y,'#ffd166',60);PX.burst(king.x,king.y+10,'#c9a26a',14,160,3);beep(110,0.15,'sine',0.06)}E.forEach(e=>{if(!e.dead&&Math.abs(e.x-king.x)<30&&Math.abs(e.y-king.y)<30){e.dead=1;PX.burst(e.x,e.y,'#ffd98a',4,120,2)}});if(king.y<60){base-=15;PX.burst(king.x,70,'#ffd166',30,240,4);king=null}}}
         G.forEach(g=>{g.x=200+Math.sin(A.t*g.sp+g.ph)*(200-g.w/2-10);g.gold=Math.max(0,(g.gold||0)-dt);if(g.flip&&(g.ft-=dt)<=0){g.ft=2.5;g.op=g.op[2]<0?['×2',2,0]:['-3',1,-3];beep(520,0.05,'square',0.03)}});
         if((goldT-=dt)<=0){goldT=8+Math.random()*5-pk('goldg')*1.5;const pos=G.filter(g=>g.op[2]>=0);if(pos.length){const g=pick(Math.random,pos);g.gold=4;PX.txt(g.x,g.y-34,'黃金門 ×5！','#ffd166',22);beep(1175,0.12,'sine',0.06)}}
-        if((es-=dt)<=0){es=1/erate;const gx=60+Math.random()*280,k=1+Math.floor(Math.random()*(2+n/15));if(n>=5&&Math.random()<.05+n*.001){E.push({x:gx,y:70,ty:'giant',hp:Math.round(8+n*.35)})}else{const ty=n>=10&&Math.random()<.12?'shield':n>=20&&Math.random()<.12?'run':n>=30&&Math.random()<.1?'boom':'';if(ty==='shield'){for(let i=0;i<5;i++)E.push({x:clamp(gx-40+i*20,20,380),y:70,ty,hp:3})}else for(let i=0;i<(ty?2:k);i++)E.push({x:gx+(i%3)*9-9,y:70-Math.floor(i/3)*9,ty,hp:1})}}
+        if((es-=dt)<=0){es=1/erate;const gx=60+Math.random()*280,k=1+Math.floor(Math.random()*(2+nE/15));if(n>=5&&Math.random()<.05+nE*.001){E.push({x:gx,y:70,ty:'giant',hp:Math.round(8+nE*.35)})}else{const ty=n>=10&&Math.random()<.12?'shield':n>=20&&Math.random()<.12?'run':n>=30&&Math.random()<.1?'boom':'';if(ty==='shield'){for(let i=0;i<5;i++)E.push({x:clamp(gx-40+i*20,20,380),y:70,ty,hp:3})}else for(let i=0;i<(ty?2:k);i++)E.push({x:gx+(i%3)*9-9,y:70-Math.floor(i/3)*9,ty,hp:1})}}
         const add=[];
         for(const u of U){u.y-=300*dt;
           G.forEach((g,k)=>{if(!(u.g>>k&1)&&Math.abs(u.y-g.y)<8&&Math.abs(u.x-g.x)<g.w/2){u.g|=1<<k;const [,m,a]=g.op;
@@ -1592,7 +1612,7 @@ const crowd={id:'crowd',cat:'act',name:'人潮大砲',color:'#4cc9f0',desc:'按�
             if(a<0){if(Math.random()<0.6)u.dead=1}else{const c=Math.min((g.gold>0?4:m-1+a)+(Math.random()<.15*pk('gate')?1:0),U.length+add.length<500?99:0);for(let i=0;i<c;i++)add.push({x:clamp(u.x+(Math.random()-0.5)*40,10,390),y:u.y-4-Math.random()*10,g:u.g})}}});
           if(u.y<60&&!u.dead){u.dead=1;base-=u.big?3:1;if(u.big)PX.burst(u.x,70,'#ffd98a',10,140,3);if(Math.random()<.3)PX.burst(u.x,70,'#ffb0a6',3,90,2)}}
         U=U.concat(add);
-        for(const e of E){e.y+=(45+n*0.8)*(e.ty==='run'?1.9:e.ty==='shield'?.7:e.ty==='giant'?.45:1)*dt;if(e.y>590&&!e.dead){e.dead=1;hp-=e.ty==='giant'?3:1;beep(150,0.1,'sine',0.05)}}
+        for(const e of E){e.y+=(45+nE*0.8)*(e.ty==='run'?1.9:e.ty==='shield'?.7:e.ty==='giant'?.45:1)*dt;if(e.y>590&&!e.dead){e.dead=1;hp-=e.ty==='giant'?3:1;beep(150,0.1,'sine',0.05)}}
         for(const e of E){if(e.dead)continue;for(const u of U){const hr=(u.big?14:8)+(e.ty==='giant'?10:0);if(!u.dead&&Math.abs(u.x-e.x)<hr&&Math.abs(u.y-e.y)<hr){if((e.ty==='shield'||e.ty==='giant')&&--e.hp>0&&!u.big){u.dead=1;break}e.dead=1;if(e.ty==='boom'){U.forEach(o=>{if(hyp(o.x-e.x,o.y-e.y)<40)o.dead=1});PX.burst(e.x,e.y,'#ff4d5e',20,200,4);PX.ring(e.x,e.y,'#ff4d5e',40)}if(u.fire)E.forEach(o=>{if(!o.dead&&hyp(o.x-e.x,o.y-e.y)<22){o.dead=1;PX.burst(o.x,o.y,'#ff8a3c',3,80,2)}});if(u.big)u.big--;if(!u.big||u.big<1)u.dead=1;if(u.big===0)u.dead=1;if(Math.random()<.5)PX.burst(e.x,e.y,'#ff9f80',4,90,2);break}}}
         U=U.filter(u=>!u.dead);E=E.filter(e=>!e.dead);
         if(base<=0)A.end(ui,true,lvStars(hp,8,4),`基地剩 ${hp} 格血`);
@@ -1682,16 +1702,16 @@ const hole={id:'hole',cat:'act',name:'黑洞吞吞',color:'#b388ff',desc:'城市
     for(let k=0;k<3;k++)add({t:'gold',x:80+r()*(WW-160),y:80+r()*(WH-160),s:5});
     if(n>=20)for(let k=0;k<(n<40?1:2);k++)add({t:'mimic',x:100+r()*(WW-200),y:100+r()*(WH-200),s:6});
     if(n>=10)add({t:'tower',x:TS*2,y:TS*3,s:9});
-    const tot=O.reduce((a,o)=>a+o.s*o.s,0),goalR=Math.sqrt(13*13+tot*.16*(.38+Math.min(n,40)*.002));
+    const tot=O.reduce((a,o)=>a+o.s*o.s,0),goalR=Math.sqrt(13*13+tot*.16*(.38+Math.min(n,40)*.002+lvU(n0,0,.12)));
     /* 黑洞們：你＋電腦 */
     /* 電腦對手分強弱：弱的長得慢、容易被你吃掉；強的會追殺你 */
     /* 對手：依聯賽等級排出不同個性 */
-    const up=Math.min(.08,hv.lg*.01),PN=['咕嚕','啾啾','紅焰','金沙','阿影'],PC=['#7fd6ff','#ff9fd2','#ff5a6e','#ffd447','#5ee07a'];
+    const up=Math.min(.08,hv.lg*.01)+(league?0:lvU(n0,0,.12)),PN=['咕嚕','啾啾','紅焰','金沙','阿影'],PC=['#7fd6ff','#ff9fd2','#ff5a6e','#ffd447','#5ee07a'];
     const LINE=[[['sweep',.42,11],['coward',.42,11],['glutton',.55,13]],[['sweep',.45,11],['thief',.5,12],['glutton',.55,13]],[['sweep',.48,12],['thief',.52,12],['glutton',.58,13],['assassin',.55,13]],[['coward',.5,12],['thief',.55,12],['glutton',.6,14],['assassin',.6,14]],[['sweep',.52,12],['thief',.56,12],['glutton',.62,14],['assassin',.62,14],['assassin',.58,13]]][Math.min(4,league?hv.lg:Math.floor(n0/12))];
     const SP0=[[WW/2,WH/2],[160,200],[WW-160,300],[WW/2,WH-200],[160,WH-260],[WW-160,WH-260]];
     const H=[{nm:'你',col:'#b388ff',sk:1,me:1,r:13+HU('size')*1.5,r0:13}].concat((MODE==='solo'?[]:LINE).map(([b,sk,r0],i)=>({nm:`${HPER[b][0]}・${PN[i]}`,beh:b,col:PC[i],sk:sk+up,r:r0,r0,rg:b==='sweep'?220:b==='coward'?260:420,th:b==='sweep'?.5:.6})));
     H.forEach((h,i)=>Object.assign(h,{x:SP0[i][0],y:SP0[i][1],tx:0,ty:0,think:0,dead:0,ate:0}));const me=H[0];
-    let left=T,mag=0,done=0,eatA=0;const goalP=.3+Math.min(n0,59)*.004;
+    let left=T,mag=0,done=0,eatA=0;const goalP=.3+Math.min(n0,59)*.004+(league?0:lvU(n0,0,.18));
     const grow=(h,s)=>{h.r=Math.sqrt(h.r*h.r+s*s*.16*(h.me?1+.08*HU('grow'):1))};
     const crumble=o=>{o.a=0;const k=o.s*.55;for(let q=0;q<4;q++)add({t:'rub',x:o.x+(q%2?k:-k)*.8,y:o.y+(q<2?-k:k)*.8,s:k*.9,c:o.c,vx:(q%2?1:-1)*60,vy:(q<2?-1:1)*60,rot:r()*6});PX.burst(0,0,'#000',0,0,0);};
     const scr=(x,y)=>{const z=cam.z;return[(x-cam.x)*z+200,(y-cam.y)*z+330]};
@@ -1816,7 +1836,7 @@ const draft={id:'draft',cat:'act',name:'選卡對決',color:'#ffd166',desc:'雙�
     /* 對照原作 Draft Showdown：雙方各有生命、多回合、每回合三選一、落後補抽、法術卡、後期強卡 */
     const CAP=5,SIC={'療':'藥水','火':'炸彈','風':'速'},SPELLS=[{k:'治療術',c:'療',spell:1,f:'#7ee0c3',d:'開打全隊回 40% 血'},{k:'火球術',c:'火',spell:1,f:'#ff9f5a',d:'開打轟敵前排'},{k:'疾風術',c:'風',spell:1,f:'#9be7ff',d:'全隊出手 +30%'}];
     const PERS=[{k:'猛攻型',fav:['劍','斧'],d:'愛用劍斧'},{k:'遠程型',fav:['弓','法'],d:'愛用弓手和法師'},{k:'鐵壁型',fav:['盾','槍'],d:'愛用盾衛和槍兵'},{k:'術士型',fav:['法','療','火'],d:'愛用法術'}];
-    const er=rng(n*389+1),r=rng(n*389+7),em=1+n*0.03,per=PERS[n%4];
+    const nE=AE(n),er=rng(n*389+1),r=rng(n*389+7),em=1+nE*0.03,per=PERS[n%4];
     const mk=(u,m)=>u.spell?{...u,lv:1}:({...u,lv:1,hp:Math.round(u.hp*m),mhp:Math.round(u.hp*m),at:u.at*m,cd:0,fl:0});
     const shine=u=>u.spell?u:({...u,k:'閃亮'+u.k,hp:Math.round(u.hp*1.5),at:u.at*1.5,shiny:1});
     let lives=3,elives=3,round=1,phase='draft',choice=[],mine=[],emine=[],foe=[],team=[],picks=2,epicks=2,sel=-1,res=null,resT=0,gearDone=false;
@@ -1849,7 +1869,7 @@ const draft={id:'draft',cat:'act',name:'選卡對決',color:'#ffd166',desc:'雙�
         if(phase==='gear'){GEAR.forEach((q,i)=>{if(inR(x,y,[20+i*125,360,110,150])){q.fx(mine);gearDone=true;beep(880);JOY.pop('裝上'+q.k,'#ffd166',q.d);phase='draft';deal()}});return}
         if(phase==='arrange'){if(inR(x,y,[120,566,160,50])){goFight();return}const i=Math.floor((x-10)/77);if(y>=420&&y<=516&&i>=0&&i<mine.length){if(sel<0)sel=i;else{if(sel!==i){[mine[sel],mine[i]]=[mine[i],mine[sel]];beep(660)}sel=-1}}return}
         if(phase!=='draft')return;
-        choice.forEach((u,i)=>{if(inR(x,y,[20+i*125,360,110,150])){const how=add(mine,u,1+n*0.008);beep(how==='up'?990:560);if(how==='up')JOY.pop(u.c+' 升星！','#ffd166','同職業再選一次，血和攻擊變強');afterPick()}});
+        choice.forEach((u,i)=>{if(inR(x,y,[20+i*125,360,110,150])){const how=add(mine,u,1+nE*0.008);beep(how==='up'?990:560);if(how==='up')JOY.pop(u.c+' 升星！','#ffd166','同職業再選一次，血和攻擊變強');afterPick()}});
       },
       update(dt){
         if(phase==='result'){resT-=dt;if(resT<=0){if(elives<=0){A.end(ui,true,lives>=3?3:lives>=2?3:2,`剩 ${lives} 條命，打了 ${round} 回合`)}else if(lives<=0)A.end(ui,false,0,'看敵隊的個性挑剋制它的卡','三條命都用完了');else nextRound()}return}
@@ -1893,7 +1913,7 @@ const draft={id:'draft',cat:'act',name:'選卡對決',color:'#ffd166',desc:'雙�
 const plane={id:'plane',cat:'act',name:'紙飛機',color:'#2ec4b6',desc:'往後拉再放開，用彈弓把飛機彈出去。按住螢幕機頭上揚、放開往下俯衝；引擎會自動噴射到油料用完。穿過光圈加速、沿路撿金幣，飛到目標距離就過關。金幣可以在「機庫」永久升級彈弓、機翼、引擎、油箱，越飛越遠。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><path d="M14 46L60 24L34 50L30 60Z" fill="#dfeaf7"/><path d="M14 46L60 24L32 44Z" fill="#fff"/><circle cx="56" cy="48" r="7" fill="none" stroke="#ffd166" stroke-width="3"/>',
   start(n,el,ui){
-    const r=rng(n*211+9),goal=100+n*6,wind=n<15?0:(r()-0.5)*(n/2);
+    const nE=AE(n),r=rng(n*211+9),goal=100+nE*6,wind=n<15?0:(r()-0.5)*Math.min(nE/2,45);
     let ph='aim',x=0,y=430,vx=0,vy=0,a=0,s=0,best=0,trail=[];
     /* 對照原作 Flight Master／Epic Plane Evolution：彈弓發射、引擎油料、撿金幣、機庫永久升級（彈弓、機翼、引擎、油箱） */
     const PK2='puzzlebox.plane',HG=[['sling','彈弓','發射更有力'],['wing','機翼','掉得更慢、更會滑翔'],['engine','引擎','噴射推力更強'],['tank','油箱','噴射更久']];
@@ -1907,7 +1927,7 @@ const plane={id:'plane',cat:'act',name:'紙飛機',color:'#2ec4b6',desc:'往後�
     const STM=[];if(n>=20)for(let i=0;i<26;i++)STM.push({x:1400+i*(800+r()*600),y:90+r()*220});
     /* v21 企劃②：連穿 3 個光圈觸發超音速衝刺（第 2 章起） */
     let combo=0,lastRing=-1,sonic=0;
-    const rings=[],birds=[];let rocket=0;for(let i=0;i<60;i++){rings.push({x:500+i*(260+r()*200),y:120+r()*280,hit:0,rb:i%5===3});if(n>=8&&r()<0.4+n*0.006)birds.push({x:700+i*(300+r()*250),y:100+r()*320,hit:0})}
+    const rings=[],birds=[];let rocket=0;for(let i=0;i<60;i++){rings.push({x:500+i*(260+r()*200),y:120+r()*280,hit:0,rb:i%5===3});if(n>=8&&r()<0.4+nE*0.006)birds.push({x:700+i*(300+r()*250),y:100+r()*320,hit:0})}
     const A=arena(el,{
       up(px,py,dx,dy){if(ph!=='aim')return;
         if(shop){HG.forEach(([k],i)=>{if(inR(px,py,[40,150+i*84,320,72])){if(LV(k)>=6)return;const c0=cost(k);if(sv.c>=c0){sv.c-=c0;sv.lv[k]=LV(k)+1;saveP();fuel=fmax=1+.7*LV('tank');beep(990,0.1);PX.burst(200,186+i*84,'#ffd166',16,160,3)}else{beep(200,0.1);JOY.pop('金幣不夠','#ff6f61',`要 ${c0} 金幣`)}}});if(inR(px,py,[130,500,140,48]))shop=false;return}
@@ -1968,7 +1988,7 @@ const plane={id:'plane',cat:'act',name:'紙飛機',color:'#2ec4b6',desc:'往後�
 /* 5 塗色大戰 */
 const paint={id:'paint',cat:'act',name:'塗色大戰',color:'#4cc9f0',desc:'開打前從卡池挑 6 張組成牌組，手上隨時有 4 張輪替。點卡再點下半部派兵或蓋建築：士兵往上走把格子塗成藍色、碰到紅兵互相抵消；砲塔會一直往前噴漆，加倍門讓穿過的兵變兩倍；冰凍和潑漆是法術。時間到藍色多就贏，差不多時進入延長賽。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><rect x="12" y="12" width="52" height="24" rx="3" fill="#ff6f61"/><rect x="12" y="38" width="52" height="26" rx="3" fill="#4cc9f0"/><rect x="34" y="28" width="8" height="18" fill="#4cc9f0"/>',
-  start(n,el,ui){
+  start(n,el,ui){const nE=AE(n);
     /* 對照原作 Color Clash!!：出戰帶 6 張牌（單位＋建築＋法術）、能量、手牌輪替、延長賽；強化：牌組存檔、對手招牌戰術 */
     const C=10,R=14,cs=40,T=40,cards=[{k:'衝鋒',cost:2,sp:150,hp:1,f:'#4cc9f0',ic:'劍'},{k:'坦克',cost:4,sp:70,hp:3,f:'#2ec4b6',ic:'盾'},{k:'炸彈',cost:5,sp:100,hp:1,bomb:1,f:'#b388ff',ic:'炸彈'}];
     /* v21 企劃①：染缸大史萊姆（第 2 章起）走到中線自爆染 5×5 */
@@ -2010,12 +2030,12 @@ const paint={id:'paint',cat:'act',name:'塗色大戰',color:'#4cc9f0',desc:'開�
           (b.v>0?foe:me).forEach(u=>{if(!u.dead&&Math.abs(u.x-(b.x*cs+cs/2))<cs*.6&&Math.abs(u.y-(b.y*cs+cs/2))<cs*.6){b.hp-=u.hp;u.dead=1;PX.burst(b.x*cs+cs/2,b.y*cs+cs/2,'#fff',8,120,2)}})}
         bld=bld.filter(b=>b.l>0&&b.hp>0);
         if((buckT-=dt)<=0){buckT=9+Math.random()*4-pk('buck')*1.5;buck={x:(1+Math.floor(Math.random()*(C-2)))*cs+cs/2,y:(1+Math.floor(Math.random()*5))*cs+cs/2,l:4};beep(1175,0.1,'sine',0.05)}
-        en=Math.min(10,en+dt*(1+.08*pk('regen'))*(ot?2:1));een=Math.min(10,een+dt*(0.75+n*0.012));
+        en=Math.min(10,en+dt*(1+.08*pk('regen'))*(ot?2:1));een=Math.min(10,een+dt*(0.75+nE*0.012));
         if((ai-=dt)<=0){ai=0.4;const t=sty[0];
           if(t==='turtle'){if(een>=9.5){een-=8;wave++;const c0=Math.floor(Math.random()*(C-2));for(let k=0;k<3;k++)spawn(foe,c0+k,cards[1],1);PX.txt(200,40,'存錢型：一大波坦克！','#ff8fa3',16)}}
           else{const cd=t==='rush'?(Math.random()<.75?cards[0]:pick(Math.random,UC)):t==='bomber'?(Math.random()<.5?cards[2]:pick(Math.random,UC)):pick(Math.random,UC);
             if(een>=cd.cost&&Math.random()<0.6){een-=cd.cost;let col=Math.floor(Math.random()*C);
-              if(t==='mirror'&&me.length&&Math.random()<Math.min(0.85,.3+n*0.02))col=Math.floor(pick(Math.random,me).x/cs);
+              if(t==='mirror'&&me.length&&Math.random()<Math.min(0.85,.3+nE*0.02))col=Math.floor(pick(Math.random,me).x/cs);
               if(t==='bomber'&&cd.bomb){let bc=0,bv=-1;for(let x=0;x<C;x++){let v=0;for(let y=0;y<R;y++)if(g[y*C+x]>0)v++;if(v>bv){bv=v;bc=x}}col=bc}
               if(t==='flank')col=(wave++%2)?Math.floor(Math.random()*2):C-1-Math.floor(Math.random()*2);
               spawn(foe,col,cd,1)}
@@ -2066,7 +2086,7 @@ const paint={id:'paint',cat:'act',name:'塗色大戰',color:'#4cc9f0',desc:'開�
 /* 6 齒輪工廠（v27 重做）：齒數＝攻擊頻率。買齒輪、同款同階合成升階、排在馬達附近轉得快 */
 const gears={id:'gears',cat:'act',name:'齒輪工廠',color:'#f8961e',desc:'像真的齒輪一樣齒對齒咬合：大齒輪帶小齒輪轉得快、小帶大轉得慢，齒輪轉一圈攻擊固定次數，轉越快打越快。用金幣買齒輪，兩顆同款同階拖在一起合成高階（6→8→12→16→24 齒：轉得慢但一擊更重，也能當大齒盤去帶小齒輪）。齒輪要咬到馬達那一串才會轉；雙層變速齒輪讓後面整串加速，點馬達換大齒盤，但帶太多齒輪馬達會變慢。盾兵、猛兵齒輪會派兵出去擋住、砍倒敵人。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><circle cx="30" cy="44" r="12" fill="none" stroke="#f8961e" stroke-width="6" stroke-dasharray="5 3"/><circle cx="50" cy="28" r="9" fill="none" stroke="#ffd166" stroke-width="5" stroke-dasharray="4 3"/><circle cx="30" cy="44" r="4" fill="#f8961e"/>',
-  start(n,el,ui){
+  start(n,el,ui){const nE=AE(n);
     const pk=k=>PK('gears',k);
     /* v31 真實齒輪：所有齒輪節圓半徑相同、相鄰格子齒對齒咬合；轉速＝推它的轉速×推它的齒數÷自己的齒數 */
     const cs=56,GW=6,ox=32,GH=clamp(4+Math.floor((arenaH(el)-640)/cs),4,6),N=GW*GH,motor=2+GW*Math.floor((GH-1)/2);
@@ -2084,8 +2104,8 @@ const gears={id:'gears',cat:'act',name:'齒輪工廠',color:'#f8961e',desc:'像�
     const nb=i=>[i-GW,i+GW,i%GW?i-1:-1,i%GW<GW-1?i+1:-1].filter(j=>j>=0&&j<N);
     const val=g=>Math.round(TY[g.t].cost*Math.pow(2.2,g.lv));
     const grid=Array(N).fill(null);
-    let gold=10+Math.floor(n*.6)+3*pk('gold'),fhp=10+2*pk('wall'),fmax=fhp,phase='plan',wave=0,drag=null,info=null,freeRf=1,shop=[],E=[],B=[],SO=[],spawnQ=[],spT=0,oc=0,occd=0,mlv=0,mth=0;
-    const WAVES=3+Math.floor(n/15),OC=n>=20,R0=.16*(1+.06*pk('rpm'));
+    let gold=10+Math.floor(nE*.6)+3*pk('gold'),fhp=10+2*pk('wall'),fmax=fhp,phase='plan',wave=0,drag=null,info=null,freeRf=1,shop=[],E=[],B=[],SO=[],spawnQ=[],spT=0,oc=0,occd=0,mlv=0,mth=0;
+    const WAVES=Math.min(8,3+Math.floor(nE/15)),OC=n>=20,R0=.16*(1+.06*pk('rpm'));
     if(pk('start'))grid[motor-GW]={t:'bow',lv:1,tc:0,sh:0};
     const cellXY=i=>[ox+(i%GW)*cs+cs/2,oy+Math.floor(i/GW)*cs+cs/2];
     const cellAt=(x,y)=>{const gx=Math.floor((x-ox)/cs),gy=Math.floor((y-oy)/cs);return gx<0||gy<0||gx>=GW||gy>=GH?-1:gy*GW+gx};
@@ -2111,17 +2131,17 @@ const gears={id:'gears',cat:'act',name:'齒輪工廠',color:'#f8961e',desc:'像�
     const lay=h=>{if(h===LH)return;LH=h;SHY=LH-88;oy=SHY-8-GH*cs;WALL=oy-14;SHOP.forEach(r=>r[1]=SHY);RF[1]=SHY};lay(Math.max(640,arenaH(el)));
     const place=g=>{let best=-1,bd=99;for(let i=0;i<N;i++){if(i===motor||grid[i])continue;const d=Math.abs(i%GW-motor%GW)+Math.abs(Math.floor(i/GW)-Math.floor(motor/GW));if(d<bd){bd=d;best=i}}if(best<0)return-1;grid[best]=Object.assign({tc:0,sh:0},g);power();return best};
     const ET={slime:{f:'#ff6f61',hp:1,sp:1,r:11},run:{f:'#ffd166',hp:.55,sp:1.9,r:9},tank:{f:'#9a7cff',hp:3.2,sp:.6,r:15},shield:{f:'#4cc9f0',hp:1.4,sp:.9,r:12,armor:.6},split:{f:'#8ac926',hp:1.3,sp:.9,r:13},boss:{f:'#ff3b6b',hp:14,sp:.5,r:22}};
-    const mkWave=()=>{const w=wave,k=6+w*2+Math.floor(n/8),q=[];for(let j=0;j<k;j++){const r=Math.random();let t='slime';
+    const mkWave=()=>{const w=wave,k=6+w*2+Math.floor(nE/8),q=[];for(let j=0;j<k;j++){const r=Math.random();let t='slime';
         if(n>=5&&r<.25)t='run';else if(n>=15&&r<.4)t='tank';else if(n>=22&&r<.55)t='shield';else if(n>=35&&r<.68)t='split';q.push(t)}
       if(w===WAVES-1&&n>=4)q.push('boss');return q};
-    const ehp=()=>3+n*.25+wave*1.2;
+    const ehp=()=>3+nE*.25+wave*1.2;
     const spawn=(t,x,y)=>{const d=ET[t],h=ehp()*d.hp;E.push({t,x:x??30+Math.random()*340,y:y??40,hp:h,mhp:h,sl:0,wob:Math.random()*6})};
     const goWave=()=>{phase='war';spawnQ=mkWave();spT=0;info=null;beep(700,.1);power();
       const used=grid.filter((g,i)=>g&&i!==motor);if(used.length>=4&&grid.every((g,i)=>!g||pw.has(i)))JOY.pop('全線咬合！','#f8961e','每顆齒輪都接上馬達')};
     const front=()=>{let b=null;for(const e of E)if(e.hp>0&&(!b||e.y>b.y))b=e;return b};
     const hurt=(e,d)=>{const a=ET[e.t].armor||0;e.hp-=Math.max(.2,d-a);if(e.hp<=0&&!e.dead){e.dead=1;gold+=e.t==='boss'?6:1;PX.burst(e.x,e.y,ET[e.t].f,10,150,3);if(e.t==='split')for(const s of[-14,14]){spawn('run',e.x+s,e.y);const m=E[E.length-1];m.hp=m.mhp=ehp()*.4}}};
     const fire=i=>{const g=grid[i],T=TY[g.t],[x,y]=cellXY(i),m=MUL[g.lv];
-      if(T.unit){if(SO.length>=8)return;const gr=g.t==='gru',um=[1,2.1,5.2,10.7,26][g.lv],h=(gr?6+n*.3:3+n*.2)*um;SO.push({t:g.t,x:x+(Math.random()-.5)*20,y:WALL+8,hp:h,mhp:h,dmg:(gr?.6:2.4)*um,cd:0,lv:g.lv,ph:Math.random()*6});PX.txt(x,y-30,gr?'盾兵出動':'猛兵出動',T.f,12);return}
+      if(T.unit){if(SO.length>=8)return;const gr=g.t==='gru',um=[1,2.1,5.2,10.7,26][g.lv],h=(gr?6+nE*.3:3+nE*.2)*um;SO.push({t:g.t,x:x+(Math.random()-.5)*20,y:WALL+8,hp:h,mhp:h,dmg:(gr?.6:2.4)*um,cd:0,lv:g.lv,ph:Math.random()*6});PX.txt(x,y-30,gr?'盾兵出動':'猛兵出動',T.f,12);return}
       const t=front();if(!t)return;
       if(g.t==='zap'){let ts=[t],cur=t;for(let k=0;k<2;k++){const nx=E.filter(e=>e.hp>0&&!ts.includes(e)).sort((a,b)=>hyp(a.x-cur.x,a.y-cur.y)-hyp(b.x-cur.x,b.y-cur.y))[0];if(!nx||hyp(nx.x-cur.x,nx.y-cur.y)>120)break;ts.push(nx);cur=nx}
         B.push({zap:ts.map(e=>[e.x,e.y]),x,y,l:.18});ts.forEach(e=>hurt(e,T.dmg*m));return}
@@ -2154,13 +2174,13 @@ const gears={id:'gears',cat:'act',name:'齒輪工廠',color:'#f8961e',desc:'像�
         if(phase!=='war')return;
         for(let q=1;q<ord.length;q++){const i=ord[q],g=grid[i];if(g.t==='spd')continue;g.tc+=rev(i)*6*dt;
           const shots=Math.floor(g.tc/TY[g.t].per);while(g.sh<shots){g.sh++;g.fl=.08;fire(i)}g.fl=Math.max(0,(g.fl||0)-dt)}
-        if(spawnQ.length&&(spT-=dt)<=0){spT=Math.max(.45,1.3-n*.012);spawn(spawnQ.shift())}
+        if(spawnQ.length&&(spT-=dt)<=0){spT=Math.max(.45,1.3-nE*.012);spawn(spawnQ.shift())}
         for(const o of SO){if(o.hp<=0)continue;let tg=null,bd=1e9;for(const e of E)if(e.hp>0){const dd=hyp(e.x-o.x,e.y-o.y);if(dd<bd){bd=dd;tg=e}}
           o.cd=Math.max(0,o.cd-dt);if(!tg){o.y=Math.min(WALL-14,o.y+20*dt);continue}const rr=ET[tg.t].r+11;
           if(bd>rr){const sp=o.t==='gru'?46:58;o.x+=(tg.x-o.x)/bd*sp*dt;o.y+=(tg.y-o.y)/bd*sp*dt}else if(o.cd<=0){o.cd=o.t==='gru'?.7:.9;hurt(tg,o.dmg);o.sw=.15;if(o.t==='bru')PX.burst(tg.x,tg.y,'#ffd166',5,90,2)}
           o.sw=Math.max(0,(o.sw||0)-dt)}
-        for(const e of E){if(e.hp<=0)continue;const d=ET[e.t];e.sl=Math.max(0,e.sl-dt);const v=(22+n*.2)*d.sp*(e.sl>0?.55:1);
-          const bl=SO.find(o=>o.hp>0&&hyp(o.x-e.x,o.y-e.y)<d.r+13);if(bl){bl.hp-=(1+n*.06+wave*.3)*(e.t==='boss'?3:e.t==='tank'?1.6:1)*dt;if(bl.hp<=0)PX.burst(bl.x,bl.y,'#9fb4d0',8,120,2)}else e.y+=v*dt;e.x+=Math.sin(A.t*2+e.wob)*8*dt;
+        for(const e of E){if(e.hp<=0)continue;const d=ET[e.t];e.sl=Math.max(0,e.sl-dt);const v=(22+nE*.2)*d.sp*(e.sl>0?.55:1);
+          const bl=SO.find(o=>o.hp>0&&hyp(o.x-e.x,o.y-e.y)<d.r+13);if(bl){bl.hp-=(1+nE*.06+wave*.3)*(e.t==='boss'?3:e.t==='tank'?1.6:1)*dt;if(bl.hp<=0)PX.burst(bl.x,bl.y,'#9fb4d0',8,120,2)}else e.y+=v*dt;e.x+=Math.sin(A.t*2+e.wob)*8*dt;
           if(e.y>WALL-d.r){e.hp=0;e.dead=1;const dm=e.t==='boss'?3:1;fhp-=dm;PX.burst(e.x,WALL,'#ff6f61',14,160,3);beep(150,.1,'sine',.05)}}
         for(const b of B){if(b.zap){b.l-=dt;continue}const t=b.tg;if(t&&t.hp>0){b.tx=t.x;b.ty=t.y}const dx=b.tx-b.x,dy=b.ty-b.y,d=hyp(dx,dy),s=b.v*dt;
           if(d<=s+4){b.hit=1;if(b.t==='can'){PX.ring(b.tx,b.ty,'#ff8c5a',38);for(const e of E)if(e.hp>0&&hyp(e.x-b.tx,e.y-b.ty)<40)hurt(e,b.d)}else if(t&&t.hp>0){hurt(t,b.d);if(b.t==='ice')t.sl=1.6}}
@@ -2219,7 +2239,7 @@ const gears={id:'gears',cat:'act',name:'齒輪工廠',color:'#f8961e',desc:'像�
           gearAt(c,drag.x,drag.y-10,TEETH[g.lv],TY[g.t].f,g.t==='spd'?'s':'w',A.t,1.05);gearLabel(c,drag.x,drag.y-10,g,-1)}
       }};
     const A=arena(el,H);
-    const mkPreview=()=>{const k=6+wave*2+Math.floor(n/8);const t=[];if(n>=5)t.push('快腿');if(n>=15)t.push('坦克');if(n>=22)t.push('盾兵');if(n>=35)t.push('分裂');if(wave===WAVES-1&&n>=4)t.push('頭目');return`下一波 約 ${k} 隻${t.length?'：'+t.join('、'):''}`};
+    const mkPreview=()=>{const k=6+wave*2+Math.floor(nE/8);const t=[];if(n>=5)t.push('快腿');if(n>=15)t.push('坦克');if(n>=22)t.push('盾兵');if(n>=35)t.push('分裂');if(wave===WAVES-1&&n>=4)t.push('頭目');return`下一波 約 ${k} 隻${t.length?'：'+t.join('、'):''}`};
     function gearIcon(c,x,y,t,s=1){if(ICON[t])SP.icon(c,ICON[t],x,y,17*s);
       else if(t==='ice'){c.strokeStyle='#fff';c.lineWidth=2.2*s;for(let k=0;k<3;k++){const a=k*1.047;c.beginPath();c.moveTo(x+Math.cos(a)*7*s,y+Math.sin(a)*7*s);c.lineTo(x-Math.cos(a)*7*s,y-Math.sin(a)*7*s);c.stroke()}}
       else SP.poly(c,[[x+2*s,y-8*s],[x-5*s,y+1],[x-1,y+1],[x-3*s,y+8*s],[x+5*s,y-2],[x+1,y-2]],'#ffe66d','#0a1222',1.5)}
@@ -2247,11 +2267,11 @@ function gearAt(c,x,y,T,col,kind,a,s){const b=gearSprite(T,col,kind);c.save();c.
 /* 7 射箭對決 */
 const archery={id:'archery',cat:'act',name:'射箭對決',color:'#8ac926',desc:'開打前挑武器（弓：射得遠、矛：傷害高但飛不遠、飛斧：旋轉著飛，容易打中）和一件防具（頭盔：擋一次爆頭；盔甲：多 1 格血）。輪流出手，往後拉瞄準、放開射出，射中頭部傷害加倍，先把對手血量打光就贏。注意風向和中間的木牆。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><path d="M18 20Q34 38 18 56" fill="none" stroke="#8ac926" stroke-width="4"/><path d="M18 38H58" stroke="#dfeaf7" stroke-width="3"/><path d="M58 38L50 33V43Z" fill="#dfeaf7"/>',
-  start(n,el,ui){
-    const r=rng(n*503+2),grav=500,wind=n<6?0:(r()-0.5)*(40+n*3);
+  start(n,el,ui){const nE=AE(n);
+    const r=rng(n*503+2),grav=500,wind=n<6?0:(r()-0.5)*(40+nE*3);
     /* 對照原作 Archery Clash!：回合對射、爆頭、弓／矛／斧多種武器、頭盔與盔甲；強化：可射碎的木牆掩體 */
     const WP={'弓':{sp:720,g:500,b:1,h:2,tol:9},'矛':{sp:560,g:560,b:2,h:3,tol:9},'斧':{sp:640,g:620,b:1,h:2,tol:15}};
-    const P={x:60,y:470,hp:3,w:'弓',helm:0},Q={x:250+r()*100,y:300+r()*190,hp:3+Math.floor(n/15),w:n<5?'弓':['弓','矛','斧'][Math.floor(r()*3)],helm:n>=5&&r()<.5?1:0},qmax0=Q.hp;let qmax=Q.hp,pmax=3;let turn='pick',ar=null,wait=0,msg='',pw='弓',pg='頭盔';
+    const P={x:60,y:470,hp:3,w:'弓',helm:0},Q={x:250+r()*100,y:300+r()*190,hp:3+Math.floor(nE/15),w:n<5?'弓':['弓','矛','斧'][Math.floor(r()*3)],helm:n>=5&&r()<.5?1:0},qmax0=Q.hp;let qmax=Q.hp,pmax=3;let turn='pick',ar=null,wait=0,msg='',pw='弓',pg='頭盔';
     if(n>=15&&r()<.5){Q.hp++;qmax++}
     const WALL=n>=10?{x:(P.x+Q.x)/2,y:Math.max(P.y,Q.y)-70,hp:2}:null;
     const sim=(s,dt)=>{s.vx+=wind*dt;s.vy+=(s.g||grav)*dt;s.x+=s.vx*dt;s.y+=s.vy*dt};
@@ -2274,7 +2294,7 @@ const archery={id:'archery',cat:'act',name:'射箭對決',color:'#8ac926',desc:'
             if(ar.y>600||ar.x<-50||ar.x>450){msg='沒射中';ar=null;break}}
           if(!ar){if(Q.hp<=0)return A.end(ui,true,lvStars(P.hp,pmax,2),`你還剩 ${P.hp} 格血`);if(P.hp<=0)return A.end(ui,false,0,'多算一下風和高度','你被擊倒了');
             turn=turn==='me'?'foe':'me';wait=0.8}}
-        else if(turn==='foe'&&(wait-=dt)<=0){const T=(Q.w==='矛'?1.1:0.9)+Math.random()*0.4,err=Math.max(0.03,0.2-n*0.003),G2=WP[Q.w].g;
+        else if(turn==='foe'&&(wait-=dt)<=0){const T=(Q.w==='矛'?1.1:0.9)+Math.random()*0.4,err=Math.max(0.03,0.2-nE*0.003),G2=WP[Q.w].g;
           const dx=P.x-Q.x,dy=(P.y-20)-(Q.y-20);let vx=dx/T-wind*T/2,vy=(dy-0.5*G2*T*T)/T;vx*=1+(Math.random()-0.5)*err*2;vy*=1+(Math.random()-0.5)*err*2;
           if(WALL&&WALL.hp>0&&Math.random()<.5)vy-=120;ar={x:Q.x,y:Q.y-20,vx,vy,who:'foe',g:G2,tol:WP[Q.w].tol,w:Q.w};turn='wait'}
         if(turn==='wait'&&!ar){turn='me';deal()}
@@ -2313,14 +2333,14 @@ const archery={id:'archery',cat:'act',name:'射箭對決',color:'#8ac926',desc:'
 /* 8 王者之路 */
 const kings={id:'kings',cat:'act',name:'王者之路',color:'#ff6f61',desc:'先選職業：戰士血厚、盜賊會爆擊、法師必殺充得快還能冰凍怪物。怪物出招前會亮起左或右的警示，往反方向滑開閃避；牠喘氣的時候點螢幕攻擊。集滿能量按「必殺」。每打倒一隻怪物挑一件戰利品，打倒這關所有怪物就過關。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><circle cx="38" cy="36" r="18" fill="#7a3d8c"/><circle cx="31" cy="32" r="4" fill="#ffd166"/><circle cx="45" cy="32" r="4" fill="#ffd166"/><path d="M14 60L30 46" stroke="#dfeaf7" stroke-width="5" stroke-linecap="round"/>',
-  start(n,el,ui){
-    const count=1+Math.floor(n/10),mods=[];/* v24 工坊升級＋怪物招式 */const pk=k=>PK('kings',k);const MT={feint:'假動作：出招方向可能臨時換邊',double:'連擊：打完會馬上再來一下',rage:'暴怒：半血以下出招更快'};
+  start(n,el,ui){const nE=AE(n);
+    const count=Math.min(8,1+Math.floor(nE/10)),mods=[];/* v24 工坊升級＋怪物招式 */const pk=k=>PK('kings',k);const MT={feint:'假動作：出招方向可能臨時換邊',double:'連擊：打完會馬上再來一下',rage:'暴怒：半血以下出招更快'};
     let ds=0,k=0,hp=10+pk('hp')*2,en=0,st='idle',tm=1.2,side=0,dodge=0,flash=0,shake=0,txt='';
     /* 對照原作 Path of Kings（原 Way of Kings）：閃避＋攻擊＋技能、戰士／盜賊／法師流派、打怪掉裝備 */
     let ph='class',cls=null,mhp=hp,atkB=0,crit=0,enB=1,loot=[],frz=0;
     const CLS=[{k:'戰士',ic:'劍',c:'#ff6f61',d:'血量 +4、必殺傷害 ×1.5',fx:()=>{mhp+=4;hp=mhp}},{k:'盜賊',ic:'弓',c:'#8ac926',d:'25% 爆擊、閃開時多充能',fx:()=>{crit=.25}},{k:'法師',ic:'法',c:'#b388ff',d:'能量 +40%、必殺冰凍 3 秒',fx:()=>{enB=1.4}}];
     const LOOT=[{k:'利刃',ic:'劍',d:'攻擊 +1',fx:()=>atkB++},{k:'護甲',ic:'盾',d:'血量上限 +2 並回滿',fx:()=>{mhp+=2;hp=mhp}},{k:'能量戒',ic:'速',d:'能量獲得 +25%',fx:()=>enB+=.25},{k:'回復藥',ic:'藥水',d:'回 5 格血',fx:()=>hp=Math.min(mhp,hp+5)},{k:'爆擊手套',ic:'斧',d:'爆擊率 +15%',fx:()=>crit+=.15}];
-    const mk=i=>{const m=1+n*0.06+i*0.15;return{hp:Math.round(20*m),mhp:Math.round(20*m),wind:Math.max(0.45,1.0-n*0.009),ty:[null,n>=10?'feint':null,n>=20?'double':null,n>=30?'rage':null][Math.min(3,Math.floor(Math.random()*4))],col:pick(Math.random,['#7a3d8c','#2e7d6f','#9c3b3b','#3b5a9c'])}};
+    const mk=i=>{const m=1+nE*0.06+i*0.15;return{hp:Math.round(20*m),mhp:Math.round(20*m),wind:Math.max(0.45,1.0-nE*0.009),ty:[null,n>=10?'feint':null,n>=20?'double':null,n>=30?'rage':null][Math.min(3,Math.floor(Math.random()*4))],col:pick(Math.random,['#7a3d8c','#2e7d6f','#9c3b3b','#3b5a9c'])}};
     for(let i=0;i<count;i++)mods.push(mk(i));
     // v18：第3章起部位破壞（連續打中 8 下打碎星角，巨獸暈眩 3 秒）
     let combo=0;const BREAK=n>=20;
@@ -2345,7 +2365,7 @@ const kings={id:'kings',cat:'act',name:'王者之路',color:'#ff6f61',desc:'先�
         else if(st==='wind'&&m.ty==='feint'&&!m.ff&&tm<m.wind*.45&&tm>.15){m.ff=1;if(Math.random()<.45){side=-side;dodge=0;txt='假動作！';beep(420,0.06,'square',0.04)}}
         else if(st==='wind'&&tm<=0){if(parry){parry=0;m.hp-=6;txt='彈反！';PX.burst(200,300,'#9be7ff',26,240,4);PX.txt(200,240,'彈反 -6','#9be7ff',28);beep(1200,0.15,'square',0.05);st='idle';tm=1.2;return}
           if(jd&&dodge===-side){jd=0;en=Math.min(1,en+.5);JOY.pop('完美閃避！','#7dd8ff','子彈時間：能量 +50%')}
-          if((dodge!==-side||dodge===0)&&pk('guard')&&Math.random()<.12*pk('guard')){txt='格擋！';beep(900,0.06)}else if(dodge!==-side||dodge===0){hp-=2;shake=0.3;txt='被打中了';ds=0;combo=0;beep(120,0.2,'sine',0.07)}else{txt='閃開了！';en=Math.min(1,en+(0.2+.05*pk('charge')+(cls&&cls.k==='盜賊'?.1:0))*enB);if(++ds%3===0){en=1;JOY.pop(`完美閃避 ×${ds}`,'#ff6f61','必殺技直接充滿')}}st='idle';tm=Math.max(0.7,1.4-n*0.01);if(m.ty==='double'&&!m.dbl){m.dbl=1;st='wind';side=Math.random()<0.5?-1:1;dodge=0;tm=m.wind*.8;txt='連擊！'}else m.dbl=0;
+          if((dodge!==-side||dodge===0)&&pk('guard')&&Math.random()<.12*pk('guard')){txt='格擋！';beep(900,0.06)}else if(dodge!==-side||dodge===0){hp-=2;shake=0.3;txt='被打中了';ds=0;combo=0;beep(120,0.2,'sine',0.07)}else{txt='閃開了！';en=Math.min(1,en+(0.2+.05*pk('charge')+(cls&&cls.k==='盜賊'?.1:0))*enB);if(++ds%3===0){en=1;JOY.pop(`完美閃避 ×${ds}`,'#ff6f61','必殺技直接充滿')}}st='idle';tm=Math.max(0.7,1.4-nE*0.01);if(m.ty==='double'&&!m.dbl){m.dbl=1;st='wind';side=Math.random()<0.5?-1:1;dodge=0;tm=m.wind*.8;txt='連擊！'}else m.dbl=0;
           if(hp<=0)A.end(ui,false,0,`打到第 ${k+1} 隻怪物`,'你倒下了')}
       },
       draw(c){
@@ -2376,9 +2396,9 @@ const kings={id:'kings',cat:'act',name:'王者之路',color:'#ff6f61',desc:'先�
    強化：空中可操控方向（慣性＋重力）、落點預測圈、中央終點泳池可以直接跳進去、扭轉水道、飛躍跳台、斷橋。 */
 const SLR=2.3,SLPH=1.42,SLPOOL=11.5,SLG=16,SLGA=15;
 function slGen(n){
-  const r=rng(n*97+4),V=S3.V;
-  const laps=Math.min(5.5,2.3+n*.055),Rs=34+Math.min(8,n*.13),Re=18,Th=laps*Math.PI*2;
-  const k1=1.5+r()*1.4,p1=r()*6.3,k2=3+r()*2.4,p2=r()*6.3,A1=3+Math.min(4,n*.07),A2=1+Math.min(2.5,n*.05);
+  const nE=AE(n),r=rng(n*97+4),V=S3.V;
+  const laps=Math.min(n<60?5.5:6.8,2.3+nE*.055),Rs=34+Math.min(n<60?8:10,nE*.13),Re=18,Th=laps*Math.PI*2;
+  const k1=1.5+r()*1.4,p1=r()*6.3,k2=3+r()*2.4,p2=r()*6.3,A1=3+Math.min(n<60?4:5,nE*.07),A2=1+Math.min(n<60?2.5:3.2,nE*.05);
   const raw=[];
   for(let th=0;th<=Th;th+=.003){const f=th/Th,fd=Math.min(1,th/1.5)*Math.min(1,(Th-th)/1.5),rad=Math.max(16.5,Rs+(Re-Rs)*f+(A1*Math.sin(k1*th+p1)+A2*Math.sin(k2*th+p2))*fd);raw.push([Math.cos(th)*rad,Math.sin(th)*rad])}
   /* 最後一段轉進中央泳池 */
@@ -2408,7 +2428,7 @@ function slGen(n){
   /* 傾斜：彎道自動內傾＋扭轉水道（第 2 章起） */
   const B=new Float32Array(N),tw=new Uint8Array(N);
   for(let i=0;i<N;i++)B[i]=Math.max(-.55,Math.min(.55,Math.atan(17*17*K[i]/SLG)*.55));
-  if(n>=10){const cnt=Math.min(4,1+Math.floor((n-10)/12));for(let q=0;q<cnt;q++){const s0=60+Math.floor(r()*(N-160)),L=40;for(let i=s0;i<s0+L&&i<N;i++){const e=Math.sin((i-s0)/L*Math.PI);B[i]+=.8*e*Math.sin((i-s0)/L*Math.PI*3);tw[i]=1}}}
+  if(n>=10){const cnt=Math.min(n<60?4:6,1+Math.floor((nE-10)/12));for(let q=0;q<cnt;q++){const s0=60+Math.floor(r()*(N-160)),L=40;for(let i=s0;i<s0+L&&i<N;i++){const e=Math.sin((i-s0)/L*Math.PI);B[i]+=.8*e*Math.sin((i-s0)/L*Math.PI*3);tw[i]=1}}}
   for(const [k,s0,L] of FEAT)if(k===4)for(let i=s0;i<s0+L;i++){const e=Math.sin((i-s0)/L*Math.PI);B[i]=1.05*e*Math.sin((i-s0)/L*Math.PI*4)}else if(k===3||k===1)for(let i=s0;i<s0+L;i++)B[i]*=.3;
   {const b2=B.slice();for(let i=3;i<N-3;i++){let a=0;for(let k=-3;k<=3;k++)a+=b2[i+k];B[i]=a/7}}
   const PH=new Float32Array(N).fill(SLPH);for(let i=0;i<N;i++)PH[i]=FT[i]===1?Math.PI:FT[i]===4?1.95:SLPH;
@@ -2416,8 +2436,8 @@ function slGen(n){
   /* 斷橋（第 4 章起）、飛躍跳台（第 3 章起）、加速墊、逆流減速墊 */
   const gap=new Uint8Array(N),kick=new Uint8Array(N),pad=new Int8Array(N);
   const busy=i=>{for(let k=i-14;k<i+14;k++)if(k>=0&&k<N&&(gap[k]||kick[k]||pad[k]||tw[k]||FT[k]))return true;return false};
-  if(n>=30){const cnt=n>=45?2:1;for(let q=0,tries=0;q<cnt&&tries<80;tries++){const i=80+Math.floor(r()*(N-200));if(busy(i)||sl[i]<.12)continue;const g=5+Math.floor(n/25);kick[i-1]=2;for(let k=i;k<i+g;k++)gap[k]=1;q++}}
-  if(n>=20){const cnt=1+Math.floor((n-20)/15);for(let q=0,tries=0;q<cnt&&tries<80;tries++){const i=60+Math.floor(r()*(N-140));if(busy(i))continue;kick[i]=1;q++}}
+  if(n>=30){const cnt=n>=45?2:1;for(let q=0,tries=0;q<cnt&&tries<80;tries++){const i=80+Math.floor(r()*(N-200));if(busy(i)||sl[i]<.12)continue;const g=5+Math.floor(nE/25);kick[i-1]=2;for(let k=i;k<i+g;k++)gap[k]=1;q++}}
+  if(n>=20){const cnt=Math.min(7,1+Math.floor((nE-20)/15));for(let q=0,tries=0;q<cnt&&tries<80;tries++){const i=60+Math.floor(r()*(N-140));if(busy(i))continue;kick[i]=1;q++}}
   for(let i=40;i<N-40;i+=70+Math.floor(r()*45))if(!busy(i))pad[i]=1;
   if(n>=4)for(let i=95;i<N-40;i+=110+Math.floor(r()*70))if(!busy(i))pad[i]=r()<.5?-2:2;
   /* 空間格子：找落點 */
@@ -2678,7 +2698,7 @@ const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'3D �
 /* 10 怪物倖存者 */
 const survivor={id:'survivor',cat:'act',name:'怪物倖存者',color:'#8ac926',desc:'拖動移動，會自動射擊最近的怪物。撿綠色寶石升級，三選一拿新武器（飛刀、旋轉斧、雷擊、聖水）或能力。武器升到 5 級、又拿過搭配的能力，就會進化成超武。半途會出現頭目，打倒牠開寶箱。撐過時間就過關。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><circle cx="38" cy="38" r="7" fill="#9be7ff"/><g fill="#ff6f61"><circle cx="16" cy="18" r="5"/><circle cx="60" cy="22" r="5"/><circle cx="18" cy="58" r="5"/><circle cx="58" cy="56" r="5"/></g><path d="M44 34L56 24" stroke="#ffd166" stroke-width="3"/>',
-  start(n,el,ui){
+  start(n,el,ui){const nE=AE(n);
     const T=Math.min(45+n,110);let p={x:0,y:0,hp:6,mhp:6,inv:0},E=[],B=[],X=[],xp=0,need=5,lv=1,cd=0,sp=0,pick3=null;
     const S={rate:0.6,dmg:1,multi:1,speed:130,mag:45};let zap=0;
     /* v24 工坊升級＋新怪物行為 */const pk=k=>PK('survivor',k);S.rate*=1-.08*pk('rate');p.mhp+=pk('hp');p.hp=p.mhp;S.mag*=1+.25*pk('mag');S.speed*=1+.06*pk('spd');const pierce=pk('pierce');let regT=0,EB=[];
@@ -2703,7 +2723,7 @@ const survivor={id:'survivor',cat:'act',name:'怪物倖存者',color:'#8ac926',d
         if(A.ptr.down){const dx=A.ptr.x-A.ptr.sx,dy=A.ptr.y-A.ptr.sy,d=hyp(dx,dy);if(d>6){face=[dx/d,dy/d];p.x+=dx/d*S.speed*Math.min(1,d/40)*dt;p.y+=dy/d*S.speed*Math.min(1,d/40)*dt}}
         p.inv=Math.max(0,p.inv-dt);
         if(storm){sa+=dt*4;for(let k=0;k<3;k++){const bx=p.x+Math.cos(sa+k*2.094)*62,by=p.y+Math.sin(sa+k*2.094)*62;for(const e of E)if(e.hp>0&&hyp(e.x-bx,e.y-by)<e.r+10){e.hp-=S.dmg*3*dt*4}}}
-        if((sp-=dt)<=0){sp=Math.max(0.12,0.9-A.t*0.008-n*0.006);const a=Math.random()*7,big=Math.random()<0.1+n*0.003;const gold=!big&&Math.random()<0.04;const ty=big||gold?'':n>=30&&Math.random()<.14?'split':n>=20&&Math.random()<.14?'shoot':n>=10&&Math.random()<.18?'dash':'';E.push({ty,st:Math.random()*3,x:p.x+Math.cos(a)*380,y:p.y+Math.sin(a)*380,hp:big?4+n*0.15:gold?3+n*0.06:1+n*0.04+A.t*0.01,sp:big?40:55+Math.random()*25+n*0.4,r:big?16:10,gold})}
+        if((sp-=dt)<=0){sp=Math.max(0.12,0.9-A.t*0.008-nE*0.006);const a=Math.random()*7,big=Math.random()<0.1+nE*0.003;const gold=!big&&Math.random()<0.04;const ty=big||gold?'':n>=30&&Math.random()<.14?'split':n>=20&&Math.random()<.14?'shoot':n>=10&&Math.random()<.18?'dash':'';E.push({ty,st:Math.random()*3,x:p.x+Math.cos(a)*380,y:p.y+Math.sin(a)*380,hp:big?4+nE*0.15:gold?3+nE*0.06:1+nE*0.04+A.t*0.01,sp:big?40:55+Math.random()*25+nE*0.4,r:big?16:10,gold})}
         if((cd-=dt)<=0&&E.length){cd=S.rate;const ts=E.slice().sort((a,b)=>hyp(a.x-p.x,a.y-p.y)-hyp(b.x-p.x,b.y-p.y)).slice(0,S.multi);
           ts.forEach(t=>{const d=hyp(t.x-p.x,t.y-p.y);if(d<320)B.push({x:p.x,y:p.y,vx:(t.x-p.x)/d*420,vy:(t.y-p.y)/d*420,l:0.9})})}
         for(const k in W){const L=W[k],ev=EV[k];WT[k]=(WT[k]||0)-dt;if(WT[k]>0)continue;
@@ -2713,7 +2733,7 @@ const survivor={id:'survivor',cat:'act',name:'怪物倖存者',color:'#8ac926',d
           if(k==='holy'){WT[k]=ev?1.2:3-.25*L;const a=Math.random()*7,dd=ev?0:60+Math.random()*80;HP2.push({x:p.x+Math.cos(a)*dd,y:p.y+Math.sin(a)*dd,r:(ev?90:40)+6*L,l:ev?3:2,dm:(ev?6:3)+L})}}
         for(const a of AX){a.vy+=600*dt;a.x+=a.vx*dt;a.y+=a.vy*dt;a.l-=dt;for(const e of E)if(e.hp>0&&!a.hs.has(e)&&hyp(e.x-a.x,e.y-a.y)<e.r+a.r){a.hs.add(e);hitE(e,a.dm)}}AX=AX.filter(a=>a.l>0);
         for(const h of HP2){h.l-=dt;for(const e of E)if(hyp(e.x-h.x,e.y-h.y)<h.r)hitE(e,h.dm*dt)}HP2=HP2.filter(h=>h.l>0);ZP=ZP.filter(z=>(z.l-=dt)>0);
-        if(!bossDone&&A.t>=T*.6){bossDone=true;const a=Math.random()*7;boss={x:p.x+Math.cos(a)*300,y:p.y+Math.sin(a)*300,hp:30+n*2.5,mhp:30+n*2.5,sp:48,r:28,boss:1,ty:''};E.push(boss);JOY.pop('頭目出現！','#ff4d5e','打倒牠會掉寶箱')}
+        if(!bossDone&&A.t>=T*.6){bossDone=true;const a=Math.random()*7;boss={x:p.x+Math.cos(a)*300,y:p.y+Math.sin(a)*300,hp:30+nE*2.5,mhp:30+nE*2.5,sp:48,r:28,boss:1,ty:''};E.push(boss);JOY.pop('頭目出現！','#ff4d5e','打倒牠會掉寶箱')}
         if(boss&&boss.hp<=0){chest={x:boss.x,y:boss.y};boss=null;PX.txt(200,260,'頭目倒下！撿寶箱','#ffd166',20)}
         if(chest&&hyp(chest.x-p.x,chest.y-p.y)<22){chest=null;const ks=Object.keys(W);if(ks.length){const k=pick(Math.random,ks);W[k]=Math.max(5,W[k]);cntU[WD[k].pas]=(cntU[WD[k].pas]||0)+1;chkEv();if(!EV[k]){EV[k]=1;JOY.pop('寶箱：'+WD[k].ev+'！','#ffd166','直接進化')}}else{S.dmg+=2;S.multi++;JOY.pop('寶箱！','#ffd166','傷害 +2、多一發')}beep(1320,0.3,'sine',0.06)}
         for(const b of B){b.x+=b.vx*dt;b.y+=b.vy*dt;b.l-=dt;for(const e of E)if(e.hp>0&&!(b.hs&&b.hs.has(e))&&hyp(e.x-b.x,e.y-b.y)<e.r+4){e.hp-=b.dm||S.dmg;(b.hs||(b.hs=new Set())).add(e);if(b.hs.size>pierce+(b.kn?2:0))b.l=0;if(e.hp<=0&&e.ty==='split')for(let k=0;k<2;k++)E.push({x:e.x+(k?9:-9),y:e.y,hp:1,sp:90,r:7,ty:''});if(e.hp<=0){X.push({x:e.x,y:e.y});if(e.gold){for(let k=0;k<6;k++)X.push({x:e.x+(Math.random()-.5)*40,y:e.y+(Math.random()-.5)*40});p.hp=Math.min(p.mhp,p.hp+1);PX.txt(200,280,'金色史萊姆！寶石大放送','#ffd166',18);beep(1175,0.12,'sine',0.05)}PX.burst(e.x+200-p.x,e.y+320-p.y,'#ff9f80',6,110,2.5);beep(600,0.03,'sine',0.03)}break}}
@@ -2760,11 +2780,11 @@ const survivor={id:'survivor',cat:'act',name:'怪物倖存者',color:'#8ac926',d
 /* 11 彈球爆破 */
 const blast={id:'blast',cat:'act',name:'彈球爆破',color:'#ff9fd2',desc:'左右拖動砲台，會自動往上射擊。球上的數字打到 0 會裂成兩顆小球，全部打爆就過關；被球砸到會扣一條命。第 4 關起，清完場會出現頭目巨球，打爆後裂成三顆更快的球。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><circle cx="30" cy="28" r="13" fill="#ff9fd2"/><text x="30" y="32" font-size="11" font-weight="700" text-anchor="middle" fill="#2a0f14">24</text><circle cx="54" cy="40" r="7" fill="#ffd166"/><rect x="30" y="56" width="18" height="9" rx="3" fill="#4cc9f0"/><path d="M39 52V44" stroke="#ffd166" stroke-width="3" stroke-dasharray="3 3"/>',
-  start(n,el,ui){
+  start(n,el,ui){const nE=AE(n);
     /* v24 工坊升級＋隕石種類（之字、治療、三裂） */const pk=k=>PK('blast',k);const LM=3+pk('lives');
     const r=rng(n*331+6);let cx=200,B=[],S=[],cd=0,lives=LM,inv=0,queue=[],laser=0,HT=[];
-    const cnt=1+Math.floor(n/8),base=6+n*1.6;
-    for(let i=0;i<cnt;i++)queue.push({t:i*4,size:Math.min(4,1+Math.floor(r()*2)+Math.floor(n/15)),hp:0,c:pick(r,['#ff9fd2','#ffd166','#4cc9f0','#8ac926','#b388ff','#f8961e'])});
+    const cnt=Math.min(12,1+Math.floor(nE/8)),base=6+nE*1.6;
+    for(let i=0;i<cnt;i++)queue.push({t:i*4,size:Math.min(4,1+Math.floor(r()*2)+Math.floor(nE/15)),hp:0,c:pick(r,['#ff9fd2','#ffd166','#4cc9f0','#8ac926','#b388ff','#f8961e'])});
     queue.forEach(q=>{q.hp=Math.round(base*q.size*(0.7+r()*0.6));const z=r();q.ty=n>=10&&z<.15?'zig':n>=20&&z<.27?'heal':n>=30&&z<.37?'tri':''});
     /* v21 企劃②：金屬護甲隕石（第 2 章起），要先打破護甲才會扣數字 */
     if(n>=10)queue.forEach(q=>{if(r()<.35)q.arm=Math.round(q.hp*.35)});
@@ -2821,8 +2841,8 @@ const blast={id:'blast',cat:'act',name:'彈球爆破',color:'#ff9fd2',desc:'左�
 const ITEMS=[{k:'劍',w:1,h:2,f:'#4cc9f0',cd:1.2,dmg:3},{k:'弓',w:2,h:1,f:'#ffd166',cd:0.8,dmg:2},{k:'盾',w:2,h:2,f:'#b388ff',arm:1},{k:'炸彈',w:1,h:1,f:'#ff6f61',cd:4,dmg:9},{k:'磨刀石',w:1,h:1,f:'#7d93b0',buff:1},{k:'藥水',w:1,h:1,f:'#8ac926',cd:5,heal:3},{k:'斧',w:2,h:2,f:'#f8961e',cd:2,dmg:7}];
 const bag={id:'bag',cat:'act',name:'背包戰鬥',color:'#f8961e',desc:'每波打完拿金幣逛商店：買裝備拖進背包排好位置，按「刷新」換一批，拖出背包可以賣掉換回一半的錢。兩件相同等級的同款武器疊在一起會合成升級（最高 3 級）。戰鬥中也能隨時重排。武器會自動攻擊，磨刀石讓相鄰武器更痛，盾牌減少受到的傷害。打完所有波次就贏。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><rect x="14" y="24" width="48" height="38" rx="6" fill="#7a4a2a"/><rect x="18" y="28" width="8" height="18" rx="2" fill="#4cc9f0"/><rect x="30" y="28" width="16" height="16" rx="3" fill="#b388ff"/><rect x="50" y="28" width="8" height="8" rx="2" fill="#ff6f61"/><path d="M28 24V16H48V24" fill="none" stroke="#7a4a2a" stroke-width="4"/>',
-  start(n,el,ui){
-    let GW=5,GH=3,cs=60,ox=50,oy=430;const waves=3+Math.floor(n/10);
+  start(n,el,ui){const nE=AE(n);
+    let GW=5,GH=3,cs=60,ox=50,oy=430;const waves=Math.min(9,3+Math.floor(nE/10));
     /* v24 工坊升級＋敵人各有絕招 */const pk=k=>PK('bag',k);const FAB={'史萊姆':'再生：每 5 秒回 8% 血','骷髏':'骨盾：每次受傷少 1 點','狼人':'狂暴：半血以下出手變快','石像':'石化：每 6 秒凍住你一件武器','火蜥蜴':'灼燒：每秒燒你 1 點血'};
     /* 對照原作 Bag Fight：金幣商店（買、賣、刷新）、同款合成升階、戰鬥中可重排 */let gold=8;const PRICE=it=>it.expand?5:it.w*it.h>=4?4:it.w*it.h>=2?3:2;
     let placed=[{...ITEMS[0],x:0,y:0,t:0}],offer=[],phase='shop',wave=0,hp=30+pk('hp')*6,mhp=30+pk('hp')*6,foe=null,drag=null,pickd=false,fx=[];
@@ -2836,7 +2856,7 @@ const bag={id:'bag',cat:'act',name:'背包戰鬥',color:'#f8961e',desc:'每波�
     const fits=(it,x,y,skip)=>{if(x<0||y<0||x+it.w>GW||y+it.h>GH)return false;const o=occ(skip);for(let dy=0;dy<it.h;dy++)for(let dx=0;dx<it.w;dx++)if(o[(y+dy)*GW+x+dx])return false;return true};
     const adj=(a,b)=>!(a.x+a.w<b.x||b.x+b.w<a.x||a.y+a.h<b.y||b.y+b.h<a.y)&&!((a.x+a.w===b.x||b.x+b.w===a.x)&&(a.y+a.h===b.y||b.y+b.h===a.y));
     const buff=it=>placed.filter(o=>o.buff&&adj(o,it)).length*2;
-    const startWave=()=>{const m=1+n*0.05+wave*0.35;foe={hp:Math.round(25*m),mhp:Math.round(25*m),at:2+n*0.06+wave*0.5,cd:1.5,k:pick(Math.random,n<10?['史萊姆','骷髏','狼人']:['史萊姆','骷髏','狼人','石像','火蜥蜴']),ab:0,rg:5,st:6};phase='fight';placed.forEach(i=>i.t=i.cd||0);
+    const startWave=()=>{const m=1+nE*0.05+wave*0.35;foe={hp:Math.round(25*m),mhp:Math.round(25*m),at:2+nE*0.06+wave*0.5,cd:1.5,k:pick(Math.random,n<10?['史萊姆','骷髏','狼人']:['史萊姆','骷髏','狼人','石像','火蜥蜴']),ab:0,rg:5,st:6};phase='fight';placed.forEach(i=>i.t=i.cd||0);
       /* v21 企劃③：煉金爆破套裝（炸彈＋藥水＋磨刀石，第 3 章起） */
       if(n>=20&&['炸彈','藥水','磨刀石'].every(k=>placed.some(i=>i.k===k))){foe.hp-=foe.mhp*.3;foe.fl=.4;PX.burst(290,128,'#ff8a3c',36,240,5);JOY.pop('煉金爆破流！','#ff8a3c','開場丟出連環燃燒彈')}};
     const A=arena(el,{
@@ -2871,7 +2891,7 @@ const bag={id:'bag',cat:'act',name:'背包戰鬥',color:'#f8961e',desc:'每波�
         if(foe.k==='火蜥蜴'){foe.bn=(foe.bn||0)+dt;if(foe.bn>=1){foe.bn=0;hp-=1;fx.push({t:'灼燒 -1',x:70,y:170,l:.5,c:'#ff8a3c'})}}
         foe.cd-=dt;if(foe.cd<=0){foe.cd=foe.k==='狼人'&&foe.hp<foe.mhp/2?.95:1.5;const d=Math.max(1,foe.at-arm);hp-=d;fx.push({t:`-${Math.round(d)}`,x:90,y:150,l:0.6,c:'#ff6f61'})}
         if(hp<=0)return A.end(ui,false,0,`撐到第 ${wave+1} / ${waves} 波`,'背包英雄倒下了');
-        if(foe.hp<=0){wave++;beep(880,0.15);if(wave>=waves)return A.end(ui,true,lvStars(hp/mhp,0.6,0.3),`打完 ${waves} 波，剩 ${Math.round(hp)} 血`);hp=Math.min(mhp,hp+6+pk('rest')*3);const earn=5+wave+Math.floor(n/10);gold+=earn;JOY.pop(`+${earn} 金幣`,'#ffd166','去商店補貨');phase='shop';newOffer()}
+        if(foe.hp<=0){wave++;beep(880,0.15);if(wave>=waves)return A.end(ui,true,lvStars(hp/mhp,0.6,0.3),`打完 ${waves} 波，剩 ${Math.round(hp)} 血`);hp=Math.min(mhp,hp+6+pk('rest')*3);const earn=5+wave+Math.floor(nE/10);gold+=earn;JOY.pop(`+${earn} 金幣`,'#ffd166','去商店補貨');phase='shop';newOffer()}
       },
       draw(c){
         D.rr(c,0,0,400,640,0,'#13213a');
@@ -3094,13 +3114,13 @@ const bounce={id:'bounce',cat:'act',name:'萬球打磚塊',color:'#2ec4b6',desc:
       else if(s2.p>=D.price){s2.p-=D.price;s2.own[D.k]=1;s2.sel=D.k;bkSave(s2);[660,880,1175].forEach((f,q)=>beep(f,0.12,'sine',0.06,q*0.08));JOY.pop('解鎖：'+D.n,'#ffd98a',D.tag);re()}
       else{beep(220,0.12,'sawtooth',0.04);JOY.pop(`還差 ${D.price-s2.p} 積分`,'#ff9f80','過關就能賺積分')}};
   },
-  start(n,el,ui){
+  start(n,el,ui){const nE=AE(n);
     const sv=bkLoad(),own=BALLS.filter(q=>sv.own[q.k]);let BD=BALL[sv.sel];
     const r=rng(n*263+1),PW=25,PH=15,BW=21,BHt=11,COLS=16,Y0=42,TOPW=38,AH=arenaH(el),ROWS=35+Math.floor((AH-640)/PH),LY=Y0+ROWS*PH,GY=AH-36,XR=Math.floor((ROWS-35)/4);
     const IRON=n>=10,PT=n>=20?[{x:60,y:300},{x:340,y:200}]:null,REGEN=n>=30;
-    let G=[],turn=0,spawned=0,waves=5+Math.floor(n/6)+XR,nb=3+Math.floor(n/6),extra=0,balls=[],toFire=0,fireT=0,aim=null,lx=200,nx0=null,phase='aim',flyT=0,coins=0,broken=0,shots=0,sy=0,bolts=[],idc=1,booms=[];
-    const hpBase=k=>Math.max(1,Math.round((1+k*.45+n*.06)*(.55+r()*.9)));
-    const mkRow=k=>{const row=new Array(COLS).fill(null);const fill=Math.min(.75,.45+n*.004);
+    let G=[],turn=0,spawned=0,waves=Math.min(14,5+Math.floor(nE/6))+XR,nb=3+Math.floor(nE/6),extra=0,balls=[],toFire=0,fireT=0,aim=null,lx=200,nx0=null,phase='aim',flyT=0,coins=0,broken=0,shots=0,sy=0,bolts=[],idc=1,booms=[];
+    const hpBase=k=>Math.max(1,Math.round((1+k*.45+nE*.06)*(.55+r()*.9)));
+    const mkRow=k=>{const row=new Array(COLS).fill(null);const fill=Math.min(.75,.45+nE*.004);
       for(let c=0;c<COLS;c++){if(r()<fill){const hp=hpBase(k),q=r(),ty=q<.05?'tnt':IRON&&q<.13?'iron':REGEN&&q<.19?'regen':'';row[c]={hp:ty==='iron'?Math.ceil(hp*1.5):hp,mx:hp,ty,f:0}}
         else if(r()<.12){const q=r();row[c]={it:q<.4?'add':q<.58?'row':q<.76?'col':q<.9?'bomb':'coin',id:idc++}}}
       return row};
@@ -3110,14 +3130,14 @@ const bounce={id:'bounce',cat:'act',name:'萬球打磚塊',color:'#2ec4b6',desc:
     const v0=()=>560*(BD.sp||1);
     const brickRect=(rr,c)=>[c*PW+2,Y0+rr*PH+2];
     const anyBrick=()=>G.some(row=>row&&row.some(o=>o&&!o.it));
-    const kill=(o,rr,c)=>{G[rr][c]=null;broken++;const [X,Y]=brickRect(rr,c);PX.burst(X+10,Y+5,o.ty==='tnt'?'#ff9f40':o.ty==='iron'?'#c9d4e6':bCol(o.mx),5,110,2);if(o.ty==='tnt')booms.push({x:X+10,y:Y+5,R:48,d:3+Math.floor(n/4)})};
+    const kill=(o,rr,c)=>{G[rr][c]=null;broken++;const [X,Y]=brickRect(rr,c);PX.burst(X+10,Y+5,o.ty==='tnt'?'#ff9f40':o.ty==='iron'?'#c9d4e6':bCol(o.mx),5,110,2);if(o.ty==='tnt')booms.push({x:X+10,y:Y+5,R:48,d:3+Math.floor(nE/4)})};
     const dmgB=(o,rr,c,d)=>{if(!o||o.it||o.hp<=0)return;o.hp-=d;o.f=.1;if(o.hp<=0)kill(o,rr,c)};
     const blast=(x,y,R,d,hole)=>{if(hole){PX.ring(x,y,'#b06bff',R)}else{PX.ring(x,y,'#ffb347',R);PX.burst(x,y,'#ffd166',14,200,3);beep(160,0.18,'sawtooth',0.05)}
       for(let rr=Math.max(0,Math.floor((y-R-Y0)/PH));rr<=Math.floor((y+R-Y0)/PH)&&rr<G.length;rr++)if(G[rr])for(let c=Math.max(0,Math.floor((x-R)/PW));c<=Math.min(COLS-1,Math.floor((x+R)/PW));c++){const o=G[rr][c];if(!o||o.it)continue;const [X,Y]=brickRect(rr,c);if(hyp(X+10-x,Y+5-y)<=R)dmgB(o,rr,c,d)}};
     const trig=(o,rr,c,b)=>{const [X,Y]=brickRect(rr,c),cx=X+10,cy=Y+5;
       if(o.it==='add'){G[rr][c]=null;nb++;PX.txt(cx,cy,'+1 球','#9be7ff',15);beep(1175,0.08,'sine',0.05)}
       else if(o.it==='coin'){G[rr][c]=null;coins+=3;PX.txt(cx,cy,'+3 積分','#ffd98a',14);beep(1400,0.06,'sine',0.04)}
-      else if(o.it==='bomb'){G[rr][c]=null;booms.push({x:cx,y:cy,R:52,d:4+Math.min(30,b.D.dmg)*2+Math.floor(n/3)})}
+      else if(o.it==='bomb'){G[rr][c]=null;booms.push({x:cx,y:cy,R:52,d:4+Math.min(30,b.D.dmg)*2+Math.floor(nE/3)})}
       else if(o.it==='row'){o.used=1;bolts.push({x:0,y:cy,tx:400,ty:cy,l:.22,c:'#ff4fd8'});G[rr].forEach((q,cc)=>dmgB(q,rr,cc,Math.min(60,b.D.dmg)));beep(1320,0.03,'sawtooth',0.02)}
       else if(o.it==='col'){o.used=1;bolts.push({x:cx,y:Y0,tx:cx,ty:LY,l:.22,c:'#4cc9f0'});G.forEach((row,r2)=>row&&dmgB(row[c],r2,c,Math.min(60,b.D.dmg)));beep(1100,0.03,'sawtooth',0.02)}};
     /* 每顆球帶自己的球種 b.D 與大小倍率 b.s（雪球會變大、西瓜會噴出籽、細胞會分裂） */
@@ -3242,14 +3262,14 @@ const bounce={id:'bounce',cat:'act',name:'萬球打磚塊',color:'#2ec4b6',desc:
 /* 14 卡片輸送帶 */
 const conveyor={id:'conveyor',cat:'act',name:'卡片輸送帶',color:'#ffd166',desc:'點每一疊最上面的卡片送出。顏色和目前的箱子一樣就裝箱，不一樣會先放到暫存區；暫存區滿了就塞住輸了。沒有時間限制，慢慢想。後面會出現冰凍卡（再送出幾張才會融化）、問號神秘卡（送出才知道顏色）、上鎖的卡堆（送出帶鑰匙的卡才打開）。裝完所有箱子就過關。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><rect x="24" y="12" width="28" height="18" rx="3" fill="#f8961e"/><rect x="14" y="36" width="48" height="6" rx="3" fill="#3e5575"/><g><rect x="14" y="48" width="12" height="16" rx="2" fill="#4cc9f0"/><rect x="32" y="48" width="12" height="16" rx="2" fill="#ff6f61"/><rect x="50" y="48" width="12" height="16" rx="2" fill="#4cc9f0"/></g>',
-  start(n,el,ui){
-    const r=rng(n*719+3),K=Math.min(3+Math.floor(n/8),8),NB=Math.min(5+Math.floor(n/3),24),COLS=n<10?4:5;let DK=n<20?6:5,chain=0;
+  start(n,el,ui){const nE=AE(n);
+    const r=rng(n*719+3),K=Math.min(3+Math.floor(n/8),8),NB=Math.min(5+Math.floor(n/3),24+lvI(n,0,12)),COLS=n<10?4:5;let DK=n<20?6:5,chain=0;
     const boxes=[];for(let i=0;i<NB;i++)boxes.push(Math.floor(r()*K));
     const order=[],rem=boxes.map(()=>3);let dock=0;const sim=[];
     for(let b=0;b<NB;b++){
       let got=0;for(let k=sim.length-1;k>=0&&got<3;k--)if(sim[k].b===b){sim.splice(k,1);got++;dock--}
       while(got<3){const fut=[];for(let j=b+1;j<NB;j++)if(rem[j]>0&&!(j===b))fut.push(j);
-        if(fut.length&&dock<DK-2&&r()<0.35+n*0.004){const j=pick(r,fut.slice(0,4));rem[j]--;order.push(boxes[j]);sim.push({b:j});dock++}
+        if(fut.length&&dock<DK-2&&r()<0.35+nE*0.004){const j=pick(r,fut.slice(0,4));rem[j]--;order.push(boxes[j]);sim.push({b:j});dock++}
         else{rem[b]--;order.push(boxes[b]);got++}}
     }
     const cols=Array.from({length:COLS},()=>[]);order.forEach(c=>cols[Math.floor(r()*COLS)].push(c));
@@ -3304,7 +3324,7 @@ const conveyor={id:'conveyor',cat:'act',name:'卡片輸送帶',color:'#ffd166',d
 /* 15 六角合併塔防 */
 const hexdef={id:'hexdef',cat:'act',name:'六角塔防',color:'#b388ff',desc:'按「買塔」隨機得到一座砲塔：直射塔（單體）、炸彈塔（範圍爆炸）、火箭塔（一路穿透）。把兩座同種同級的拖在一起合成更強的。每打完一波挑一個技能強化全隊。擋住每一波沿路下來的怪物疊疊樂。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><path d="M26 22L34 17L42 22V32L34 37L26 32Z" fill="#b388ff"/><path d="M42 40L50 35L58 40V50L50 55L42 50Z" fill="#b388ff"/><text x="34" y="29" font-size="9" font-weight="700" text-anchor="middle" fill="#2a0f14">2</text><circle cx="20" cy="52" r="6" fill="#ff6f61"/>',
-  start(n,el,ui){
+  start(n,el,ui){const nE=AE(n);
     const path=[[60,-20],[60,140],[340,140],[340,300],[60,300],[60,460],[340,460],[340,520]];
     const seg=[];let tot=0;for(let i=1;i<path.length;i++){const l=hyp(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);seg.push(l);tot+=l}
     const at=d=>{for(let i=0;i<seg.length;i++){if(d<=seg[i]){const t=d/seg[i];return[path[i][0]+(path[i+1][0]-path[i][0])*t,path[i][1]+(path[i+1][1]-path[i][1])*t]}d-=seg[i]}return path[path.length-1]};
@@ -3312,7 +3332,7 @@ const hexdef={id:'hexdef',cat:'act',name:'六角塔防',color:'#b388ff',desc:'�
     slots.forEach(s=>{if(s.y===80)s.y=220-0;});
     const S=[];[[220,5],[380,5],[560,5]].forEach(([y,c],row)=>{for(let k=0;k<c;k++)S.push({x:72+k*64+(row===1?28:0),y,lv:0,cd:0})});
     /* v24 工坊升級＋特殊敵人（盾兵、快腿、治療、分裂） */const pk=k=>PK('hexdef',k);for(let q=0;q<pk('start');q++)S[[6,7,8][q]].lv=1;
-    let coins=30+pk('coin')*8,price=10,lives=10+pk('lives')*2,E=[],shots=[],wave=0,waves=4+Math.floor(n/5),wt=1.5,toSpawn=0,drag=null;
+    let coins=30+pk('coin')*8,price=10,lives=10+pk('lives')*2,E=[],shots=[],wave=0,waves=Math.min(16,4+Math.floor(nE/5)),wt=1.5,toSpawn=0,drag=null;
     /* 對照原作 Hex Defense!：多種塔（直射／範圍炸彈／穿透火箭）、合成、波間三選一技能 */
     const TT=[{k:'直',c:'#4cc9f0'},{k:'炸',c:'#ff9f40'},{k:'箭',c:'#ff5a6e'}],MD={rate:1,dmg:1,rg:0,aoe:1};let pickS=null,skillW=0;
     const SK=[['快速裝填','全塔攻速 +15%',()=>MD.rate*=.87],['強化彈藥','全塔傷害 +20%',()=>MD.dmg*=1.2],['鷹眼','全塔射程 +15',()=>MD.rg+=15],['戰利品','立刻拿 25 金幣',()=>coins+=25],['修補城牆','生命 +3',()=>lives+=3],['大爆炸','炸彈塔範圍 +30%',()=>MD.aoe*=1.3],['降價','買塔便宜 4 金',()=>price=Math.max(6,price-4)]];
@@ -3332,8 +3352,8 @@ const hexdef={id:'hexdef',cat:'act',name:'六角塔防',color:'#b388ff',desc:'�
       update(dt){
         if(pickS)return;
         if(wave>=1&&skillW<wave&&toSpawn<=0&&!E.length&&wave<waves){skillW=wave;pickS=shuffle(Math.random,SK.slice()).slice(0,3);return}
-        if(toSpawn<=0&&!E.length&&wave<waves&&(wt-=dt)<=0){wave++;toSpawn=5+wave*2+Math.floor(n/5);wt=2.2}
-        if(toSpawn>0&&(wt-=dt)<=0){wt=Math.max(0.35,0.9-n*0.008);toSpawn--;const ty=Math.random()<.5?'':pick(Math.random,['fast',...(n>=10?['shield']:[]),...(n>=20?['heal']:[]),...(n>=30?['split']:[])]);const h=Math.round((2+wave*1.5+n*0.6)*(Math.random()<0.15?3:1)*(ty==='fast'?.55:1)),gold=!ty&&Math.random()<0.08;E.push({d:0,hp:h,mhp:h,sp:(45+n*0.5)*(ty==='fast'?1.8:1),gold,ty,sh:ty==='shield'?2:0,ht:2})}
+        if(toSpawn<=0&&!E.length&&wave<waves&&(wt-=dt)<=0){wave++;toSpawn=5+wave*2+Math.floor(nE/5);wt=2.2}
+        if(toSpawn>0&&(wt-=dt)<=0){wt=Math.max(0.35,0.9-nE*0.008);toSpawn--;const ty=Math.random()<.5?'':pick(Math.random,['fast',...(n>=10?['shield']:[]),...(n>=20?['heal']:[]),...(n>=30?['split']:[])]);const h=Math.round((2+wave*1.5+nE*0.6)*(Math.random()<0.15?3:1)*(ty==='fast'?.55:1)),gold=!ty&&Math.random()<0.08;E.push({d:0,hp:h,mhp:h,sp:(45+nE*0.5)*(ty==='fast'?1.8:1),gold,ty,sh:ty==='shield'?2:0,ht:2})}
         for(const e of E){if(e.ty==='heal'&&(e.ht-=dt)<=0){e.ht=2;E.forEach(o=>{if(o!==e&&Math.abs(o.d-e.d)<70)o.hp=Math.min(o.mhp,o.hp+o.mhp*.15)});const q=at(e.d);PX.ring(q[0],q[1],'#7dff8a',50)}if(e.slow>0)e.slow-=dt;e.d+=e.sp*(e.slow>0?.5:1)*dt;if(e.d>=tot){e.hp=0;lives--;beep(140,0.15,'sine',0.06)}}
         for(const s of S){if(!s.lv)continue;s.cd-=dt;if(s.cd>0)continue;const T2=s.t|0,rg=90+s.lv*12+pk('range')*8+MD.rg+(T2===2?20:0);let best=null;for(const e of E){if(e.hp<=0)continue;const [ex,ey]=at(e.d);if(hyp(ex-s.x,ey-s.y)<rg&&(!best||e.d>best.d))best=e}
           if(best){s.cd=0.6*(1-.06*pk('rate'))*MD.rate*(T2===1?1.8:T2===2?1.5:1);{const q=at(best.d);s.ang=Math.atan2(q[1]-s.y+4,q[0]-s.x)}const fm=s.lv>=3&&T2===0?s.fm||0:-1;let dmg=2**(s.lv-1)*1.6*MD.dmg;const [ex,ey]=at(best.d);
@@ -3394,7 +3414,7 @@ function sdGen(n){
   const [N,bw,bh]=n<10?[4,2,2]:n<25?[6,3,2]:[9,3,3];
   const r=rng(n*6007+31),bx=[...Array(N*N)].map((_,i)=>Math.floor(((i/N)|0)/bh)*(N/bw)+Math.floor(i%N/bw));
   const sol=sdSolve(Array(N*N).fill(0),N,bx,1,r).sol;
-  const givens=N===4?Math.max(5,9-Math.floor(n/2)):N===6?Math.max(13,21-Math.floor((n-10)/2)):Math.max(25,38-Math.floor((n-25)/2.6));
+  const givens=N===4?Math.max(5,9-Math.floor(n/2)):N===6?Math.max(13,21-Math.floor((n-10)/2)):Math.max(n<60?25:lvI(n,24,20),38-Math.floor((n-25)/2.6));
   const g=sol.slice();let left=N*N;
   for(const i of shuffle(r,[...Array(N*N).keys()])){
     if(left<=givens)break;
@@ -3457,7 +3477,7 @@ const sudoku={id:'sudoku',name:'數獨',color:'#ffd166',desc:'點一格再按下
 /* ========== 遊戲：接水管 ========== */
 const rot4=(m,k)=>{k=((k%4)+4)%4;for(;k>0;k--)m=((m<<1)|(m>>3))&15;return m};
 function ppGen(n){
-  const [W,H]=n<6?[4,5]:n<18?[5,6]:n<32?[5,7]:n<46?[6,8]:[7,9],N=W*H;
+  const [W,H]=n<6?[4,5]:n<18?[5,6]:n<32?[5,7]:n<46?[6,8]:n<130?[7,9]:n<220?[8,10]:[9,11],N=W*H;
   const step=(i,d)=>{const x=i%W,y=(i/W)|0;if(d===0)return y?i-W:-1;if(d===1)return x<W-1?i+1:-1;if(d===2)return y<H-1?i+W:-1;return x?i-1:-1};
   for(let a=0;;a++){
     const r=rng(n*1777+a*31+3),m=new Array(N).fill(0),src=Math.floor(H/2)*W+Math.floor(W/2),inT=new Set([src]),fr=[];
@@ -3541,9 +3561,9 @@ function sbSolve(g,W,goals,boxes,p0,cap){
   return null;
 }
 function sbGen(n){
-  const [W,H,nb]=n<5?[6,7,1]:n<16?[6,7,2]:n<30?[7,8,2]:n<46?[7,8,3]:[8,9,3];
-  const want=Math.min(4+Math.floor(n*0.45),28),D0=[-W,1,W,-1];let best=null;
-  for(let a=0;a<70||!best;a++){
+  const [W,H,nb]=n<5?[6,7,1]:n<16?[6,7,2]:n<30?[7,8,2]:n<46?[7,8,3]:n<120?[8,9,3]:n<210?[9,10,3]:[9,10,4];
+  const want=n<60?Math.min(4+Math.floor(n*0.45),28):lvI(n,28,44),D0=[-W,1,W,-1];let best=null;
+  for(let a=0;a<(nb>=4?30:70)||!best;a++){
     const r=rng(n*3301+a*7919+5),N=W*H,g=new Array(N).fill(1);
     for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)g[y*W+x]=0;
     const nw=Math.floor((W-2)*(H-2)*(0.14+r()*0.12));
@@ -3620,7 +3640,7 @@ const sokoban={id:'box',name:'推箱子',color:'#f8961e',desc:'滑動或點旁�
   }};
 
 /* ========== 遊戲：踩地雷 ========== */
-const mnSize=n=>n<10?[6,8,6+Math.floor(n/3)]:n<30?[8,10,11+Math.floor((n-10)/3)]:[9,12,18+Math.floor((n-30)/5)];
+const mnSize=n=>n<10?[6,8,6+Math.floor(n/3)]:n<30?[8,10,11+Math.floor((n-10)/3)]:n<60?[9,12,18+Math.floor((n-30)/5)]:n<150?[9,12,lvI(n,24,27,60,149)]:[10,14,lvI(n,31,37,150,299)];
 function mnNb(W,H){return [...Array(W*H)].map((_,i)=>{const x=i%W,y=(i/W)|0,o=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<W&&Y<H)o.push(Y*W+X)}return o})}
 function mnDeduce(L,st,f){
   const {NB,num,mine}=L,N=num.length;
@@ -3711,11 +3731,11 @@ const mines={id:'mine',name:'踩地雷',color:'#ff6f61',desc:'點格子挖開，
 
 /* ========== 遊戲：數字連線 ========== */
 function nlGen(n){
-  const S=n<6?5:n<18?6:n<32?7:n<46?8:9,r=rng(n*2203+77),N=S*S;
+  const S=n<6?5:n<18?6:n<32?7:n<46?8:n<130?9:n<220?10:11,r=rng(n*2203+77),N=S*S;
   const nbr=i=>{const x=i%S,y=(i/S)|0,o=[];if(x)o.push(i-1);if(x<S-1)o.push(i+1);if(y)o.push(i-S);if(y<S-1)o.push(i+S);return o};
   let path=[];for(let y=0;y<S;y++)for(let x=0;x<S;x++)path.push(y*S+(y%2?S-1-x:x));
   for(let it=0;it<N*30;it++){if(r()<0.5)path.reverse();const e=path[N-1],pv=path[N-2],c=pick(r,nbr(e).filter(v=>v!==pv)),k=path.indexOf(c);path=path.slice(0,k+1).concat(path.slice(k+1).reverse())}
-  const K=S===5?4+(n%2):S===6?5+(n%2):S===7?6+(n%3>0):S===8?8:9;
+  const K=S===5?4+(n%2):S===6?5+(n%2):S===7?6+(n%3>0):S===8?8:S;
   const len=Array(K).fill(3);for(let k=3*K;k<N;k++)len[Math.floor(r()*K)]++;
   const paths=[];let o=0;for(const l of len){paths.push(path.slice(o,o+l));o+=l}
   return{S,paths};
@@ -3778,7 +3798,7 @@ const numlink={id:'link',name:'數字連線',color:'#b388ff',desc:'從一個圓�
 
 /* ========== 遊戲：滑動拼圖 ========== */
 function tlGen(n){
-  const N=n<15?3:n<40?4:5,len=N===3?8+Math.floor(n*1.4):N===4?16+(n-15):30+(n-40),r=rng(n*4441+13);
+  const N=n<15?3:n<40?4:5,len=N===3?8+Math.floor(n*1.4):N===4?16+(n-15):Math.min(30+(n-40),160),r=rng(n*4441+13);
   let b=Array.from({length:N*N},(_,i)=>(i+1)%(N*N)),e=N*N-1,prev=-1,par=0;const seen=new Set([b.join()]);
   for(let t=0;par<len&&t<len*30;t++){
     const opts=[e-N,e+N,e%N?e-1:-1,e%N<N-1?e+1:-1].filter(j=>j>=0&&j<N*N&&j!==prev),j=pick(r,opts),nb=b.slice();nb[e]=nb[j];nb[j]=0;
@@ -4569,7 +4589,7 @@ function buGen(n){
     const c=cell.slice(),order=[];
     for(;;){const o=buOpen(W,H,c),lv=[];for(let i=0;i<N;i++)if(buCan(W,H,c,o,i))lv.push(i);if(!lv.length)break;const i=pick(r,lv);c[i]=0;order.push(i)}
     if(order.length!==M)continue;
-    return{W,H,cell,order,...jamPlan(r,order,K,1,5,30+n*5,2+Math.floor(n/10),n<10?2:n<30?3:4)};
+    return{W,H,cell,order,...jamPlan(r,order,K,1,5,30+n*5,Math.min(2+Math.floor(n/10),12),n<10?2:n<30?3:4)};
   }
 }
 const person=(x,y,c,s=1,op=1)=>`<g transform="translate(${x} ${y}) scale(${s})" opacity="${op}"><ellipse cy="21" rx="15" ry="4" fill="#000" opacity=".35"/><path d="M-16 21Q-17 1 0 1Q17 1 16 21Z" fill="${c}" stroke="${shade(c,-.55)}" stroke-width="2.5"/><path d="M-9 9Q0 14 9 9" stroke="#fff" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"/><circle cy="-10" r="11.5" fill="#ffe0c2" stroke="#7a4a2a" stroke-width="2"/><path d="M-12.5 -11Q-13 -25 0 -25Q13 -25 12.5 -11Q6 -16 0 -16Q-6 -16 -12.5 -11Z" fill="${c}" stroke="${shade(c,-.55)}" stroke-width="2"/><circle cx="0" cy="-26" r="3.5" fill="${shade(c,.45)}"/><circle cx="-4" cy="-8" r="1.9" fill="#2a1a10"/><circle cx="4" cy="-8" r="1.9" fill="#2a1a10"/><circle cx="-7.5" cy="-4" r="2.2" fill="#ff8a8a" opacity=".6"/><circle cx="7.5" cy="-4" r="2.2" fill="#ff8a8a" opacity=".6"/></g>`;
@@ -4621,12 +4641,12 @@ const busjam={id:'bus',name:'排隊上車',color:'#8ac926',desc:'點乘客讓他
 /* ========== 遊戲：六角疊色 ========== */
 const HXD=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]],HXC=['#ff6f61','#ffd166','#4cc9f0','#8ac926','#b388ff','#ff9fd2'];
 function hxGen(n){
-  const R=n<15?2:3,K=n<8?3:n<22?4:n<40?5:6,goal=(3+Math.floor(n/5))*10,r=rng(n*811+3),cells=[];
+  const R=n<15?2:3,K=n<8?3:n<22?4:n<40?5:6,goal=(n<60?3+Math.floor(n/5):lvI(n,15,26))*10,r=rng(n*811+3),cells=[];
   for(let q=-R;q<=R;q++)for(let s=-R;s<=R;s++)if(Math.abs(q+s)<=R)cells.push([q,s]);
   const idx=new Map(cells.map(([q,s],i)=>[q+','+s,i])),NB=cells.map(([q,s])=>HXD.map(([a,b])=>idx.get((q+a)+','+(s+b))).filter(v=>v!==undefined));
-  const blk=R===3?Math.min(Math.max(0,Math.floor((n-12)/10)),4):0;
+  const blk=R===3?Math.min(Math.max(0,Math.floor((n-12)/10)),4+lvI(n,0,3)):0;
   const blocked=new Set(shuffle(r,cells.map((_,i)=>i).filter(i=>cells[i][0]||cells[i][1])).slice(0,blk));
-  const bag=[],mk=()=>{const h=2+Math.floor(r()*(n<20?4:5));let segs=Math.min(h,1+(r()<0.55?1:0)+(n>25&&r()<0.3?1:0));const out=[];let prev=-1,left=h;
+  const bag=[],mk=()=>{const h=2+Math.floor(r()*(n<20?4:5));let segs=Math.min(h,1+(r()<0.55?1:0)+(n>25&&r()<(n<60?0.3:lvU(n,.32,.6))?1:0));const out=[];let prev=-1,left=h;
     for(let k=0;k<segs;k++){let c;do c=Math.floor(r()*K);while(c===prev);prev=c;const len=k===segs-1?left:1+Math.floor(r()*(left-(segs-k-1)));left-=len;for(let j=0;j<len;j++)out.push(c)}return out};
   const get=k=>{while(bag.length<=k)bag.push(mk());return bag[k].slice()};
   return{R,K,goal,cells,NB,blocked,get};
@@ -4733,8 +4753,8 @@ const mkSave=s=>{try{localStorage.setItem(MKEY,JSON.stringify(s))}catch(e){}};
 const mkCost=lv=>10+lv*8;
 const MWALL=352,mkCell=i=>[40+(i%5)*80,438+Math.floor(i/5)*56];
 function mkCore(n,sv,R){
-  R=R||Math.random;const u=sv.u,W=5+Math.floor(n/10),cells=Array(15).fill(null);
-  const unit=w=>(4+2.4*w)*(1+n*.085+n*n*.0007);
+  R=R||Math.random;const nE=AE(n),nQ=Math.min(nE,110),u=sv.u,W=Math.min(12,5+Math.floor(nE/10)),cells=Array(15).fill(null);
+  const unit=w=>(4+2.4*w)*(1+nE*.085+nQ*nQ*.0007);
   const G={n,W,wave:0,phase:'prep',cells,E:[],P:[],Z:[],souls:45+u[5]*10,cost:8,hp:20+u[5]*4,mhp:20+u[5]*4,rage:0,rageN:24,b:{},offer:null,rest:0,spawn:[],st:0,gap:1,kills:0,ev:[],sum:0,pu:[0,0,0,0,0]};
   /* 原作的局內強化：花魂讓某一種魔物整族變強（最多 5 級，每級 +25%） */
   G.puCost=k=>Math.round(30*Math.pow(1.75,G.pu[k]));
@@ -4742,11 +4762,11 @@ function mkCore(n,sv,R){
   const B=k=>G.b[k]||0,ev=(k,x,y,s,c,r)=>G.ev.push({k,x,y,s,c,r});
   const empty=()=>cells.map((c,i)=>c?-1:i).filter(i=>i>=0);
   const put=(t,lv)=>{const e=empty();if(!e.length)return-1;const i=e[Math.floor(R()*e.length)];cells[i]={t,lv,cd:R()*.5,gt:0,a:0,born:0};return i};
-  function startWave(){const w=G.wave+1,cnt=5+w*2+Math.floor(n/6),L=[];
+  function startWave(){const w=G.wave+1,cnt=5+w*2+Math.floor(nE/6),L=[];
     for(let i=0;i<cnt;i++){const r=R();L.push(w>=2&&r<.2?'scout':w>=3&&r<.36?'tank':'soldier')}
     if(w>=2&&R()<.55)L.splice(1+Math.floor(R()*(L.length-1)),0,'thief');
     if(w===W||(w===Math.ceil(W/2)&&n>=20))L.push('boss');
-    G.spawn=L.reverse();G.st=.3;G.gap=Math.max(.42,1.05-n*.007-w*.03);G.phase='fight';ev('wave',200,200,w===W?'最終波！勇者來襲':`第 ${w} 波`,'#ffd166')}
+    G.spawn=L.reverse();G.st=.3;G.gap=Math.max(.42,1.05-nE*.007-w*.03);G.phase='fight';ev('wave',200,200,w===W?'最終波！勇者來襲':`第 ${w} 波`,'#ffd166')}
   function hit(e,d,col){if(e.dead)return;let cr=false;if(B('crit')&&R()<.15*B('crit')){d*=3;cr=true}e.hp-=d;e.fl=.1;
     if(cr)ev('txt',e.x,e.y-20,'暴擊','#ff4d6d');
     if(e.hp<=0){e.dead=true;G.kills++;G.souls+=e.rw;G.rage=Math.min(G.rageN,G.rage+(1+B('rage')));ev('die',e.x,e.y,'+'+e.rw,col||'#ffd166');
@@ -4768,7 +4788,7 @@ function mkCore(n,sv,R){
     /* v21 企劃②：城牆隕石法陣（第 3 章起）每 8 秒自動轟炸最前面的冒險者 */
     if(n>=20&&G.phase==='fight'){G.mt=(G.mt||8)-dt;if(G.mt<=0){G.mt=8;let f=null;for(const e of G.E)if(!e.dead&&e.y>40&&(!f||e.y>f.y))f=e;if(f){ev('boom',f.x,f.y,'',MT[0].col,56);for(const e of G.E)if(!e.dead&&Math.hypot(e.x-f.x,e.y-f.y)<56)hit(e,e.kind==='boss'?e.mhp*.06:e.mhp*.22,'#ff8a3c');ev('txt',f.x,f.y-30,'隕石法陣','#ff8a3c')}}}
     else if(G.phase==='fight'){if(G.spawn.length&&(G.st-=dt)<=0){const k=G.spawn.pop(),K=MEK[k],lane=Math.floor(R()*5),h=K.h*unit(G.wave+1)*(k==='boss'?1+G.W*.12:1);
-        G.E.push({kind:k,x:40+lane*80+(R()-.5)*22,y:-20,hp:h,mhp:h,sp:K.sp*(1+n*.004),d:K.d,rw:K.rw+Math.floor(G.wave/2),R:K.R,col:K.col,slow:0,sf:1,ch:0,atk:false,ph:R()*6});G.st=k==='boss'?2:G.gap}
+        G.E.push({kind:k,x:40+lane*80+(R()-.5)*22,y:-20,hp:h,mhp:h,sp:K.sp*(1+nE*.004),d:K.d,rw:K.rw+Math.floor(G.wave/2),R:K.R,col:K.col,slow:0,sf:1,ch:0,atk:false,ph:R()*6});G.st=k==='boss'?2:G.gap}
       if(!G.spawn.length&&!G.E.length){G.wave++;
         if(G.wave>=W){G.phase='end';G.win=true}
         else if(G.wave%2===0){const pool=shuffleA(R,MBL.slice());G.offer=pool.slice(0,3);G.phase='bless'}
@@ -5148,7 +5168,7 @@ const lApply=(c,o)=>o[0]==='聖殿'||o[0]==='弓箭'?c:o[0]==='+'?c+o[1]:o[0]===
 const lGood=o=>o[0]==='+'||o[0]==='×'||o[0]==='聖殿'||o[0]==='弓箭';
 /* 關卡產生：門、敵軍、陷阱、金幣，並用最佳路線推算守軍人數 */
 function lordGen(n){
-  const r=rng(n*131+17),L=1500+n*45,S=[];let y=430,c=5,k=0;
+  const nE=AE(n),r=rng(n*131+17),L=1500+Math.min(nE,110)*45,S=[];let y=430,c=5,k=0;
   while(y<L-320){
     const p=r();let t;
     if(k<2||p<.52||(c<10&&p<.75))t='gate';else if(p<.72&&n>=1&&c>=8)t='foe';else if(p<.88&&n>=3)t=r()<.5?'saw':'log';else t='coin';
@@ -5159,11 +5179,11 @@ function lordGen(n){
       else{a=['−',Math.max(2,Math.round(c*(.3+.35*r())))];b=['÷',r()<.7?2:3]}
       if(r()<.5)[a,b]=[b,a];
       S.push({t,y,o:[a,b]});c=Math.max(lApply(c,a),lApply(c,b));y+=250}
-    else if(t==='foe'){const e=Math.max(3,Math.round(c*(.22+.16*r()+n*.002)));S.push({t,y,e,n:e});c-=e;y+=230}
-    else if(t==='saw'||t==='log'){S.push({t,y,ph:r()*6,sp:1.1+r()*.9+n*.012});y+=220}
+    else if(t==='foe'){const e=Math.max(3,Math.round(c*(.22+.16*r()+nE*.002)));S.push({t,y,e,n:e});c-=e;y+=230}
+    else if(t==='saw'||t==='log'){S.push({t,y,ph:r()*6,sp:1.1+r()*.9+nE*.012});y+=220}
     else{const x=90+r()*220;S.push({t,y,x,got:0});y+=170}
     k++}
-  const G=Math.max(5,Math.floor(c*(.45+.45*n/59)));
+  const G=Math.max(5,Math.floor(c*(.45+.45*Math.min(n,59)/59+lvU(n,0,.35))));
   const dr=rng(n*977+3),D=[];for(let yy=0;yy<L+700;yy+=46+dr()*34){D.push({x:dr()<.5?8+dr()*42:350+dr()*42,y:yy,k:Math.floor(dr()*4),s:.8+dr()*.5})}
   const rn=rng(n*53+9);
   return{L:y+260,S,G,D,best:c,name:pick(rn,LPRE)+pick(rn,LSUF)};
@@ -5526,14 +5546,14 @@ const ballx={id:'ballx',cat:'act',name:'球球遠征',color:'#ff9f5a',chap:BERA.
   desc:'你的球會自己在場上彈來彈去，揮武器打倒一波波敵人。點場地可以讓球衝過去，下方三個技能可以自己按或交給「自動」。過關開寶箱換更好的裝備（偶爾出現可以多敲幾下的幸運寶箱），用金幣升級，慢慢解鎖射手、刺客、法師；同一職業打越多關，職業等級越高。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><circle cx="36" cy="40" r="12" fill="#ff9f5a"/><path d="M44 32L60 16" stroke="#c9d4e0" stroke-width="5" stroke-linecap="round"/><circle cx="18" cy="20" r="6" fill="#ff6f61"/><circle cx="58" cy="56" r="6" fill="#ff6f61"/><circle cx="16" cy="58" r="5" fill="#ff6f61"/>',
   start(n,el,ui){
-    const S=bLoad(),ch=Math.floor(n/10),k=n%10,boss=k===9,era=BERA[ch];
+    const nB=n<60?n:59+(n-59)*.12,S=bLoad(),ch=Math.min(5,Math.floor(n/10)),k=n%10,boss=k===9,era=BERA[Math.floor(n/10)%BERA.length];
     if(BCLS[S.cls].need>S.max)S.cls=0;
     const X0=12,Y0=96,X1=388,Y1=556;
     let phase='prep',st,hp,mhp,balls,E=[],P=[],F=[],Z=[],W=[],wave=0,banner=0,gold=0,cd=0,sk=[0,0,0],buf={},chest=null,taps=0,loot=null,ang=0,flash=0;
-    const eh=5*Math.pow(1.079,n),ea=1.5*Math.pow(1.066,n);
+    const eh=5*Math.pow(1.079,nB),ea=1.5*Math.pow(1.066,nB);
     const nW=boss?3:3+Math.floor(k/3)+Math.floor(ch/2);
     for(let w=0;w<nW;w++){const c=Math.min(14,3+Math.floor(k/2)+ch+w),L=[];
-      for(let i=0;i<c;i++){const ranged=ch>=1&&Math.random()<0.12+ch*0.04,big=Math.random()<0.08+n*0.004;
+      for(let i=0;i<c;i++){const ranged=ch>=1&&Math.random()<0.12+ch*0.04,big=Math.random()<0.08+nB*0.004;
         L.push({hp:eh*(big?3:1)*(ranged?0.7:1),atk:ea*(big?1.6:1),sp:(big?34:44+Math.random()*16)+ch*2,r:big?17:11,ranged})}
       if(boss&&w===nW-1)L.push({hp:eh*28,atk:ea*2.2,sp:30,r:30,boss:true,ranged:false});W.push(L)}
     const skOk=i=>S.max>=BCLS[S.cls].need+[0,3,8][i];
@@ -5677,7 +5697,7 @@ function bChest(c,S,phase,ch,taps,t){
   D.tx(c,better?'▲ 更強':'▼ 比較弱',290,374,15,better?'#8ac926':'#ff6f61');
   D.btn(c,30,470,160,60,'裝備',better?'#8ac926':'#4a5f80');D.btn(c,210,470,160,60,`賣掉 金${Math.round(bItemP(ch.s,ch.t,0.5)*1.5+5)}`,'#ffd166');
 }
-const GAMES=[light,blocks,water,knot,match3,merge,parking,stroke,sudoku,pipes,sokoban,mines,numlink,tiles,screws,busjam,hexsort,crowd,hole,draft,plane,paint,gears,archery,kings,slide,survivor,blast,bag,bounce,conveyor,hexdef,ballx,lord,mmk],TOTAL=60,KEY='puzzlebox.v1';
+const GAMES=[light,blocks,water,knot,match3,merge,parking,stroke,sudoku,pipes,sokoban,mines,numlink,tiles,screws,busjam,hexsort,crowd,hole,draft,plane,paint,gears,archery,kings,slide,survivor,blast,bag,bounce,conveyor,hexdef,ballx,lord,mmk],TOTAL=LVN,KEY='puzzlebox.v1';
 let save={};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object')save=s}catch(e){}
 try{const old=JSON.parse(localStorage.getItem('zheguang.v1'));if(old&&old.best&&!save.light)save.light=old.best}catch(e){}
@@ -5821,6 +5841,7 @@ $('eddone').onclick=()=>{editing=false;home()};
   box.addEventListener('contextmenu',e=>e.preventDefault());
 })();
 const CHAP=['淺灘','珊瑚礁','海草林','沉船灣','深淵','海溝'];
+const chName=(g,ch)=>{const a=g.chap||CHAP,k=Math.floor(ch/a.length),t=a[ch%a.length]||'';return k?`${t}・${['','貳','參','肆','伍','陸'][k]||k+1}`:t};
 const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
 const RX=[11,30,50,70,89],RY=[30,76];
 function levels(g){
@@ -5843,7 +5864,7 @@ function levels(g){
     const doneIn=ns.filter(n=>b[n]!==undefined).length,starIn=ns.reduce((a,n)=>a+(b[n]||0),0);
     let litK=-1;ns.forEach((n,k)=>{if(b[n]!==undefined)litK=k});
     const lit=litK>0?pts.slice(0,litK+1).map(([x,y],k)=>{if(!k)return`M${x} ${y}`;const [px,py]=pts[k-1];return py===y?`L${x} ${y}`:`C${x+9} ${py} ${x+9} ${y} ${x} ${y}`}).join(' '):'';
-    html+=`<section class="chap${unlocked(g,ns[0])?'':' lock'}"><h3><div><span>第 ${ch+1} 章</span>${(g.chap||CHAP)[ch]||''}</div>${doneIn?`<small>★ ${starIn} / ${per*3}</small>`:`<small class="dim">${ns[0]+1}–${ns[per-1]+1} 關</small>`}</h3><div class="route"><svg class="trk" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="bg" d="${path}" vector-effect="non-scaling-stroke"/><path class="dash" d="${path}" vector-effect="non-scaling-stroke"/>${lit?`<path class="lit" d="${lit}" vector-effect="non-scaling-stroke"/>`:''}</svg>`+
+    html+=`<section class="chap${unlocked(g,ns[0])?'':' lock'}"><h3><div><span>第 ${ch+1} 章</span>${chName(g,ch)}</div>${doneIn?`<small>★ ${starIn} / ${per*3}</small>`:`<small class="dim">${ns[0]+1}–${ns[per-1]+1} 關</small>`}</h3><div class="route"><svg class="trk" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="bg" d="${path}" vector-effect="non-scaling-stroke"/><path class="dash" d="${path}" vector-effect="non-scaling-stroke"/>${lit?`<path class="lit" d="${lit}" vector-effect="non-scaling-stroke"/>`:''}</svg>`+
       ns.map((n,k)=>{const [x,y]=pts[k],ok=unlocked(g,n),d=b[n]!==undefined;
         return`<button class="nd2${d?' done':''}${n===cur?' cur':''}" style="left:${x}%;top:${y}%" data-n="${n}" ${ok?'':'disabled'} aria-label="第 ${n+1} 關${d?`，${b[n]} 星`:''}">${n===cur?'<span class="flag">現在</span>':''}${ok?n+1:LOCK}${d?`<span class="st">${[0,1,2].map(i=>`<i class="${i<b[n]?'on':''}">★</i>`).join('')}</span>`:''}</button>`}).join('')+`</div></section>`;
   }
@@ -5922,9 +5943,9 @@ const MODES=(()=>{
   const sv=()=>{try{localStorage.setItem(MK,JSON.stringify(M))}catch(e){}};
   const today=()=>{const d=new Date();return`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
   const hsh=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
-  const dailyN=g=>20+hsh(today()+g.id)%40;
+  const dailyN=g=>20+hsh(today()+g.id)%120;
   const streak=()=>{let k=0;const d=new Date();for(;;){const t=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;if(!M.days[t])break;k++;d.setDate(d.getDate()-1)}return k};
-  const S={k:null};const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const cl=n=>Math.max(0,Math.min(59,n));
+  const S={k:null};const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const cl=n=>Math.max(0,Math.min(TOTAL-1,n));
   const HEART='❤';
   let tmr=0,chip=null;
   function stopBlitz(){clearInterval(tmr);tmr=0;if(chip)chip.remove();chip=null}
@@ -6430,11 +6451,11 @@ const WAMB={
 $('amb').insertAdjacentHTML('afterbegin','<b class="wbk"></b><b class="wdk"></b>');
 const play0=play;
 play=function(g,n){registerWing(g);const P=$('play'),ch=g.endless?0:Math.floor(n/10);
-  P.dataset.w=g.wing;P.dataset.ch=ch;
+  P.dataset.w=g.wing;P.dataset.ch=ch%6;
   if(P._w!==g.wing){P._w=g.wing;P.querySelector('.wdk').innerHTML=WAMB[g.wing]}
   play0(g,n);
   const tw=g.twists&&!g.endless&&g.twists.filter(t=>t.ch<=ch).pop();
-  if(tw&&n%10===0)setTimeout(()=>{if(curG===g&&curN===n&&$('play').classList.contains('on'))JOY.note(tw.title,tw.desc,WINGS[g.wing].gl,'本章新機關')},1300);
+  if(tw&&tw.ch===ch&&n%10===0)setTimeout(()=>{if(curG===g&&curN===n&&$('play').classList.contains('on'))JOY.note(tw.title,tw.desc,WINGS[g.wing].gl,'本章新機關')},1300);
 };
 /* 選關卡：章節橫幅顯示本章新機關 */
 const levels0=levels;
@@ -6491,7 +6512,7 @@ const win0=ui.win;
 ui.win=function(s,text){win0.call(ui,s,text);
   setTimeout(()=>{let ss=0;GAMES.forEach(g=>ss+=prog(g).stars);const lv=Math.floor(ss/30)+1,nx=RANKS[Math.min(RANKS.length-1,Math.floor(lv/4+.0001)+(lv%4?0:0))];
     const W=WINGS[curG.wing]||WINGS.observatory;
-    $('orank').innerHTML=`<b>${rankOf(lv)}</b>・Lv ${lv}・再 ${30-ss%30} ★ 升級<br><small>${W.name}・${curG.chap&&!curG.endless?curG.chap[Math.floor(curN/10)]||'':''}</small>`;
+    $('orank').innerHTML=`<b>${rankOf(lv)}</b>・Lv ${lv}・再 ${30-ss%30} ★ 升級<br><small>${W.name}・${curG.chap&&!curG.endless?chName(curG,Math.floor(curN/10)):''}</small>`;
     $('ocard').dataset.w=curG.wing;
     // 音樂盒旋律
     const mel=[784,988,1175,1568,1319,1175,1568];mel.forEach((f,k)=>beep(f,.22,'sine',.035,.75+k*.14));
@@ -6947,7 +6968,7 @@ const KSLOT=[[200,418],[92,428],[308,428],[140,486],[260,486]];
 const KCART=[200,548];
 
 function kCore(n,sv,o){o=o||{};
-  const R=kRng(n*7919+13),ch=Math.min(5,Math.floor(n/10)),boss=n%10===9;
+  const nE=AE(n),nQ=Math.min(nE,110),R=kRng(n*7919+13),ch=Math.min(5,Math.floor(n/10)),boss=n%10===9;
   const G={n,ch,boss,wx:n<10?0:Math.floor(R()*5),phase:'prep',wave:0,W:5+Math.floor((n%10)/3)+(boss?1:0),hp:10,mhp:10,
     E:[],P:[],F:[],Z:[],ev:[],gens:[],kills:0,plan:30,cards:null,kn:[],t:0,boxes:[],spike:null,cry:0,bond:{},freeze:0,wind:0,maze:null,rain:0,rainT:0,
     q:[],qt:0,hs:{},rest:0,win:false,dmg:0,hurtN:0,rnd:R};
@@ -6984,7 +7005,7 @@ function kCore(n,sv,o){o=o||{};
   function spawn(k,x,y,hs,el){const t=KE[k],hp=t.hp*hs*(el?3:1);const e={k,t,x,y,x0:x,hp,mhp:hp,r:t.r*(el?1.2:1),el,sh:1.5+R(),c:el?'#ffd166':'#b0413e',slow:0,sl:0,burn:0,bd:0,stun:0,inv:0,fl:0,bt:3,dash:0,ph:R()*6};
     if(k==='bow')e.stop=275+R()*45;if(k==='boss'){e.bk=ch===5?(Math.floor(R()*5)):ch;e.split=ch>=4?1:0;e.c='#ffd166'}G.E.push(e);return e}
   function buildWave(w){const types=['foot'];if(n>=2)types.push('cav');if(n>=5)types.push('shield');if(n>=10)types.push('bow');if(n>=20)types.push('mage');if(n>=30)types.push('ram');
-    const cnt=6+w*2+Math.floor(n/3),hs=14*(1+n*.17+n*n*.005)*(1+w*.07)*(G.wx===4?1.12:1),gap=Math.max(.32,1-n*.008-w*.03),q=[];let t=.5;
+    const cnt=6+w*2+Math.floor(Math.min(nE,90)/3),hs=14*(1+nE*.17+nQ*nQ*.005)*(1+w*.07)*(G.wx===4?1.12:1),gap=Math.max(.32,1-nE*.008-w*.03),q=[];let t=.5;
     const fl=n>=3&&w%3===2?(['cav','shield','bow','foot'][Math.floor(R()*4)]):null;/* 特殊陣形波 */
     for(let i=0;i<cnt;i++){let k=i<2?'foot':types[Math.floor(R()*types.length)];if(k==='ram'&&R()<.5)k='foot';
       q.push({at:t,k,x:30+R()*340,hs,el:n>=12&&R()<.06+n*.001});t+=gap*(.6+R()*.8)}
