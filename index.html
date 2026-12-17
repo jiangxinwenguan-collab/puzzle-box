@@ -8658,7 +8658,7 @@ jinnang.twists=[{ch:0,title:'錦囊妙計',desc:'擊倒敵人累積謀略，點�
 
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);
 home();
-const APP_VER='v47';
+const APP_VER='v48';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
@@ -9289,7 +9289,7 @@ window.__T={lGen,wGen,kGen,wSolve,pGen,sGen,sdGen,ppGen,sbGen,sbSolve,mnGen,nlGe
 </style>
 <script>
 (()=>{const de=document.documentElement;
-const fix=()=>{let g=0;const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+const fix=()=>{let g=0;const sa=navigator.standalone===true;/* 只限 iOS：安卓 screen.height 含導覽列，會誤判補過頭 */
 if(sa){const a=screen.width,b=screen.height,full=innerWidth<=innerHeight?Math.max(a,b):Math.min(a,b);g=Math.round(full-innerHeight);if(g<0||g>100)g=0}
 de.style.setProperty('--gapb',g+'px')};
 fix();addEventListener('resize',fix);addEventListener('orientationchange',()=>setTimeout(fix,300));addEventListener('pageshow',fix);
