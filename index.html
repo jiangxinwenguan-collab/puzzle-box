@@ -885,26 +885,63 @@ const water={id:'water',name:'倒水分色',color:'#ff9fd2',desc:'點一管再�
       box.innerHTML=t.map((x,i)=>`<button class="tube${i===sel?' sel':''}${i===cork?' cork':''}${x.length===CAP&&x.every(c=>c===x[0])?' full':''}" data-i="${i}" aria-label="試管 ${i+1}">${[0,1,2,3].map(s=>s<x.length&&HID.has(i+','+s)?'<i class="hid"></i>':`<i style="${s<x.length?'background:'+map(x[s]):''}"></i>`).join('')}</button>`).join('');
       ui.moves(moves);
     }
+    let busy=false;
+    // 倒水動畫：來源試管傾斜到目標上方、水柱流下、來源液面下降、目標液面上升
+    function animPour(i,j,amt,done){
+      const b1=box.children[i],b2=box.children[j];
+      if(!b1||!b2||!b1.animate||matchMedia('(prefers-reduced-motion:reduce)').matches){done();return}
+      busy=true;
+      const col=map(t[i][t[i].length-1]),r1=b1.getBoundingClientRect(),r2=b2.getBoundingClientRect();
+      const side=(r2.left+r2.width/2)>=(r1.left+r1.width/2)?1:-1,ang=side*72;
+      const mx=r2.left+r2.width/2-side*30,my=r2.top-22;
+      const dx=mx-(r1.left+r1.width/2),dy=my-r1.top;
+      const lipX=mx+side*26,lipY=my+10;
+      const kids=[...b1.children],lay=kids.slice(t[i].length-amt,t[i].length);
+      const th=kids[0].offsetHeight||34;
+      const surf=b2.children.length?b2.children[b2.children.length-1].getBoundingClientRect().top:r2.bottom-10;
+      b1.style.zIndex=50;b1.style.transformOrigin='50% 0';
+      const tilt=b1.animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px) rotate(${ang}deg)`}],{duration:320,easing:'cubic-bezier(.3,.8,.4,1)',fill:'forwards'});
+      const pd=130*amt+140;
+      tilt.onfinish=()=>{
+        beep(300,.35,'sine',.04);
+        const st=document.createElement('div');
+        st.style.cssText=`position:fixed;z-index:60;pointer-events:none;border-radius:4px;background:${col};width:7px;left:${lipX-3}px;top:${lipY}px;height:${Math.max(8,surf-lipY)}px;transform-origin:50% 0;box-shadow:0 0 8px ${col}`;
+        document.body.appendChild(st);
+        st.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:110,fill:'forwards'});
+        const add=[];
+        for(let q=0;q<amt;q++){const n=document.createElement('i');n.style.background=col;n.style.height='0px';b2.appendChild(n);add.push(n);
+          n.animate([{height:'0px'},{height:th+'px'}],{duration:130,delay:q*130+60,fill:'forwards',easing:'linear'})}
+        lay.reverse().forEach((n,q)=>{n.animate([{height:th+'px'},{height:'0px',marginBottom:'-4px'}],{duration:130,delay:q*130+60,fill:'forwards',easing:'linear'})});
+        // 氣泡
+        for(let q=0;q<5;q++){const bb=document.createElement('div');bb.style.cssText=`position:fixed;z-index:61;pointer-events:none;width:6px;height:6px;border-radius:50%;background:#fff9;left:${lipX-3+(q-2)*4}px;top:${surf-4}px`;document.body.appendChild(bb);
+          bb.animate([{transform:'translateY(0)',opacity:.9},{transform:`translateY(${-14-q*3}px)`,opacity:0}],{duration:420,delay:q*(pd/6),fill:'forwards'}).onfinish=()=>bb.remove()}
+        setTimeout(()=>{
+          st.animate([{transform:'scaleY(1)',transformOrigin:'50% 100%'},{transform:'scaleY(0)',transformOrigin:'50% 100%'}],{duration:120,fill:'forwards'}).onfinish=()=>st.remove();
+          const back=b1.animate([{transform:`translate(${dx}px,${dy}px) rotate(${ang}deg)`},{transform:'none'}],{duration:240,easing:'ease-in-out',fill:'forwards'});
+          back.onfinish=()=>{busy=false;done()};
+        },pd);
+      };
+    }
     function after(){
       if(wDone(t)){won=true;let s=moves<=G.par*2+4&&hints<3?3:2;
         [660,880,1175].forEach((f,k)=>beep(f,0.18,'sine',0.07,k*0.09));ui.win(s,`用了 ${moves} 步`);return}
       ui.tip(wList(t).length?'':'沒有步可以走了，按「復原」或「重來」。');
     }
     box.addEventListener('click',e=>{
-      const b=e.target.closest('.tube');if(!b||won)return;const i=+b.dataset.i;
+      const b=e.target.closest('.tube');if(!b||won||busy)return;const i=+b.dataset.i;
       if(i===cork){beep(160,0.06,'sine',0.05);ui.tip('軟木塞封住了：先完成任何一管，瓶塞就會彈開。');return}
       if(sel<0){if(t[i].length){sel=i;beep(500)}}
       else if(sel===i)sel=-1;
       else{const amt=wPour(t,sel,i);
-        if(amt){hist.push(t);t=wApply(t,[sel,i,amt]);moves++;sel=-1;beep(620);after()}
+        if(amt){const from=sel;hist.push(t);sel=-1;animPour(from,i,amt,()=>{t=wApply(t,[from,i,amt]);moves++;after();draw();cheer()});return}
         else{sel=t[i].length?i:-1;beep(160,0.06,'sine',0.05)}}
       draw();cheer();
     });
     ui.tip(n===0?'點一管選起來，再點另一管把顏色倒過去。':'');
     draw();
     return{
-      undo(){if(won||!hist.length)return;t=hist.pop();sel=-1;moves++;beep(380);ui.tip('');draw()},
-      hint(){if(won)return;const s=plan&&plan.k===JSON.stringify(t)&&plan.m.length?plan.m:wSolve(cork>=0?t.filter((_,i)=>i!==cork):t,30000);
+      undo(){if(won||busy||!hist.length)return;t=hist.pop();sel=-1;moves++;beep(380);ui.tip('');draw()},
+      hint(){if(won||busy)return;const s=plan&&plan.k===JSON.stringify(t)&&plan.m.length?plan.m:wSolve(cork>=0?t.filter((_,i)=>i!==cork):t,30000);
         if(!s||!s.length){ui.tip('這樣已經解不開了，先按「復原」往回走幾步。');return}
         hints++;hist.push(t);t=wApply(t,s[0]);plan={m:s.slice(1),k:JSON.stringify(t)};moves++;sel=-1;beep(660,0.12);draw();after()},
       gift(){if(won)return'';if(cork>=0){t=[...t.slice(0,cork),[],...t.slice(cork)];hist=hist.map(h=>[...h.slice(0,cork),[],...h.slice(cork)]);cork++}else{t=[...t,[]];hist=hist.map(h=>[...h,[]])}sel=-1;draw();ui.tip('');return'多一根空試管'}};
