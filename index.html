@@ -5289,7 +5289,7 @@ const serpent={id:'serpent',cat:'act',endless:true,name:'星蛇大亂鬥',color:
     /* 原作的「逃跑星光」：值很多，但會躲開靠近的蛇，要衝刺才追得到 */
     const chase=()=>{food(60+Math.random()*(WW-120),60+Math.random()*(WH-120),6,'#fff3b0');const f=F[F.length-1];f.ch=1;f.r=6};for(let i=0;i<5;i++)chase();
     const mk=(x,y,a,len,o)=>{const s={x,y,a,len,pts:[],turn:3,alive:1,kills:0,boost:0,acc:0,...o};for(let i=0;i<len*1.2;i++)s.pts.push([x-Math.cos(a)*i*SPC,y-Math.sin(a)*i*SPC]);return s};
-    const me=mk(WW/2,WH/2,-Math.PI/2,10+U('len')*4,{nm:'你',me:1,prot:5,shield:U('shield')>=3?2:U('shield')?1:0,split:tal===2?1:0,c:['#5ee07a','#c8ffd0'],turn:5.2,sk:1});
+    const me=mk(WW/2,WH/2,-Math.PI/2,10+U('len')*4,{nm:'你',me:1,prot:5,shield:U('shield')>=3?2:U('shield')?1:0,split:tal===2?1:0,c:['#5ee07a','#c8ffd0'],turn:9,sk:1});
     const S=[me];shuffle(Math.random,NMS);
     roster.forEach(([b,t],i)=>{const [,sk,tr,rg]=TIER[t];const a=Math.random()*6.28,d=380+Math.random()*300;const king=b==='king';
       S.push(mk(clamp(WW/2+Math.cos(a)*d,80,WW-80),clamp(WH/2+Math.sin(a)*d,80,WH-80),Math.random()*6.28,king?70:[6,11,15][t]+Math.floor(Math.random()*5),
@@ -5312,7 +5312,7 @@ const serpent={id:'serpent',cat:'act',endless:true,name:'星蛇大亂鬥',color:
       update(dt){
         if(!done)left-=dt;if(me.prot>0)me.prot-=dt;if(rage>0)rage-=dt;
         if(tal===3&&me.alive&&(magT-=dt)<=0){magT=10;for(const f of F){const d=hyp(f.x-me.x,f.y-me.y);if(d<220){f.x=me.x+(f.x-me.x)*.2;f.y=me.y+(f.y-me.y)*.2}}const [sx,sy]=scr(me.x,me.y);PX.ring(sx,sy,'#ffd447',120);beep(980,0.1,'sine',0.05)}
-        if(me.alive&&A.ptr.down&&!inR(A.ptr.sx,A.ptr.sy,[300,540,92,92])){const dx=A.ptr.x-A.ptr.sx,dy=A.ptr.y-A.ptr.sy;if(hyp(dx,dy)>8)steer(me,Math.atan2(dy,dx),dt)}
+        if(me.alive&&A.ptr.down&&!inR(A.ptr.sx,A.ptr.sy,[300,540,92,92])){const dx=A.ptr.x-A.ptr.sx,dy=A.ptr.y-A.ptr.sy;const [hx,hy]=scr(me.x,me.y),fx=A.ptr.x-hx,fy=A.ptr.y-hy;/* 手指在蛇頭外就直接朝手指轉（不必先拖過起點），太近才退回原本的搖桿方向 */if(hyp(fx,fy)>34)steer(me,Math.atan2(fy,fx),dt);else if(hyp(dx,dy)>8)steer(me,Math.atan2(dy,dx),dt)}
         me.boost=(boostBtn||rage>0&&boostBtn)&&me.len>8;
         for(const s of S){
           if(!s.alive){if(s.respawn!==undefined&&(s.respawn-=dt)<=0){const x=80+Math.random()*(WW-160),y=80+Math.random()*(WH-160);Object.assign(s,mk(x,y,Math.random()*6.28,s.beh==='king'?50:[6,11,15][s.tier]+Math.floor(Math.random()*5),{}),{alive:1,respawn:undefined,think:0})}continue}
@@ -7293,7 +7293,7 @@ jinnang.twists=[{ch:0,title:'錦囊妙計',desc:'擊倒敵人累積謀略，點�
 
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);
 home();
-const APP_VER='v38';
+const APP_VER='v39';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
