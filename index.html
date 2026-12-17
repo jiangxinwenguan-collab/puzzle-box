@@ -3591,6 +3591,7 @@ const S3=(()=>{const S3={};
     return'#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')};
 
   /* ---- 零件：三角形（位置、法向、顏色）＋可鎖螺絲的錨點 ---- */
+  let DEN=0;/* 錨點加密：高關卡同一面可以鎖更多顆螺絲 */
   function Part(tag,lay){return{tag,lay:lay||0,P:[],N:[],C:[],A:[]}}
   function put(pt,m,P,N,col,q){q=q||M.nm(m);const c=rgb(col);
     for(let i=0;i<P.length;i+=3){const p=M.xp(m,[P[i],P[i+1],P[i+2]]),n=xn(q,[N[i],N[i+1],N[i+2]]);pt.P.push(p[0],p[1],p[2]);pt.N.push(n[0],n[1],n[2]);pt.C.push(c[0],c[1],c[2])}}
@@ -3611,7 +3612,7 @@ const S3=(()=>{const S3={};
       for(let i=0;i<nu;i++){edge(g[i][0],g[i+1][0],gi[i+1][0],gi[i][0]);edge(g[i][nv],g[i+1][nv],gi[i+1][nv],gi[i][nv])}
       for(let j=0;j<nv;j++){edge(g[0][j],g[0][j+1],gi[0][j+1],gi[0][j]);edge(g[nu][j],g[nu][j+1],gi[nu][j+1],gi[nu][j])}}
     put(pt,m,P,N,col,q);put(pt,m,PI,NI,colIn||mix(col,'#000000',.25),q);put(pt,m,SP,SN,mix(col,'#ffffff',.12),q);
-    if(anc){const fr=anc===1?[[.5,.5]]:anc===2?[[.3,.5],[.7,.5],[.5,.3],[.5,.7]]:[[.5,.5],[.25,.3],[.75,.3],[.25,.7],[.75,.7],[.5,.2],[.5,.8],[.2,.5],[.8,.5]];
+    if(anc){const fr=anc===1?(DEN?[[.5,.5],[.3,.5],[.7,.5]]:[[.5,.5]]):anc===2?(DEN?[[.3,.5],[.7,.5],[.5,.3],[.5,.7],[.5,.5],[.22,.22],[.78,.22],[.22,.78],[.78,.78]]:[[.3,.5],[.7,.5],[.5,.3],[.5,.7]]):[[.5,.5],[.25,.3],[.75,.3],[.25,.7],[.75,.7],[.5,.2],[.5,.8],[.2,.5],[.8,.5]];
       fr.forEach(([a,b])=>{const u=u0+(u1-u0)*a,v=v0+(v1-v0)*b;anchor(pt,m,f(u,v,r1),nrmAt(u,v),q)})}
   }
   /* 方塊：單位立方 [-.5,.5]^3，anc 是要放錨點的面，例如 '+y-x' */
@@ -3621,7 +3622,7 @@ const S3=(()=>{const S3={};
     BOXF.forEach(([n,a,b],fi)=>{const c=V.mul(n,.5),pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([s,t])=>V.add(c,V.add(V.mul(a,s*.5),V.mul(b,t*.5))));
       const PP=[...pts[0],...pts[1],...pts[2],...pts[0],...pts[2],...pts[3]],NN=[];for(let k=0;k<6;k++)NN.push(...n);
       if(colF&&colF[FACEK[fi]])put(pt,m,PP,NN,colF[FACEK[fi]],q);else{P.push(...PP);N.push(...NN)}
-      if(anc&&anc.includes(FACEK[fi])){[[0,0],[-.28,-.28],[.28,-.28],[-.28,.28],[.28,.28]].forEach(([s,t])=>anchor(pt,m,V.add(c,V.add(V.mul(a,s),V.mul(b,t))),n,q))}});
+      if(anc&&anc.includes(FACEK[fi])){(DEN?[[0,0],[-.28,-.28],[.28,-.28],[-.28,.28],[.28,.28],[0,-.32],[0,.32],[-.32,0],[.32,0]]:[[0,0],[-.28,-.28],[.28,-.28],[-.28,.28],[.28,.28]]).forEach(([s,t])=>anchor(pt,m,V.add(c,V.add(V.mul(a,s),V.mul(b,t))),n,q))}});
     put(pt,m,P,N,col,q)}
   /* 旋轉體：prof(t)=[半徑,高度]，t∈[0,1]；切成 u0..u1 的經度片 */
   const lathe=prof=>(u,t,r)=>{const [R,Y]=prof(t);return[r*R*Math.cos(u),Y,r*R*Math.sin(u)]};
@@ -3644,6 +3645,46 @@ const S3=(()=>{const S3={};
   /* ---- 物件庫：每款 (B,r,c) 用零件組起來，c 是複雜度 0..1 ---- */
   const R2=(r,a,b)=>a+(b-a)*r(),RI=(r,a,b)=>Math.floor(R2(r,a,b+1)),PK=(r,a)=>a[Math.floor(r()*a.length)];
   const appleP=(t)=>{const a=-Math.PI/2+Math.PI*t,k=1-.18*Math.pow(Math.max(0,Math.sin(a)),6)-.12*Math.pow(Math.max(0,-Math.sin(a)),4);return[Math.cos(a)*k*(1+.06*Math.sin(a)),Math.sin(a)*.92]};
+  /* ---- 房子內部家具：每件家具是獨立零件，要先拆屋頂／牆才拆得到 ---- */
+  function furnish(B,r,c,w,d,h,fy){const zw=w/2-.2,zd=d/2-.2,X=w/4,Z=d/4,wood=PK(r,['#8d6e63','#a1887f','#6d4c41','#bcaaa4']),fab=PK(r,['#ef9a9a','#90caf9','#a5d6a7','#ce93d8','#ffe082']);
+    const P=(tag,lay)=>{const pt=Part(tag,lay===undefined?2:lay);B.push(pt);return pt};
+    /* 床（後左） */
+    {const pt=P('床');box(pt,M.ch(M.T(-X,fy+.09,-Z),M.S(zw,.18,zd)),wood);box(pt,M.ch(M.T(-X,fy+.22,-Z),M.S(zw*.94,.08,zd*.94)),'#fafafa','+y');
+      box(pt,M.ch(M.T(-X,fy+.25,-Z+zd*.12),M.S(zw*.96,.05,zd*.6)),fab);ball(pt,M.ch(M.T(-X,fy+.3,-Z-zd*.32),M.S(zw*.5,.09,zd*.22)),'#fff',8);box(pt,M.ch(M.T(-X,fy+.3,-Z-zd/2),M.S(zw,.42,.05)),wood,'+y')}
+    /* 沙發（前左） */
+    {const pt=P('沙發');box(pt,M.ch(M.T(-X,fy+.1,Z),M.S(zw,.2,zd*.55)),fab,'+y');box(pt,M.ch(M.T(-X,fy+.25,Z-zd*.3),M.S(zw,.32,.1)),mix(fab,'#000000',.15),'+y');
+      [-1,1].forEach(s=>box(pt,M.ch(M.T(-X+s*zw*.47,fy+.18,Z),M.S(.07,.22,zd*.55)),mix(fab,'#000000',.15)));[-1,1].forEach(s=>ball(pt,M.ch(M.T(-X+s*zw*.2,fy+.26,Z-zd*.12),M.S(.16,.14,.06)),'#fff59d',6))}
+    /* 餐桌（前右）＋椅子＋檯燈 */
+    const ty=fy+.34;{const pt=P('餐桌');box(pt,M.ch(M.T(X,ty,Z),M.S(zw*.62,.04,zd*.62)),wood,'+y');[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>box(pt,M.ch(M.T(X+a*zw*.26,fy+.16,Z+b*zd*.26),M.S(.04,.32,.04)),wood))}
+    if(c>.2){const pt=P('椅子');[-1,1].forEach(s=>{const cx=X+s*zw*.5;box(pt,M.ch(M.T(cx,fy+.2,Z),M.S(.17,.03,.17)),mix(wood,'#ffffff',.2),'+y');box(pt,M.ch(M.T(cx+s*.08,fy+.33,Z),M.S(.03,.26,.17)),mix(wood,'#ffffff',.2));
+      [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>box(pt,M.ch(M.T(cx+a*.07,fy+.1,Z+b*.07),M.S(.025,.2,.025)),wood))})}
+    if(c>.45){const pt=P('檯燈',1);cyl(pt,M.ch(M.T(X+zw*.12,ty+.03,Z),M.S(.1,.03,.1)),'#455a64',8);cyl(pt,M.ch(M.T(X+zw*.12,ty+.13,Z),M.S(.025,.2,.025)),'#455a64',5);
+      patch(pt,M.T(X+zw*.12,ty+.2,Z),lathe(t=>[.12-.06*t,t*.12]),0,Math.PI*2,0,1,.8,1,10,2,'#fff176',0);anchor(pt,M.id(),[X+zw*.12,ty+.33,Z],[0,1,0]);anchor(pt,M.id(),[X+zw*.12+.05,ty+.03,Z+.05],[0,1,0])}
+    /* 書櫃（後右，靠後牆，螺絲朝前） */
+    if(c>.25){const pt=P('書櫃');const bx=X,bz=-d/2+.17,bw=zw*.9,bh=Math.min(h-.2,.75);box(pt,M.ch(M.T(bx,fy+bh/2,bz-.04),M.S(bw,bh,.04)),wood);
+      [0,1,2,3].forEach(k=>box(pt,M.ch(M.T(bx,fy+.02+k*bh/3.2,bz),M.S(bw,.03,.14)),wood,k===3?'+y':''));
+      for(let k=0;k<3;k++)for(let b=0;b<5;b++){const bk=PK(r,['#e53935','#1e88e5','#fdd835','#43a047','#8e24aa','#ff7043']);box(pt,M.ch(M.T(bx-bw*.4+b*bw*.2,fy+.03+k*bh/3.2+.1,bz-.005),M.S(bw*.15,.17,.11)),bk)}
+      [[-.3,.5],[.3,.5],[0,.2],[-.3,.82],[.3,.82]].forEach(([u,v])=>anchor(pt,M.id(),[bx+u*bw,fy+v*bh,bz+.07],[0,0,1]))}
+    /* 冰箱（後右角） */
+    if(c>.55){const pt=P('冰箱');const fx=w/2-.2,fz=-.02;box(pt,M.ch(M.T(fx,fy+.3,fz),M.S(.26,.6,.26)),'#eceff1','+y-x');box(pt,M.ch(M.T(fx-.135,fy+.42,fz+.06),M.S(.02,.14,.03)),'#90a4ae')}
+    /* 盆栽（前右角） */
+    if(c>.65){const pt=P('盆栽');const px=w/2-.18,pz=d/2-.18;solid(pt,M.T(px,fy,pz),t=>[.08+.03*t,t*.14],'#d84315',8);ball(pt,M.ch(M.T(px,fy+.28,pz),M.S(.24,.28,.24)),'#43a047',8);
+      anchor(pt,M.id(),[px,fy+.42,pz],[0,1,0]);anchor(pt,M.id(),[px-.12,fy+.28,pz],[-1,0,0])}
+    /* 電視櫃（前左靠前牆） */
+    if(c>.8){const pt=P('電視');box(pt,M.ch(M.T(X,fy+.1,d/2-.12),M.S(zw*.7,.2,.14)),wood,'+y');box(pt,M.ch(M.T(X,fy+.33,d/2-.12),M.S(zw*.55,.26,.03)),'#263238','-z');}
+    /* 地毯：壓在家具下面 */
+    {const pt=P('地毯',3);box(pt,M.ch(M.T(0,fy+.006,0),M.S(w*.62,.012,d*.62)),PK(r,['#ffcc80','#b39ddb','#80cbc4','#f48fb1']));[[-.24,-.2],[.24,-.2],[-.24,.2],[.24,.2],[0,0]].forEach(([a,b])=>anchor(pt,M.id(),[a*w,fy+.013,b*d],[0,1,0]))}
+  }
+  /* ---- 一顆水果：獨立零件，錨點在頂端與朝外的側面 ---- */
+  const FRUIT=[['蘋果',['#e53935','#c62828','#9ccc65']],['橘子',['#fb8c00','#ffa726']],['檸檬',['#fdd835']],['水蜜桃',['#ffab91','#ff8a80']],['李子',['#7b1fa2','#6a1b9a']],['梨子',['#c0ca33','#d4e157']],['葡萄',['#8e24aa','#7cb342']],['香蕉',['#ffeb3b']]];
+  function fruit(B,r,p,s,lay,ctr){const [nm,cs]=PK(r,FRUIT),col=PK(r,cs),[x,y,z]=p,pt=Part(nm,lay);
+    if(nm==='葡萄'){for(let k=0;k<8;k++){const a=k*2.4,rr=k<1?0:k<4?.17:.27,yy=k<1?.12:k<4?.04:-.1;ball(pt,M.ch(M.T(x+Math.cos(a)*rr*s,y+yy*s*1.6,z+Math.sin(a)*rr*s),M.S(s*.3)),col,6)}cyl(pt,M.ch(M.T(x,y+s*.42,z),M.S(.03,s*.25,.03)),'#5d4037',4)}
+    else if(nm==='香蕉'){for(let k=0;k<3;k++)ball(pt,M.ch(M.T(x+(k-1)*s*.22,y,z),M.R([0,0,1],(k-1)*.35),M.R([1,0,0],1.2),M.S(s*.26,s*1.1,s*.26)),col,8);ball(pt,M.ch(M.T(x,y,z-s*.48),M.S(.07)),'#5d4037',5)}
+    else if(nm==='梨子'){ball(pt,M.ch(M.T(x,y-s*.1,z),M.S(s*.95)),col,10);ball(pt,M.ch(M.T(x,y+s*.25,z),M.S(s*.6)),col,8);cyl(pt,M.ch(M.T(x,y+s*.6,z),M.S(.03,s*.2,.03)),'#5d4037',4)}
+    else{const sq=nm==='檸檬'?[1.25,.85,.85]:[1,.92,1];ball(pt,M.ch(M.T(x,y,z),M.S(s*sq[0],s*sq[1],s*sq[2])),col,10);
+      if(nm!=='檸檬')cyl(pt,M.ch(M.T(x,y+s*.48,z),M.S(.03,s*.18,.03)),'#5d4037',4);if(nm==='蘋果'||nm==='橘子')ball(pt,M.ch(M.T(x+s*.12,y+s*.5,z),M.R([0,0,1],-.5),M.S(s*.35,.03,s*.18)),'#43a047',6)}
+    anchor(pt,M.id(),[x+s*.1,y+s*.45,z+s*.1],[0,1,0]);const o=V.sub(p,ctr||[0,y,0]);o[1]=Math.max(0,o[1]);const on=V.len(o)>.05?V.nrm(o):[1,0,0];anchor(pt,M.id(),V.add(p,V.mul(on,s*.46)),on);
+    const sd=V.nrm(V.cross(on,[0,1,0]));if(V.len(sd)>.5)anchor(pt,M.id(),V.add(p,V.mul(sd,s*.46)),sd);B.push(pt);return pt}
   const LIB=[
     {k:'apple',n:'蘋果',e:'🍎',f(B,r,c){const hue=PK(r,[0,8,350,45,95]),col=hsl(hue,70,48),nu=RI(r,3,4+c*5),nv=c>.4?2:1;
       shell(B,M.S(1),appleP,{nu,nv,th:.1,col:(i,j)=>(i+j)%2?col:mix(col,'#ffffff',.12),lay:0,tag:'果皮'});
@@ -3673,16 +3714,15 @@ const S3=(()=>{const S3={};
         const sp=Part('蛋糕體',1);cyl(sp,M.ch(M.T(0,y+h/2,0),M.S(R*1.7,h*.9,R*1.7)),'#ffcc80',14);anchor(sp,M.id(),[R*.85,y+h/2,0],[1,0,0]);anchor(sp,M.id(),[-R*.85,y+h/2,0],[-1,0,0]);anchor(sp,M.id(),[0,y+h/2,R*.85],[0,0,1]);anchor(sp,M.id(),[0,y+h/2,-R*.85],[0,0,-1]);B.push(sp);y+=h}
       const cd=Part('蠟燭',0);for(let k=0;k<3;k++){cyl(cd,M.ch(M.T(k*.18-.18,y+.2,0),M.S(.06,.4,.06)),PK(r,['#4fc3f7','#ffd54f','#ba68c8']),6);ball(cd,M.ch(M.T(k*.18-.18,y+.45,0),M.S(.05,.09,.05)),'#ffab00',6)}anchor(cd,M.id(),[0,y+.4,0],[0,0,1]);B.push(cd);
       const plate=Part('盤子',2);cyl(plate,M.ch(M.T(0,-.85,0),M.S(2.5,.08,2.5)),'#eceff1',18);[0,1.57,3.14,4.71].forEach(a=>anchor(plate,M.id(),[Math.cos(a)*1.15,-.81,Math.sin(a)*1.15],[0,1,0]));anchor(plate,M.id(),[0,-.89,0],[0,-1,0]);B.push(plate)}},
-    {k:'house',n:'小屋',e:'🏠',f(B,r,c){const w=R2(r,1.5,1.9),d=R2(r,1.2,1.6),h=R2(r,.9,1.2),wc=PK(r,['#ffe0b2','#c5cae9','#dcedc8','#f8bbd0','#fff59d','#b2ebf2']),rc=PK(r,['#c62828','#4e342e','#1565c0','#2e7d32','#6a1b9a']),y0=-.6;
+    {k:'house',n:'小屋',e:'🏠',f(B,r,c){const w=R2(r,1.8,2.2),d=R2(r,1.4,1.8),h=R2(r,1,1.25),wc=PK(r,['#ffe0b2','#c5cae9','#dcedc8','#f8bbd0','#fff59d','#b2ebf2']),rc=PK(r,['#c62828','#4e342e','#1565c0','#2e7d32','#6a1b9a']),y0=-.6;
       boxShell(B,M.T(0,y0+h/2,0),w,h,d,{th:.08,col:k=>k==='-y'?'#8d6e63':wc,faces:'+x-x+z-z-y',lay:1,tag:'牆',colF:(pt,k,cc,s)=>{if(k==='-y')return;const ax=k.includes('x')?0:2,nrm=[0,0,0];nrm[ax]=k[0]==='+'?1:-1;
         const nw=k.includes('z')?2:1;for(let i=0;i<nw;i++){const off=nw===1?0:(i?.32:-.32)*w,pos=[cc[0],cc[1]+.08,cc[2]];pos[ax]+=nrm[ax]*.05;if(ax===2)pos[0]+=off;box(pt,M.ch(M.T(0,y0+h/2,0),M.T(...pos),M.S(ax?.32:.06,.3,ax?.06:.32)),'#4fc3f7')}
         if(k==='+z')box(pt,M.ch(M.T(0,y0+h/2,0),M.T(0,-h/2+.25,d/2+.03),M.S(.3,.5,.06)),'#6d4c41')}});
       const rh=R2(r,.55,.8);[-1,1].forEach(s=>{const pt=Part('屋頂',0),L=Math.hypot(d/2+.15,rh),ang=Math.atan2(rh,d/2+.15);box(pt,M.ch(M.T(0,y0+h+rh/2,s*(d/4+.04)),M.R([1,0,0],s*ang),M.S(w+.25,.08,L)),rc,'+y');B.push(pt)});
       const gab=Part('山牆',0);[-1,1].forEach(s=>patch(gab,M.T(s*(w/2-.04),y0+h,0),(u,v,rr)=>[(rr-.5)*.08,v*rh*(1-Math.abs(u)),u*d/2],-1,1,0,1,0,1,4,2,wc,0));anchor(gab,M.id(),[w/2,y0+h+rh*.3,0],[1,0,0]);anchor(gab,M.id(),[-w/2,y0+h+rh*.3,0],[-1,0,0]);B.push(gab);
       if(c>.3){const ch=Part('煙囪',0);box(ch,M.ch(M.T(w*.25,y0+h+rh*.8,-d*.15),M.S(.22,.6,.22)),'#8d6e63','+y+x');B.push(ch)}
-      const fur=Part('家具',2);box(fur,M.ch(M.T(-w*.22,y0+.25,0),M.S(.6,.12,.4)),'#a1887f','+y');
-      box(fur,M.ch(M.T(w*.2,y0+.2,0),M.S(.5,.3,.7)),'#90caf9','+y');ball(fur,M.ch(M.T(w*.2,y0+.4,-.22),M.S(.2,.08,.14)),'#fff',6);B.push(fur);
-      const fl=Part('地基',3);box(fl,M.ch(M.T(0,y0-.06,0),M.S(w+.4,.12,d+.4)),'#7cb342','+y-y');B.push(fl)}},
+      furnish(B,r,c,w,d,h,y0+.08);
+      const fl=Part('地基',4);box(fl,M.ch(M.T(0,y0-.06,0),M.S(w+.4,.12,d+.4)),'#7cb342','+y-y');B.push(fl)}},
     {k:'car',n:'小汽車',e:'🚗',f(B,r,c){const bc=PK(r,['#e53935','#1e88e5','#fdd835','#43a047','#8e24aa','#fb8c00','#eceff1']),L=R2(r,2,2.4),W=1.1;
       boxShell(B,M.T(0,-.15,0),L,.5,W,{th:.08,col:bc,faces:'+x-x+z-z+y',lay:0,tag:'車身'});
       const cab=Part('車頂',0);box(cab,M.ch(M.T(-.1,.4,0),M.S(L*.5,.06,W*.92)),bc,'+y');[-1,1].forEach(s=>box(cab,M.ch(M.T(-.1,.22,s*W*.44),M.S(L*.48,.34,.03)),'#81d4fa'));box(cab,M.ch(M.T(L*.17,.22,0),M.R([0,0,1],.5),M.S(.03,.38,W*.9)),'#81d4fa');B.push(cab);
@@ -3830,7 +3870,36 @@ const S3=(()=>{const S3={};
       shell(B,M.id(),t=>[.95,-.55+1.1*t],{nu:RI(r,3,5+c*3),nv:1,th:.08,col:i=>i%2?bc:'#fafafa',tag:'鼓身'});
       [-1,1].forEach(s=>{const hd=Part('鼓皮',0);patch(hd,M.T(0,s*.57,0),(u,v,rr)=>[v*.97*Math.cos(u),(rr-1)*.03*s,v*.97*Math.sin(u)],0,Math.PI*2,0,1,0,1,18,2,'#fff8e1',0);[0,1.57,3.14,4.71].forEach(a=>anchor(hd,M.id(),[Math.cos(a)*.6,s*.58,Math.sin(a)*.6],[0,s,0]));B.push(hd)});
       const st=Part('鼓棒',0);[-1,1].forEach(s=>{cyl(st,M.ch(M.T(s*.3,.9,0),M.R([0,0,1],s*.6),M.S(.05,.8,.05)),'#d7a86e',5);ball(st,M.ch(M.T(s*.53,1.2,0),M.S(.1)),'#fafafa',6)});anchor(st,M.id(),[.3,.92,.03],[0,0,1]);B.push(st);
-      const in1=Part('響線',1);for(let k=0;k<5;k++)cyl(in1,M.ch(M.T(-.4+k*.2,0,0),M.S(.03,1,.03)),'#bdbdbd',4);anchor(in1,M.id(),[0,0,.03],[0,0,1]);anchor(in1,M.id(),[0,0,-.03],[0,0,-1]);B.push(in1)}}
+      const in1=Part('響線',1);for(let k=0;k<5;k++)cyl(in1,M.ch(M.T(-.4+k*.2,0,0),M.S(.03,1,.03)),'#bdbdbd',4);anchor(in1,M.id(),[0,0,.03],[0,0,1]);anchor(in1,M.id(),[0,0,-.03],[0,0,-1]);B.push(in1)}},
+    {k:'basket',n:'水果籃',e:'🧺',f(B,r,c){const wk=PK(r,['#c8955a','#b07d48','#d7a86e']),wk2=mix(wk,'#000000',.22),nu=RI(r,4,5+c*4);
+      shell(B,M.id(),t=>[.95+.25*t,-.7+.78*t],{nu,nv:c>.5?2:1,th:.08,col:(i,j)=>(i+j)%2?wk:wk2,lay:1,tag:'籃子'});
+      const bt=Part('籃底',3);patch(bt,M.id(),(u,v,rr)=>[v*.97*Math.cos(u),-.7+(rr-1)*.07,v*.97*Math.sin(u)],0,Math.PI*2,0,1,0,1,16,3,wk2,0);[[0,0],[.5,0],[-.5,0],[0,.5],[0,-.5]].forEach(([a,b])=>anchor(bt,M.id(),[a,-.775,b],[0,-1,0]));B.push(bt);
+      const nap=Part('餐巾',2);patch(nap,M.id(),(u,v,rr)=>[v*.92*Math.cos(u),-.62+(rr-1)*.03+.04*v*v*Math.sin(u*6),v*.92*Math.sin(u)],0,Math.PI*2,0,1,0,1,24,3,PK(r,['#ef5350','#42a5f5','#66bb6a']),0);
+      for(let k=0;k<6;k++){const a=k*1.047+.5;anchor(nap,M.id(),[Math.cos(a)*.7,-.6,Math.sin(a)*.7],[0,1,0])}anchor(nap,M.id(),[0,-.6,0],[0,1,0]);B.push(nap);
+      /* 水果一層層疊起來：底層一圈、中層一圈、頂上一兩顆 */
+      const s=.5,rows=[[-.33,.56,5+(c>.6?1:0)],[.06,.34,c>.2?4:0],[.42,.1,c>.45?2:c>.15?1:0]];
+      rows.forEach(([y,rad,cnt],ri)=>{const a0=r()*6;for(let k=0;k<cnt;k++){const a=a0+k*Math.PI*2/cnt,rr=cnt===1?0:rad;fruit(B,r,[Math.cos(a)*rr,y,Math.sin(a)*rr],s*(ri===2?1.1:1),ri?0:1)}});
+      if(c>.3){const hd=Part('提把',0);patch(hd,M.id(),(u,v,rr)=>{const R=1.16+(rr-.5)*.08;return[R*Math.cos(u),.05+R*Math.sin(u)*.95,(v-.5)*.16]},.08,Math.PI-.08,0,1,0,1,18,2,wk2,0);
+        anchor(hd,M.id(),[0,1.18,0],[0,1,0]);anchor(hd,M.id(),[1.15,.25,0],[1,0,0]);anchor(hd,M.id(),[-1.15,.25,0],[-1,0,0]);B.push(hd)}
+      if(c>.55){const bw=Part('蝴蝶結',0);[-1,1].forEach(q=>ball(bw,M.ch(M.T(q*.15,.25,1.1),M.R([0,0,1],q*.5),M.S(.22,.14,.08)),'#ec407a',8));ball(bw,M.ch(M.T(0,.25,1.12),M.S(.09)),'#ad1457',6);anchor(bw,M.id(),[0,.25,1.16],[0,0,1]);B.push(bw)}}},
+    {k:'fridge',n:'大冰箱',e:'🧊',f(B,r,c){const W=1.2,H=2,D=.95,bc=PK(r,['#eceff1','#b3e5fc','#f8bbd0','#fff9c4','#c8e6c9']),th=.07,fz=.35;
+      boxShell(B,M.id(),W,H,D,{th,col:bc,faces:'+x-x+y-y-z',lay:2,tag:'冰箱殼'});
+      [[fz,H/2-th,'冷凍庫門'],[-H/2+th,fz,'冷藏室門']].forEach(([y0,y1,tg])=>{const pt=Part(tg,0),cy=(y0+y1)/2,hh=y1-y0-.02;box(pt,M.ch(M.T(0,cy,D/2+.035),M.S(W,hh,.07)),mix(bc,'#ffffff',.25),'+z');
+        box(pt,M.ch(M.T(W*.38,cy,D/2+.1),M.S(.06,hh*.5,.05)),'#90a4ae');B.push(pt)});
+      const dv=Part('隔板',1);box(dv,M.ch(M.T(0,fz,0),M.S(W-2*th,.05,D-2*th)),'#cfd8dc','+y');B.push(dv);
+      const shelves=c>.4?[-.45]:[];if(c>.75)shelves.push(-.05);shelves.forEach(y=>{const pt=Part('層板',1);box(pt,M.ch(M.T(0,y,0),M.S(W-2*th,.03,D-2*th)),'#e0f7fa');[[-.3,.25],[.3,.25],[0,-.2]].forEach(([a,b])=>anchor(pt,M.id(),[a,y+.016,b],[0,1,0]));B.push(pt)});
+      /* 每一層放食物（每樣是獨立零件，螺絲朝前會被門擋住、朝上會被上一層擋住） */
+      const floors=[-H/2+th,...shelves.map(y=>y+.015),fz+.025],FOOD=[
+        (pt,x,y,z)=>{box(pt,M.ch(M.T(x,y+.2,z),M.S(.2,.4,.2)),'#fafafa','+z+y');box(pt,M.ch(M.T(x,y+.2,z+.101),M.S(.2,.15,.005)),'#42a5f5')},
+        (pt,x,y,z)=>{cyl(pt,M.ch(M.T(x,y+.19,z),M.S(.15,.38,.15)),PK(r,['#66bb6a','#ef5350','#ffa726']),8);cyl(pt,M.ch(M.T(x,y+.42,z),M.S(.07,.1,.07)),'#eeeeee',6);anchor(pt,M.id(),[x,y+.47,z],[0,1,0]);anchor(pt,M.id(),[x,y+.2,z+.076],[0,0,1])},
+        (pt,x,y,z)=>{box(pt,M.ch(M.T(x,y+.03,z),M.S(.34,.06,.2)),'#ffe0b2','+z');for(let k=0;k<6;k++)ball(pt,M.ch(M.T(x-.12+(k%3)*.12,y+.1,z-.05+(k>2?.1:0)),M.S(.09,.12,.09)),'#fff8e1',6);anchor(pt,M.id(),[x,y+.16,z],[0,1,0])},
+        (pt,x,y,z)=>{cyl(pt,M.ch(M.T(x,y+.08,z),M.S(.3,.16,.3)),'#f48fb1',12);ball(pt,M.ch(M.T(x,y+.19,z),M.S(.08)),'#e53935',6);anchor(pt,M.id(),[x+.08,y+.16,z],[0,1,0]);anchor(pt,M.id(),[x,y+.08,z+.15],[0,0,1])},
+        (pt,x,y,z)=>{ball(pt,M.ch(M.T(x,y+.12,z),M.S(.26)),PK(r,['#7cb342','#e53935','#ff9800']),10);anchor(pt,M.id(),[x,y+.25,z],[0,1,0]);anchor(pt,M.id(),[x,y+.12,z+.13],[0,0,1])},
+        (pt,x,y,z)=>{cyl(pt,M.ch(M.T(x,y+.1,z),M.S(.18,.2,.18)),'#ffca28',10);cyl(pt,M.ch(M.T(x,y+.22,z),M.S(.2,.04,.2)),'#d32f2f',10);anchor(pt,M.id(),[x,y+.24,z],[0,1,0]);anchor(pt,M.id(),[x,y+.1,z+.09],[0,0,1])},
+        (pt,x,y,z)=>{patch(pt,M.T(x,y,z),(u,v,rr)=>[v*.16*Math.cos(u),rr*.1,v*.16*Math.sin(u)],0,1.4,0,1,0,1,6,2,'#ffd54f',0);anchor(pt,M.id(),[x+.06,y+.1,z+.05],[0,1,0])}],
+        NM=['牛奶','飲料','雞蛋','蛋糕','蔬果','果醬','起司'];
+      floors.forEach((fy,fi)=>{const cnt=fi===floors.length-1?RI(r,1,2):RI(r,2,2+Math.round(c*1.4));for(let k=0;k<cnt;k++){const x=-.36+(cnt===1?.36:k*.72/(cnt-1)),z=-.1+r()*.2,fi2=RI(r,0,FOOD.length-1),pt=Part(NM[fi2],1);FOOD[fi2](pt,x,fy,z);B.push(pt)}});
+      if(c>.5){const mg=Part('冰箱貼',0);[[-.3,.7],[.25,-.4]].forEach(([x,y])=>ball(mg,M.ch(M.T(x,y,D/2+.08),M.S(.14,.14,.04)),PK(r,['#e53935','#fdd835','#1e88e5']),6));anchor(mg,M.id(),[-.3,.7,D/2+.1],[0,0,1]);B.push(mg)}}},
   ];
 
   /* ---- 射線與三角形（判斷螺絲拔出去的路有沒有被擋） ---- */
@@ -3850,22 +3919,33 @@ const S3=(()=>{const S3={};
   /* ---- 產生關卡：保證有解（照拆的順序配色） ---- */
   function gen(n){
     const seq=[];{const r=rng(9173);const base=LIB.map((_,i)=>i);for(let k=0;k<80;k++){const s=base.slice();for(let i=s.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[s[i],s[j]]=[s[j],s[i]]}seq.push(...s)}}
-    const easy=['apple','orange','gift','cube','icecream','drum'];
+    const easy=['apple','orange','gift','cube','icecream','drum'],intro={7:'basket',13:'house',19:'fridge'};
+    const LK=k=>LIB.findIndex(L=>L.k===k);
+    /* 一關放幾個物件：越後面越多 */
+    const objN=r=>{const q=r();return n<10?1:n<40?(q<.45?2:1):n<100?(q<.3?3:2):n<200?(q<.55?3:2):(q<.35?4:3)};
+    const LAY={2:[[-1.42,0,0],[1.42,0,0]],3:[[-1.42,-.75,.35],[1.42,-.75,-.35],[0,1.5,0]],4:[[-1.42,-1.42,.3],[1.42,-1.42,-.3],[-1.42,1.42,-.3],[1.42,1.42,.3]]};
     for(let att=0;att<30;att++){
-      const r=rng(n*7919+att*131+17),ki=n<6?LIB.findIndex(L=>L.k===easy[n]):seq[n%seq.length],L=LIB[ki];
-      const c=Math.min(1,n<6?n*.06:.25+n/160)*R2(r,.75,1);
-      const parts=[];L.f(parts,r,c);
-      const ps=parts.filter(p=>p.P.length&&p.A.length);ps.forEach(prep);
-      /* 物件置中、縮到半徑約 1.3 */
-      let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];ps.forEach(p=>{for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],p.mn[k]);mx[k]=Math.max(mx[k],p.mx[k])}});
-      const ce=[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2];let rad=0;ps.forEach(p=>{for(let i=0;i<p.P.length;i+=3)rad=Math.max(rad,Math.hypot(p.P[i]-ce[0],p.P[i+1]-ce[1],p.P[i+2]-ce[2]))});
-      const sk=1.3/rad;ps.forEach(p=>{for(let i=0;i<p.P.length;i+=3)for(let k=0;k<3;k++)p.P[i+k]=(p.P[i+k]-ce[k])*sk;p.A.forEach(a=>{a.p=a.p.map((v,k)=>(v-ce[k])*sk)});prep(p)});
-      /* 每個零件挑螺絲 */
-      const tgt=Math.min(60,9+Math.floor(n*.45)+RI(r,0,3));
-      const sc=[];ps.forEach((p,k)=>{const want=Math.max(1,Math.min(p.A.length,1+Math.floor(r()*(c>.5?3:2.2))));const ix=p.A.map((_,i)=>i);for(let i=ix.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[ix[i],ix[j]]=[ix[j],ix[i]]}
-        ix.slice(0,want).forEach(i=>sc.push({p:k,ai:i}))});
-      while(sc.length<tgt){const k=Math.floor(r()*ps.length),used=new Set(sc.filter(s=>s.p===k).map(s=>s.ai)),fr=ps[k].A.map((_,i)=>i).filter(i=>!used.has(i));if(!fr.length){if(ps.every((p,j)=>sc.filter(s=>s.p===j).length>=p.A.length))break;continue}sc.push({p:k,ai:pick(r,fr)})}
-      {const cap=Math.min(60,Math.round(tgt*1.25));for(let g=0;sc.length>cap&&g<500;g++){const cnt={};sc.forEach(s=>cnt[s.p]=(cnt[s.p]||0)+1);const i=Math.floor(r()*sc.length);if(cnt[sc[i].p]>1)sc.splice(i,1)}}
+      const r=rng(n*7919+att*131+17),c=Math.min(1,n<6?n*.06:.25+n/160)*R2(r,.75,1);
+      const no=intro[n]?1:objN(r),kis=[n<6?LK(easy[n]):intro[n]?LK(intro[n]):seq[n%seq.length]];
+      for(let o=1;o<no;o++){let ki,g=0;do ki=seq[(n*7+o*13+att+(g++))%seq.length];while(kis.includes(ki)&&g<50);kis.push(ki)}
+      const Ls=kis.map(k=>LIB[k]),ps=[],offs=no>1?LAY[no]:[[0,0,0]];DEN=n>=20?1:0;
+      Ls.forEach((L,o)=>{const parts=[];L.f(parts,r,c*(no>1?.85:1));const q=parts.filter(p=>p.P.length&&p.A.length);q.forEach(prep);
+        /* 每個物件置中、縮到半徑約 1.3，再擺到自己的位置 */
+        let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];q.forEach(p=>{for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],p.mn[k]);mx[k]=Math.max(mx[k],p.mx[k])}});
+        const ce=[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2];let rad=0;q.forEach(p=>{for(let i=0;i<p.P.length;i+=3)rad=Math.max(rad,Math.hypot(p.P[i]-ce[0],p.P[i+1]-ce[1],p.P[i+2]-ce[2]))});
+        const sk=1.3/rad,of=offs[o];q.forEach(p=>{for(let i=0;i<p.P.length;i+=3)for(let k=0;k<3;k++)p.P[i+k]=(p.P[i+k]-ce[k])*sk+of[k];p.A.forEach(a=>{a.p=a.p.map((v,k)=>(v-ce[k])*sk+of[k])});p.obj=o;prep(p)});
+        ps.push(...q)});
+      DEN=0;const fit=no>1?(Math.max(...offs.map(V.len))+1.3)/1.3:1;
+      /* 螺絲數：前 100 關每關多一點，之後繼續慢慢加；物件越多螺絲越多 */
+      const base=n<=100?9+n*.45:54+(n-100)*.2,tgt=Math.min(150,Math.round(base*(1+.35*(no-1)))+RI(r,0,3));
+      /* 同一個零件（同一面）要拆好幾顆才會掉；螺絲之間保持距離不重疊 */
+      const per=n<15?2.2:n<50?3:n<120?4:5,DM=.21;
+      const cand=[];ps.forEach((p,k)=>p.A.forEach((_,i)=>cand.push({p:k,ai:i})));for(let i=cand.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[cand[i],cand[j]]=[cand[j],cand[i]]}
+      const sc=[],used=new Set(),near=x=>{const a=ps[x.p].A[x.ai].p;return sc.some(s=>{const b=ps[s.p].A[s.ai].p;return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])<DM})},add=x=>{sc.push({p:x.p,ai:x.ai});used.add(x.p*1000+x.ai)};
+      ps.forEach((p,k)=>{const want=Math.max(1,Math.min(p.A.length,1+Math.floor(r()*per)));let got=0;const mine=cand.filter(x=>x.p===k);
+        for(const x of mine){if(got>=want)break;if(near(x))continue;add(x);got++}if(!got)add(mine[0])});
+      for(const x of cand){if(sc.length>=tgt)break;if(used.has(x.p*1000+x.ai)||near(x))continue;add(x)}
+      {const cap=Math.min(150,Math.round(tgt*1.25));for(let g=0;sc.length>cap&&g<800;g++){const cnt={};sc.forEach(s=>cnt[s.p]=(cnt[s.p]||0)+1);const i=Math.floor(r()*sc.length);if(cnt[sc[i].p]>1)sc.splice(i,1)}}
       while(sc.length%3){const cnt={};sc.forEach(s=>cnt[s.p]=(cnt[s.p]||0)+1);const i=sc.findIndex(s=>cnt[s.p]>1);if(i<0)break;sc.splice(i,1)}
       if(sc.length%3||sc.length<6)continue;
       /* 每個錨點的阻擋表（用到才算） */
@@ -3881,7 +3961,8 @@ const S3=(()=>{const S3={};
       if(!ok){S3.fails=(S3.fails||0)+1;continue}
       sc.forEach(s=>{const a=ps[s.p].A[s.ai];s.pos=a.p;s.n=a.n;s.bl=bl(s.p,s.ai)});
       const K=n<4?3:n<20?4:n<60?5:n<150?6:7;
-      return{L,parts:ps,sc,order,...jamPlan(r,order,K,2,5,40+sc.length*3,2+Math.floor(n/12),n<10?2:n<40?3:4)};
+      const L=Ls[0],name=Ls.map(x=>x.n).join('＋'),emo=Ls.map(x=>x.e).join('');
+      return{L,Ls,name,emo,fit,parts:ps,sc,order,...jamPlan(r,order,K,2,5,40+sc.length*3,2+Math.floor(n/12),n<10?2:n<40?3:4)};
     }
     return gen(n+100000);
   }
@@ -3907,7 +3988,7 @@ const S3=(()=>{const S3={};
 
 const s3Icon='<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><path d="M38 14L62 26V50L38 62L14 50V26Z" fill="#6f86a8"/><path d="M38 14L62 26L38 38L14 26Z" fill="#9fb4d0"/><path d="M38 38V62L14 50V26Z" fill="#4e6488"/><circle cx="38" cy="26" r="5" fill="#ff6f61"/><circle cx="24" cy="44" r="5" fill="#ffd166"/><circle cx="50" cy="46" r="5" fill="#4cc9f0"/><path d="M36 26h4M38 24v4" stroke="#0a1322" stroke-width="1.6"/>';
 const screws={id:'screw',endless:true,name:'立體拆螺絲',color:'#9fb4d0',
-  desc:'3D 立體拆解：拖曳可以 360 度轉動房子、水果、車子、火箭、蛋糕…各種物件，點螺絲把它拆下來。螺絲往外拔的路被別的零件擋住就拆不動，要先拆外面那層。顏色對上方箱子就直接裝進去，不對會先放暫存格，暫存格滿了就輸。零件的螺絲拆光就會掉下來，露出裡面一層又一層，拆到最裡面就過關。關卡無限，每關都是新組裝的物件。',
+  desc:'3D 立體拆解：拖曳可以 360 度轉動房子、水果、車子、火箭、蛋糕…各種物件，點螺絲把它拆下來。螺絲往外拔的路被別的零件擋住就拆不動，要先拆外面那層。顏色對上方箱子就直接裝進去，不對會先放暫存格，暫存格滿了就輸。零件的螺絲要全部拆光才會掉下來，露出裡面一層又一層：水果籃裡一顆顆水果、小屋拆開還有床、沙發、書櫃，冰箱打開有一層層食物。越後面一關會同時擺 2～4 個物件、螺絲越來越多，還有冰凍、炸彈、多組鎖與鑰匙。關卡無限，每關都是新組裝的物件。',
   icon:s3Icon,
   prog(){const s=s3Load();return`<span class="new">第 ${s.lv+1} 關・收藏 ${Object.keys(s.col).length}/${S3.LIB.length}</span>`},
   lvName:n=>`第 ${n+1} 關`,
@@ -3918,19 +3999,24 @@ const screws={id:'screw',endless:true,name:'立體拆螺絲',color:'#9fb4d0',
     const rec=[];for(let k=Math.max(0,s.lv-6);k<s.lv;k++)rec.push(k);
     box.innerHTML=`<section class="chap"><h3><div><span>收藏館</span>拆過的物件會收進來</div><small>${cn} / ${S3.LIB.length}</small></h3><div class="s3col">${S3.LIB.map(L=>{const k=s.col[L.k]||0;return`<div class="${k?'on':''}"><i>${k?L.e:'？'}</i><b>${k?L.n:'未發現'}</b>${k?`<small>×${k}</small>`:''}</div>`}).join('')}</div></section>`+
       (rec.length?`<section class="chap"><h3><div><span>重玩</span>最近過的關</div></h3><div class="s3rec">${rec.map(k=>`<button data-n="${k}">第 ${k+1} 關</button>`).join('')}</div></section>`:'')+
-      `<section class="chap"><h3><div><span>小訣竅</span>怎麼拆</div></h3><p class="dxp">一根手指拖曳可以把物件轉到任何角度，兩根手指可以放大縮小。螺絲要沿著自己的方向往外拔，前面有零件擋住會抖一下、擋路的零件會閃紅色。先看清楚上面兩個箱子的顏色，優先拆能直接裝箱的螺絲，暫存格留著救急。</p></section>`;
+      `<section class="chap"><h3><div><span>小訣竅</span>怎麼拆</div></h3><p class="dxp">一根手指拖曳可以把物件轉到任何角度，兩根手指可以放大縮小，兩指一起拖可以移動畫面（一關有好幾個物件時很好用）。螺絲要沿著自己的方向往外拔，前面有零件擋住會抖一下、擋路的零件會閃紅色。先看清楚上面兩個箱子的顏色，優先拆能直接裝箱的螺絲，暫存格留著救急。</p></section>`;
     box.onclick=e=>{const b=e.target.closest('[data-n]');if(b)play(screws,+b.dataset.n)};
   },
   start(n,el,ui){
     const G=S3.gen(n),{L,parts,sc,boxes}=G,T=boxes.length,{M,V}=S3,SS=.2;
     let rem=new Set(sc.map((_,i)=>i)),alive=new Set(parts.map((_,k)=>k)),Q=jamNew(boxes,2),hints=0,taps=0,won=false,dead=false,hist=[],BUF=5;
     let streak=0,boost=0,furnace=n>=30?3:0;const MAGX=n>=10;
-    let ICE=new Map(),BOMB=new Map(),lockId=-1,keyId=-1;{const ord=G.order,rr=rng(n*29+3);
-      if(n>=6)ord.forEach((id,i)=>{if(i>=4&&rr()<.1)ICE.set(id,3)});
-      if(n>=12){const c=ord.filter((id,i)=>i>=2&&i<ord.length-2&&!ICE.has(id));if(c.length){const id=pick(rr,c);BOMB.set(id,ord.indexOf(id)+12)}}
-      if(n>=20&&ord.length>8){const li=4+Math.floor(rr()*(ord.length-5)),ki=Math.floor(rr()*li);if(!ICE.has(ord[li])&&!BOMB.has(ord[li])&&ord[ki]!==ord[li]){lockId=ord[li];keyId=ord[ki]}}}
+    /* 機關：關卡越後面，冰凍越多、炸彈越多顆、引信越短、鎖與鑰匙越多組 */
+    let ICE=new Map(),BOMB=new Map(),LOCK=new Map(),KEYN=new Map();{const ord=G.order,rr=rng(n*29+3),busy=id=>ICE.has(id)||BOMB.has(id)||LOCK.has(id)||KEYN.has(id);
+      const iceP=n<6?0:Math.min(.18,.1+n/1500),iceT=n<80?3:n<200?4:5;
+      if(iceP)ord.forEach((id,i)=>{if(i>=4&&rr()<iceP)ICE.set(id,iceT)});
+      const nb=n<12?0:n<60?1:n<150?2:n<300?3:4,fuse=Math.max(7,12-Math.floor(n/60));
+      for(let b=0;b<nb;b++){const c=ord.filter((id,i)=>i>=2&&i<ord.length-2&&!busy(id));if(!c.length)break;const id=pick(rr,c);BOMB.set(id,ord.indexOf(id)+fuse)}
+      const nl=n<20?0:n<80?1:n<180?2:3;
+      for(let l=0;l<nl&&ord.length>8;l++){const li=4+Math.floor(rr()*(ord.length-5)),ki=Math.floor(rr()*li),L1=ord[li],K1=ord[ki];if(busy(L1)||busy(K1)||L1===K1)continue;const no=LOCK.size+1;LOCK.set(L1,{k:K1,no});KEYN.set(K1,no)}}
     const blockedBy=i=>sc[i].bl.filter(b=>alive.has(b));
-    const locked=i=>ICE.get(i)>0||(i===lockId&&rem.has(keyId));
+    const isLocked=i=>LOCK.has(i)&&rem.has(LOCK.get(i).k);
+    const locked=i=>ICE.get(i)>0||isLocked(i);
     const maxLay=Math.max(...parts.map(p=>p.lay));
     el.innerHTML=`<div class="s3"><svg class="hud" viewBox="0 0 400 150"></svg><div class="s3v"><canvas class="gl"></canvas><canvas class="ov"></canvas><div class="s3tag"></div></div></div>`;
     const root=el.firstChild,svg=root.querySelector('svg'),wrap=root.querySelector('.s3v'),cv=root.querySelector('.gl'),ov=root.querySelector('.ov'),tag=root.querySelector('.s3tag'),ox=ov.getContext('2d');
@@ -3946,7 +4032,8 @@ const screws={id:'screw',endless:true,name:'立體拆螺絲',color:'#9fb4d0',
     const anim=[];/* screw 拔出 {i,t} */
     let flash=new Map(),hintI=-1,hintT=0,shakeI=-1,shakeT=0,turnTo=null,dirty=true,raf=0,lastT=0,spin=n<3?1.2:0,vel=[0,0];
     function resize(){const r=wrap.getBoundingClientRect();W=Math.max(10,r.width);H=Math.max(10,r.height);cv.width=ov.width=Math.round(W*dpr);cv.height=ov.height=Math.round(H*dpr);dirty=true}
-    function view(){const P=M.P(.62,W/H,.1,30),fit=W/H<.8?1.25:1;camZ=4.7*fit/zoom;VP=M.mul(P,M.T(0,0,-camZ));}
+    let pan=[0,0];const ZMAX=2.2*(G.fit||1);
+    function view(){const P=M.P(.62,W/H,.1,40),fit=W/H<.8?1.25:1;camZ=4.7*fit*(G.fit||1)/zoom;VP=M.mul(P,M.T(pan[0],pan[1],-camZ));}
     const colOf=i=>S3.rgb(JC[G.col[i]]);
     function screwM(i,t){const s=sc[i],lift=t?Math.min(1,t/.35):0,out=V.add(s.pos,V.mul(s.n,.005+lift*.35+(t>.35?(t-.35)*3:0)));
       let m=M.ch(Rm,M.T(...out),S3.basis(s.n),M.R([0,1,0],lift*9),M.S(SS));if(i===shakeI&&shakeT>0)m=M.mul(M.T(Math.sin(shakeT*60)*.03,0,0),m);return m}
@@ -3954,7 +4041,7 @@ const screws={id:'screw',endless:true,name:'立體拆螺絲',color:'#9fb4d0',
     function draw(){
       if(cv.width!==Math.round(W*dpr))resize();view();
       gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-      gl.useProgram(PR.p);gl.uniformMatrix4fv(PR.u.uVP,false,VP);gl.uniform3f(PR.u.uCam,0,0,camZ);gl.uniform1f(PR.u.uA,1);gl.uniform1f(PR.u.uU,0);gl.disable(gl.BLEND);
+      gl.useProgram(PR.p);gl.uniformMatrix4fv(PR.u.uVP,false,VP);gl.uniform3f(PR.u.uCam,-pan[0],-pan[1],camZ);gl.uniform1f(PR.u.uA,1);gl.uniform1f(PR.u.uU,0);gl.disable(gl.BLEND);
       parts.forEach((p,k)=>{if(!alive.has(k)||fall.has(k))return;S3.bind(gl,meshes[k]);gl.uniformMatrix4fv(PR.u.uM,false,Rm);const f=flash.get(k)||0;gl.uniform3f(PR.u.uHi,f*.55,0,0);gl.drawArrays(gl.TRIANGLES,0,meshes[k].n)});
       S3.bind(gl,SM);gl.uniform1f(PR.u.uU,1);
       rem.forEach(i=>{const a=anim.find(x=>x.i===i);if(!alive.has(sc[i].p))return;let c=colOf(i);if(ICE.get(i)>0)c=c.map(v=>v*.35+.6);
@@ -3966,9 +4053,9 @@ const screws={id:'screw',endless:true,name:'立體拆螺絲',color:'#9fb4d0',
     }
     function proj(p){const w=M.xp(Rm,p),c=[...w,1],m=VP,x=m[0]*c[0]+m[4]*c[1]+m[8]*c[2]+m[12],y=m[1]*c[0]+m[5]*c[1]+m[9]*c[2]+m[13],ww=m[3]*c[0]+m[7]*c[1]+m[11]*c[2]+m[15];return[(x/ww*.5+.5)*W,(1-(y/ww*.5+.5))*H,w]}
     function drawOv(){ox.setTransform(dpr,0,0,dpr,0,0);ox.clearRect(0,0,W,H);
-      rem.forEach(i=>{if(!(ICE.has(i)&&ICE.get(i)>0)&&!BOMB.has(i)&&i!==lockId&&i!==keyId)return;if(!alive.has(sc[i].p))return;const s=sc[i],nw=M.xv(Rm,s.n),[x,y,w]=proj(V.add(s.pos,V.mul(s.n,.06)));
+      rem.forEach(i=>{if(!(ICE.has(i)&&ICE.get(i)>0)&&!BOMB.has(i)&&!isLocked(i)&&!KEYN.has(i))return;if(!alive.has(sc[i].p))return;const s=sc[i],nw=M.xv(Rm,s.n),[x,y,w]=proj(V.add(s.pos,V.mul(s.n,.06)));
         const face=V.dot(nw,V.nrm(V.sub([0,0,camZ],w)));if(face<.15||blockedBy(i).length)return;
-        const lab=ICE.get(i)>0?['❄'+ICE.get(i),'#dff6ff','#2a6a9a']:BOMB.has(i)?['💣'+BOMB.get(i),'#ff4d5e','#fff']:i===lockId&&rem.has(keyId)?['🔒','#ffd166','#5a3408']:i===keyId?['🔑','#ffd166','#5a3408']:null;if(!lab)return;
+        const lab=ICE.get(i)>0?['❄'+ICE.get(i),'#dff6ff','#2a6a9a']:BOMB.has(i)?['💣'+BOMB.get(i),'#ff4d5e','#fff']:isLocked(i)?['🔒'+(LOCK.size>1?LOCK.get(i).no:''),'#ffd166','#5a3408']:KEYN.has(i)?['🔑'+(LOCK.size>1?KEYN.get(i):''),'#ffd166','#5a3408']:null;if(!lab)return;
         ox.font='bold 13px system-ui';const tw=ox.measureText(lab[0]).width+12;ox.fillStyle=lab[1];ox.beginPath();ox.roundRect?ox.roundRect(x+8,y-26,tw,20,10):ox.rect(x+8,y-26,tw,20);ox.fill();ox.fillStyle=lab[2];ox.fillText(lab[0],x+14,y-11)})}
     /* 點選：ID 緩衝 */
     function pickAt(px,py){const w=cv.width,h=cv.height;
@@ -3991,7 +4078,7 @@ const screws={id:'screw',endless:true,name:'立體拆螺絲',color:'#9fb4d0',
       for(let k=0;k<BUF;k++){const x=200+(k-(BUF-1)/2)*(BUF>5?52:60);s+=`<rect x="${x-24}" y="96" width="48" height="48" rx="13" fill="#0a1322" stroke="${k>=5?'#ffd166':Q.buf.length>=BUF-1?'#ff6f61':'#2c4570'}" stroke-width="2"/>`;if(Q.buf[k]!==undefined)s+=screwHead(x,120,JC[Q.buf[k]],16)}
       svg.innerHTML=s;ui.moves(taps);
       const lay=Math.min(...[...alive].map(k=>parts[k].lay).concat([maxLay]));
-      tag.innerHTML=`<b>${L.e} ${L.n}</b><span>第 ${Math.min(maxLay,lay)+1}/${maxLay+1} 層・還有 ${T-Q.next} 箱・暫存 ${Q.buf.length}/${BUF}${n>=30?`・🔥熔爐 ${furnace}`:''}</span>`;
+      tag.innerHTML=`<b>${G.emo} ${G.name}</b><span>第 ${Math.min(maxLay,lay)+1}/${maxLay+1} 層・還有 ${T-Q.next} 箱・暫存 ${Q.buf.length}/${BUF}${n>=30?`・🔥熔爐 ${furnace}`:''}</span>`;
       ui.tip(n===0&&taps<2?'拖曳可以轉動物件，點螺絲把它拆下來。':`剩 ${rem.size} 顆螺絲`)}
     function loop(t){raf=0;const dt=Math.min(.05,(t-(lastT||t))/1000);lastT=t;let busy=false;
       if(spin>0){spin-=dt;Rm=M.mul(M.R([0,1,0],dt*1.6),Rm);busy=true}
@@ -4005,9 +4092,9 @@ const screws={id:'screw',endless:true,name:'立體拆螺絲',color:'#9fb4d0',
     const kick=()=>{if(!raf&&!gone)raf=requestAnimationFrame(loop)};
     /* 拆螺絲 */
     function take(i){
-      hist.push({rem:new Set(rem),alive:new Set(alive),Q:JSON.parse(JSON.stringify(Q)),taps,furnace,ICE:new Map(ICE),BOMB:new Map(BOMB),BUF,streak,boost});
+      hist.push({rem:new Set(rem),alive:new Set(alive),Q:JSON.parse(JSON.stringify(Q)),taps,furnace,ICE:new Map(ICE),BOMB:new Map(BOMB),KEYN:new Map(KEYN),BUF,streak,boost});
       taps++;rem.delete(i);anim.push({i,t:.0});ICE.forEach((v,k)=>{if(v>0&&k!==i)ICE.set(k,v-1)});BOMB.delete(i);BOMB.forEach((v,k)=>BOMB.set(k,v-1));
-      if(i===keyId&&rem.has(lockId))JOY.pop('拿到鑰匙！','#ffd166','上鎖的螺絲可以拆了');
+      if(KEYN.has(i)){const no=KEYN.get(i);KEYN.delete(i);if([...LOCK.values()].some(v=>v.k===i))JOY.pop('拿到鑰匙！','#ffd166',LOCK.size>1?`🔒${no} 的螺絲可以拆了`:'上鎖的螺絲可以拆了')}
       const [sx,sy]=proj(sc[i].pos),br=wrap.getBoundingClientRect();FX.burst(br.left+sx,br.top+sy,JC[G.col[i]],8);
       if([...BOMB.values()].some(v=>v<=0)){dead=true;hud();kick();ui.lose('炸彈螺絲爆炸了','炸彈螺絲上的數字歸零前要先拆掉它。');return}
       const k=sc[i].p,lay0=Math.min(...[...alive].map(q=>parts[q].lay));
@@ -4020,32 +4107,33 @@ const screws={id:'screw',endless:true,name:'立體拆螺絲',color:'#9fb4d0',
       beep(inBox?720:440,0.06);hud();kick();
       if(Q.next>n0){for(let q=0;q<Q.next-n0;q++)JOY.sparkAt(svg,106+q*188,48,'#ffd166',q+2);if(Q.next-n0>=2&&rem.size)JOY.pop('連續裝箱！','#9fb4d0',`一次裝好 ${Q.next-n0} 箱`)}
       if(!rem.size)finish()}
-    function finish(){won=true;const s=s3Load();s.lv=Math.max(s.lv,n+1);s.done++;const fresh=!s.col[L.k];s.col[L.k]=(s.col[L.k]||0)+1;s3Save(s);winFx();
-      if(fresh)JOY.pop(`收藏：${L.e} ${L.n}`,'#ffd166','新物件放進收藏館了');ui.win(jamStars(Q.peak,G.peak,hints),`拆完${L.n}！暫存格最多用到 ${Q.peak} 格`)}
+    function finish(){won=true;const s=s3Load();s.lv=Math.max(s.lv,n+1);s.done+=G.Ls.length;const fresh=G.Ls.filter(x=>!s.col[x.k]);G.Ls.forEach(x=>s.col[x.k]=(s.col[x.k]||0)+1);s3Save(s);winFx();
+      if(fresh.length)JOY.pop(`收藏：${fresh.map(x=>x.e+' '+x.n).join('、')}`,'#ffd166','新物件放進收藏館了');ui.win(jamStars(Q.peak,G.peak,hints),`拆完${G.name}！暫存格最多用到 ${Q.peak} 格`)}
     function tryTake(i){if(won||dead||!rem.has(i))return;
-      if(locked(i)){beep(140,0.06,'sine',0.05);shakeI=i;shakeT=.3;kick();ui.tip(ICE.get(i)>0?`冰凍中：再拆 ${ICE.get(i)} 顆別的螺絲就會融化`:'上鎖了：先拆掉帶🔑的螺絲');return}
+      if(locked(i)){beep(140,0.06,'sine',0.05);shakeI=i;shakeT=.3;kick();ui.tip(ICE.get(i)>0?`冰凍中：再拆 ${ICE.get(i)} 顆別的螺絲就會融化`:`上鎖了：先拆掉帶🔑${LOCK.size>1?LOCK.get(i).no:''}的螺絲`);return}
       const bb=blockedBy(i);if(bb.length){beep(140,0.08,'sine',0.05);shakeI=i;shakeT=.35;bb.forEach(k=>flash.set(k,1));ui.tip('拔不出來：前面有零件擋著（閃紅色的），先拆它');kick();return}
       hintI=-1;take(i)}
     /* 觸控：一指旋轉、兩指縮放、點一下拆 */
-    const pts=new Map();let drag=false,moved=0,pinch0=0,zoom0=1,lx=0,ly=0;
+    const pts=new Map();let drag=false,moved=0,pinch0=0,zoom0=1,lx=0,ly=0,mid0=[0,0],pan0=[0,0];
     function pd(e){e.preventDefault();cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);spin=0;turnTo=null;
-      if(pts.size===1){drag=true;moved=0;lx=e.clientX;ly=e.clientY;vel=[0,0]}else if(pts.size===2){const [a,b]=[...pts.values()];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1]);zoom0=zoom;moved=99}}
+      if(pts.size===1){drag=true;moved=0;lx=e.clientX;ly=e.clientY;vel=[0,0]}else if(pts.size===2){const [a,b]=[...pts.values()];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1]);zoom0=zoom;moved=99;mid0=[(a[0]+b[0])/2,(a[1]+b[1])/2];pan0=pan.slice()}}
     function pm(e){if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
-      if(pts.size>=2){const [a,b]=[...pts.values()];zoom=Math.max(.6,Math.min(2.2,zoom0*Math.hypot(a[0]-b[0],a[1]-b[1])/(pinch0||1)));dirty=true;kick();return}
+      if(pts.size>=2){const [a,b]=[...pts.values()];zoom=Math.max(.6,Math.min(ZMAX,zoom0*Math.hypot(a[0]-b[0],a[1]-b[1])/(pinch0||1)));
+        /* 兩指一起拖可以平移畫面（物件多的時候放大看局部） */const u=camZ*.64/H,lim=1.6*(G.fit||1);pan=[Math.max(-lim,Math.min(lim,pan0[0]+((a[0]+b[0])/2-mid0[0])*u)),Math.max(-lim,Math.min(lim,pan0[1]-((a[1]+b[1])/2-mid0[1])*u))];dirty=true;kick();return}
       if(!drag)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);const k=3.2/Math.max(240,Math.min(W,H));
       vel=[dx*k,dy*k];Rm=M.ch(M.R([0,1,0],dx*k),M.R([1,0,0],dy*k),Rm);dirty=true;kick()}
     function pu(e){if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(pts.size)return;drag=false;
       if(moved<10){vel=[0,0];const r=cv.getBoundingClientRect(),h=pickAt(e.clientX-r.left,e.clientY-r.top);if(h.screw>=0)tryTake(h.screw);else{beep(260,0.03,'sine',0.03)}draw()}
       kick()}
     cv.addEventListener('pointerdown',pd);cv.addEventListener('pointermove',pm);cv.addEventListener('pointerup',pu);cv.addEventListener('pointercancel',pu);
-    const wh=e=>{e.preventDefault();zoom=Math.max(.6,Math.min(2.2,zoom*(e.deltaY>0?.92:1.08)));dirty=true;kick()};cv.addEventListener('wheel',wh,{passive:false});
+    const wh=e=>{e.preventDefault();zoom=Math.max(.6,Math.min(ZMAX,zoom*(e.deltaY>0?.92:1.08)));dirty=true;kick()};cv.addEventListener('wheel',wh,{passive:false});
     const ro=new ResizeObserver(()=>{resize();kick()});ro.observe(wrap);
     let gone=false;resize();hud();kick();
     /* 轉到某顆螺絲正面 */
     function face(i,done){const nw=M.xv(Rm,sc[i].n),tgt=V.nrm([0,.25,1]);const ax=V.cross(nw,tgt),s=V.len(ax),a=Math.atan2(s,V.dot(nw,tgt));if(s<1e-4){done&&done();return}turnTo={ax:V.nrm(ax),a,t:0,e:0,done};kick()}
     return{
       destroy(){gone=true;if(raf)cancelAnimationFrame(raf);ro.disconnect();const ext=gl.getExtension('WEBGL_lose_context');ext&&ext.loseContext()},
-      undo(){if(won||!hist.length)return;dead=false;const h=hist.pop();rem=h.rem;alive=h.alive;Q=h.Q;taps=h.taps;furnace=h.furnace;ICE=h.ICE;BOMB=h.BOMB;BUF=h.BUF;streak=h.streak;boost=h.boost;fall.clear();anim.length=0;beep(380);hud();dirty=true;kick()},
+      undo(){if(won||!hist.length)return;dead=false;const h=hist.pop();rem=h.rem;alive=h.alive;Q=h.Q;taps=h.taps;furnace=h.furnace;ICE=h.ICE;BOMB=h.BOMB;KEYN=h.KEYN;BUF=h.BUF;streak=h.streak;boost=h.boost;fall.clear();anim.length=0;beep(380);hud();dirty=true;kick()},
       hint(){if(won||dead||turnTo)return;const av=[...rem].filter(i=>!blockedBy(i).length&&!locked(i));if(!av.length)return;
         const bo=av.filter(i=>BOMB.has(i)&&BOMB.get(i)<=4),m=bo.length?bo:av.filter(i=>Q.A.some(b=>boxes[b]===G.col[i]&&Q.fill[b]<3)),i=(m.length?m:av).sort((a,b)=>G.order.indexOf(a)-G.order.indexOf(b))[0];hints++;hintI=i;hintT=0;face(i,()=>setTimeout(()=>{if(!gone&&rem.has(i)&&!won&&!dead)take(i)},350))},
       gift(){if(won||dead||BUF>=7)return'';BUF++;hud();return'暫存格多一格'},
@@ -6790,7 +6878,7 @@ jinnang.twists=[{ch:0,title:'錦囊妙計',desc:'擊倒敵人累積謀略，點�
 
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);
 home();
-const APP_VER='v32';
+const APP_VER='v34';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
