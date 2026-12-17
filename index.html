@@ -6809,14 +6809,14 @@ const lord={id:'lord',cat:'act',name:'領主遠征',color:'#ffb703',
         if(ph==='prep'){drawPrep(c);return}
         const t=A.t;
         c.fillStyle=pattern(c,'lg'+ch,120,120,(x,w,h)=>{const r=srnd(ch*7+3);x.fillStyle=T.g;x.fillRect(0,0,w,h);for(let i=0;i<40;i++){x.fillStyle=shade(T.g,(r()-.5)*.25);x.beginPath();x.ellipse(r()*w,r()*h,4+r()*10,2+r()*5,r()*3,0,7);x.fill()}x.lineWidth=1.2;for(let i=0;i<70;i++){const px=r()*w,py=r()*h;x.strokeStyle=shade(T.g,r()<.5?.2:-.25);x.beginPath();x.moveTo(px,py);x.lineTo(px+(r()-.5)*3,py-4);x.stroke()}});
-        c.save();c.translate(0,d%120);c.fillRect(0,-120,400,780);c.restore();
-        c.fillStyle=T.side;c.fillRect(52,0,10,640);c.fillRect(338,0,10,640);
+        const X=Math.max(0,arenaH(el)-640),X2=Math.ceil(X/120)*120;c.save();c.translate(0,d%120);c.fillRect(0,-120-X2,400,780+X2);c.restore();
+        c.fillStyle=T.side;c.fillRect(52,-X,10,640+X);c.fillRect(338,-X,10,640+X);
         c.fillStyle=pattern(c,'lr'+ch,140,60,(x,w,h)=>{const r=srnd(ch*11+5);x.fillStyle=T.road;x.fillRect(0,0,w,h);for(let j=0;j<3;j++)for(let i=-1;i<5;i++){const px=i*34+(j%2?17:0),py=j*20;x.fillStyle=shade(T.road,(r()-.5)*.2);x.beginPath();x.roundRect(px+1,py+1,32,18,5);x.fill();x.fillStyle='#ffffff18';x.fillRect(px+4,py+2,26,3)}});
-        c.save();c.translate(62,d%60);c.fillRect(0,-60,276,760);c.restore();
-        const gr=c.createLinearGradient(62,0,338,0);gr.addColorStop(0,'#0003');gr.addColorStop(.12,'#0000');gr.addColorStop(.88,'#0000');gr.addColorStop(1,'#0003');c.fillStyle=gr;c.fillRect(62,0,276,640);
-        for(const o of lv.D){const y=sy(o.y);if(y<-40||y>680)continue;lDeco(c,o.k,o.x,y,o.s,ch,t)}
-        const cy=sy(lv.L);if(cy>-60)lCastle(c,cy+40,G,fight&&fight.siege?fight.n:G,owned,ch,t);
-        const ahead=[];for(const s of lv.S){const y=sy(s.y);if(y<-80||y>700)continue;ahead.push([s,y])}
+        c.save();c.translate(62,d%60);c.fillRect(0,-60-Math.ceil(X/60)*60,276,760+Math.ceil(X/60)*60);c.restore();
+        const gr=c.createLinearGradient(62,0,338,0);gr.addColorStop(0,'#0003');gr.addColorStop(.12,'#0000');gr.addColorStop(.88,'#0000');gr.addColorStop(1,'#0003');c.fillStyle=gr;c.fillRect(62,-X,276,640+X);
+        for(const o of lv.D){const y=sy(o.y);if(y<-40-X||y>680)continue;lDeco(c,o.k,o.x,y,o.s,ch,t)}
+        const cy=sy(lv.L);if(cy>-60-X)lCastle(c,cy+40,G,fight&&fight.siege?fight.n:G,owned,ch,t);
+        const ahead=[];for(const s of lv.S){const y=sy(s.y);if(y<-80-X||y>700)continue;ahead.push([s,y])}
         for(const [s,y] of ahead){
           if(s.t==='gate')lGate(c,y,s,t,s.done);
           else if(s.t==='coin'&&!s.got){for(let k=0;k<5;k++)SP.coin(c,s.x-12+(k%3)*12,y-(k>2?10:0)+Math.sin(t*4+k)*1.5,6)}
@@ -8658,7 +8658,7 @@ jinnang.twists=[{ch:0,title:'錦囊妙計',desc:'擊倒敵人累積謀略，點�
 
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);
 home();
-const APP_VER='v48';
+const APP_VER='v49';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
