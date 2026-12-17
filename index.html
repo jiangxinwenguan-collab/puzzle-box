@@ -454,6 +454,7 @@ body.actplay #amb{display:none!important}
       <button id="oa">再玩一次</button>
       <button id="ob" class="main">下一關</button>
     </div>
+    <button id="oback" class="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>返回選關</button>
     <button id="ohome" class="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>回首頁</button>
   </div>
 </div>
@@ -3708,7 +3709,7 @@ function ballArt(x,D,cx,cy,R){
 }
 const bSpr=D=>{const S=D.Rm*2+4+(D.art&&D.art.p==='hole'?D.r:0);return spr('ball_'+D.k,S,S,(x,w,h)=>ballArt(x,D,w/2,h/2,D.r))};
 const BICON={};const bIcon=D=>BICON[D.k]||(BICON[D.k]=(()=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');const R=D.sh&&D.sh.el?38*D.r/D.sh.el[0]:D.sh&&D.sh.irr?32:D.art&&D.art.p==='hole'?28:38;ballArt(x,D,48,48,R);return c.toDataURL()})());
-const bounce={id:'bounce',cat:'act',name:'萬球打磚塊',color:'#2ec4b6',desc:'經典打磚塊：按住往上拖瞄準，放開就發射一整串球，球打到底會回來。磚塊很小、中間有縫，夠小的球（BB 彈、中子）能鑽進縫裡打到後面。每回合磚牆往下兩排，碰到紅線就輸。撞到「+1」多一顆球、紫色光束打整排、藍色光束打整列、炸彈炸一圈、橘色炸藥磚被打碎會爆炸。過關賺積分，在選關頁的「球體收藏館」永久兌換從中子到木星的各種球，每顆球的大小、重量、彈性、旋轉、形狀都不一樣。',
+const bounce={id:'bounce',cat:'act',name:'萬球打磚塊',color:'#2ec4b6',desc:'經典打磚塊：按住往上拖瞄準，放開就發射一整串球，球打到底會回來。磚塊很小、中間有縫，夠小的球（BB 彈、中子）能鑽進縫裡打到後面。每回合磚牆往下兩排，碰到紅線就輸。撞到「+1」多一顆球、紫色光束打整排、藍色光束打整列、炸彈炸一圈、橘色炸藥磚被打碎會爆炸、圓圈裡三個向上箭頭會把球打亂、隨機往上散射。過關賺積分，在選關頁的「球體收藏館」永久兌換從中子到木星的各種球，每顆球的大小、重量、彈性、旋轉、形狀都不一樣。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/>'+[0,1,2,3].map(r=>[0,1,2,3,4].map(c=>(r*5+c)%7===3?'':`<rect x="${13+c*11}" y="${13+r*7}" width="9" height="5" rx="1" fill="${['#ff5a6e','#ffd447','#5ee07a','#3ad0ff'][r]}"/>`).join('')).join('')+'<circle cx="26" cy="52" r="8" fill="#f08a24"/><path d="M18 52h16M26 44v16" stroke="#2a1406" stroke-width="1.2"/><circle cx="46" cy="48" r="3" fill="#fff"/><circle cx="54" cy="56" r="1.6" fill="#b9d4ff"/><path d="M38 64L46 50" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="2 2"/>',
   /* 選關頁：球體收藏館（兌換與換球） */
   shop(box,re){
@@ -3730,7 +3731,7 @@ const bounce={id:'bounce',cat:'act',name:'萬球打磚塊',color:'#2ec4b6',desc:
     const hpBase=k=>Math.max(1,Math.round((1+k*.45+nE*.06)*(.55+r()*.9)));
     const mkRow=k=>{const row=new Array(COLS).fill(null);const fill=Math.min(.75,.45+nE*.004);
       for(let c=0;c<COLS;c++){if(r()<fill){const hp=hpBase(k),q=r(),ty=q<.05?'tnt':IRON&&q<.13?'iron':REGEN&&q<.19?'regen':'';row[c]={hp:ty==='iron'?Math.ceil(hp*1.5):hp,mx:hp,ty,f:0}}
-        else if(r()<.12){const q=r();row[c]={it:q<.4?'add':q<.58?'row':q<.76?'col':q<.9?'bomb':'coin',id:idc++}}}
+        else if(r()<.12){const q=r();row[c]={it:q<.34?'add':q<.5?'row':q<.66?'col':q<.78?'bomb':q<.9?'scat':'coin',id:idc++}}}
       return row};
     const addRows=()=>{const k=spawned++;const a=mkRow(k),b=mkRow(k);/* 每次至少一個 +1 */if(r()<.75){const c=Math.floor(r()*COLS);a[c]={it:'add',id:idc++}}G.unshift(a,b)};
     for(let i=0;i<5+XR;i++)addRows();spawned=0;/* 開場 10 排，之後還有 waves 次增援 */
@@ -3746,6 +3747,7 @@ const bounce={id:'bounce',cat:'act',name:'萬球打磚塊',color:'#2ec4b6',desc:
       if(o.it==='add'){G[rr][c]=null;nb++;PX.txt(cx,cy,'+1 球','#9be7ff',15);beep(1175,0.08,'sine',0.05)}
       else if(o.it==='coin'){G[rr][c]=null;coins+=3;PX.txt(cx,cy,'+3 積分','#ffd98a',14);beep(1400,0.06,'sine',0.04)}
       else if(o.it==='bomb'){G[rr][c]=null;booms.push({x:cx,y:cy,R:52,d:4+Math.min(30,b.D.dmg)*2+Math.floor(nE/3)})}
+      else if(o.it==='scat'){const sp=Math.max(200,hyp(b.vx,b.vy)),an=-Math.PI*(.12+Math.random()*.76);b.vx=Math.cos(an)*sp;b.vy=Math.sin(an)*sp;b.w+=(Math.random()-.5)*8;PX.ring(cx,cy,'#7dffb0',18);beep(900+Math.random()*300,0.04,'triangle',0.03)}
       else if(o.it==='row'){o.used=1;bolts.push({x:0,y:cy,tx:400,ty:cy,l:.22,c:'#ff4fd8'});G[rr].forEach((q,cc)=>dmgB(q,rr,cc,Math.min(60,b.D.dmg)));beep(1320,0.03,'sawtooth',0.02)}
       else if(o.it==='col'){o.used=1;bolts.push({x:cx,y:Y0,tx:cx,ty:LY,l:.22,c:'#4cc9f0'});G.forEach((row,r2)=>row&&dmgB(row[c],r2,c,Math.min(60,b.D.dmg)));beep(1100,0.03,'sawtooth',0.02)}};
     /* 每顆球帶自己的球種 b.D 與大小倍率 b.s（雪球會變大、西瓜會噴出籽、細胞會分裂） */
@@ -3834,6 +3836,7 @@ const bounce={id:'bounce',cat:'act',name:'萬球打磚塊',color:'#2ec4b6',desc:
           if(o.it){const cx=X+10,cy=Y+5,p=1+Math.sin(A.t*5+o.id)*.08;c.save();c.translate(cx,cy);c.scale(p,p);
             if(o.it==='add'){c.beginPath();c.arc(0,0,6.5,0,7);c.lineWidth=2;c.strokeStyle='#9be7ff';c.stroke();D.ln(c,-3,0,3,0,2,'#fff');D.ln(c,0,-3,0,3,2,'#fff')}
             else if(o.it==='coin'){D.ci(c,0,0,5.5,'#ffd447');D.tx(c,'✦',0,.5,7,'#8a5a00')}
+            else if(o.it==='scat'){c.beginPath();c.arc(0,0,6.8,0,7);c.fillStyle='#7dffb033';c.fill();c.lineWidth=1.5;c.strokeStyle='#7dffb0';c.stroke();for(const dx of[-3.2,0,3.2]){D.ln(c,dx,2.6,dx,-2.6,1.2,'#fff');D.ln(c,dx-1.5,-1,dx,-2.8,1.2,'#fff');D.ln(c,dx+1.5,-1,dx,-2.8,1.2,'#fff')}}
             else if(o.it==='bomb'){D.ci(c,0,1,5.5,'#2a2a3a');D.ln(c,2,-3,5,-6,1.5,'#c9a060');D.ci(c,5.5,-6.5,1.8,A.t*8%2<1?'#ffd166':'#ff5a6e')}
             else{const col=o.it==='row'?'#ff4fd8':'#4cc9f0';c.globalAlpha=o.used?.45:1;if(o.it==='col')c.rotate(Math.PI/2);c.beginPath();c.arc(0,0,6.5,0,7);c.fillStyle=col+'33';c.fill();c.lineWidth=1.6;c.strokeStyle=col;c.stroke();D.ln(c,-5,0,5,0,2,'#fff');SP.poly(c,[[-7,0],[-4,-2.5],[-4,2.5]],'#fff');SP.poly(c,[[7,0],[4,-2.5],[4,2.5]],'#fff')}
             c.restore();continue}
@@ -6529,6 +6532,7 @@ function play(g,n){
 }
 $('back').onclick=()=>levels(curG);
 $('ohome').onclick=home;
+$('oback').onclick=()=>$('back').onclick();
 /* 點擊漣漪、音效開關、背景氣泡 */
 $('stage').addEventListener('pointerdown',e=>FX.ripple(e.clientX,e.clientY,accent()),true);
 const SND_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>',
@@ -7933,7 +7937,7 @@ jinnang.twists=[{ch:0,title:'錦囊妙計',desc:'擊倒敵人累積謀略，點�
 
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);
 home();
-const APP_VER='v42';
+const APP_VER='v45';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
