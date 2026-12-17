@@ -7933,7 +7933,7 @@ jinnang.twists=[{ch:0,title:'錦囊妙計',desc:'擊倒敵人累積謀略，點�
 
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);
 home();
-const APP_VER='v42';
+const APP_VER='v43';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
@@ -8554,5 +8554,21 @@ window.__T={lGen,wGen,kGen,wSolve,pGen,sGen,sdGen,ppGen,sbGen,sbSolve,mnGen,nlGe
 #play .top .tools{gap:6px}
 @media (max-width:400px){#play .top .rb{width:38px;height:38px}#play .top .rb svg{width:20px;height:20px}}
 </style>
+<style id="v43safe">
+/* v43 iPhone 主畫面 App 底部空白：iOS 全螢幕(black-translucent)時 fixed 元素只到「螢幕高 − 狀態列」，底部露出一條。--gapb 由下方 JS 量出後往下補滿 */
+.scr,.sky,#ov,#fx,.jnote,#pz,#mnmov,#cfgov,#netp{bottom:calc(0px - var(--gapb,0px))!important}
+#fx{height:auto!important}
+/* 選關、星軌計畫頁：內容捲到最底，安全區留白改在捲動區裡面，不再被裁掉一截 */
+#levels.scr,#meta.scr{padding-bottom:0!important}
+#levels>.scroll,#meta>.scroll{padding-bottom:calc(env(safe-area-inset-bottom) + 18px)}
+</style>
+<script>
+(()=>{const de=document.documentElement;
+const fix=()=>{let g=0;const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+if(sa){const a=screen.width,b=screen.height,full=innerWidth<=innerHeight?Math.max(a,b):Math.min(a,b);g=Math.round(full-innerHeight);if(g<0||g>100)g=0}
+de.style.setProperty('--gapb',g+'px')};
+fix();addEventListener('resize',fix);addEventListener('orientationchange',()=>setTimeout(fix,300));addEventListener('pageshow',fix);
+window.__gapb=()=>getComputedStyle(de).getPropertyValue('--gapb')})();
+</script>
 </body>
 </html>
