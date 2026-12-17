@@ -202,6 +202,7 @@ h1{font-size:38px;line-height:1.05;margin:2px 0 0;letter-spacing:.04em}
 /* ===== 遊戲內畫面加強（深海夜藍） ===== */
 #play{background:radial-gradient(90% 45% at 50% 0%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 70%),radial-gradient(70% 40% at 100% 100%,#1d3a5f88,transparent 70%),linear-gradient(180deg,#10203a,#0a1424 70%,#08101d);overflow:hidden}
 #play>*{position:relative;z-index:1}
+body.actplay #amb{display:none!important}
 #amb{position:absolute!important;inset:0;z-index:0!important;pointer-events:none;overflow:hidden}
 #amb::before{content:"";position:absolute;left:-30%;right:-30%;top:-10%;height:70%;background:repeating-linear-gradient(100deg,transparent 0 60px,#ffffff07 60px 90px,transparent 90px 170px);filter:blur(6px);animation:rays 14s ease-in-out infinite alternate;transform-origin:50% 0}
 @keyframes rays{from{transform:translateX(-6%) skewX(-4deg)}to{transform:translateX(6%) skewX(4deg)}}
@@ -1408,7 +1409,10 @@ let ACC='#ffd166',BGY=0,BGH=640;
 const D={
   rr(c,x,y,w,h,r,f){if(x===0&&y===0&&w>=400&&h>=640&&!r&&typeof f==='string'&&f[0]==='#'&&f.length===7){const ex=BGH>641;if(ex){c.save();c.translate(0,BGY);c.scale(1,BGH/640)}SCN[CURID]?scene(c,CURID):richBG(c,f);if(ex)c.restore();return}c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h);if(isHex(f)&&h>=10&&w>=10){const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,shade(f,.14));g.addColorStop(1,shade(f,-.16));c.fillStyle=g}else c.fillStyle=f;c.fill();
     if(w>=10&&h>=14&&w*h<60000&&typeof f==='string'&&f[0]==='#'&&f.length===7){c.save();c.clip();c.fillStyle='#ffffff1f';c.fillRect(x,y,w,Math.min(h*.42,14));c.fillStyle='#0000002a';c.fillRect(x,y+h-Math.min(4,h*.15),w,4);c.restore()}},
-  ci(c,x,y,r,f){c.beginPath();c.arc(x,y,Math.max(0,r),0,7);if(isHex(f)&&r>=4){const g=c.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,shade(f,.42));g.addColorStop(.6,f);g.addColorStop(1,shade(f,-.32));c.fillStyle=g}else c.fillStyle=f;c.fill();
+  ci(c,x,y,r,f){
+    /* v41 效能：常見的實色圓球（半徑 5～30）改用快取小圖貼上，不再每幀建漸層 */
+    if(r>=5&&r<=30&&isHex(f)&&c.globalAlpha>0.6){const R=Math.round(r*2)/2,w=2*R+4,b=spr('ci|'+f+'|'+R,w,w,(x2)=>{const cx=w/2,cy=w/2,g=x2.createRadialGradient(cx-R*.35,cy-R*.4,R*.1,cx,cy,R);g.addColorStop(0,shade(f,.42));g.addColorStop(.6,f);g.addColorStop(1,shade(f,-.32));x2.beginPath();x2.arc(cx,cy,R,0,7);x2.fillStyle=g;x2.fill();x2.save();x2.globalAlpha=.35;x2.beginPath();x2.arc(cx-R*.3,cy-R*.35,R*.42,0,7);x2.fillStyle='#fff';x2.fill();x2.restore();x2.beginPath();x2.arc(cx,cy,R-1,0.15*Math.PI,0.85*Math.PI);x2.lineWidth=Math.max(1.5,R*.18);x2.strokeStyle='#00000033';x2.stroke()});c.drawImage(b,x-w/2,y-w/2,w,w);return}
+    c.beginPath();c.arc(x,y,Math.max(0,r),0,7);if(isHex(f)&&r>=4){const g=c.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,shade(f,.42));g.addColorStop(.6,f);g.addColorStop(1,shade(f,-.32));c.fillStyle=g}else c.fillStyle=f;c.fill();
     if(r>=5&&r<=30&&typeof f==='string'&&c.globalAlpha>0.6){c.save();c.globalAlpha*=.35;c.beginPath();c.arc(x-r*.3,y-r*.35,r*.42,0,7);c.fillStyle='#fff';c.fill();c.restore();c.beginPath();c.arc(x,y,r-1,0.15*Math.PI,0.85*Math.PI);c.lineWidth=Math.max(1.5,r*.18);c.strokeStyle='#00000033';c.stroke()}},
   tx(c,s,x,y,z,f,al){c.font=`700 ${z}px -apple-system,"PingFang TC",system-ui,sans-serif`;c.fillStyle=f;c.textAlign=al||'center';c.textBaseline='middle';c.fillText(s,x,y)},
   bar(c,x,y,w,h,p,f){D.rr(c,x,y,w,h,h/2,'#00000055');D.rr(c,x,y,Math.max(h,w*Math.max(0,Math.min(1,p))),h,h/2,f)},
@@ -5768,7 +5772,7 @@ $('cfgfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new Fil
 window.addEventListener('online',()=>{if(localStorage.getItem('puzzlebox.sync.on'))syncNow(false)});
 
 
-function show(id){document.querySelectorAll('.jnote').forEach(e=>e.remove());for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);$('ov').classList.remove('on')}
+function show(id){if(id!=='play')document.body.classList.remove('actplay');document.querySelectorAll('.jnote').forEach(e=>e.remove());for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);$('ov').classList.remove('on')}
 let tab='all',editing=false;
 const OKEY='puzzlebox.order';
 let order=[];try{const o=JSON.parse(localStorage.getItem(OKEY));if(Array.isArray(o))order=o}catch(e){}
@@ -5913,7 +5917,7 @@ function play(g,n){
   document.documentElement.style.setProperty('--ac',g.color);
   $('ttl').innerHTML=`${g.name}<small>${lvName(g,n)}</small>`;ui.moves(0);ui.tip('');
   $('oa').onclick=()=>play(curG,curN);
-  ACC=g.color;CURID=g.id;$('play').dataset.g=g.id;if(g.cat==='act')$('mv').textContent='';show('play');
+  ACC=g.color;CURID=g.id;$('play').dataset.g=g.id;if(g.cat==='act')$('mv').textContent='';document.body.classList.toggle('actplay',g.cat==='act');show('play');
   const it=$('intro');it.firstChild.innerHTML=`<small>${g.name}</small>${lvName(g,n)}`;it.classList.remove('on');void it.offsetWidth;it.classList.add('on');
   ctrl=g.start(n,$('stage'),ui);
   $('undo').hidden=!ctrl.undo;$('hint').hidden=!ctrl.hint;
