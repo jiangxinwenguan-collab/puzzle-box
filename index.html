@@ -2325,7 +2325,12 @@ const archery={id:'archery',cat:'act',name:'射箭對決',color:'#8ac926',desc:'
         for(let i=0;i<pmax;i++)SP.heart(c,22+i*20,24,8,i<P.hp?'#ff6f61':'#2c3f5c');for(let i=0;i<qmax;i++)SP.heart(c,378-i*20,24,8,i<Q.hp?'#ff6f61':'#2c3f5c');
         if(wind){D.rr(c,150,12,100,26,13,'#0a1222aa');D.tx(c,`風 ${wind>0?'→':'←'} ${Math.round(Math.abs(wind)/10)}`,200,25,14,'#ffd166');c.save();c.globalAlpha=.25;for(let i=0;i<5;i++){const wx=((A.t*wind*2+i*97)%440+440)%440-20;D.ln(c,wx,120+i*60,wx+30,120+i*60,2,'#fff')}c.restore()}
         if(turn==='me'&&!ar&&A.ptr.down){const dx=A.ptr.x-A.ptr.sx,dy=A.ptr.y-A.ptr.sy,d=hyp(dx,dy);if(d>10){const p=Math.min(d,160)/160*WP[P.w].sp,s={x:P.x,y:P.y-20,vx:-dx/d*p,vy:-dy/d*p,g:WP[P.w].g};
-          for(let i=0;i<14;i++){sim(s,0.03);c.globalAlpha=1-i/16;D.ci(c,s.x,s.y,2.5,'#ffffff');c.globalAlpha=1}D.bar(c,140,600,120,8,Math.min(d,160)/160,'#8ac926')}}
+          for(let i=0;i<14;i++){sim(s,0.03);c.globalAlpha=1-i/16;D.ci(c,s.x,s.y,2.5,'#ffffff');c.globalAlpha=1}const pw2=Math.min(d,160)/160,deg=Math.round(Math.atan2(dy,-dx)*180/Math.PI),ox=P.x,oy=P.y-20;
+            c.save();c.lineCap='round';c.strokeStyle='#ffffff55';c.lineWidth=1.5;c.beginPath();c.arc(ox,oy,52,-Math.PI/2,Math.PI/2);c.stroke();
+            for(let g=-90;g<=90;g+=15){const r2=g*Math.PI/180,m=g%45===0,r0=m?44:48;c.strokeStyle=g===0?'#ffd166':'#ffffffaa';c.lineWidth=m?2:1;c.beginPath();c.moveTo(ox+Math.cos(r2)*r0,oy+Math.sin(r2)*r0);c.lineTo(ox+Math.cos(r2)*56,oy+Math.sin(r2)*56);c.stroke();if(m&&g<=0)D.tx(c,String(-g),ox+Math.cos(r2)*70,oy+Math.sin(r2)*70,11,'#ffffffcc')}
+            const ca=-deg*Math.PI/180;c.strokeStyle='#8ac926';c.lineWidth=3;c.beginPath();c.moveTo(ox,oy);c.lineTo(ox+Math.cos(ca)*52,oy+Math.sin(ca)*52);c.stroke();c.restore();
+            D.rr(c,ox-8,oy-76-14,0,0,0,'#0000');D.tx(c,deg+'°',ox+20,oy-92,16,'#ffd166');
+            D.rr(c,110,596,180,16,8,'#0a1222cc');D.bar(c,114,599,172,10,pw2,pw2>.9?'#ff6f61':'#8ac926');for(const f of[.25,.5,.75]){D.ln(c,114+172*f,597,114+172*f,611,1.5,'#ffffff88')}D.tx(c,'力量 '+Math.round(pw2*100)+'%',200,586,13,'#fff')}}
         if(apple){const ay=apple.y+Math.sin(A.t*2)*4;D.ln(c,apple.x,ay-12,apple.x+2,ay-18,2.5,'#5a4028');SP.poly(c,[[apple.x+2,ay-16],[apple.x+11,ay-20],[apple.x+5,ay-12]],'#8ac926');D.ci(c,apple.x,ay,10,'#ff4d5e')}
         if(ar&&ar.fire)SP.glow(c,ar.x,ar.y,22,'#ffb347',.9);if(ar&&ar.mag)SP.glow(c,ar.x,ar.y,22,'#9be7ff',.9);if(ar&&ar.spl){const an=Math.atan2(ar.vy,ar.vx);for(const o of[-18,18]){D.ln(c,ar.x-Math.cos(an)*16,ar.y+o-Math.sin(an)*16,ar.x,ar.y+o,2.5,'#b6ff9a')}}
         if(turn==='me'&&!ar&&(fire||magA||spl)){D.rr(c,24,560,130,26,13,'#0a1222cc');D.tx(c,spl?'🏹 分裂箭':fire?'🔥 火焰箭':'🧲 磁力箭',89,573,13,spl?'#b6ff9a':fire?'#ffb347':'#9be7ff')}
