@@ -6622,6 +6622,7 @@ ${B} rect[fill="#1f3150"],${B} rect[fill="#1a2c4a"]{fill:url(#vTileO);stroke:url
 })();
 
 $('ohome').onclick=()=>home();$('lvback').onclick=()=>home();
+window.__W={WINGS,WING_IDS,registerWing};
 }
 
 /* ========== 錦囊護駕：武將專武（決定攻擊方式）＋每局隨機基本兵器＋碎片/金錢強化＋錦囊妙計 ========== */
@@ -7020,7 +7021,7 @@ jinnang.twists=[{ch:0,title:'錦囊妙計',desc:'擊倒敵人累積謀略，點�
 
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);
 home();
-const APP_VER='v34';
+const APP_VER='v36';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
@@ -7068,6 +7069,392 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.tes
 #pz .pzb{display:block;width:100%;margin:10px 0 0;min-height:46px;border-radius:999px;font-weight:900;font-size:16px;color:#ffe9b8;background:linear-gradient(180deg,#2e3478,#1a1d4a);box-shadow:0 0 0 2px #ffd98a,0 4px 0 #0a0c26}
 #pz .pzb.go{background:linear-gradient(180deg,#ffe78a,#ffab1f);color:#4a2600;box-shadow:0 0 0 2px #fff8,0 4px 0 #a35c08}
 `;document.head.appendChild(st)})();
+/* ===== v36 星軌復興計畫：全遊戲共同目標（星塵、連鎖、四館共鳴、天文台修復、委託、奇物收藏、成就、排行榜） ===== */
+const META=(()=>{
+  const {WINGS,WING_IDS,registerWing}=window.__W;
+  const MK='puzzlebox.meta',DAY=864e5;
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const hsh=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+  const dstr=t=>{const d=new Date(t||Date.now());return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+  const wkInfo=t=>{const d=new Date(t||Date.now());d.setHours(0,0,0,0);const wd=(d.getDay()+6)%7;const mon=new Date(d.getTime()-wd*DAY);
+    const th=new Date(mon.getTime()+3*DAY),y=th.getFullYear(),j1=new Date(y,0,4),w=1+Math.round(((th-j1)/DAY-3+((j1.getDay()+6)%7))/7);
+    return{id:`${y}-W${String(w).padStart(2,'0')}`,start:mon.getTime()}};
+  let M={};try{M=JSON.parse(localStorage.getItem(MK)||'{}')||{}}catch(e){M={}}
+  const D0={dust:0,life:0,stage:0,sand:0,pity:0,wE:{},cu:{},ach:{},st:{},q:{},wk:{},ch:{c:0,last:'',t:0,ws:[]},boxes:0,title:''};
+  for(const k in D0)if(M[k]===undefined||M[k]===null)M[k]=JSON.parse(JSON.stringify(D0[k]));
+  const S=M.st;['wins','three','runs','res','maxChain','qd','endlMin','streak','bestStreak','lucky','night','bigday'].forEach(k=>S[k]=S[k]||0);S.g=S.g||{};S.days=S.days||{};
+  const sv=()=>{try{localStorage.setItem(MK,JSON.stringify(M))}catch(e){}};
+
+  /* ---------- 奇物收藏：四館各 12 件（普通 6、稀有 3、史詩 2、傳說 1） ---------- */
+  const RAR=[['普通','#b9c8e4'],['稀有','#4cc9f0'],['史詩','#c77dff'],['傳說','#ffd166']];
+  const CDEF={
+    observatory:[['🔭','黃銅望遠鏡'],['📜','古星圖'],['🌙','月相盤'],['🧭','航海羅盤'],['⏳','星砂沙漏'],['🪐','小土星儀'],['🌠','流星標本'],['🔮','預言水晶球'],['🗝️','天穹鑰匙'],['🌌','銀河瓶'],['☄️','彗星尾羽'],['🌟','星核羅盤']],
+    alchemy:[['🧪','試管組'],['⚗️','蒸餾瓶'],['🍄','螢光菇'],['🌿','月光草'],['🧂','星鹽罐'],['🍯','琥珀蜜'],['💎','翡翠原石'],['🐚','歌唱貝殼'],['🌈','虹彩藥水'],['🔥','不滅火種'],['🦋','蝶翼粉'],['💠','賢者之石']],
+    clockwork:[['⚙️','黃銅齒輪'],['🔩','精工螺絲'],['🔧','調音扳手'],['🕰️','老座鐘'],['🔑','發條鑰匙'],['🧲','馬蹄磁石'],['🤖','發條人偶'],['🚂','蒸汽小火車'],['📡','星訊天線'],['🦉','機械貓頭鷹'],['🎶','自鳴音樂盒'],['♾️','永動擺']],
+    sandbox:[['🛡️','橡木盾'],['🗡️','短劍'],['🏹','獵弓'],['🎯','箭靶'],['🧨','爆竹'],['🪄','見習魔杖'],['🐺','狼牙項鍊'],['🏰','城堡模型'],['🐎','木馬騎兵'],['🦄','獨角獸角'],['🥚','龍蛋'],['👑','龍晶王冠']]};
+  const RBY=i=>i<6?0:i<9?1:i<11?2:3;
+  const CUR=[];for(const w in CDEF)CDEF[w].forEach(([e,n],i)=>CUR.push({id:w.slice(0,3)+i,w,e,n,r:RBY(i)}));
+  const CURM={};CUR.forEach(c=>CURM[c.id]=c);
+  const LEG={obs11:'連鎖加成上限 +3',alc11:'重複奇物換到的星砂 ×2',clo11:'失敗時連鎖只扣 1，不會減半',san11:'無盡類遊戲星塵 +30%'};
+  const hasC=id=>(M.cu[id]|0)>0,owned=()=>CUR.filter(c=>hasC(c.id)).length,legN=()=>CUR.filter(c=>c.r===3&&hasC(c.id)).length;
+  const setN=w=>CUR.filter(c=>c.w===w&&c.r===0).every(c=>hasC(c.id)),setF=w=>CUR.filter(c=>c.w===w).every(c=>hasC(c.id));
+  const DUP=[1,3,8,25],CRAFT=[8,20,50,120];
+
+  /* ---------- 天文台 12 階星座（共同目標） ---------- */
+  const CONS=['羅盤座','試管座','齒輪座','城堡座','望遠鏡座','熔爐座','鐘樓座','巨龍座','星蛇座','音樂盒座','王冠座','奇工坊座'];
+  const stE=k=>50*k*(k+1)/2,stC=k=>3*k,stD=k=>80*k;
+  const TRIAL={3:['最高連鎖達到 5',()=>S.maxChain>=5],6:['觸發四館共鳴 3 次',()=>S.res>=3],9:['玩過 25 款不同遊戲',()=>Object.keys(S.g).length>=25],12:['收藏至少 1 件傳說奇物',()=>legN()>=1]};
+  const PERK={1:'星塵永久 +4%（每修復一階都加）',3:'每日委託多 1 個',6:'星盒價格 120 → 90',9:'連鎖加成上限 +2',12:'稱號「天文台守護者」＋每天一次免費星盒'};
+  const WS=()=>WING_IDS;
+  const needs=k=>{const r=[];WS().forEach(w=>r.push([`${WINGS[w].short}能量 ${Math.floor(M.wE[w]||0)} / ${stE(k)}`,(M.wE[w]||0)>=stE(k)]));
+    r.push([`收藏奇物 ${owned()} / ${stC(k)} 件`,owned()>=stC(k)]);r.push([`捐出星塵 ${stD(k)}（持有 ${Math.floor(M.dust)}）`,M.dust>=stD(k)]);
+    if(TRIAL[k])r.push(['試煉：'+TRIAL[k][0],TRIAL[k][1]()]);return r};
+  const canRestore=()=>M.stage<12&&needs(M.stage+1).every(x=>x[1]);
+  function restore(){if(!canRestore())return false;const k=M.stage+1;M.dust-=stD(k);M.stage=k;sv();toast(`點亮 ${CONS[k-1]}！`,`天文台修復到第 ${k} 階`+(PERK[k]&&k>1?'・'+PERK[k]:''),'#ffd166');
+    try{FX.confetti(['#ffd166','#fff','#c77dff','#4cc9f0'])}catch(e){}[523,659,784,1047,1319].forEach((f,i)=>beep(f,.22,'sine',.06,i*.11));checkAch();return true}
+  const chainCap=()=>10+(M.stage>=9?2:0)+(hasC('obs11')?3:0);
+  const boxCost=()=>M.stage>=6?90:120;
+
+  /* ---------- 今日星象（每天一個閃耀分館、一款流星遊戲） ---------- */
+  const omen=()=>{const d=dstr(),h=hsh('omen'+d),w=WS()[h%4],pool=GAMES.slice().sort((a,b)=>a.id<b.id?-1:1);const g=pool[(h>>>3)%pool.length];return{d,w,g:g.id}};
+
+  /* ---------- 委託（每日 3～4 個、每週 1 個） ---------- */
+  const QT={
+    fin:(r)=>{const n=3+r%3;return{k:'fin',goal:n,t:`完成 ${n} 場遊戲`}},
+    distinct:(r)=>{const n=3+r%3;return{k:'distinct',goal:n,t:`玩 ${n} 款不同的遊戲`,ids:[]}},
+    wing:(r)=>{const w=WS()[r%4],n=2+(r>>>2)%2;return{k:'wing',w,goal:n,t:`在${WINGS[w].short}過關 ${n} 次`}},
+    three:(r)=>{const n=2+r%3;return{k:'three',goal:n,t:`拿到 ${n} 次三星`}},
+    chain:(r)=>{const n=3+r%3;return{k:'chain',goal:n,t:`連鎖達到 ${n}`}},
+    meteor:()=>{const g=GAMES.find(x=>x.id===omen().g);return{k:'meteor',goal:1,t:`在今日流星「${g?g.name:''}」完成 1 場`}},
+    res:()=>({k:'res',goal:1,t:'觸發 1 次四館共鳴'}),
+    endl:(r)=>{const n=4+r%4;return{k:'endl',goal:n,t:`無盡類遊戲累積玩 ${n} 分鐘`}},
+    dust:(r)=>{const n=120+(r%4)*30;return{k:'dust',goal:n,t:`今天賺 ${n} 星塵`}}};
+  const WQT=[r=>({k:'distinct',goal:12,t:'本週玩 12 款不同的遊戲',ids:[]}),r=>({k:'res',goal:3,t:'本週觸發 3 次四館共鳴'}),r=>({k:'dust',goal:1500,t:'本週賺 1500 星塵'}),r=>({k:'allw',goal:4,t:'本週四個分館各過關 5 次',cnt:{}})];
+  function quests(){const d=dstr(),wk=wkInfo().id;
+    if(M.q.d!==d){const r0=hsh('q'+d),keys=Object.keys(QT),n=M.stage>=3?4:3,list=[],used=new Set();
+      const ks=keys.map((k,i)=>[hsh(k+d+r0),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);ks.slice(0,n).forEach(kk=>{used.add(kk);const q=QT[kk](hsh(kk+d));q.p=0;q.ok=0;list.push(q)});
+      M.q.d=d;M.q.list=list;M.q.free=0}
+    if(M.q.wk!==wk){const q=WQT[hsh('w'+wk)%WQT.length](0);q.p=0;q.ok=0;M.q.wk=wk;M.q.week=q}
+    return M.q}
+  function qStep(q,ev){if(q.ok)return false;const o=q.p;
+    switch(q.k){case'fin':if(ev.ok)q.p++;break;case'distinct':if(ev.ok&&!q.ids.includes(ev.gid)){q.ids.push(ev.gid);q.p=q.ids.length}break;
+      case'wing':if(ev.win&&ev.wing===q.w)q.p++;break;case'three':if(ev.stars===3)q.p++;break;case'chain':q.p=Math.max(q.p,ev.chain);break;
+      case'meteor':if(ev.ok&&ev.meteor)q.p=1;break;case'res':if(ev.res)q.p++;break;case'endl':if(ev.endless)q.p=Math.round((q.p+ev.sec/60)*10)/10;break;
+      case'dust':q.p+=ev.dust;break;case'allw':if(ev.win){q.cnt[ev.wing]=(q.cnt[ev.wing]|0)+1;q.p=WS().filter(w=>(q.cnt[w]|0)>=5).length}break}
+    if(q.p>=q.goal){q.p=q.goal;q.ok=1;return true}return o!==q.p&&false}
+
+  /* ---------- 成就 ---------- */
+  const TIER=[['銅',10,'#e0a06a'],['銀',25,'#cfe0ff'],['金',60,'#ffd166']];
+  const playedN=()=>Object.keys(S.g).length;
+  const ACH=[];
+  const tiered=(id,n,f,goals,fmt)=>goals.forEach((g,i)=>ACH.push({id:id+i,n:n+' '+['Ⅰ','Ⅱ','Ⅲ'][i],d:fmt(g),tier:i,f:()=>f()>=g,p:()=>[Math.min(f(),g),g]}));
+  tiered('win','過關達人',()=>S.wins,[10,100,500],g=>`累積完成 ${g} 場勝利`);
+  tiered('thr','三星收藏家',()=>S.three,[10,100,400],g=>`累積拿到 ${g} 次三星`);
+  tiered('chn','連鎖術士',()=>S.maxChain,[5,10,13],g=>`連鎖達到 ${g}`);
+  tiered('res','四館共鳴',()=>S.res,[1,10,40],g=>`觸發四館共鳴 ${g} 次`);
+  tiered('cur','奇物鑑賞家',owned,[10,30,48],g=>`收藏 ${g} 件不同奇物`);
+  tiered('dus','星塵富翁',()=>M.life,[1000,10000,60000],g=>`累積賺到 ${g} 星塵`);
+  tiered('stg','天文台修復',()=>M.stage,[1,6,12],g=>`修復天文台到第 ${g} 階`);
+  tiered('ply','分館巡禮',playedN,[10,25,GAMES.length],g=>`玩過 ${g} 款不同遊戲`);
+  tiered('qst','委託專家',()=>S.qd,[10,60,200],g=>`完成 ${g} 個委託`);
+  tiered('stk','每日觀星',()=>S.bestStreak,[3,7,30],g=>`連續 ${g} 天上線遊玩`);
+  tiered('leg','傳說收藏',legN,[1,2,4],g=>`收藏 ${g} 件傳說奇物`);
+  tiered('box','開盒手',()=>M.boxes,[5,30,100],g=>`打開 ${g} 個星盒`);
+  tiered('end','無盡旅人',()=>S.endlMin,[30,180,600],g=>`無盡類遊戲累積 ${g} 分鐘`);
+  ACH.push({id:'night',n:'夜貓子',d:'凌晨 0～4 點完成一場',tier:0,f:()=>S.night>0},{id:'lucky',n:'幸運星',d:'玩遊戲直接掉落傳說奇物',tier:2,f:()=>S.lucky>0},
+    {id:'bigday',n:'一日巡禮',d:'同一天玩 12 款不同遊戲',tier:2,f:()=>S.bigday>=12,p:()=>[Math.min(S.bigday,12),12]});
+  const wingAch=()=>WS().forEach(w=>{ACH.push({id:'sn_'+w,n:WINGS[w].short+'普通套組',d:`收齊${WINGS[w].short} 6 件普通奇物（該館星塵 +10%）`,tier:1,f:()=>setN(w)},{id:'sf_'+w,n:WINGS[w].short+'全套',d:`收齊${WINGS[w].short} 全部 12 件（再 +15%、掉落率 +10%）`,tier:2,f:()=>setF(w)})});
+  const gameAch=()=>GAMES.forEach(g=>{const lab=g.name;
+    if(g.endless){const f=()=>(S.g[g.id]&&S.g[g.id].f)|0;[5,25,80].forEach((n,i)=>ACH.push({id:`g_${g.id}_${i}`,gid:g.id,n:`${lab}・${['入門','熟練','精通'][i]}`,d:`完成 ${n} 場`,tier:i,f:()=>f()>=n,p:()=>[Math.min(f(),n),n]}))}
+    else{const b=()=>prog(g);ACH.push({id:`g_${g.id}_0`,gid:g.id,n:`${lab}・入門`,d:'過 10 關',tier:0,f:()=>b().done>=10,p:()=>[Math.min(b().done,10),10]},
+      {id:`g_${g.id}_1`,gid:g.id,n:`${lab}・熟練`,d:`過完全部 ${TOTAL} 關`,tier:1,f:()=>b().done>=TOTAL,p:()=>[b().done,TOTAL]},
+      {id:`g_${g.id}_2`,gid:g.id,n:`${lab}・精通`,d:`${TOTAL} 關全部三星`,tier:2,f:()=>b().stars>=TOTAL*3,p:()=>[b().stars,TOTAL*3]})}});
+  let achBuilt=false;const buildAch=()=>{if(achBuilt)return;achBuilt=true;wingAch();gameAch()};
+  const pts=()=>ACH.reduce((a,x)=>a+(M.ach[x.id]?TIER[x.tier][1]:0),0);
+  const TITLES=[[0,'見習觀星者'],[100,'星軌旅人'],[300,'分館巡禮者'],[600,'連鎖術士'],[1000,'共鳴大師'],[1600,'奇物鑑賞家'],[2500,'星象賢者'],[4000,'星軌傳說']];
+  const titles=()=>{const p=pts(),t=TITLES.filter(x=>p>=x[0]).map(x=>x[1]);if(M.stage>=12)t.push('天文台守護者');return t};
+  const title=()=>{const t=titles();return t.includes(M.title)?M.title:t[t.length-1]};
+  function checkAch(quiet){buildAch();const fresh=[];ACH.forEach(a=>{if(!M.ach[a.id]&&a.f()){M.ach[a.id]=Date.now();fresh.push(a)}});if(fresh.length){sv();if(!quiet)fresh.slice(0,3).forEach(a=>toast('成就：'+a.n,`${a.d}・+${TIER[a.tier][1]} 點`,TIER[a.tier][2]))}return fresh}
+
+  /* ---------- 加成 ---------- */
+  function bonus(w,endless){let b=M.stage*0.04,why=[];if(M.stage)why.push(`天文台 +${M.stage*4}%`);
+    if(setN(w)){b+=.10;why.push('套組 +10%')}if(setF(w)){b+=.15;why.push('全套 +15%')}
+    if(endless&&hasC('san11')){b+=.3;why.push('龍晶王冠 +30%')}return[b,why]}
+
+  /* ---------- 掉落 ---------- */
+  function rollR(wts,minR){let t=0;const a=wts.map((v,i)=>i<minR?0:v);a.forEach(v=>t+=v);let x=Math.random()*t;for(let i=0;i<a.length;i++){x-=a[i];if(x<0)return i}return 3}
+  function grant(w,minR,wts){let r;if(M.pity>=25&&minR<2)minR=2;r=rollR(wts||[70,22,7,1],minR);if(r>=2)M.pity=0;else M.pity++;
+    const pool=CUR.filter(c=>c.w===w&&c.r===r),c=pool[Math.floor(Math.random()*pool.length)];const dup=hasC(c.id);M.cu[c.id]=(M.cu[c.id]|0)+1;
+    let sand=0;if(dup){sand=DUP[r]*(hasC('alc11')?2:1);M.sand+=sand}return{c,dup,sand}}
+
+  /* ---------- 一場結束：計算星塵、連鎖、共鳴、委託、成就 ---------- */
+  let run={tok:0,t0:0,done:-1};
+  function begin(){run.tok++;run.t0=Date.now()}
+  function finish(kind,stars,title){
+    const g=curG;if(!g||run.done===run.tok)return null;run.done=run.tok;registerWing(g);
+    const now=Date.now(),sec=Math.max(0,(now-run.t0)/1000),endless=!!g.endless,w=g.wing,d=dstr(now),om=omen();
+    const win=kind==='win',ok=win||(endless&&sec>=30);
+    const ch=M.ch;if(now-ch.t>45*60e3){ch.c=0;ch.ws=[];ch.last=''}
+    const gs=S.g[g.id]||(S.g[g.id]={f:0,d:0,w:0});
+    // 每日上線連續天數
+    if(!S.days[d]){const y=dstr(now-DAY);S.streak=S.days[y]?S.streak+1:1;S.bestStreak=Math.max(S.bestStreak,S.streak);S.days={[y]:S.days[y]||0,[d]:1}}
+    S.today=S.today&&S.today.d===d?S.today:{d,ids:[]};
+    if(!ok){// 失敗：連鎖減半（永動擺只扣 1）
+      const before=ch.c;ch.c=hasC('clo11')?Math.max(0,ch.c-1):Math.floor(ch.c/2);ch.t=now;sv();
+      return{lose:1,before,after:ch.c,gid:g.id}}
+    // 連鎖
+    let alt=false;if(ch.last!==g.id){ch.c++;if(ch.ws.length&&ch.ws[ch.ws.length-1]!==w)alt=true}
+    ch.last=g.id;ch.t=now;ch.ws.push(w);if(ch.ws.length>4)ch.ws=ch.ws.slice(-4);
+    const res=ch.ws.length===4&&new Set(ch.ws).size===4;if(res){ch.ws=[];S.res++}
+    S.maxChain=Math.max(S.maxChain,ch.c);
+    // 基本星塵
+    let base,why=[];
+    if(win){const s=Math.max(2,Math.min(3,stars||2));base=10*s+(endless?Math.min(18,Math.floor(curN/20)*2):Math.min(18,Math.floor(curN/10)*3));why.push(`${s} 星過關 ${base}`)}
+    else{base=Math.max(4,Math.min(48,Math.round(sec/5)));why.push(`撐了 ${Math.round(sec)} 秒 ${base}`);if(/新紀錄/.test(title||'')){base+=15;why.push('新紀錄 +15')}}
+    const cm=Math.min(ch.c,chainCap());let mult=1+0.1*Math.max(0,cm-1)+(alt?0.1:0);if(cm>1||alt)why.push(`連鎖 ${ch.c}${alt?'＋跨館':''} ×${mult.toFixed(1)}`);
+    if(om.w===w){mult*=1.3;why.push(`今日閃耀${WINGS[w].short} ×1.3`)}
+    const metFirst=om.g===g.id&&!(M.q.met===d);if(om.g===g.id){if(metFirst)M.q.met=d;mult*=metFirst?2:1.25;why.push(`今日流星 ×${metFirst?2:1.25}`)}
+    if(res){mult*=1.5;why.push('四館共鳴 ×1.5')}
+    const [bb,bw]=bonus(w,endless);mult*=1+bb;why.push(...bw);
+    const dust=Math.round(base*mult);M.dust+=dust;M.life+=dust;M.wE[w]=(M.wE[w]||0)+dust*(om.w===w?2:1);
+    // 統計
+    gs.f++;gs.d+=dust;if(win)gs.w++;if(win)S.wins++;else S.runs++;if(win&&stars>=3)S.three++;if(endless)S.endlMin=Math.round((S.endlMin+sec/60)*10)/10;
+    if(new Date(now).getHours()<4)S.night++;if(!S.today.ids.includes(g.id))S.today.ids.push(g.id);S.bigday=Math.max(S.bigday,S.today.ids.length);
+    // 週排行
+    const wk=wkInfo(now).id;if(M.wk.id!==wk)M.wk={id:wk,g:{},all:0};M.wk.g[g.id]=(M.wk.g[g.id]|0)+dust;M.wk.all+=dust;
+    // 掉落
+    let p=.3+(win&&stars>=3?.15:0)+(ch.c>=3?.1:0)+(setF(w)?.1:0),minR=0;if(res||metFirst){p=1;minR=1}
+    const drops=[];if(Math.random()<p){const o=grant(w,minR);drops.push(o);if(o.c.r===3)S.lucky++}
+    // 委託
+    const Q=quests(),ev={gid:g.id,wing:w,win,ok,stars:win?stars:0,endless,sec,chain:ch.c,res,dust,meteor:om.g===g.id};const qdone=[];
+    [...Q.list,Q.week].forEach(q=>{if(qStep(q,ev)){qdone.push(q);S.qd++;const wkq=q===Q.week,rw=wkq?250:40;M.dust+=rw;M.life+=rw;q.rw=rw;
+      const o=grant(w,wkq?2:0);q.drop=o;drops.push(o)}});
+    sv();const ach=checkAch(true);
+    lbPush(g.id);
+    return{dust,base,why,chain:ch.c,res,alt,drops,qdone,ach,gid:g.id}}
+
+  /* ---------- 提示訊息 ---------- */
+  const tq=[];let tbusy=false;
+  function toast(t,s,c){tq.push([t,s,c]);if(!tbusy)tnext()}
+  function tnext(){const x=tq.shift();if(!x){tbusy=false;return}tbusy=true;const el=$('mtoast');el.innerHTML=`<b style="color:${x[2]||'#ffd166'}">${esc(x[0])}</b><small>${esc(x[1]||'')}</small>`;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');setTimeout(()=>{el.classList.remove('on');setTimeout(tnext,250)},2600)}
+
+  /* ---------- 結算畫面面板 ---------- */
+  const cuChip=o=>`<span class="mcu" style="--rc:${RAR[o.c.r][1]}"><i>${o.c.e}</i><b>${esc(o.c.n)}</b><small>${RAR[o.c.r][0]}${o.dup?`・重複 → 星砂 +${o.sand}`:'・新收藏！'}</small></span>`;
+  function panel(r){const el=$('orw');if(!el)return;if(!r){el.innerHTML='';return}
+    if(r.lose){el.innerHTML=r.before?`<div class="mrl">連鎖 ${r.before} → ${r.after}<small>${hasC('clo11')?'永動擺保護：只扣 1':'失敗會讓連鎖減半，換別款遊戲再接再厲'}</small></div>`:'';return}
+    el.innerHTML=`<div class="mrd"><b>✦ 星塵 +${r.dust}</b><small>${r.why.map(esc).join('・')}</small></div>`+
+      (r.res?`<div class="mres">四館共鳴！四個分館連續過關</div>`:'')+
+      `<div class="mrc">${Array.from({length:Math.min(10,Math.max(4,r.chain))},(_,i)=>`<i class="${i<r.chain?'on':''}"></i>`).join('')}<span>連鎖 ${r.chain}${r.chain>=chainCap()?'（已達上限）':''}・下一款換不同遊戲 +1</span></div>`+
+      (r.drops.length?`<div class="mdr">${r.drops.map(cuChip).join('')}</div>`:'')+
+      r.qdone.map(q=>`<div class="mq">委託完成：${esc(q.t)}<small>星塵 +${q.rw}</small></div>`).join('')+
+      r.ach.slice(0,4).map(a=>`<div class="mq ac" style="--tc:${TIER[a.tier][2]}">成就：${esc(a.n)}<small>+${TIER[a.tier][1]} 點</small></div>`).join('');
+    if(r.drops.some(o=>o.c.r>=2))setTimeout(()=>{try{FX.confetti([RAR[r.drops[0].c.r][1],'#fff','#ffd166'])}catch(e){}},700)}
+
+  /* ---------- 排行榜（全球：Firebase；離線：星軌對手） ---------- */
+  const LBU=()=>{try{const x=localStorage.getItem('puzzlebox.lburl');if(x)return x.replace(/\/$/,'')}catch(e){}return'https://puzzle-box-rank-default-rtdb.asia-southeast1.firebasedatabase.app'};
+  const netS=()=>{let s={};try{s=JSON.parse(localStorage.getItem('puzzlebox.net'))||{}}catch(e){}return s};
+  const pid=()=>{const s=netS();if(!/^[a-z0-9]{12}$/.test(s.pid||'')){s.pid=Array.from({length:12},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random()*36)]).join('');try{localStorage.setItem('puzzlebox.net',JSON.stringify(s))}catch(e){}}return s.pid};
+  const myName=()=>String(netS().nm||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,8);
+  const setName=n=>{const s=netS();s.nm=String(n||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,8);try{localStorage.setItem('puzzlebox.net',JSON.stringify(s))}catch(e){}};
+  const lbT={},lbQ=new Set();let lbTm=0;const LB={on:null,cache:{}};
+  function lbPush(gid){lbQ.add(gid);lbQ.add('all');clearTimeout(lbTm);lbTm=setTimeout(lbFlush,2500)}
+  async function lbFlush(){if(!navigator.onLine)return;const wk=M.wk.id;if(!wk)return;const nm=myName()||'神秘玩家',tt=title();
+    for(const gid of[...lbQ]){if(Date.now()-(lbT[gid]||0)<25e3){clearTimeout(lbTm);lbTm=setTimeout(lbFlush,26e3);continue}
+      lbQ.delete(gid);lbT[gid]=Date.now();const s=gid==='all'?M.wk.all:(M.wk.g[gid]|0);if(!s)continue;
+      try{const r=await fetch(`${LBU()}/lb/${wk}/${gid}/${pid()}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:nm,s:Math.min(s,gid==='all'?200000:50000),ti:tt.slice(0,8),t:{'.sv':'timestamp'}})});LB.on=r.ok}catch(e){LB.on=false}}}
+  async function lbGet(gid){const wk=wkInfo().id,k=wk+'/'+gid;
+    try{const r=await fetch(`${LBU()}/lb/${wk}/${gid}.json?orderBy=${encodeURIComponent('"s"')}&limitToLast=50`,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json()||{};
+      let ban={};try{ban=await fetch(`${LBU()}/ban.json`,{cache:'no-store'}).then(r=>r.ok?r.json():{})||{}}catch(e){}
+      LB.on=true;return LB.cache[k]=Object.entries(j).filter(([id])=>!ban[id]).map(([id,v])=>({id,n:String(v.n||'玩家').slice(0,8),s:v.s|0,ti:String(v.ti||'').slice(0,8),me:id===pid()}))}
+    catch(e){LB.on=false;return null}}
+  const BOTS=['觀星貓','銅齒輪','月光藥師','沙盤騎士','流星郵差','琉璃狐','發條鴞','極光旅人','夜航員','泡泡博士','星砂小鬼','黃銅鷹'];
+  function bots(gid){const W=wkInfo(),f=Math.min(1,(Date.now()-W.start)/(7*DAY)*1.15),base=gid==='all'?2600:260;
+    return BOTS.slice(0,10).map((n,i)=>{const h=hsh(W.id+gid+n),t=base*(.15+((h%1000)/1000)*.35+i*.11);return{id:'bot'+i,n,s:Math.round(t*Math.pow(f,.85+(h%7)/20)),bot:1,ti:'電腦對手'}})}
+  function board(gid,online){const mine={id:pid(),n:myName()||'你',s:gid==='all'?(M.wk.all|0):(M.wk.g[gid]|0),me:1,ti:title()};
+    let L=online?online.slice():[];if(!L.some(x=>x.me))L.push(mine);else L.forEach(x=>{if(x.me)x.s=Math.max(x.s,mine.s)});
+    if(L.length<8)L=L.concat(bots(gid));return L.sort((a,b)=>b.s-a.s)}
+
+  /* ---------- 介面：首頁面板 ---------- */
+  document.head.insertAdjacentHTML('beforeend',`<style id="metacss">
+#mhub{position:relative;margin:6px 0 18px;padding:14px 14px 12px;border-radius:24px;background:radial-gradient(120% 90% at 85% 0%,#4b2fa0 0%,#251a5c 45%,#160f3a 100%);box-shadow:0 0 0 2px #ffd98a,0 0 0 4px #7a4a0e,0 12px 30px #0009;color:#f4ecff;overflow:hidden}
+#mhub .hd{display:flex;align-items:center;gap:10px}
+#mhub .hd svg{width:54px;height:54px;flex:none}
+#mhub .mt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#mhub .mt b{font-size:18px;color:#ffe9b8;letter-spacing:.04em;white-space:nowrap}
+#mhub .mt span{font-size:12px;color:#c9b8ff;font-weight:600}
+#mhub .dz{margin-left:auto;text-align:right;font-weight:900;color:#ffd166;font-size:18px;white-space:nowrap}
+#mhub .dz small{display:block;font-size:11px;color:#c9b8ff;font-weight:600}
+.mbars{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:10px 0 8px}
+.mbars div{font-size:11px;color:#d8cfff}
+.mbars i{display:block;height:7px;border-radius:9px;background:#ffffff1c;margin-top:3px;overflow:hidden}
+.mbars i b{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--c1),var(--c3))}
+.mchips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
+.mchips span{font-size:11.5px;padding:4px 9px;border-radius:999px;background:#ffffff14;box-shadow:0 0 0 1px #ffffff22 inset;color:#f0e6ff}
+.mchips span b{color:#ffd166}
+.mql{display:flex;flex-direction:column;gap:5px;margin:2px 0 10px}
+.mql div{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#e8ddff}
+.mql div i{flex:none;width:58px;height:6px;border-radius:6px;background:#ffffff1c;overflow:hidden}.mql div i b{display:block;height:100%;background:#7dffcf}
+.mql div.ok{opacity:.55;text-decoration:line-through}
+.mql div span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mbtn{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.mbtn button{min-height:52px;padding:6px 2px;border-radius:14px;background:linear-gradient(180deg,#3a2c86,#241a5a);box-shadow:0 0 0 1.5px #ffd98a99,0 3px 0 #0e0a2a;color:#ffe9b8;font-size:11.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.15}
+.mbtn button i{font-style:normal;font-size:18px}
+.mbtn button.hot{background:linear-gradient(180deg,#ffe78a,#ffab1f);color:#4a2600;animation:mglow 1.4s ease-in-out infinite}
+@keyframes mglow{50%{box-shadow:0 0 0 2px #fff,0 0 18px #ffd166,0 3px 0 #a35c08}}
+#meta .tabs2{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;flex:none;scrollbar-width:none}
+#meta .tabs2 button{flex:none;padding:8px 14px;border-radius:999px;background:#ffffff12;color:#e6dcff;font-weight:800;font-size:14px;box-shadow:0 0 0 1px #ffffff22 inset}
+#meta .tabs2 button.on{background:linear-gradient(180deg,#ffe78a,#ffab1f);color:#4a2600}
+#mbody{padding-bottom:40px;color:#efe6ff}
+#mbody h4{margin:16px 0 8px;font-size:15px;color:#ffe9b8}
+#mbody p.ds{margin:0 0 8px;font-size:12.5px;color:#c9b8ff;line-height:1.5}
+.msky{width:100%;border-radius:20px;background:radial-gradient(90% 70% at 50% 30%,#2a1f6a,#0d0a26);box-shadow:0 0 0 1.5px #ffd98a88;display:block}
+.mneed{display:flex;flex-direction:column;gap:6px}
+.mneed div{display:flex;gap:8px;align-items:center;font-size:13.5px;padding:8px 10px;border-radius:12px;background:#ffffff0d}
+.mneed div b{width:22px;height:22px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:13px;background:#ffffff1c}
+.mneed div.ok b{background:#3ad08a;color:#04261a}
+.mgo{display:block;width:100%;margin:12px 0 0;min-height:50px;border-radius:999px;font-weight:900;font-size:17px;color:#4a2600;background:linear-gradient(180deg,#ffe78a,#ffab1f);box-shadow:0 0 0 2px #fff8,0 4px 0 #a35c08}
+.mgo:disabled{opacity:.4;filter:grayscale(.6)}
+.mperk{display:flex;flex-direction:column;gap:4px;font-size:12.5px}
+.mperk div{padding:6px 10px;border-radius:10px;background:#ffffff0a;color:#cfc2f5}.mperk div.on{color:#ffd166;background:#ffd16614}
+.mcg{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.mcg button{position:relative;padding:8px 2px 6px;border-radius:14px;background:#ffffff0d;box-shadow:0 0 0 1.5px var(--rc) inset;color:#fff;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:84px}
+.mcg button.no{opacity:.42;filter:grayscale(1)}.mcg button.no i{filter:brightness(0) invert(.35)}
+.mcg i{font-style:normal;font-size:28px;line-height:1.2}.mcg b{font-size:11px;line-height:1.25}.mcg small{font-size:10px;color:var(--rc)}
+.mcg em{position:absolute;right:5px;top:3px;font-style:normal;font-size:10px;color:#ffd166}
+.mwh{display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px}
+.mwh b{font-size:15px;color:var(--wg)}.mwh small{font-size:11.5px;color:#c9b8ff}
+.mboxr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mboxr button{min-height:56px;border-radius:16px;background:linear-gradient(180deg,var(--w1),var(--w2));box-shadow:0 0 0 1.5px #ffd98a88,0 3px 0 #0008;color:#fff;font-weight:800;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.mboxr button small{font-size:11px;opacity:.85}
+.mboxr button:disabled{opacity:.4}
+.mal{display:flex;flex-direction:column;gap:6px}
+.mal div{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:14px;background:#ffffff0b}
+.mal div.on{background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 22%,transparent),#ffffff08);box-shadow:0 0 0 1px var(--tc) inset}
+.mal div>i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:13px;background:#ffffff14;color:#8f86b8}
+.mal div.on>i{background:var(--tc);color:#2a1a00}
+.mal div span{flex:1;min-width:0}.mal div span b{display:block;font-size:13.5px}.mal div span small{font-size:11.5px;color:#b9acdf}
+.mal div em{font-style:normal;font-size:11.5px;color:#b9acdf;white-space:nowrap}
+.mlbsel{width:100%;padding:11px;border-radius:12px;background:#1d1550;color:#fff;font-size:15px;border:1.5px solid #ffd98a88;margin-bottom:8px}
+.mlb{display:flex;flex-direction:column;gap:5px}
+.mlb div{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:#ffffff0b;font-size:14px}
+.mlb div.me{background:linear-gradient(90deg,#ffd16633,#ffffff0b);box-shadow:0 0 0 1.5px #ffd166 inset}
+.mlb div>b{width:26px;text-align:center;color:#ffd166}.mlb div span{flex:1;min-width:0}.mlb div span small{display:block;font-size:11px;color:#b9acdf}
+.mlb div em{font-style:normal;font-weight:900;color:#ffe9b8}
+.mname{display:flex;gap:8px;margin:0 0 10px}.mname input{flex:1;min-width:0;padding:10px;border-radius:12px;border:1.5px solid #ffd98a66;background:#1d1550;color:#fff;font-size:15px}
+.mname button{padding:0 14px;border-radius:12px;background:#ffd166;color:#4a2600;font-weight:900}
+.mtl{display:flex;flex-wrap:wrap;gap:6px}.mtl button{padding:7px 12px;border-radius:999px;background:#ffffff12;color:#e6dcff;font-size:13px;font-weight:700}.mtl button.on{background:#ffd166;color:#4a2600}
+#orw{display:flex;flex-direction:column;gap:6px;margin:2px 0 10px;text-align:left}
+#orw:empty{display:none}
+#orw .mrd{padding:8px 12px;border-radius:14px;background:#ffd1661a;box-shadow:0 0 0 1px #ffd16666 inset}
+#orw .mrd b{display:block;color:#ffd166;font-size:17px}#orw small{display:block;font-size:11.5px;color:#cfc2f5;line-height:1.45}
+#orw .mres{padding:6px 12px;border-radius:12px;font-weight:900;font-size:13px;color:#2a1a00;background:linear-gradient(90deg,#7dffcf,#ffd166,#ff9fd2,#9cc8ff);text-align:center;animation:mglow 1.4s ease-in-out infinite}
+#orw .mrc{display:flex;align-items:center;gap:4px;font-size:11.5px;color:#cfc2f5}
+#orw .mrc i{width:10px;height:10px;border-radius:50%;background:#ffffff22}#orw .mrc i.on{background:#ffd166;box-shadow:0 0 6px #ffd166}
+#orw .mrc span{margin-left:6px}
+#orw .mrl{padding:8px 12px;border-radius:12px;background:#ff5a6e1a;color:#ffb0b8;font-weight:800;font-size:14px}
+.mdr{display:flex;flex-wrap:wrap;gap:6px}
+.mcu{display:flex;align-items:center;gap:6px;padding:5px 10px 5px 6px;border-radius:12px;background:#ffffff10;box-shadow:0 0 0 1.5px var(--rc) inset;animation:up .3s ease-out}
+.mcu i{font-style:normal;font-size:24px}.mcu b{font-size:13px;color:#fff}.mcu small{font-size:10.5px!important;color:var(--rc)!important}
+#orw .mq{padding:6px 12px;border-radius:12px;background:#7dffcf18;color:#b8ffe6;font-weight:800;font-size:13px}#orw .mq.ac{background:#ffffff0d;color:var(--tc)}
+#meta{background:radial-gradient(120% 60% at 80% 0%,#4b2fa0,#1d1450 50%,#0f0a2e)}
+#ocard{max-height:calc(100dvh - 24px);overflow-y:auto}
+#mtoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-140%);z-index:80;min-width:220px;max-width:90vw;padding:10px 16px;border-radius:16px;background:linear-gradient(170deg,#3a2c86,#1a1446);box-shadow:0 0 0 2px #ffd98a,0 10px 30px #000a;transition:transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:none;text-align:center}
+#mtoast.on{transform:translate(-50%,0)}#mtoast b{display:block;font-size:15px}#mtoast small{font-size:12px;color:#d8cfff}
+.mlvc{grid-column:1/-1;width:100%;box-sizing:border-box;display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:10px 12px;border-radius:16px;background:#ffffff0d;box-shadow:0 0 0 1px #ffd98a55 inset;font-size:12.5px;color:#e6dcff;text-align:left}
+.mlvc span{flex:1}.mlvc b{color:#ffd166}.mlvc button{flex:none;padding:8px 12px;border-radius:999px;background:#ffd166;color:#4a2600;font-weight:900;font-size:13px}
+</style>`);
+  document.body.insertAdjacentHTML('beforeend',`<section id="meta" class="scr"><div class="in top"><button id="mback" class="rb" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="t">星軌復興計畫<small id="msub"></small></div><div class="mv" id="mdust"></div></div><div class="tabs2" id="mtabs"></div><div class="scroll" style="flex:1"><div class="in" id="mbody"></div></div></section><div id="mtoast"></div>`);
+  $('op').insertAdjacentHTML('afterend','<div id="orw"></div>');
+  document.getElementById('tabs').insertAdjacentHTML('beforebegin','<div id="mhub"></div>');
+
+  const consPts=k=>{const r=rng(hsh('cons'+k)),n=5+k%3,p=[];for(let i=0;i<n;i++)p.push([8+r()*64,8+r()*44]);return p};
+  function skySvg(full){const cols=4,W=80,H=60;let s='';
+    for(let k=0;k<12;k++){const ox=(k%cols)*W,oy=Math.floor(k/cols)*H,lit=k<M.stage,nxt=k===M.stage,p=consPts(k);
+      s+=`<g transform="translate(${ox} ${oy})" opacity="${lit?1:nxt?.75:.32}"><path d="M${p.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="${lit?'#ffd98a':'#8a80c0'}" stroke-width="${lit?1.6:1}" ${lit?'':'stroke-dasharray="2 3"'}/>${p.map(q=>`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${lit?2.6:1.6}" fill="${lit?'#fff6d0':'#9a90d0'}"/>`).join('')}${full?`<text x="40" y="57" text-anchor="middle" font-size="7.5" font-weight="800" fill="${lit?'#ffd166':nxt?'#e6dcff':'#8a80c0'}">${k+1}・${CONS[k]}</text>`:''}</g>`}
+    return`<svg class="msky" viewBox="0 0 320 180">${s}</svg>`}
+  function hub(){const el=$('mhub');if(!el)return;GAMES.forEach(registerWing);quests();buildAch();const om=omen(),og=GAMES.find(g=>g.id===om.g),k=M.stage+1,Q=M.q;
+    const ch=M.ch,live=Date.now()-ch.t<45*60e3&&ch.c;
+    el.innerHTML=`<div class="hd"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" fill="#120c34" stroke="#ffd98a" stroke-width="3"/>${consPts(Math.min(11,M.stage)).map((q,i,a)=>`${i?`<line x1="${(a[i-1][0]/80*56+12).toFixed(1)}" y1="${(a[i-1][1]/60*46+17).toFixed(1)}" x2="${(q[0]/80*56+12).toFixed(1)}" y2="${(q[1]/60*46+17).toFixed(1)}" stroke="#ffd98a" stroke-width="1.5"/>`:''}<circle cx="${(q[0]/80*56+12).toFixed(1)}" cy="${(q[1]/60*46+17).toFixed(1)}" r="2.6" fill="#fff6d0"/>`).join('')}</svg>
+      <div class="mt"><b>星軌復興計畫</b><span>${M.stage>=12?'天文台已完全修復！':`天文台 ${M.stage} / 12 階・下一座：${CONS[M.stage]}`}</span></div><div class="dz">✦ ${Math.floor(M.dust)}<small>星塵</small></div></div>
+      ${M.stage<12?`<div class="mbars">${WS().map(w=>{const W=WINGS[w],e=M.wE[w]||0;return`<div style="--c1:${W.c1};--c3:${W.gl}">${W.short} ${Math.floor(e)} / ${stE(k)}<i><b style="width:${Math.min(100,e/stE(k)*100).toFixed(1)}%"></b></i></div>`}).join('')}</div>`:''}
+      <div class="mchips"><span>🔗 連鎖 <b>${live?ch.c:0}</b></span><span>今日閃耀 <b>${WINGS[om.w].short}</b></span><span>流星 <b>${og?esc(og.name):''}</b></span></div>
+      <div class="mql">${[...Q.list,Q.week].map((q,i)=>`<div class="${q.ok?'ok':''}"><span>${i===Q.list.length?'【週】':''}${esc(q.t)}</span><i><b style="width:${(q.p/q.goal*100).toFixed(0)}%"></b></i></div>`).join('')}</div>
+      <div class="mbtn"><button data-t="main" class="${canRestore()?'hot':''}"><i>🔭</i>${canRestore()?'可修復！':'主線'}</button><button data-t="quest"><i>📜</i>委託</button><button data-t="col"><i>🎁</i>收藏 ${owned()}</button><button data-t="ach"><i>🏅</i>成就</button><button data-t="lb"><i>🏆</i>排行</button></div>`}
+  $('mhub').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');open(b?b.dataset.t:'main')});
+
+  /* ---------- 介面：星軌中心 ---------- */
+  const TABS=[['main','主線'],['quest','委託'],['col','收藏'],['ach','成就'],['lb','排行榜']];
+  let tabNow='main',lbG='all',achF='all';
+  function open(t,gid){tabNow=t||'main';if(gid)lbG=gid;stop();render();show('meta');$('mbody').parentNode.scrollTop=0}
+  $('mback').onclick=()=>home();
+  $('mtabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b){tabNow=b.dataset.t;beep(620,.06);render();$('mbody').parentNode.scrollTop=0}});
+  function render(){quests();buildAch();checkAch(true);
+    $('mtabs').innerHTML=TABS.map(([k,n])=>`<button data-t="${k}" class="${k===tabNow?'on':''}">${n}</button>`).join('');
+    $('mdust').textContent='✦ '+Math.floor(M.dust);$('msub').textContent=`${title()}・成就 ${pts()} 點`;
+    const B=$('mbody');
+    if(tabNow==='main'){const k=M.stage+1;
+      B.innerHTML=`${skySvg(1)}<p class="ds">所有遊戲賺的星塵都會灌進天文台。四個分館的能量都要達標、收藏夠多奇物、再捐出星塵，就能點亮下一座星座。每修復一階，之後每場星塵永久 +4%。</p>`+
+        (M.stage<12?`<h4>修復第 ${k} 階：${CONS[k-1]}</h4><div class="mneed">${needs(k).map(([t,ok])=>`<div class="${ok?'ok':''}"><b>${ok?'✓':''}</b>${esc(t)}</div>`).join('')}</div><button class="mgo" id="mrest" ${canRestore()?'':'disabled'}>點亮${CONS[k-1]}</button>`:`<h4>天文台已完全修復</h4>`)+
+        `<h4>修復獎勵</h4><div class="mperk">${Object.entries(PERK).map(([s,t])=>`<div class="${M.stage>=+s?'on':''}">第 ${s} 階・${t}</div>`).join('')}</div>
+        <h4>規則</h4><p class="ds">・過關星塵＝星數 ×10＋關卡深度；無盡類看撐多久，破紀錄再加。<br>・<b>連鎖</b>：每換一款不同遊戲過關 +1，每層星塵 +10%（上限 ${chainCap()} 層）；和上一場不同分館再 +10%。失敗會讓連鎖減半，45 分鐘沒玩會歸零。<br>・<b>四館共鳴</b>：連續 4 場勝利剛好跑遍四個分館，該場 ×1.5、必掉稀有以上奇物。<br>・<b>今日閃耀分館</b>星塵 ×1.3、能量 ×2；<b>今日流星</b>遊戲第一場 ×2 並必掉奇物，之後 ×1.25。<br>・奇物只會從該分館的遊戲掉；收齊一館普通 6 件該館星塵 +10%，全套再 +15%。</p>`;
+      const r=$('mrest');if(r)r.onclick=()=>{if(restore())render()}}
+    else if(tabNow==='quest'){const Q=M.q;
+      B.innerHTML=`<p class="ds">每天換一批委託，完成就自動領獎：每日 40 星塵＋一件奇物；每週委託 250 星塵＋保證史詩以上奇物。</p><h4>今日委託</h4><div class="mal">${Q.list.map(q=>qRow(q)).join('')}</div><h4>本週委託</h4><div class="mal">${qRow(Q.week)}</div>
+      <h4>今日星象</h4><div class="mal">${(()=>{const om=omen(),g=GAMES.find(x=>x.id===om.g);return`<div class="on" style="--tc:${WINGS[om.w].gl}"><i>✦</i><span><b>閃耀分館：${WINGS[om.w].name}</b><small>這館的遊戲星塵 ×1.3、天文台能量 ×2</small></span></div><div class="on" style="--tc:#ffd166"><i>☄</i><span><b>流星遊戲：${g?esc(g.name):''}</b><small>今天第一場 ×2 且必掉奇物</small></span><button class="mlvb" data-go="${om.g}" style="padding:7px 12px;border-radius:999px;background:#ffd166;color:#4a2600;font-weight:900">去玩</button></div>`})()}</div>`;
+      B.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=GAMES.find(x=>x.id===b.dataset.go);if(g)levels(g)})}
+    else if(tabNow==='col'){const cost=boxCost(),free=M.stage>=12&&M.q.free!==dstr();
+      B.innerHTML=`<p class="ds">已收藏 ${owned()} / ${CUR.length} 件・星砂 ${M.sand}（重複的奇物會變成星砂，點灰色的奇物可以用星砂直接做出來）</p>
+      <h4>星盒</h4><p class="ds">花 ${cost} 星塵開一個指定分館的星盒，史詩、傳說機率比玩遊戲掉落高${free?'。今天還有一次免費！':''}。連續 25 次沒出史詩，下一次一定出。</p>
+      <div class="mboxr">${WS().map(w=>`<button data-box="${w}" style="--w1:${WINGS[w].c1};--w2:${WINGS[w].c2}" ${M.dust>=cost||free?'':'disabled'}>${WINGS[w].short}星盒<small>${free?'免費':'✦ '+cost}</small></button>`).join('')}</div>
+      <div id="mboxo" class="mdr" style="margin-top:8px"></div>`+
+      WS().map(w=>{const W=WINGS[w],cs=CUR.filter(c=>c.w===w);return`<div class="mwh" style="--wg:${W.gl}"><b>${W.name}</b><small>${cs.filter(c=>hasC(c.id)).length} / 12${setF(w)?'・全套 +25%':setN(w)?'・普通套組 +10%':''}</small></div><div class="mcg">${cs.map(c=>`<button class="${hasC(c.id)?'':'no'}" data-c="${c.id}" style="--rc:${RAR[c.r][1]}">${(M.cu[c.id]|0)>1?`<em>×${M.cu[c.id]}</em>`:''}<i>${c.e}</i><b>${hasC(c.id)?esc(c.n):'？？？'}</b><small>${hasC(c.id)?RAR[c.r][0]:`星砂 ${CRAFT[c.r]}`}</small></button>`).join('')}</div>`}).join('')+
+      `<h4>傳說奇物效果</h4><div class="mperk">${Object.entries(LEG).map(([id,t])=>`<div class="${hasC(id)?'on':''}">${CURM[id].e} ${CURM[id].n}：${t}</div>`).join('')}</div>`;
+      B.querySelectorAll('[data-box]').forEach(b=>b.onclick=()=>{const fr=M.stage>=12&&M.q.free!==dstr();if(!fr&&M.dust<boxCost())return;if(fr)M.q.free=dstr();else M.dust-=boxCost();M.boxes++;
+        const o=grant(b.dataset.box,0,[60,28,10,2]);sv();checkAch();beep(523,.1);beep(784,.14,'sine',.06,.12);if(o.c.r>=2)try{FX.confetti([RAR[o.c.r][1],'#fff'])}catch(e){}
+        render();$('mboxo').innerHTML=cuChip(o)});
+      B.querySelectorAll('.mcg button.no').forEach(b=>b.onclick=()=>{const c=CURM[b.dataset.c],need=CRAFT[c.r];if(M.sand<need){toast('星砂不夠',`做出這件需要 ${need} 星砂，目前 ${M.sand}`,'#ff9fb0');return}
+        M.sand-=need;M.cu[c.id]=1;sv();checkAch();beep(880,.12);toast('做出 '+c.n,RAR[c.r][0]+'奇物',RAR[c.r][1]);render()})}
+    else if(tabNow==='ach'){const all=ACH.length,got=ACH.filter(a=>M.ach[a.id]).length,ts=titles(),cur=title();
+      const F=[['all','全部'],['main','主要'],['game','各遊戲'],['done','已達成']];
+      const list=ACH.filter(a=>achF==='all'||(achF==='main'&&!a.gid)||(achF==='game'&&a.gid)||(achF==='done'&&M.ach[a.id])).sort((a,b)=>(!!M.ach[b.id]-!!M.ach[a.id])||0);
+      B.innerHTML=`<p class="ds">已達成 ${got} / ${all}・成就點數 ${pts()}（銅 10、銀 25、金 60）。點數夠多會解鎖稱號，排行榜上會顯示。</p><h4>稱號</h4><div class="mtl">${ts.map(t=>`<button data-ti="${esc(t)}" class="${t===cur?'on':''}">${esc(t)}</button>`).join('')}</div>
+        <p class="ds" style="margin-top:6px">下一個稱號：${(TITLES.find(x=>x[0]>pts())||[0,'已全部解鎖'])[1]}${TITLES.find(x=>x[0]>pts())?`（${TITLES.find(x=>x[0]>pts())[0]} 點）`:''}</p>
+        <div class="mtl" style="margin:12px 0 8px">${F.map(([k,n])=>`<button data-af="${k}" class="${k===achF?'on':''}">${n}</button>`).join('')}</div>
+        <div class="mal">${list.map(a=>{const on=!!M.ach[a.id],T=TIER[a.tier],p=a.p&&!on?a.p():null;return`<div class="${on?'on':''}" style="--tc:${T[2]}"><i>${T[0]}</i><span><b>${esc(a.n)}</b><small>${esc(a.d)}</small></span><em>${on?'+'+T[1]:p?`${Math.floor(p[0])}/${p[1]}`:''}</em></div>`}).join('')}</div>`;
+      B.querySelectorAll('[data-ti]').forEach(b=>b.onclick=()=>{M.title=b.dataset.ti;sv();lbPush('all');render()});
+      B.querySelectorAll('[data-af]').forEach(b=>b.onclick=()=>{achF=b.dataset.af;render()})}
+    else if(tabNow==='lb'){const opts=[['all','總榜（全部遊戲）'],...GAMES.map(g=>[g.id,g.name])];
+      B.innerHTML=`<div class="mname"><input id="mnm" maxlength="8" placeholder="輸入暱稱（8 字內）" value="${esc(myName())}"><button id="mnmok">儲存</button></div>
+        <select class="mlbsel" id="mlbs">${opts.map(([v,n])=>`<option value="${v}" ${v===lbG?'selected':''}>${esc(n)}</option>`).join('')}</select>
+        <p class="ds" id="mlbn">本週（${wkInfo().id}，每週一重置）比的是在這款遊戲賺到的星塵。載入中…</p><div class="mlb" id="mlbl"></div>`;
+      $('mnmok').onclick=()=>{setName($('mnm').value);toast('暱稱已儲存',myName()||'神秘玩家');lbPush('all');Object.keys(M.wk.g||{}).forEach(lbPush)};
+      $('mlbs').onchange=e=>{lbG=e.target.value;drawLb()};drawLb()}}
+  const qRow=q=>`<div class="${q.ok?'on':''}" style="--tc:#7dffcf"><i>${q.ok?'✓':''}</i><span><b>${esc(q.t)}</b><small>${q.ok?'已完成':`進度 ${Math.floor(q.p*10)/10} / ${q.goal}`}</small></span></div>`;
+  async function drawLb(){const g=lbG,l=$('mlbl');if(!l)return;const pre=LB.cache[wkInfo().id+'/'+g];l.innerHTML=lbRows(board(g,pre||null));
+    const on=await lbGet(g);if(lbG!==g||!$('mlbl'))return;$('mlbl').innerHTML=lbRows(board(g,on));
+    $('mlbn').textContent=on?`本週（${wkInfo().id}）全球排行：比的是在${g==='all'?'所有遊戲':'這款遊戲'}賺到的星塵，每週一重置。`:`目前連不上全球排行，先跟星軌電腦對手比（他們的分數會隨著這週慢慢變高）。連上網後成績會自動上傳。`}
+  const lbRows=L=>L.slice(0,40).map((x,i)=>`<div class="${x.me?'me':''}"><b>${i+1}</b><span>${esc(x.n)}${x.me?'（你）':''}<small>${esc(x.ti||'')}</small></span><em>✦ ${x.s}</em></div>`).join('');
+
+  /* ---------- 掛上原本的流程 ---------- */
+  const W0=ui.win,L0=ui.lose;
+  ui.win=function(s,text){const r=finish('win',Math.max(2,Math.min(3,s||2)),text);W0.call(ui,s,text);panel(r);if(r&&r.ach.length)r.ach.slice(0,2).forEach(a=>setTimeout(()=>toast('成就：'+a.n,a.d,TIER[a.tier][2]),900))};
+  ui.lose=function(t,x){const r=finish('lose',0,t);L0.call(ui,t,x);panel(r);if(r&&r.ach&&r.ach.length)r.ach.slice(0,2).forEach(a=>setTimeout(()=>toast('成就：'+a.n,a.d,TIER[a.tier][2]),900))};
+  const P0=play;play=function(g,n){P0(g,n);begin();panel(null)};
+  const H0=home;home=function(){H0();hub()};
+  const V0=levels;levels=function(g){V0(g);registerWing(g);const gs=S.g[g.id]||{},wk=M.wk.id===wkInfo().id?(M.wk.g[g.id]|0):0,om=omen();buildAch();
+    const ga=ACH.filter(a=>a.gid===g.id),gd=ga.filter(a=>M.ach[a.id]).length;
+    const box=$('hero');box.querySelectorAll('.mlvc').forEach(e=>e.remove());
+    box.insertAdjacentHTML('beforeend',`<div class="mlvc"><span>本週星塵 <b>✦ ${wk}</b>・精通 ${'★'.repeat(gd)}${'☆'.repeat(3-gd)}<br><small>${WINGS[g.wing].short}・${om.g===g.id?'今日流星 ×2！':om.w===g.wing?'今日閃耀分館 ×1.3':'奇物從這館掉落'}${gs.f?`・累積 ${gs.f} 場`:''}</small></span><button data-lb="${g.id}">排行榜</button></div>`);
+    box.querySelector('[data-lb]').onclick=()=>open('lb',g.id)};
+  // 舊存檔補助：用現有星星換算初始能量與星塵（只做一次）
+  if(!M.boot){M.boot=1;GAMES.forEach(registerWing);let tot=0;GAMES.forEach(g=>{const p=prog(g);if(!p.stars)return;tot+=p.stars;M.wE[g.wing]=(M.wE[g.wing]||0)+p.stars*5;S.g[g.id]=S.g[g.id]||{f:p.done,d:0,w:p.done}});
+    M.dust+=tot*3;M.life+=tot*3;sv();if(tot)setTimeout(()=>toast('星軌復興計畫開放！',`依你已拿到的 ${tot} 顆星，送 ${tot*3} 星塵與分館能量`,'#ffd166'),1200)}
+  setTimeout(()=>checkAch(true),0);
+  window.addEventListener('online',()=>{lbQ.add('all');lbFlush()});
+  return{M,open,finish,omen,quests,restore,ACH,CUR,_sv:sv,hub,board,wkInfo,_ui:ui};
+})();
+window.META=META;window.__allG=GAMES;home();
+
 window.PBX={arena,D,PX,FX,JOY,beep,play,levels,home,serpent,hyp,clamp,inR,rng,pattern};
 window.__T={lGen,wGen,kGen,wSolve,pGen,sGen,sdGen,ppGen,sbGen,sbSolve,mnGen,nlGen,tlGen,tlSolve,buGen,hxGen};
 }
