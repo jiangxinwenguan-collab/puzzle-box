@@ -433,6 +433,7 @@ h1{font-size:38px;line-height:1.05;margin:2px 0 0;letter-spacing:.04em}
 <p id="cfgst" style="margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#0f1a2b;color:#cfe0ff">尚未連結</p><div id="cfgguide" style="display:none;margin:0 0 12px;padding:12px;border-radius:12px;background:#2a2410;color:#ffe6a3;font-size:14px"></div>
 <button id="cfgsync" class="cfgb">連結 Google 雲端硬碟並同步</button>
 <button id="cfgredir" class="cfgb" style="background:#1f3150;font-size:14px" hidden>彈窗沒反應？改用跳轉登入</button>
+<button id="cfgctl" class="cfgb" style="background:#1f3150"></button>
 <button id="cfgexp" class="cfgb">匯出存檔（檔案）</button>
 <button id="cfgimp" class="cfgb">匯入存檔（檔案）</button>
 <input id="cfgfile" type="file" accept=".json,application/json" hidden>
@@ -5253,6 +5254,7 @@ const SBR=[['獵殺系','#ff5a6e',[['fang','毒牙','碰到跟你差不多長的
   ['收集系','#ffd447',[['mag','吸星','吃星屑的範圍變大'],['dbl','雙份星屑','星屑有機率算兩份'],['gold','招財','每場賺的星幣變多']]]];
 const STAL=[['狂暴','每吞一條蛇，免費衝刺 4 秒',s=>1,'#ff5a6e'],['幻影','開場 25 秒電腦蛇看不到你',s=>s.best>=40,'#b06bff','最長到 40 節解鎖'],['分裂','被吃掉一次會留一半長度復活',s=>s.wins>=1,'#5ee07a','拿下一次第一解鎖'],['磁暴','每 10 秒把附近星屑全吸過來',s=>s.kills>=15,'#ffd447','累計吞 15 條蛇解鎖']];
 const sCost=lv=>40+lv*45;
+const serpCtl=()=>{try{return localStorage.getItem('puzzlebox.serpctl')==='finger'?'finger':'joy'}catch(e){return'joy'}};
 const serpent={id:'serpent',cat:'act',endless:true,name:'星蛇大亂鬥',color:'#5ee07a',
   desc:'控制星蛇吃星屑變長。碰到比你短的蛇（頭或身體都行）就整條吞掉；撞上比你長的蛇身就出局。電腦蛇個性各不相同：有的會獵殺你、有的會繞圈圍堵、有的留毒霧。星幣可以升級三條分支、搭配出戰天賦。另有原作規則的「經典規則場」：不比長短，頭碰到任何蛇身都出局；發光的星光會逃跑，衝刺才追得到。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><path d="M16 54c8-14 20 4 28-10s-6-22 8-26" stroke="#5ee07a" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="52" cy="18" r="6" fill="#5ee07a"/><circle cx="54" cy="16" r="2" fill="#fff"/><circle cx="22" cy="24" r="4" fill="#ffd447"/><circle cx="56" cy="50" r="3" fill="#ff5a6e"/><path d="M30 60c4-2 8-2 12 0" stroke="#ff9fd2" stroke-width="6" fill="none" stroke-linecap="round"/>',
@@ -5308,11 +5310,18 @@ const serpent={id:'serpent',cat:'act',endless:true,name:'星蛇大亂鬥',color:
       if(!v.me)v.respawn=4}
     const steer=(s,ta,dt)=>{let d=ta-s.a;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;s.a+=clamp(d,-s.turn*dt,s.turn*dt)};
     const seen=q=>!(q.me&&(me.prot>0||(tal===1&&A.t<25)));
+    /* 多指操控：一指搖桿/轉向，另一指按衝刺，互不影響（衝刺不會把搖桿中心重設） */
+    const TS={st:null,bo:null};
+    const tp=e=>{const cv=el.querySelector('canvas'),r=cv.getBoundingClientRect(),sc=r.width/400,ext=arenaH(el)-640;return[(e.clientX-r.left)/sc,(e.clientY-r.top)/sc-ext]};
+    const pd=e=>{const [x,y]=tp(e);if(inR(x,y,[290,530,110,110])){if(!TS.bo)TS.bo=e.pointerId}else if(!TS.st)TS.st={id:e.pointerId,sx:x,sy:y,x,y};};
+    const pm=e=>{if(TS.st&&TS.st.id===e.pointerId){const [x,y]=tp(e);TS.st.x=x;TS.st.y=y}};
+    const pu=e=>{if(TS.st&&TS.st.id===e.pointerId)TS.st=null;if(TS.bo===e.pointerId)TS.bo=null};
+    const cvE=el;cvE.addEventListener('pointerdown',pd);cvE.addEventListener('pointermove',pm);cvE.addEventListener('pointerup',pu);cvE.addEventListener('pointercancel',pu);
     const A=arena(el,{
       update(dt){
         if(!done)left-=dt;if(me.prot>0)me.prot-=dt;if(rage>0)rage-=dt;
         if(tal===3&&me.alive&&(magT-=dt)<=0){magT=10;for(const f of F){const d=hyp(f.x-me.x,f.y-me.y);if(d<220){f.x=me.x+(f.x-me.x)*.2;f.y=me.y+(f.y-me.y)*.2}}const [sx,sy]=scr(me.x,me.y);PX.ring(sx,sy,'#ffd447',120);beep(980,0.1,'sine',0.05)}
-        if(me.alive&&A.ptr.down&&!inR(A.ptr.sx,A.ptr.sy,[300,540,92,92])){const dx=A.ptr.x-A.ptr.sx,dy=A.ptr.y-A.ptr.sy;const [hx,hy]=scr(me.x,me.y),fx=A.ptr.x-hx,fy=A.ptr.y-hy;/* 手指在蛇頭外就直接朝手指轉（不必先拖過起點），太近才退回原本的搖桿方向 */if(hyp(fx,fy)>34)steer(me,Math.atan2(fy,fx),dt);else if(hyp(dx,dy)>8)steer(me,Math.atan2(dy,dx),dt)}
+        if(me.alive&&TS.st){const t=TS.st;if(serpCtl()==='finger'){const [hx,hy]=scr(me.x,me.y),fx=t.x-hx,fy=t.y-hy;if(hyp(fx,fy)>20)steer(me,Math.atan2(fy,fx),dt)}else{const dx=t.x-t.sx,dy=t.y-t.sy;if(hyp(dx,dy)>8)steer(me,Math.atan2(dy,dx),dt)}}
         me.boost=(boostBtn||rage>0&&boostBtn)&&me.len>8;
         for(const s of S){
           if(!s.alive){if(s.respawn!==undefined&&(s.respawn-=dt)<=0){const x=80+Math.random()*(WW-160),y=80+Math.random()*(WH-160);Object.assign(s,mk(x,y,Math.random()*6.28,s.beh==='king'?50:[6,11,15][s.tier]+Math.floor(Math.random()*5),{}),{alive:1,respawn:undefined,think:0})}continue}
@@ -5373,9 +5382,9 @@ const serpent={id:'serpent',cat:'act',endless:true,name:'星蛇大亂鬥',color:
         rk.forEach((s,i)=>D.tx(c,`${i+1}. ${s.nm} ${s.len}`,20,22+i*16,12,s.me?'#5ee07a':'#dfeaf7','left'));
         D.rr(c,300,8,90,40,12,'#0a1222cc');D.tx(c,`${Math.ceil(Math.max(0,left))} 秒`,345,22,16,left<15?'#ff8fa3':'#ffcf8a');D.tx(c,`✦ ${gold+Math.floor(me.len/6)}`,345,40,12,'#ffd447');
         D.tx(c,`${STAL[tal][0]}${me.shield?`・星盾 ${me.shield}`:''}${rage>0?'・狂暴中':''}${tal===1&&A.t<25?`・隱身 ${Math.ceil(25-A.t)}`:''}`,20,36+rk.length*16,11,'#c8b8ff','left');
-        boostBtn=A.ptr.down&&inR(A.ptr.sx,A.ptr.sy,[300,540,92,92]);
+        boostBtn=!!TS.bo;
         D.ci(c,346,586,40,boostBtn?'#5ee07a':'#0a1222cc');D.tx(c,rage>0?'免費衝刺':'衝刺',346,586,rage>0?13:16,boostBtn?'#0a1222':rage>0?'#ff5a6e':'#5ee07a');
-        if(A.ptr.down&&!boostBtn){c.save();c.globalAlpha=.5;c.beginPath();c.arc(A.ptr.sx,A.ptr.sy,32,0,7);c.lineWidth=3;c.strokeStyle='#ffffff55';c.stroke();const dx=A.ptr.x-A.ptr.sx,dy=A.ptr.y-A.ptr.sy,d=Math.min(32,hyp(dx,dy))/(hyp(dx,dy)||1);D.ci(c,A.ptr.sx+dx*d,A.ptr.sy+dy*d,13,'#ffffff');c.restore()}
+        if(TS.st&&serpCtl()!=='finger'){c.save();c.globalAlpha=.5;c.beginPath();c.arc(TS.st.sx,TS.st.sy,32,0,7);c.lineWidth=3;c.strokeStyle='#ffffff55';c.stroke();const dx=TS.st.x-TS.st.sx,dy=TS.st.y-TS.st.sy,d=Math.min(32,hyp(dx,dy))/(hyp(dx,dy)||1);D.ci(c,TS.st.sx+dx*d,TS.st.sy+dy*d,13,'#ffffff');c.restore()}
         if(A.t<4)D.tx(c,C3?'經典規則：頭別碰到任何蛇身！繞到別人前面讓牠撞你':'按住往想去的方向拖；綠色名字的蛇比你短，撞上去吞掉！',200,500,13,'#fff');
         else if(A.t<7)D.tx(c,'發光的星光會逃跑，按衝刺追上它！',200,500,13,'#fff3b0');
       }});
@@ -5732,6 +5741,8 @@ try{const h=new URLSearchParams(location.hash.slice(1));if(h.get('state')==='pbx
     setTimeout(()=>{$('cfgov').style.display='flex';cfgMsg('同步中…');syncNow(false)},300)}
   else setTimeout(()=>{$('cfgov').style.display='flex';cfgMsg('Google 登入失敗：'+(h.get('error')||'未知原因'));$('cfgredir').hidden=false},300)}}catch(e){}
 $('cfgsync').onclick=()=>{if(!($('cfgcid').value.trim()||SYNC.cid))return needCid();$('cfgguide').style.display='none';SYNC.cid=$('cfgcid').value.trim()||SYNC.cid||DEFCID;try{localStorage.setItem('puzzlebox.sync.cid',SYNC.cid)}catch(x){}cfgMsg('同步中…（若彈出 Google 視窗請登入並同意）');syncNow(true).catch(e=>cfgMsg('同步失敗：'+e.message))};
+const ctlUI=()=>{$('cfgctl').textContent='星蛇操控：'+(serpCtl()==='finger'?'朝手指方向':'搖桿（以按下位置為中心）')+'（點一下切換）'};
+$('cfgctl').onclick=()=>{try{localStorage.setItem('puzzlebox.serpctl',serpCtl()==='finger'?'joy':'finger')}catch(e){}ctlUI();beep(660,.08)};ctlUI();
 $('cfgexp').onclick=()=>{dl();cfgMsg('已匯出，可存到 iCloud 雲碟或 Google 雲端硬碟')};
 $('cfgimp').onclick=()=>$('cfgfile').click();
 $('cfgfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{cfgMsg(applySnap(JSON.parse(r.result))?'匯入完成（已與本機合併）':'檔案格式不對');home()}catch(x){cfgMsg('檔案格式不對')}};r.readAsText(f);e.target.value=''};
