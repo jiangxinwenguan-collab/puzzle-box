@@ -5937,12 +5937,12 @@ const serpent={id:'serpent',cat:'act',endless:true,name:'星蛇大亂鬥',color:
       if(!v.me)v.respawn=4}
     const steer=(s,ta,dt)=>{let d=ta-s.a;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;s.a+=clamp(d,-s.turn*dt,s.turn*dt)};
     const seen=q=>!(q.me&&(me.prot>0||(tal===1&&A.t<25)));
-    /* 多指操控：一指搖桿/轉向，另一指按衝刺，互不影響（衝刺不會把搖桿中心重設） */
+    /* 多指操控：第一指搖桿/轉向；轉向時再用另一指點畫面任何地方就衝刺（放開就停），不會把搖桿中心重設 */
     const TS={st:null,bo:null};
     const tp=e=>{const cv=el.querySelector('canvas'),r=cv.getBoundingClientRect(),sc=r.width/400,ext=arenaH(el)-640;return[(e.clientX-r.left)/sc,(e.clientY-r.top)/sc-ext]};
-    const pd=e=>{const [x,y]=tp(e);if(inR(x,y,[290,530,110,110])){if(!TS.bo)TS.bo=e.pointerId}else if(!TS.st)TS.st={id:e.pointerId,sx:x,sy:y,x,y};};
+    const pd=e=>{const [x,y]=tp(e);if(!TS.st)TS.st={id:e.pointerId,sx:x,sy:y,x,y};else if(!TS.bo)TS.bo=e.pointerId};
     const pm=e=>{if(TS.st&&TS.st.id===e.pointerId){const [x,y]=tp(e);TS.st.x=x;TS.st.y=y}};
-    const pu=e=>{if(TS.st&&TS.st.id===e.pointerId)TS.st=null;if(TS.bo===e.pointerId)TS.bo=null};
+    const pu=e=>{if(TS.st&&TS.st.id===e.pointerId){TS.st=null;if(TS.bo!=null){TS.bo=null}}if(TS.bo===e.pointerId)TS.bo=null};
     const cvE=el;cvE.addEventListener('pointerdown',pd);cvE.addEventListener('pointermove',pm);cvE.addEventListener('pointerup',pu);cvE.addEventListener('pointercancel',pu);
     const A=arena(el,{
       update(dt){
@@ -6010,10 +6010,10 @@ const serpent={id:'serpent',cat:'act',endless:true,name:'星蛇大亂鬥',color:
         D.rr(c,300,8,90,40,12,'#0a1222cc');D.tx(c,`${Math.ceil(Math.max(0,left))} 秒`,345,22,16,left<15?'#ff8fa3':'#ffcf8a');D.tx(c,`✦ ${gold+Math.floor(me.len/6)}`,345,40,12,'#ffd447');
         D.tx(c,`${STAL[tal][0]}${me.shield?`・星盾 ${me.shield}`:''}${rage>0?'・狂暴中':''}${tal===1&&A.t<25?`・隱身 ${Math.ceil(25-A.t)}`:''}`,20,36+rk.length*16,11,'#c8b8ff','left');
         boostBtn=!!TS.bo;
-        D.ci(c,346,586,40,boostBtn?'#5ee07a':'#0a1222cc');D.tx(c,rage>0?'免費衝刺':'衝刺',346,586,rage>0?13:16,boostBtn?'#0a1222':rage>0?'#ff5a6e':'#5ee07a');
+        if(boostBtn){D.rr(c,140,600,120,26,13,'#0a1222cc');D.tx(c,rage>0?'免費衝刺中':'衝刺中',200,613,13,rage>0?'#ff5a6e':'#5ee07a')}
         if(TS.st&&serpCtl()!=='finger'){c.save();c.globalAlpha=.5;c.beginPath();c.arc(TS.st.sx,TS.st.sy,32,0,7);c.lineWidth=3;c.strokeStyle='#ffffff55';c.stroke();const dx=TS.st.x-TS.st.sx,dy=TS.st.y-TS.st.sy,d=Math.min(32,hyp(dx,dy))/(hyp(dx,dy)||1);D.ci(c,TS.st.sx+dx*d,TS.st.sy+dy*d,13,'#ffffff');c.restore()}
         if(A.t<4)D.tx(c,C3?'經典規則：頭別碰到任何蛇身！繞到別人前面讓牠撞你':'按住往想去的方向拖；綠色名字的蛇比你短，撞上去吞掉！',200,500,13,'#fff');
-        else if(A.t<7)D.tx(c,'發光的星光會逃跑，按衝刺追上它！',200,500,13,'#fff3b0');
+        else if(A.t<7)D.tx(c,'轉向時另一隻手指點畫面任何地方就衝刺！',200,500,13,'#fff3b0');
       }});
     function finish(win,why){if(A.done)return;const s=sLoad();const g2=Math.round((gold+Math.floor(me.len/6))*(1+.25*U('gold')));s.coin+=g2;s.kills=Math.max(s.kills,sv.kills);const nb=me.len>s.best;if(nb)s.best=me.len;if(win)s.wins++;sSave(s);
       const rk=[...S].sort((a,b)=>b.len-a.len),pos=rk.indexOf(me)+1;const txt=`${why}・長度 ${me.len}${nb?'（新紀錄）':''}・吞掉 ${me.kills} 條蛇・第 ${pos} 名・賺到 ✦ ${g2}`;
@@ -8479,7 +8479,7 @@ const HOWTO=(()=>{
     hexa:[['t','點下方一疊六角片，再點空格放上去'],['g','相鄰同色會自動合在一起，疊到 10 片消除'],['w','格子全滿就輸，卡住時用鎚子或刷新']],
     mmk:[['t','按「召喚」放出隨機魔物'],['d','把同種同階的魔物拖在一起合成進化'],['g','擋住一波波冒險者；怒氣滿了放「魔王之怒」']],
     drip:[['h','按住倒出彈珠'],['d','按著左右拖動瞄準，掉進「×2」杯子會翻倍'],['g','砸倒往上爬的怪物，守住城牆撐越多波越好']],
-    serpent:[['d','手指拖動，星蛇往那個方向游'],['g','吃星屑變長；碰到比你短的蛇就整條吞掉'],['w','撞上比你長的蛇身就出局']],
+    serpent:[['d','手指拖動轉向；另一隻手指點畫面任何地方就衝刺'],['g','吃星屑變長；碰到比你短的蛇就整條吞掉'],['w','撞上比你長的蛇身就出局']],
     lord:[['d','左右拖動，帶部隊穿過數字門'],['g','藍色「+」「×」加兵、紅色「−」「÷」減兵，挑划算的走'],['w','兵力要比守軍多才攻得下城堡']],
     ballx:[['t','點場地讓球衝過去'],['t','下方三個技能可以自己按，或開「自動」'],['g','打倒一波波敵人，過關開寶箱換裝備']],
     jinnang:[['d','把武將拖到陣位上，他會自動迎敵'],['t','每波打完三選一兵器；謀略滿了點錦囊妙計'],['g','護送小主公的車駕撐到最後']]

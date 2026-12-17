@@ -99,12 +99,17 @@ function drawHud(c,snakes,meId,left,extra){
   const rk=snakes.filter(s=>!s.gone).sort((a,b)=>b.len-a.len).slice(0,6);D.rr(c,10,8,196,20+rk.length*16,12,'#0a1222cc');
   rk.forEach((s,i)=>D.tx(c,`${i+1}. ${s.nm}${s.human&&s.id!==meId?' ●':''} ${s.len}`,20,22+i*16,12,s.id===meId?'#5ee07a':s.human?'#9be7ff':'#dfeaf7','left'));
   D.rr(c,300,8,90,40,12,'#0a1222cc');D.tx(c,`${Math.ceil(Math.max(0,left))} 秒`,345,22,16,left<15?'#ff8fa3':'#ffcf8a');D.tx(c,extra||'',345,40,11,'#bfe3ff')}
-/* 搖桿＋衝刺鈕：跟單機星蛇一樣的操作 */
-function pad(A){
-  const BB=[300,540,92,92];let boost=false;
-  return{read(meA){let a=null;if(A.ptr.down&&!inR(A.ptr.sx,A.ptr.sy,BB)){const dx=A.ptr.x-A.ptr.sx,dy=A.ptr.y-A.ptr.sy;if(hyp(dx,dy)>8)a=Math.atan2(dy,dx)}boost=A.ptr.down&&inR(A.ptr.sx,A.ptr.sy,BB);return{a,b:boost?1:0}},
-    draw(c){D.ci(c,346,586,40,boost?'#5ee07a':'#0a1222cc');D.tx(c,'衝刺',346,586,16,boost?'#0a1222':'#5ee07a');
-      if(A.ptr.down&&!boost){c.save();c.globalAlpha=.5;c.beginPath();c.arc(A.ptr.sx,A.ptr.sy,32,0,7);c.lineWidth=3;c.strokeStyle='#ffffff55';c.stroke();const dx=A.ptr.x-A.ptr.sx,dy=A.ptr.y-A.ptr.sy,d=Math.min(32,hyp(dx,dy))/(hyp(dx,dy)||1);D.ci(c,A.ptr.sx+dx*d,A.ptr.sy+dy*d,13,'#ffffff');c.restore()}}}}
+/* 搖桿＋多指衝刺：跟單機星蛇一樣，第一指轉向，另一指點畫面任何地方衝刺 */
+function pad(A,el){
+  const TS={st:null,bo:null};let boost=false;
+  const tp=e=>{const cv=el.querySelector('canvas'),r=cv.getBoundingClientRect(),sc=r.width/400,ext=arenaH(el)-640;return[(e.clientX-r.left)/sc,(e.clientY-r.top)/sc-ext]};
+  el.addEventListener('pointerdown',e=>{const [x,y]=tp(e);if(!TS.st)TS.st={id:e.pointerId,sx:x,sy:y,x,y};else if(TS.bo==null)TS.bo=e.pointerId});
+  el.addEventListener('pointermove',e=>{if(TS.st&&TS.st.id===e.pointerId){const [x,y]=tp(e);TS.st.x=x;TS.st.y=y}});
+  const pu=e=>{if(TS.st&&TS.st.id===e.pointerId){TS.st=null;TS.bo=null}if(TS.bo===e.pointerId)TS.bo=null};
+  el.addEventListener('pointerup',pu);el.addEventListener('pointercancel',pu);
+  return{read(meA){let a=null;const t=TS.st;if(t){const dx=t.x-t.sx,dy=t.y-t.sy;if(hyp(dx,dy)>8)a=Math.atan2(dy,dx)}boost=TS.bo!=null;return{a,b:boost?1:0}},
+    draw(c){if(boost){D.rr(c,140,600,120,26,13,'#0a1222cc');D.tx(c,'衝刺中',200,613,13,'#5ee07a')}
+      const t=TS.st;if(t){c.save();c.globalAlpha=.5;c.beginPath();c.arc(t.sx,t.sy,32,0,7);c.lineWidth=3;c.strokeStyle='#ffffff55';c.stroke();const dx=t.x-t.sx,dy=t.y-t.sy,d=Math.min(32,hyp(dx,dy))/(hyp(dx,dy)||1);D.ci(c,t.sx+dx*d,t.sy+dy*d,13,'#ffffff');c.restore()}}}}
 /* 客戶端：從快照補出平滑的蛇身 */
 function trailTo(s,x,y){if(!s.pts.length||hyp(x-s.pts[0][0],y-s.pts[0][1])>90){s.pts=[];for(let i=0;i<s.len*1.2;i++)s.pts.push([x-Math.cos(s.a)*i*SPC,y-Math.sin(s.a)*i*SPC])}
   s.x=x;s.y=y;const h=s.pts[0];if(hyp(x-h[0],y-h[1])>=SPC)s.pts.unshift([x,y]);while(s.pts.length>s.len*1.2)s.pts.pop();while(s.pts.length<s.len*1.2&&s.pts.length){const t=s.pts[s.pts.length-1];s.pts.push([t[0],t[1]])}}
@@ -202,7 +207,7 @@ function hostGame(el,sim,T){
         events(f.ev,sim.S,1,cam)}
       if(!ended&&sim.left<=0){ended=true;const rk=rank(sim.S);sendAll({t:'end',rk});finish(rk)}},
     draw(c){drawWorld(c,cam,sim.S,sim.F,1);drawHud(c,sim.S,1,sim.left,`房號 ${NET.code}`);pd.draw(c);if(A.t<4)D.tx(c,'按住拖曳轉向；綠色名字比你短可以吃！',200,500,13,'#fff')}});
-  const pd=pad(A);
+  const pd=pad(A,el);
   function finish(rk){A.done=true;NET.game=null;NET.state='room';NET.lastRank=rk;resultFx(rk);setTimeout(()=>{panel();pushRoom()},900)}
   g.stopLocal=()=>A.stop();
   return{destroy(){A.stop();if(NET.game===g){NET.game=null;if(!NET.rematch)leave(true)}}}}
@@ -239,7 +244,7 @@ function guestGame(el,view,food,T){
       if((sendT-=dt)<=0||key!==lastIn){if(sendT<=0||key!==lastIn){sendT=.1;lastIn=key;try{NET.conn&&NET.conn.open&&NET.conn.send({t:'in',a:inp.a,b:inp.b})}catch(e){}}}},
     draw(c){const S=[...view.values()];drawWorld(c,cam,S,food.values(),NET.myId);drawHud(c,S,NET.myId,left,`房號 ${NET.code}`);pd.draw(c);
       const me=view.get(NET.myId);if(me&&!me.alive&&!ended)D.tx(c,'復活中…',200,300,20,'#ff8fa3');if(A.t<4)D.tx(c,'按住拖曳轉向；綠色名字比你短可以吃！',200,500,13,'#fff')}});
-  const pd=pad(A);g.stopLocal=()=>A.stop();
+  const pd=pad(A,el);g.stopLocal=()=>A.stop();
   return{destroy(){A.stop();if(NET.game===g){NET.game=null;if(!NET.rematch)leave(true)}}}}
 
 /* ================= 今日挑戰＋影子賽 ================= */
@@ -278,7 +283,7 @@ function dailyGame(el,ui,d,gr){
     draw(c){drawWorld(c,cam,sim.S,sim.F,1,ghost);
       drawHud(c,sim.S,1,sim.left,ghost?`影子 ${ghost.alive?ghost.len:'出局'}`:`最長 ${me.peak}`);pd.draw(c);
       if(A.t<4)D.tx(c,gr?`跟 ${gr.h.n} 的影子比：最長 ${gr.h.s} 節`:'今日挑戰：90 秒、只有一條命，比誰最長',200,500,13,'#fff')}});
-  const pd=pad(A);
+  const pd=pad(A,el);
   return{destroy:A.stop}}
 function dailyEnd(d,me,smp,gr,ui){
   const s=nLoad(),prev=s.daily[d]||null,score=me.peak,nb=!prev||score>prev.s;
