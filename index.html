@@ -1530,12 +1530,15 @@ const OVON=()=>document.getElementById('ov').classList.contains('on');
 let PAUSED=false;
 function setPause(v){PAUSED=!!v;const z=document.getElementById('pz');if(z)z.classList.toggle('on',PAUSED);if(PAUSED)beep(440,.06)}
 /* 遊戲畫布實際可用的邏輯高度（≥640，長螢幕會更高） */
+/* v42 自動畫質：連續掉幀就把繪圖解析度往下調（最低 1 像素對 1 點），讓舊一點的 iPhone 也順 */
+const QG={q:1,ema:16.7,n:0,cd:0,last:0,tick(ts,refit){const d=ts-this.last;this.last=ts;if(d>200||d<=0){this.n=0;return}this.ema+=(d-this.ema)*.08;if(this.cd>0){this.cd--;return}if(++this.n>24&&this.ema>25&&this.q>.55){this.q=Math.max(.55,this.q*(this.ema>45?.55:.8));this.cd=40;this.n=0;this.ema=16.7;refit()}},
+  dpr(){const b=Math.min(2,window.devicePixelRatio||1);return Math.max(Math.min(b,1),b*this.q)}};
 function arenaH(el){const r=el.getBoundingClientRect();if(!r.width||!r.height)return 640;const sc=Math.min(r.width/400,r.height/640);let e=Math.max(0,Math.min(288,r.height/sc-641));return 640+(e<8?0:e)}
 function arena(el,h){
   el.innerHTML='<canvas class="cv"></canvas>';PARTS=[];
   const cv=el.firstChild,ctx=cv.getContext('2d'),W=400,H=640;let sc=1,raf=0,last=0,alive=true;
   /* v31：畫面比 400x640 高時，多出來的高度補在上方（背景延伸），不再留下一條空白 */
-  let ext=0;const fit=()=>{const r=el.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);sc=Math.max(0.1,Math.min(r.width/W,r.height/H));ext=arenaH(el)-H;cv.style.width=W*sc+'px';cv.style.height=(H+ext)*sc+'px';cv.width=Math.round(W*sc*d);cv.height=Math.round((H+ext)*sc*d);ctx.setTransform(sc*d,0,0,sc*d,0,h.tall?0:ext*sc*d)};
+  let ext=0;const fit=()=>{const r=el.getBoundingClientRect(),d=QG.dpr();sc=Math.max(0.1,Math.min(r.width/W,r.height/H));ext=arenaH(el)-H;cv.style.width=W*sc+'px';cv.style.height=(H+ext)*sc+'px';cv.width=Math.round(W*sc*d);cv.height=Math.round((H+ext)*sc*d);ctx.setTransform(sc*d,0,0,sc*d,0,h.tall?0:ext*sc*d)};
   fit();const ro=new ResizeObserver(fit);ro.observe(el);
   const P=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/sc,(e.clientY-r.top)/sc-(h.tall?0:ext)]};
   const A={W,get H(){return h.tall?H+ext:H},ptr:{down:false,x:0,y:0,sx:0,sy:0},t:0,done:false,
@@ -1544,7 +1547,7 @@ function arena(el,h){
   cv.addEventListener('pointermove',e=>{const [x,y]=P(e);const px=A.ptr.x,py=A.ptr.y;A.ptr.x=x;A.ptr.y=y;A.ptr.down&&h.move&&h.move(x,y,x-px,y-py)});
   const u=e=>{if(!A.ptr.down)return;A.ptr.down=false;const [x,y]=P(e);h.up&&h.up(x,y,x-A.ptr.sx,y-A.ptr.sy)};
   cv.addEventListener('pointerup',u);cv.addEventListener('pointercancel',u);
-  const tick=ts=>{if(!alive)return;const dt=Math.min(0.04,(ts-(last||ts))/1000);last=ts;if(!A.done&&!PAUSED){A.t+=dt;h.update(dt)}else if((A.idle=(A.idle||0)+dt)>1.2&&OVON()){raf=requestAnimationFrame(tick);return}const y0=h.tall?0:-ext;ctx.clearRect(0,y0,W,H+ext);if(ext){ctx.fillStyle='#0b1324';ctx.fillRect(0,y0,W,H+ext)}BGY=y0;BGH=H+ext;h.draw(ctx);BGY=0;BGH=640;PX.step(ctx,dt);raf=requestAnimationFrame(tick)};
+  const tick=ts=>{if(!alive)return;if(!A.done&&!PAUSED)QG.tick(ts,fit);const dt=Math.min(0.04,(ts-(last||ts))/1000);last=ts;if(!A.done&&!PAUSED){A.t+=dt;h.update(dt)}else if((A.idle=(A.idle||0)+dt)>1.2&&OVON()){raf=requestAnimationFrame(tick);return}const y0=h.tall?0:-ext;ctx.clearRect(0,y0,W,H+ext);if(ext){ctx.fillStyle='#0b1324';ctx.fillRect(0,y0,W,H+ext)}BGY=y0;BGH=H+ext;h.draw(ctx);BGY=0;BGH=640;PX.step(ctx,dt);raf=requestAnimationFrame(tick)};
   raf=requestAnimationFrame(tick);
   A.end=(ui,ok,stars,text,title)=>{if(A.done)return;A.done=true;if(ok){[660,880,1175].forEach((f,k)=>beep(f,0.18,'sine',0.07,k*0.09));ui.win(stars,text)}else ui.lose(title||'失敗了',text)};
   return A;
@@ -3183,8 +3186,8 @@ const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'3D �
     if(!gl){el.innerHTML='<p style="padding:20px">這台裝置不支援 3D 畫面（WebGL）。</p>';return{}}
     gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);gl.enableVertexAttribArray(2);gl.enable(gl.DEPTH_TEST);
     const PR=S3.prog(gl,S3.VS,S3.FS),W3=slWorld(G,n),at=W3.at,world=slUpload(gl,W3.m),RM=slRiderMesh(),mT=slUpload(gl,RM.t),mH=slUpload(gl,RM.h),mG=slUpload(gl,RM.g);
-    let W=1,H=1,dpr=Math.min(2,window.devicePixelRatio||1);
-    function resize(){const r=wrap.getBoundingClientRect();W=Math.max(10,r.width);H=Math.max(10,r.height);cv.width=ov.width=Math.round(W*dpr);cv.height=ov.height=Math.round(H*dpr)}
+    let W=1,H=1,dpr=QG.dpr();
+    function resize(){dpr=QG.dpr();const r=wrap.getBoundingClientRect();W=Math.max(10,r.width);H=Math.max(10,r.height);cv.width=ov.width=Math.round(W*dpr);cv.height=ov.height=Math.round(H*dpr)}
     /* 參賽者 */
     const TR=[['小弱',n<10?1.2:1.12,5,1.6,.8],['中等',1,11,3.2,1],['強敵',.9-Math.min(.06,n*.001),19,5,1.5]],BTt=n<10?[0,0,0,1,1]:n<20?[0,0,1,1,2]:n<40?[0,1,1,2,2]:[1,1,2,2,2],BN=['咕嚕','阿肥','焰焰','金金','小藍'],BC=['#ff6f61','#8ac926','#b388ff','#ffd166','#4cc9f0'];
     const DIF=(()=>{const v=+localStorage.getItem('puzzlebox.slidediff');return v>=0&&v<=2&&localStorage.getItem('puzzlebox.slidediff')!==null?v:1})(),DN=['簡單','普通','困難'];
@@ -3317,7 +3320,7 @@ const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'3D �
         msg.forEach(m=>m.t-=dt);msg=msg.filter(m=>m.t>0).slice(-3);
         pred=me.air&&!me.dead?((predN=(predN+1)%4)===1||!pred?predict():pred):null}
     /* 主迴圈 */
-    function loop(ts){raf=0;if(gone)return;const dt=Math.min(.04,(ts-(lastT||ts))/1000);lastT=ts;
+    function loop(ts){raf=0;if(gone)return;const dt=Math.min(.04,(ts-(lastT||ts))/1000);lastT=ts;if(!PAUSED&&!done)QG.tick(ts,resize);
       if(!PAUSED&&!done)update(dt);
       if(me.dead&&!me.deadP)me.deadP=at(me.lastS,0).p;if(!me.dead)me.deadP=null;
       camS=camera(dt).s;draw();if(!gone)raf=requestAnimationFrame(loop)}
