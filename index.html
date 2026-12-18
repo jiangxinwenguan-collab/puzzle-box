@@ -9131,7 +9131,7 @@ const brawl={id:'brawl',cat:'act',endless:true,name:'怪咖擂台',color:'#ff7a3
   start(n,el,ui){
     /* v52：俯視方形擂台；角色自動移動、撞牆依入射角＝反射角彈開；玩家只按「攻擊」「技能」兩個鍵（技能鍵輪流放三招→大招） */
     const sv=brLoad();sv.runs++;brSave(sv);const f=sv.fl,boss=f%10===9,ar=Math.floor(f/10)%6;
-    let shk=0,auto=sv.auto,timeL=boss?120:90,night=false,nightT=0,envT=3,wind=0,windT=0,endT=0,res=null,swapCd=0,slow=0;
+    let shk=0,auto=sv.auto,spd=[1,1.5,2].includes(sv.spd)?sv.spd:1,timeL=boss?120:90,night=false,nightT=0,envT=3,wind=0,windT=0,endT=0,res=null,swapCd=0,slow=0;
     const T=[[],[]],act=[0,0],MIN=[],PR=[],BM=[],PK=[],FALL=[],SW=[],ZN=[],BEAM=[],BOLT=[];
     let BP=0,bpT=0;/* v56：實機底部被切掉的高度（邏輯座標），依可見範圍＋iPhone 安全區算 */
     const calcBP=()=>{try{const cv=el.querySelector('canvas');if(!cv)return;const r=cv.getBoundingClientRect(),sc=r.width/400;if(!sc)return;let vb=window.visualViewport?visualViewport.height+(visualViewport.offsetTop||0):innerHeight;
@@ -9270,6 +9270,7 @@ const brawl={id:'brawl',cat:'act',endless:true,name:'怪咖擂台',color:'#ff7a3
         const by=H-112;if(hyp(x-112,y-by)<58){if(!press(U(0),0)&&U(0)&&U(0).acd>0)beep(160,.04,'sine',.03);return}
         if(hyp(x-288,y-by)<58){if(!press(U(0),1)&&U(0)&&U(0).scd>0)beep(160,.04,'sine',.03);return}
         T[0].forEach((u,j)=>{const bx=26+j*54,bb=H-30;if(x>bx-24&&x<bx+24&&y>bb-22&&y<bb+22)swapTo(j)});
+        if(x>246&&x<314&&y>H-50){spd=spd===1?1.5:spd===1.5?2:1;const s=brLoad();s.spd=spd;brSave(s);beep(500+spd*150,.06);return}
         if(x>320&&y>H-50){auto=!auto;const s=brLoad();s.auto=auto;brSave(s);beep(600,.06)}},
       update(dt){if(res){endT+=dt;if(endT>1.2&&!A.done){if(res.ok)A.end(ui,true,res.stars,res.txt);else A.end(ui,false,0,res.txt,'被打倒了')}return}
         if(slow>0){slow-=dt;dt*=.35}
@@ -9363,14 +9364,14 @@ const brawl={id:'brawl',cat:'act',endless:true,name:'怪咖擂台',color:'#ff7a3
           if(sr&&U(1)&&U(1).wind&&!U(1).wind.hid&&['guard','dodge'].includes(nk.t)){c.strokeStyle='#ffd447';c.lineWidth=4;c.beginPath();c.arc(288,by,58+Math.sin(A.t*20)*3,0,7);c.stroke()}
           if(P0.scd>0){c.fillStyle='#000000aa';c.beginPath();c.moveTo(288,by);c.arc(288,by,54,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,P0.scd/skCd(P0,nk)));c.fill()}
           D.tx(c,nk.ic||'✨',288,by-14,26,'#fff');D.tx(c,(isU?'大招・':'')+nk.n,288,by+16,12,'#fff');D.tx(c,P0.scd>0?Math.ceil(P0.scd)+' 秒':'技能',288,by+32,11,P0.scd>0?'#9aa7c0':'#ffe9a8');
-          const sq=seq(P0);sq.forEach((x,i)=>{D.ci(c,250+i*25,by+64,4,i===P0.si%4?'#ffd447':'#4a5a7a')})}
+          const sq=seq(P0);sq.forEach((x,i)=>{D.ci(c,254+i*23,by+59,3.5,i===P0.si%4?'#ffd447':'#4a5a7a')})}
         T[0].forEach((u,j)=>{const bx=26+j*54,bb=H-30;c.globalAlpha=u.ko?.35:1;D.rr(c,bx-24,bb-22,48,44,8,j===act[0]?'#ffd44755':'#ffffff14');c.save();c.translate(bx,bb+18);c.scale(1.5,1.5);c.translate(-8,-24);brSpriteDraw(c,u.d.lk,'idle',0,false);c.restore();
           D.bar(c,bx-20,bb+18,40,4,Math.max(0,u.hp)/u.mhp,'#5ee07a');c.globalAlpha=1;if(j!==act[0]&&!u.ko&&swapCd>0)D.tx(c,Math.ceil(swapCd)+'',bx,bb,14,'#fff')});
         if(T[0].length>1)D.tx(c,'點頭像換人',26+T[0].length*54-10,H-30,11,'#9aa7c0','left');
-        D.rr(c,322,H-46,70,30,15,auto?'#5ee07a':'#2a3040');D.tx(c,auto?'自動 開':'自動 關',357,H-31,12,auto?'#0b2a14':'#9aa7c0')}
-    };const A=arena(el,HND);
+        D.rr(c,250,H-46,62,30,15,spd>1?'#ffd040':'#2a3040');D.tx(c,'速度 '+spd+'x',281,H-31,12,spd>1?'#3a2a00':'#9aa7c0');D.rr(c,322,H-46,70,30,15,auto?'#5ee07a':'#2a3040');D.tx(c,auto?'自動 開':'自動 關',357,H-31,12,auto?'#0b2a14':'#9aa7c0')}
+    };{const _u=HND.update;HND.update=dt=>{const n=spd>1?2:1;for(let i=0;i<n;i++)_u(dt*spd/n)}}const A=arena(el,HND);
     const api={destroy:A.stop,gift(){const u=U(0);if(!u||A.done||res)return'';u.scd=0;u.acd=0;u.hp=Math.min(u.mhp,u.hp+u.mhp*.3);return'技能馬上好、補血 30%'},
-      _B:()=>({T,act,f,get res(){return res},step(dt){A.t+=dt;HND.update(dt)},auto:v=>{auto=v},press:k=>press(U(0),k),A})};
+      _B:()=>({T,act,f,get spd(){return spd},get res(){return res},step(dt){A.t+=dt;HND.update(dt)},auto:v=>{auto=v},press:k=>press(U(0),k),A})};
     window.__BR=api._B;
     return api}
 };
@@ -9507,7 +9508,7 @@ function brSpin(mode,done){const s=brLoad();if(mode===1){if(s.tk<1)return;s.tk--
 
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);GAMES.push(brawl);window.__BRX={brLoad,brSave,brLvCost,BRF,BRSTAR,brSlots,brPow,BRMAP,brFoes};
 home();
-const APP_VER='v56';
+const APP_VER='v57';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
@@ -10056,7 +10057,7 @@ const HOWTO=(()=>{
     serpent:[['d','手指拖動轉向；另一隻手指點畫面任何地方就衝刺'],['g','吃星屑變長；碰到比你短的蛇就整條吞掉'],['w','撞上比你長的蛇身就出局']],
     lord:[['d','左右拖動，帶部隊穿過數字門'],['g','藍色「+」「×」加兵、紅色「−」「÷」減兵，挑划算的走'],['w','兵力要比守軍多才攻得下城堡']],
     ballx:[['t','點場地讓球衝過去'],['t','下方三個技能可以自己按，或開「自動」'],['g','打倒一波波敵人，過關開寶箱換裝備']],
-    brawl:[['g','鬥士會自己在擂台裡跑，撞到圍繩照角度彈開'],['t','左鍵「攻擊」：等兩人靠近、按鈕發亮時按；右鍵「技能」：輪流放三招，第四下是大招'],['w','對手頭上跳「！」時，下一招若是盾或閃避，按下去＝完美格擋'],['h','回大廳用轉盤抽新鬥士，用金幣升級、碎片升星']],
+    brawl:[['g','鬥士會自己在擂台裡跑，撞到圍繩照角度彈開'],['t','左鍵「攻擊」：等兩人靠近、按鈕發亮時按；右鍵「技能」：輪流放三招，第四下是大招'],['w','對手頭上跳「！」時，下一招若是盾或閃避，按下去＝完美格擋'],['s','右下「速度」可切 1x／1.5x／2x，「自動」讓鬥士自己出招'],['h','回大廳用轉盤抽新鬥士，用金幣升級、碎片升星']],
     jinnang:[['d','把武將拖到陣位上，他會自動迎敵'],['t','每波打完三選一兵器；謀略滿了點錦囊妙計'],['g','護送小主公的車駕撐到最後']]
   };
   const ICON={
