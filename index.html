@@ -8686,11 +8686,11 @@ const brLvCost=lv=>Math.round(20+Math.pow(lv,1.5)*6);
 const BRSTAR=[0,1,2,3,5];/* 升到下一星要的碎片 */
 /* 鬥士：hp/atk/as(普攻間隔)/rg(射程)/mv(走速)；lk 外觀；sk 三個技能；ul 怒氣大招；p 被動 */
 const BRF=[
- {k:'gramps',n:'公園阿公',r:0,hp:600,atk:37,as:1.0,rg:42,mv:55,q:'少年仔，阿公年輕時也是練過的！',
+ {k:'gramps',n:'公園阿公',r:0,hp:630,atk:38.8,as:1.0,rg:42,mv:55,q:'少年仔，阿公年輕時也是練過的！',
   lk:{sk:'#f0c8a0',hr:'#e8e8e8',hs:'bald',tp:'#8a5a3a',bt:'#5a5048',acc:'cane',ex:['mus','glass']},
   sk:[{n:'拐杖連打',ic:'🦯',t:'hit',v:.75,h:3,cd:5},{n:'假摔',ic:'🤕',t:'dodge',v:1.2,cd:8,ctr:1.6},{n:'泡老人茶',ic:'🍵',t:'heal',v:.24,cd:12}],
   ul:{n:'太極推手',t:'hit',v:4,kb:240,st:1.5},pas:'老當益壯：血量低於 30% 攻擊 +40%',p:{low:.4}},
- {k:'auntie',n:'掃地阿姨',r:0,hp:640,atk:33,as:1.0,rg:46,mv:55,q:'腳抬起來！我要拖地了！',
+ {k:'auntie',n:'掃地阿姨',r:0,hp:690,atk:35.8,as:1.0,rg:46,mv:55,q:'腳抬起來！我要拖地了！',
   lk:{sk:'#f0c0a0',hr:'#8a4ab0',hs:'perm',tp:'#e06a8a',bt:'#4a5a7a',acc:'mop',ex:['apron']},
   sk:[{n:'拖把勾回來',ic:'🧹',t:'hit',v:1.8,kb:-150,st:.4,cd:5},{n:'濕地板',ic:'💦',t:'shot',v:.5,st:.9,sp:260,cd:9,lo:1,zone:'water'},{n:'擦汗休息',ic:'🧻',t:'heal',v:.2,cd:11}],
   ul:{n:'年終大掃除',t:'hit',v:1.1,h:4,kb:60},pas:'地很滑：普攻 15% 機率讓對手滑倒 0.6 秒',p:{slip:.15}},
@@ -8702,43 +8702,43 @@ const BRF=[
   lk:{sk:'#ecc6a2',hr:'#1e1e28',hs:'side',tp:'#e8ecf4',bt:'#2a3048',acc:'case',ex:['tie','glass']},
   sk:[{n:'公事包甩擊',ic:'💼',t:'hit',v:1.7,st:.6,cd:6},{n:'甩鍋',ic:'🫳',t:'guard',v:.25,rf:.6,cd:10},{n:'咖啡續命',ic:'☕',t:'heal',v:.3,cd:13}],
   ul:{n:'準時下班',t:'buff',m:2,dur:5,sp:1.6},pas:'被罵習慣了：受傷累積怒氣 +50%',p:{rage:1.5}},
- {k:'student',n:'補習班學生',r:0,hp:660,atk:45,as:.9,rg:160,mv:58,q:'考完這次我就要打電動！',
+ {k:'student',n:'補習班學生',r:0,hp:690,atk:46.9,as:.9,rg:160,mv:58,q:'考完這次我就要打電動！',
   lk:{sk:'#f2cba6',hr:'#2a1a10',hs:'short',tp:'#3a6ad0',bt:'#28324a',acc:'pencil',ex:['glass','pack']},
   sk:[{n:'橡皮擦連射',ic:'✏️',t:'shot',v:.6,h:3,cd:5},{n:'躲到桌下',ic:'🪑',t:'dodge',v:1,cd:8},{n:'熬夜猛讀',ic:'📚',t:'buff',m:1.6,dur:5,cd:13}],
   ul:{n:'期末考爆炸',t:'shot',v:4.2,sp:300,st:1,big:1},pas:'遠距離：站在後面丟東西',p:{}},
- {k:'coach',n:'健身教練',r:0,hp:680,atk:36,as:1.05,rg:44,mv:58,q:'再一下！再一下就好！',
+ {k:'coach',n:'健身教練',r:0,hp:710,atk:37.4,as:1.05,rg:44,mv:58,q:'再一下！再一下就好！',
   lk:{sk:'#d89a6a',hr:'#3a2414',hs:'short',tp:'#ff7a3a',bt:'#1e2a3e',acc:'bell',ex:['tank']},
   sk:[{n:'啞鈴砸',ic:'🏋️',t:'hit',v:2.1,cd:6},{n:'核心硬撐',ic:'💪',t:'guard',v:.36,cd:9},{n:'高蛋白',ic:'🥛',t:'heal',v:.16,m:1.3,dur:4,cd:12}],
   ul:{n:'深蹲震地',t:'chain',v:3,st:1.2},pas:'肌肉記憶：每次被打攻擊 +2%（最多 +30%）',p:{stack:1}},
- {k:'wrestler',n:'摔角大叔',r:1,hp:840,atk:40,as:1.2,rg:44,mv:50,q:'這一摔，你會記一輩子！',
+ {k:'wrestler',n:'摔角大叔',r:1,hp:790,atk:37.2,as:1.2,rg:44,mv:50,q:'這一摔，你會記一輩子！',
   lk:{sk:'#e0a070',hr:'#c02030',hs:'mask',tp:'#e8c020',bt:'#c02030',acc:'',ex:['belt','bare']},
   sk:[{n:'過肩抱摔',ic:'🤼',t:'hit',v:2.6,st:1,up:520,kb:200,big:1,cd:7},{n:'鐵布衫',ic:'🛡️',t:'guard',v:.45,cd:10},{n:'摔角怒吼',ic:'📣',t:'debuff',m:.7,dur:6,cd:12}],
   ul:{n:'天降肘擊',t:'hit',v:5,st:1,dash:1},pas:'厚實：受到的傷害 -12%',p:{arm:.12}},
- {k:'boxer',n:'拳擊少女',r:1,hp:740,atk:33,as:.6,rg:40,mv:70,q:'左勾、右勾、再一拳！',
+ {k:'boxer',n:'拳擊少女',r:1,hp:770,atk:34.2,as:.6,rg:40,mv:70,q:'左勾、右勾、再一拳！',
   lk:{sk:'#f4cfae',hr:'#d0402a',hs:'pony',tp:'#ffffff',bt:'#2a50c0',acc:'glove',ex:[]},
   sk:[{n:'刺拳連打',ic:'🥊',t:'hit',v:.6,h:5,st:.6,cd:5},{n:'滑步閃身',ic:'💨',t:'dodge',v:.9,ctr:1.2,cd:7},{n:'上勾拳',ic:'⤴️',t:'hit',v:2.3,st:.9,up:620,big:1,cd:8}],
   ul:{n:'百裂拳',t:'hit',v:.6,h:10},pas:'連擊：普攻最快',p:{}},
- {k:'ninja',n:'夜市忍者',r:1,hp:640,atk:38,as:.9,rg:140,mv:75,q:'……（其實是賣烤魷魚的）',
+ {k:'ninja',n:'夜市忍者',r:1,hp:690,atk:40.9,as:.9,rg:140,mv:75,q:'……（其實是賣烤魷魚的）',
   lk:{sk:'#e8c0a0',hr:'#1a1a24',hs:'mask2',tp:'#2a2a3a',bt:'#2a2a3a',acc:'kunai',ex:['scarf']},
   sk:[{n:'手裡劍',ic:'✴️',t:'shot',v:.7,h:3,sp:520,cd:5},{n:'替身術',ic:'🪵',t:'dodge',v:1.2,ctr:1.8,cd:8},{n:'煙霧彈',ic:'💨',t:'debuff',blind:3,dur:3,cd:11}],
   ul:{n:'影分身',t:'summon',sum:{k:'clone',n:2}},pas:'身手敏捷：15% 機率閃過普攻',p:{eva:.15}},
- {k:'zombie',n:'殭屍上班族',r:1,hp:700,atk:36,as:1.1,rg:42,mv:42,q:'週一……又是週一……',
+ {k:'zombie',n:'殭屍上班族',r:1,hp:650,atk:33.8,as:1.1,rg:42,mv:42,q:'週一……又是週一……',
   lk:{sk:'#8cc08a',hr:'#3a4a30',hs:'messy',tp:'#7a8aa0',bt:'#3a3a48',acc:'',ex:['tie','rip']},
   sk:[{n:'咬一口',ic:'🧟',t:'hit',v:1.6,ls:.6,cd:6},{n:'屍毒口水',ic:'🤢',t:'shot',v:.3,dot:.5,sp:300,cd:8},{n:'裝死',ic:'💤',t:'dodge',v:1.4,hl:.15,cd:12}],
   ul:{n:'屍群加班',t:'summon',sum:{k:'zom',n:3}},pas:'不死：第一次倒下會以 40% 血復活',p:{rev:.4}},
- {k:'guard',n:'人肉盾牌保全',r:1,hp:1000,atk:28,as:1.2,rg:46,mv:45,q:'沒有登記，一律不准進！',
+ {k:'guard',n:'人肉盾牌保全',r:1,hp:940,atk:26.4,as:1.2,rg:46,mv:45,q:'沒有登記，一律不准進！',
   lk:{sk:'#e6b88e',hr:'#20283a',hs:'cap',hc:'#20406a',tp:'#30508a',bt:'#20283a',acc:'shield',ex:['badge']},
   sk:[{n:'盾牌猛擊',ic:'🛡️',t:'hit',v:1.5,st:.8,cd:6},{n:'舉盾',ic:'🧱',t:'guard',v:.55,cd:8},{n:'登記反彈',ic:'📋',t:'guard',v:.2,rf:1,cd:12}],
   ul:{n:'鋼鐵堡壘',t:'guard',v:1.2,rf:.8,dur:5},pas:'人肉盾牌：護盾吸收量 +50%',p:{shb:.5}},
- {k:'monkey',n:'偷香蕉猴',r:1,hp:660,atk:36,as:.75,rg:120,mv:80,q:'吱吱！（你的東西現在是我的）',
+ {k:'monkey',n:'偷香蕉猴',r:1,hp:620,atk:34,as:.75,rg:120,mv:80,q:'吱吱！（你的東西現在是我的）',
   lk:{sk:'#c89060',hr:'#7a4a24',hs:'fur',tp:'#7a4a24',bt:'#7a4a24',acc:'banana',ex:['tail','ears2']},
   sk:[{n:'香蕉皮',ic:'🍌',t:'shot',v:.35,st:1.2,sp:280,lo:1,cd:7},{n:'順手牽羊',ic:'🫴',t:'steal',v:1.2,cd:8},{n:'盪吊燈',ic:'🐒',t:'dodge',v:1.4,cd:9}],
   ul:{n:'猴群鬧場',t:'summon',sum:{k:'mon',n:3}},pas:'手腳快：偷到的護盾和加成歸自己',p:{}},
- {k:'wolf',n:'月夜狼人',r:2,hp:700,atk:36,as:.85,rg:44,mv:70,q:'今晚……月亮好圓啊……',
+ {k:'wolf',n:'月夜狼人',r:2,hp:630,atk:32.1,as:.85,rg:44,mv:70,q:'今晚……月亮好圓啊……',
   lk:{sk:'#8a8a9a',hr:'#5a5a6a',hs:'wolf',tp:'#4a3a5a',bt:'#3a3040',acc:'claw',ex:['tail','snout','rip']},
   sk:[{n:'狼爪撕裂',ic:'🐾',t:'hit',v:.8,h:3,dot:.4,cd:5},{n:'對月嚎叫',ic:'🌕',t:'buff',m:1.4,dur:6,night:1,cd:12},{n:'飛撲',ic:'🐺',t:'hit',v:2.8,dash:1,big:1,cd:8}],
   ul:{n:'血月狂宴',t:'hit',v:.9,h:8,ls:.5},pas:'日夜循環：每 10 秒切換，夜晚攻擊 ×1.35、吸血',p:{night:1}},
- {k:'chef',n:'爆炸主廚',r:2,hp:740,atk:41,as:1.0,rg:110,mv:55,q:'火候不夠？那就再加一點！',
+ {k:'chef',n:'爆炸主廚',r:2,hp:780,atk:43.3,as:1.0,rg:110,mv:55,q:'火候不夠？那就再加一點！',
   lk:{sk:'#f0c8a6',hr:'#3a2a1a',hs:'chef',tp:'#f4f4f4',bt:'#3a3a3a',acc:'pan',ex:['mus2']},
   sk:[{n:'埋油鍋',ic:'💣',t:'bomb',v:2.6,n2:1,cd:7},{n:'熱油潑灑',ic:'🔥',t:'shot',v:.6,dot:.7,sp:360,cd:7},{n:'平底鍋擋',ic:'🍳',t:'guard',v:.3,cd:9}],
   ul:{n:'滿漢全炸',t:'bomb',v:2.4,n2:4},pas:'料理鼠：炸彈範圍 +30%',p:{}},
@@ -8746,18 +8746,126 @@ const BRF=[
   lk:{sk:'#f0c8a8',hr:'#c8c8d0',hs:'bun',tp:'#6a9a5a',bt:'#5a4a6a',acc:'yarn',ex:['glass']},
   sk:[{n:'喵喵出擊',ic:'🐈',t:'summon',sum:{k:'cat',n:2},cd:9},{n:'毛線球',ic:'🧶',t:'shot',v:.8,st:.8,sp:300,cd:6},{n:'唸經',ic:'📿',t:'heal',v:.18,mh:1,cd:11}],
   ul:{n:'貓咪大軍',t:'summon',sum:{k:'cat',n:5}},pas:'貓奴：貓咪攻擊 +30%',p:{}},
- {k:'sparky',n:'閃電水電工',r:2,hp:700,atk:40,as:1.0,rg:130,mv:58,q:'你家的電線……我幫你重拉一下。',
+ {k:'sparky',n:'閃電水電工',r:2,hp:750,atk:43.1,as:1.0,rg:130,mv:58,q:'你家的電線……我幫你重拉一下。',
   lk:{sk:'#e6b88e',hr:'#2a2a2a',hs:'helm',hc:'#ffd020',tp:'#3a70c0',bt:'#2a3a5a',acc:'wrench',ex:['belt2']},
   sk:[{n:'漏電',ic:'⚡',t:'chain',v:1.6,st:.4,cd:6},{n:'短路火花',ic:'🔌',t:'shot',v:1.9,sp:620,cd:7},{n:'絕緣手套',ic:'🧤',t:'guard',v:.36,cd:9}],
   ul:{n:'城市大停電',t:'chain',v:4,st:1.3},pas:'導電：連鎖閃電打到所有召喚物',p:{}},
- {k:'deity',n:'廟口神偶',r:3,hp:780,atk:35,as:1.3,rg:56,mv:40,q:'（鑼鼓喧天，神偶大搖大擺地走來）',
+ {k:'deity',n:'廟口神偶',r:3,hp:750,atk:33.7,as:1.3,rg:56,mv:40,q:'（鑼鼓喧天，神偶大搖大擺地走來）',
   lk:{sk:'#2a2a2a',hr:'#e0b020',hs:'crown',tp:'#c02a2a',bt:'#e0b020',acc:'flag',ex:['beard','robe']},
   sk:[{n:'甩袖',ic:'🧧',t:'hit',v:2.0,kb:200,cd:6},{n:'鞭炮陣',ic:'🧨',t:'bomb',v:1.4,n2:3,cd:9},{n:'信徒加持',ic:'🙏',t:'heal',v:.18,m:1.3,dur:5,cd:12}],
   ul:{n:'遶境出巡',t:'hit',v:1.4,h:5,kb:80,st:1},pas:'巨大：不會被擊退、暈眩時間減半',p:{heavy:1}},
  {k:'alien',n:'外星觀光客',r:3,hp:700,atk:36,as:.95,rg:170,mv:60,q:'嗶——地球人，請合照。',
   lk:{sk:'#7ae07a',hr:'#7ae07a',hs:'alien',tp:'#c0c8e0',bt:'#8a90b0',acc:'ray',ex:['antenna']},
   sk:[{n:'雷射光線',ic:'🔫',t:'shot',v:1.8,sp:700,cd:6},{n:'綁架光束',ic:'🛸',t:'shot',v:.4,st:1.6,sp:400,cd:9},{n:'縮小槍',ic:'🔬',t:'debuff',m:.55,dur:5,cd:12}],
-  ul:{n:'母艦降臨',t:'chain',v:4.5,st:1.2},pas:'科技：技能冷卻 -15%',p:{cdr:.15}}
+  ul:{n:'母艦降臨',t:'chain',v:4.5,st:1.2},pas:'科技：技能冷卻 -15%',p:{cdr:.15}},
+ {k:'boba',n:'手搖店員',r:0,hp:660,atk:42,as:.9,rg:150,mv:62,q:'半糖少冰，珍珠加量！',
+  lk:{sk:'#f4cfae',hr:'#5a3a24',hs:'twin',tp:'#7ac0a0',bt:'#3a3a4a',acc:'cup',ex:['apron']},
+  sk:[{n:'珍珠連發',ic:'🧋',t:'shot',v:.5,h:4,cd:5},{n:'去冰',ic:'🧊',t:'debuff',m:.75,dur:5,cd:10},{n:'半糖補給',ic:'🥤',t:'heal',v:.2,cd:11}],
+  ul:{n:'全糖爆擊',t:'shot',v:3.6,st:1,sp:320,big:1},pas:'手腳俐落：技能冷卻 -10%',p:{cdr:.1}},
+ {k:'taxi',n:'小黃司機',r:0,hp:650,atk:36.3,as:1,rg:44,mv:70,q:'要去哪？我知道一條捷徑。',
+  lk:{sk:'#e0a878',hr:'#2a2a2a',hs:'short',tp:'#ffd020',bt:'#3a3a48',acc:'wheel',ex:['glass']},
+  sk:[{n:'喇叭震耳',ic:'📯',t:'hit',v:1.4,st:.8,cd:6},{n:'繞遠路',ic:'↩️',t:'dodge',v:1.1,ctr:1.4,cd:8},{n:'跳表加價',ic:'💹',t:'buff',m:1.5,dur:5,cd:12}],
+  ul:{n:'深夜狂飆',t:'hit',v:4,dash:1,kb:260},pas:'老司機：走路快',p:{fast:1}},
+ {k:'postman',n:'郵差大哥',r:0,hp:820,atk:49.2,as:1,rg:150,mv:60,q:'掛號信，要本人簽收喔。',
+  lk:{sk:'#e8b890',hr:'#2a2a2a',hs:'cap',hc:'#2a7a3a',tp:'#2a7a3a',bt:'#2a3a2a',acc:'letter',ex:['pack']},
+  sk:[{n:'掛號信',ic:'✉️',t:'shot',v:1.4,st:.6,cd:6},{n:'簽收',ic:'🖊️',t:'guard',v:.3,cd:9},{n:'包裹轟炸',ic:'📦',t:'bomb',v:1.8,n2:2,cd:9}],
+  ul:{n:'年節爆量',t:'bomb',v:1.6,n2:4},pas:'使命必達：普攻 15% 機率爆擊兩倍',p:{crit:.15}},
+ {k:'grill',n:'香腸攤老闆',r:0,hp:790,atk:41.8,as:1,rg:46,mv:55,q:'來來來，比大小贏一支！',
+  lk:{sk:'#d89a6a',hr:'#1e1e1e',hs:'short',tp:'#c03a2a',bt:'#2a2a2a',acc:'skewer',ex:['apron','mus']},
+  sk:[{n:'香腸串刺',ic:'🌭',t:'hit',v:1.8,dot:.4,cd:6},{n:'骰子比大小',ic:'🎲',t:'hit',v:2.6,big:1,cd:9},{n:'炭火烤一下',ic:'🔥',t:'buff',m:1.4,dur:5,cd:11}],
+  ul:{n:'整攤翻桌',t:'hit',v:1.2,h:4,kb:180},pas:'炭火旁長大：被燒傷害減半',p:{fire:.5}},
+ {k:'dancer',n:'廣場舞大嬸',r:0,hp:790,atk:37.4,as:.95,rg:56,mv:58,q:'音樂下！大家一起動起來！',
+  lk:{sk:'#f0c4a4',hr:'#b03a6a',hs:'perm',tp:'#ff6ab0',bt:'#4a2a5a',acc:'fan',ex:[]},
+  sk:[{n:'旋轉扇舞',ic:'🪭',t:'hit',v:.6,h:4,cd:5},{n:'音響開最大',ic:'🔊',t:'debuff',m:.75,dur:5,cd:10},{n:'扇子遮臉',ic:'🪭',t:'guard',v:.32,cd:9}],
+  ul:{n:'全村一起跳',t:'summon',sum:{k:'dance',n:3}},pas:'跳不累：每秒回 1% 生命',p:{regen:.01}},
+ {k:'keeper',n:'廟公阿伯',r:0,hp:800,atk:41.1,as:1.05,rg:140,mv:50,q:'先擲個筊，看神明怎麼說。',
+  lk:{sk:'#e6b88e',hr:'#d8d8d8',hs:'bald',tp:'#8a2a2a',bt:'#2a2a2a',acc:'incense',ex:['glass','beard']},
+  sk:[{n:'擲筊',ic:'🌙',t:'shot',v:1.2,st:.7,cd:6},{n:'香爐護身',ic:'🏮',t:'guard',v:.34,cd:9},{n:'平安符',ic:'🧧',t:'heal',v:.26,cd:12}],
+  ul:{n:'聖筊三連',t:'shot',v:1.3,h:3,st:.6,big:1},pas:'有保庇：15% 機率閃過普攻',p:{eva:.15}},
+ {k:'bento',n:'便當店阿伯',r:0,hp:900,atk:45.2,as:1.1,rg:46,mv:52,q:'排骨還是雞腿？快點決定！',
+  lk:{sk:'#e0a878',hr:'#9a9a9a',hs:'side',tp:'#f4f4f4',bt:'#3a3a3a',acc:'spatula',ex:['apron2']},
+  sk:[{n:'鍋鏟拍',ic:'🍳',t:'hit',v:1.9,kb:120,cd:6},{n:'飯菜加量',ic:'🍱',t:'heal',v:.25,cd:11},{n:'炸排骨',ic:'🍖',t:'bomb',v:2,cd:8}],
+  ul:{n:'中午尖峰',t:'hit',v:.8,h:6},pas:'吃飽才有力：血量高於 70% 攻擊 +15%',p:{full:.15}},
+ {k:'gamer',n:'網咖少年',r:0,hp:610,atk:43.4,as:.8,rg:160,mv:62,q:'等我這局打完……',
+  lk:{sk:'#f0d0b0',hr:'#3a2a6a',hs:'messy',tp:'#2a2a3a',bt:'#2a3a5a',acc:'keyboard',ex:['phones']},
+  sk:[{n:'連點狂按',ic:'⌨️',t:'shot',v:.45,h:5,sp:600,cd:5},{n:'掛網',ic:'💤',t:'dodge',v:1.1,cd:8},{n:'能量飲',ic:'⚡',t:'buff',m:1.5,sp:1.3,dur:5,cd:12}],
+  ul:{n:'超神連殺',t:'shot',v:.7,h:8,sp:700},pas:'手速：普攻 15% 機率爆擊兩倍',p:{crit:.15}},
+ {k:'slugger',n:'棒球少年',r:0,hp:770,atk:45.4,as:1,rg:48,mv:62,q:'下一球，全壘打！',
+  lk:{sk:'#e8b890',hr:'#2a2a2a',hs:'cap',hc:'#2a4ab0',tp:'#f4f4f4',bt:'#e8e8e8',acc:'bat',ex:[]},
+  sk:[{n:'觸擊',ic:'⚾',t:'shot',v:.9,st:.4,sp:520,cd:5},{n:'滑壘',ic:'💨',t:'dodge',v:.9,ctr:1.5,cd:8},{n:'全壘打',ic:'🏏',t:'hit',v:2.4,kb:300,big:1,cd:8}],
+  ul:{n:'再見滿貫砲',t:'hit',v:4.4,kb:340,up:300},pas:'打擊手：把對手打去撞牆傷害加倍',p:{wall:1}},
+ {k:'cop',n:'交通警察',r:1,hp:860,atk:43.2,as:1,rg:150,mv:58,q:'嗶嗶——你，靠邊停！',
+  lk:{sk:'#e6b88e',hr:'#2a2a2a',hs:'cap',hc:'#f4f4f4',tp:'#2a4a8a',bt:'#1a2a4a',acc:'whistle',ex:['vest','badge']},
+  sk:[{n:'吹哨',ic:'📢',t:'chain',v:1,st:.9,cd:7},{n:'開罰單',ic:'🧾',t:'shot',v:1.6,sp:520,cd:6},{n:'三角錐',ic:'🚧',t:'guard',v:.36,cd:9}],
+  ul:{n:'全面臨檢',t:'debuff',m:.5,blind:3,dur:5},pas:'執法：對手被暈時你傷害 +25%',p:{bully:.25}},
+ {k:'fire',n:'消防小隊長',r:1,hp:740,atk:33.4,as:1.05,rg:130,mv:55,q:'哪裡有火，我就往哪裡衝！',
+  lk:{sk:'#e0a878',hr:'#2a2a2a',hs:'helm',hc:'#d02a2a',tp:'#d8b040',bt:'#2a2a2a',acc:'hose',ex:['vest']},
+  sk:[{n:'強力水柱',ic:'💦',t:'shot',v:1.2,kb:200,zone:'water',cd:6},{n:'防火衣',ic:'🧯',t:'guard',v:.4,cd:9},{n:'破門斧',ic:'🪓',t:'hit',v:2.4,dash:1,big:1,cd:8}],
+  ul:{n:'雲梯救援',t:'heal',v:.5,m:1.4,dur:6},pas:'不怕火：火焰與炸彈傷害減半',p:{fire:.5}},
+ {k:'nurse',n:'急診護理師',r:1,hp:590,atk:28.8,as:1,rg:140,mv:62,q:'先別動，打一針就好。',
+  lk:{sk:'#f4cfae',hr:'#2a1a14',hs:'bun',tp:'#9ad0e8',bt:'#9ad0e8',acc:'syringe',ex:[]},
+  sk:[{n:'鎮定劑',ic:'💉',t:'shot',v:.8,st:1.1,sp:480,cd:7},{n:'急救包',ic:'🩹',t:'heal',v:.3,cd:10},{n:'口罩防護',ic:'😷',t:'guard',v:.3,cd:9}],
+  ul:{n:'全員點滴',t:'heal',v:.6,mh:1},pas:'醫護：換人上場時，下一位補 20% 血',p:{tag:.2}},
+ {k:'sumo',n:'相撲力士',r:1,hp:1170,atk:45.4,as:1.25,rg:46,mv:44,q:'（拍拍肚子，撒鹽）',
+  lk:{sk:'#f0c0a0',hr:'#1a1a1a',hs:'topknot',tp:'#f0c0a0',bt:'#3a3a8a',acc:'',ex:['bare','belt3']},
+  sk:[{n:'突張',ic:'🫸',t:'hit',v:.6,h:4,kb:60,cd:5},{n:'撒鹽淨場',ic:'🧂',t:'debuff',blind:2.5,dur:2.5,cd:10},{n:'四股踏',ic:'🦶',t:'chain',v:1.6,st:.9,cd:9}],
+  ul:{n:'寄切出場',t:'hit',v:3,kb:420},pas:'穩如泰山：不會被擊退',p:{heavy:1}},
+ {k:'mime',n:'默劇演員',r:1,hp:710,atk:37.8,as:.9,rg:46,mv:62,q:'（……）',
+  lk:{sk:'#f8f8f8',hr:'#1a1a1a',hs:'beret',tp:'#1a1a1a',bt:'#1a1a1a',acc:'',ex:['stripe']},
+  sk:[{n:'隱形牆',ic:'🫥',t:'guard',v:.3,rf:.8,cd:9},{n:'拉隱形繩',ic:'🪢',t:'hit',v:1.4,kb:-220,st:.5,cd:6},{n:'假裝被打',ic:'🎭',t:'dodge',v:1.2,ctr:1.8,cd:9}],
+  ul:{n:'無聲謝幕',t:'hit',v:1.1,h:5,st:1},pas:'沉默：對手放大招前的「！」縮短，自己的大招也不會預告',p:{silent:1}},
+ {k:'magic',n:'街頭魔術師',r:1,hp:580,atk:33.4,as:1,rg:150,mv:60,q:'請選一張牌，不要給我看。',
+  lk:{sk:'#f0c8a8',hr:'#1a1a1a',hs:'tophat',tp:'#2a1a3a',bt:'#1a1a1a',acc:'wand',ex:['cape','mus2']},
+  sk:[{n:'飛牌',ic:'🃏',t:'shot',v:.55,h:4,sp:560,cd:5},{n:'鴿子出籠',ic:'🕊️',t:'summon',sum:{k:'dove',n:3},cd:10},{n:'消失術',ic:'🎩',t:'dodge',v:1.3,cd:9}],
+  ul:{n:'大變活人',t:'steal',v:3},pas:'障眼法：15% 機率閃過普攻',p:{eva:.15}},
+ {k:'skater',n:'滑板少年',r:1,hp:600,atk:34.9,as:.85,rg:44,mv:90,q:'看我的 Kickflip！',
+  lk:{sk:'#e8b890',hr:'#e0a020',hs:'beanie',hc:'#e04a2a',tp:'#3a8ac0',bt:'#4a4a4a',acc:'board',ex:[]},
+  sk:[{n:'甩尾撞',ic:'🛹',t:'hit',v:1.9,dash:1,kb:160,cd:5},{n:'豚跳',ic:'⤴️',t:'dodge',v:.9,ctr:1.4,cd:7},{n:'空中轉體',ic:'🌀',t:'hit',v:.7,h:3,up:380,cd:8}],
+  ul:{n:'極限連招',t:'hit',v:.9,h:6,dash:1},pas:'滑行：走路最快',p:{fast:1}},
+ {k:'vamp',n:'吸血鬼房東',r:1,hp:740,atk:40.1,as:1,rg:44,mv:60,q:'房租……該繳了吧？',
+  lk:{sk:'#e8e0e8',hr:'#1a1a2a',hs:'slick',tp:'#1a1a2a',bt:'#1a1a2a',acc:'',ex:['cape','fang']},
+  sk:[{n:'催租咬',ic:'🦇',t:'hit',v:1.6,ls:.7,cd:6},{n:'化成蝙蝠',ic:'🦇',t:'dodge',v:1.2,hl:.1,cd:9},{n:'漲房租',ic:'📈',t:'debuff',m:.7,dur:6,cd:11}],
+  ul:{n:'蝙蝠群',t:'summon',sum:{k:'bat',n:4}},pas:'吸血：普攻吸血 10%，但白天攻擊 -10%',p:{ls:.1,day:.1}},
+ {k:'mummy',n:'木乃伊考古學家',r:2,hp:790,atk:37.6,as:1,rg:120,mv:50,q:'這具木乃伊……就是我自己。',
+  lk:{sk:'#d8ccb0',hr:'#d8ccb0',hs:'wrap',tp:'#d8ccb0',bt:'#c8bca0',acc:'',ex:['bandage']},
+  sk:[{n:'繃帶拉扯',ic:'🎗️',t:'shot',v:1.2,kb:-260,st:.6,sp:480,cd:6},{n:'詛咒',ic:'🪲',t:'shot',v:.4,dot:1,sp:360,cd:7},{n:'重新包紮',ic:'🩹',t:'heal',v:.28,cd:11}],
+  ul:{n:'金字塔崩落',t:'bomb',v:1.8,n2:5},pas:'千年不壞：第一次倒下以 30% 血復活',p:{rev:.3}},
+ {k:'robo',n:'掃地機器人',r:2,hp:720,atk:31.9,as:.9,rg:60,mv:56,q:'嗶。偵測到灰塵。開始清除。',
+  lk:{sk:'#c8ccd8',hr:'#3a3a4a',hs:'robot',tp:'#8a90a8',bt:'#5a6078',acc:'vac',ex:['antenna2']},
+  sk:[{n:'強力吸入',ic:'🌀',t:'hit',v:1.3,kb:-240,st:.5,cd:6},{n:'自動回充',ic:'🔋',t:'heal',v:.3,cd:11},{n:'防撞感應',ic:'📡',t:'guard',v:.4,cd:9}],
+  ul:{n:'全屋清掃',t:'hit',v:.7,h:8,kb:30},pas:'金屬外殼：受到傷害 -12%',p:{arm:.12}},
+ {k:'hopper',n:'跳跳殭屍',r:2,hp:730,atk:37.8,as:1.05,rg:46,mv:50,q:'（雙手平舉，一跳一跳靠近）',
+  lk:{sk:'#a8c8a0',hr:'#1a1a1a',hs:'qing',tp:'#3a2a6a',bt:'#3a2a6a',acc:'',ex:['talis','arms']},
+  sk:[{n:'跳壓',ic:'🦘',t:'hit',v:2.2,up:200,st:.6,cd:6},{n:'符咒定身',ic:'📜',t:'shot',v:.5,st:1.5,sp:400,cd:9},{n:'屏住呼吸',ic:'😶',t:'dodge',v:1.3,cd:9}],
+  ul:{n:'百鬼夜跳',t:'summon',sum:{k:'zom',n:4}},pas:'殭屍跳：每次普攻都會往前跳近',p:{hop:1}},
+ {k:'pirate',n:'海盜船長',r:2,hp:760,atk:38,as:1,rg:48,mv:58,q:'寶藏是我的，擂台也是我的！',
+  lk:{sk:'#d89a6a',hr:'#1a1a1a',hs:'tricorn',tp:'#8a1a1a',bt:'#2a2a3a',acc:'saber',ex:['patch','beard']},
+  sk:[{n:'彎刀連斬',ic:'🗡️',t:'hit',v:.8,h:3,cd:5},{n:'船砲轟擊',ic:'💣',t:'bomb',v:2.2,n2:2,cd:8},{n:'蘭姆酒',ic:'🍾',t:'heal',v:.2,m:1.3,dur:5,cd:11}],
+  ul:{n:'全砲齊發',t:'bomb',v:1.8,n2:6},pas:'掠奪：打倒對手後回 25% 血',p:{loot:.25}},
+ {k:'rocker',n:'搖滾吉他手',r:2,hp:790,atk:41.5,as:.95,rg:150,mv:60,q:'音量開到十一！',
+  lk:{sk:'#f0c8a8',hr:'#1a1a1a',hs:'mohawk',tp:'#1a1a1a',bt:'#3a3a5a',acc:'guitar',ex:['studs']},
+  sk:[{n:'破音和弦',ic:'🎸',t:'chain',v:1.4,st:.5,cd:6},{n:'跳水',ic:'🤘',t:'hit',v:2.4,dash:1,up:260,big:1,cd:9},{n:'安可',ic:'🎤',t:'buff',m:1.6,dur:5,cd:12}],
+  ul:{n:'砸吉他',t:'hit',v:5,st:1.4,big:1},pas:'聲波：普攻是會穿透的音符',p:{}},
+ {k:'ghost',n:'宿舍阿飄',r:2,hp:620,atk:42,as:.95,rg:130,mv:65,q:'你……佔到我的床位了……',
+  lk:{sk:'#e8f0ff',hr:'#1a1a2a',hs:'long',tp:'#f4f8ff',bt:'#f4f8ff',acc:'',ex:['robe','float']},
+  sk:[{n:'冷風吹',ic:'🌬️',t:'shot',v:.9,dot:.6,sp:300,cd:6},{n:'穿牆',ic:'👻',t:'dodge',v:1.6,ctr:1.2,cd:9},{n:'關燈',ic:'🌑',t:'debuff',blind:4,dur:4,cd:11}],
+  ul:{n:'半夜敲門',t:'hit',v:1,h:6,st:.3},pas:'飄著走：30% 機率閃過普攻、不會踩到水灘',p:{eva:.3,float:1}},
+ {k:'typhoon',n:'颱風阿伯',r:3,hp:710,atk:36.1,as:1,rg:130,mv:60,q:'明天放不放假？看我心情。',
+  lk:{sk:'#d8e8f0',hr:'#8aa0c0',hs:'swirl',tp:'#3a5a8a',bt:'#2a3a5a',acc:'umbrella',ex:['beard']},
+  sk:[{n:'強陣風',ic:'🌪️',t:'shot',v:1.3,kb:320,sp:420,cd:6},{n:'暴雨',ic:'🌧️',t:'chain',v:1.4,st:.5,cd:8},{n:'颱風眼',ic:'🌀',t:'dodge',v:1.4,ctr:2,cd:9}],
+  ul:{n:'停班停課',t:'chain',v:3.5,st:2},pas:'起風：把對手吹去撞牆傷害加倍',p:{wall:1}},
+ {k:'dragon',n:'舞龍隊長',r:3,hp:720,atk:33.5,as:.95,rg:56,mv:62,q:'龍頭在這！鑼鼓準備！',
+  lk:{sk:'#e8b890',hr:'#1a1a1a',hs:'band',tp:'#e02a2a',bt:'#ffd040',acc:'dragon',ex:['vest2']},
+  sk:[{n:'龍頭甩尾',ic:'🐉',t:'hit',v:.9,h:3,kb:80,cd:5},{n:'噴火',ic:'🔥',t:'shot',v:1.1,dot:.8,sp:380,zone:'fire',cd:8},{n:'鑼鼓助陣',ic:'🥁',t:'buff',m:1.5,dur:6,cd:12}],
+  ul:{n:'金龍出巡',t:'summon',sum:{k:'dseg',n:5}},pas:'喜氣：每秒回 1% 生命',p:{regen:.01}},
+ {k:'mecha',n:'機甲阿嬤',r:3,hp:830,atk:33.3,as:1.15,rg:150,mv:45,q:'阿嬤的孫子幫我改的，很好用喔。',
+  lk:{sk:'#f0c8a8',hr:'#d8d8d8',hs:'bun',tp:'#7a8aa8',bt:'#5a6a88',acc:'cannon',ex:['mech','glass']},
+  sk:[{n:'追蹤飛彈',ic:'🚀',t:'bomb',v:1.6,n2:3,cd:8},{n:'機甲裝甲',ic:'🛡️',t:'guard',v:.45,cd:9},{n:'加熱粥',ic:'🍲',t:'heal',v:.25,cd:11}],
+  ul:{n:'阿嬤全火力',t:'shot',v:.8,h:10,sp:600},pas:'鋼鐵之軀：不會被擊退，受到傷害 -10%',p:{heavy:1,arm:.1}},
+ {k:'chrono',n:'時間旅人',r:3,hp:570,atk:31.4,as:.9,rg:140,mv:66,q:'我從十分鐘後來的，你會輸。',
+  lk:{sk:'#f0d0b0',hr:'#e8e8f0',hs:'long',tp:'#3a2a7a',bt:'#2a2a4a',acc:'clock',ex:['cape','glass']},
+  sk:[{n:'時間停止',ic:'⏸️',t:'shot',v:.6,st:2,sp:500,cd:10},{n:'倒轉',ic:'⏪',t:'heal',v:.35,cd:11},{n:'加速',ic:'⏩',t:'buff',m:1.4,sp:1.6,dur:5,cd:12}],
+  ul:{n:'時空裂縫',t:'chain',v:3.5,st:1.5},pas:'預知未來：技能冷卻 -20%',p:{cdr:.2}}
 ];
 const BRMAP={};BRF.forEach(f=>BRMAP[f.k]=f);
 /* 每人專屬普攻：m 近戰（fx 揮擊樣式）、p 飛行物（pk 樣子）、z 電擊、b 光束；every＝每第幾下觸發特殊效果 */
@@ -8778,11 +8886,40 @@ const BRBA={gramps:{t:'m',fx:'arc',c:'#d8a060',trip:.2,d:'拐杖畫弧，20% 絆
   granny:{t:'p',pk:'yarn',sp:240,arc:1,bounce:1,d:'毛線球會在地上彈跳'},
   sparky:{t:'z',c:'#bff4ff',st:.3,ch:.25,d:'電一下馬上打到，25% 麻痺 0.3 秒'},
   deity:{t:'m',fx:'wide',c:'#ffd447',w:84,kb:50,d:'大袖一甩，前面全部打到'},
-  alien:{t:'b',c:'#7ae0ff',d:'雷射光束瞬間命中'}};
+  alien:{t:'b',c:'#7ae0ff',d:'雷射光束瞬間命中'},
+  boba:{t:'p',pk:'pearl',sp:420,every:3,dbl:1,d:'彈珍珠，每 3 下一次射兩顆'},
+  taxi:{t:'m',fx:'dash',c:'#ffd020',every:3,m2:1.5,kb:120,d:'每 3 下踩油門衝撞'},
+  postman:{t:'p',pk:'letter',sp:440,d:'射信封，偶爾爆擊'},
+  grill:{t:'m',fx:'arc',c:'#c05a2a',zone:'fire',every:5,d:'香腸串戳，每 5 下烤出一片炭火'},
+  dancer:{t:'m',fx:'wide',c:'#ff9fd8',w:64,d:'扇子轉圈掃一片'},
+  keeper:{t:'p',pk:'moon',sp:300,arc:1,d:'丟筊杯，拋物線飛過去'},
+  bento:{t:'m',fx:'bash',c:'#f4f4f4',kb:80,d:'鍋鏟拍飛'},
+  gamer:{t:'p',pk:'key',sp:620,d:'按鍵帽飛出去，速度最快'},
+  slugger:{t:'m',fx:'arc',c:'#e0c080',every:4,m2:1.4,evkb:280,d:'球棒揮擊，每 4 下全力揮棒把人打去撞牆'},
+  cop:{t:'p',pk:'ticket',sp:480,every:4,st:.5,d:'丟罰單，每 4 張讓對手愣住'},
+  fire:{t:'b',c:'#7ad8ff',zone:'water',every:4,d:'水柱直射，每 4 下地上積水'},
+  nurse:{t:'p',pk:'pill',sp:460,heal:.03,d:'丟藥丸，打中時自己回 3% 血'},
+  sumo:{t:'m',fx:'jab',c:'#f0c0a0',d:'突張三連，第三下推飛'},
+  mime:{t:'m',fx:'bash',c:'#ffffff',d:'推出隱形牆'},
+  magic:{t:'p',pk:'card',sp:560,d:'射撲克牌'},
+  skater:{t:'m',fx:'dash',c:'#3a8ac0',every:2,m2:1.3,kb:90,d:'每 2 下踩板衝過去'},
+  vamp:{t:'m',fx:'bite',c:'#ff3a5a',d:'咬人吸血'},
+  mummy:{t:'p',pk:'wrap',sp:420,every:3,pull:1,d:'甩繃帶，每 3 下把對手拉過來'},
+  robo:{t:'m',fx:'slam',c:'#c8ccd8',w:44,d:'轉圈吸塵，震到一小片'},
+  hopper:{t:'m',fx:'bash',c:'#a8c8a0',d:'雙手平舉往前跳撞'},
+  pirate:{t:'m',fx:'arc',c:'#e0e0f0',every:4,st:.4,d:'彎刀揮砍，每 4 下砍到愣住'},
+  rocker:{t:'p',pk:'note',sp:420,pierce:1,d:'音符聲波，會穿透'},
+  ghost:{t:'p',pk:'wisp',sp:260,dot:.3,d:'飄出鬼火，打中會一直凍傷'},
+  typhoon:{t:'p',pk:'wind',sp:380,kb:110,d:'小旋風，把人往後吹'},
+  dragon:{t:'m',fx:'wide',c:'#ff5a2a',w:70,d:'龍身一甩打一大片'},
+  mecha:{t:'p',pk:'shell',sp:340,arc:1,d:'迫擊砲拋物線轟過去'},
+  chrono:{t:'z',c:'#c0a0ff',st:.3,ch:.2,d:'時光閃電，20% 讓對手停頓'}};
 /* 召喚物 */
 const BRMIN={cat:{n:'貓',hp:.12,atk:.45,lk:{sk:'#ff9f40',hr:'#ff9f40',hs:'cat',tp:'#ff9f40',bt:'#ff9f40',ex:['tail','ears2']}},
   clone:{n:'分身',hp:.18,atk:.5,lk:BRF[8].lk},zom:{n:'小殭屍',hp:.16,atk:.45,lk:BRF[9].lk},mon:{n:'小猴',hp:.12,atk:.45,lk:BRF[11].lk},
-  gym:{n:'健身會員',hp:.14,atk:.4,lk:BRF[5].lk},sec:{n:'管委會保全',hp:.2,atk:.35,lk:BRF[10].lk}};
+  gym:{n:'健身會員',hp:.14,atk:.4,lk:BRF[5].lk},sec:{n:'管委會保全',hp:.2,atk:.35,lk:BRF[10].lk},
+  dance:{n:'舞伴',hp:.13,atk:.4,lk:{sk:'#f0c4a4',hr:'#3a3a3a',hs:'perm',tp:'#ffb040',bt:'#4a2a5a',ex:[]}},dove:{n:'鴿子',hp:.08,atk:.4,lk:{sk:'#f4f4f4',hr:'#f4f4f4',hs:'cat',tp:'#f4f4f4',bt:'#d8d8d8',ex:[]}},
+  bat:{n:'蝙蝠',hp:.08,atk:.38,lk:{sk:'#3a2a4a',hr:'#3a2a4a',hs:'cat',tp:'#3a2a4a',bt:'#2a1a3a',ex:[]}},dseg:{n:'金龍',hp:.12,atk:.5,lk:{sk:'#ffd040',hr:'#e02a2a',hs:'cat',tp:'#ffd040',bt:'#e02a2a',ex:['tail']}}};
 /* 頭目：每 10 層一個，靠階段變化與新招變強（不只數值） */
 const BRB=[
  {b:'coach',n:'肌肉王館長',hp:1.6,atk:.9,ph:[{at:.66,say:'暖身結束！',buff:1.35},{at:.33,say:'會員們上！',sum:{k:'gym',n:3}}]},
@@ -8810,6 +8947,7 @@ function brFig(c,L,pose,ph,flash){
   const R=(x,y,w,h,col)=>{c.fillStyle=flash?'#ffffff':col;c.fillRect(x,y,w,h)};const ex=L.ex||[],sk=L.sk,dk=shade(sk,-.22),tp=L.tp,bt=L.bt,shoe='#241c2a',hr=L.hr;
   let la=0,lb=0;if(pose==='walk'){la=ph?1:-1;lb=-la}
   if(ex.includes('tail')){R(0,13,3,2,hr);R(-1,10,2,4,hr)}
+  if(ex.includes('cape')){R(1,9,4,13,'#8a1a2a');R(1,9,4,1,'#c02a3a')}
   if(ex.includes('robe')){R(3,16,11,7,bt);R(3,22,11,1,shade(bt,-.3))}else{R(5+la,17,3,6,bt);R(9+lb,17,3,6,bt);R(4+la,23,4,1,shoe);R(9+lb,23,4,1,shoe)}
   if(ex.includes('pack')){R(1,10,3,7,'#c0402a');R(1,10,3,1,'#e06a4a')}
   if(L.acc==='bag'){R(0,8,5,8,'#e83a3a');R(0,8,5,1,'#ff7a6a');R(1,11,3,2,'#fff')}
@@ -8822,6 +8960,14 @@ function brFig(c,L,pose,ph,flash){
   if(ex.includes('belt2')){R(4,15,9,1,'#5a3a1a');R(10,15,2,2,'#c0c0c0')}
   if(ex.includes('badge')){R(10,12,2,2,'#ffd040')}
   if(ex.includes('rip')){R(6,13,1,2,shade(tp,-.4));R(10,15,2,1,shade(tp,-.4))}
+  if(ex.includes('apron2')){R(5,12,7,6,'#e8e8e8')}
+  if(ex.includes('vest')){R(4,10,2,7,'#d8ff3a');R(11,10,2,7,'#d8ff3a');R(4,14,9,1,'#d8ff3a')}
+  if(ex.includes('vest2')){R(5,10,7,7,'#ffd040');R(8,10,1,7,'#e02a2a')}
+  if(ex.includes('belt3')){R(4,15,9,3,'#f4f4f4')}
+  if(ex.includes('stripe')){for(let k=0;k<4;k++)R(4,10+k*2,9,1,'#f4f4f4')}
+  if(ex.includes('studs')){R(5,11,1,1,'#c0c0c0');R(11,11,1,1,'#c0c0c0');R(5,14,1,1,'#c0c0c0')}
+  if(ex.includes('bandage')){R(4,12,9,1,'#b8ac90');R(4,15,9,1,'#b8ac90')}
+  if(ex.includes('mech')){R(3,9,11,9,'#7a8aa8');R(4,11,9,5,'#5a6a88');R(5,12,7,3,shade(sk,0));R(2,8,2,4,'#ffd040');R(13,8,2,4,'#ffd040')}
   if(ex.includes('scarf')){R(4,9,9,2,'#c02030');R(3,10,2,4,'#c02030')}
   /* 後手 */
   R(3,11,2,5,shade(ex.includes('bare')?sk:tp,-.2));R(3,16,2,1,sk);
@@ -8851,6 +8997,21 @@ function brFig(c,L,pose,ph,flash){
   else if(H==='crown'){R(3,hy-3,11,3,hr);R(3,hy-5,2,2,hr);R(7,hy-6,3,3,hr);R(12,hy-5,2,2,hr);R(8,hy-5,1,1,'#e02020');R(4,hy+3,2,2,'#e02020');R(11,hy+3,2,2,'#e02020');R(7,hy+1,3,1,'#fff')}
   else if(H==='alien'){R(3,hy-2,11,3,sk);R(2,hy,2,4,sk)}
   else if(H==='cat'){R(4,hy-2,2,2,hr);R(11,hy-2,2,2,hr);R(11,hy+5,3,1,'#fff')}
+  else if(H==='twin'){R(4,hy-1,9,3,hr);R(2,hy+1,2,5,hr);R(13,hy+1,2,5,hr);R(2,hy+1,2,1,'#ff6a8a')}
+  else if(H==='topknot'){R(4,hy-1,9,2,hr);R(7,hy-3,3,2,hr)}
+  else if(H==='beret'){R(3,hy-2,10,3,'#c02a3a');R(7,hy-3,1,1,'#c02a3a')}
+  else if(H==='tophat'){R(4,hy-1,9,1,hr);R(5,hy-6,7,5,'#1a1a1a');R(5,hy-2,7,1,'#c02a3a')}
+  else if(H==='beanie'){R(4,hy-2,9,4,L.hc);R(4,hy+1,9,1,shade(L.hc,-.3));R(4,hy+2,1,3,hr)}
+  else if(H==='slick'){R(4,hy-1,9,2,hr);R(7,hy+1,3,1,hr);R(4,hy+1,1,3,hr)}
+  else if(H==='wrap'){for(let k=0;k<4;k++)R(4,hy+k*2,9,1,'#b8ac90');R(9,hy+3,3,1,'#1a1420')}
+  else if(H==='robot'){R(3,hy+1,11,6,'#8a90a8');R(5,hy+3,7,2,'#1a2a3a');R(6,hy+3,2,1,'#7affc0');R(10,hy+3,2,1,'#7affc0')}
+  else if(H==='qing'){R(3,hy-3,11,4,'#1a1a3a');R(7,hy-5,3,2,'#1a1a3a');R(7,hy-1,3,1,'#e02a2a')}
+  else if(H==='tricorn'){R(2,hy-1,13,2,'#1a1a1a');R(5,hy-4,7,3,'#1a1a1a');R(8,hy-3,1,1,'#fff')}
+  else if(H==='mohawk'){R(7,hy-5,3,6,'#ff2a8a');R(4,hy,9,1,hr)}
+  else if(H==='long'){R(4,hy-1,9,3,hr);R(3,hy,2,10,hr);R(12,hy+1,2,8,hr)}
+  else if(H==='swirl'){R(4,hy-2,9,3,hr);R(3,hy-4,4,2,hr);R(10,hy-5,4,3,'#c0d8f0')}
+  else if(H==='band'){R(4,hy-1,9,2,hr);R(4,hy+1,9,1,'#e02a2a');R(2,hy+1,2,1,'#e02a2a')}
+  if(ex.includes('fang')){R(9,hy+7,1,1,'#fff');R(11,hy+7,1,1,'#fff')}if(ex.includes('patch')){R(9,hy+2,3,3,'#1a1a1a');R(4,hy+2,9,1,'#1a1a1a')}if(ex.includes('talis')){R(7,hy+1,3,6,'#ffe040');R(8,hy+2,1,4,'#e02a2a')}if(ex.includes('phones')){R(3,hy+2,2,4,'#2a2a3a');R(4,hy-1,9,1,'#2a2a3a')}if(ex.includes('antenna2')){R(8,hy-3,1,3,'#3a3a4a');R(7,hy-4,3,1,'#ff3a3a')}
   if(ex.includes('antenna')){R(6,hy-5,1,3,'#7ae07a');R(10,hy-5,1,3,'#7ae07a');R(5,hy-6,2,2,'#ff5a8a');R(10,hy-6,2,2,'#ff5a8a')}
   if(ex.includes('ears2')){R(3,hy+2,2,2,shade(hr,.2))}
   /* 前手＋道具 */
@@ -8874,6 +9035,27 @@ function brFig(c,L,pose,ph,flash){
   else if(A==='yarn'){R(hx-1,hy2,4,4,'#ff5a8a');R(hx,hy2+1,2,1,'#ffb0c8')}
   else if(A==='wrench'){R(hx+1,hy2-5,1,7,'#a0a8b8');R(hx,hy2-7,3,2,'#a0a8b8');R(hx+1,hy2-7,1,1,'#00000000')}
   else if(A==='flag'){R(hx+1,hy2-12,1,16,'#8a5a2a');R(hx+2,hy2-12,5,6,'#ffd040');R(hx+3,hy2-10,3,2,'#e02020')}
+  else if(A==='cup'){R(hx-1,hy2-2,4,5,'#e8d8b0');R(hx-1,hy2+1,4,2,'#3a2414');R(hx+1,hy2-5,1,3,'#ff6a8a')}
+  else if(A==='wheel'){R(hx-2,hy2-3,6,1,'#2a2a2a');R(hx-2,hy2+2,6,1,'#2a2a2a');R(hx-2,hy2-3,1,6,'#2a2a2a');R(hx+3,hy2-3,1,6,'#2a2a2a')}
+  else if(A==='letter'||A==='ticket'){R(hx-1,hy2-2,5,4,'#f4f0e0');R(hx,hy2-1,3,1,'#c03a2a')}
+  else if(A==='skewer'){R(hx+1,hy2-7,1,9,'#c0a070');R(hx,hy2-7,3,4,'#c03a2a')}
+  else if(A==='fan'){R(hx-2,hy2-5,6,4,'#ff3a6a');R(hx,hy2-1,2,2,'#8a5a2a')}
+  else if(A==='incense'){R(hx+1,hy2-7,1,8,'#c08a4a');R(hx+1,hy2-8,1,1,'#ff5a2a')}
+  else if(A==='spatula'){R(hx+1,hy2-6,1,7,'#5a3a1a');R(hx-1,hy2-9,4,3,'#c0c8d0')}
+  else if(A==='keyboard'){R(hx-3,hy2-1,7,3,'#2a2a3a');R(hx-2,hy2,5,1,'#7ad0ff')}
+  else if(A==='bat'){R(hx+1,hy2-11,2,12,'#c89a5a');R(hx+1,hy2-12,2,2,'#e0b070')}
+  else if(A==='whistle'){R(hx,hy2-1,3,2,'#c0c8d8')}
+  else if(A==='hose'){R(hx-1,hy2-1,5,2,'#c02a2a');R(hx+4,hy2-1,2,2,'#c0c0c0')}
+  else if(A==='syringe'){R(hx,hy2-4,2,5,'#e0f4ff');R(hx,hy2-6,1,2,'#c0c0c0')}
+  else if(A==='wand'){R(hx+1,hy2-6,1,7,'#1a1a1a');R(hx+1,hy2-7,1,1,'#fff')}
+  else if(A==='board'){R(hx-5,hy2+7,10,1,'#e04a2a');R(hx-4,hy2+8,1,1,'#1a1a1a');R(hx+3,hy2+8,1,1,'#1a1a1a')}
+  else if(A==='saber'){R(hx+1,hy2-9,1,9,'#e0e0f0');R(hx,hy2,3,1,'#ffd040')}
+  else if(A==='guitar'){R(hx-3,hy2-1,5,5,'#e02a2a');R(hx+1,hy2-8,1,8,'#3a2414');R(hx-2,hy2+1,2,1,'#1a1a1a')}
+  else if(A==='umbrella'){R(hx+1,hy2-10,1,11,'#3a3a3a');R(hx-4,hy2-12,11,2,'#3a6ad0');R(hx-2,hy2-13,7,1,'#3a6ad0')}
+  else if(A==='dragon'){R(hx+1,hy2-6,1,8,'#8a5a2a');R(hx-1,hy2-10,6,5,'#e02a2a');R(hx+3,hy2-9,2,1,'#ffd040');R(hx,hy2-6,5,1,'#fff')}
+  else if(A==='cannon'){R(hx-2,hy2-3,7,4,'#5a6a88');R(hx+4,hy2-2,2,2,'#2a2a2a')}
+  else if(A==='clock'){R(hx-2,hy2-2,5,5,'#ffd040');R(hx-1,hy2-1,3,3,'#fff');R(hx,hy2-1,1,2,'#1a1a1a')}
+  else if(A==='vac'){R(hx+1,hy2-2,1,8,'#8a90a8');R(hx-1,hy2+6,5,2,'#3a3a4a')}
   else if(A==='ray'){R(hx,hy2-1,5,2,'#c0c8e0');R(hx+4,hy2-2,2,4,'#7ae0ff');R(hx+1,hy2+1,1,2,'#8a90b0')}
 }
 /* 擂台背景（每個場地快取一張） */
@@ -8939,18 +9121,18 @@ const brawl={id:'brawl',cat:'act',endless:true,name:'怪咖擂台',color:'#ff7a3
     const GY=()=>A.H-200;const KZ=()=>clamp(A.H/640,1,1.45);
     const dir=u=>u.side?-1:1;
     const say=(u,s,col)=>PX.txt(u.x,GY()-80*u.sz*KZ(),s,col||'#fff',16);
-    const atkOf=u=>{let a=u.atk*u.bm*u.db;const p=u.d.p;if(p.low&&u.hp<u.mhp*.3)a*=1+p.low;if(p.night&&night)a*=1.35;if(p.stack)a*=1+Math.min(.3,u.stk*.02);if(u.pers==='berserk'&&u.hp<u.mhp*.4)a*=1.5;if(u.boss&&u.bbuf)a*=u.bbuf;return a};
+    const atkOf=u=>{let a=u.atk*u.bm*u.db;const p=u.d.p;if(p.low&&u.hp<u.mhp*.3)a*=1+p.low;if(p.night&&night)a*=1.35;if(p.stack)a*=1+Math.min(.3,u.stk*.02);if(u.pers==='berserk'&&u.hp<u.mhp*.4)a*=1.5;if(p.full&&u.hp>u.mhp*.7)a*=1+p.full;if(p.day&&!night)a*=1-p.day;if(u.boss&&u.bbuf)a*=u.bbuf;return a};
     function hurt(src,t,amt,o){o=o||{};if(!t||!t.alive||t.ko)return 0;
       if(t.inv>0){say(t,'閃開！','#9fe8ff');if(t.ctr&&src&&src.alive&&!o.ctr){hurt(t,src,atkOf(t)*t.ctr,{ctr:1,melee:1});PX.txt(src.x,GY()-100,'反擊！','#ffd447',18)}return 0}
       if(!o.ctr&&!o.env&&A.t-t.ga<.5&&!(t.side===0&&auto)){t.ga=-9;t.rage=Math.min(100,t.rage+30);if(src&&o.melee&&Math.abs(src.x-t.x)<120){src.stun=Math.max(src.stun,src.d.p.heavy?.6:1.2);src.wind=null}PX.ring(t.x,GY()-40,'#ffd447',60);PX.txt(t.x,GY()-110,'完美格擋！','#ffd447',22);slow=.35;if(t.side===0){sv.perf++;res&&0}[880,1320].forEach((f2,k)=>beep(f2,.12,'square',.05,k*.06));return 0}
       if(src&&o.basic&&t.d.p.eva&&Math.random()<t.d.p.eva){say(t,'MISS','#9fe8ff');return 0}
       if(src&&src.blind>0&&o.basic&&Math.random()<.5){say(t,'MISS','#9aa7c0');return 0}
-      let a=amt*(1-(t.d.p.arm||0));if(t.sh>0){const b=Math.min(t.sh,a);t.sh-=b;a-=b;if(t.rf&&src&&!o.ctr&&!o.env)hurt(t,src,b*t.rf,{ctr:1})}
+      let a=amt*(1-(t.d.p.arm||0));if(src&&o.basic&&src.d.p.crit&&Math.random()<src.d.p.crit){a*=2;PX.txt(t.x,GY()-130,'爆擊！','#ff5a5a',16)}if(src&&src.d.p.bully&&t.stun>0)a*=1+src.d.p.bully;if(o.bomb&&t.d.p.fire)a*=1-t.d.p.fire;if(t.sh>0){const b=Math.min(t.sh,a);t.sh-=b;a-=b;if(t.rf&&src&&!o.ctr&&!o.env)hurt(t,src,b*t.rf,{ctr:1})}
       if(a<=0){PX.txt(t.x,GY()-90,'擋下','#9fe8ff',14);return 0}
       t.hp-=a;t.fl=.12;if(t.d.p.stack)t.stk++;
       if(src){src.rage=Math.min(100,src.rage+a/t.mhp*60);if(o.ls)src.hp=Math.min(src.mhp,src.hp+a*o.ls)}t.rage=Math.min(100,t.rage+a/t.mhp*80*(t.d.p.rage||1));
       if(o.st&&!t.d.p.heavy||o.st&&t.d.p.heavy)t.stun=Math.max(t.stun,(o.st||0)*(t.d.p.heavy?.5:1)),t.wind=null;
-      if(o.kb&&!t.d.p.heavy)t.kb=(src?dir(src):1)*o.kb*(ar===4?1.7:1);
+      if(o.kb&&!t.d.p.heavy){t.kb=(src?dir(src):1)*o.kb*(ar===4?1.7:1);t.kbs=src}
       if(!t.d.p.heavy){if(o.up){t.vy=-o.up;t.ay=t.ay||0;say(t,'飛起來了！','#ffd447')}else if(t.ay<-6&&src&&!o.env){t.vy=Math.min(t.vy||0,-220);PX.txt(t.x,GY()-120,'空中追打！','#ff8ad0',15)}}
       if(o.dot){t.dot=o.dot*atkOf(src)/4;t.dotT=4}
       if(o.slip&&Math.random()<o.slip){t.stun=Math.max(t.stun,.6);say(t,'滑倒！','#9fe8ff')}
@@ -8958,7 +9140,7 @@ const brawl={id:'brawl',cat:'act',endless:true,name:'怪咖擂台',color:'#ff7a3
       if(o.big)shk=Math.max(shk,6);
       if(t.hp<=0)die(t);return a}
     function die(u){if(u.rev){u.rev=0;u.hp=u.mhp*.4;say(u,'復活了！','#8cff8a');PX.ring(u.x,GY()-40,'#8cff8a',50);return}
-      u.hp=0;u.ko=1;u.pose='ko';u.wind=null;beep(180,.25,'sawtooth',.06);PX.burst(u.x,GY()-30,'#ffd447',16,200,4)}
+      {const k=U(1-u.side);if(k&&!k.ko&&k.d.p.loot){k.hp=Math.min(k.mhp,k.hp+k.mhp*k.d.p.loot);PX.txt(k.x,GY()-110,'掠奪！','#ffd447',16)}}u.hp=0;u.ko=1;u.pose='ko';u.wind=null;beep(180,.25,'sawtooth',.06);PX.burst(u.x,GY()-30,'#ffd447',16,200,4)}
     const pos=u=>u.x;
     function basic(u){const b=BRBA[u.d.k]||{t:u.rg>80?'p':'m'},t=foeOf(u);if(!t||t.ko)return;u.nb=(u.nb||0)+1;const ev=b.every&&u.nb%b.every===0,K=KZ(),gy=GY();let a=atkOf(u)*(b.m||1);
       u.pose='atk';u.pT=.2;
@@ -8966,7 +9148,8 @@ const brawl={id:'brawl',cat:'act',endless:true,name:'怪咖擂台',color:'#ff7a3
         if(b.fx==='wide'||b.fx==='slam')MIN.forEach(m=>{const dd=(m.x-u.x)*dir(u);if(m.side!==u.side&&m.hp>0&&dd>-10&&dd<(b.w||60)*K+30)hitMin(m,a*.7)});
         else if(hm){hitMin(hm,a);SW.push({x:hm.x,y:gy-20*K,d:dir(u),fx:b.fx,c:b.c,t:.22,mt:.22,w:b.w});beep(240,.04,'square',.03);return}
         if(Math.abs(t.x-u.x)>u.rg+70*K)return;
-        const o={melee:1,basic:1,ls:b.ls||(u.d.p.night&&night?.15:0),slip:u.d.p.slip};let m=1;
+        const o={melee:1,basic:1,ls:b.ls||u.d.p.ls||(u.d.p.night&&night?.15:0),slip:u.d.p.slip};let m=1;if(u.d.p.hop&&!(u.ay<0)){u.vy=-260;u.ay=-1}
+        if(b.evkb&&ev){m=b.m2;o.kb=b.evkb;o.big=1;say(u,'全力揮棒！','#ffd447')}
         if(b.trip&&Math.random()<b.trip){o.st=.4;say(t,'絆倒！','#ffd447')}
         if(b.st&&ev)o.st=b.st;if(b.kb)o.kb=b.kb;
         if(b.fx==='jab'){u.cmb=(u.cmb||0)%3+1;if(u.cmb===3){m=1.6;o.kb=120;o.big=1}else m=.8}
@@ -8979,9 +9162,10 @@ const brawl={id:'brawl',cat:'act',endless:true,name:'怪咖擂台',color:'#ff7a3
         if(b.fx==='slam'){PX.burst(sx,gy-4,'#c8a880',10,160,3);shk=Math.max(shk,2)}
         beep(b.fx==='slam'||b.fx==='grab'?160:240,.05,'square',.035);return}
       if(b.t==='z'){BOLT.push({x1:u.x,x2:t.x,t:.15});hurt(u,t,a,{basic:1,st:Math.random()<b.ch?b.st:0});beep(1400,.04,'sawtooth',.03);return}
-      if(b.t==='b'){BEAM.push({x1:u.x+dir(u)*24*K,x2:t.x,y:gy-40*K,t:.18,c:b.c});hurt(u,t,a,{basic:1});beep(1800,.05,'sine',.03);return}
+      if(b.t==='b'){BEAM.push({x1:u.x+dir(u)*24*K,x2:t.x,y:gy-40*K,t:.18,c:b.c});hurt(u,t,a,{basic:1});if(b.zone&&ev)ZN.push({x:t.x,w:56*K,k:b.zone,side:u.side,src:u,t:5,mt:5});beep(1800,.05,'sine',.03);return}
       const y0=gy-40*K,sp=b.sp||420,T2=Math.max(.15,Math.abs(t.x-u.x)/sp);
-      PR.push({x:u.x+dir(u)*20,y:y0,vx:dir(u)*sp,vy:b.arc?-900*T2/2:0,g:b.arc?900:0,bounce:b.bounce?2:0,pk:b.pk,rot:0,side:u.side,src:u,dmg:a,basic:1,pierce:b.pierce,hit:[],zone:b.zone&&ev?b.zone:0,c:'#fff',r:5});beep(520,.04,'triangle',.03)}
+      const mkP=dy=>PR.push({x:u.x+dir(u)*20,y:y0+dy,vx:dir(u)*sp,vy:b.arc?-900*T2/2:0,g:b.arc?900:0,bounce:b.bounce?2:0,pk:b.pk,rot:0,side:u.side,src:u,dmg:a,basic:1,pierce:b.pierce,hit:[],zone:b.zone&&ev?b.zone:0,st:b.st&&ev?b.st:0,kb:b.pull&&ev?-170:b.kb||0,dot:b.dot,heal:b.heal,c:'#fff',r:5});
+      mkP(0);if(b.dbl&&ev)u.q.push({t:.1,fn:()=>mkP(-10)});beep(520,.04,'triangle',.03)}
     function strike(u,sk,mul){const t=foeOf(u);if(!t)return;if(sk&&(sk.dash||Math.abs(t.x-u.x)>u.rg+40&&u.rg<80)){u.x=t.x-dir(u)*(Math.min(u.rg,50)+14*t.sz)*KZ();PX.burst(u.x,GY()-10,'#ffffff',8,120,3)}
       const n=sk?sk.h||1:1;for(let i=0;i<n;i++)u.q.push({t:i*.13,fn:()=>{const tt=foeOf(u);if(!tt||!u.alive||u.ko)return;u.pose='atk';u.pT=.12;
         if(u.rg<80&&Math.abs(tt.x-u.x)>u.rg+60*tt.sz){const m=nearMin(u);if(m)hitMin(m,atkOf(u)*(sk?sk.v:1));return}
@@ -9007,13 +9191,13 @@ const brawl={id:'brawl',cat:'act',endless:true,name:'怪咖擂台',color:'#ff7a3
     const BOLT=[],SW=[],ZN=[],BEAM=[];
     const isBig=(sk,ult)=>ult||sk.big||sk.t==='bomb'||sk.t==='chain'||(sk.t==='hit'&&sk.v*(sk.h||1)>=2.4);
     function use(u,i){/* i:0-2 技能、3 大招 */if(!u||!u.alive||u.ko||u.stun>0||u.wind)return false;
-      if(i===3){if(u.rage<100)return false;u.rage=0;const sk=u.d.ul;u.wind={t:u.side?.7:.35,sk,ult:1};say(u,sk.n+'！','#ff8ad0');return true}
+      if(i===3){if(u.rage<100)return false;u.rage=0;const sk=u.d.ul;u.wind={t:(u.side?.7:.35)*(foeOf(u)&&foeOf(u).d.p.silent?.7:1),sk,ult:1,hid:u.d.p.silent};say(u,sk.n+'！','#ff8ad0');return true}
       if(u.cd[i]>0)return false;const sk=i===9?u.extra:u.d.sk[i];u.cd[i]=sk.cd*u.cdm*(u.boss&&u.bfast||1);
-      if(isBig(sk)&&!['guard','dodge','heal','buff'].includes(sk.t)){u.wind={t:u.side?.65:.3,sk};say(u,sk.n,'#ffb0b0')}else{exec(u,sk);if(u.side===1&&!['guard','dodge','heal'].includes(sk.t))say(u,sk.n,'#ffb0b0')}return true}
+      if(isBig(sk)&&!['guard','dodge','heal','buff'].includes(sk.t)){u.wind={t:(u.side?.65:.3)*(foeOf(u)&&foeOf(u).d.p.silent?.7:1),sk,hid:u.d.p.silent};say(u,sk.n,'#ffb0b0')}else{exec(u,sk);if(u.side===1&&!['guard','dodge','heal'].includes(sk.t))say(u,sk.n,'#ffb0b0')}return true}
     /* AI：敵方（玩家開自動也用，但不會完美格擋） */
     function ai(u,dt){if(!u.alive||u.ko||u.stun>0||u.wind)return;u.aiT=(u.aiT||0)-dt;if(u.aiT>0)return;u.aiT=.25;const t=foeOf(u);if(!t)return;const p=u.side?u.pers:'auto',sk=u.d.sk,rd=i=>u.cd[i]<=0;
       const def=sk.map((x,i)=>['guard','dodge'].includes(x.t)?i:-1).filter(i=>i>=0);
-      if(t.wind&&u.reacted!==t.wind){u.reacted=t.wind;const pr=u.side?(p==='turtle'?.85:p==='sly'?.9:p==='brute'?.15:react):.5;if(Math.random()<pr){const i=def.find(rd);if(i!=null){const tl=t.wind.t;u.q.push({t:Math.max(0,tl-.25-Math.random()*.15),fn:()=>use(u,i)});return}}}
+      if(t.wind&&!t.wind.hid&&u.reacted!==t.wind){u.reacted=t.wind;const pr=u.side?(p==='turtle'?.85:p==='sly'?.9:p==='brute'?.15:react):.5;if(Math.random()<pr){const i=def.find(rd);if(i!=null){const tl=t.wind.t;u.q.push({t:Math.max(0,tl-.25-Math.random()*.15),fn:()=>use(u,i)});return}}}
       const hi=sk.findIndex(x=>x.t==='heal');if(hi>=0&&rd(hi)&&u.hp<u.mhp*(p==='medic'?.6:.45)){use(u,hi);return}
       const tDef=def.length===0||t.d.sk.every((x,i)=>!['guard','dodge'].includes(x.t)||t.cd[i]>0)||t.stun>0;
       if(u.rage>=100&&(p!=='sly'||tDef||Math.random()<.2)){use(u,3);return}
@@ -9023,8 +9207,8 @@ const brawl={id:'brawl',cat:'act',endless:true,name:'怪咖擂台',color:'#ff7a3
         if(p==='sly'&&!tDef&&Math.random()<.7)continue;if(p==='turtle'&&Math.random()<.35)continue;use(u,i);return}
       if(p==='turtle'&&t.rage>80){const i=def.find(rd);if(i!=null)use(u,i)}}
     function swapTo(j){if(swapCd>0||j===act[0])return;const n=T[0][j];if(!n||!n.alive||n.ko)return;const o=U(0);if(o&&!o.ko&&(o.wind||o.stun>0))return;
-      n.x=o?o.x:70;act[0]=j;swapCd=6;n.wind=null;const t=foeOf(n);if(t&&Math.abs(t.x-n.x)<140)hurt(n,t,atkOf(n)*1.2,{melee:1,kb:120,big:1});say(n,'換我上！','#ffd447');beep(880,.1,'square',.05)}
-    function next(s){const i=T[s].findIndex(u=>!u.ko);if(i<0)return false;act[s]=i;const u=T[s][i];u.x=s?360:40;say(u,s?(u.boss?u.boss.n+' 登場！':'下一位！'):'換我上！','#ffd447');return true}
+      n.x=o?o.x:70;if(o&&o.d.p.tag)n.hp=Math.min(n.mhp,n.hp+n.mhp*o.d.p.tag);act[0]=j;swapCd=6;n.wind=null;const t=foeOf(n);if(t&&Math.abs(t.x-n.x)<140)hurt(n,t,atkOf(n)*1.2,{melee:1,kb:120,big:1});say(n,'換我上！','#ffd447');beep(880,.1,'square',.05)}
+    function next(s){const i=T[s].findIndex(u=>!u.ko);if(i<0)return false;const pv=T[s][act[s]];act[s]=i;const u=T[s][i];if(pv&&pv.d.p.tag)u.hp=Math.min(u.mhp,u.hp+u.mhp*pv.d.p.tag);u.x=s?360:40;say(u,s?(u.boss?u.boss.n+' 登場！':'下一位！'):'換我上！','#ffd447');return true}
     function finish(win,why){if(res)return;const kill=T[1].filter(u=>u.ko).length,frac=T[1].reduce((a,u)=>a+(1-Math.max(0,u.hp)/u.mhp),0)/T[1].length;
       const s=brLoad();let earn,txt;if(win){earn=Math.round((40+12*f)*(boss?2.5:1));s.coin+=earn;s.wins++;s.ls=0;let tk=0;if(s.wins%3===0)tk++;if(boss)tk++;s.tk+=tk;s.fl=f+1;s.best=Math.max(s.best,s.fl);
         const lost=T[0].filter(u=>u.ko).length;txt=`${why||''}拿到 🪙 ${earn}${tk?`、🎟 ${tk} 張轉盤券`:''}。下一層：第 ${s.fl+1} 層${(s.fl%10===9)?'（頭目！）':''}${BRSLOT.includes(s.fl)&&s.fl?`。隊伍可以多帶一位了！`:''}`;res={ok:1,stars:lost===0&&U(0).hp>U(0).mhp*.5?3:2}}
@@ -9057,9 +9241,9 @@ const brawl={id:'brawl',cat:'act',endless:true,name:'怪咖擂台',color:'#ff7a3
           u.blind=Math.max(0,u.blind-dt);if(u.shT>0){u.shT-=dt;if(u.shT<=0){u.sh=0;u.rf=0}}if(u.bT>0){u.bT-=dt;if(u.bT<=0)u.bm=1}if(u.dbT>0){u.dbT-=dt;if(u.dbT<=0)u.db=1}if(u.spT>0){u.spT-=dt;if(u.spT<=0)u.sp=1}
           if(u.dotT>0){u.dotT-=dt;u.hp-=u.dot*dt;if(u.hp<=0){die(u);continue}}
           for(let i=u.q.length-1;i>=0;i--){const q=u.q[i];q.t-=dt;if(q.t<=0){u.q.splice(i,1);q.fn()}}
-          if(u.slT>0)u.slT-=dt;
+          if(u.slT>0)u.slT-=dt;if(u.d.p.regen&&u.hp<u.mhp)u.hp=Math.min(u.mhp,u.hp+u.mhp*u.d.p.regen*dt);
           if(u.vy||u.ay<0){u.vy+=1500*dt;u.ay=(u.ay||0)+u.vy*dt;u.stun=Math.max(u.stun,.05);if(u.ay>=0){u.ay=0;u.vy=0;PX.burst(u.x,GY()-4,'#d8c8a8',10,140,3);shk=Math.max(shk,3);beep(120,.08,'sawtooth',.04)}}
-          if(u.kb){u.x+=u.kb*dt;u.kb*=Math.pow(.02,dt);if(Math.abs(u.kb)<8)u.kb=0;if((u.x<=24||u.x>=376)&&Math.abs(u.kb)>130){hurt(null,u,u.mhp*.05,{env:1});u.kb*=-.35;u.x=clamp(u.x,25,375);say(u,'撞牆！','#ff9f40');shk=Math.max(shk,5);PX.burst(u.x,GY()-40,'#ffffff',10,160,3)}}
+          if(u.kb){u.x+=u.kb*dt;u.kb*=Math.pow(.02,dt);if(Math.abs(u.kb)<8)u.kb=0;if((u.x<=24||u.x>=376)&&Math.abs(u.kb)>130){hurt(null,u,u.mhp*.05*(u.kbs&&u.kbs.d.p.wall?2:1),{env:1});u.kb*=-.35;u.x=clamp(u.x,25,375);say(u,'撞牆！','#ff9f40');shk=Math.max(shk,5);PX.burst(u.x,GY()-40,'#ffffff',10,160,3)}}
           u.x=clamp(u.x,24,376);
           /* 頭目階段 */
           if(u.boss&&u.boss.ph[u.ph]&&u.hp<u.mhp*u.boss.ph[u.ph].at){const P=u.boss.ph[u.ph++];say(u,P.say,'#ff8a8a');PX.ring(u.x,GY()-50,'#ff5a6e',80);shk=Math.max(shk,8);
@@ -9080,14 +9264,14 @@ const brawl={id:'brawl',cat:'act',endless:true,name:'怪咖擂台',color:'#ff7a3
           const t=U(1-p.side);let hitM=null;if(p.hit)for(const m of MIN)if(m.side!==p.side&&m.hp>0&&Math.abs(m.x-p.x)<12&&!p.lo&&!p.hit.includes(m)){hitM=m;break}
           if(!p.hit)for(const m of MIN)if(m.side!==p.side&&m.hp>0&&Math.abs(m.x-p.x)<12&&!p.lo){hitM=m;break}
           if(hitM){hitMin(hitM,p.dmg);if(p.pierce){p.hit.push(hitM)}else{PR.splice(i,1);continue}}
-          if(t&&!t.ko&&Math.abs(t.x-p.x)<16*t.sz*KZ()&&p.y>GY()-95*t.sz*KZ()+(t.ay||0)){PR.splice(i,1);hurt(p.src,t,p.dmg,{st:p.st,dot:p.dot,big:p.big,basic:p.basic,melee:Math.abs(p.src.x-t.x)<120});if(p.zone)ZN.push({x:t.x,w:56*KZ(),k:p.zone,side:p.side,src:p.src,t:5,mt:5});continue}
+          if(t&&!t.ko&&Math.abs(t.x-p.x)<16*t.sz*KZ()&&p.y>GY()-95*t.sz*KZ()+(t.ay||0)){PR.splice(i,1);hurt(p.src,t,p.dmg,{st:p.st,dot:p.dot,kb:p.kb,big:p.big,basic:p.basic,melee:Math.abs(p.src.x-t.x)<120});if(p.heal)p.src.hp=Math.min(p.src.mhp,p.src.hp+p.src.mhp*p.heal);if(p.zone)ZN.push({x:t.x,w:56*KZ(),k:p.zone,side:p.side,src:p.src,t:5,mt:5});continue}
           if(p.x<-20||p.x>420)PR.splice(i,1)}
         for(let i=SW.length-1;i>=0;i--){SW[i].t-=dt;if(SW[i].t<=0)SW.splice(i,1)}
         for(let i=BEAM.length-1;i>=0;i--){BEAM[i].t-=dt;if(BEAM[i].t<=0)BEAM.splice(i,1)}
-        for(let i=ZN.length-1;i>=0;i--){const z=ZN[i];z.t-=dt;if(z.t<=0){ZN.splice(i,1);continue}const u=U(1-z.side);if(!u||u.ko||Math.abs(u.x-z.x)>z.w/2||(u.ay||0)<-6)continue;
+        for(let i=ZN.length-1;i>=0;i--){const z=ZN[i];z.t-=dt;if(z.t<=0){ZN.splice(i,1);continue}const u=U(1-z.side);if(!u||u.ko||Math.abs(u.x-z.x)>z.w/2||(u.ay||0)<-6||u.d.p.float)continue;
           if(z.k==='water'){if(!(u.slT>0)&&!u.d.p.heavy){u.slT=2;u.stun=Math.max(u.stun,.5);u.wind=null;say(u,'踩到水滑倒！','#9fe8ff')}}
-          else{u.hp-=atkOf(z.src)*.35*dt;u.fT=(u.fT||0)+dt;if(u.fT>.5){u.fT=0;PX.txt(u.x,GY()-80,'燙！','#ff9f40',13)}if(u.hp<=0)die(u)}}
-        for(let i=BM.length-1;i>=0;i--){const b=BM[i];b.t-=dt;if(b.t<=0){BM.splice(i,1);PX.burst(b.x,GY()-10,'#ff9f40',22,240,5);PX.ring(b.x,GY()-10,'#ffd447',b.r);beep(90,.25,'sawtooth',.07);shk=Math.max(shk,5);const t=U(1-b.side);if(t&&Math.abs(t.x-b.x)<b.r)hurt(b.src,t,b.dmg,{big:1,kb:dir(b.src)*0+(t.x>b.x?1:-1)*120*dir(b.src)});MIN.forEach(m=>{if(m.side!==b.side&&Math.abs(m.x-b.x)<b.r)hitMin(m,b.dmg*.6)})}}
+          else{u.hp-=atkOf(z.src)*.35*dt*(1-(u.d.p.fire||0));u.fT=(u.fT||0)+dt;if(u.fT>.5){u.fT=0;PX.txt(u.x,GY()-80,'燙！','#ff9f40',13)}if(u.hp<=0)die(u)}}
+        for(let i=BM.length-1;i>=0;i--){const b=BM[i];b.t-=dt;if(b.t<=0){BM.splice(i,1);PX.burst(b.x,GY()-10,'#ff9f40',22,240,5);PX.ring(b.x,GY()-10,'#ffd447',b.r);beep(90,.25,'sawtooth',.07);shk=Math.max(shk,5);const t=U(1-b.side);if(t&&Math.abs(t.x-b.x)<b.r)hurt(b.src,t,b.dmg,{big:1,bomb:1,kb:dir(b.src)*0+(t.x>b.x?1:-1)*120*dir(b.src)});MIN.forEach(m=>{if(m.side!==b.side&&Math.abs(m.x-b.x)<b.r)hitMin(m,b.dmg*.6)})}}
         for(let i=BOLT.length-1;i>=0;i--){BOLT[i].t-=dt;if(BOLT[i].t<=0)BOLT.splice(i,1)}
         /* 板凳回血 */
         for(const s of [0,1])T[s].forEach((u,j)=>{if(j!==act[s]&&!u.ko)u.hp=Math.min(u.mhp,u.hp+u.mhp*.03*dt)});
@@ -9106,7 +9290,7 @@ const brawl={id:'brawl',cat:'act',endless:true,name:'怪咖擂台',color:'#ff7a3
           c.scale(dir(u)*s,s);c.translate(-8,-24);brFig(c,u.d.lk,u.ko?'ko':u.pose,((u.wT||0)*7|0)%2,u.fl>0);c.restore();
           if(u.sh>0&&!u.ko){c.strokeStyle='#9fe8ffcc';c.lineWidth=3;c.beginPath();c.arc(u.x,gy-36*u.sz*KZ(),40*u.sz*KZ(),0,7);c.stroke();c.fillStyle='#9fe8ff22';c.fill()}
           if(u.stun>0&&!u.ko){for(let k=0;k<3;k++){const a=A.t*5+k*2.1;D.tx(c,'★',u.x+Math.cos(a)*18,gy-80*u.sz*KZ()+Math.sin(a)*5,12,'#ffd447')}}
-          if(u.wind&&!u.ko){const big=u.side===1;D.ci(c,u.x,gy-92*u.sz*KZ(),big?15:12,big?'#ff3a3a':'#ffb040');D.tx(c,'！',u.x,gy-92*u.sz*KZ(),big?20:16,'#fff');if(big){c.strokeStyle='#ff3a3a';c.lineWidth=3;c.beginPath();c.arc(u.x,gy-92*u.sz*KZ(),22,-Math.PI/2,-Math.PI/2+Math.PI*2*(u.wind.t/.7));c.stroke()}}
+          if(u.wind&&!u.ko&&!u.wind.hid){const big=u.side===1;D.ci(c,u.x,gy-92*u.sz*KZ(),big?15:12,big?'#ff3a3a':'#ffb040');D.tx(c,'！',u.x,gy-92*u.sz*KZ(),big?20:16,'#fff');if(big){c.strokeStyle='#ff3a3a';c.lineWidth=3;c.beginPath();c.arc(u.x,gy-92*u.sz*KZ(),22,-Math.PI/2,-Math.PI/2+Math.PI*2*(u.wind.t/.7));c.stroke()}}
           if(u.blind>0)D.tx(c,'💨',u.x,gy-70*u.sz*KZ(),18,'#fff');if(u.db<1)D.tx(c,'⬇',u.x+18,gy-70*u.sz*KZ(),14,'#c0a0ff');if(u.bm>1)D.tx(c,'⬆',u.x-18,gy-70*u.sz*KZ(),14,'#ffb0d0')}
         for(const p of PR){if(p.ic&&p.r>6){D.tx(c,p.ic,p.x,p.y,22,'#fff');continue}if(p.pk){brProj(c,p);continue}c.fillStyle=p.c;c.fillRect(p.x-p.r,p.y-p.r/2,p.r*2,p.r)}
         for(const w of SW)brSwoosh(c,w,gy);
@@ -9124,7 +9308,7 @@ const brawl={id:'brawl',cat:'act',endless:true,name:'怪咖擂台',color:'#ff7a3
         if(ar===1||night)D.tx(c,night?'🌙':'☀️',200,62,16,'#fff');
         /* 下方技能列 */
         const P0=U(0);c.fillStyle='#0b0f1ee6';c.fillRect(0,H-180,400,180);c.fillStyle='#ffffff12';c.fillRect(0,H-180,400,2);
-        if(P0){const by=H-118;[0,1,2].forEach(i=>{const bx=[62,150,238][i],sk=P0.d.sk[i],cd=Math.max(0,P0.cd[i]),rdy=cd<=0&&!P0.ko&&P0.stun<=0&&!P0.wind;const isDef=['guard','dodge'].includes(sk.t),alert=isDef&&rdy&&U(1)&&U(1).wind;
+        if(P0){const by=H-118;[0,1,2].forEach(i=>{const bx=[62,150,238][i],sk=P0.d.sk[i],cd=Math.max(0,P0.cd[i]),rdy=cd<=0&&!P0.ko&&P0.stun<=0&&!P0.wind;const isDef=['guard','dodge'].includes(sk.t),alert=isDef&&rdy&&U(1)&&U(1).wind&&!U(1).wind.hid;
             D.ci(c,bx,by,36,rdy?(alert?'#ffd447':isDef?'#2a6a9a':sk.t==='heal'?'#2a8a4a':'#9a3a3a'):'#2a3040');if(alert){c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(bx,by,40+Math.sin(A.t*20)*3,0,7);c.stroke()}
             if(cd>0){c.fillStyle='#000000aa';c.beginPath();c.moveTo(bx,by);c.arc(bx,by,36,-Math.PI/2,-Math.PI/2+Math.PI*2*cd/(sk.cd*P0.cdm));c.fill()}
             D.tx(c,sk.ic,bx,by-6,26,'#fff');D.tx(c,cd>0?Math.ceil(cd)+'':sk.n,bx,by+50,cd>0?14:11,cd>0?'#9aa7c0':'#fff')});
@@ -9147,6 +9331,17 @@ function brProj(c,p){c.save();c.translate(p.x,p.y);const d=p.vx<0?-1:1;
   else if(p.pk==='star'){c.rotate(p.rot*1.6);c.fillStyle='#c8d0e0';c.beginPath();for(let k=0;k<8;k++){const r=k%2?2.5:9,a=k*Math.PI/4;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.fill();c.fillStyle='#2a2a3a';c.fillRect(-1.5,-1.5,3,3)}
   else if(p.pk==='banana'){c.rotate(p.rot);c.strokeStyle='#ffe040';c.lineWidth=5;c.lineCap='round';c.beginPath();c.arc(0,0,8,.3,2.6);c.stroke();c.fillStyle='#6a4a1a';c.fillRect(6,-1,3,3)}
   else if(p.pk==='oil'){c.fillStyle='#ffb040';c.beginPath();c.ellipse(0,0,8,5,0,0,7);c.fill();c.fillStyle='#ff7a2a';c.beginPath();c.arc(-d*9,2,3,0,7);c.arc(-d*15,4,2,0,7);c.fill();c.fillStyle='#fff6';c.fillRect(-3,-3,4,2)}
+  else if(p.pk==='pearl'){c.fillStyle='#3a2414';c.beginPath();c.arc(0,0,5,0,7);c.fill();c.fillStyle='#fff8';c.fillRect(-2,-3,2,2)}
+  else if(p.pk==='letter'||p.pk==='ticket'){c.rotate(Math.sin(p.rot)*.4);c.fillStyle=p.pk==='letter'?'#f4f0e0':'#ffe8a0';c.fillRect(-8,-5,16,10);c.strokeStyle=p.pk==='letter'?'#c03a2a':'#3a3a3a';c.lineWidth=1.5;c.beginPath();c.moveTo(-8,-5);c.lineTo(0,1);c.lineTo(8,-5);c.stroke()}
+  else if(p.pk==='moon'){c.rotate(p.rot);c.fillStyle='#c0302a';c.beginPath();c.arc(0,0,7,0,Math.PI);c.fill()}
+  else if(p.pk==='key'){c.rotate(p.rot*.5);c.fillStyle='#e8e8f0';c.fillRect(-5,-5,10,10);c.fillStyle='#3a3a4a';c.fillRect(-2,-2,4,4)}
+  else if(p.pk==='pill'){c.rotate(p.rot);c.fillStyle='#ff6a8a';c.fillRect(-6,-3,6,6);c.fillStyle='#fff';c.fillRect(0,-3,6,6)}
+  else if(p.pk==='card'){c.rotate(p.rot*1.3);c.fillStyle='#fff';c.fillRect(-5,-7,10,14);c.fillStyle='#e02a2a';c.fillRect(-2,-2,4,4)}
+  else if(p.pk==='wrap'){c.strokeStyle='#d8ccb0';c.lineWidth=4;c.beginPath();c.moveTo(-d*22,Math.sin(p.rot)*4);c.quadraticCurveTo(-d*10,-6,0,0);c.stroke()}
+  else if(p.pk==='note'){c.fillStyle='#ffd447';c.beginPath();c.arc(-3,4,4,0,7);c.fill();c.fillRect(0,-8,2,12);c.fillRect(0,-8,7,2);c.globalAlpha=.4;c.strokeStyle='#ffd447';c.beginPath();c.arc(-d*6,0,12,-1,1);c.stroke()}
+  else if(p.pk==='wisp'){c.fillStyle='#9fe8ff88';c.beginPath();c.arc(0,0,9+Math.sin(p.rot)*2,0,7);c.fill();c.fillStyle='#e8f8ff';c.beginPath();c.arc(0,0,4,0,7);c.fill()}
+  else if(p.pk==='wind'){c.rotate(p.rot);c.strokeStyle='#dff4ff';c.lineWidth=2.5;c.beginPath();for(let k=0;k<3;k++)c.arc(0,0,4+k*4,k,k+3.5);c.stroke()}
+  else if(p.pk==='shell'){c.rotate(Math.atan2(p.vy||0,p.vx));c.fillStyle='#5a6a48';c.fillRect(-8,-4,14,8);c.fillStyle='#c0302a';c.fillRect(6,-4,3,8)}
   else if(p.pk==='yarn'){c.rotate(p.rot*.6);c.fillStyle='#ff5a8a';c.beginPath();c.arc(0,0,8,0,7);c.fill();c.strokeStyle='#ffc0d8';c.lineWidth=1.5;c.beginPath();c.moveTo(-7,-3);c.quadraticCurveTo(0,4,7,-3);c.moveTo(-6,3);c.quadraticCurveTo(0,-5,6,4);c.stroke()}
   c.restore()}
 function brSwoosh(c,w,gy){const k=w.t/w.mt,d=w.d;c.save();c.globalAlpha=Math.min(1,k*1.4);c.strokeStyle=w.c||'#fff';c.lineCap='round';
