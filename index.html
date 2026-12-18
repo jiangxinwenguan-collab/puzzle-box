@@ -8372,6 +8372,37 @@ const LUX=(()=>{
 
   /* 每款遊戲的主視覺（畫在 200x250 海報的中央） */
   const SC={
+    crown:()=>{let s=glow(100,130,80,.45);const C=['#f7b2bd','#ffd59a','#bfeaa8','#a9def0','#c6c2ff'];for(let y=0;y<5;y++)for(let x=0;x<5;x++)s+=`<rect x="${42+x*23}" y="${78+y*23}" width="23" height="23" fill="${C[(x*2+y*3+(x>2?1:0))%5]}" stroke="#2a1c3a" stroke-width="1"/>`;
+      s+=`<rect x="42" y="78" width="115" height="115" fill="none" stroke="#2a1c3a" stroke-width="4" rx="3"/>`;[[0,1],[2,4],[4,0],[1,3],[3,2]].forEach(([y,x])=>{s+=`<g transform="translate(${53.5+x*23} ${89.5+y*23})">${crownSvg(.5)}</g>`});return s+sp(160,70,6)+sp(40,200,4)},
+    nono:()=>{let s=`<g transform="rotate(-3 100 140)"><rect x="34" y="64" width="134" height="140" rx="6" fill="url(#qpa)"/>`;const P=['00100','01110','11111','01010','10001'];
+      P.forEach((r,y)=>[...r].forEach((v,x)=>{s+=`<rect x="${66+x*19}" y="${98+y*19}" width="18" height="18" rx="2" fill="${v==='1'?'#2b3f7a':'#fffaf0'}" stroke="#7a5a2a" stroke-width=".6"/>`}));
+      ['1','3','5','1 1','1 1'].forEach((t,y)=>{s+=`<text x="62" y="${111+y*19}" text-anchor="end" font-size="10" font-weight="900" fill="#3a2a14">${t}</text>`});['2','4','3','4','2'].forEach((t,x)=>{s+=`<text x="${75+x*19}" y="93" text-anchor="middle" font-size="10" font-weight="900" fill="#3a2a14">${t}</text>`});
+      return s+`</g>`+glow(150,80,30,.5)+sp(150,80,7)},
+    arrow:()=>{let s=glow(100,130,80,.35)+`<rect x="34" y="70" width="132" height="132" rx="14" fill="#0d1838" stroke="#ffd98a77" stroke-width="2"/>`;
+      const A=[['M50 90H100','#ff9f43',0],['M150 90V150','#4cc9f0',90],['M60 120V180H110','#b388ff',0],['M120 190H150','#7ae582',0],['M85 120H120V165','#ff8fa3',90]];
+      A.forEach(([d,c,a])=>{const e=d.match(/([\d.]+)\D*$/)[0];void e;s+=`<path d="${d}" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`});
+      return s+`<path d="M100 82l12 8-12 8z" fill="#ff9f43"/><path d="M142 150l8 12 8-12z" fill="#4cc9f0"/><path d="M110 172l12 8-12 8z" fill="#b388ff"/><path d="M150 182l12 8-12 8z" fill="#7ae582"/><path d="M112 165l8 12 8-12z" fill="#ff8fa3"/>`+sp(162,62,6)},
+    bridge:()=>{let s=glow(100,130,80,.35);const I=[[50,85,'3'],[150,85,'2'],[50,175,'4'],[150,175,'3'],[100,130,'2']];
+      s+=`<path d="M50 85H150M50 85V175M50 172H150M50 178H150M150 85V175" stroke="#ffd98a" stroke-width="3.5"/><path d="M100 130V175" stroke="#ffd98a" stroke-width="3.5" opacity="0"/>`;
+      I.slice(0,4).forEach(([x,y,t])=>{s+=orb(x,y,16,'#4cc9f0')+tx(x,y,16,t,'#0a1322','#ffffff')});return s+orb(100,130,14,'#ffd166')+tx(100,130,14,'1','#3a2208','#fff')+sp(170,60,6)},
+    lumen:()=>{let s=glow(100,130,90,.5);for(let y=0;y<4;y++)for(let x=0;x<4;x++){const on=(x*3+y*5)%4<2;s+=tile(44+x*29,82+y*29,26,26,on?'#ffd166':'#1c2a52',6)+(on?sp(57+x*29,95+y*29,6,'#fff8e0'):'')}return s},
+    loop:()=>{let s=glow(100,130,80,.3);for(let y=0;y<6;y++)for(let x=0;x<6;x++)s+=`<circle cx="${40+x*24}" cy="${76+y*24}" r="2.6" fill="#cfe6ff"/>`;
+      s+=`<path d="M40 76H112V100H160V196H64V148H40Z" fill="none" stroke="#7ae582" stroke-width="5" stroke-linejoin="round"/>`;
+      [[52,88,'2'],[124,112,'2'],[76,136,'0'],[148,184,'2'],[52,160,'3']].forEach(([x,y,t])=>{s+=tx(x,y,15,t,'#ffd166','#1a1030')});return s+sp(165,62,6)},
+    tangram:()=>`${glow(100,130,80,.4)}<g transform="translate(100 140) rotate(8) scale(1.6)"><path d="M-30 -30H30L0 0Z" fill="#ff8fa3"/><path d="M-30 -30V30L0 0Z" fill="#4cc9f0"/><path d="M30 -30V0L15 -15Z" fill="#7ae582"/><path d="M0 0L15 -15L30 0L15 15Z" fill="#ff9f43"/><path d="M-30 30H0L15 15H-15Z" fill="#5eead4"/><path d="M30 0V30H0Z" fill="#ffd166"/><path d="M-15 15L0 0L15 15Z" fill="#b388ff"/><path d="M-30 -30H30V30H-30Z" fill="none" stroke="#ffffff55" stroke-width="1"/></g>${sp(160,66,6)}${sp(40,196,4)}`,
+    brew:()=>`${glow(100,120,80,.5)}<path d="M48 140H152L142 200H58Z" fill="#2c1a40" stroke="url(#qg)" stroke-width="5" stroke-linejoin="round"/><ellipse cx="100" cy="140" rx="52" ry="12" fill="#7ae582"/><ellipse cx="100" cy="138" rx="40" ry="6" fill="#bfffd8" opacity=".6"/>${orb(78,118,10,'#7ae582')}${orb(108,100,8,'#7ae582')}${orb(128,80,6,'#7ae582')}<g transform="translate(60 90)">${algIcon(0,1.1)}</g><g transform="translate(146 110)">${algIcon(1,1)}</g><g transform="translate(144 70)">${algIcon(2,.9)}</g>${sp(52,70,6)}`,
+    trio:()=>{let s=glow(100,120,80,.4);[[50,82],[100,78],[150,82],[75,112],[125,112],[100,142]].forEach(([x,y],i)=>{s+=`<rect x="${x-20}" y="${y-20}" width="40" height="44" rx="7" fill="#0007" transform="translate(2 4)"/><rect x="${x-20}" y="${y-20}" width="40" height="44" rx="7" fill="#f6ecd2" stroke="#8a6a3a" stroke-width="2"/><g transform="translate(${x} ${y+2})">${algIcon([0,1,0,5,0,1][i],.9)}</g>`});
+      s+=`<rect x="26" y="182" width="148" height="34" rx="8" fill="#2a1a10" stroke="#ffd98a88" stroke-width="2"/>`;[0,1].forEach(k=>{s+=`<rect x="${32+k*22}" y="186" width="20" height="26" rx="4" fill="#f6ecd2"/><g transform="translate(${42+k*22} 199)">${algIcon(0,.5)}</g>`});return s},
+    shelf:()=>{let s=glow(100,130,80,.35);[[30,80],[104,80],[30,150],[104,150]].forEach(([x,y],j)=>{s+=`<rect x="${x}" y="${y}" width="68" height="60" rx="8" fill="#3a2414" stroke="#d6b26e" stroke-width="2.5"/><rect x="${x+4}" y="${y+30}" width="60" height="26" rx="5" fill="#5a3a20"/>`;
+        [0,1,2].forEach(k=>{s+=`<g transform="translate(${x+14+k*20} ${y+42})">${algIcon([[1,1,1],[3,9,3],[9,0,9],[5,3,0]][j][k],.6)}</g><g transform="translate(${x+14+k*20} ${y+16})" opacity=".4">${algIcon((j+k)%12,.45)}</g>`})});return s+sp(170,66,6)},
+    hue:()=>{let s=`<g transform="rotate(-4 100 140)">`;for(let y=0;y<6;y++)for(let x=0;x<5;x++){const u=x/4,v=y/5;s+=`<rect x="${46+x*22}" y="${76+y*22}" width="21" height="21" rx="3" fill="${okHex(.88-v*.35,.1*Math.cos(1+u*1.5+v),.1*Math.sin(1+u*1.5+v)+.02)}"/>`}
+      return s+`<rect x="90" y="120" width="21" height="21" rx="3" fill="${okHex(.6,.1,-.08)}" stroke="#fff" stroke-width="2" transform="translate(6 -10) rotate(10 100 130)"/></g>`+sp(160,64,6)},
+    pixshot:()=>{let s=`<rect x="38" y="70" width="124" height="124" rx="10" fill="none" stroke="#4a3a6a" stroke-width="12"/>`;const P=['0011100','0122210','1222221','1223221','0122210','0011100'];
+      P.forEach((r,y)=>[...r].forEach((v,x)=>{if(v!=='0')s+=`<rect x="${66+x*10}" y="${100+y*10}" width="9.5" height="9.5" fill="${['','#ff6f91','#ffd166','#4cc9f0'][v]}"/>`}));
+      return s+orb(60,194,9,'#ffd166')+orb(162,120,9,'#ff6f91')+`<path d="M162 120L126 120" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/>`+sp(160,58,6)},
+    sand:()=>`${glow(100,150,80,.35)}<rect x="44" y="70" width="112" height="140" rx="8" fill="#0d0818" stroke="#8a5a2a" stroke-width="5"/><path d="M47 207V170Q70 160 90 172T130 166T153 160V207Z" fill="#ffd166"/><path d="M47 207V188Q80 182 110 190T153 186V207Z" fill="#4cc9f0"/><path d="M47 207V200Q90 196 153 202V207Z" fill="#ff6f91"/><g fill="#7ae582"><rect x="84" y="96" width="14" height="14"/><rect x="98" y="96" width="14" height="14"/><rect x="98" y="110" width="14" height="14"/><rect x="112" y="110" width="14" height="14"/></g>${sp(160,62,6)}`,
+    bubble:()=>{let s=glow(100,120,80,.35);const C=['#ff6f91','#ffd166','#4cc9f0','#7ae582','#b388ff'];for(let y=0;y<4;y++)for(let x=0;x<(y%2?5:6);x++)s+=orb(46+x*22+(y%2?11:0),78+y*19,10.5,C[(x+y*2+(x>2?1:0))%5]);
+      return s+`<path d="M100 200L120 150" stroke="#fff" stroke-width="2" stroke-dasharray="3 5"/>`+orb(100,204,11,'#4cc9f0')+sp(165,60,6)},
     water:()=>`<rect x="30" y="184" width="140" height="12" rx="3" fill="url(#qwd)"/><rect x="36" y="196" width="8" height="22" fill="#4a2a0c"/><rect x="156" y="196" width="8" height="22" fill="#4a2a0c"/>`+glow(120,110,60,.5)+tube(52,92,96,['#3ad0ff','#ff5a6e','#ffd447','#b06bff'])+tube(84,92,96,['#ff5a6e','#3ad0ff','#3ad0ff'])+tube(116,92,96,['#b06bff','#b06bff','#b06bff','#b06bff'])+tube(148,92,96,['#ffd447','#5ee07a'])+sp(116,84,7,'#fff')+sp(132,70,4,'#ffe9a8'),
     screw:()=>{let s=plate(26,112,148,100,12);const P=[['#ff5a6e',52,138],['#ffd447',84,150],['#3ad0ff',118,138],['#5ee07a',148,156],['#b06bff',62,184],['#ff5a6e',104,190],['#3ad0ff',140,190]];
       s+=`<rect x="40" y="128" width="62" height="34" rx="10" fill="#7a4ec0cc" transform="rotate(-8 70 145)"/><rect x="96" y="150" width="62" height="34" rx="10" fill="#2e9c8ccc" transform="rotate(10 127 167)"/>`;
@@ -9867,9 +9898,883 @@ function brSpin(mode,done){const s=brLoad();if(mode===1){if(s.tk<1)return;s.tk--
     r.innerHTML=`${res.k?`<img class="brpo" src="${brPortrait(res.k)}" alt="" style="width:96px;height:120px">`:'<div style="font-size:64px">💰</div>'}<b>${msg}</b>${res.k?`<small>${BRMAP[res.k].q}</small>`:''}<button>好耶</button>`;r.classList.add('on');
     r.querySelector('button').onclick=()=>{ov.remove();done()}},2600)}
 
+/*NEW14_START 星象館＋煉金室新增 14 款（v69） */
+const NXC=['#ff8fa3','#ffd166','#7ae582','#4cc9f0','#b388ff','#ff9f43','#5eead4','#f472b6','#a3e635','#93c5fd','#fca5a5','#fde68a'];
+const nxHeart=(h,m=3)=>'❤'.repeat(Math.max(0,h))+'♡'.repeat(Math.max(0,m-h));
+document.head.insertAdjacentHTML('beforeend',`<style id="nx14">
+.nxpad{display:flex;gap:8px;justify-content:center;width:min(100%,520px)}
+.nxpad button{flex:1;min-height:44px;border-radius:14px;font-weight:900;font-size:16px;color:#eaf4ff;background:linear-gradient(180deg,#2a4a7a,#1a2f50);box-shadow:0 0 0 1px #ffffff22 inset,0 3px 0 #0a1322}
+.nxpad button.on{color:#3a2208;background:linear-gradient(180deg,#ffe78a,#ffb84a);box-shadow:0 0 0 2px #fff8 inset,0 3px 0 #a35c08}
+.nxhl{animation:nxhl .5s ease-in-out 4 alternate}
+@keyframes nxhl{to{opacity:.35}}
+.nxcell{cursor:pointer}
+.nxdone{opacity:.32}
+.nxbad{fill:#ff5a6e!important}
+.nxpc{cursor:grab}
+.nxpc.sel polygon{stroke:#fff!important;stroke-width:2.5px!important}
+</style>`);
+
+/* ========== 星冠佈陣（Queens 類邏輯玩法原創版）========== */
+function crCount(N,reg,lim){let c=0;const col=new Array(N).fill(0),rg=new Array(N).fill(0);
+  const go=(y,pc)=>{if(y===N){c++;return c>=lim}
+    for(let x=0;x<N;x++){const g=reg[y*N+x];if(col[x]||rg[g]||(y&&Math.abs(x-pc)<=1))continue;col[x]=rg[g]=1;const s=go(y+1,x);col[x]=rg[g]=0;if(s)return true}return false};
+  go(0,-9);return c}
+function crGen(n){const N=n<8?5:n<25?6:n<60?7:n<130?8:n<210?9:10;let best=null;
+  for(let a=0;a<500;a++){const r=rng(n*7717+a*131+3);let q=null;
+    for(let t=0;t<500&&!q;t++){const p=shuffle(r,[...Array(N).keys()]);if(p.every((v,i)=>!i||Math.abs(v-p[i-1])>1))q=p}
+    if(!q)continue;
+    const reg=new Array(N*N).fill(-1);q.forEach((c,y)=>reg[y*N+c]=y);let left=N*N-N;const w=q.map(()=>r()*r()+.04),ws=w.reduce((s,v)=>s+v,0);
+    for(let g=0;left&&g<100000;g++){let u=r()*ws,k=0;while(u>w[k]&&k<N-1){u-=w[k];k++}
+      const cand=[];for(let i=0;i<N*N;i++)if(reg[i]===k){const x=i%N,y=(i/N)|0;[[x+1,y],[x-1,y],[x,y+1],[x,y-1]].forEach(([a2,b])=>{if(a2>=0&&b>=0&&a2<N&&b<N&&reg[b*N+a2]<0)cand.push(b*N+a2)})}
+      if(!cand.length)continue;reg[pick(r,cand)]=k;left--}
+    if(left)continue;
+    if(crCount(N,reg,2)===1)return{N,reg,q};if(!best)best={N,reg,q}}
+  return best}
+const CRC=['#f7b2bd','#ffd59a','#fff0a0','#bfeaa8','#a9def0','#c6c2ff','#f2bde8','#d9d2c2','#9fe0cb','#ffc4a0'];
+const crownSvg=(s=1,c='#ffd166')=>`<g transform="scale(${s})"><path d="M-17 7L-19 -11L-8 -2L0 -16L8 -2L19 -11L17 7Z" fill="${c}" stroke="#6a3c08" stroke-width="3" stroke-linejoin="round"/><rect x="-17" y="7" width="34" height="7" rx="2.5" fill="#e3a638" stroke="#6a3c08" stroke-width="2.5"/><circle cy="-4" r="3.4" fill="#ff5a8a"/><circle cx="-19" cy="-12" r="2.6" fill="#fff6c8"/><circle cx="19" cy="-12" r="2.6" fill="#fff6c8"/><circle cy="-17" r="2.8" fill="#fff6c8"/></g>`;
+const crown={id:'crown',wing:'observatory',name:'星冠佈陣',color:'#ffd166',
+  desc:'盤面分成好幾個彩色星區。每一橫列、每一直行、每一個色區都要剛好放一頂星冠，而且星冠彼此不能相鄰（斜角相鄰也不行）。點一下格子畫「×」標記不可能的位置，再點一下放星冠，第三下清掉；按住拖過去可以一次畫很多個「×」。衝突的星冠會變紅。',
+  icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#a9def0"/><rect x="8" y="8" width="30" height="30" rx="8" fill="#f7b2bd"/><rect x="38" y="38" width="30" height="30" rx="8" fill="#bfeaa8"/><g transform="translate(23 25)">'+crownSvg(.62)+'</g><g transform="translate(53 55)">'+crownSvg(.62)+'</g><path d="M46 16l8 8M54 16l-8 8M16 46l8 8M24 46l-8 8" stroke="#3a4a6a" stroke-width="3" stroke-linecap="round"/>',
+  start(n,el,ui){
+    const {N,reg,q}=crGen(n),Z=64;let st=new Array(N*N).fill(0),hist=[],hints=0,won=false,bad=0;const doneReg=new Set();
+    let t='';for(let i=0;i<N*N;i++){const x=i%N,y=(i/N)|0;t+=`<rect class="nxcell" id="c${i}" x="${x*Z}" y="${y*Z}" width="${Z}" height="${Z}" fill="${CRC[reg[i]%10]}" stroke="#00000022" stroke-width="1"/>`}
+    for(let i=0;i<N*N;i++){const x=i%N,y=(i/N)|0;
+      if(x<N-1&&reg[i]!==reg[i+1])t+=`<path d="M${(x+1)*Z} ${y*Z}V${(y+1)*Z}" stroke="#2a1c3a" stroke-width="5" stroke-linecap="round"/>`;
+      if(y<N-1&&reg[i]!==reg[i+N])t+=`<path d="M${x*Z} ${(y+1)*Z}H${(x+1)*Z}" stroke="#2a1c3a" stroke-width="5" stroke-linecap="round"/>`}
+    t+=`<rect x="0" y="0" width="${N*Z}" height="${N*Z}" rx="6" fill="none" stroke="#2a1c3a" stroke-width="7"/>`;
+    for(let i=0;i<N*N;i++)t+=`<g id="m${i}" transform="translate(${i%N*Z+Z/2} ${((i/N)|0)*Z+Z/2})" style="pointer-events:none"></g>`;
+    el.innerHTML=`<svg class="board" viewBox="-8 -8 ${N*Z+16} ${N*Z+16}" preserveAspectRatio="xMidYMid meet">${t}</svg>`;
+    const svg=el.firstChild,q$=s=>svg.querySelector(s);
+    const confl=()=>{const cs=[];st.forEach((v,i)=>{if(v===2)cs.push(i)});const B=new Set();
+      for(let a=0;a<cs.length;a++)for(let b=a+1;b<cs.length;b++){const i=cs[a],j=cs[b],xi=i%N,yi=(i/N)|0,xj=j%N,yj=(j/N)|0;
+        if(xi===xj||yi===yj||reg[i]===reg[j]||(Math.abs(xi-xj)<=1&&Math.abs(yi-yj)<=1)){B.add(i);B.add(j)}}return{cs,B}};
+    function draw(){const {cs,B}=confl();
+      for(let i=0;i<N*N;i++){const m=q$('#m'+i);const v=st[i];
+        m.innerHTML=v===1?'<path d="M-9 -9L9 9M9 -9L-9 9" stroke="#3a4a6a" stroke-width="4.5" stroke-linecap="round" opacity=".75"/>':v===2?crownSvg(.95,B.has(i)?'#ff5a6e':'#ffd166'):''}
+      ui.moves(hist.length);ui.tip(n===0?'每列、每行、每個色區各放一頂星冠，星冠不能相鄰。點兩下放星冠。':`星冠 ${cs.length} / ${N}`);return{cs,B}}
+    function check(){const {cs,B}=draw();
+      cs.forEach(i=>{const g=reg[i];if(!B.has(i)&&!doneReg.has(g)){doneReg.add(g);JOY.sparkEl(q$('#c'+i),'#ffd166',doneReg.size)}});
+      [...doneReg].forEach(g=>{if(!cs.some(i=>reg[i]===g&&!B.has(i)))doneReg.delete(g)});
+      if(!won&&cs.length===N&&!B.size){won=true;winFx();ui.win(hints===0&&bad<=2?3:2,`放好 ${N} 頂星冠`)}}
+    const cellAt=e=>{const v=svgPt(svg,e),x=Math.floor(v.x/Z),y=Math.floor(v.y/Z);return x<0||y<0||x>=N||y>=N?-1:y*N+x};
+    const snap=()=>hist.push(st.slice());let drag=null;
+    svg.addEventListener('pointerdown',e=>{if(won)return;const i=cellAt(e);if(i<0)return;e.preventDefault();drag={i0:i,moved:false,set:new Set([i]),x:st[i]===0};try{svg.setPointerCapture(e.pointerId)}catch(_){}});
+    svg.addEventListener('pointermove',e=>{if(!drag||won||!drag.x)return;const j=cellAt(e);if(j<0||drag.set.has(j))return;
+      if(!drag.moved){snap();drag.moved=true;if(st[drag.i0]===0)st[drag.i0]=1}drag.set.add(j);if(st[j]===0){st[j]=1;beep(520+drag.set.size*15,.03)}draw()});
+    const up=()=>{if(!drag)return;const d=drag;drag=null;if(won)return;
+      if(!d.moved){snap();const i=d.i0;st[i]=(st[i]+1)%3;if(st[i]===2){const {B}=confl();if(B.has(i)){bad++;beep(180,.12,'sine',.05)}else beep(880,.08)}else beep(500,.04)}
+      check()};
+    svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+    const place=()=>{const w=st.findIndex((v,i)=>v===2&&q[(i/N)|0]!==i%N);if(w>=0){st[w]=0;return'拿掉一頂放錯的星冠'}
+      const y=q.findIndex((c,y)=>st[y*N+c]!==2);if(y<0)return'';const i=y*N+q[y];st[i]=2;
+      for(let j=0;j<N*N;j++){if(st[j])continue;const xj=j%N,yj=(j/N)|0;if(xj===q[y]||yj===y||reg[j]===reg[i]||(Math.abs(xj-q[y])<=1&&Math.abs(yj-y)<=1))st[j]=1}
+      return'點亮一頂星冠'};
+    draw();
+    return{undo(){if(won||!hist.length)return;st=hist.pop();beep(380);draw()},
+      hint(){if(won)return;snap();const m=place();if(!m){hist.pop();return}hints++;beep(660,.12);check()},
+      gift(){if(won)return'';snap();const m=place();check();return m}};
+  }};
+
+/* ========== 星圖數織（Nonogram 類原創版）========== */
+function nnLine(cl,cells){
+  const L=cells.length,k=cl.length,f=[];for(let i=0;i<=L+1;i++)f.push(new Int8Array(k+1));
+  const blk=(i,len)=>{if(i+len>L)return false;for(let t=i;t<i+len;t++)if(cells[t]===0)return false;return true};
+  for(let i=L;i>=0;i--)for(let j=k;j>=0;j--){let ok=0;
+    if(i===L)ok=j===k?1:0;
+    else{if(cells[i]!==1&&f[i+1][j])ok=1;
+      if(!ok&&j<k&&blk(i,cl[j])){const e=i+cl[j];if(e===L){if(f[L][j+1])ok=1}else if(cells[e]!==1&&f[e+1][j+1])ok=1}}
+    f[i][j]=ok}
+  if(!f[0][0])return null;
+  const re=[];for(let i=0;i<=L+1;i++)re.push(new Int8Array(k+1));re[0][0]=1;const cE=new Int8Array(L),cF=new Int8Array(L);
+  for(let i=0;i<L;i++)for(let j=0;j<=k;j++){if(!re[i][j]||!f[i][j])continue;
+    if(cells[i]!==1&&f[i+1][j]){cE[i]=1;re[i+1][j]=1}
+    if(j<k&&blk(i,cl[j])){const e=i+cl[j];
+      if(e===L){if(f[L][j+1]){for(let t=i;t<e;t++)cF[t]=1;re[L][j+1]=1}}
+      else if(cells[e]!==1&&f[e+1][j+1]){for(let t=i;t<e;t++)cF[t]=1;cE[e]=1;re[e+1][j+1]=1}}}
+  return cells.map((v,i)=>v>=0?v:cF[i]&&!cE[i]?1:cE[i]&&!cF[i]?0:-1)}
+const nnRuns=a=>{const o=[];let c=0;a.forEach(v=>{if(v)c++;else if(c){o.push(c);c=0}});if(c)o.push(c);return o};
+function nnPass(S,R,C,g){let ch=false;
+  for(let y=0;y<S;y++){const row=g.slice(y*S,y*S+S),o=nnLine(R[y],row);if(!o)return null;o.forEach((v,x)=>{if(v!==row[x]){g[y*S+x]=v;ch=true}})}
+  for(let x=0;x<S;x++){const col=[];for(let y=0;y<S;y++)col.push(g[y*S+x]);const o=nnLine(C[x],col);if(!o)return null;o.forEach((v,y)=>{if(v!==col[y]){g[y*S+x]=v;ch=true}})}
+  return ch}
+function nnGen(n){const S=n<8?5:n<30?8:n<80?10:n<160?12:15;
+  for(let a=0;;a++){const r=rng(n*9001+a*37+1);let g=Array.from({length:S*S},()=>r()<.52?1:0);
+    const PS=n<30?2:1+Math.floor(r()*2);for(let p=0;p<PS;p++){const h=g.slice();for(let y=0;y<S;y++)for(let x=0;x<S;x++){let c=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<S&&Y<S)c+=g[Y*S+X]}h[y*S+x]=c>=5?1:c<=3?0:g[y*S+x]}g=h}
+    if(r()<.6)for(let y=0;y<S;y++)for(let x=0;x<S/2;x++)g[y*S+S-1-x]=g[y*S+x];
+    const d=g.reduce((s,v)=>s+v,0)/(S*S);if((d<.36||d>.66)&&a<60)continue;
+    const R=[],C=[];for(let y=0;y<S;y++)R.push(nnRuns(g.slice(y*S,y*S+S)));for(let x=0;x<S;x++){const c=[];for(let y=0;y<S;y++)c.push(g[y*S+x]);C.push(nnRuns(c))}
+    const giv=[],k=new Array(S*S).fill(-1);
+    for(let it=0;it<S*S;it++){while(nnPass(S,R,C,k));if(k.every(v=>v>=0))break;
+      const un=[];k.forEach((v,i)=>{if(v<0&&g[i])un.push(i)});if(!un.length){k.forEach((v,i)=>{if(v<0)k[i]=g[i]});break}const i=pick(r,un);giv.push(i);k[i]=1}
+    if(giv.length>S*S*.12&&a<40)continue;
+    return{S,g,R,C,giv}}}
+const nono={id:'nono',wing:'observatory',name:'星圖數織',color:'#9cc8ff',
+  desc:'照旁邊的數字把格子塗滿，拼出一張星圖。左邊的數字是那一橫列「連續塗色的格子各有幾格」，上面的數字是那一直行的，順序就是由左到右、由上到下，每段之間至少隔一格空白。切換「✕」模式可以標記確定空白的格子。塗錯或標錯會扣一顆心，三顆心用完就失敗；一列完成時剩下的格子會自動打叉。',
+  icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#0e1a36"/><g fill="#9cc8ff"><rect x="26" y="26" width="12" height="12" rx="2"/><rect x="40" y="26" width="12" height="12" rx="2"/><rect x="40" y="40" width="12" height="12" rx="2"/><rect x="54" y="40" width="12" height="12" rx="2"/><rect x="26" y="54" width="12" height="12" rx="2"/></g><g font-size="10" font-weight="800" fill="#ffd166" font-family="system-ui" text-anchor="middle"><text x="16" y="36">2</text><text x="16" y="50">2</text><text x="16" y="64">1</text><text x="32" y="20">1</text><text x="46" y="20">2</text><text x="60" y="20">1</text></g>',
+  start(n,el,ui){
+    const {S,g:sol,R,C,giv}=nnGen(n),Z=40,FS=15;let st=new Array(S*S).fill(0),hist=[],hints=0,won=false,lives=3,mode=1;
+    giv.forEach(i=>st[i]=1);
+    const LW=Math.max(2,...R.map(c=>c.length))*17+10,TH=Math.max(2,...C.map(c=>c.length))*18+8;
+    let t=`<rect x="${-LW}" y="${-TH}" width="${LW+S*Z}" height="${TH+S*Z}" rx="10" fill="#f6ecd2"/><rect x="0" y="0" width="${S*Z}" height="${S*Z}" fill="#fffaf0"/>`;
+    for(let y=0;y<S;y++)if(y%2)t+=`<rect x="${-LW}" y="${y*Z}" width="${LW}" height="${Z}" fill="#00000010"/>`;
+    for(let x=0;x<S;x++)if(x%2)t+=`<rect x="${x*Z}" y="${-TH}" width="${Z}" height="${TH}" fill="#00000010"/>`;
+    for(let i=0;i<S*S;i++)t+=`<g id="k${i}" transform="translate(${i%S*Z} ${((i/S)|0)*Z})"></g>`;
+    for(let k=0;k<=S;k++){const w=k%5===0||k===S?2.6:1;t+=`<path d="M${k*Z} ${-TH}V${S*Z}M${-LW} ${k*Z}H${S*Z}" stroke="#7a5a2a" stroke-width="${w}" opacity="${k%5===0||k===S?.9:.4}"/>`}
+    R.forEach((c,y)=>{const a=c.length?c:[0];t+=`<text id="rc${y}" y="${y*Z+Z/2+5}" font-size="${FS}" font-weight="800" fill="#3a2a14" text-anchor="end" font-family="system-ui">${a.map((v,k)=>`<tspan x="${-8-(a.length-1-k)*17}">${v}</tspan>`).join('')}</text>`});
+    C.forEach((c,x)=>{const a=c.length?c:[0];t+=`<text id="cc${x}" x="${x*Z+Z/2}" font-size="${FS}" font-weight="800" fill="#3a2a14" text-anchor="middle" font-family="system-ui">${a.map((v,k)=>`<tspan x="${x*Z+Z/2}" y="${-8-(a.length-1-k)*18}">${v}</tspan>`).join('')}</text>`});
+    el.innerHTML=`<div class="bk" style="gap:10px"><svg class="board" style="flex:1;min-height:0" viewBox="${-LW-6} ${-TH-6} ${LW+S*Z+12} ${TH+S*Z+12}" preserveAspectRatio="xMidYMid meet">${t}</svg><div class="nxpad"><button data-m="1" class="on">■ 塗色</button><button data-m="2">✕ 打叉</button></div></div>`;
+    const svg=el.querySelector('svg'),q$=s=>svg.querySelector(s);
+    el.querySelectorAll('.nxpad button').forEach(b=>b.onclick=()=>{mode=+b.dataset.m;el.querySelectorAll('.nxpad button').forEach(c=>c.classList.toggle('on',c===b));beep(600,.05)});
+    const isF=v=>v===1||v===4,isX=v=>v===2||v===3;
+    const lineDone=(y,row)=>{for(let k=0;k<S;k++){const i=row?y*S+k:k*S+y;if(sol[i]&&!isF(st[i]))return false}return true};
+    function draw(){
+      for(let i=0;i<S*S;i++){const v=st[i],k=q$('#k'+i);
+        k.innerHTML=isF(v)?`<rect x="3" y="3" width="${Z-6}" height="${Z-6}" rx="5" fill="${won?NXC[(i%S+((i/S)|0))%12]:'#2b3f7a'}"${v===4?' stroke="#ff5a6e" stroke-width="3"':''}/>${won?'':`<rect x="6" y="6" width="${Z-14}" height="6" rx="3" fill="#ffffff30"/>`}`:
+          isX(v)?`<path d="M12 12L${Z-12} ${Z-12}M${Z-12} 12L12 ${Z-12}" stroke="${v===3?'#ff5a6e':'#8a7a5a'}" stroke-width="${v===3?4:3}" stroke-linecap="round"/>`:''}
+      for(let y=0;y<S;y++)q$('#rc'+y).classList.toggle('nxdone',lineDone(y,1));
+      for(let x=0;x<S;x++)q$('#cc'+x).classList.toggle('nxdone',lineDone(x,0));
+      ui.moves(hist.length);ui.tip(`${nxHeart(lives)}　${n===0?'照數字塗格子，數字是連續塗色的長度':'剩 '+sol.reduce((s,v,i)=>s+(v&&!isF(st[i])?1:0),0)+' 格'}`)}
+    function autoX(){for(let y=0;y<S;y++)if(lineDone(y,1))for(let x=0;x<S;x++)if(!st[y*S+x])st[y*S+x]=2;
+      for(let x=0;x<S;x++)if(lineDone(x,0))for(let y=0;y<S;y++)if(!st[y*S+x])st[y*S+x]=2}
+    const doneL=new Set();
+    function check(){autoX();
+      for(let y=0;y<S;y++)if(lineDone(y,1)&&!doneL.has('r'+y)&&sol.slice(y*S,y*S+S).some(v=>v)){doneL.add('r'+y);if(hist.length)JOY.sparkEl(q$('#rc'+y),'#ffd166',doneL.size%6)}
+      draw();
+      if(!won&&sol.every((v,i)=>!v||isF(st[i]))){won=true;draw();winFx();JOY.pop('星圖完成！','#9cc8ff');ui.win(lives===3&&hints<2?3:2,`${S}×${S} 星圖・剩 ${lives} 顆心`)}
+      else if(!won&&lives<=0){won=true;ui.lose('星圖碎裂了','錯了三次，再試一次吧！')}}
+    const cellAt=e=>{const v=svgPt(svg,e),x=Math.floor(v.x/Z),y=Math.floor(v.y/Z);return x<0||y<0||x>=S||y>=S?-1:y*S+x};
+    function act(i){if(st[i])return 0;
+      if(mode===1){if(sol[i]){st[i]=1;beep(520+Math.random()*120,.04);return 1}st[i]=3}
+      else{if(!sol[i]){st[i]=2;beep(400,.03);return 1}st[i]=4}
+      lives--;beep(160,.2,'sine',.06);const st2=el.closest('#stage')||el;st2.classList.remove('shake');void st2.offsetWidth;st2.classList.add('shake');return -1}
+    let drag=null;
+    svg.addEventListener('pointerdown',e=>{if(won)return;const i=cellAt(e);if(i<0)return;e.preventDefault();hist.push(st.slice());drag={i0:i,ax:-1,stop:false};if(act(i)<0)drag.stop=true;check();try{svg.setPointerCapture(e.pointerId)}catch(_){}});
+    svg.addEventListener('pointermove',e=>{if(!drag||drag.stop||won)return;const j=cellAt(e);if(j<0)return;const x0=drag.i0%S,y0=(drag.i0/S)|0,x=j%S,y=(j/S)|0;
+      if(drag.ax<0){if(x!==x0)drag.ax=0;else if(y!==y0)drag.ax=1;else return}
+      const tgt=drag.ax===0?y0*S+x:y*S+x0;const a=drag.ax===0?Math.min(x0,x):Math.min(y0,y),b=drag.ax===0?Math.max(x0,x):Math.max(y0,y);
+      for(let k=a;k<=b;k++){const c=drag.ax===0?y0*S+k:k*S+x0;if(act(c)<0){drag.stop=true;break}}void tgt;check()});
+    const up=()=>{drag=null};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+    function reveal(i){st[i]=sol[i]?1:2}
+    function deduce(){const k=st.map(v=>isF(v)?1:isX(v)?0:-1);
+      for(let y=0;y<S;y++){const row=k.slice(y*S,y*S+S),o=nnLine(R[y],row);if(o)for(let x=0;x<S;x++)if(row[x]<0&&o[x]>=0)return y*S+x}
+      for(let x=0;x<S;x++){const col=[];for(let y=0;y<S;y++)col.push(k[y*S+x]);const o=nnLine(C[x],col);if(o)for(let y=0;y<S;y++)if(col[y]<0&&o[y]>=0)return y*S+x}
+      return st.findIndex((v,i)=>!v&&sol[i])}
+    draw();
+    return{undo(){if(won||!hist.length)return;const keep=lives;st=hist.pop();lives=keep;beep(380);draw()},
+      hint(){if(won)return;const i=deduce();if(i<0)return;hist.push(st.slice());reveal(i);hints++;beep(660,.12);JOY.sparkEl(q$('#k'+i),'#9cc8ff',1);check()},
+      gift(){if(won)return'';let best=-1,bc=0;for(let y=0;y<S;y++){let c=0;for(let x=0;x<S;x++)if(!st[y*S+x])c++;if(c>bc){bc=c;best=y}}if(best<0)return'';hist.push(st.slice());for(let x=0;x<S;x++)if(!st[best*S+x])reveal(best*S+x);if(lives<3)lives++;check();return`自動畫好第 ${best+1} 列${lives<=3?'，還補回一顆心':''}`}};
+  }};
+
+/* ========== 星箭脫軌（Arrows / 箭頭脫出類原創版）========== */
+function arGen(n){const [W,H]=n<8?[5,6]:n<25?[6,8]:n<60?[7,9]:n<120?[8,11]:n<200?[9,12]:[10,14];
+  const maxL=n<8?3:n<25?4:n<60?5:n<120?6:8,r=rng(n*6271+11),D=[[1,0],[0,1],[-1,0],[0,-1]];
+  const ray=c=>{const h=c[c.length-1],p=c[c.length-2],dx=h%W-p%W,dy=((h/W)|0)-((p/W)|0),o=[];let x=h%W+dx,y=((h/W)|0)+dy;while(x>=0&&y>=0&&x<W&&y<H){o.push(y*W+x);x+=dx;y+=dy}return o};
+  let A=[];const occ=new Int16Array(W*H).fill(-1);
+  for(const s of shuffle(r,[...Array(W*H).keys()])){if(occ[s]>=0)continue;const len=2+Math.floor(r()*(maxL-1)),c=[s];let d=Math.floor(r()*4);
+    while(c.length<len){const tl=c[c.length-1],x=tl%W,y=(tl/W)|0,opts=[];
+      for(let k=0;k<4;k++){const nx=x+D[k][0],ny=y+D[k][1];if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=ny*W+nx;if(occ[j]>=0||c.includes(j))continue;opts.push([k,j])}
+      if(!opts.length)break;let o=opts.find(z=>z[0]===d);if(!o||r()<.38)o=pick(r,opts);d=o[0];c.push(o[1])}
+    if(c.length<2)continue;let cc=c;if(ray(cc).some(j=>cc.includes(j))){cc=c.slice().reverse();if(ray(cc).some(j=>cc.includes(j)))continue}
+    const id=A.length;A.push({c:cc});cc.forEach(j=>occ[j]=id)}
+  const solve=()=>{const o=new Int16Array(W*H).fill(-1);A.forEach((a,i)=>{if(!a.dead)a.c.forEach(j=>o[j]=i)});const alive=new Set(A.map((a,i)=>i).filter(i=>!A[i].dead));
+    for(let pr=true;pr;){pr=false;for(const i of alive){if(ray(A[i].c).every(j=>o[j]<0)){alive.delete(i);A[i].c.forEach(j=>o[j]=-1);pr=true}}}return alive};
+  for(let it=0;it<300;it++){const st=solve();if(!st.size)break;const i=pick(r,[...st]),a=A[i],rv=a.c.slice().reverse();
+    if(r()<.7&&!ray(rv).some(j=>rv.includes(j)))a.c=rv;else a.dead=1}
+  const left=solve();left.forEach(i=>A[i].dead=1);A=A.filter(a=>!a.dead);
+  return{W,H,A:A.map(a=>a.c),ray}}
+const arrow={id:'arrow',wing:'observatory',name:'星箭脫軌',color:'#ff9f43',
+  desc:'盤面上塞滿彎彎曲曲的星箭。點一支箭，它會順著身體往箭頭指的方向整條滑出去。如果前方被別的箭擋住，它會撞上去再彈回原位，扣一顆心；三顆心用完就失敗。想好順序，把所有星箭都清出盤面。',
+  icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#14224a"/><path d="M16 56V36H34" stroke="#ff9f43" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 28l9 8-9 8z" fill="#ff9f43"/><path d="M58 60V24" stroke="#4cc9f0" stroke-width="7" stroke-linecap="round"/><path d="M50 26l8-11 8 11z" fill="#4cc9f0"/><path d="M22 16H44" stroke="#b388ff" stroke-width="7" stroke-linecap="round"/><path d="M44 9l10 7-10 7z" fill="#b388ff"/>',
+  start(n,el,ui){
+    const {W,H,A,ray}=arGen(n),Z=56,K=A.length;let occ=new Int16Array(W*H).fill(-1);A.forEach((c,i)=>c.forEach(j=>occ[j]=i));
+    let gone=new Array(K).fill(false),busy=new Array(K).fill(false),lives=3,crash=0,hints=0,won=false,hist=[],cnt=0;
+    const ctr=j=>[j%W*Z+Z/2,((j/W)|0)*Z+Z/2];
+    let t='';for(let j=0;j<W*H;j++){const [x,y]=ctr(j);t+=`<circle cx="${x}" cy="${y}" r="4" fill="#ffffff22"/>`}
+    t+=A.map((c,i)=>`<g id="a${i}" data-a="${i}"><polyline fill="none" stroke="${NXC[i%12]}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><polyline class="hi" fill="none" stroke="#ffffff55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-2 -3)"/><path fill="${NXC[i%12]}" stroke="#0a1322" stroke-width="2.5" stroke-linejoin="round"/></g>`).join('');
+    el.innerHTML=`<svg class="board" viewBox="-14 -14 ${W*Z+28} ${H*Z+28}" preserveAspectRatio="xMidYMid meet" style="overflow:visible"><rect x="-10" y="-10" width="${W*Z+20}" height="${H*Z+20}" rx="16" fill="#0d1838" stroke="#ffd98a55" stroke-width="2"/>${t}</svg>`;
+    const svg=el.firstChild,q$=s=>svg.querySelector(s);
+    const path=i=>{const c=A[i],P=c.map(ctr),rr=ray(c),h=c[c.length-1],p=c[c.length-2],dx=(h%W-p%W)*Z,dy=(((h/W)|0)-((p/W)|0))*Z;rr.forEach(j=>P.push(ctr(j)));let [x,y]=P[P.length-1];for(let k=0;k<c.length+2;k++){x+=dx;y+=dy;P.push([x,y])}return{P,rl:rr.length,dx,dy}};
+    const ptAt=(P,s)=>{const i=Math.max(0,Math.min(P.length-1,Math.floor(s))),f=s-i,a=P[i],b=P[Math.min(P.length-1,i+1)];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};
+    function render(i,s){const c=A[i],{P,dx,dy}=path(i),L=c.length,pts=[ptAt(P,s)];for(let k=Math.floor(s)+1;k<s+L-1-1e-6;k++)pts.push(P[k]);pts.push(ptAt(P,s+L-1));
+      const g=q$('#a'+i),str=pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ');g.children[0].setAttribute('points',str);g.children[1].setAttribute('points',str);
+      const [hx,hy]=pts[pts.length-1];let [px,py]=pts[pts.length-2]||[hx-dx,hy-dy];if(Math.hypot(hx-px,hy-py)<.5){px=hx-dx;py=hy-dy}
+      const a=Math.atan2(hy-py,hx-px),ca=Math.cos(a),sa=Math.sin(a),T=(u,v)=>`${(hx+u*ca-v*sa).toFixed(1)} ${(hy+u*sa+v*ca).toFixed(1)}`;
+      g.children[2].setAttribute('d',`M${T(17,0)}L${T(-3,-14)}L${T(1,0)}L${T(-3,14)}Z`)}
+    A.forEach((_,i)=>render(i,0));
+    const anim=(i,to,back,done)=>{busy[i]=true;const t0=performance.now(),dur=Math.max(180,to*70);
+      const f=ts=>{const u=Math.min(1,(ts-t0)/dur);const s=back?(u<.6?to*(u/.6):to*(1-(u-.6)/.4)):to*(1-(1-u)*(1-u));if(!svg.isConnected)return;render(i,s);if(u<1)requestAnimationFrame(f);else{busy[i]=false;done&&done()}};requestAnimationFrame(f)};
+    function tip(){ui.moves(cnt);ui.tip(`${nxHeart(lives)}　${n===0?'點星箭讓它往箭頭方向飛走，被擋住會扣心':'剩 '+gone.filter(v=>!v).length+' 支星箭'}`)}
+    function fly(i){if(gone[i]||busy[i]||won)return;const rr=ray(A[i]),k=rr.findIndex(j=>occ[j]>=0);cnt++;
+      if(k<0){hist.push(i);gone[i]=true;A[i].forEach(j=>occ[j]=-1);beep(700+Math.random()*200,.07);const g=q$('#a'+i);
+        anim(i,A[i].length+rr.length+1,false,()=>{g.style.display='none'});JOY.sparkEl(g,NXC[i%12],cnt%5);
+        if(gone.every(v=>v)){won=true;setTimeout(()=>{winFx();ui.win(crash===0&&hints<3?3:2,`清掉 ${K} 支星箭${crash?`・撞了 ${crash} 次`:'・一次都沒撞'}`)},350)}}
+      else{crash++;lives--;beep(170,.18,'sawtooth',.05);const b=occ[rr[k]];anim(i,k+.35,true);const bg=q$('#a'+b);bg.classList.remove('nxhl');void bg.getBBox();bg.classList.add('nxhl');setTimeout(()=>bg.classList.remove('nxhl'),1200);
+        if(lives<=0){won=true;setTimeout(()=>ui.lose('星箭撞成一團','撞了三次，換個順序再試試！'),500)}}
+      tip()}
+    svg.addEventListener('pointerdown',e=>{if(won)return;e.preventDefault();const tg=e.target.closest&&e.target.closest('[data-a]');let i=tg?+tg.dataset.a:-1;
+      if(i<0){const v=svgPt(svg,e),x=Math.floor(v.x/Z),y=Math.floor(v.y/Z);if(x>=0&&y>=0&&x<W&&y<H)i=occ[y*W+x]}if(i>=0)fly(i)});
+    tip();
+    const free=()=>A.findIndex((c,i)=>!gone[i]&&!busy[i]&&ray(c).every(j=>occ[j]<0));
+    return{undo(){if(won||!hist.length)return;const i=hist.pop();gone[i]=false;A[i].forEach(j=>occ[j]=i);const g=q$('#a'+i);g.style.display='';render(i,0);cnt++;beep(380);tip()},
+      hint(){if(won)return;const i=free();if(i<0)return;hints++;const g=q$('#a'+i);g.classList.remove('nxhl');void g.getBBox();g.classList.add('nxhl');setTimeout(()=>g.classList.remove('nxhl'),2100);beep(660,.12)},
+      gift(){if(won)return'';const i=free();if(i<0)return'';fly(i);if(lives<3){lives++;tip()}return'一支星箭自己飛走了'},
+      _A:()=>({free,fly,gone})};
+  }};
+
+/* ========== 星橋連島（Hashiwokakero 類原創版）========== */
+function brGen(n){const [W,H]=n<8?[6,7]:n<25?[7,8]:n<60?[8,10]:n<130?[9,11]:[10,13];
+  const target=Math.round(W*H*(n<8?.17:n<60?.21:.25)),r=rng(n*5113+29),DD=[[1,0],[-1,0],[0,1],[0,-1]];
+  for(let at=0;;at++){const isl=new Int16Array(W*H).fill(-1),occ=new Int8Array(W*H),I=[],B=[];
+    const add=c=>{isl[c]=I.length;I.push(c)};add(Math.floor(r()*H)*W+Math.floor(r()*W));
+    const near=c=>{const x=c%W,y=(c/W)|0;return DD.some(([dx,dy])=>{const a=x+dx,b=y+dy;return a>=0&&b>=0&&a<W&&b<H&&isl[b*W+a]>=0})};
+    for(let t=0;t<5000&&I.length<target;t++){const a=Math.floor(r()*I.length),c=I[a],x=c%W,y=(c/W)|0,[dx,dy]=DD[Math.floor(r()*4)];
+      const k=2+Math.floor(r()*4),tx=x+dx*k,ty=y+dy*k;if(tx<0||ty<0||tx>=W||ty>=H)continue;const T=ty*W+tx;if(isl[T]>=0||occ[T]||near(T))continue;
+      let ok=true;const mid=[];for(let s=1;s<k;s++){const m=(y+dy*s)*W+x+dx*s;if(isl[m]>=0||occ[m]){ok=false;break}mid.push(m)}if(!ok)continue;
+      add(T);mid.forEach(m=>occ[m]=dx?1:2);B.push([a,I.length-1,r()<.38?2:1])}
+    if(I.length<target*.8&&at<30)continue;
+    const nb=I.map(c=>DD.map(([dx,dy])=>{let x=c%W+dx,y=((c/W)|0)+dy;const mid=[];while(x>=0&&y>=0&&x<W&&y<H){const j=y*W+x;if(isl[j]>=0)return{j:isl[j],mid};mid.push(j);x+=dx;y+=dy}return null}));
+    const has=(a,b)=>B.some(([p,q])=>(p===a&&q===b)||(p===b&&q===a));
+    I.forEach((_,a)=>nb[a].forEach((o,d)=>{if(!o||o.j<a||has(a,o.j))return;if(o.mid.some(m=>occ[m]))return;if(r()<.3){o.mid.forEach(m=>occ[m]=d<2?1:2);B.push([a,o.j,r()<.3?2:1])}}));
+    const num=I.map(()=>0);B.forEach(([a,b,c])=>{num[a]+=c;num[b]+=c});
+    return{W,H,I,B,num,nb}}}
+const bridge={id:'bridge',wing:'observatory',name:'星橋連島',color:'#4cc9f0',
+  desc:'每座星島上的數字，代表它要連出幾條星橋。從一座島往上下左右拖到另一座島就搭一條橋，再拖一次變兩條，第三次拆掉（也可以直接點橋）。兩座島之間最多兩條橋，橋只能直走、不能互相交叉。數字都剛好、而且所有星島連成一片就過關。',
+  icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#0d1c3a"/><path d="M22 22H54M22 22V54" stroke="#ffd98a" stroke-width="3"/><path d="M22 51H54M22 57H54" stroke="#ffd98a" stroke-width="3" transform="translate(0 -3)"/><g font-size="12" font-weight="900" font-family="system-ui" text-anchor="middle"><circle cx="22" cy="22" r="10" fill="#4cc9f0"/><circle cx="54" cy="22" r="10" fill="#4cc9f0"/><circle cx="22" cy="54" r="10" fill="#4cc9f0"/><circle cx="54" cy="54" r="10" fill="#ffd166"/><text x="22" y="26" fill="#0a1322">2</text><text x="54" y="26" fill="#0a1322">1</text><text x="22" y="58" fill="#0a1322">3</text><text x="54" y="58" fill="#0a1322">2</text></g>',
+  start(n,el,ui){
+    const {W,H,I,B:SOL,num,nb}=brGen(n),Z=52,NI=I.length;let cur=new Map(),hist=[],hints=0,won=false,mv=0;
+    const key=(a,b)=>a<b?a+'-'+b:b+'-'+a,solM=new Map(SOL.map(([a,b,c])=>[key(a,b),c]));
+    const ctr=c=>[c%W*Z+Z/2,((c/W)|0)*Z+Z/2];
+    const midOf=(a,b)=>{for(const o of nb[a])if(o&&o.j===b)return o.mid;return[]};
+    const occMap=()=>{const o=new Map();for(const [k,c] of cur){if(!c)continue;const [a,b]=k.split('-').map(Number);const hz=(I[a]/W|0)===(I[b]/W|0);midOf(a,b).forEach(m=>o.set(m,{k,hz}))}return o};
+    const deg=()=>{const d=num.map(()=>0);for(const [k,c] of cur){const [a,b]=k.split('-').map(Number);d[a]+=c;d[b]+=c}return d};
+    let t=`<rect x="-8" y="-8" width="${W*Z+16}" height="${H*Z+16}" rx="16" fill="#0b1a36"/>`;
+    for(let j=0;j<W*H;j++){const [x,y]=ctr(j);t+=`<circle cx="${x}" cy="${y}" r="2.5" fill="#ffffff1c"/>`}
+    t+='<g id="bb"></g>';
+    t+=I.map((c,a)=>{const [x,y]=ctr(c);return`<g id="i${a}" data-i="${a}" transform="translate(${x} ${y})" style="cursor:pointer"><circle r="21" fill="#4cc9f0" stroke="#0a1322" stroke-width="3"/><circle r="15" fill="#ffffff22"/><text y="7" text-anchor="middle" font-size="21" font-weight="900" fill="#0a1322" font-family="system-ui">${num[a]}</text></g>`}).join('');
+    el.innerHTML=`<svg class="board" viewBox="-12 -12 ${W*Z+24} ${H*Z+24}" preserveAspectRatio="xMidYMid meet">${t}</svg>`;
+    const svg=el.firstChild,q$=s=>svg.querySelector(s);
+    const conn=()=>{const adj=I.map(()=>[]);for(const [k,c] of cur)if(c){const [a,b]=k.split('-').map(Number);adj[a].push(b);adj[b].push(a)}const s=new Set([0]),st=[0];while(st.length){const u=st.pop();adj[u].forEach(v=>{if(!s.has(v)){s.add(v);st.push(v)}})}return s.size===NI};
+    function draw(){let s='';for(const [k,c] of cur){if(!c)continue;const [a,b]=k.split('-').map(Number);const [x1,y1]=ctr(I[a]),[x2,y2]=ctr(I[b]),hz=y1===y2;
+        const off=c===2?[-5,5]:[0];off.forEach(o=>{s+=`<path d="M${x1+(hz?0:o)} ${y1+(hz?o:0)}L${x2+(hz?0:o)} ${y2+(hz?o:0)}" stroke="#ffd98a" stroke-width="${c===2?4.5:6}" stroke-linecap="round"/>`})}
+      q$('#bb').innerHTML=s;const d=deg();
+      I.forEach((_,a)=>{const c=q$('#i'+a).firstChild;c.setAttribute('fill',d[a]===num[a]?'#ffd166':d[a]>num[a]?'#ff6f61':'#4cc9f0')});
+      ui.moves(mv);const ok=d.filter((v,a)=>v===num[a]).length;ui.tip(n===0?'從島拖到旁邊的島搭橋，數字是要連的橋數':`完成 ${ok} / ${NI} 座星島`)}
+    function check(){draw();const d=deg();if(!won&&d.every((v,a)=>v===num[a])){if(conn()){won=true;winFx();ui.win(hints===0?3:2,`${NI} 座星島全部連通`)}else ui.tip('數字都對了，但星島要全部連成一片喔！')}}
+    function cycle(a,b){const k=key(a,b),c=cur.get(k)||0,nc=(c+1)%3;if(nc>0&&c===0){const o=occMap();if(midOf(a,b).some(m=>o.has(m))){beep(150,.1,'sine',.05);ui.tip('星橋不能交叉喔！');return}}
+      hist.push(new Map(cur));cur.set(k,nc);mv++;beep(nc?520+nc*160:300,.06);
+      const d=deg();[a,b].forEach(z=>{if(d[z]===num[z])JOY.sparkEl(q$('#i'+z),'#ffd166',1)});check()}
+    let drag=null;
+    svg.addEventListener('pointerdown',e=>{if(won)return;e.preventDefault();const v=svgPt(svg,e),tg=e.target.closest&&e.target.closest('[data-i]');
+      if(tg){drag={a:+tg.dataset.i,x:v.x,y:v.y};try{svg.setPointerCapture(e.pointerId)}catch(_){}return}
+      const x=Math.floor(v.x/Z),y=Math.floor(v.y/Z);if(x<0||y<0||x>=W||y>=H)return;const o=occMap().get(y*W+x);if(o){const [a,b]=o.k.split('-').map(Number);cycle(a,b)}});
+    svg.addEventListener('pointerup',e=>{if(!drag||won){drag=null;return}const v=svgPt(svg,e),dx=v.x-drag.x,dy=v.y-drag.y,a=drag.a;drag=null;if(Math.hypot(dx,dy)<14)return;
+      const d=Math.abs(dx)>Math.abs(dy)?(dx>0?0:1):(dy>0?2:3),o=nb[a][d];if(o)cycle(a,o.j)});
+    svg.addEventListener('pointercancel',()=>drag=null);
+    function fixPair(){const keys=new Set([...cur.keys(),...solM.keys()]);
+      let k=[...keys].find(k=>(cur.get(k)||0)>(solM.get(k)||0));if(!k)k=[...keys].find(k=>(cur.get(k)||0)!==(solM.get(k)||0));if(!k)return false;
+      const sv=solM.get(k)||0;if(sv){const [a,b]=k.split('-').map(Number),o=occMap();midOf(a,b).forEach(m=>{const z=o.get(m);if(z&&z.k!==k)cur.set(z.k,0)})}cur.set(k,sv);return true}
+    draw();
+    return{undo(){if(won||!hist.length)return;cur=hist.pop();mv++;beep(380);draw()},
+      hint(){if(won)return;hist.push(new Map(cur));if(!fixPair()){hist.pop();return}hints++;beep(660,.12);check()},
+      gift(){if(won)return'';hist.push(new Map(cur));let k=0;for(;k<3;k++)if(!fixPair())break;check();return k?`修好 ${k} 段星橋`:''}};
+  }};
+
+/* ========== 熄燈星陣（Lights Out 類原創版，第 120 關起出現三段亮度）========== */
+function luMat(W,H,mask){const idx=[],pos=new Int16Array(W*H).fill(-1);mask.forEach((v,i)=>{if(v){pos[i]=idx.length;idx.push(i)}});
+  const nbr=i=>{const x=i%W,y=(i/W)|0,o=[i];[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const a=x+dx,b=y+dy;if(a>=0&&b>=0&&a<W&&b<H&&mask[b*W+a])o.push(b*W+a)});return o};return{idx,pos,nbr}}
+function luSolve(W,H,mask,m,s){const {idx,pos,nbr}=luMat(W,H,mask),N=idx.length,A=idx.map(()=>new Array(N+1).fill(0));
+  idx.forEach((c,j)=>nbr(c).forEach(i=>{A[pos[i]][j]=(A[pos[i]][j]+1)%m}));idx.forEach((c,i)=>A[i][N]=s[c]%m);
+  const inv=v=>m===2?1:(v===1?1:2);let row=0;const piv=[];
+  for(let col=0;col<N&&row<N;col++){let p=-1;for(let r=row;r<N;r++)if(A[r][col]){p=r;break}if(p<0)continue;[A[row],A[p]]=[A[p],A[row]];const iv=inv(A[row][col]);
+    for(let k=col;k<=N;k++)A[row][k]=A[row][k]*iv%m;for(let r=0;r<N;r++)if(r!==row&&A[r][col]){const f=A[r][col];for(let k=col;k<=N;k++)A[r][k]=((A[r][k]-f*A[row][k])%m+m)%m}piv.push(col);row++}
+  for(let r=row;r<N;r++)if(A[r][N])return null;const x=new Array(W*H).fill(0);piv.forEach((c,r)=>x[idx[c]]=A[r][N]);return x}
+function luGen(n){const [W,H]=n<5?[3,3]:n<15?[4,4]:n<40?[5,5]:n<90?[6,6]:n<170?[6,7]:[7,8];const m=n>=120&&n%2===0?3:2,r=rng(n*2333+17);
+  const mask=new Array(W*H).fill(1);if(n>=40){const k=Math.floor(W*H*(.06+r()*.08));for(let t=0;t<k;t++){const i=Math.floor(r()*W*H);mask[i]=0;mask[(H-1-((i/W)|0))*W+(W-1-i%W)]=0}}
+  const {nbr}=luMat(W,H,mask);const P=Math.min(mask.reduce((a,b)=>a+b,0)-1,3+Math.floor(n/5)+(n<5?0:2));
+  for(;;){const s=new Array(W*H).fill(0);let k=0;for(const i of shuffle(r,mask.map((v,i)=>v?i:-1).filter(i=>i>=0)).slice(0,P)){const v=1+Math.floor(r()*(m-1));nbr(i).forEach(j=>s[j]=(s[j]+v)%m);k++}
+    if(s.some(v=>v))return{W,H,m,mask,s}}}
+const lumen={id:'lumen',wing:'observatory',name:'熄燈星陣',color:'#ffd98a',
+  desc:'點一盞星燈，它和上下左右相鄰的星燈都會切換亮暗。把整片星陣的燈全部熄滅就過關。第 120 關起有些關卡是「三段亮度」：每點一下亮度往下一段（金→粉→熄→金），要算好每盞燈要按幾次。',
+  icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#0e1636"/><g><rect x="12" y="12" width="16" height="16" rx="4" fill="#ffd166"/><rect x="30" y="12" width="16" height="16" rx="4" fill="#253a6a"/><rect x="48" y="12" width="16" height="16" rx="4" fill="#ffd166"/><rect x="12" y="30" width="16" height="16" rx="4" fill="#253a6a"/><rect x="30" y="30" width="16" height="16" rx="4" fill="#ffd166"/><rect x="48" y="30" width="16" height="16" rx="4" fill="#253a6a"/><rect x="12" y="48" width="16" height="16" rx="4" fill="#ffd166"/><rect x="30" y="48" width="16" height="16" rx="4" fill="#253a6a"/><rect x="48" y="48" width="16" height="16" rx="4" fill="#ff8fd0"/></g>',
+  start(n,el,ui){
+    const L=luGen(n),{W,H,m,mask}=L,Z=72,{nbr}=luMat(W,H,mask);let s=L.s.slice(),mv=0,hints=0,won=false,hist=[];
+    const x0=luSolve(W,H,mask,m,s),par=x0?x0.reduce((a,b)=>a+(b?1:0),0):9;
+    let t='';for(let i=0;i<W*H;i++){if(!mask[i])continue;const x=i%W*Z,y=((i/W)|0)*Z;
+      t+=`<g id="u${i}" class="nxcell" transform="translate(${x+Z/2} ${y+Z/2})"><circle class="gl" r="38" fill="#ffd16655" opacity="0"/><rect x="-31" y="-31" width="62" height="62" rx="14" stroke="#0a1322" stroke-width="3"/><path d="M0 -15L4.4 -4.6L15 -3.5L7 3.7L9.3 14.3L0 8.8L-9.3 14.3L-7 3.7L-15 -3.5L-4.4 -4.6Z" /></g>`}
+    el.innerHTML=`<svg class="board" viewBox="-10 -10 ${W*Z+20} ${H*Z+20}" preserveAspectRatio="xMidYMid meet">${t}</svg>`;
+    const svg=el.firstChild,q$=s2=>svg.querySelector(s2);
+    const FC=m===2?['#1c2a52','#ffd166']:['#1c2a52','#ff8fd0','#ffd166'];
+    function draw(){for(let i=0;i<W*H;i++){if(!mask[i])continue;const g=q$('#u'+i),v=s[i];g.children[1].setAttribute('fill',FC[v]);g.children[2].setAttribute('fill',v?'#fff8e0':'#33467a');g.children[0].setAttribute('opacity',v?1:0);g.children[0].setAttribute('fill',FC[v]+'55')}
+      ui.moves(mv);const on=s.filter(v=>v).length;ui.tip(n===0?'點星燈，十字範圍會一起切換。把燈全部熄滅！':`還亮著 ${on} 盞${m===3?'・三段亮度':''}`)}
+    function press(i){hist.push(s.slice());nbr(i).forEach(j=>s[j]=(s[j]+m-1)%m);mv++;beep(m===3?[0,520,660][s[i]]||440:s[i]?660:440,.06);
+      const g=q$('#u'+i);g.style.transition='transform .12s';g.style.transform=`translate(${i%W*Z+Z/2}px,${((i/W)|0)*Z+Z/2}px) scale(.88)`;setTimeout(()=>{g.style.transform=''},120);
+      draw();if(s.every(v=>!v)&&!won){won=true;winFx();JOY.pop('星陣全熄！','#ffd98a');ui.win(starBy(mv,par,hints),`按了 ${mv} 下`)}}
+    svg.addEventListener('pointerdown',e=>{if(won)return;const v=svgPt(svg,e),x=Math.floor(v.x/Z),y=Math.floor(v.y/Z);if(x<0||y<0||x>=W||y>=H||!mask[y*W+x])return;e.preventDefault();press(y*W+x)});
+    draw();
+    const next=()=>{const x=luSolve(W,H,mask,m,s);if(!x)return-1;return x.findIndex(v=>v>0)};
+    return{undo(){if(won||!hist.length)return;s=hist.pop();mv++;beep(380);draw()},
+      hint(){if(won)return;const i=next();if(i<0)return;hints++;const g=q$('#u'+i);JOY.sparkEl(g,'#ffd98a',1);press(i)},
+      gift(){if(won)return'';let k=0;for(;k<3&&!won;k++){const i=next();if(i<0)break;press(i)}return k?`星靈幫你按了 ${k} 下`:''}};
+  }};
+
+/* ========== 星環圍籬（Slitherlink 類原創版）========== */
+function lpGen(n){const [W,H]=n<6?[5,5]:n<20?[6,6]:n<45?[7,7]:n<90?[7,9]:n<160?[8,10]:[9,12];const r=rng(n*3301+7);
+  const inR=(R,x,y)=>x>=0&&y>=0&&x<W&&y<H&&R[y*W+x]===1;
+  const ok=R=>{for(let y=-1;y<H;y++)for(let x=-1;x<W;x++){const a=inR(R,x,y),b=inR(R,x+1,y),c=inR(R,x,y+1),d=inR(R,x+1,y+1);if(a===d&&b===c&&a!==b)return false}
+    const PW=W+2,PH=H+2,seen=new Uint8Array(PW*PH),st=[0];seen[0]=1;let cnt=1,tot=0;for(let y=0;y<PH;y++)for(let x=0;x<PW;x++)if(!inR(R,x-1,y-1))tot++;
+    while(st.length){const u=st.pop(),x=u%PW,y=(u/PW)|0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy;if(a<0||b<0||a>=PW||b>=PH)continue;const j=b*PW+a;if(seen[j]||inR(R,a-1,b-1))continue;seen[j]=1;cnt++;st.push(j)}}
+    return cnt===tot};
+  const R=new Uint8Array(W*H);R[Math.floor(H/2)*W+Math.floor(W/2)]=1;const tgt=Math.floor(W*H*(.42+r()*.14));let sz=1;
+  for(let t=0;t<W*H*40&&sz<tgt;t++){const c=[];for(let i=0;i<W*H;i++){if(R[i])continue;const x=i%W,y=(i/W)|0;if(inR(R,x+1,y)||inR(R,x-1,y)||inR(R,x,y+1)||inR(R,x,y-1))c.push(i)}
+    const i=pick(r,c);R[i]=1;if(ok(R))sz++;else R[i]=0}
+  const hz=[],vt=[];for(let y=0;y<=H;y++)for(let x=0;x<W;x++)hz.push(inR(R,x,y-1)!==inR(R,x,y)?1:0);for(let y=0;y<H;y++)for(let x=0;x<=W;x++)vt.push(inR(R,x-1,y)!==inR(R,x,y)?1:0);
+  const clue=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)clue.push(hz[y*W+x]+hz[(y+1)*W+x]+vt[y*(W+1)+x]+vt[y*(W+1)+x+1]);
+  const ratio=n<10?.92:n<40?.78:n<100?.68:lvU(n,.62,.5,100,299);const show=clue.map(()=>r()<ratio);
+  return{W,H,hz,vt,clue,show}}
+const loop={id:'loop',wing:'observatory',name:'星環圍籬',color:'#7ae582',
+  desc:'沿著星點之間畫線，圍出「一整圈」不分岔、不交叉的星環。格子裡的數字代表這一格的四條邊有幾條被星環經過，空白格不限制。點兩個星點中間畫線，再點一下打「×」標記不走，第三下清掉；也可以從星點拖著畫。',
+  icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#0e1a30"/><path d="M18 18H44V32H58V58H18Z" fill="none" stroke="#7ae582" stroke-width="5" stroke-linejoin="round"/><g font-size="12" font-weight="900" fill="#ffd166" font-family="system-ui" text-anchor="middle"><text x="25" y="30">2</text><text x="38" y="44">0</text><text x="51" y="52">2</text><text x="25" y="52">1</text></g><g fill="#cfe6ff"><circle cx="18" cy="18" r="2.5"/><circle cx="44" cy="18" r="2.5"/><circle cx="58" cy="32" r="2.5"/><circle cx="58" cy="58" r="2.5"/><circle cx="18" cy="58" r="2.5"/></g>',
+  start(n,el,ui){
+    const P=lpGen(n),{W,H,clue,show}=P,Z=60;let hz=new Array((H+1)*W).fill(0),vt=new Array(H*(W+1)).fill(0),hist=[],hints=0,won=false,mv=0;
+    let t=`<rect x="-14" y="-14" width="${W*Z+28}" height="${H*Z+28}" rx="16" fill="#0c1a30"/>`;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(show[y*W+x])t+=`<text id="n${y*W+x}" x="${x*Z+Z/2}" y="${y*Z+Z/2+9}" text-anchor="middle" font-size="27" font-weight="900" font-family="system-ui" fill="#ffd166">${clue[y*W+x]}</text>`;
+    t+='<g id="ed"></g>';
+    for(let y=0;y<=H;y++)for(let x=0;x<=W;x++)t+=`<circle cx="${x*Z}" cy="${y*Z}" r="4.5" fill="#cfe6ff"/>`;
+    el.innerHTML=`<svg class="board" viewBox="-18 -18 ${W*Z+36} ${H*Z+36}" preserveAspectRatio="xMidYMid meet">${t}</svg>`;
+    const svg=el.firstChild,q$=s=>svg.querySelector(s);
+    const cellCnt=i=>{const x=i%W,y=(i/W)|0;return(hz[y*W+x]===1)+(hz[(y+1)*W+x]===1)+(vt[y*(W+1)+x]===1)+(vt[y*(W+1)+x+1]===1)};
+    function draw(){let s='';
+      hz.forEach((v,k)=>{if(!v)return;const x=k%W,y=(k/W)|0;s+=v===1?`<path d="M${x*Z} ${y*Z}H${x*Z+Z}" stroke="#7ae582" stroke-width="8" stroke-linecap="round"/>`:`<path d="M${x*Z+Z/2-6} ${y*Z-6}l12 12m0 -12l-12 12" stroke="#ff8fa3" stroke-width="3" stroke-linecap="round" opacity=".8"/>`});
+      vt.forEach((v,k)=>{if(!v)return;const x=k%(W+1),y=(k/(W+1))|0;s+=v===1?`<path d="M${x*Z} ${y*Z}V${y*Z+Z}" stroke="#7ae582" stroke-width="8" stroke-linecap="round"/>`:`<path d="M${x*Z-6} ${y*Z+Z/2-6}l12 12m0 -12l-12 12" stroke="#ff8fa3" stroke-width="3" stroke-linecap="round" opacity=".8"/>`});
+      q$('#ed').innerHTML=s;
+      for(let i=0;i<W*H;i++)if(show[i]){const c=cellCnt(i),e=q$('#n'+i);e.setAttribute('fill',c===clue[i]?'#ffffff66':c>clue[i]?'#ff6f61':'#ffd166')}
+      ui.moves(mv);ui.tip(n===0?'點兩個星點中間畫線，圍成一整圈；數字是那格被圍到的邊數':'')}
+    function check(){draw();const deg=new Map(),add=(a)=>deg.set(a,(deg.get(a)||0)+1);let L=0;
+      hz.forEach((v,k)=>{if(v!==1)return;const x=k%W,y=(k/W)|0;add(y*(W+1)+x);add(y*(W+1)+x+1);L++});
+      vt.forEach((v,k)=>{if(v!==1)return;const x=k%(W+1),y=(k/(W+1))|0;add(y*(W+1)+x);add((y+1)*(W+1)+x);L++});
+      if(!L||[...deg.values()].some(d=>d!==2))return;
+      for(let i=0;i<W*H;i++)if(show[i]&&cellCnt(i)!==clue[i])return;
+      const V=W+1,nbr=p=>{const x=p%V,y=(p/V)|0,o=[];if(x<W&&hz[y*W+x]===1)o.push(p+1);if(x>0&&hz[y*W+x-1]===1)o.push(p-1);if(y<H&&vt[y*V+x]===1)o.push(p+V);if(y>0&&vt[(y-1)*V+x]===1)o.push(p-V);return o};
+      const s0=deg.keys().next().value;let prev=-1,cur=s0,c=0;do{const nx=nbr(cur).find(q=>q!==prev);prev=cur;cur=nx;c++}while(cur!==s0&&c<=L+2);
+      if(c!==L){ui.tip('要連成「一整圈」才行，現在分成好幾圈了');return}
+      won=true;winFx();JOY.pop('星環閉合！','#7ae582');ui.win(hints===0?3:2,`星環一共 ${L} 段`)}
+    const edgeAt=(px,py)=>{const fx=px/Z,fy=py/Z,gx=Math.round(fx),gy=Math.round(fy),dx=Math.abs(fx-gx),dy=Math.abs(fy-gy);
+      if(dy<dx){const x=Math.floor(fx),y=gy;if(x>=0&&x<W&&y>=0&&y<=H&&dy<.36)return['h',y*W+x]}else{const x=gx,y=Math.floor(fy);if(y>=0&&y<H&&x>=0&&x<=W&&dx<.36)return['v',y*(W+1)+x]}return null};
+    const dotAt=(px,py)=>{const gx=Math.round(px/Z),gy=Math.round(py/Z);return gx>=0&&gy>=0&&gx<=W&&gy<=H&&Math.hypot(px/Z-gx,py/Z-gy)<.24?[gx,gy]:null};
+    const setE=(a,b,val)=>{const [x1,y1]=a,[x2,y2]=b;if(y1===y2){hz[y1*W+Math.min(x1,x2)]=val}else vt[Math.min(y1,y2)*(W+1)+x1]=val};
+    const getE=(a,b)=>{const [x1,y1]=a,[x2,y2]=b;return y1===y2?hz[y1*W+Math.min(x1,x2)]:vt[Math.min(y1,y2)*(W+1)+x1]};
+    let drag=null;
+    svg.addEventListener('pointerdown',e=>{if(won)return;e.preventDefault();const v=svgPt(svg,e),d=dotAt(v.x,v.y);try{svg.setPointerCapture(e.pointerId)}catch(_){}
+      drag={d,mode:-1,moved:false,x:v.x,y:v.y}});
+    svg.addEventListener('pointermove',e=>{if(!drag||won||!drag.d)return;const v=svgPt(svg,e),d=dotAt(v.x,v.y);if(!d||(d[0]===drag.d[0]&&d[1]===drag.d[1]))return;
+      if(Math.abs(d[0]-drag.d[0])+Math.abs(d[1]-drag.d[1])!==1)return;if(!drag.moved){hist.push([hz.slice(),vt.slice()]);drag.moved=true}
+      if(drag.mode<0)drag.mode=getE(drag.d,d)===1?0:1;setE(drag.d,d,drag.mode);drag.d=d;mv++;beep(drag.mode?620:360,.035);draw()});
+    const up=e=>{if(!drag)return;const dd=drag;drag=null;if(won)return;if(dd.moved){check();return}const v=svgPt(svg,e),ed=edgeAt(v.x,v.y);if(!ed)return;
+      hist.push([hz.slice(),vt.slice()]);const A=ed[0]==='h'?hz:vt;A[ed[1]]=(A[ed[1]]+1)%3;mv++;beep(A[ed[1]]===1?620:A[ed[1]]===2?300:420,.05);check()};
+    svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',()=>drag=null);
+    function fix(){let k=hz.findIndex((v,i)=>v===1&&!P.hz[i]);if(k>=0){hz[k]=0;return 1}k=vt.findIndex((v,i)=>v===1&&!P.vt[i]);if(k>=0){vt[k]=0;return 1}
+      k=hz.findIndex((v,i)=>v!==1&&P.hz[i]);if(k>=0){hz[k]=1;return 1}k=vt.findIndex((v,i)=>v!==1&&P.vt[i]);if(k>=0){vt[k]=1;return 1}return 0}
+    draw();
+    return{undo(){if(won||!hist.length)return;[hz,vt]=hist.pop();mv++;beep(380);draw()},
+      hint(){if(won)return;hist.push([hz.slice(),vt.slice()]);if(!fix()){hist.pop();return}hints++;beep(660,.12);check()},
+      gift(){if(won)return'';hist.push([hz.slice(),vt.slice()]);let k=0;for(;k<4;k++)if(!fix())break;check();return k?`幫你畫好 ${k} 段星環`:''}};
+  }};
+
+/* ========== 七巧星座（七巧板類原創版：七塊拼片可旋轉翻面，拼滿星座剪影）========== */
+const TGQ=(x,y,q)=>q===0?[x+.5,y+1/6]:q===1?[x+5/6,y+.5]:q===2?[x+.5,y+5/6]:[x+1/6,y+.5];
+const TGF=(px,py)=>{const x=Math.floor(px),y=Math.floor(py),fx=px-x,fy=py-y;return[x,y,fy<fx&&fy<1-fx?0:fy>fx&&fy>1-fx?2:fx>fy?1:3]};
+const TGT=[[[0,0,3],[0,0,2],[0,1,0],[0,1,1],[0,1,2],[0,1,3],[1,1,3],[1,1,2]],[[0,0,3],[0,0,2],[0,1,0],[0,1,1],[0,1,2],[0,1,3],[1,1,3],[1,1,2]],
+  [[0,0,1],[0,0,2],[1,0,3],[1,0,2]],[[0,0,3],[0,0,2]],[[0,0,3],[0,0,2]],[[0,0,0],[0,0,1],[0,0,2],[0,0,3]],[[0,0,1],[0,0,2],[1,0,0],[1,0,3]]];
+const TGK=[0,0,1,2,2,3,4],TGCOL=['#ff8fa3','#4cc9f0','#ffd166','#7ae582','#b388ff','#ff9f43','#5eead4'];
+function tgXf(Q,rot,flip){let p=Q.map(([x,y,q])=>TGQ(x,y,q));if(flip)p=p.map(([a,b])=>[-a,b]);for(let k=0;k<rot;k++)p=p.map(([a,b])=>[-b,a]);
+  let R=p.map(([a,b])=>TGF(a,b));const mx=Math.min(...R.map(z=>z[0])),my=Math.min(...R.map(z=>z[1]));return R.map(([x,y,q])=>[x-mx,y-my,q])}
+const tgKey=(x,y,q)=>x+','+y+','+q;
+const tgNb=(x,y,q)=>q===0?[[x,y,1],[x,y,3],[x,y-1,2]]:q===1?[[x,y,0],[x,y,2],[x+1,y,3]]:q===2?[[x,y,1],[x,y,3],[x,y+1,0]]:[[x,y,0],[x,y,2],[x-1,y,1]];
+const tgPoly=(x,y,q,Z,ox=0,oy=0)=>{const c=[[x,y],[x+1,y],[x+1,y+1],[x,y+1]],a=c[q],b=c[(q+1)%4];return[[x+.5,y+.5],a,b].map(([u,v])=>`${(ox+u*Z).toFixed(1)},${(oy+v*Z).toFixed(1)}`).join(' ')};
+function tgGen(n){const K=n<5?3:n<15?4:n<35?5:n<70?6:7,G=8;
+  for(let at=0;;at++){const r=rng(n*4243+at*97+5);const ids=K===7?[0,1,2,3,4,5,6]:shuffle(r,[0,1,2,3,4,5,6]).slice(0,K);const occ=new Map(),out=[];let fail=false;
+    for(const id of ids){let best=null;
+      for(let t=0;t<(out.length?140:1);t++){const rot=Math.floor(r()*4),flip=r()<.5?1:0,Q=tgXf(TGT[id],rot,flip),ox=out.length?Math.floor(r()*(G-1)):3,oy=out.length?Math.floor(r()*(G-1)):3;
+        const S=Q.map(([x,y,q])=>[x+ox,y+oy,q]);if(S.some(([x,y])=>x<0||y<0||x>=G||y>=G)||S.some(z=>occ.has(tgKey(...z))))continue;
+        let sh=0;S.forEach(z=>tgNb(...z).forEach(w=>{if(occ.has(tgKey(...w)))sh++}));if(out.length&&sh<2)continue;const sc=sh+r()*1.5;if(!best||sc>best.sc)best={sc,rot,flip,ox,oy,S}}
+      if(!best){fail=true;break}best.S.forEach(z=>occ.set(tgKey(...z),out.length));out.push({id,rot:best.rot,flip:best.flip,ox:best.ox,oy:best.oy})}
+    if(fail&&at<80)continue;
+    const all=[...occ.keys()].map(k=>k.split(',').map(Number)),mnx=Math.min(...all.map(z=>z[0])),mxx=Math.max(...all.map(z=>z[0])),mny=Math.min(...all.map(z=>z[1])),mxy=Math.max(...all.map(z=>z[1]));
+    const sx=Math.floor((G-(mxx-mnx+1))/2)-mnx,sy=Math.floor((G-(mxy-mny+1))/2)-mny;out.forEach(p=>{p.ox+=sx;p.oy+=sy});
+    const sil=new Set(all.map(([x,y,q])=>tgKey(x+sx,y+sy,q)));return{G,pcs:out,sil}}}
+const tangram={id:'tangram',wing:'observatory',name:'七巧星座',color:'#ff8fa3',
+  desc:'把下方的拼片拖進上面的星座剪影裡，全部拼片剛好填滿剪影就過關。點一下拼片轉 90 度；選好拼片後按「翻面」可以左右翻轉（平行四邊形一定會用到）。拼片要完整放在剪影裡、不能重疊才放得進去，放不進去會彈回下方。',
+  icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#16163a"/><path d="M14 14H62L38 38Z" fill="#ff8fa3"/><path d="M14 14V62L38 38Z" fill="#4cc9f0"/><path d="M62 14V38L50 26Z" fill="#7ae582"/><path d="M38 38L50 26L62 38L50 50Z" fill="#ff9f43"/><path d="M14 62H38L50 50H26Z" fill="#5eead4"/><path d="M62 38V62H38Z" fill="#ffd166"/><path d="M26 50L38 38L50 50Z" fill="#b388ff"/>',
+  start(n,el,ui){
+    const T=tgGen(n),pcs=T.pcs;let sil;{const all=[...T.sil].map(k=>k.split(',').map(Number)),x0=Math.min(...all.map(z=>z[0])),x1=Math.max(...all.map(z=>z[0])),y0=Math.min(...all.map(z=>z[1])),y1=Math.max(...all.map(z=>z[1]));
+      const G0=Math.max(x1-x0,y1-y0)+3,dx=1-x0+Math.floor((G0-2-(x1-x0+1))/2),dy=1-y0+Math.floor((G0-2-(y1-y0+1))/2);pcs.forEach(p=>{p.ox+=dx;p.oy+=dy});sil=new Set(all.map(([x,y,q])=>tgKey(x+dx,y+dy,q)));T.G=G0}
+    const G=T.G,Z=Math.min(80,Math.floor(400/G)),BW=G*Z,TY=BW+16,SW=BW/4,SH=Math.max(96,Math.min(130,BW/3.2));const K=pcs.length,rows=Math.ceil(K/4),VH=TY+rows*SH+8;
+    const P=pcs.map((p,k)=>({id:p.id,k,rot:Math.floor(((p.rot+1+k)%4)),flip:0,at:null}));let sel=-1,hints=0,won=false,mv=0,hist=[];
+    let t=`<rect x="-6" y="-6" width="${BW+12}" height="${BW+12}" rx="14" fill="#0e1636"/>`;
+    for(let k=1;k<G;k++)t+=`<path d="M${k*Z} 0V${BW}M0 ${k*Z}H${BW}" stroke="#ffffff0c"/>`;
+    t+=[...sil].map(k=>{const [x,y,q]=k.split(',').map(Number);return`<polygon points="${tgPoly(x,y,q,Z)}" fill="#4b3d8f" stroke="#4b3d8f" stroke-width="1.2"/>`}).join('');
+    if(n<12)pcs.forEach(p=>{const Q=tgXf(TGT[p.id],p.rot,p.flip);Q.forEach(([x,y,q])=>{t+=`<polygon points="${tgPoly(x+p.ox,y+p.oy,q,Z)}" fill="none" stroke="#ffd98a55" stroke-width="1.2"/>`})});
+    t+=`<rect x="-6" y="${TY-8}" width="${BW+12}" height="${rows*SH+14}" rx="14" fill="#ffffff08" stroke="#ffffff14"/><g id="pc"></g>`;
+    el.innerHTML=`<div class="bk" style="gap:8px"><svg class="board" style="flex:1;min-height:0" viewBox="-10 -10 ${BW+20} ${VH+20}" preserveAspectRatio="xMidYMid meet">${t}</svg><div class="nxpad"><button data-f="1">↔ 翻面</button></div></div>`;
+    const svg=el.querySelector('svg'),q$=s=>svg.querySelector(s);
+    const Qof=p=>tgXf(TGT[p.id],p.rot,p.flip);
+    const occOf=(skip)=>{const o=new Set();P.forEach(p=>{if(p.at&&p!==skip)Qof(p).forEach(([x,y,q])=>o.add(tgKey(x+p.at[0],y+p.at[1],q)))});return o};
+    const fits=(p,ox,oy)=>{const o=occOf(p);return Qof(p).every(([x,y,q])=>{const k=tgKey(x+ox,y+oy,q);return sil.has(k)&&!o.has(k)})};
+    const near=(p,ox,oy)=>{for(const [dx,dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]])if(fits(p,ox+dx,oy+dy))return[ox+dx,oy+dy];return null};
+    const slot=k=>[(k%4)*SW+SW/2,TY+Math.floor(k/4)*SH+SH/2];
+    function pieceSvg(p,drag){const Q=Qof(p),w=Math.max(...Q.map(z=>z[0]))+1,h=Math.max(...Q.map(z=>z[1]))+1;let ox,oy,s;
+      if(drag){ox=drag[0];oy=drag[1];s=Z}else if(p.at){ox=p.at[0]*Z;oy=p.at[1]*Z;s=Z}else{s=Math.min(Z*.62,(SW-16)/2,(SH-16)/2);const [cx,cy]=slot(p.k);ox=cx-w*s/2;oy=cy-h*s/2}
+      const col=TGCOL[p.k%7];return`<g class="nxpc${sel===p.k?' sel':''}" data-p="${p.k}">${Q.map(([x,y,q])=>`<polygon points="${tgPoly(x,y,q,s,ox,oy)}" fill="${col}" stroke="${col}" stroke-width="1.4" stroke-linejoin="round"/>`).join('')}</g>`}
+    let drag=null;
+    function draw(){let s='';P.forEach(p=>{if(drag&&drag.p===p&&drag.moved)return;s+=pieceSvg(p)});if(drag&&drag.moved)s+=pieceSvg(drag.p,[drag.x-drag.gx*Z,drag.y-drag.gy*Z]).replace('<g ','<g opacity=".9" ');q$('#pc').innerHTML=s;
+      const placed=P.filter(p=>p.at).length;ui.moves(mv);ui.tip(n===0?'把拼片拖進剪影，點拼片可以旋轉':`已放 ${placed} / ${K} 片`)}
+    function check(){draw();if(!won&&P.every(p=>p.at)){won=true;winFx();JOY.pop('星座拼成了！','#ff8fa3');ui.win(hints===0?3:2,`${K} 片拼片全部放好`)}}
+    function rotate(p){hist.push(P.map(z=>({...z})));p.rot=(p.rot+1)%4;mv++;if(p.at){const a=near(p,...p.at);if(a)p.at=a;else p.at=null}beep(560,.05);check()}
+    svg.addEventListener('pointerdown',e=>{if(won)return;const tg=e.target.closest&&e.target.closest('[data-p]');if(!tg)return;e.preventDefault();const p=P[+tg.dataset.p],v=svgPt(svg,e);
+      const Q=Qof(p);let gx,gy;if(p.at){gx=v.x/Z-p.at[0];gy=v.y/Z-p.at[1]}else{const w=Math.max(...Q.map(z=>z[0]))+1,h=Math.max(...Q.map(z=>z[1]))+1;gx=w/2;gy=h/2}
+      drag={p,x:v.x,y:v.y,sx:v.x,sy:v.y,gx,gy,moved:false};sel=p.k;try{svg.setPointerCapture(e.pointerId)}catch(_){}draw()});
+    svg.addEventListener('pointermove',e=>{if(!drag||won)return;const v=svgPt(svg,e);drag.x=v.x;drag.y=v.y-(drag.p.at?0:24);if(!drag.moved&&Math.hypot(v.x-drag.sx,v.y-drag.sy)>10)drag.moved=true;if(drag.moved)draw()});
+    const up=()=>{if(!drag)return;const d=drag;drag=null;if(won)return;const p=d.p;
+      if(!d.moved){rotate(p);return}
+      hist.push(P.map(z=>({...z})));const ox=Math.round(d.x/Z-d.gx),oy=Math.round(d.y/Z-d.gy),a=d.y<BW+8?near(p,ox,oy):null;
+      if(a){p.at=a;mv++;beep(760,.07);const g=q$('#pc');setTimeout(()=>JOY.sparkEl(g.querySelector(`[data-p="${p.k}"]`),TGCOL[p.k%7],P.filter(z=>z.at).length),30)}else{p.at=null;beep(240,.06)}check()};
+    svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',()=>{drag=null;draw()});
+    el.querySelector('[data-f]').onclick=()=>{if(won||sel<0)return;const p=P[sel];hist.push(P.map(z=>({...z})));p.flip^=1;mv++;if(p.at){const a=near(p,...p.at);p.at=a}beep(600,.06);check()};
+    const same=(p,s)=>{const A=Qof(p).map(([x,y,q])=>tgKey(x+p.at[0],y+p.at[1],q)).sort().join(),B=tgXf(TGT[s.id],s.rot,s.flip).map(([x,y,q])=>tgKey(x+s.ox,y+s.oy,q)).sort().join();return A===B};
+    function solveOne(){const used=new Set();P.forEach(p=>{if(!p.at)return;const s=pcs.find((s,i)=>!used.has(i)&&TGK[s.id]===TGK[p.id]&&same(p,s));if(s)used.add(pcs.indexOf(s))});
+      const si=pcs.findIndex((s,i)=>!used.has(i));if(si<0)return false;const s=pcs[si],keys=new Set(tgXf(TGT[s.id],s.rot,s.flip).map(([x,y,q])=>tgKey(x+s.ox,y+s.oy,q)));
+      P.forEach(p=>{if(p.at&&Qof(p).some(([x,y,q])=>keys.has(tgKey(x+p.at[0],y+p.at[1],q))))p.at=null});
+      const p=P.find(p=>!p.at&&TGK[p.id]===TGK[s.id])||P.find(p=>TGK[p.id]===TGK[s.id]&&!pcs.some((z,i)=>used.has(i)&&p.at&&same(p,z)));if(!p)return false;
+      p.id=s.id;p.rot=s.rot;p.flip=s.flip;p.at=[s.ox,s.oy];return true}
+    draw();
+    return{undo(){if(won||!hist.length)return;hist.pop().forEach((z,i)=>Object.assign(P[i],z));mv++;beep(380);draw()},
+      hint(){if(won)return;hist.push(P.map(z=>({...z})));if(!solveOne()){hist.pop();return}hints++;beep(660,.12);check()},
+      gift(){if(won)return'';hist.push(P.map(z=>({...z})));const ok=solveOne();check();return ok?'星靈幫你放好一片':''}};
+  }};
+
+/* ========== 煉金室共用：材料圖示 ========== */
+const ALG=['leaf','gem','flask','flame','moon','star','shroom','feather','eye','drop','sun','key'];
+const ALGC=['#7ae582','#4cc9f0','#ff8fd0','#ff9f43','#c9b8ff','#ffd166','#ff6f61','#93c5fd','#5eead4','#60a5fa','#fbbf24','#d6b26e'];
+function algIcon(k,s=1,col){const c=col||ALGC[k%12],d=shade(c,-.45),t=ALG[k%12];let p='';
+  if(t==='leaf')p=`<path d="M-13 12C-14 -6 0 -14 14 -14C14 2 4 14 -13 12Z" fill="${c}" stroke="${d}" stroke-width="2.5"/><path d="M-11 10L8 -8" stroke="${d}" stroke-width="2"/>`;
+  else if(t==='gem')p=`<path d="M-14 -4L-7 -13H7L14 -4L0 14Z" fill="${c}" stroke="${d}" stroke-width="2.5" stroke-linejoin="round"/><path d="M-14 -4H14M-7 -13L-3 -4L0 14M7 -13L3 -4" stroke="${d}" stroke-width="1.5" fill="none"/>`;
+  else if(t==='flask')p=`<path d="M-4 -14H4V-5L12 9A4 4 0 018 14H-8A4 4 0 01-12 9L-4 -5Z" fill="#ffffff30" stroke="${d}" stroke-width="2.5" stroke-linejoin="round"/><path d="M-9 4H9L11 9A3 3 0 018 12H-8A3 3 0 01-11 9Z" fill="${c}"/>`;
+  else if(t==='flame')p=`<path d="M0 -15C6 -6 13 -1 11 7A11 9 0 01-11 7C-13 0 -6 -3 -4 -10C-2 -5 1 -4 0 -15Z" fill="${c}" stroke="${d}" stroke-width="2.5" stroke-linejoin="round"/><path d="M0 2C3 5 4 9 0 11C-4 9 -3 5 0 2Z" fill="#fff6c8"/>`;
+  else if(t==='moon')p=`<path d="M4 -14A14 14 0 104 14A10 10 0 014 -14Z" fill="${c}" stroke="${d}" stroke-width="2.5"/>`;
+  else if(t==='star')p=`<path d="M0 -15L4.4 -5L15 -4.5L7 3L9.3 14L0 8.5L-9.3 14L-7 3L-15 -4.5L-4.4 -5Z" fill="${c}" stroke="${d}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  else if(t==='shroom')p=`<path d="M-15 1A15 13 0 0115 1Z" fill="${c}" stroke="${d}" stroke-width="2.5"/><rect x="-5" y="1" width="10" height="13" rx="3" fill="#fff1dc" stroke="${d}" stroke-width="2"/><circle cx="-6" cy="-5" r="2.5" fill="#fff"/><circle cx="5" cy="-7" r="2" fill="#fff"/>`;
+  else if(t==='feather')p=`<path d="M-12 14C-10 -2 0 -12 13 -14C11 0 2 10 -12 14Z" fill="${c}" stroke="${d}" stroke-width="2.5"/><path d="M-12 14L10 -11" stroke="${d}" stroke-width="1.6"/>`;
+  else if(t==='eye')p=`<path d="M-15 0Q0 -14 15 0Q0 14 -15 0Z" fill="#fff" stroke="${d}" stroke-width="2.5"/><circle r="6.5" fill="${c}"/><circle r="2.6" fill="#1a1030"/>`;
+  else if(t==='drop')p=`<path d="M0 -15C5 -6 11 0 11 6A11 10 0 01-11 6C-11 0 -5 -6 0 -15Z" fill="${c}" stroke="${d}" stroke-width="2.5"/><ellipse cx="-4" cy="4" rx="2.5" ry="4" fill="#ffffff90"/>`;
+  else if(t==='sun')p=`<g stroke="${d}" stroke-width="3" stroke-linecap="round">${[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return`<path d="M${(Math.cos(a)*10).toFixed(1)} ${(Math.sin(a)*10).toFixed(1)}L${(Math.cos(a)*15).toFixed(1)} ${(Math.sin(a)*15).toFixed(1)}"/>`}).join('')}</g><circle r="8.5" fill="${c}" stroke="${d}" stroke-width="2.5"/>`;
+  else p=`<circle cx="-6" r="7" fill="none" stroke="${c}" stroke-width="4.5"/><path d="M1 0H15M10 0V6M14 0V5" stroke="${c}" stroke-width="4.5" stroke-linecap="round"/>`;
+  return`<g transform="scale(${s})">${p}</g>`}
+
+/* ========== 魔藥合成鍋（Merge-2 類原創版）========== */
+const BRCH=[{n:'草藥',c:'#7ae582',k:0,it:['嫩芽','三葉草','藥草束','月見花苞','魔法花','花冠','生命樹苗','世界樹果']},
+  {n:'礦晶',c:'#4cc9f0',k:1,it:['碎石','原石','晶簇','稜晶','寶石','星辰石','月光晶','賢者之石']},
+  {n:'藥水',c:'#ff8fd0',k:2,it:['水滴','小瓶','藥水','魔藥','秘藥','靈藥','長生藥','星光藥']},
+  {n:'火焰',c:'#ff9f43',k:3,it:['火星','火苗','火球','烈焰','火精靈','鳳凰羽','太陽核心','星火']}];
+const brItem=(c,l,s=1)=>{const C=BRCH[c],sc=(.62+l*.07)*s;let o=`<circle r="${22*s}" fill="${C.c}22"/>`;
+  if(l>=3)o+=`<circle r="${20*s}" fill="none" stroke="${C.c}" stroke-width="${1.5*s}" stroke-dasharray="${3*s} ${3*s}" opacity=".8"/>`;
+  o+=algIcon(C.k,sc);if(l>=5)o+=`<path d="M${14*s} ${-16*s}l${2*s} ${4*s} ${4*s} ${1*s} ${-3*s} ${3*s} ${1*s} ${4*s} ${-4*s} ${-2*s} ${-4*s} ${2*s} ${1*s} ${-4*s} ${-3*s} ${-3*s} ${4*s} ${-1*s}z" fill="#fff6c8"/>`;
+  return o+`<g transform="translate(${15*s} ${15*s})"><circle r="${8*s}" fill="#1a1030" stroke="${C.c}" stroke-width="${2*s}"/><text y="${3.6*s}" text-anchor="middle" font-size="${10.5*s}" font-weight="900" fill="#fff" font-family="system-ui">${l}</text></g>`};
+const brew={id:'brew',wing:'alchemy',name:'魔藥合成鍋',color:'#7ae582',
+  desc:'點一下材料爐（有＋號的）會花 1 點能量產出一級材料。把兩個「同種同級」的材料拖在一起，就會合成高一級（最高 8 級）。上方是客人的訂單，需要的材料都在盤面上時訂單會發亮，點它交貨。完成目標數量的訂單就過關；能量用完又沒東西能合、能交就失敗。合出 4 級以上偶爾會冒出免費的「泡泡分身」，點它收下，不然一會兒就破掉。用不到的材料拖到右下角垃圾桶。',
+  icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#123a2e"/><path d="M16 36H60L56 60H20Z" fill="#2c1a40" stroke="#ffd98a" stroke-width="3" stroke-linejoin="round"/><ellipse cx="38" cy="36" rx="22" ry="6" fill="#7ae582"/><circle cx="30" cy="28" r="5" fill="#7ae582" opacity=".8"/><circle cx="42" cy="22" r="3.5" fill="#7ae582" opacity=".7"/><circle cx="48" cy="14" r="2.5" fill="#7ae582" opacity=".6"/>',
+  start(n,el,ui){
+    const r=rng(n*8101+3),CW=7,CH=7,Z=56,NCH=n<10?2:n<40?3:4,GOAL=Math.min(8,3+Math.floor(n/35)),minL=Math.min(4,2+Math.floor(n/40)),maxL=Math.min(6,3+Math.floor(n/30));
+    const chains=shuffle(r,[0,1,2,3]).slice(0,NCH);
+    const mkOrder=()=>{const k=r()<.35+n/300?2:1,need=[];for(let i=0;i<k;i++)need.push({c:pick(r,chains),l:minL+Math.floor(r()*(maxL-minL+1))});return{need,rw:need.reduce((s,z)=>s+(1<<z.l),0)}};
+    const ORD=[];for(let i=0;i<GOAL;i++)ORD.push(mkOrder());
+    const budget=Math.ceil(ORD.reduce((s,o)=>s+o.need.reduce((a,z)=>a+(1<<(z.l-1)),0),0)*1.0+10);
+    let energy=budget,done=0,coins=0,shown=[0,1,2].filter(i=>i<GOAL),nextO=Math.min(3,GOAL),won=false,hints=0,hist=[],moves=0,spawns=0;
+    const B=new Array(CW*CH).fill(null);
+    const genCells=chains.map((c,i)=>(CH-1)*CW+Math.round((i+.5)*CW/NCH-.5));genCells.forEach((p,i)=>B[p]={g:chains[i]});
+    for(let i=0;i<3;i++){const e=B.findIndex(v=>!v);B[e]={c:pick(r,chains),l:1}}
+    const TOP=118,VH=TOP+CH*Z+70;
+    let t=`<rect x="0" y="0" width="${CW*Z}" height="${TOP-10}" rx="14" fill="#2a1a3a" stroke="#ffd98a55" stroke-width="2"/><g id="od"></g>`;
+    t+=`<rect x="-4" y="${TOP-4}" width="${CW*Z+8}" height="${CH*Z+8}" rx="14" fill="#1a3a30"/>`;
+    for(let i=0;i<CW*CH;i++)t+=`<rect x="${i%CW*Z+3}" y="${TOP+((i/CW)|0)*Z+3}" width="${Z-6}" height="${Z-6}" rx="10" fill="${(i%CW+((i/CW)|0))%2?'#245246':'#1f4a3f'}"/>`;
+    t+=`<g id="bd"></g><g transform="translate(0 ${TOP+CH*Z+12})"><rect width="${CW*Z-70}" height="48" rx="14" fill="#2a1a3a"/><g transform="translate(26 24)"><path d="M-5 -13L-11 2H-2L-6 14L10 -4H1L6 -13Z" fill="#ffd166" stroke="#7a4a0e" stroke-width="2"/></g><rect x="44" y="18" width="${CW*Z-140}" height="12" rx="6" fill="#0a0a1a"/><rect id="eb" x="44" y="18" width="0" height="12" rx="6" fill="#ffd166"/><text id="et" x="${CW*Z-82}" y="30" text-anchor="end" font-size="15" font-weight="900" fill="#fff" font-family="system-ui"></text>
+      <g id="trash" transform="translate(${CW*Z-30} 24)"><circle r="24" fill="#3a1a2a" stroke="#ff8fa3" stroke-width="2"/><path d="M-9 -6H9L7 12H-7ZM-12 -8H12M-4 -12H4" stroke="#ff8fa3" stroke-width="2.5" fill="none" stroke-linejoin="round"/></g></g><g id="gh" style="pointer-events:none"></g>`;
+    el.innerHTML=`<svg class="board" viewBox="-8 -8 ${CW*Z+16} ${VH+16}" preserveAspectRatio="xMidYMid meet">${t}</svg>`;
+    const svg=el.firstChild,q$=s=>svg.querySelector(s),cx=i=>i%CW*Z+Z/2,cy=i=>TOP+((i/CW)|0)*Z+Z/2;
+    const findNeed=o=>{const used=new Set(),pos=[];for(const z of o.need){const i=B.findIndex((v,k)=>v&&!v.g&&!v.bub&&v.c===z.c&&v.l===z.l&&!used.has(k));if(i<0)return null;used.add(i);pos.push(i)}return pos};
+    function draw(){let s='';B.forEach((v,i)=>{if(!v||(drag&&drag.i===i&&drag.mv))return;
+        if(v.g!==undefined){const C=BRCH[v.g];s+=`<g transform="translate(${cx(i)} ${cy(i)})"><rect x="-24" y="-24" width="48" height="48" rx="12" fill="#3a2a5a" stroke="${C.c}" stroke-width="3"/><path d="M-15 -2H15L12 16H-12Z" fill="#1a1030" stroke="#ffd98a" stroke-width="2"/><ellipse cy="-2" rx="15" ry="4" fill="${C.c}"/>${algIcon(C.k,.5).replace('<g transform="scale(0.5)">','<g transform="translate(0 -13) scale(0.5)">')}<circle cx="15" cy="-15" r="8" fill="#ffd166"/><path d="M11 -15H19M15 -19V-11" stroke="#3a2208" stroke-width="2.5"/></g>`}
+        else s+=`<g transform="translate(${cx(i)} ${cy(i)})"${v.bub?' opacity=".75"':''}>${v.bub?`<circle r="25" fill="#bfe8ff33" stroke="#bfe8ff" stroke-width="2"/>`:''}${brItem(v.c,v.l)}</g>`});
+      q$('#bd').innerHTML=s;
+      let o='';shown.forEach((oi,k)=>{const O=ORD[oi],w=(CW*Z-24)/3,x=8+k*(w+4),ok=!!findNeed(O);
+        o+=`<g data-o="${k}" transform="translate(${x} 8)" style="cursor:pointer"><rect width="${w}" height="${TOP-26}" rx="12" fill="${ok?'#ffd166':'#3e2a56'}" stroke="${ok?'#fff':'#ffd98a66'}" stroke-width="2"/><g transform="translate(16 20)">${algIcon(4+k,.55,'#ffe9c4')}</g><text x="${w-8}" y="22" text-anchor="end" font-size="13" font-weight="900" fill="${ok?'#3a2208':'#ffd98a'}" font-family="system-ui">${ok?'交貨！':'訂單'}</text>${O.need.map((z,j)=>`<g transform="translate(${O.need.length===1?w/2:w/2+(j?22:-22)} ${TOP-50})">${brItem(z.c,z.l,.78)}</g>`).join('')}</g>`});
+      q$('#od').innerHTML=o;q$('#eb').setAttribute('width',Math.max(0,(CW*Z-140)*Math.min(1,energy/budget)));q$('#et').textContent=energy;
+      ui.moves(moves);ui.tip(n===0?'點有＋號的材料爐產材料，同種同級拖在一起合成':`訂單 ${done} / ${GOAL}・星幣 ${coins}`)}
+    const stuck=()=>{if(energy>0)return false;if(shown.some(oi=>findNeed(ORD[oi])))return false;for(let i=0;i<B.length;i++){const a=B[i];if(!a||a.g!==undefined||a.l>=8)continue;for(let j=i+1;j<B.length;j++){const b=B[j];if(b&&b.g===undefined&&b.c===a.c&&b.l===a.l)return false}}return true};
+    function check(){draw();if(won)return;if(done>=GOAL){won=true;winFx();JOY.pop('訂單全部完成！','#7ae582');ui.win(energy>=budget*.12&&hints<3?3:2,`完成 ${GOAL} 張訂單・剩 ${energy} 點能量`)}else if(stuck()){won=true;ui.lose('能量用完了','沒有材料能合成或交貨了，再試一次吧！')}}
+    const snap=()=>{hist.push({B:B.map(v=>v&&{...v}),energy,done,coins,shown:shown.slice(),nextO});if(hist.length>40)hist.shift()};
+    const nearEmpty=i=>{let best=-1,bd=1e9;B.forEach((v,k)=>{if(v)return;const d=Math.hypot(k%CW-i%CW,((k/CW)|0)-((i/CW)|0));if(d<bd){bd=d;best=k}});return best};
+    function spawn(i){const v=B[i];if(energy<=0){beep(160,.1);ui.tip('能量用完了');return false}const e=nearEmpty(i);if(e<0){beep(160,.1);ui.tip('盤面滿了，先合成或丟掉一些材料');return false}
+      snap();energy--;spawns++;B[e]={c:v.g,l:r()<.08?2:1};moves++;beep(600+Math.random()*80,.05);
+      B.forEach((z,k)=>{if(z&&z.bub){z.bub--;if(!z.bub){B[k]=null;JOY.pop('泡泡破掉了','#bfe8ff')}}});check();return true}
+    function merge(a,b){snap();const v=B[b];v.l++;B[a]=null;moves++;beep(700+v.l*70,.09);JOY.sparkAt(svg,cx(b),cy(b),BRCH[v.c].c,v.l);
+      if(v.l>=4&&r()<.3){const e=nearEmpty(b);if(e>=0){B[e]={c:v.c,l:v.l,bub:10};JOY.pop('泡泡分身！','#bfe8ff','點一下就能免費收下')}}
+      if(v.l===8)JOY.pop(BRCH[v.c].it[7]+'！','#ffd166','合成出最高級材料');check()}
+    function deliver(k){const O=ORD[shown[k]],pos=findNeed(O);if(!pos){beep(200,.08);ui.tip('材料還沒湊齊');return}
+      snap();pos.forEach(i=>B[i]=null);coins+=O.rw;energy+=2;done++;moves++;[880,1100].forEach((f,j)=>beep(f,.1,'sine',.06,j*.08));JOY.sparkEl(q$(`[data-o="${k}"]`),'#ffd166',done);
+      if(nextO<GOAL)shown[k]=nextO++;else shown.splice(k,1);check()}
+    let drag=null;
+    const cellAt=v=>{const x=Math.floor(v.x/Z),y=Math.floor((v.y-TOP)/Z);return x<0||y<0||x>=CW||y>=CH?-1:y*CW+x};
+    svg.addEventListener('pointerdown',e=>{if(won)return;e.preventDefault();const v=svgPt(svg,e),o=e.target.closest&&e.target.closest('[data-o]');if(o){deliver(+o.dataset.o);return}
+      const i=cellAt(v);if(i<0||!B[i])return;drag={i,x:v.x,y:v.y,sx:v.x,sy:v.y,mv:false};try{svg.setPointerCapture(e.pointerId)}catch(_){}});
+    svg.addEventListener('pointermove',e=>{if(!drag)return;const v=svgPt(svg,e);drag.x=v.x;drag.y=v.y;if(!drag.mv&&Math.hypot(v.x-drag.sx,v.y-drag.sy)>8){drag.mv=true;draw()}
+      if(drag.mv){const z=B[drag.i];q$('#gh').innerHTML=`<g transform="translate(${v.x} ${v.y-10}) scale(1.12)">${z.g!==undefined?`<rect x="-22" y="-22" width="44" height="44" rx="12" fill="#3a2a5a" stroke="${BRCH[z.g].c}" stroke-width="3"/>`:brItem(z.c,z.l)}</g>`}});
+    const up=e=>{if(!drag)return;const d=drag;drag=null;q$('#gh').innerHTML='';if(won){draw();return}const a=d.i,A=B[a];
+      if(!d.mv){if(A.g!==undefined)spawn(a);else if(A.bub){snap();A.bub=0;delete A.bub;beep(900,.1);JOY.pop('收下泡泡分身！','#bfe8ff');check()}else{ui.tip(`${BRCH[A.c].n}・${A.l} 級「${BRCH[A.c].it[A.l-1]}」`);draw()}return}
+      const v=svgPt(svg,e),tr=q$('#trash').getBBox();const ty=TOP+CH*Z+12+24;
+      if(Math.hypot(v.x-(CW*Z-30),v.y-ty)<30){if(A.g!==undefined){draw();return}snap();B[a]=null;moves++;beep(300,.08);check();return}
+      const b=cellAt(v);void tr;if(b<0||b===a){draw();return}const Bb=B[b];
+      if(Bb&&A.g===undefined&&Bb.g===undefined&&!A.bub&&!Bb.bub&&A.c===Bb.c&&A.l===Bb.l&&A.l<8){merge(a,b);return}
+      snap();B[a]=Bb;B[b]=A;beep(480,.04);draw()};
+    svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',()=>{drag=null;q$('#gh').innerHTML='';draw()});
+    function auto(){const k=shown.findIndex(oi=>findNeed(ORD[oi]));if(k>=0){deliver(k);return true}
+      const used=new Set(),want=[];shown.forEach(oi=>ORD[oi].need.forEach(z=>{const i=B.findIndex((v,j)=>v&&v.g===undefined&&!v.bub&&v.c===z.c&&v.l===z.l&&!used.has(j));if(i>=0)used.add(i);else want.push(z)}));
+      want.sort((a,b)=>a.l-b.l);
+      for(const w of want){for(let l=w.l-1;l>=1;l--){const ps=[];B.forEach((v,i)=>{if(v&&v.g===undefined&&!v.bub&&!used.has(i)&&v.c===w.c&&v.l===l)ps.push(i)});if(ps.length>=2){merge(ps[0],ps[1]);return true}}}
+      const bb=B.findIndex(v=>v&&v.bub);if(bb>=0){snap();delete B[bb].bub;check();return true}
+      if(!B.some(v=>!v)){const tr=B.findIndex((v,i)=>v&&v.g===undefined&&!used.has(i)&&!want.some(w=>w.c===v.c&&w.l>v.l));if(tr>=0){snap();B[tr]=null;check();return true}}
+      for(const w of want){const gi=B.findIndex(v=>v&&v.g===w.c);if(gi>=0&&nearEmpty(gi)>=0&&energy>0)return spawn(gi)}
+      return false}
+    draw();
+    return{undo(){if(won||!hist.length)return;const h=hist.pop();h.B.forEach((v,i)=>B[i]=v);({energy,done,coins,nextO}=h);shown=h.shown;moves++;beep(380);draw()},
+      hint(){if(won)return;if(auto())hints++},
+      gift(){if(won)return'';energy+=10;draw();return'補充 10 點能量'}};
+  }};
+
+/* ========== 三消收集槽（Tile Match 類原創版）========== */
+function trGen(n){const r=rng(n*6007+19),L=n<8?2:n<30?3:n<80?4:n<160?5:6,K=Math.min(12,(n<8?5:n<30?7:n<80?9:11)),maxOpen=n<10?2:3;
+  const want=Math.min(105,18+Math.floor(n/3)*3);let T=[];
+  for(let l=0;l<L;l++){const off=l%2,pos=[];for(let y=0;y<(off?7:8);y++)for(let x=0;x<(off?6:7);x++)pos.push([x*2+off,y*2+off]);
+    shuffle(r,pos).forEach(([x,y])=>{if(T.length>=want)return;const sup=l===0||T.some(t=>t.l===l-1&&Math.abs(t.x-x)<2&&Math.abs(t.y-y)<2);if(sup&&r()<(l===0?.75:.6))T.push({x,y,l})})}
+  T=T.slice(0,T.length-T.length%3);
+  const cov=t=>T.some(u=>!u.gone&&u.l>t.l&&Math.abs(u.x-t.x)<2&&Math.abs(u.y-t.y)<2);
+  const order=[];for(let k=0;k<T.length;k++){const ex=T.filter(t=>!t.gone&&!cov(t));const t=pick(r,ex);t.gone=1;order.push(t)}T.forEach(t=>delete t.gone);
+  const open=[];let left=T.length;
+  for(const t of order){const need=open.reduce((s,g)=>s+3-g.n,0);let g;
+    if((open.length<maxOpen&&left-need>=3&&(r()<.55||!open.length)))open.push(g={k:Math.floor(r()*K),n:0});else g=pick(r,open);
+    t.k=g.k;g.n++;left--;if(g.n===3)open.splice(open.indexOf(g),1)}
+  return{T,L,K}}
+const trio={id:'trio',wing:'alchemy',name:'三消收集槽',color:'#ffd166',
+  desc:'桌上疊了好幾層材料牌，只有上面沒被壓住的牌能點。點一張牌，它會飛進下方的 7 格收集槽，槽裡湊齊 3 張一樣的就會消掉。把桌上的牌全部消光就過關；收集槽 7 格塞滿還沒湊成三張就失敗。',
+  icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#2a2040"/><rect x="14" y="14" width="22" height="24" rx="5" fill="#f6ecd2" stroke="#7a5a2a" stroke-width="2"/><rect x="26" y="22" width="22" height="24" rx="5" fill="#f6ecd2" stroke="#7a5a2a" stroke-width="2"/><rect x="40" y="14" width="22" height="24" rx="5" fill="#d8ccb0" stroke="#7a5a2a" stroke-width="2"/><g transform="translate(37 34)">'+'<path d="M0 -8L2.4 -2.7L8 -2.4L3.8 1.6L5 7.5L0 4.5L-5 7.5L-3.8 1.6L-8 -2.4L-2.4 -2.7Z" fill="#ffd166"/></g><rect x="12" y="52" width="52" height="12" rx="4" fill="#4a3a1a"/>',
+  start(n,el,ui){
+    const {T}=trGen(n),TS=52,HS=26,OX=18,OY=14,TRY=505,SL=7;let tray=[],won=false,hints=0,hist=[],mv=0,undos=0;
+    T.forEach((t,i)=>{t.i=i;t.st=0});
+    let s=`<rect x="0" y="0" width="400" height="${TRY-12}" rx="16" fill="#3a2a1a"/><rect x="6" y="6" width="388" height="${TRY-24}" rx="12" fill="#5a3e22"/><rect x="0" y="${TRY-4}" width="400" height="72" rx="16" fill="#2a1a10" stroke="#ffd98a77" stroke-width="2"/>`;
+    for(let k=0;k<SL;k++)s+=`<rect x="${8+k*55.5}" y="${TRY+4}" width="52" height="56" rx="10" fill="#00000055" stroke="#ffffff18"/>`;
+    s+=`<g id="tl">${T.slice().sort((a,b)=>a.l-b.l).map(t=>`<g id="t${t.i}" data-t="${t.i}" style="transition:transform .22s cubic-bezier(.3,1.3,.5,1),opacity .2s"><rect x="1" y="4" width="${TS-2}" height="${TS}" rx="9" fill="#00000066"/><rect class="tf" x="0" y="0" width="${TS-2}" height="${TS}" rx="9" fill="#f6ecd2" stroke="#8a6a3a" stroke-width="2"/><rect x="4" y="4" width="${TS-10}" height="8" rx="4" fill="#fff" opacity=".5"/><g transform="translate(${TS/2-1} ${TS/2+2})">${algIcon(t.k,.95)}</g><rect class="sh" x="0" y="0" width="${TS-2}" height="${TS}" rx="9" fill="#1a1008" opacity="0" style="pointer-events:none"/></g>`).join('')}</g>`;
+    el.innerHTML=`<svg class="board" viewBox="-4 -4 408 ${TRY+80}" preserveAspectRatio="xMidYMid meet">${s}</svg>`;
+    const svg=el.firstChild,q$=x=>svg.querySelector(x);
+    const cov=t=>T.some(u=>u.st===0&&u.l>t.l&&Math.abs(u.x-t.x)<2&&Math.abs(u.y-t.y)<2);
+    function lay(){T.forEach(t=>{const g=q$('#t'+t.i);if(t.st===0){g.style.transform=`translate(${OX+t.x*HS}px,${OY+t.y*HS-t.l*3}px)`;g.style.opacity=1;g.querySelector('.sh').setAttribute('opacity',cov(t)?.55:0)}
+        else if(t.st===1){const k=tray.indexOf(t);g.style.transform=`translate(${9+k*55.5}px,${TRY+6}px) scale(.98)`;g.querySelector('.sh').setAttribute('opacity',0);svg.querySelector('#tl').appendChild(g)}
+        else{g.style.opacity=0;g.style.pointerEvents='none'}});
+      ui.moves(mv);ui.tip(n===0?'點沒被壓住的牌，收集槽湊滿 3 張一樣的就消掉':`桌上還有 ${T.filter(t=>t.st===0).length} 張・槽 ${tray.length} / ${SL}`)}
+    const snap=()=>hist.push({st:T.map(t=>t.st),tray:tray.map(t=>t.i)});
+    function take(t){if(won||t.st!==0||cov(t))return;if(tray.length>=SL)return;snap();mv++;t.st=1;let k=-1;for(let j=tray.length-1;j>=0;j--)if(tray[j].k===t.k){k=j;break}
+      if(k<0)tray.push(t);else tray.splice(k+1,0,t);beep(560+tray.length*40,.05);lay();      const same=tray.filter(z=>z.k===t.k);if(same.length>=3){const tri=same.slice(0,3);tri.forEach(z=>{z.st=2;tray.splice(tray.indexOf(z),1);q$('#t'+z.i).style.transition='transform .22s cubic-bezier(.3,1.3,.5,1),opacity .25s ease .22s'});
+        setTimeout(()=>{JOY.sparkAt(svg,200,TRY+30,ALGC[t.k%12],mv%5);beep(990,.1,'sine',.06)},220);lay();
+        if(T.every(z=>z.st===2)&&!won){won=true;setTimeout(()=>{winFx();ui.win(hints<2&&undos<3?3:2,`清空 ${T.length} 張材料牌`)},420)}}
+      else if(tray.length>=SL){won=true;setTimeout(()=>ui.lose('收集槽滿了','7 格都塞滿了，試試先湊成三張再拿新的'),300)}}
+    svg.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('[data-t]');if(!g)return;e.preventDefault();const t=T[+g.dataset.t];if(t.st===0){if(cov(t)){beep(160,.06);return}take(t)}});
+    lay();
+    const best=()=>{const ex=T.filter(t=>t.st===0&&!cov(t)),cnt={};tray.forEach(t=>cnt[t.k]=(cnt[t.k]||0)+1);
+      let c=ex.filter(t=>cnt[t.k]===2);if(c.length)return c[0];
+      const ec={};ex.forEach(t=>ec[t.k]=(ec[t.k]||0)+1);c=ex.filter(t=>cnt[t.k]===1&&ec[t.k]>=2);if(c.length)return c[0];
+      if(tray.length<=SL-3){c=ex.filter(t=>(ec[t.k]||0)>=3);if(c.length)return c[0]}c=ex.filter(t=>cnt[t.k]);if(c.length&&tray.length<SL-1)return c[0];
+      const fr=ex.slice().sort((a,b)=>{const cv=t=>T.filter(u=>u.st===0&&u.l<t.l&&Math.abs(u.x-t.x)<2&&Math.abs(u.y-t.y)<2).length;return cv(b)-cv(a)});return tray.length<SL-2?fr[0]:null};
+    return{undo(){if(won||!hist.length)return;const h=hist.pop();T.forEach((t,i)=>{t.st=h.st[i];const g=q$('#t'+i);g.style.pointerEvents='';g.style.transition='transform .22s cubic-bezier(.3,1.3,.5,1),opacity .2s'});tray=h.tray.map(i=>T[i]);mv++;undos++;beep(380);lay()},
+      hint(){if(won)return;const t=best();if(!t)return;hints++;take(t)},
+      gift(){if(won)return'';const k=(tray[0]||T.find(t=>t.st===0)||{}).k;if(k===undefined)return'';const all=[...tray.filter(t=>t.k===k),...T.filter(t=>t.st===0&&t.k===k).sort((a,b)=>b.l-a.l)].slice(0,3);if(all.length<3)return'';
+        snap();all.forEach(t=>{if(t.st===1)tray.splice(tray.indexOf(t),1);t.st=2});lay();if(T.every(z=>z.st===2)&&!won){won=true;winFx();ui.win(3,'清空全部材料牌')}return'煉金術變走一組三張牌'}};
+  }};
+
+/* ========== 藥櫃三同歸位（Goods Sort 類原創版）========== */
+const shClone=s=>s.map(L=>L.map(a=>a.slice()));
+const shFix=(s,i)=>{const L=s[i];if(!L.length)return 0;const f=L[0];let c=0;if(f[0]>=0&&f[0]===f[1]&&f[1]===f[2]){L[0]=[-1,-1,-1];c=1}if(L.length>1&&L[0].every(v=>v<0))L.shift();return c};
+const shWin=s=>s.every(L=>L.every(a=>a.every(v=>v<0)));
+function shMoves(s){const o=[];s.forEach((A,a)=>{const F=A[0];if(!F)return;F.forEach((v,ia)=>{if(v<0)return;const cntA=F.filter(z=>z===v).length;
+  s.forEach((B,b)=>{if(b===a)return;const G=B[0],ib=G.indexOf(-1);if(ib<0)return;const same=G.filter(z=>z===v).length,items=G.filter(z=>z>=0).length;
+    let sc=same===2?20:same===1&&items===1?6:items===0?2:0;if(cntA>=2)sc-=8;if(F.filter(z=>z>=0).length===1&&A.length>1)sc+=4;o.push([sc,a,ia,b,ib])})})});return o.sort((x,y)=>y[0]-x[0])}
+function shApply(s,m){const t=shClone(s),[,a,ia,b,ib]=m;t[b][0][ib]=t[a][0][ia];t[a][0][ia]=-1;shFix(t,b);shFix(t,a);return t}
+function shSolve(s0,limit){const seen=new Set(),path=[];let nodes=0;const DM=s0.flat(2).filter(v=>v>=0).length*2+6;
+  const rec=s=>{if(shWin(s))return true;if(++nodes>limit||path.length>DM)return false;const k=s.map(L=>L.map(a=>a.slice().sort().join('.')).join('|')).join('/');if(seen.has(k))return false;seen.add(k);
+    for(const m of shMoves(s).slice(0,8)){path.push(m);if(rec(shApply(s,m)))return true;path.pop()}return false};
+  return rec(s0)?path.slice():null}
+function shGen(n){const S=n<8?4:n<25?5:n<60?6:n<120?7:n<200?8:9,D=n<5?1:n<30?2:n<100?3:4,K=Math.min(12,4+Math.floor(n/20)),E=n<30?4:3;
+  for(let at=0;;at++){const r=rng(n*1777+at*31+9);const cap=[];for(let i=0;i<S;i++){const c=[3];for(let d=1;d<D;d++)c.push(r()<.3?2:3);cap.push(c)}
+    for(let e=0;e<E+at%3;e++){const i=Math.floor(r()*S);cap[i][0]=Math.max(0,cap[i][0]-1)}
+    let M=cap.flat().reduce((a,b)=>a+b,0);for(let g=0;M%3&&g<99;g++){const i=Math.floor(r()*S),d=D>1?1+Math.floor(r()*(D-1)):0;if(cap[i][d]>1){cap[i][d]--;M--}}
+    if(M%3||M<6)continue;const items=[];for(let g=0;g<M/3;g++){const k=Math.floor(r()*K);items.push(k,k,k)}shuffle(r,items);
+    const s=cap.map(c=>c.map(k=>{const a=[-1,-1,-1];shuffle(r,[0,1,2]).slice(0,k).forEach(j=>a[j]=items.pop());return a}));
+    if(s.some(L=>L[0][0]>=0&&L[0][0]===L[0][1]&&L[0][1]===L[0][2]))continue;if(!s.some(L=>L[0].includes(-1)))continue;
+    s.forEach((L,i)=>{while(L.length>1&&L[0].every(v=>v<0))L.shift()});
+    const sol=shSolve(s,at<20?20000:60000);if(sol||at>40)return{S,D,s,sol}}}
+const shelf={id:'shelf',wing:'alchemy',name:'藥櫃三同歸位',color:'#d6b26e',
+  desc:'藥櫃每一格可以放 3 件材料。拖動（或先點再點空位）把材料移到別格的空位，同一格湊齊 3 件一樣的就會收進倉庫消失。最前排清空時，後面那一排會往前推出來（上方淡淡的是後排預覽）。把所有藥櫃清空就過關；如果每格都塞滿、又湊不出三件就卡住了。',
+  icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#3a2414"/><rect x="12" y="14" width="52" height="22" rx="4" fill="#6a4426" stroke="#d6b26e" stroke-width="2"/><rect x="12" y="42" width="52" height="22" rx="4" fill="#6a4426" stroke="#d6b26e" stroke-width="2"/><g transform="translate(22 27) scale(.4)">'+'<path d="M-14 -4L-7 -13H7L14 -4L0 14Z" fill="#4cc9f0"/></g><g transform="translate(38 27) scale(.4)"><path d="M-14 -4L-7 -13H7L14 -4L0 14Z" fill="#4cc9f0"/></g><g transform="translate(54 27) scale(.4)"><path d="M-14 -4L-7 -13H7L14 -4L0 14Z" fill="#4cc9f0"/></g><g transform="translate(22 55) scale(.4)"><path d="M0 -15C5 -6 11 0 11 6A11 10 0 01-11 6C-11 0 -5 -6 0 -15Z" fill="#60a5fa"/></g><g transform="translate(38 55) scale(.4)"><path d="M0 -15L4.4 -5L15 -4.5L7 3L9.3 14L0 8.5L-9.3 14L-7 3L-15 -4.5L-4.4 -5Z" fill="#ffd166"/></g>',
+  start(n,el,ui){
+    const G=shGen(n),S=G.S;let plan=G.sol?G.sol.slice():null,s=shClone(G.s),hist=[],hints=0,won=false,mv=0,sel=null,combo=0,lastClr=0;const rows=Math.ceil(S/3),SW=128,SH=124;
+    const X=j=>6+(j%3)*(SW+4),Y=j=>8+Math.floor(j/3)*(SH+8);
+    let t='';for(let j=0;j<S;j++){const x=X(j),y=Y(j);t+=`<g transform="translate(${x} ${y})"><rect width="${SW}" height="${SH}" rx="12" fill="#3a2414" stroke="#d6b26e" stroke-width="3"/><rect x="6" y="6" width="${SW-12}" height="44" rx="8" fill="#24160c"/><rect x="6" y="54" width="${SW-12}" height="62" rx="8" fill="#5a3a20"/><rect x="4" y="${SH-12}" width="${SW-8}" height="8" rx="3" fill="#8a6038"/></g>`}
+    t+='<g id="it"></g>';
+    el.innerHTML=`<svg class="board" viewBox="-4 -4 ${3*SW+16} ${rows*(SH+8)+14}" preserveAspectRatio="xMidYMid meet">${t}</svg>`;
+    const svg=el.firstChild,q$=x=>svg.querySelector(x),SX=(j,k)=>X(j)+24+k*40;
+    function draw(){let o='';s.forEach((L,j)=>{const y=Y(j);
+        if(L[1])L[1].forEach((v,k)=>{if(v>=0)o+=`<g transform="translate(${SX(j,k)} ${y+30})" opacity=".42">${algIcon(v,.72)}</g>`});
+        if(L.length>2)o+=`<text x="${X(j)+SW-12}" y="${y+22}" text-anchor="end" font-size="13" font-weight="900" fill="#d6b26e" font-family="system-ui">+${L.length-1}</text>`;
+        L[0].forEach((v,k)=>{const on=sel&&sel[0]===j&&sel[1]===k;o+=`<g data-s="${j},${k}" transform="translate(${SX(j,k)} ${y+86-(on?8:0)})" style="cursor:pointer"><rect x="-19" y="-28" width="38" height="58" fill="#0000"/>${v>=0?`${on?'<circle r="22" fill="#ffd16655"/>':''}<ellipse cy="22" rx="14" ry="4" fill="#0006"/>${algIcon(v,1.05)}`:'<circle r="4" fill="#ffffff14"/>'}</g>`})});
+      q$('#it').innerHTML=o;ui.moves(mv);const left=s.flat(2).filter(v=>v>=0).length;ui.tip(n===0?'把 3 件一樣的材料放進同一格就會消掉':`剩 ${left} 件材料`)}
+    function check(){draw();if(won)return;if(shWin(s)){won=true;winFx();JOY.pop('藥櫃清空！','#d6b26e');ui.win(hints===0?3:2,`移動 ${mv} 次`);return}
+      if(!s.some(L=>L[0].includes(-1))){won=true;ui.lose('藥櫃塞滿了','每一格都滿了又湊不出三件，再試一次吧！')}}
+    function move(a,ia,b,ib){if(s[a][0][ia]<0||s[b][0][ib]>=0||a===b&&ia===ib)return false;if(plan&&plan.length&&plan[0][1]===a&&plan[0][2]===ia&&plan[0][3]===b&&plan[0][4]===ib)plan.shift();else plan=null;hist.push(shClone(s));const v=s[a][0][ia];s[b][0][ib]=v;s[a][0][ia]=-1;mv++;
+      const c=shFix(s,b);shFix(s,a);beep(c?990:520,.06);if(c){const now=performance.now();combo=now-lastClr<4000?combo+1:1;lastClr=now;JOY.sparkAt(svg,X(b)+SW/2,Y(b)+80,ALGC[v%12],combo);if(combo>=3)JOY.pop(`連續收納 ×${combo}`,'#d6b26e')}
+      sel=null;check();return true}
+    let drag=null;
+    svg.addEventListener('pointerdown',e=>{if(won)return;const g=e.target.closest&&e.target.closest('[data-s]');if(!g)return;e.preventDefault();const [j,k]=g.dataset.s.split(',').map(Number);
+      if(s[j][0][k]<0){if(sel){move(sel[0],sel[1],j,k)}return}drag={j,k,sx:e.clientX,sy:e.clientY};try{svg.setPointerCapture(e.pointerId)}catch(_){}});
+    svg.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;if(won)return;
+      if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<10){sel=sel&&sel[0]===d.j&&sel[1]===d.k?null:[d.j,d.k];beep(600,.04);draw();return}
+      const tg=document.elementFromPoint(e.clientX,e.clientY),g=tg&&tg.closest&&tg.closest('[data-s]');if(!g){draw();return}const [j,k]=g.dataset.s.split(',').map(Number);
+      if(s[j][0][k]>=0){const ib=s[j][0].indexOf(-1);if(ib<0){beep(180,.06);return}move(d.j,d.k,j,ib)}else move(d.j,d.k,j,k)});
+    svg.addEventListener('pointercancel',()=>drag=null);
+    const solve1=()=>{if(!plan||!plan.length)plan=shSolve(s,40000);if(plan&&plan.length)return plan[0];const m=shMoves(s);return m[0]||null};
+    draw();
+    return{undo(){if(won||!hist.length)return;s=hist.pop();plan=null;sel=null;mv++;beep(380);draw()},
+      hint(){if(won)return;const m=solve1();if(!m)return;hints++;move(m[1],m[2],m[3],m[4])},
+      gift(){if(won)return'';let k=0;for(;k<3&&!won;k++){const m=solve1();if(!m)break;move(m[1],m[2],m[3],m[4])}return k?`倉庫精靈幫你搬了 ${k} 次`:''}};
+  }};
+
+/* ========== 調色漸層（I Love Hue 類原創版）========== */
+function okHex(L,a,b){const l_=L+.3963377774*a+.2158037573*b,m_=L-.1055613458*a-.0638541728*b,s_=L-.0894841775*a-1.291485548*b,l=l_**3,m=m_**3,s=s_**3;
+  const R=4.0767416621*l-3.3077115913*m+.2309699292*s,G=-1.2684380046*l+2.6097574011*m-.3413193965*s,B=-.0041960863*l-.7034186147*m+1.707614701*s;
+  const f=x=>{x=Math.max(0,Math.min(1,x));return Math.round(255*(x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055))};return'#'+[f(R),f(G),f(B)].map(v=>v.toString(16).padStart(2,'0')).join('')}
+function hueGen(n){const [W,H]=n<10?[4,5]:n<30?[5,6]:n<70?[5,7]:n<130?[6,8]:n<200?[7,9]:[7,10];const r=rng(n*4999+23);
+  const h0=r()*Math.PI*2,sp=(n<60?1.6:lvU(n,1.3,.8,60,299))*(r()<.5?1:-1),Cc=.11+r()*.06;
+  const cor=[[.9,h0],[.72,h0+sp*.5],[.62,h0+sp],[.45,h0+sp*1.5]].map(([L,h])=>[L+(r()-.5)*.06,Math.cos(h)*Cc,Math.sin(h)*Cc]);
+  const col=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const u=x/(W-1),v=y/(H-1),m=(a,b,t)=>a.map((z,i)=>z+(b[i]-z)*t),top=m(cor[0],cor[1],u),bot=m(cor[2],cor[3],u);col.push(okHex(...m(top,bot,v)))}
+  const fix=new Array(W*H).fill(false);[0,W-1,(H-1)*W,W*H-1].forEach(i=>fix[i]=true);
+  for(let i=0;i<W*H;i++){const x=i%W,y=(i/W)|0;if(n<15?(x+y)%2===0:n<60?(x===0||y===0||x===W-1||y===H-1):n<150?r()<.12:false)fix[i]=true}
+  const free=[...Array(W*H).keys()].filter(i=>!fix[i]);let perm=[...Array(W*H).keys()];const sh=shuffle(r,free.slice());free.forEach((i,k)=>perm[i]=sh[k]);
+  return{W,H,col,fix,perm}}
+const hue={id:'hue',wing:'alchemy',name:'調色漸層',color:'#ff8fd0',
+  desc:'煉金師把一整片漸層色卡打亂了！拖動一塊色卡到另一塊上面就會交換位置（也可以先點一塊再點另一塊）。有小圓點的色卡是固定的，可以當作參考。把每一塊都排回平順的漸層就過關。',
+  icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1a1030"/><rect x="12" y="12" width="17" height="17" rx="3" fill="#ffd1dc"/><rect x="30" y="12" width="17" height="17" rx="3" fill="#f6a8d0"/><rect x="48" y="12" width="17" height="17" rx="3" fill="#c98ae0"/><rect x="12" y="30" width="17" height="17" rx="3" fill="#ffc29a"/><rect x="30" y="30" width="17" height="17" rx="3" fill="#7fb7f0"/><rect x="48" y="30" width="17" height="17" rx="3" fill="#a77ee0"/><rect x="12" y="48" width="17" height="17" rx="3" fill="#f0b870"/><rect x="30" y="48" width="17" height="17" rx="3" fill="#d89a8a"/><rect x="48" y="48" width="17" height="17" rx="3" fill="#6f7fd8"/><circle cx="20.5" cy="20.5" r="2" fill="#0008"/>',
+  start(n,el,ui){
+    const {W,H,col,fix,perm:p0}=hueGen(n);let perm=p0.slice(),mv=0,hints=0,won=false,hist=[],sel=-1;const TW=Math.floor(392/W),TH=Math.floor(Math.min(560/H,TW*1.35));
+    const misp=()=>{let m=0,c=0;const seen=new Set();for(let i=0;i<perm.length;i++){if(perm[i]!==i)m++;if(seen.has(i)||perm[i]===i)continue;c++;let j=i;while(!seen.has(j)){seen.add(j);j=perm[j]}}return m-c};const par=misp();
+    let t='';for(let k=0;k<W*H;k++)t+=`<g id="h${k}" data-h="${k}" style="transition:transform .2s ease"><rect x="1.5" y="1.5" width="${TW-3}" height="${TH-3}" rx="7" fill="${col[k]}"/>${fix[k]?`<circle cx="${TW/2}" cy="${TH/2}" r="3.5" fill="#0008"/>`:''}</g>`;
+    el.innerHTML=`<svg class="board" viewBox="-6 -6 ${W*TW+12} ${H*TH+12}" preserveAspectRatio="xMidYMid meet"><rect x="-4" y="-4" width="${W*TW+8}" height="${H*TH+8}" rx="12" fill="#0b0a18"/>${t}<rect id="hs" width="${TW-3}" height="${TH-3}" rx="7" fill="none" stroke="#fff" stroke-width="4" opacity="0" style="pointer-events:none"/></svg>`;
+    const svg=el.firstChild,q$=x=>svg.querySelector(x),pos=i=>[i%W*TW,((i/W)|0)*TH];
+    function lay(){perm.forEach((k,i)=>{const [x,y]=pos(i);q$('#h'+k).style.transform=`translate(${x}px,${y}px)`});const hs=q$('#hs');if(sel>=0){const [x,y]=pos(sel);hs.setAttribute('x',x+1.5);hs.setAttribute('y',y+1.5);hs.setAttribute('opacity',1)}else hs.setAttribute('opacity',0);
+      ui.moves(mv);ui.tip(n===0?'交換色卡，排回平順的漸層（有圓點的不能動）':'')}
+    function swap(a,b){if(a===b||fix[a]||fix[b])return;hist.push(perm.slice());[perm[a],perm[b]]=[perm[b],perm[a]];mv++;sel=-1;beep(500+Math.random()*200,.05);
+      [a,b].forEach(i=>{if(perm[i]===i)JOY.sparkAt(svg,pos(i)[0]+TW/2,pos(i)[1]+TH/2,col[i],1)});lay();
+      if(perm.every((k,i)=>k===i)&&!won){won=true;perm.forEach((k,i)=>{const g=q$('#h'+k);g.style.transition=`transform .3s ease ${((i%W)+((i/W)|0))*40}ms`;const [x,y]=pos(i);g.style.transform=`translate(${x}px,${y-8}px)`;setTimeout(()=>g.style.transform=`translate(${x}px,${y}px)`,300+((i%W)+((i/W)|0))*40)});
+        winFx();ui.win(starBy(mv,par,hints),`交換了 ${mv} 次`)}}
+    const at=e=>{const v=svgPt(svg,e),x=Math.floor(v.x/TW),y=Math.floor(v.y/TH);return x<0||y<0||x>=W||y>=H?-1:y*W+x};
+    let drag=null;
+    svg.addEventListener('pointerdown',e=>{if(won)return;const i=at(e);if(i<0)return;e.preventDefault();if(fix[i]){beep(180,.05);return}drag={i,sx:e.clientX,sy:e.clientY};try{svg.setPointerCapture(e.pointerId)}catch(_){}
+      const g=q$('#h'+perm[i]);g.parentNode.appendChild(g);g.style.transition='none'});
+    svg.addEventListener('pointermove',e=>{if(!drag)return;const v=svgPt(svg,e),[x,y]=pos(drag.i);const o=svg.getScreenCTM();void o;const p0=new DOMPoint(drag.sx,drag.sy).matrixTransform(svg.getScreenCTM().inverse());
+      q$('#h'+perm[drag.i]).style.transform=`translate(${x+v.x-p0.x}px,${y+v.y-p0.y}px) scale(1.06)`});
+    svg.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;q$('#h'+perm[d.i]).style.transition='transform .2s ease';if(won)return;const j=at(e);
+      if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<8){if(sel>=0&&sel!==d.i){swap(sel,d.i);return}sel=sel===d.i?-1:d.i;lay();return}
+      if(j>=0&&!fix[j])swap(d.i,j);else lay()});
+    svg.addEventListener('pointercancel',()=>{drag=null;lay()});
+    lay();
+    const fix1=()=>{const i=perm.findIndex((k,i)=>k!==i);if(i<0)return false;swap(i,perm.indexOf(i));return true};
+    return{undo(){if(won||!hist.length)return;perm=hist.pop();mv++;beep(380);lay()},
+      hint(){if(won)return;hints++;fix1()},
+      gift(){if(won)return'';let k=0;for(;k<3&&!won;k++)if(!fix1())break;return k?`調色精靈幫你歸位 ${k} 塊`:''}};
+  }};
+
+/* ========== 晶彈射色（Pixel Flow 類原創版）========== */
+const PXC=['#ff6f91','#ffd166','#4cc9f0','#7ae582','#b388ff','#ff9f43'];
+function pxExpo(P,B){const e=new Set();for(let x=0;x<B;x++){for(let y=B-1;y>=0;y--)if(P[y*B+x]>=0){e.add(y*B+x);break}for(let y=0;y<B;y++)if(P[y*B+x]>=0){e.add(y*B+x);break}}
+  for(let y=0;y<B;y++){for(let x=0;x<B;x++)if(P[y*B+x]>=0){e.add(y*B+x);break}for(let x=B-1;x>=0;x--)if(P[y*B+x]>=0){e.add(y*B+x);break}}return e}
+function pxGen(n){const B=n<10?10:n<30?12:n<70?14:n<140?16:n<220?18:20,K=n<10?2:n<30?3:n<70?4:n<150?5:6,C=n<30?3:4;
+  for(let at=0;;at++){const r=rng(n*3907+at*13+41);let m=Array.from({length:B*B},()=>r()<.66?1:0);
+    for(let y=0;y<B;y++)for(let x=0;x<B/2;x++)m[y*B+B-1-x]=m[y*B+x];
+    const h=m.slice();for(let y=0;y<B;y++)for(let x=0;x<B;x++){let c=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<B&&Y<B)c+=m[Y*B+X]}h[y*B+x]=c>=5?1:c<=2?0:m[y*B+x]}m=h;
+    const seeds=[];for(let k=0;k<K;k++){let i;do i=Math.floor(r()*B*B);while(!m[i]);seeds.push([i%B,(i/B)|0])}
+    const pix=m.map((v,i)=>{if(!v)return-1;const x=i%B,y=(i/B)|0;let b=0,bd=1e9;seeds.forEach(([sx,sy],k)=>{const sxm=Math.min(sx,B-1-sx),xm=Math.min(x,B-1-x),d=Math.abs(sxm-xm)+Math.abs(sy-y)*1.1+r()*1.6;if(d<bd){bd=d;b=k}});return b});
+    const cnt=new Array(K).fill(0);pix.forEach(v=>{if(v>=0)cnt[v]++});if(cnt.some(c=>c<4)&&at<50)continue;
+    const SZ=B<=12?[5,10,10,15]:B<=16?[10,15,20]:[15,20,25,30],chunks=cnt.map(c=>{const o=[];let left=c;while(left>0){let a=pick(r,SZ);if(left-a<4)a=left;o.push(Math.min(a,left));left-=Math.min(a,left)}return shuffle(r,o)});
+    const P=pix.slice(),seq=[];
+    while(chunks.some(c=>c.length)){const ex=pxExpo(P,B),ec=new Array(K).fill(0);ex.forEach(i=>ec[P[i]]++);let best=-1,bs=-1;for(let k=0;k<K;k++){if(!chunks[k].length)continue;const s=(ec[k]+.5)*(.6+r()*.8);if(s>bs){bs=s;best=k}}
+      const a=chunks[best].pop();seq.push({c:best,a});let left=a;for(let g=0;g<a;g++){const e=[...pxExpo(P,B)].filter(i=>P[i]===best);if(!e.length)break;P[pick(r,e)]=-1;left--}}
+    const cols=Array.from({length:C},()=>[]);seq.forEach((s,i)=>cols[i%C].push(s));
+    return{B,K,pix,cols}}}
+const pixshot={id:'pixshot',wing:'alchemy',cat:'act',name:'晶彈射色',color:'#ff6f91',
+  desc:'上面是一幅晶石像素畫，四周繞著一條輸送帶。點下方隊伍最前面的晶靈，它會跳上輸送帶繞一圈，經過時自動朝「正前方第一顆、而且同顏色」的晶石發射，頭上的數字是剩下的彈藥。繞完一圈還有彈藥的晶靈會停到候補格，點它可以再出發。把整幅畫打光就過關；候補格 5 格都滿了還有晶靈回來就失敗。輸送帶上最多同時 5 隻。',
+  icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1a1030"/><rect x="14" y="14" width="48" height="48" rx="6" fill="none" stroke="#4a3a6a" stroke-width="6"/><g><rect x="26" y="24" width="8" height="8" fill="#ff6f91"/><rect x="34" y="24" width="8" height="8" fill="#ff6f91"/><rect x="42" y="24" width="8" height="8" fill="#ffd166"/><rect x="26" y="32" width="8" height="8" fill="#4cc9f0"/><rect x="34" y="32" width="8" height="8" fill="#ff6f91"/><rect x="42" y="32" width="8" height="8" fill="#ffd166"/><rect x="34" y="40" width="8" height="8" fill="#4cc9f0"/></g><circle cx="38" cy="60" r="7" fill="#ff6f91" stroke="#fff" stroke-width="2"/><path d="M38 52V46" stroke="#fff" stroke-width="2.5"/>',
+  start(n,el,ui){
+    const G=pxGen(n),{B}=G,pix=G.pix.slice(),cols=G.cols.map(c=>c.slice()),BW=240,cs=BW/B,bx=200-BW/2,by=84,M=24,x0=bx-M,y0=by-M,x1=bx+BW+M,y1=by+BW+M,SIDE=x1-x0,PER=SIDE*4,V=250,CAP=5,NS=5;
+    const belt=[],slots=new Array(NS).fill(null),shots=[],pend=new Set(),total=pix.filter(v=>v>=0).length;let left=total,maxSlot=0,hints=0,ended=false,flash=0,hl=null,launched=0;
+    const posOf=d=>{d=Math.max(0,d);if(d<SIDE)return[x0+d,y1,0];d-=SIDE;if(d<SIDE)return[x1,y1-d,1];d-=SIDE;if(d<SIDE)return[x1-d,y0,2];d-=SIDE;return[x0,y0+Math.min(SIDE,d),3]};
+    const tgt=(x,y,side)=>{if(side===0||side===2){const c=Math.floor((x-bx)/cs);if(c<0||c>=B)return-1;for(let k=0;k<B;k++){const yy=side===0?B-1-k:k,i=yy*B+c;if(pix[i]>=0&&!pend.has(i))return i}}
+      else{const rr=Math.floor((y-by)/cs);if(rr<0||rr>=B)return-1;for(let k=0;k<B;k++){const xx=side===1?B-1-k:k,i=rr*B+xx;if(pix[i]>=0&&!pend.has(i))return i}}return-1};
+    const CX=k=>{const w=400/cols.length;return w*k+w/2},SY=385,SX=k=>80+k*60;
+    const canLaunch=()=>belt.length<CAP&&!belt.some(s=>s.d<36);
+    function launch(s){if(!canLaunch()){ui.tip(belt.length>=CAP?'輸送帶滿了，等一下':'前一隻還沒走遠');beep(170,.06);return false}belt.push({c:s.c,a:s.a,d:0,cd:0});launched++;beep(700,.06);return true}
+    const A=arena(el,{
+      update(dt){if(ended)return;flash=Math.max(0,flash-dt);
+        for(let k=belt.length-1;k>=0;k--){const s=belt[k];s.d+=V*dt;s.cd-=dt;
+          if(s.d>=PER){belt.splice(k,1);if(s.a>0){const e=slots.indexOf(null);if(e<0){ended=true;A.end(ui,false,0,'候補格 5 格都滿了，下次先讓彈藥多的晶靈清乾淨','候補格塞爆了');return}slots[e]={c:s.c,a:s.a};maxSlot=Math.max(maxSlot,slots.filter(z=>z).length);beep(420,.05)}continue}
+          const [x,y,side]=posOf(s.d);if(s.cd>0||s.a<=0)continue;const i=tgt(x,y,side);if(i<0||pix[i]!==s.c)continue;
+          pend.add(i);shots.push({x,y,tx:bx+(i%B+.5)*cs,ty:by+(((i/B)|0)+.5)*cs,i,c:s.c});s.a--;s.cd=.07;beep(900+Math.random()*300,.025,'square',.02);
+          if(s.a<=0){belt.splice(k,1);PX.burst&&PX.burst(x,y,PXC[s.c],10)}}
+        for(let k=shots.length-1;k>=0;k--){const b=shots[k],dx=b.tx-b.x,dy=b.ty-b.y,dd=Math.hypot(dx,dy),st=1100*dt;
+          if(dd<=st){shots.splice(k,1);pix[b.i]=-1;pend.delete(b.i);left--;PX.burst&&PX.burst(b.tx,b.ty,PXC[b.c],6);
+            if(left<=0&&!ended){ended=true;JOY.pop('像素畫打光了！','#ff6f91');A.end(ui,true,maxSlot<=2&&hints<3?3:2,`出動 ${launched} 次晶靈`)}}
+          else{b.x+=dx/dd*st;b.y+=dy/dd*st}}
+        ui.tip(n===0?'點最下面的晶靈出發，牠會打掉同顏色的晶石':`剩 ${left} / ${total} 顆晶石`)},
+      draw(c){const g=c.createLinearGradient(0,0,0,640);g.addColorStop(0,'#1d1440');g.addColorStop(1,'#0c0a1e');c.fillStyle=g;c.fillRect(0,-200,400,900);
+        c.lineWidth=30;c.strokeStyle='#2a2050';c.lineJoin='round';c.strokeRect(x0,y0,SIDE,SIDE);c.lineWidth=2;c.setLineDash([10,12]);c.lineDashOffset=-(A.t*V)%22;c.strokeStyle='#ffd98a55';c.strokeRect(x0,y0,SIDE,SIDE);c.setLineDash([]);
+        c.fillStyle='#0b0820';c.fillRect(bx-4,by-4,BW+8,BW+8);
+        for(let i=0;i<B*B;i++){const v=pix[i];if(v<0)continue;const x=bx+(i%B)*cs,y=by+((i/B)|0)*cs;c.fillStyle=pend.has(i)?'#fff':PXC[v];c.fillRect(x+.5,y+.5,cs-1,cs-1);c.fillStyle='#ffffff44';c.fillRect(x+.5,y+.5,cs-1,Math.max(1.5,cs*.18));c.fillStyle='#00000030';c.fillRect(x+.5,y+cs*.78,cs-1,cs*.2)}
+        const sp=(x,y,s,r=15,dim)=>{c.globalAlpha=dim?.55:1;c.fillStyle='#0006';c.beginPath();c.ellipse(x,y+r*.85,r*.8,r*.3,0,0,7);c.fill();c.fillStyle=PXC[s.c];c.beginPath();c.arc(x,y,r,0,7);c.fill();c.lineWidth=2.5;c.strokeStyle='#1a1030';c.stroke();
+          c.fillStyle='#fff8';c.beginPath();c.arc(x-r*.35,y-r*.4,r*.28,0,7);c.fill();c.fillStyle='#1a1030';c.beginPath();c.arc(x-r*.3,y+r*.05,r*.13,0,7);c.arc(x+r*.3,y+r*.05,r*.13,0,7);c.fill();
+          c.font=`900 ${Math.round(r*.9)}px system-ui`;c.textAlign='center';c.lineWidth=3.5;c.strokeStyle='#1a1030';c.strokeText(s.a,x,y-r-3);c.fillStyle='#fff';c.fillText(s.a,x,y-r-3);c.globalAlpha=1};
+        belt.forEach(s=>{const [x,y]=posOf(s.d);sp(x,y,s,13)});
+        shots.forEach(b=>{c.fillStyle='#fff';c.beginPath();c.arc(b.x,b.y,3.5,0,7);c.fill();c.fillStyle=PXC[b.c];c.beginPath();c.arc(b.x,b.y,2.2,0,7);c.fill()});
+        c.font='800 12px system-ui';c.textAlign='left';c.fillStyle='#ffd98a';c.fillText('候補格',20,SY-26);
+        for(let k=0;k<NS;k++){c.fillStyle='#ffffff10';c.strokeStyle='#ffffff30';c.lineWidth=1.5;c.beginPath();c.roundRect(SX(k)-24,SY-24,48,48,12);c.fill();c.stroke();if(slots[k])sp(SX(k),SY+4,slots[k],15)}
+        c.fillStyle='#ffffff08';c.fillRect(0,425,400,215);
+        cols.forEach((q,k)=>{for(let j=Math.min(3,q.length)-1;j>=0;j--)sp(CX(k),458+j*50,q[j],j?13:17,j>0);if(hl===k&&(A.t*3|0)%2===0){c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(CX(k),458,24,0,7);c.stroke()}});
+        if(!cols.some(q=>q.length)){c.fillStyle='#ffffff55';c.font='800 14px system-ui';c.textAlign='center';c.fillText('隊伍都出發了',200,500)}},
+      down(x,y){if(ended)return;if(y>425){const k=Math.floor(x/(400/cols.length));const q=cols[k];if(q&&q.length&&launch(q[0])){q.shift();hl=null}return}
+        if(Math.abs(y-SY)<30){const k=Math.round((x-80)/60);if(k>=0&&k<NS&&slots[k]&&launch(slots[k]))slots[k]=null}}});
+    const score=s=>{const e=pxExpo(pix.map((v,i)=>pend.has(i)?-1:v),B);let c=0;e.forEach(i=>{if(pix[i]===s.c)c++});return c};
+    return{destroy(){A.stop()},
+      hint(){if(ended||!canLaunch())return;let best=null,bs=-1;cols.forEach((q,k)=>{if(q.length){const s=score(q[0]);if(s>bs){bs=s;best=['c',k]}}});slots.forEach((s,k)=>{if(s){const v=score(s)+.5;if(v>bs){bs=v;best=['s',k]}}});
+        if(!best)return;hints++;if(best[0]==='c'){if(launch(cols[best[1]][0]))cols[best[1]].shift()}else if(launch(slots[best[1]]))slots[best[1]]=null},
+      gift(){if(ended)return'';const e=[...pxExpo(pix.map((v,i)=>pend.has(i)?-1:v),B)].slice(0,12);e.forEach(i=>{pend.add(i);shots.push({x:200,y:640,tx:bx+(i%B+.5)*cs,ty:by+(((i/B)|0)+.5)*cs,i,c:pix[i]})});
+        const used=new Array(6).fill(0);e.forEach(i=>used[pix[i]]++);[...cols.flat(),...slots.filter(Boolean)].forEach(s=>{const t=Math.min(used[s.c],s.a-1);if(t>0){s.a-=t;used[s.c]-=t}});return'流星雨打掉 12 顆晶石'}};
+  }};
+
+/* ========== 色砂流（落沙方塊類原創版）========== */
+const SDC=['#ff6f91','#ffd166','#4cc9f0','#7ae582','#b388ff'];
+const SDP=[[[0,0],[1,0],[2,0],[3,0]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0],[1,1]],[[0,0],[1,0],[2,0],[0,1]],[[0,0],[1,0],[2,0],[2,1]],[[1,0],[2,0],[0,1],[1,1]],[[0,0],[1,0],[1,1],[2,1]]];
+const sand={id:'sand',wing:'alchemy',cat:'act',name:'色砂流',color:'#ffd166',
+  desc:'彩色方塊一落地就會散成沙子往下流。同一種顏色的沙只要從左邊牆壁一路連到右邊牆壁，整片就會消掉。左右拖動移動方塊、點一下旋轉、往下快速一滑直接落下。消除到目標次數就過關，沙子堆到最上面就失敗。',
+  icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1a1030"/><path d="M12 64V48Q22 40 32 46T52 44T64 40V64Z" fill="#ffd166"/><path d="M12 64V56Q26 52 38 56T64 54V64Z" fill="#4cc9f0"/><g fill="#ff6f91"><rect x="30" y="14" width="8" height="8"/><rect x="38" y="14" width="8" height="8"/><rect x="38" y="22" width="8" height="8"/><rect x="46" y="22" width="8" height="8"/></g><g fill="#ff6f91"><circle cx="34" cy="38" r="1.5"/><circle cx="40" cy="34" r="1.5"/><circle cx="44" cy="40" r="1.5"/></g>',
+  start(n,el,ui){
+    const GW=60,GH=96,GS=5,CL=6,FX0=50,FY0=118,K=n<10?3:n<60?4:5,GOAL=Math.min(18,3+Math.floor(n/15)),SPD=14+Math.min(30,n*.12),r=rng(n*1213+7);
+    const col=new Uint8Array(GW*GH),shd=new Uint8Array(GW*GH),fl=new Uint8Array(GW*GH);let clears=0,ended=false,flashT=0,ckT=0,maxFill=0,gone=0,pc=null,nxt=null;
+    const RGB=SDC.map(h=>{const v=parseInt(h.slice(1),16),b=[v>>16,v>>8&255,v&255];return[0,1,2,3].map(s=>b.map(c=>Math.max(0,Math.min(255,Math.round(c*(.78+s*.09))))))});
+    const off=document.createElement('canvas');off.width=GW;off.height=GH;const oc=off.getContext('2d'),img=oc.createImageData(GW,GH);
+    const newP=()=>({cells:SDP[Math.floor(r()*7)].map(z=>z.slice()),c:1+Math.floor(r()*K)});
+    const coll=(cells,px,py)=>{const iy=Math.floor(py);for(const [cx,cy] of cells){const gx=px+cx*CL,gy=iy+cy*CL;if(gx<0||gx+CL>GW||gy+CL>GH)return true;for(let y=Math.max(0,gy);y<gy+CL;y++)for(let x=gx;x<gx+CL;x++)if(col[y*GW+x])return true}return false};
+    function spawn(){const p=nxt||newP();nxt=newP();const w=Math.max(...p.cells.map(z=>z[0]))+1;p.px=Math.floor((GW-w*CL)/2/CL)*CL;p.py=0;if(coll(p.cells,p.px,p.py)){ended=true;A.end(ui,false,0,`消除了 ${clears} / ${GOAL} 次`,'沙子堆滿了');return}pc=p}
+    function lock(){const iy=Math.floor(pc.py);for(const [cx,cy] of pc.cells){const gx=pc.px+cx*CL,gy=iy+cy*CL;for(let y=gy;y<gy+CL;y++)for(let x=gx;x<gx+CL;x++)if(y>=0){col[y*GW+x]=pc.c;shd[y*GW+x]=Math.floor(Math.random()*4)}}beep(300,.05,'sine',.05);pc=null;spawn()}
+    function phys(){for(let y=GH-2;y>=0;y--){const lr=(y+(A.t*60|0))%2;for(let k=0;k<GW;k++){const x=lr?k:GW-1-k,i=y*GW+x;if(!col[i]||fl[i])continue;const b=i+GW;
+      if(!col[b]){col[b]=col[i];shd[b]=shd[i];col[i]=0;continue}const d=Math.random()<.5?-1:1;for(const dx of [d,-d]){const nx=x+dx;if(nx<0||nx>=GW)continue;const j=b+dx;if(!col[j]&&!col[i+dx]){col[j]=col[i];shd[j]=shd[i];col[i]=0;break}}}}}
+    function findClear(){const seen=new Uint8Array(GW*GH);let any=false;for(let y=0;y<GH;y++){const s=y*GW;if(!col[s]||seen[s])continue;const c=col[s],st=[s],reg=[s];seen[s]=1;let right=false;
+      while(st.length){const u=st.pop(),ux=u%GW,uy=(u/GW)|0;if(ux===GW-1)right=true;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=ux+dx,Y=uy+dy;if(X<0||Y<0||X>=GW||Y>=GH)continue;const j=Y*GW+X;if(!seen[j]&&col[j]===c){seen[j]=1;st.push(j);reg.push(j)}}}
+      if(right){reg.forEach(j=>fl[j]=1);any=true;gone+=reg.length}}return any}
+    let drag=null;
+    const A=arena(el,{
+      update(dt){if(ended)return;if(!pc&&!flashT)spawn();if(ended)return;
+        if(flashT){flashT-=dt;if(flashT<=0){flashT=0;for(let i=0;i<GW*GH;i++)if(fl[i]){col[i]=0;fl[i]=0}clears++;beep(880,.12,'sine',.06);JOY.pop(clears>=GOAL?'全部消除！':`消除 ${clears} / ${GOAL}`,'#ffd166');
+          if(clears>=GOAL){ended=true;A.end(ui,true,maxFill<.62?3:2,`消除 ${clears} 次・共 ${gone} 粒沙`);return}}}
+        else if(pc){const ny=pc.py+SPD*dt;let y=Math.floor(pc.py);const ty=Math.floor(ny);let hit=false;while(y<ty){if(coll(pc.cells,pc.px,y+1)){hit=true;break}y++}if(hit){pc.py=y;lock()}else pc.py=ny;if(pc&&coll(pc.cells,pc.px,Math.floor(pc.py)+1)&&pc.py%1>.9)lock()}
+        phys();phys();
+        if(!flashT&&(ckT-=dt)<=0){ckT=.12;if(findClear()){flashT=.35;beep(660,.08)}}
+        let top=GH;for(let i=0;i<GW*GH;i++)if(col[i]){top=(i/GW)|0;break}maxFill=Math.max(maxFill,(GH-top)/GH);
+        ui.tip(n===0?'左右拖動移動、點一下旋轉；同色沙從左牆連到右牆就消除':`消除 ${clears} / ${GOAL}`)},
+      draw(c){const g=c.createLinearGradient(0,0,0,640);g.addColorStop(0,'#2a1a3a');g.addColorStop(1,'#120a1e');c.fillStyle=g;c.fillRect(0,-200,400,900);
+        c.fillStyle='#4a2e1a';c.beginPath();c.roundRect(FX0-10,FY0-10,GW*GS+20,GH*GS+20,14);c.fill();c.fillStyle='#0d0818';c.fillRect(FX0,FY0,GW*GS,GH*GS);
+        c.strokeStyle='#ff6f6155';c.setLineDash([6,6]);c.beginPath();c.moveTo(FX0,FY0+12);c.lineTo(FX0+GW*GS,FY0+12);c.stroke();c.setLineDash([]);
+        const d=img.data;for(let i=0;i<GW*GH;i++){const v=col[i],o=i*4;if(!v){d[o+3]=0;continue}const rgb=fl[i]&&(A.t*12|0)%2?[255,255,255]:RGB[v-1][shd[i]];d[o]=rgb[0];d[o+1]=rgb[1];d[o+2]=rgb[2];d[o+3]=255}
+        oc.putImageData(img,0,0);c.imageSmoothingEnabled=false;c.drawImage(off,FX0,FY0,GW*GS,GH*GS);c.imageSmoothingEnabled=true;
+        const blk=(p,ox,oy,s)=>{for(const [cx,cy] of p.cells){const x=ox+cx*s,y=oy+cy*s;c.fillStyle=SDC[p.c-1];c.fillRect(x,y,s,s);c.fillStyle='#ffffff40';c.fillRect(x,y,s,s*.18);c.fillStyle='#00000040';c.fillRect(x,y+s*.82,s,s*.18);c.strokeStyle='#0004';c.lineWidth=1;c.strokeRect(x+.5,y+.5,s-1,s-1)}};
+        if(pc){blk(pc,FX0+pc.px*GS,FY0+Math.floor(pc.py)*GS,CL*GS);let gy=Math.floor(pc.py);while(!coll(pc.cells,pc.px,gy+1))gy++;c.globalAlpha=.18;blk(pc,FX0+pc.px*GS,FY0+gy*GS,CL*GS);c.globalAlpha=1}
+        c.fillStyle='#ffffff14';c.beginPath();c.roundRect(300,30,80,64,12);c.fill();c.fillStyle='#ffd98a';c.font='800 12px system-ui';c.textAlign='center';c.fillText('下一個',340,48);if(nxt)blk(nxt,318,56,11);
+        c.textAlign='left';c.fillStyle='#fff';c.font='900 22px system-ui';c.fillText(`${clears} / ${GOAL}`,24,62);c.font='700 12px system-ui';c.fillStyle='#ffd98a';c.fillText('消除次數',24,82);
+        for(let k=0;k<GOAL&&k<18;k++){c.fillStyle=k<clears?'#ffd166':'#ffffff22';c.beginPath();c.arc(120+k*9.5,58,3.5,0,7);c.fill()}},
+      down(x,y){if(ended||!pc)return;drag={sx:x,sy:y,px:pc.px,t:A.t,mv:false}},
+      move(x,y){if(!drag||!pc)return;const tx=drag.px+Math.round((x-drag.sx)/GS/2)*2;if(Math.abs(x-drag.sx)>8)drag.mv=true;let p=pc.px;while(p!==tx){const s=Math.sign(tx-p);if(coll(pc.cells,p+s,pc.py))break;p+=s}pc.px=p},
+      up(x,y,dx,dy){if(!drag||!pc){drag=null;return}const d=drag;drag=null;const quick=A.t-d.t<.35;
+        if(dy>70&&quick&&Math.abs(dx)<60){let gy=Math.floor(pc.py);while(!coll(pc.cells,pc.px,gy+1))gy++;pc.py=gy;lock();return}
+        if(!d.mv&&Math.abs(dy)<12&&quick){const rc=pc.cells.map(([a,b])=>[-b,a]),mx=Math.min(...rc.map(z=>z[0])),my=Math.min(...rc.map(z=>z[1])),nc=rc.map(([a,b])=>[a-mx,b-my]);
+          for(const k of [0,-CL,CL,-2*CL]){if(!coll(nc,pc.px+k,pc.py)){pc.cells=nc;pc.px+=k;beep(600,.04);break}}}}});
+    return{destroy(){A.stop()},
+      gift(){if(ended)return'';for(let y=GH-14;y<GH;y++)for(let x=0;x<GW;x++)col[y*GW+x]=0;return'煉金風吹走最底下的沙'},
+      _S:()=>({get clears(){return clears},set clears(v){clears=v},col,GW,GH})};
+  }};
+
+/* ========== 泡泡煉晶（泡泡射擊類原創版）========== */
+const BBC=['#ff6f91','#ffd166','#4cc9f0','#7ae582','#b388ff','#ff9f43'];
+const bubble={id:'bubble',wing:'alchemy',cat:'act',name:'泡泡煉晶',color:'#4cc9f0',
+  desc:'按住畫面拖動瞄準、放開把晶球射出去，可以靠牆反彈。同顏色 3 顆以上連在一起就會消掉，跟上面斷開的晶球會整串掉下來。點發射台上的晶球可以和下一顆交換。連續好幾發都沒消到，天花板會往下壓一排；晶球碰到底下的紅線就失敗，全部清光就過關。一次消掉很多顆會送你一顆「爆裂晶球」。',
+  icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#0e1636"/><g stroke="#0a1322" stroke-width="2"><circle cx="20" cy="18" r="7" fill="#ff6f91"/><circle cx="34" cy="18" r="7" fill="#ff6f91"/><circle cx="48" cy="18" r="7" fill="#4cc9f0"/><circle cx="27" cy="30" r="7" fill="#ffd166"/><circle cx="41" cy="30" r="7" fill="#4cc9f0"/><circle cx="56" cy="18" r="0"/><circle cx="38" cy="58" r="7" fill="#4cc9f0"/></g><path d="M38 50L42 38" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/>',
+  start(n,el,ui){
+    const R=19,COLS=10,TOP=60,RH=R*1.732,DL=530,K=n<8?3:n<30?4:n<90?5:6,ROWS=Math.min(10,4+Math.floor(n/22)),MISS=n<20?7:n<80?6:5,r=rng(n*2711+3),SX=200,SY=590;
+    let par=0,grid=[],ended=false,shot=null,cur,nx,aim=null,miss=0,shots=0,falling=[],pops=[],bombNext=false,total=0;
+    const cols=rw=>(rw+par)%2?COLS-1:COLS,px=(rw,c)=>5+R+c*2*R+((rw+par)%2?R:0),py=rw=>TOP+R+rw*RH;
+    for(let y=0;y<ROWS;y++){grid.push(new Array(COLS).fill(-1));for(let c=0;c<cols(y);c++){grid[y][c]=r()<.55&&c>0&&grid[y][c-1]>=0?grid[y][c-1]:Math.floor(r()*K);total++}}
+    const present=()=>{const s=new Set();grid.forEach(rw=>rw.forEach(v=>{if(v>=0)s.add(v)}));return[...s]};
+    const rnd=()=>{const p=present();return p.length?pick(r,p):0};cur={c:rnd()};nx={c:rnd()};
+    const nb=(y,c)=>{const odd=(y+par)%2,o=[[y,c-1],[y,c+1]];const d=odd?[0,1]:[-1,0];[y-1,y+1].forEach(yy=>d.forEach(dd=>o.push([yy,c+dd])));return o.filter(([a,b])=>a>=0&&a<grid.length&&b>=0&&b<cols(a))};
+    const ensure=y=>{while(grid.length<=y)grid.push(new Array(COLS).fill(-1))};
+    function snapAt(x,y){let best=null,bd=1e9;const ry=Math.max(0,Math.round((y-TOP-R)/RH));for(let yy=Math.max(0,ry-1);yy<=ry+1;yy++){ensure(yy);for(let c=0;c<cols(yy);c++){if(grid[yy][c]>=0)continue;const d=Math.hypot(px(yy,c)-x,py(yy)-y);if(d<bd){bd=d;best=[yy,c]}}}return best}
+    function resolve(y,c,bomb){let popped=0;
+      if(bomb){const cx=px(y,c),cy=py(y);grid.forEach((rw,yy)=>rw.forEach((v,cc)=>{if(v>=0&&Math.hypot(px(yy,cc)-cx,py(yy)-cy)<R*4.3){pops.push({x:px(yy,cc),y:py(yy),c:v,t:0});grid[yy][cc]=-1;popped++}}));grid[y][c]=-1;beep(200,.25,'sawtooth',.06)}
+      else{const col=grid[y][c],seen=new Set([y+','+c]),st=[[y,c]],grp=[[y,c]];while(st.length){const [a,b]=st.pop();nb(a,b).forEach(([p,q])=>{const k=p+','+q;if(!seen.has(k)&&grid[p][q]===col){seen.add(k);st.push([p,q]);grp.push([p,q])}})}
+        if(grp.length>=3){grp.forEach(([a,b])=>{pops.push({x:px(a,b),y:py(a),c:col,t:0});grid[a][b]=-1});popped=grp.length;beep(700+grp.length*40,.1,'sine',.06)}}
+      if(popped){const keep=new Set(),st=[];for(let c2=0;c2<cols(0);c2++)if(grid[0]&&grid[0][c2]>=0){keep.add('0,'+c2);st.push([0,c2])}
+        while(st.length){const [a,b]=st.pop();nb(a,b).forEach(([p,q])=>{const k=p+','+q;if(!keep.has(k)&&grid[p][q]>=0){keep.add(k);st.push([p,q])}})}
+        let dropped=0;grid.forEach((rw,a)=>rw.forEach((v,b)=>{if(v>=0&&!keep.has(a+','+b)){falling.push({x:px(a,b),y:py(a),vy:-60-Math.random()*80,vx:(Math.random()-.5)*80,c:v});grid[a][b]=-1;dropped++}}));
+        if(popped+dropped>=7&&!bombNext){bombNext=true;JOY.pop('爆裂晶球！','#ff9f43','下一發是會炸開一大片的晶球')}else if(dropped>=3)JOY.pop(`掉落 ${dropped} 顆！`,'#4cc9f0');miss=0}
+      else{miss++;if(miss>=MISS){miss=0;par^=1;const p=present();grid.unshift(new Array(COLS).fill(-1));for(let c2=0;c2<cols(0);c2++)grid[0][c2]=p.length?pick(r,p):0;beep(150,.2,'sine',.06);JOY.pop('天花板壓下來了','#ff6f61')}}
+      while(grid.length&&grid[grid.length-1].every(v=>v<0))grid.pop();
+      if(!grid.some(rw=>rw.some(v=>v>=0))){ended=true;JOY.pop('全部清光！','#4cc9f0');setTimeout(()=>A.end(ui,true,starBy(shots,Math.ceil(total/3),0),`發射 ${shots} 發`),500);return}
+      for(let a=0;a<grid.length;a++)if(grid[a].some(v=>v>=0)&&py(a)+R>DL){ended=true;A.end(ui,false,0,`還剩 ${grid.flat().filter(v=>v>=0).length} 顆晶球`,'晶球壓到紅線了');return}
+      const p=present();if(cur&&!p.includes(cur.c)&&!cur.b)cur={c:rnd()};if(!p.includes(nx.c))nx={c:rnd()}}
+    const ang=(x,y)=>{let a=Math.atan2(y-SY,x-SX);if(a>-.12)a=a>Math.PI/2?-Math.PI+.12:-.12;if(a<-Math.PI+.12)a=-Math.PI+.12;return a};
+    function fire(a){if(shot||ended)return;shots++;shot={x:SX,y:SY,vx:Math.cos(a)*950,vy:Math.sin(a)*950,c:cur.c,b:cur.b};cur=nx;nx=bombNext?{c:rnd(),b:1}:{c:rnd()};bombNext=false;beep(520,.05)}
+    const trace=a=>{const pts=[[SX,SY]];let x=SX,y=SY,vx=Math.cos(a)*8,vy=Math.sin(a)*8;for(let k=0;k<120;k++){x+=vx;y+=vy;if(x<5+R||x>395-R){vx=-vx;x=Math.max(5+R,Math.min(395-R,x));pts.push([x,y])}if(y<TOP+R)break;let hit=false;for(let a2=0;a2<grid.length&&!hit;a2++)for(let b=0;b<grid[a2].length;b++)if(grid[a2][b]>=0&&Math.hypot(px(a2,b)-x,py(a2)-y)<R*1.7){hit=true;break}if(hit)break}pts.push([x,y]);return pts};
+    const ball=(c,x,y,v,rr=R,b)=>{const g=c.createRadialGradient(x-rr*.35,y-rr*.4,rr*.1,x,y,rr);g.addColorStop(0,'#fff');g.addColorStop(.25,BBC[v]);g.addColorStop(1,shade(BBC[v],-.45));c.fillStyle=g;c.beginPath();c.arc(x,y,rr-1,0,7);c.fill();
+      if(b){c.strokeStyle='#fff';c.lineWidth=3;c.setLineDash([4,4]);c.beginPath();c.arc(x,y,rr+2,0,7);c.stroke();c.setLineDash([]);c.fillStyle='#1a1030';c.font=`900 ${rr}px system-ui`;c.textAlign='center';c.fillText('✸',x,y+rr*.35)}};
+    const A=arena(el,{
+      update(dt){if(ended&&!falling.length&&!pops.length)return;
+        falling.forEach(f=>{f.vy+=900*dt;f.x+=f.vx*dt;f.y+=f.vy*dt});falling=falling.filter(f=>f.y<700);pops.forEach(p=>p.t+=dt);pops=pops.filter(p=>p.t<.3);
+        if(shot){for(let s=0;s<4&&shot;s++){shot.x+=shot.vx*dt/4;shot.y+=shot.vy*dt/4;if(shot.x<5+R){shot.x=5+R;shot.vx*=-1}if(shot.x>395-R){shot.x=395-R;shot.vx*=-1}
+          let hit=shot.y<TOP+R;for(let a=0;a<grid.length&&!hit;a++)for(let b=0;b<grid[a].length;b++)if(grid[a][b]>=0&&Math.hypot(px(a,b)-shot.x,py(a)-shot.y)<R*1.75){hit=true;break}
+          if(hit){const sp=snapAt(shot.x,shot.y);if(sp){grid[sp[0]][sp[1]]=shot.c;const b=shot.b;shot=null;resolve(sp[0],sp[1],b)}else shot=null}}}
+        ui.tip(n===0?'拖動瞄準、放開發射；3 顆同色相連就消掉':`還有 ${grid.flat().filter(v=>v>=0).length} 顆・再 ${MISS-miss} 發沒消到天花板會下壓`)},
+      draw(c){const g=c.createLinearGradient(0,0,0,640);g.addColorStop(0,'#0f1c3a');g.addColorStop(1,'#0a0f22');c.fillStyle=g;c.fillRect(0,-200,400,900);
+        c.fillStyle='#2a3a6a';c.fillRect(0,TOP-14,400,14);c.fillStyle='#ffd98a55';c.fillRect(0,TOP-2,400,2);
+        c.strokeStyle='#ff6f6188';c.lineWidth=2;c.setLineDash([8,6]);c.beginPath();c.moveTo(0,DL);c.lineTo(400,DL);c.stroke();c.setLineDash([]);
+        grid.forEach((rw,a)=>rw.forEach((v,b)=>{if(v>=0)ball(c,px(a,b),py(a),v)}));
+        pops.forEach(p=>{c.globalAlpha=1-p.t/.3;ball(c,p.x,p.y,p.c,R*(1+p.t*2));c.globalAlpha=1});falling.forEach(f=>ball(c,f.x,f.y,f.c,R*.9));
+        if(aim!==null&&!shot&&!ended){const pts=trace(aim);c.strokeStyle='#ffffffaa';c.lineWidth=3;c.setLineDash([3,9]);c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();c.setLineDash([])}
+        c.fillStyle='#2a1a4a';c.beginPath();c.arc(SX,SY+18,40,Math.PI,0);c.fill();if(cur&&!shot)ball(c,SX,SY,cur.c,R,cur.b);if(shot)ball(c,shot.x,shot.y,shot.c,R,shot.b);
+        if(nx){ball(c,SX+64,SY+12,nx.c,R*.7,nx.b);c.fillStyle='#ffd98a';c.font='700 11px system-ui';c.textAlign='center';c.fillText('下一顆',SX+64,SY+42)}},
+      down(x,y){if(ended)return;if(Math.hypot(x-SX,y-SY)<R+6||Math.hypot(x-SX-64,y-SY-12)<R){const t=cur;cur=nx;nx=t;beep(600,.04);aim=null;return}aim=ang(x,y)},
+      move(x,y){if(aim!==null)aim=ang(x,y)},
+      up(x,y){if(aim===null)return;const a=ang(x,y);aim=null;fire(a)}});
+    return{destroy(){A.stop()},
+      gift(){if(ended)return'';cur={c:cur?cur.c:0,b:1};nx={c:nx.c,b:1};return'送你兩顆爆裂晶球'},
+      _B:()=>({fire,get busy(){return!!shot},get ended(){return ended}})};
+  }};
+
+GAMES.push(crown);GAMES.push(nono);GAMES.push(arrow);GAMES.push(bridge);GAMES.push(lumen);GAMES.push(loop);GAMES.push(tangram);GAMES.push(brew);GAMES.push(trio);GAMES.push(shelf);GAMES.push(hue);GAMES.push(pixshot);GAMES.push(sand);GAMES.push(bubble);
+/*NEW14_END*/
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);GAMES.push(brawl);window.__BRX={brLoad,brSave,brLvCost,BRF,BRSTAR,brSlots,brPow,BRMAP,brFoes};
 home();
-const APP_VER='v68';
+const APP_VER='v72';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
@@ -10456,6 +11361,22 @@ const HOWTO=(()=>{
   const L=levels;levels=function(g){L(g);lb.onclick=()=>open(g)};
   return{open,H,seen:()=>seen};
 })();
+Object.assign(HOWTO.H,{
+  crown:[['t','點一下格子畫「×」，再點一下放星冠，第三下清掉'],['g','每一列、每一行、每一個色區都剛好一頂星冠'],['w','星冠不能相鄰，斜角也不行；衝突會變紅']],
+  nono:[['t','切換「塗色／打叉」，點格子或按住拖一整排'],['g','旁邊數字是連續塗色的長度，照數字拼出星圖'],['w','塗錯或叉錯會扣一顆心，三顆用完就失敗']],
+  arrow:[['t','點一支星箭，它會往箭頭方向整條滑出去'],['w','前方被擋住會撞回來、扣一顆心'],['g','想好順序，把所有星箭清出盤面']],
+  bridge:[['d','從一座島往上下左右拖到另一座島搭橋'],['t','再拖一次變兩條、第三次拆掉，也可以直接點橋'],['g','每座島的橋數等於數字，而且全部連成一片'],['w','橋不能交叉']],
+  lumen:[['t','點一盞星燈，它和上下左右會一起切換'],['g','把整片星燈全部熄滅'],['w','第 120 關起有三段亮度：金→粉→熄']],
+  loop:[['t','點兩個星點中間畫線，再點一下打叉'],['d','也可以從星點按住拖著畫'],['g','圍成一整圈；數字是那格四邊被圍到幾條']],
+  tangram:[['d','把下方拼片拖進上面的星座剪影'],['t','點拼片轉 90 度，按「翻面」左右翻轉'],['g','全部拼片剛好填滿剪影就過關']],
+  brew:[['t','點有＋號的材料爐產出一級材料（花 1 點能量）'],['d','同種同級的兩個材料拖在一起合成高一級'],['g','訂單發亮時點它交貨，完成全部訂單過關'],['w','能量用完又沒東西能合、能交就失敗']],
+  trio:[['t','點沒被壓住的牌，它會飛進下方收集槽'],['g','槽裡湊齊 3 張一樣的就消掉，桌面清光過關'],['w','7 格塞滿還沒湊成三張就失敗']],
+  shelf:[['d','把材料拖到別格的空位（或先點再點空位）'],['g','同一格湊齊 3 件一樣的就收走，清空藥櫃過關'],['h','前排清空時後排會往前推，上方淡淡的是後排預覽']],
+  hue:[['d','把一塊色卡拖到另一塊上交換（或點兩塊）'],['g','排回平順的漸層就過關'],['w','有小圓點的色卡固定不動，可以當參考']],
+  pixshot:[['t','點下方隊伍最前面的晶靈，牠會跳上輸送帶'],['g','經過時自動打掉正前方第一顆同色晶石，打光整幅畫過關'],['w','繞完還有彈藥會進候補格，5 格滿了就失敗']],
+  sand:[['d','左右拖動移動方塊，點一下旋轉'],['s','往下快速一滑直接落下'],['g','同色沙從左牆連到右牆就消除，達到次數過關'],['w','沙子堆到最上面就失敗']],
+  bubble:[['d','按住拖動瞄準，放開發射，可以靠牆反彈'],['g','3 顆同色相連就消掉，斷開的會掉下來，清光過關'],['w','一直沒消到天花板會下壓，碰到紅線就失敗']]
+});
 window.META=META;window.__allG=GAMES;home();
 
 /*V59_START*/
