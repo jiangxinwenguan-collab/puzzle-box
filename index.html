@@ -9582,7 +9582,7 @@ function brSpin(mode,done){const s=brLoad();if(mode===1){if(s.tk<1)return;s.tk--
 
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);GAMES.push(brawl);window.__BRX={brLoad,brSave,brLvCost,BRF,BRSTAR,brSlots,brPow,BRMAP,brFoes};
 home();
-const APP_VER='v62';
+const APP_VER='v63';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
@@ -10909,14 +10909,15 @@ function refresh(){const ch=$('mnmchip');if(ch){if(!ch.__av){ch.__av=1;ch.onclic
     const q=cv.getContext('2d');q.clearRect(0,0,44,44);q.drawImage(head(a,44),0,0);if(ch.lastChild.nodeType===3)ch.lastChild.textContent=ch.lastChild.textContent.replace(/^👤\s*/,'')}
   const hub=$('mhub');if(hub){let im=$('avhubfig');if(!im){im=document.createElement('canvas');im.id='avhubfig';im.width=192;im.height=256;im.title='捏角色';im.onclick=e=>{e.stopPropagation();open()};const hd=hub.querySelector('.hd'),dz=hd&&hd.querySelector('.dz');if(dz)hd.insertBefore(im,dz);else hub.appendChild(im)}const q=im.getContext('2d');q.clearRect(0,0,192,256);q.drawImage(sprite(wearable(mine()),'wave',0),0,0)}}
 const fixChip=()=>{const ch=$('mnmchip');if(ch&&ch.firstChild&&ch.firstChild.nodeType===3)ch.firstChild.textContent=ch.firstChild.textContent.replace(/^👤\s*/,'');refresh()};
-new MutationObserver(()=>{const ch=$('mnmchip');if(ch&&(!ch.querySelector('canvas')||/👤/.test(ch.textContent)))fixChip();if($('mhub')&&!$('avhubfig'))refresh()}).observe(document.body,{childList:true,subtree:true,characterData:true});
+const rafOnce=f=>{let p=0;return()=>{if(p||$('play').classList.contains('on'))return;p=requestAnimationFrame(()=>{p=0;f()})}};
+new MutationObserver(rafOnce(()=>{const ch=$('mnmchip');if(ch&&(!ch.querySelector('canvas')||/👤/.test(ch.textContent)))fixChip();if($('mhub')&&!$('avhubfig'))refresh()})).observe(document.body,{childList:true,subtree:true,characterData:true});
 setTimeout(fixChip,0);
 /* 第一次取完暱稱就帶去捏角色 */
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='mnmgo'){setTimeout(()=>{let s=null;try{s=localStorage.getItem(AK)}catch(_){}if(!s&&nm()&&!$('mnmov').classList.contains('on')){open();msg('先幫你隨機捏了一個，喜歡哪裡就改哪裡！')}},350)}},true);
 /* ---------- 排行榜：每列加頭像（自己用自己的；其他人依編號產生固定的隨機形象） ---------- */
-new MutationObserver(()=>{const l=document.getElementById('mlbl');if(!l)return;l.querySelectorAll(':scope>div').forEach(r=>{if(r.querySelector('.avh2'))return;const sp=r.querySelector('span');if(!sp)return;
+new MutationObserver(rafOnce(()=>{const l=document.getElementById('mlbl');if(!l)return;l.querySelectorAll(':scope>div').forEach(r=>{if(r.querySelector('.avh2'))return;const sp=r.querySelector('span');if(!sp)return;
     const me=r.classList.contains('me'),nmTxt=(sp.firstChild&&sp.firstChild.textContent)||'';const a=me?wearable(mine()):rand('lb|'+nmTxt,0);
-    const im=new Image();im.className='avh2';im.alt='';im.src=headURL(a,60);r.insertBefore(im,sp)})}).observe(document.body,{childList:true,subtree:true});
+    const im=new Image();im.className='avh2';im.alt='';im.src=headURL(a,60);r.insertBefore(im,sp)})})).observe(document.body,{childList:true,subtree:true});
 
 window.AV={open,close,mine:()=>wearable(mine()),save,rand,fig,head,headURL,headDraw,sprite,SLOTS,lockOf,norm,_build:build,_B:()=>B};
 })();
@@ -11003,6 +11004,14 @@ window.__gapb=()=>getComputedStyle(de).getPropertyValue('--gapb')})();
 .brros .brpo,.brteam .brpo{width:64px;height:80px}.brros{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.brros button{background:#0f1a2b;border-radius:10px;padding:6px 2px;box-shadow:0 0 0 1px color-mix(in srgb,var(--hc) 50%,transparent) inset;color:inherit}.brros button.on{box-shadow:0 0 0 2px var(--hc) inset,0 0 14px -4px var(--hc)}.brros small{display:block;font-size:10.5px}.brros i{display:block;font-style:normal;font-size:10px;color:var(--hc)}.brros button:disabled{opacity:.6}
 .brov{position:fixed;inset:0;z-index:90;background:#05081acc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}.brwh svg{width:min(78vw,320px);height:auto;filter:drop-shadow(0 6px 24px #ffd44755)}
 .brres{min-height:40px;text-align:center;opacity:0;transform:scale(.8);transition:.3s;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:86vw}.brres.on{opacity:1;transform:none}.brres b{font-size:18px;color:#ffe9a8}.brres small{font-size:13px;color:#c8d0e8}.brres button{margin-top:6px;padding:10px 34px;border-radius:999px;background:#ffd447;color:#3a2404;font-weight:800;font-size:16px}
+</style>
+<style id="v63">
+/* v63 順暢：換頁淡入不露底、拿掉動畫大模糊、動畫層走合成 */
+.scr.on{animation:scrIn .14s ease-out both}
+@keyframes scrIn{from{opacity:.001}to{opacity:1}}
+html,body{background-color:#0b0820}
+#amb::before{filter:none!important;will-change:transform}
+#home .sky::before{will-change:transform}
 </style>
 <script>
 /* v61 偵錯：首頁標題連點 5 下開關，顯示視窗尺寸（存 puzzlebox.dbg） */
