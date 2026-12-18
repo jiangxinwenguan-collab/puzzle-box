@@ -7583,6 +7583,9 @@ css+=`
 #play[data-g=sudoku] .board{filter:drop-shadow(0 10px 14px #0009)}
 #play .pad button{border-radius:14px;color:#4a2a10;background:linear-gradient(180deg,#ffe9b8,#f2c27a);box-shadow:0 0 0 2px #fff8 inset,0 4px 0 #a8702a,0 6px 10px #0006}
 #play .pad button:active{transform:translateY(3px);box-shadow:0 0 0 2px #fff8 inset,0 1px 0 #a8702a}
+/* 數獨數字鍵：改 6 欄、按鈕加大，手機上好按、不擠出畫面 */
+#play[data-g=sudoku] .pad{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:8px}
+#play[data-g=sudoku] .pad button{min-height:58px;font-size:28px}
 /* 踩地雷：草皮與泥土 */
 #play[data-g=mine] .board g>rect[fill="#33507a"]{fill:url(#gCov);stroke:#2a5a2a;stroke-width:3}
 #play[data-g=mine] .board g>rect[fill="#14213a"]{fill:url(#gOpen)}
