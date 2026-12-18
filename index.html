@@ -9134,10 +9134,10 @@ const brawl={id:'brawl',cat:'act',endless:true,name:'怪咖擂台',color:'#ff7a3
     let shk=0,auto=sv.auto,spd=[1,1.5,2].includes(sv.spd)?sv.spd:1,timeL=boss?120:90,night=false,nightT=0,envT=3,wind=0,windT=0,endT=0,res=null,swapCd=0,slow=0;
     const T=[[],[]],act=[0,0],MIN=[],PR=[],BM=[],PK=[],FALL=[],SW=[],ZN=[],BEAM=[],BOLT=[];
     let BP=0,bpT=0;/* v56：實機底部被切掉的高度（邏輯座標），依可見範圍＋iPhone 安全區算 */
-    const calcBP=()=>{try{const cv=el.querySelector('canvas');if(!cv)return;const r=cv.getBoundingClientRect(),sc=r.width/400;if(!sc)return;let vb=window.visualViewport?visualViewport.height+(visualViewport.offsetTop||0):innerHeight;
+    const calcBP=()=>{try{const cv=el.querySelector('canvas');if(!cv)return;const r=cv.getBoundingClientRect(),sc=r.width/400;if(!sc)return;const gb=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gapb'))||0;let vb=(window.visualViewport?visualViewport.height+(visualViewport.offsetTop||0):innerHeight)+gb;
       for(let p=el;p&&p!==document.body;p=p.parentElement){const cs=getComputedStyle(p);if(cs.overflowY!=='visible'||cs.overflow!=='visible')vb=Math.min(vb,p.getBoundingClientRect().bottom)}
       let sa=0;const pr=document.createElement('div');pr.style.cssText='position:fixed;bottom:0;height:0;padding-bottom:env(safe-area-inset-bottom)';document.body.appendChild(pr);sa=pr.getBoundingClientRect().height;pr.remove();
-      const hid=Math.max(0,r.bottom-(Math.min(vb,innerHeight-sa)));BP=Math.min(160,hid/sc+(hid>0?6:0))}catch(e){}};
+      const hid=Math.max(0,r.bottom-(Math.min(vb,innerHeight+gb-sa)));BP=Math.min(160,hid/sc+(hid>0?6:0))}catch(e){}};
     const HH=()=>A.H-BP;
     const KZ=()=>clamp(HH()/640,1,1.35);
     const AR=()=>{const H=HH();return{x0:22,x1:378,y0:138,y1:H-200}};
@@ -9508,7 +9508,7 @@ function brSpin(mode,done){const s=brLoad();if(mode===1){if(s.tk<1)return;s.tk--
 
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);GAMES.push(brawl);window.__BRX={brLoad,brSave,brLvCost,BRF,BRSTAR,brSlots,brPow,BRMAP,brFoes};
 home();
-const APP_VER='v57';
+const APP_VER='v58';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
@@ -10140,10 +10140,15 @@ window.__T={lGen,wGen,kGen,wSolve,pGen,sGen,sdGen,ppGen,sbGen,sbSolve,mnGen,nlGe
 </style>
 <script>
 (()=>{const de=document.documentElement;
-const fix=()=>{let g=0;const sa=navigator.standalone===true;/* 只限 iOS：安卓 screen.height 含導覽列，會誤判補過頭 */
-if(sa){const a=screen.width,b=screen.height,full=innerWidth<=innerHeight?Math.max(a,b):Math.min(a,b);g=Math.round(full-innerHeight);if(g<0||g>100)g=0}
+const fix=()=>{let g=0;const ios=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const sa=ios&&(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches);/* 只限 iOS 主畫面 App：安卓 screen.height 含導覽列，會誤判補過頭 */
+if(sa){/* v58：iOS 26 起 innerHeight 可能已是全螢幕高，但 position:fixed 的盒子仍少一截狀態列高 → 直接量 fixed 盒子實際高度 */
+  const a=screen.width,b=screen.height,full=innerWidth<=innerHeight?Math.max(a,b):Math.min(a,b);
+  const mk=css=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;pointer-events:none;'+css;document.body.appendChild(d);const h=d.getBoundingClientRect().height;d.remove();return h};
+  let fx=innerHeight,lv=0;if(document.body){fx=mk('bottom:0');lv=mk('height:100lvh')||mk('height:100vh')}
+  g=Math.round(Math.max(full-fx,full-innerHeight,lv-fx,0));if(g>100)g=0}
 de.style.setProperty('--gapb',g+'px')};
-fix();addEventListener('resize',fix);addEventListener('orientationchange',()=>setTimeout(fix,300));addEventListener('pageshow',fix);
+fix();addEventListener('resize',fix);addEventListener('orientationchange',()=>setTimeout(fix,300));addEventListener('pageshow',fix);addEventListener('load',fix);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fix,200)});setTimeout(fix,600);setTimeout(fix,2000);
 window.__gapb=()=>getComputedStyle(de).getPropertyValue('--gapb')})();
 </script>
 <style id="brawl">
