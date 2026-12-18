@@ -434,6 +434,7 @@ body.actplay #amb{display:none!important}
 <h2 style="margin:0 0 6px;font-size:20px">存檔與雲端同步</h2>
 <p id="cfgst" style="margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#0f1a2b;color:#cfe0ff">尚未連結</p><div id="cfgguide" style="display:none;margin:0 0 12px;padding:12px;border-radius:12px;background:#2a2410;color:#ffe6a3;font-size:14px"></div>
 <button id="cfgsync" class="cfgb">連結 Google 雲端硬碟並同步</button>
+<button id="cfglogout" class="cfgb" style="background:#5a2a2a" hidden>登出 Google 雲端同步</button>
 <button id="cfgredir" class="cfgb" style="background:#1f3150;font-size:14px" hidden>彈窗沒反應？改用跳轉登入</button>
 <button id="cfgexp" class="cfgb">匯出存檔（檔案）</button>
 <button id="cfgimp" class="cfgb">匯入存檔（檔案）</button>
@@ -7077,10 +7078,10 @@ async function syncNow(interactive){
     const meta=id?{name:SYNC.fname}:{name:SYNC.fname,parents:['appDataFolder']};
     const mp='--'+bd+'\r\nContent-Type: application/json\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+bd+'\r\nContent-Type: application/json\r\n\r\n'+body+'\r\n--'+bd+'--';
     await drive('/upload/drive/v3/files'+(id?'/'+id:'')+'?uploadType=multipart',{method:id?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:mp},tok);
-    cfgMsg('已同步 '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}));home();
+    cfgMsg('已同步 '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}));lastSyncedSig=dataSig();refreshLogout();home();
   }catch(e){cfgMsg(interactive?('同步失敗：'+e.message):'已連結，連上網後按「同步」');if(interactive)$('cfgredir').hidden=false}
   finally{syncing=false}}
-$('cfg').onclick=()=>{$('cfgcid').value=SYNC.cid===DEFCID?'':SYNC.cid;cfgMsg(localStorage.getItem('puzzlebox.sync.on')?'已連結 Google 雲端硬碟':'尚未連結（本機存檔一直都在）');$('cfgov').style.display='flex'};
+$('cfg').onclick=()=>{refreshLogout();$('cfgcid').value=SYNC.cid===DEFCID?'':SYNC.cid;cfgMsg(localStorage.getItem('puzzlebox.sync.on')?'已連結 Google 雲端硬碟':'尚未連結（本機存檔一直都在）');$('cfgov').style.display='flex'};
 $('cfgx').onclick=()=>{$('cfgov').style.display='none'};
 $('cfgcid').onchange=e=>{SYNC.cid=e.target.value.trim()||DEFCID;try{localStorage.setItem('puzzlebox.sync.cid',SYNC.cid)}catch(x){}};
 const REDIR=()=>location.origin+location.pathname;
@@ -7094,6 +7095,22 @@ try{const h=new URLSearchParams(location.hash.slice(1));if(h.get('state')==='pbx
     setTimeout(()=>{$('cfgov').style.display='flex';cfgMsg('同步中…');syncNow(false)},300)}
   else setTimeout(()=>{$('cfgov').style.display='flex';cfgMsg('Google 登入失敗：'+(h.get('error')||'未知原因'));$('cfgredir').hidden=false},300)}}catch(e){}
 $('cfgsync').onclick=()=>{if(!($('cfgcid').value.trim()||SYNC.cid))return needCid();$('cfgguide').style.display='none';SYNC.cid=$('cfgcid').value.trim()||SYNC.cid||DEFCID;try{localStorage.setItem('puzzlebox.sync.cid',SYNC.cid)}catch(x){}cfgMsg('同步中…（若彈出 Google 視窗請登入並同意）');syncNow(true).catch(e=>cfgMsg('同步失敗：'+e.message))};
+let lastSyncedSig='',lastAuto=0,autoT=0;
+const dataSig=()=>JSON.stringify(snapshot().data);
+const refreshLogout=()=>{try{$('cfglogout').hidden=!localStorage.getItem('puzzlebox.sync.on')}catch(e){}};
+function autoSync(){ // 過關時自動備份：已連結、資料有變動才上傳，至少間隔 60 秒
+  if(!localStorage.getItem('puzzlebox.sync.on')||syncing)return;
+  if(dataSig()===lastSyncedSig)return;
+  const wait=60000-(Date.now()-lastAuto);
+  if(wait>0){if(!autoT)autoT=setTimeout(()=>{autoT=0;autoSync()},wait);return}
+  lastAuto=Date.now();syncNow(false)}
+function logout(){
+  if(!confirm('要登出 Google 雲端同步嗎？\n\n登出不會刪除手機上的進度，只是停止雲端同步並撤銷 Google 授權。之後想再同步，要重新連結。'))return;
+  const t=SYNC.tok;SYNC.tok=null;SYNC.exp=0;lastSyncedSig='';
+  try{localStorage.removeItem('puzzlebox.sync.on')}catch(e){}
+  try{if(t){if(window.google&&google.accounts&&google.accounts.oauth2)google.accounts.oauth2.revoke(t,()=>{});else fetch('https://oauth2.googleapis.com/revoke?token='+encodeURIComponent(t),{method:'POST',mode:'no-cors'}).catch(()=>{})}}catch(e){}
+  $('cfgredir').hidden=true;refreshLogout();cfgMsg('已登出（手機上的進度都還在）')}
+$('cfglogout').onclick=logout;
 $('cfgexp').onclick=()=>{dl();cfgMsg('已匯出，可存到 iCloud 雲碟或 Google 雲端硬碟')};
 $('cfgimp').onclick=()=>$('cfgfile').click();
 $('cfgfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{cfgMsg(applySnap(JSON.parse(r.result))?'匯入完成（已與本機合併）':'檔案格式不對');home()}catch(x){cfgMsg('檔案格式不對')}};r.readAsText(f);e.target.value=''};
@@ -7854,6 +7871,7 @@ $('os').insertAdjacentHTML('beforebegin',`<div class="mbx" aria-hidden="true"><s
 <g class="cyl"><rect x="40" y="52" width="80" height="14" rx="7" fill="#ffe8b0"/>${Array.from({length:14},(_,i)=>`<circle cx="${44+i*5.6}" cy="${54+((i*7)%10)}" r="1.4" fill="#7a4a0e"/>`).join('')}</g>
 <g fill="#ffd98a"><circle cx="30" cy="80" r="3"/><circle cx="130" cy="80" r="3"/></g><path d="M136 58h10a4 4 0 010 8h-4" stroke="#ffd98a" stroke-width="4" fill="none" stroke-linecap="round" class="key"/></svg><i>♪</i><i>♫</i><i>♪</i><i>✦</i></div>`);
 $('op').insertAdjacentHTML('afterend','<p id="orank" class="orank"></p>');
+const winSync0=ui.win;ui.win=function(s,text){winSync0.call(ui,s,text);setTimeout(()=>{try{autoSync()}catch(e){}},1500)};// 過關時自動雲端備份
 const win0=ui.win;
 ui.win=function(s,text){win0.call(ui,s,text);
   setTimeout(()=>{let ss=0;GAMES.forEach(g=>ss+=prog(g).stars);const lv=Math.floor(ss/30)+1,nx=RANKS[Math.min(RANKS.length-1,Math.floor(lv/4+.0001)+(lv%4?0:0))];
@@ -9386,7 +9404,7 @@ function brSpin(mode,done){const s=brLoad();if(mode===1){if(s.tk<1)return;s.tk--
 
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);GAMES.push(brawl);window.__BRX={brLoad,brSave,brLvCost,BRF,BRSTAR,brSlots,brPow,BRMAP,brFoes};
 home();
-const APP_VER='v53';
+const APP_VER='v54';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
