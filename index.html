@@ -6338,17 +6338,19 @@ const drip={id:'drip',cat:'act',endless:true,name:'彈珠瀑布',color:'#ffb84d'
     const lvOf={};
     const say=(x,y,s,c,z)=>T.push({x,y,s,c:c||'#fff',z:z||13,l:0.9});
     const burst=(x,y,c,k)=>{for(let i=0;i<k;i++){const a=Math.random()*7,v=40+Math.random()*120;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,l:0.5+Math.random()*0.4,c})}};
-    const H0=()=>2.4*Math.pow(1.17,wave-1)+wave*0.4;
+    const cw=()=>st.cupW*Math.max(0.6,1-wave*0.012);
+    const H0=()=>2.4*Math.pow(1.2,wave-1)+wave*0.6;
     function mk(t){const h=H0(),R=Math.random;
       const o=t==='b'?{hp:h*24,v:10,r:36,atk:8+wave*1.5,c:'#ff6f61'}:t==='m'?{hp:h*9,v:15,r:27,atk:5+wave,c:'#ff9f40'}:t==='t'?{hp:h*3.2,v:20+wave*0.2,r:21,atk:6+wave,c:'#b388ff'}:t==='f'?{hp:h*0.6,v:52+wave*0.6,r:12,atk:2+wave*0.4,c:'#4cc9f0'}:{hp:h,v:30+wave*0.4,r:15,atk:2+wave*0.4,c:'#8ac926'};
+      if(t==='a'){o.hp=h*2.6;o.v=22;o.r=20;o.atk=5+wave;o.c='#9aa5b8';o.ar=1+wave*0.18}if(t==='p'){o.hp=h*2;o.v=26;o.r=19;o.atk=4+wave*0.8;o.c='#ff7ac8'}if(t==='h'){o.hp=h*2.2;o.v=22;o.r=18;o.atk=3+wave*0.6;o.c='#5eead4'}
       o.hp=Math.max(1,Math.round(o.hp));o.mx=o.hp;o.t=t;o.x=30+R()*340;o.y=660+R()*30;o.ph=R()*6;o.hit=0;o.sl=0;o.wl=false;M.push(o);if(t==='b')boss=o}
     // v18：黃金狂熱時刻（連續 3 波城牆沒受傷，10 秒內彈珠無限）
     let wall0=0,noDmg=0,fever=0;
-    function startWave(){wall0=wall;wave++;phase='wave';left=Math.min(44,4+Math.round(wave*1.6));spT=0.6;ammo=st.cap;ban=2;
+    function startWave(){wall0=wall;wave++;phase='wave';left=Math.min(60,5+Math.round(wave*1.9));spT=0.6;ammo=st.cap;ban=2;
       if(wave%5===0){mk('b');left=Math.round(left*0.5);beep(180,0.4,'sawtooth',0.05)}else if(wave%5===3){mk('m');left=Math.round(left*0.75);beep(240,0.3,'sawtooth',0.05)}else beep(520,0.15,'sine',0.06)}
-    function kill(m){if(m.dead)return;m.dead=1;kills++;const g=Math.max(1,Math.round((m.t==='b'?10+wave:m.t==='m'?5+wave*.5:1+wave*0.1)*(m.t==='t'?2:1)*st.gold));coins+=g;
+    function kill(m){if(m.dead)return;m.dead=1;kills++;if(m.t==='p'){for(let i=0;i<2;i++){const q=Math.max(1,Math.round(m.mx*0.35));M.push({hp:q,mx:q,v:48,r:10,atk:2+wave*0.4,c:'#ffb3e0',t:'f',x:m.x+(i?10:-10),y:m.y,ph:Math.random()*6,hit:0,sl:0,wl:false})}}const g=Math.max(1,Math.round((m.t==='b'?10+wave:m.t==='m'?5+wave*.5:1+wave*0.1)*(m.t==='t'?2:1)*st.gold));coins+=g;
       burst(m.x,m.y,m.c,m.t==='b'?40:12);say(m.x,m.y-m.r-6,'+'+g,'#ffd166');beep(m.t==='b'?200:340+Math.random()*120,0.07,'triangle',0.05);if(m===boss)boss=null;if(m.t==='m')JOY.pop('小頭目倒下！','#ff9f40',`+${g} 金幣`)}
-    function hurt(m,d,b){if(m.dead)return;let dm=d;if(Math.random()<st.crit){dm*=3;say(m.x,m.y-m.r-14,'暴擊!','#ff9fd2',12)}
+    function hurt(m,d,b){if(m.dead)return;let dm=d;if(m.ar)dm=Math.max(d*0.2,d-m.ar);if(Math.random()<st.crit){dm*=3;say(m.x,m.y-m.r-14,'暴擊!','#ff9fd2',12)}
       m.hp-=dm;m.hit=0.08;if(st.slow)m.sl=1.6;if(m.hp<=0)kill(m);
       if(b&&Math.random()<st.boom){burst(b.x,b.y,'#ffb84d',10);P.push({x:b.x,y:b.y,ring:1,l:0.3,c:'#ffb84d'});for(const o of M)if(o!==m&&!o.dead&&hyp(o.x-b.x,o.y-b.y)<50+o.r){o.hp-=d*2;o.hit=0.08;if(o.hp<=0)kill(o)}}}
     function bank(){if(banked||!wave)return;banked=true;const s=dLoad();s.coin+=coins;s.runs++;const nb=wave>s.best;if(nb)s.best=wave;dSave(s);return nb}
@@ -6367,20 +6369,20 @@ const drip={id:'drip',cat:'act',endless:true,name:'彈珠瀑布',color:'#ffb84d'
       update(dt){
         shake=Math.max(0,shake-dt*3);ban=Math.max(0,ban-dt);beepT-=dt;
         // 杯子移動
-        for(const r of rows){if(r.lock)continue;r.a+=dt*r.sp*st.cupSp*(1+Math.min(.6,wave*.025));const k=r.cups.length,w=st.cupW,gap=16,tot=k*w+(k-1)*gap,rg=Math.max(0,(384-tot)/2);
+        for(const r of rows){if(r.lock)continue;r.a+=dt*r.sp*st.cupSp*(1+Math.min(1.3,wave*.045));const k=r.cups.length,w=cw(),gap=16,tot=k*w+(k-1)*gap,rg=Math.max(0,(384-tot)/2);
           const off=Math.sin(r.a)*rg;r.cups.forEach((c,i)=>{c.x=200-tot/2+w/2+i*(w+gap)+off;c.fl=Math.max(0,c.fl-dt*4)})}
         ammo=Math.min(st.cap,ammo+st.regen*dt);
         if(phase==='card'){cT+=dt}
         else{
           if(A.ptr.down&&ammo>=1){pt-=dt;while(pt<=0&&ammo>=1){pt+=1/st.pour;ammo--;B.push({x:px+(Math.random()-0.5)*6,y:138,vx:(Math.random()-0.5)*16,vy:70,d:st.dmg,p:st.pierce,r:-1,lm:null})}}else pt=0;
-          if(left>0&&(spT-=dt)<=0){left--;spT=Math.max(0.3,1.5-wave*0.04)*(0.6+Math.random()*0.8);
-            const R=Math.random();mk(wave>=4&&R<0.18?'t':wave>=2&&R<0.45?'f':'s')}
+          if(left>0&&(spT-=dt)<=0){left--;spT=Math.max(0.22,1.4-wave*0.05)*(0.6+Math.random()*0.8);
+            const R=Math.random();mk(wave>=10&&R<0.1?'h':wave>=8&&R<0.2?'p':wave>=6&&R<0.32?'a':wave>=4&&R<0.45?'t':wave>=2&&R<0.7?'f':'s')}
         }
         // 彈珠
         const add=[],tpx=200+Math.sin(A.t*1.1)*130;
         for(const b of B){const py=b.y;b.vy+=720*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
           if(b.x<5){b.x=5;b.vx=Math.abs(b.vx)*0.6}else if(b.x>395){b.x=395;b.vx=-Math.abs(b.vx)*0.6}
-          rows.forEach((r,ri)=>{if(r.lock||b.dead||ri<=b.r)return;const ty=r.y+4;if(py<ty&&b.y>=ty){for(const c of r.cups)if(Math.abs(b.x-c.x)<st.cupW/2-2){
+          rows.forEach((r,ri)=>{if(r.lock||b.dead||ri<=b.r)return;const ty=r.y+4;if(py<ty&&b.y>=ty){for(const c of r.cups)if(Math.abs(b.x-c.x)<cw()/2-2){
             b.dead=1;c.fl=1;const m=c.m,room=MAXB-B.length-add.length;
             if(room>=m)for(let k=0;k<m;k++){const o=k-(m-1)/2;add.push({x:c.x+o*5,y:r.y+48,vx:o*26+(Math.random()-0.5)*14,vy:60+Math.random()*30,d:b.d,p:b.p,r:ri,lm:null,tr:b.tr})}
             else add.push({x:c.x,y:r.y+48,vx:(Math.random()-0.5)*30,vy:60,d:b.d*m,p:b.p,r:ri,lm:null,tr:b.tr});
@@ -6392,7 +6394,7 @@ const drip={id:'drip',cat:'act',endless:true,name:'彈珠瀑布',color:'#ffb84d'
           if(b.y>660){if(st.mirror&&!b.mb){b.mb=1;b.y=650;b.vy=-560-Math.random()*120;b.vx=(Math.random()-.5)*160;b.r=-1}else b.dead=1}}
         B=B.filter(b=>!b.dead).concat(add);
         // 怪物
-        for(const m of M){if(m.dead)continue;m.hit=Math.max(0,m.hit-dt);m.sl=Math.max(0,m.sl-dt);
+        for(const m of M){if(m.dead)continue;m.hit=Math.max(0,m.hit-dt);m.sl=Math.max(0,m.sl-dt);if(m.t==='h'){m.ht=(m.ht||0)+dt;if(m.ht>2){m.ht=0;for(const o of M)if(!o.dead&&o!==m&&hyp(o.x-m.x,o.y-m.y)<90&&o.hp<o.mx){o.hp=Math.min(o.mx,o.hp+o.mx*0.25)}}}
           const v=m.v*(m.sl>0?Math.max(0.35,1-0.22*st.slow):1);
           if(m.y>WY+m.r+2){m.y-=v*dt;m.x+=Math.sin(A.t*2+m.ph)*8*dt}
           else{m.wl=true;wall-=m.atk*dt;if(Math.random()<dt*2)shake=Math.min(1,shake+0.25);
@@ -6416,7 +6418,7 @@ const drip={id:'drip',cat:'act',endless:true,name:'彈珠瀑布',color:'#ffb84d'
         // 瞄準線
         if(phase==='wave'){c.setLineDash([4,8]);D.ln(c,px,140,px,WY,1.5,'#ffffff22');c.setLineDash([])}
         // 杯子
-        rows.forEach(r=>{if(r.lock)return;r.cups.forEach(cp=>{const w=st.cupW,x=cp.x,y=r.y,col=DCUP[Math.min(6,cp.m)];
+        rows.forEach(r=>{if(r.lock)return;r.cups.forEach(cp=>{const w=cw(),x=cp.x,y=r.y,col=DCUP[Math.min(6,cp.m)];
           c.save();c.beginPath();c.moveTo(x-w/2,y);c.lineTo(x+w/2,y);c.lineTo(x+w*0.3,y+40);c.lineTo(x-w*0.3,y+40);c.closePath();
           const lg=c.createLinearGradient(x-w/2,0,x+w/2,0);lg.addColorStop(0,col);lg.addColorStop(0.5,'#ffffff');lg.addColorStop(0.55,col);lg.addColorStop(1,col);
           c.globalAlpha=0.9;c.fillStyle=col;c.fill();c.globalAlpha=0.25;c.fillStyle=lg;c.fill();c.globalAlpha=1;c.lineWidth=2;c.strokeStyle='#ffffff55';c.stroke();
@@ -9382,7 +9384,7 @@ function brSpin(mode,done){const s=brLoad();if(mode===1){if(s.tk<1)return;s.tk--
 
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);GAMES.push(brawl);window.__BRX={brLoad,brSave,brLvCost,BRF,BRSTAR,brSlots,brPow,BRMAP,brFoes};
 home();
-const APP_VER='v51';
+const APP_VER='v52';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
