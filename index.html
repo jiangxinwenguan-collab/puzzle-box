@@ -10774,7 +10774,7 @@ GAMES.push(crown);GAMES.push(nono);GAMES.push(arrow);GAMES.push(bridge);GAMES.pu
 /*NEW14_END*/
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);GAMES.push(brawl);window.__BRX={brLoad,brSave,brLvCost,BRF,BRSTAR,brSlots,brPow,BRMAP,brFoes};
 home();
-const APP_VER='v74';
+const APP_VER='v75';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
@@ -11787,14 +11787,16 @@ const BD=['標準','苗條','壯碩','圓潤'];
 const LOCKHC={26:'alc8',27:'obs9'};
 
 /* ---------- 像素畫布 ---------- */
-const BW=48,BH=64,OX=8,OY=12;let B=null;
-const px=(x,y,c,t)=>{if(!c)return;x=Math.round(x);y=Math.round(y);const X=x+OX,Y=y+OY;if(X<0||Y<0||X>=BW||Y>=BH)return;const i=Y*BW+X;B.c[i]=c;B.t[i]=t||''};
+const K=2,BW=48*K,BH=64*K,OX=8,OY=12;let B=null;
+/* v75 細像素：底圖 2 倍密度（96x128）。px/rc 仍以原本格子為單位，ell/ln 用細格子畫，曲線與斜線更細緻 */
+const fp=(X,Y,c,t)=>{if(X<0||Y<0||X>=BW||Y>=BH)return;const i=Y*BW+X;B.c[i]=c;B.t[i]=t||''};
+const px=(x,y,c,t)=>{if(!c)return;x=Math.round(x);y=Math.round(y);const X=(x+OX)*K,Y=(y+OY)*K;for(let j=0;j<K;j++)for(let i=0;i<K;i++)fp(X+i,Y+j,c,t)};
 const rc=(x,y,w,h,c,t)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(x+i,y+j,typeof c==='function'?c(x+i,y+j):c,t)};
-const gt=(x,y)=>{const X=x+OX,Y=y+OY;return X<0||Y<0||X>=BW||Y>=BH?'':B.t[Y*BW+X]};
+const gt=(x,y)=>{const X=(x+OX)*K+1,Y=(y+OY)*K+1;return X<0||Y<0||X>=BW||Y>=BH?'':B.t[Y*BW+X]};
 const mp=(x,y,c,t)=>{px(x,y,c,t);px(31-x,y,c,t)};
 const mr=(x,y,w,h,c,t)=>{rc(x,y,w,h,c,t);rc(32-x-w,y,w,h,c,t)};
-const ell=(cx,cy,rx,ry,c,t)=>{for(let y=Math.floor(cy-ry);y<=Math.ceil(cy+ry);y++)for(let x=Math.floor(cx-rx);x<=Math.ceil(cx+rx);x++){const a=(x+.5-cx)/rx,b=(y+.5-cy)/ry;if(a*a+b*b<=1)px(x,y,typeof c==='function'?c(x,y):c,t)}};
-const ln=(x0,y0,x1,y1,w,c,t)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));for(let k=0;k<=n;k++){const q=k/n,x=x0+(x1-x0)*q,y=y0+(y1-y0)*q,col=typeof c==='function'?c(q):c;rc(Math.round(x-(w-1)/2),Math.round(y-(w-1)/2),w,w,col,t)}};
+const ell=(cx,cy,rx,ry,c,t)=>{const f=typeof c==='function';for(let Y=Math.floor((cy-ry+OY)*K);Y<=Math.ceil((cy+ry+OY)*K);Y++)for(let X=Math.floor((cx-rx+OX)*K);X<=Math.ceil((cx+rx+OX)*K);X++){const xf=(X+.5)/K-OX,yf=(Y+.5)/K-OY,a=(xf-cx)/rx,b=(yf-cy)/ry;if(a*a+b*b<=1){const col=f?c(Math.floor(xf),Math.floor(yf)):c;if(col)fp(X,Y,col,t)}}};
+const ln=(x0,y0,x1,y1,w,c,t)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))*K));for(let k=0;k<=n;k++){const q=k/n,x=x0+(x1-x0)*q,y=y0+(y1-y0)*q,col=typeof c==='function'?c(q):c;if(!col)continue;const X0=Math.round((x-(w-1)/2+OX)*K),Y0=Math.round((y-(w-1)/2+OY)*K);for(let j=0;j<w*K;j++)for(let i=0;i<w*K;i++)fp(X0+i,Y0+j,col,t)}};
 const tpl=(rows,x0,y0,map,t,mir)=>rows.forEach((r,j)=>{for(let i=0;i<r.length;i++){const col=map[r[i]];if(col)px(mir?x0+r.length-1-i:x0+i,y0+j,col,t)}});
 const star=(cx,cy,c,t)=>{px(cx,cy-1,c,t);rc(cx-1,cy,3,1,c,t);px(cx,cy+1,c,t)};
 const heart=(cx,cy,c,t)=>{px(cx-1,cy,c,t);px(cx+1,cy,c,t);rc(cx-1,cy+1,3,1,c,t);px(cx,cy+2,c,t)};
@@ -12206,13 +12208,13 @@ function build(a,pose,ph){B={c:new Array(BW*BH).fill(null),t:new Array(BW*BH).fi
   /* ===== 後處理：頭髮挑染／特殊髮色、上衣與下身花紋 ===== */
   const special=HAIR[a.hc];
   const h2=HAIR[a.h2][0]==='#'?HAIR[a.h2]:'#ff7aa8';
-  let hy0=99,hy1=-99,hasB=0;for(let i=0;i<BW*BH;i++)if(B.t[i]==='hairb'&&(i/BW|0)-OY>12){hasB=1;break}for(let i=0;i<BW*BH;i++)if(B.t[i]==='hair'||B.t[i]==='hairb'){const y=(i/BW|0);if(y<hy0)hy0=y;if(y>hy1)hy1=y}
-  for(let i=0;i<BW*BH;i++){const t=B.t[i];if(t!=='hair'&&t!=='hairb')continue;const X=i%BW,Y=i/BW|0,x=X-OX,y=Y-OY;let c=B.c[i];
+  let hy0=99,hy1=-99,hasB=0;for(let i=0;i<BW*BH;i++)if(B.t[i]==='hairb'&&((i/BW|0)/K|0)-OY>12){hasB=1;break}for(let i=0;i<BW*BH;i++)if(B.t[i]==='hair'||B.t[i]==='hairb'){const y=(i/BW|0);if(y<hy0)hy0=y;if(y>hy1)hy1=y}
+  for(let i=0;i<BW*BH;i++){const t=B.t[i];if(t!=='hair'&&t!=='hairb')continue;const X=i%BW,Y=i/BW|0,x=(X/K|0)-OX,y=(Y/K|0)-OY;let c=B.c[i];
     if(special==='RAINBOW'){const R=['#ff4d6d','#ff9a2a','#ffe066','#5ee07a','#4cc9f0','#7b6cf0','#c77dff'];c=R[((y+20)>>2)%7]}
     if(special==='GALAXY'){c=mix('#2a1a6a','#7a3ad0',Math.max(0,Math.min(1,(y+4)/30)));if((x*13+y*7)%23===0)c='#ffffff';else if((x*5+y*11)%31===0)c='#ffe066'}
     const hs=a.hs;const below=(Y+1<BH)&&(B.t[i+BW]!==t);
     if(hs===1&&Y>hy0+(hy1-hy0)*.45)c=mix(c,h2,Math.min(1,(Y-(hy0+(hy1-hy0)*.45))/Math.max(4,(hy1-hy0)*.45)));
-    if(hs===2&&(t==='hairb'||!hasB)){let k=0;for(let d=1;d<=3;d++)if(Y+d<BH&&B.t[i+BW*d]!==t)k=1;if(k)c=h2}
+    if(hs===2&&(t==='hairb'||!hasB)){let k=0;for(let d=1;d<=3*K;d++)if(Y+d<BH&&B.t[i+BW*d]!==t)k=1;if(k)c=h2}
     if(hs===3&&(x===10||x===11||x===20))c=h2;
     if(hs===4&&x%4===0)c=h2;
     if(hs===5&&x<16)c=h2;
@@ -12230,12 +12232,12 @@ function build(a,pose,ph){B={c:new Array(BW*BH).fill(null),t:new Array(BW*BH).fi
     case 11:return((x+y)%4+4)%4===0?cA:c;
     case 12:return x<16?c:cA}return c};
   const tpP=tp===23&&a.pt===0?10:a.pt;
-  for(let i=0;i<BW*BH;i++){const t=B.t[i];if(t!=='top'&&t!=='bot')continue;const x=i%BW-OX,y=(i/BW|0)-OY;
+  for(let i=0;i<BW*BH;i++){const t=B.t[i];if(t!=='top'&&t!=='bot')continue;const x=(i%BW/K|0)-OX,y=((i/BW|0)/K|0)-OY;
     if(t==='top'&&tpP){const base=B.c[i];if(base===c1||(tp===24&&base===c1))B.c[i]=pat(tpP,c1,c2===c1?shade(c1,.4):c2,x,y)}
     if(t==='bot'&&a.bp){const base=B.c[i];if(base===b1)B.c[i]=pat(a.bp,b1,b2===b1?shade(b1,.4):b2,x,y)}}
   /* Q 版：把身體與腿各抽掉幾列，頭往下移，頭身比更可愛 */
   const DROP=[22,27,30,32,37,39,41,43],SH=DROP.length;
-  {const nc=new Array(BW*BH).fill(null),nt=new Array(BW*BH).fill('');for(let Y=0;Y<BH;Y++){const y=Y-OY;if(DROP.includes(y))continue;const Y2=Y+DROP.filter(d=>d>y).length;if(Y2>=BH)continue;for(let X=0;X<BW;X++){nc[Y2*BW+X]=B.c[Y*BW+X];nt[Y2*BW+X]=B.t[Y*BW+X]}}B.c=nc;B.t=nt;HL.forEach(q=>q[1]+=SH)}
+  {const nc=new Array(BW*BH).fill(null),nt=new Array(BW*BH).fill('');for(let Y=0;Y<BH;Y++){const y=(Y/K|0)-OY;if(DROP.includes(y))continue;const Y2=Y+DROP.filter(d=>d>y).length*K;if(Y2>=BH)continue;for(let X=0;X<BW;X++){nc[Y2*BW+X]=B.c[Y*BW+X];nt[Y2*BW+X]=B.t[Y*BW+X]}}B.c=nc;B.t=nt;HL.forEach(q=>q[1]+=SH)}
   /* 精緻化：上方物件投下的陰影、左亮右暗的體積、瞳孔下緣反光、頭髮光帶 */
   const G=t=>t==='hair'||t==='hairb'?'H':t==='skin'?'S':t==='top'||t==='top2'||t==='arm'||t==='nk'?'C':t==='bot'||t==='bot2'?'P':t==='shoe'||t==='shoe2'?'F':t==='eye'||t==='mouth'||t==='brow'?'E':t?'O':'';
   const nc=B.c.slice(),irisC=eyeMap.i;
@@ -12244,9 +12246,15 @@ function build(a,pose,ph){B={c:new Array(BW*BH).fill(null),t:new Array(BW*BH).fi
     if('SCPF'.includes(g)&&B.c[i-BW]&&ga!==g&&ga!=='E'&&ga!=='O'&&!(g==='S'&&ga==='C'))k-=.14;
     if('CPFHS'.includes(g)&&g!=='E'){const gr=B.c[i+1]?G(B.t[i+1]):'';const gl=B.c[i-1]?G(B.t[i-1]):'';if(gr!==g&&g!=='S')k-=.1;if(g==='S'&&!B.c[i+1])k-=.08;if(!gl&&g!=='S')k+=.07}
     if(B.t[i]==='eye'&&c===irisC&&B.c[i-BW]===irisC)k+=.3;
-    if(B.t[i]==='hair'&&colTop[X]>=0&&Y===colTop[X]+1&&X-OX>=9&&X-OX<=13)k+=.18;
+    if(B.t[i]==='hair'&&colTop[X]>=0&&Y>colTop[X]&&Y<=colTop[X]+K&&(X/K|0)-OX>=9&&(X/K|0)-OX<=13)k+=.18;
     if(k)nc[i]=shade(c,k)}
   B.c=nc;
+  /* v75 每個配件各自的細輪廓：前景物件（配件＞頭髮＞上衣＞下身＞鞋＞皮膚）在交界畫一條細深線 */
+  {const PR={O:6,H:5,C:4,P:3,F:2,S:1},oc=B.c.slice();
+    for(let Y=1;Y<BH-1;Y++)for(let X=1;X<BW-1;X++){const i=Y*BW+X,c=B.c[i];if(!c)continue;const g=G(B.t[i]),pg=PR[g];if(!pg)continue;let hit=0;
+      for(const j of [i-1,i+1,i-BW,i+BW]){if(!B.c[j])continue;const q=PR[G(B.t[j])];if(q&&q<pg){hit=1;break}}
+      if(hit)oc[i]=mix(c,'#1a1026',.42)}
+    B.c=oc}
   return HL}
 
 /* ---------- 放大、描邊、光影（同擂台 brSprite） ---------- */
@@ -12258,36 +12266,15 @@ function sprite(a,pose,ph,flash){a=norm(a);pose=pose||'idle';ph=ph|0;const key=J
     for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=P(x,y),A=P(x,y-1),Bq=P(x+1,y),C=P(x-1,y),Dd=P(x,y+1);let e0=p,e1=p,e2=p,e3=p;
       if(C===A&&C!==Dd&&A!==Bq)e0=A;if(A===Bq&&A!==C&&Bq!==Dd)e1=Bq;if(Dd===C&&Dd!==Bq&&C!==A)e2=C;if(Bq===Dd&&Bq!==A&&Dd!==C)e3=Dd;
       const i=(y*2)*W2+x*2;o[i]=e0;o[i+1]=e1;o[i+W2]=e2;o[i+W2+1]=e3}return o};
-  src=sc2(src,w,h);w*=2;h*=2;src=sc2(src,w,h);w*=2;h*=2;
-  /* 色塊多數決濾波：把放大後的階梯角磨圓（內外輪廓都變滑順） */
-  {const o=new Uint32Array(src),cs=new Uint32Array(25),cn=new Uint8Array(25);
-    for(let y=0;y<h;y++)for(let x=0;x<w;x++){let n=0;const c0=src[y*w+x];
-      for(let dy=-2;dy<=2;dy++){const yy=y+dy;for(let dx=-2;dx<=2;dx++){const xx=x+dx;const v=(yy<0||xx<0||yy>=h||xx>=w)?0:src[yy*w+xx],wt=(dx===0&&dy===0)?2:(dx*dx+dy*dy>=8?0:1);if(!wt)continue;
-        let j=0;while(j<n&&cs[j]!==v)j++;if(j===n){cs[n]=v;cn[n]=0;n++}cn[j]+=wt}}
-      let bj=-1,bc=0;for(let j=0;j<n;j++)if(cn[j]>bc||(cn[j]===bc&&cs[j]===c0)){bc=cn[j];bj=j}o[y*w+x]=cs[bj]}
-    src=o}
+  while(w<192){src=sc2(src,w,h);w*=2;h*=2}
   if(!flash&&HL.length){const dc=document.createElement('canvas');dc.width=w;dc.height=h;const dx=dc.getContext('2d');dx.putImageData(new ImageData(new Uint8ClampedArray(src.buffer.slice(0)),w,h),0,0);dx.scale(4,4);dx.translate(OX,OY);
     dx.fillStyle='#ffffff';HL.forEach(([x,y])=>{dx.fillRect(x+.12,y+.1,.5,.5);dx.globalAlpha=.8;dx.fillRect(x+1.25,y+1.3,.3,.3);dx.globalAlpha=1});
     src=new Uint32Array(dx.getImageData(0,0,w,h).data.buffer)}
-  /* v74 滑順輪廓：遮罩模糊後重新取邊（圓角、抗鋸齒），外框也用柔邊 */
-  const out=new Uint8ClampedArray(src.buffer.slice(0)),N=w*h,m=new Float32Array(N);for(let i=0;i<N;i++)m[i]=out[i*4+3]>40?1:0;
-  const al=i=>m[i]>0,blur=(q,r)=>{const t=new Float32Array(N),o=new Float32Array(N),d=2*r+1;
-    for(let y=0;y<h;y++){let S=0;const R=y*w;for(let x=0;x<=r&&x<w;x++)S+=q[R+x];for(let x=0;x<w;x++){t[R+x]=S/d;if(x+r+1<w)S+=q[R+x+r+1];if(x-r>=0)S-=q[R+x-r]}}
-    for(let x=0;x<w;x++){let S=0;for(let y=0;y<=r&&y<h;y++)S+=t[y*w+x];for(let y=0;y<h;y++){o[y*w+x]=S/d;if(y+r+1<h)S+=t[(y+r+1)*w+x];if(y-r>=0)S-=t[(y-r)*w+x]}}return o};
-  const ss=(e0,e1,v)=>{v=Math.max(0,Math.min(1,(v-e0)/(e1-e0)));return v*v*(3-2*v)};
-  const bb=blur(blur(m,2),2),ob=flash?null:blur(blur(m,3),3);
-  /* 透明處補上最近的顏色，讓柔邊與外框有色可用 */
-  const col=new Uint8ClampedArray(out),has=new Uint8Array(N);for(let i=0;i<N;i++)has[i]=m[i];
-  for(let it=0;it<10;it++){const nh=has.slice();for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(has[i])continue;
-    const nb=(x>0&&has[i-1])?i-1:(x<w-1&&has[i+1])?i+1:(y>0&&has[i-w])?i-w:(y<h-1&&has[i+w])?i+w:-1;if(nb>=0){col[i*4]=col[nb*4];col[i*4+1]=col[nb*4+1];col[i*4+2]=col[nb*4+2];nh[i]=1}}has.set(nh)}
-  const o2=new Uint8ClampedArray(N*4);
+  const out=new Uint8ClampedArray(src.buffer.slice(0)),al=i=>out[i*4+3]>40,o2=new Uint8ClampedArray(out);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,k=i*4;
-    const A=ss(.42,.58,bb[i]),OA=flash?0:ss(.07,.15,ob[i]);if(A<=0&&OA<=0)continue;
-    let r=col[k],g=col[k+1],bl=col[k+2];
-    if(!flash){let f=1;if(y>2&&!al(i-w*2))f=1.16;else if(y<h-3&&!al(i+w*3))f=.8;else if(x<w-3&&!al(i+3))f=.9;else if(x>2&&!al(i-3))f=1.06;
-      const n=((x*7+y*13)%5)/110;r=Math.min(255,r*(f-n));g=Math.min(255,g*(f-n));bl=Math.min(255,bl*(f-n))}
-    const orr=22+col[k]*.18,og=14+col[k+1]*.14,obb=30+col[k+2]*.18,oa=OA*(1-A),ta=A+oa;
-    o2[k]=(r*A+orr*oa)/ta;o2[k+1]=(g*A+og*oa)/ta;o2[k+2]=(bl*A+obb*oa)/ta;o2[k+3]=ta*255}
+    if(!al(i)){if(!flash){const nb=(x>0&&al(i-1))?i-1:(x<w-1&&al(i+1))?i+1:(y>0&&al(i-w))?i-w:(y<h-1&&al(i+w))?i+w:-1;if(nb>=0){const q=nb*4;o2[k]=18+out[q]*.22;o2[k+1]=12+out[q+1]*.18;o2[k+2]=24+out[q+2]*.22;o2[k+3]=250}}continue}
+    if(flash)continue;let f=1;if(y>2&&!al(i-w*2))f=1.12;else if(y<h-3&&!al(i+w*3))f=.84;else if(x<w-3&&!al(i+3))f=.9;else if(x>2&&!al(i-3))f=1.05;
+    o2[k]=Math.min(255,out[k]*f);o2[k+1]=Math.min(255,out[k+1]*f);o2[k+2]=Math.min(255,out[k+2]*f)}
   cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').putImageData(new ImageData(o2,w,h),0,0);
   if(SPC.size>260)SPC.delete(SPC.keys().next().value);SPC.set(key,cv);return cv}
 
