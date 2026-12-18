@@ -9204,7 +9204,7 @@ const brawl={id:'brawl',cat:'act',endless:true,name:'怪咖擂台',color:'#ff7a3
   start(n,el,ui){
     /* v52：俯視方形擂台；角色自動移動、撞牆依入射角＝反射角彈開；玩家只按「攻擊」「技能」兩個鍵（技能鍵輪流放三招→大招） */
     const sv=brLoad();sv.runs++;brSave(sv);const f=sv.fl,boss=f%10===9,ar=Math.floor(f/10)%6;
-    let shk=0,auto=sv.auto,spd=[1,1.5,2].includes(sv.spd)?sv.spd:1,timeL=boss?120:90,night=false,nightT=0,envT=3,wind=0,windT=0,endT=0,res=null,swapCd=0,slow=0;
+    let shk=0,auto=sv.auto,spd=[1,2,3].includes(sv.spd2)?sv.spd2:1,timeL=boss?120:90,night=false,nightT=0,envT=3,wind=0,windT=0,endT=0,res=null,swapCd=0,slow=0;
     const T=[[],[]],act=[0,0],MIN=[],PR=[],BM=[],PK=[],FALL=[],SW=[],ZN=[],BEAM=[],BOLT=[];
     let BP=0,bpT=0;/* v56：實機底部被切掉的高度（邏輯座標），依可見範圍＋iPhone 安全區算 */
     const calcBP=()=>{try{const cv=el.querySelector('canvas');if(!cv)return;const r=cv.getBoundingClientRect(),sc=r.width/400;if(!sc)return;const gb=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gapb'))||0;let vb=(window.visualViewport?visualViewport.height+(visualViewport.offsetTop||0):innerHeight)+gb;
@@ -9326,11 +9326,12 @@ const brawl={id:'brawl',cat:'act',endless:true,name:'怪咖擂台',color:'#ff7a3
       brSave(s);res.txt=txt;endT=0}
     function applyPK(u,p){if(!u)return;if(p.k==='bread'){u.hp=Math.min(u.mhp,u.hp+u.mhp*.15);say(u,'+血','#8cff8a')}else if(p.k==='soda'){u.scd=0;say(u,'技能好了！','#ff8ad0')}else{const t=foeOf(u);if(t){hurt(u,t,atkOf(u)*1.5,{st:.8});say(t,'拖鞋爆擊！','#ffd447')}}beep(990,.08,'sine',.05)}
     /* 移動：等速直線，撞牆依入射角＝反射角彈開；互撞也彈開 */
-    function bounce(o,r,isU){const A0=AR();let hit=0;
-      if(o.x-r<A0.x0){o.x=A0.x0+r;o.dx=Math.abs(o.dx);if(o.ix<0){hit=-o.ix;o.ix=-o.ix*.35}}
-      if(o.x+r>A0.x1){o.x=A0.x1-r;o.dx=-Math.abs(o.dx);if(o.ix>0){hit=o.ix;o.ix=-o.ix*.35}}
-      if(o.y-r*.6<A0.y0){o.y=A0.y0+r*.6;o.dy=Math.abs(o.dy);if(o.iy<0){hit=Math.max(hit,-o.iy);o.iy=-o.iy*.35}}
-      if(o.y>A0.y1){o.y=A0.y1;o.dy=-Math.abs(o.dy);if(o.iy>0){hit=Math.max(hit,o.iy);o.iy=-o.iy*.35}}
+    function bounce(o,r,isU){const A0=AR();let hit=0,nx=0,ny=0;/* v62 撞牆後隨機反彈角：離牆法線 20°~70°，不會卡在左右或上下來回 */
+      if(o.x-r<A0.x0){o.x=A0.x0+r;if(o.dx<0)nx+=1;o.dx=Math.abs(o.dx);if(o.ix<0){hit=-o.ix;o.ix=-o.ix*.35}}
+      if(o.x+r>A0.x1){o.x=A0.x1-r;if(o.dx>0)nx-=1;o.dx=-Math.abs(o.dx);if(o.ix>0){hit=o.ix;o.ix=-o.ix*.35}}
+      if(o.y-r*.6<A0.y0){o.y=A0.y0+r*.6;if(o.dy<0)ny+=1;o.dy=Math.abs(o.dy);if(o.iy<0){hit=Math.max(hit,-o.iy);o.iy=-o.iy*.35}}
+      if(o.y>A0.y1){o.y=A0.y1;if(o.dy>0)ny-=1;o.dy=-Math.abs(o.dy);if(o.iy>0){hit=Math.max(hit,o.iy);o.iy=-o.iy*.35}}
+      if((nx||ny)&&o.dx!==undefined){const b=Math.atan2(ny,nx),a=(20+Math.random()*50)*Math.PI/180*(Math.random()<.5?-1:1);o.dx=Math.cos(b+a);o.dy=Math.sin(b+a)}
       if(isU&&hit>180){hurt(null,o,o.mhp*.05*(o.kbs&&o.kbs.d.p.wall?2:1),{env:1});say(o,'撞到圍繩！','#ff9f40');shk=Math.max(shk,5);PX.burst(o.x,o.y-20,'#ffffff',10,160,3);beep(140,.1,'sawtooth',.05)}}
     function collide(a,b,ra,rb,bumpDmg){const d=hyp(a.x-b.x,a.y-b.y);if(d>=ra+rb||d<=0)return false;const nx=(a.x-b.x)/d,ny=(a.y-b.y)/d,ov=(ra+rb-d)/2;
       a.x+=nx*ov;a.y+=ny*ov;b.x-=nx*ov;b.y-=ny*ov;
@@ -9343,7 +9344,7 @@ const brawl={id:'brawl',cat:'act',endless:true,name:'怪咖擂台',color:'#ff7a3
         const by=H-112;if(hyp(x-112,y-by)<58){if(!press(U(0),0)&&U(0)&&U(0).acd>0)beep(160,.04,'sine',.03);return}
         if(hyp(x-288,y-by)<58){if(!press(U(0),1)&&U(0)&&U(0).scd>0)beep(160,.04,'sine',.03);return}
         T[0].forEach((u,j)=>{const bx=26+j*54,bb=H-30;if(x>bx-24&&x<bx+24&&y>bb-22&&y<bb+22)swapTo(j)});
-        if(x>246&&x<314&&y>H-50){spd=spd===1?1.5:spd===1.5?2:1;const s=brLoad();s.spd=spd;brSave(s);beep(500+spd*150,.06);return}
+        if(x>246&&x<314&&y>H-50){spd=spd===1?2:spd===2?3:1;const s=brLoad();s.spd2=spd;brSave(s);beep(500+spd*150,.06);return}
         if(x>320&&y>H-50){auto=!auto;const s=brLoad();s.auto=auto;brSave(s);beep(600,.06)}},
       update(dt){if(res){endT+=dt;if(endT>1.2&&!A.done){if(res.ok)A.end(ui,true,res.stars,res.txt);else A.end(ui,false,0,res.txt,'被打倒了')}return}
         if(slow>0){slow-=dt;dt*=.35}
@@ -9442,7 +9443,7 @@ const brawl={id:'brawl',cat:'act',endless:true,name:'怪咖擂台',color:'#ff7a3
           D.bar(c,bx-20,bb+18,40,4,Math.max(0,u.hp)/u.mhp,'#5ee07a');c.globalAlpha=1;if(j!==act[0]&&!u.ko&&swapCd>0)D.tx(c,Math.ceil(swapCd)+'',bx,bb,14,'#fff')});
         if(T[0].length>1)D.tx(c,'點頭像換人',26+T[0].length*54-10,H-30,11,'#9aa7c0','left');
         D.rr(c,250,H-46,62,30,15,spd>1?'#ffd040':'#2a3040');D.tx(c,'速度 '+spd+'x',281,H-31,12,spd>1?'#3a2a00':'#9aa7c0');D.rr(c,322,H-46,70,30,15,auto?'#5ee07a':'#2a3040');D.tx(c,auto?'自動 開':'自動 關',357,H-31,12,auto?'#0b2a14':'#9aa7c0')}
-    };{const _u=HND.update;HND.update=dt=>{const n=spd>1?2:1;for(let i=0;i<n;i++)_u(dt*spd/n)}}const A=arena(el,HND);
+    };{const BRBASE=2;/* v62：舊的 2 倍速當作基礎 1x */const _u=HND.update;HND.update=dt=>{const m=spd*BRBASE,n=Math.ceil(m);for(let i=0;i<n;i++)_u(dt*m/n)}}const A=arena(el,HND);
     const api={destroy:A.stop,gift(){const u=U(0);if(!u||A.done||res)return'';u.scd=0;u.acd=0;u.hp=Math.min(u.mhp,u.hp+u.mhp*.3);return'技能馬上好、補血 30%'},
       _B:()=>({T,act,f,get spd(){return spd},get res(){return res},step(dt){A.t+=dt;HND.update(dt)},auto:v=>{auto=v},press:k=>press(U(0),k),A})};
     window.__BR=api._B;
@@ -9581,7 +9582,7 @@ function brSpin(mode,done){const s=brLoad();if(mode===1){if(s.tk<1)return;s.tk--
 
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);GAMES.push(brawl);window.__BRX={brLoad,brSave,brLvCost,BRF,BRSTAR,brSlots,brPow,BRMAP,brFoes};
 home();
-const APP_VER='v61';
+const APP_VER='v62';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
@@ -10130,7 +10131,7 @@ const HOWTO=(()=>{
     serpent:[['d','手指拖動轉向；另一隻手指點畫面任何地方就衝刺'],['g','吃星屑變長；碰到比你短的蛇就整條吞掉'],['w','撞上比你長的蛇身就出局']],
     lord:[['d','左右拖動，帶部隊穿過數字門'],['g','藍色「+」「×」加兵、紅色「−」「÷」減兵，挑划算的走'],['w','兵力要比守軍多才攻得下城堡']],
     ballx:[['t','點場地讓球衝過去'],['t','下方三個技能可以自己按，或開「自動」'],['g','打倒一波波敵人，過關開寶箱換裝備']],
-    brawl:[['g','鬥士會自己在擂台裡跑，撞到圍繩照角度彈開'],['t','左鍵「攻擊」：等兩人靠近、按鈕發亮時按；右鍵「技能」：輪流放三招，第四下是大招'],['w','對手頭上跳「！」時，下一招若是盾或閃避，按下去＝完美格擋'],['s','右下「速度」可切 1x／1.5x／2x，「自動」讓鬥士自己出招'],['h','回大廳用轉盤抽新鬥士，用金幣升級、碎片升星']],
+    brawl:[['g','鬥士會自己在擂台裡跑，撞到圍繩照角度彈開'],['t','左鍵「攻擊」：等兩人靠近、按鈕發亮時按；右鍵「技能」：輪流放三招，第四下是大招'],['w','對手頭上跳「！」時，下一招若是盾或閃避，按下去＝完美格擋'],['s','右下「速度」可切 1x／2x／3x，「自動」讓鬥士自己出招'],['h','回大廳用轉盤抽新鬥士，用金幣升級、碎片升星']],
     jinnang:[['d','把武將拖到陣位上，他會自動迎敵'],['t','每波打完三選一兵器；謀略滿了點錦囊妙計'],['g','護送小主公的車駕撐到最後']]
   };
   const ICON={
