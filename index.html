@@ -998,7 +998,7 @@ const water={id:'water',name:'倒水分色',color:'#ff9fd2',desc:'點一管再�
       let thf=108;for(let d=0;d<=108;d++){if(vmax(side*d)<=Vf+.02){thf=d;break}}
       thf*=side;
       const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
-      const tP=420+240*amt,hold=160,ret=340,tot=tP+hold+ret;
+      const tP=210+110*amt,hold=60,ret=170,tot=tP+hold+ret;
       const ov=document.createElement('canvas');ov.width=innerWidth;ov.height=innerHeight;
       ov.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:60';document.body.appendChild(ov);
       const og=ov.getContext('2d');
@@ -1007,7 +1007,7 @@ const water={id:'water',name:'倒水分色',color:'#ff9fd2',desc:'點一管再�
         if(!t0){t0=now;last=now}
         const tt=now-t0,dt=Math.min(.05,(now-last)/1000)||.016;last=now;
         let th,e;
-        if(tt<tP){th=thf*ease(tt/tP);e=ease(tt/380)}
+        if(tt<tP){th=thf*ease(tt/tP);e=ease(tt/190)}
         else if(tt<tP+hold){th=thf;e=1}
         else{const q=ease((tt-tP-hold)/ret);th=thf*(1-q);e=1-q}
         const r=th*Math.PI/180;
@@ -1061,7 +1061,11 @@ const water={id:'water',name:'倒水分色',color:'#ff9fd2',desc:'點一管再�
       ui.tip(wList(t).length?'':'沒有步可以走了，按「復原」或「重來」。');
     }
     box.addEventListener('click',e=>{
-      const b=e.target.closest('.tube');if(!b||won||wDone(t))return;const i=+b.dataset.i;
+      let b=e.target.closest('.tube');
+      // 試管被拿去倒水移開時，點它原本的位置也算點到那一管（用版面位置判斷，不受動畫位移影響）
+      if(!b&&e.target===box||b&&b.style.transform){const px=e.clientX,py=e.clientY;
+        const hit=[...box.children].find(c=>{const P=c.offsetParent.getBoundingClientRect(),L=P.left+c.offsetLeft+c.offsetParent.clientLeft-c.offsetParent.scrollLeft,T=P.top+c.offsetTop+c.offsetParent.clientTop-c.offsetParent.scrollTop;return px>=L&&px<=L+c.offsetWidth&&py>=T&&py<=T+c.offsetHeight});if(hit)b=hit}
+      if(!b||won||wDone(t))return;const i=+b.dataset.i;
       if(i===cork){beep(160,0.06,'sine',0.05);ui.tip('軟木塞封住了：先完成任何一管，瓶塞就會彈開。');return}
       if(sel<0){if(t[i].length){sel=i;beep(500)}}
       else if(sel===i)sel=-1;
@@ -9596,7 +9600,7 @@ function brSpin(mode,done){const s=brLoad();if(mode===1){if(s.tk<1)return;s.tk--
 
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);GAMES.push(brawl);window.__BRX={brLoad,brSave,brLvCost,BRF,BRSTAR,brSlots,brPow,BRMAP,brFoes};
 home();
-const APP_VER='v65';
+const APP_VER='v66';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
