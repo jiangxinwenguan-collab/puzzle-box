@@ -10774,7 +10774,7 @@ GAMES.push(crown);GAMES.push(nono);GAMES.push(arrow);GAMES.push(bridge);GAMES.pu
 /*NEW14_END*/
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);GAMES.push(brawl);window.__BRX={brLoad,brSave,brLvCost,BRF,BRSTAR,brSlots,brPow,BRMAP,brFoes};
 home();
-const APP_VER='v73';
+const APP_VER='v74';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
@@ -12259,14 +12259,35 @@ function sprite(a,pose,ph,flash){a=norm(a);pose=pose||'idle';ph=ph|0;const key=J
       if(C===A&&C!==Dd&&A!==Bq)e0=A;if(A===Bq&&A!==C&&Bq!==Dd)e1=Bq;if(Dd===C&&Dd!==Bq&&C!==A)e2=C;if(Bq===Dd&&Bq!==A&&Dd!==C)e3=Dd;
       const i=(y*2)*W2+x*2;o[i]=e0;o[i+1]=e1;o[i+W2]=e2;o[i+W2+1]=e3}return o};
   src=sc2(src,w,h);w*=2;h*=2;src=sc2(src,w,h);w*=2;h*=2;
+  /* 色塊多數決濾波：把放大後的階梯角磨圓（內外輪廓都變滑順） */
+  {const o=new Uint32Array(src),cs=new Uint32Array(25),cn=new Uint8Array(25);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){let n=0;const c0=src[y*w+x];
+      for(let dy=-2;dy<=2;dy++){const yy=y+dy;for(let dx=-2;dx<=2;dx++){const xx=x+dx;const v=(yy<0||xx<0||yy>=h||xx>=w)?0:src[yy*w+xx],wt=(dx===0&&dy===0)?2:(dx*dx+dy*dy>=8?0:1);if(!wt)continue;
+        let j=0;while(j<n&&cs[j]!==v)j++;if(j===n){cs[n]=v;cn[n]=0;n++}cn[j]+=wt}}
+      let bj=-1,bc=0;for(let j=0;j<n;j++)if(cn[j]>bc||(cn[j]===bc&&cs[j]===c0)){bc=cn[j];bj=j}o[y*w+x]=cs[bj]}
+    src=o}
   if(!flash&&HL.length){const dc=document.createElement('canvas');dc.width=w;dc.height=h;const dx=dc.getContext('2d');dx.putImageData(new ImageData(new Uint8ClampedArray(src.buffer.slice(0)),w,h),0,0);dx.scale(4,4);dx.translate(OX,OY);
     dx.fillStyle='#ffffff';HL.forEach(([x,y])=>{dx.fillRect(x+.12,y+.1,.5,.5);dx.globalAlpha=.8;dx.fillRect(x+1.25,y+1.3,.3,.3);dx.globalAlpha=1});
     src=new Uint32Array(dx.getImageData(0,0,w,h).data.buffer)}
-  const out=new Uint8ClampedArray(src.buffer.slice(0)),al=i=>out[i*4+3]>40,o2=new Uint8ClampedArray(out);
+  /* v74 滑順輪廓：遮罩模糊後重新取邊（圓角、抗鋸齒），外框也用柔邊 */
+  const out=new Uint8ClampedArray(src.buffer.slice(0)),N=w*h,m=new Float32Array(N);for(let i=0;i<N;i++)m[i]=out[i*4+3]>40?1:0;
+  const al=i=>m[i]>0,blur=(q,r)=>{const t=new Float32Array(N),o=new Float32Array(N),d=2*r+1;
+    for(let y=0;y<h;y++){let S=0;const R=y*w;for(let x=0;x<=r&&x<w;x++)S+=q[R+x];for(let x=0;x<w;x++){t[R+x]=S/d;if(x+r+1<w)S+=q[R+x+r+1];if(x-r>=0)S-=q[R+x-r]}}
+    for(let x=0;x<w;x++){let S=0;for(let y=0;y<=r&&y<h;y++)S+=t[y*w+x];for(let y=0;y<h;y++){o[y*w+x]=S/d;if(y+r+1<h)S+=t[(y+r+1)*w+x];if(y-r>=0)S-=t[(y-r)*w+x]}}return o};
+  const ss=(e0,e1,v)=>{v=Math.max(0,Math.min(1,(v-e0)/(e1-e0)));return v*v*(3-2*v)};
+  const bb=blur(blur(m,2),2),ob=flash?null:blur(blur(m,3),3);
+  /* 透明處補上最近的顏色，讓柔邊與外框有色可用 */
+  const col=new Uint8ClampedArray(out),has=new Uint8Array(N);for(let i=0;i<N;i++)has[i]=m[i];
+  for(let it=0;it<10;it++){const nh=has.slice();for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(has[i])continue;
+    const nb=(x>0&&has[i-1])?i-1:(x<w-1&&has[i+1])?i+1:(y>0&&has[i-w])?i-w:(y<h-1&&has[i+w])?i+w:-1;if(nb>=0){col[i*4]=col[nb*4];col[i*4+1]=col[nb*4+1];col[i*4+2]=col[nb*4+2];nh[i]=1}}has.set(nh)}
+  const o2=new Uint8ClampedArray(N*4);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,k=i*4;
-    if(!al(i)){if(!flash){const nb=(x>0&&al(i-1))?i-1:(x<w-1&&al(i+1))?i+1:(y>0&&al(i-w))?i-w:(y<h-1&&al(i+w))?i+w:-1;if(nb>=0){const q=nb*4;o2[k]=18+out[q]*.28;o2[k+1]=12+out[q+1]*.22;o2[k+2]=24+out[q+2]*.28;o2[k+3]=245}}continue}
-    if(flash)continue;let f=1;if(y>2&&!al(i-w*2))f=1.16;else if(y<h-3&&!al(i+w*3))f=.8;else if(x<w-3&&!al(i+3))f=.9;else if(x>2&&!al(i-3))f=1.06;
-    const n=((x*7+y*13)%5)/110;o2[k]=Math.min(255,out[k]*(f-n));o2[k+1]=Math.min(255,out[k+1]*(f-n));o2[k+2]=Math.min(255,out[k+2]*(f-n))}
+    const A=ss(.42,.58,bb[i]),OA=flash?0:ss(.07,.15,ob[i]);if(A<=0&&OA<=0)continue;
+    let r=col[k],g=col[k+1],bl=col[k+2];
+    if(!flash){let f=1;if(y>2&&!al(i-w*2))f=1.16;else if(y<h-3&&!al(i+w*3))f=.8;else if(x<w-3&&!al(i+3))f=.9;else if(x>2&&!al(i-3))f=1.06;
+      const n=((x*7+y*13)%5)/110;r=Math.min(255,r*(f-n));g=Math.min(255,g*(f-n));bl=Math.min(255,bl*(f-n))}
+    const orr=22+col[k]*.18,og=14+col[k+1]*.14,obb=30+col[k+2]*.18,oa=OA*(1-A),ta=A+oa;
+    o2[k]=(r*A+orr*oa)/ta;o2[k+1]=(g*A+og*oa)/ta;o2[k+2]=(bl*A+obb*oa)/ta;o2[k+3]=ta*255}
   cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').putImageData(new ImageData(o2,w,h),0,0);
   if(SPC.size>260)SPC.delete(SPC.keys().next().value);SPC.set(key,cv);return cv}
 
