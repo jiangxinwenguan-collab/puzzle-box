@@ -11026,6 +11026,11 @@ window.__gapb=()=>getComputedStyle(de).getPropertyValue('--gapb')})();
 html,body{background-color:#0b0820}
 #amb::before{filter:none!important;will-change:transform}
 #home .sky::before{will-change:transform}
+/* v65 點按不反白、不跳選單 */
+*{-webkit-tap-highlight-color:transparent!important;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+button,[role=button]{outline:none;-webkit-appearance:none;appearance:none}
+img,canvas,svg{-webkit-user-drag:none}
 </style>
 <script>
 /* v61 偵錯：首頁標題連點 5 下開關，顯示視窗尺寸（存 puzzlebox.dbg） */
