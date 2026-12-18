@@ -6296,12 +6296,12 @@ function hxGen(n){
   const get=k=>{while(bag.length<=k)bag.push(mk());return bag[k].slice()};
   return{R,K,goal,cells,NB,blocked,get};
 }
-function hxSettle(st,start,NB){
+function hxSettle(st,start,NB,log){
   let gain=0,guard=0;const q=[start];
   while(q.length&&guard++<800){const c=q.shift(),s=st[c];if(!s||!s.length)continue;const t=s[s.length-1];let moved=false;
-    for(const j of NB[c]){const o=st[j];if(!o||!o.length||o[o.length-1]!==t)continue;while(o.length&&o[o.length-1]===t)s.push(o.pop());q.push(j);moved=true}
+    for(const j of NB[c]){const o=st[j];if(!o||!o.length||o[o.length-1]!==t)continue;let mk=0;while(o.length&&o[o.length-1]===t){s.push(o.pop());mk++}if(log)log.push({k:'m',a:j,b:c,t,n:mk});q.push(j);moved=true}
     let run=0;for(let k=s.length-1;k>=0&&s[k]===t;k--)run++;
-    if(run>=10){s.splice(s.length-run,run);gain+=run;q.push(c,...NB[c])}else if(moved)q.push(c)}
+    if(run>=10){s.splice(s.length-run,run);gain+=run;if(log)log.push({k:'c',a:c,t,n:run});q.push(c,...NB[c])}else if(moved)q.push(c)}
   return gain;
 }
 const hexsort={id:'hexa',name:'六角疊色',color:'#ff9fd2',desc:'點下方一疊六角片，再點空的格子放上去。相鄰的疊子最上面顏色一樣會自動合在一起，同色疊到 10 片就消除。消除夠多片就過關，格子全滿就輸。卡住時可以用道具：鎚子敲掉盤面上一疊、刷新換掉下方三疊（每關各 2 次）。',
@@ -6319,48 +6319,67 @@ const hexsort={id:'hexa',name:'六角疊色',color:'#ff9fd2',desc:'點下方一�
     el.innerHTML=`<div class="bk" style="gap:8px"><div style="display:flex;gap:10px;justify-content:center"><button class="hxh" style="${BS}"></button><button class="hxr" style="${BS}"></button></div><svg class="board" style="flex:1;min-height:0" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid meet"></svg></div>`;
     const svg=el.querySelector('svg'),bH=el.querySelector('.hxh'),bR=el.querySelector('.hxr');
     const tb=()=>{bH.textContent=hamOn?'🔨 點一疊敲掉（再點取消）':`🔨 鎚子 ×${ham}`;bH.style.opacity=ham||hamOn?1:.4;bH.style.color=hamOn?'#ffd166':'';bR.textContent=`🔄 刷新 ×${rer}`;bR.style.opacity=rer?1:.4};
-    bH.onclick=()=>{if(won||dead||!ham)return;hamOn=!hamOn;beep(600,0.04);tb()};
-    bR.onclick=()=>{if(won||dead||!rer)return;rer--;hist.push({st:st.map(x=>x&&x.slice()),tray:tray.map(x=>x&&x.slice()),ptr,cleared,placed,sel,fz:[...FZ]});tray=[G.get(ptr),G.get(ptr+1),G.get(ptr+2)];ptr+=3;sel=0;beep(880,0.08);draw();tb()};
+    bH.onclick=()=>{if(won||dead||animating||!ham)return;hamOn=!hamOn;beep(600,0.04);tb()};
+    bR.onclick=()=>{if(won||dead||animating||!rer)return;rer--;hist.push({st:st.map(x=>x&&x.slice()),tray:tray.map(x=>x&&x.slice()),ptr,cleared,placed,sel,fz:[...FZ]});tray=[G.get(ptr),G.get(ptr+1),G.get(ptr+2)];ptr+=3;sel=0;beep(880,0.08);draw();tb()};
     const stack=(x,y,s)=>{let o='';const n0=Math.max(0,s.length-12),dy=Math.min(4.5,Zs*0.6/Math.max(1,s.length-n0));
       if(s[0]===-1)return`<polygon transform="translate(${x} ${y+3})" points="${HS}" fill="#3a2a5a"/><polygon transform="translate(${x} ${y})" points="${HS}" fill="url(#hxRb)" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+2}" text-anchor="middle" dominant-baseline="middle" font-size="${Zs*0.6}" font-weight="900" fill="#fff" stroke="#0008" stroke-width="3" paint-order="stroke">★</text>`;
       for(let k=n0;k<s.length;k++){const yy=y-(k-n0)*dy;o+=`<polygon transform="translate(${x} ${(yy+3).toFixed(1)})" points="${HS}" fill="${shade(HXC[s[k]],-.45)}"/><polygon transform="translate(${x} ${yy.toFixed(1)})" points="${HS}" fill="${HXC[s[k]]}" stroke="${shade(HXC[s[k]],-.6)}" stroke-width="2"/>`;if(k===s.length-1)o+=`<polygon transform="translate(${x} ${yy.toFixed(1)}) scale(.72)" points="${HS}" fill="url(#gGloss)" opacity=".9"/>`}
       if(s.length){let run=0;for(let k=s.length-1;k>=0&&s[k]===s[s.length-1];k--)run++;const ty=(y-(s.length-1-n0)*dy+2).toFixed(1);o+=`<g transform="translate(${(x-Zs*.24).toFixed(1)} ${ty})"><circle r="${Zs*.3}" fill="#fff" opacity=".7"/>${glySvg(HXC[s[s.length-1]],Zs/30)}</g><text x="${(x+Zs*.28).toFixed(1)}" y="${ty}" text-anchor="middle" dominant-baseline="middle" font-size="${Zs*0.5}" font-weight="800" fill="#0a1322">${run}</text>`}
       return o};
-    function draw(){
-      let s='';
+    let animating=false;
+    function draw(vs,vt){
+      const ST=vs||st,TR=vt||tray;let s='';
       s+='<defs><linearGradient id="hxRb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6f61"/><stop offset=".25" stop-color="#ffd166"/><stop offset=".5" stop-color="#8ac926"/><stop offset=".75" stop-color="#4cc9f0"/><stop offset="1" stop-color="#b388ff"/></linearGradient></defs>';
-      cells.forEach((_,i)=>{const [x,y]=P[i];if(FZ.has(i)){s+=`<polygon transform="translate(${x} ${y})" points="${HX}" fill="#9fd8ff" stroke="#e0f4ff" stroke-width="3" opacity=".85"/><text x="${x}" y="${y+2}" text-anchor="middle" dominant-baseline="middle" font-size="${Zs*0.7}" fill="#fff">❄</text>`;return}if(st[i]===null){s+=`<polygon transform="translate(${x} ${y})" points="${HX}" fill="#0a1322" opacity=".6"/>`;return}
-        s+=`<polygon transform="translate(${x} ${y})" points="${HX}" fill="#1f3150" stroke="#2c4570" stroke-width="2"/>`;if(st[i].length)s+=stack(x,y,st[i])});
+      cells.forEach((_,i)=>{const [x,y]=P[i];if(FZ.has(i)){s+=`<polygon transform="translate(${x} ${y})" points="${HX}" fill="#9fd8ff" stroke="#e0f4ff" stroke-width="3" opacity=".85"/><text x="${x}" y="${y+2}" text-anchor="middle" dominant-baseline="middle" font-size="${Zs*0.7}" fill="#fff">❄</text>`;return}if(ST[i]===null){s+=`<polygon transform="translate(${x} ${y})" points="${HX}" fill="#0a1322" opacity=".6"/>`;return}
+        s+=`<polygon transform="translate(${x} ${y})" points="${HX}" fill="#1f3150" stroke="#2c4570" stroke-width="2"/>`});
+      /* 先畫完所有底座，再由上到下畫色卡，避免上方底座蓋住下方疊子的頂端 */
+      cells.map((_,i)=>i).filter(i=>ST[i]&&ST[i].length).sort((a,b)=>P[a][1]-P[b][1]).forEach(i=>{s+=stack(P[i][0],P[i][1],ST[i])});
       s+=`<rect x="${vx+8}" y="${trayY-Zs*1.5}" width="${vw-16}" height="${Zs*3.1}" rx="${Zs*0.5}" fill="#172640"/>`;
-      tray.forEach((t,k)=>{if(!t)return;if(k===sel)s+=`<circle cx="${TX[k]}" cy="${trayY-Zs*0.2}" r="${Zs*1.3}" fill="none" stroke="#ffd166" stroke-width="4"/>`;s+=stack(TX[k],trayY+Zs*0.2,t)});
-      svg.innerHTML=s;tb();ui.moves(placed);ui.tip(`已消除 ${Math.min(cleared,goal)} / ${goal} 片${n===0?'・點下面一疊，再點空格放上去':''}`);
+      TR.forEach((t,k)=>{if(!t)return;if(k===sel&&!vs)s+=`<circle cx="${TX[k]}" cy="${trayY-Zs*0.2}" r="${Zs*1.3}" fill="none" stroke="#ffd166" stroke-width="4"/>`;s+=stack(TX[k],trayY+Zs*0.2,t)});
+      svg.innerHTML=s;if(vs)return;tb();ui.moves(placed);ui.tip(`已消除 ${Math.min(cleared,goal)} / ${goal} 片${n===0?'・點下面一疊，再點空格放上去':''}`);
     }
     let hxStreak=0;
     function place(i,k){
       hist.push({st:st.map(x=>x&&x.slice()),tray:tray.map(x=>x&&x.slice()),ptr,cleared,placed,sel,fz:[...FZ]});
       if(tray[k][0]===-1){const cnt={};NB[i].forEach(j=>{const o=st[j];if(o&&o.length){const t=o[o.length-1];cnt[t]=(cnt[t]||0)+1}});const ks=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
         const c=ks.length?+ks[0]:Math.floor(Math.random()*G.K);tray[k]=[c,c,c,c];JOY.sparkAt(svg,P[i][0],P[i][1],HXC[c],1);JOY.pop('彩虹晶片！','#a855f7','變成旁邊最多的顏色')}
-      st[i]=tray[k];tray[k]=null;placed++;const g=hxSettle(st,i,NB);cleared+=g;
+      st[i]=tray[k];tray[k]=null;placed++;const pre=st.map(x=>x&&x.slice()),preTray=tray.map(x=>x&&x.slice()),LG=[];const g=hxSettle(st,i,NB,LG);cleared+=g;
       /* v21 企劃②：連鎖震盪波（第 3 章起）：一次消除 15 片以上，周圍每疊再震掉最上面 2 片 */
       if(n>=20&&g>=15){let k2=0;NB[i].forEach(j=>{if(st[j]&&st[j].length){const m=Math.min(2,st[j].length);st[j]=st[j].slice(0,st[j].length-m);k2+=m;JOY.sparkAt(svg,P[j][0],P[j][1],'#ffd166',1)}});if(k2){cleared+=k2;JOY.pop('連鎖震盪波！','#ffd166',`周圍再震掉 ${k2} 片`)}}
       if(g&&FZ.size){[...FZ].forEach(f=>{if(NB[f].some(j=>st[j]&&(j===i||NB[i].includes(j)||NB[j].includes(i)))){FZ.delete(f);st[f]=[];JOY.sparkAt(svg,P[f][0],P[f][1],'#7dd3fc',2);JOY.pop('冰封晶座解凍！','#7dd3fc','多出一個空格')}})}
       if(tray.every(x=>!x)){tray=[G.get(ptr),G.get(ptr+1),G.get(ptr+2)];ptr+=3;if(RB&&Math.random()<.22)tray[Math.floor(Math.random()*3)]=[-1]}
-      sel=tray.findIndex(x=>x);beep(g?880:420,g?0.15:0.05);draw();
-      hxStreak=g?hxStreak+1:0;if(g)JOY.sparkAt(svg,P[i][0],P[i][1],'#ff9fd2',hxStreak);
+      sel=tray.findIndex(x=>x);beep(g?880:420,g?0.15:0.05);
+      hxStreak=g?hxStreak+1:0;
+      const fin=()=>{animating=false;draw();if(g)JOY.sparkAt(svg,P[i][0],P[i][1],'#ff9fd2',hxStreak);
       if(cleared<goal){if(g>=20)JOY.pop(`大消除 ${g} 片！`,'#ff9fd2');else if(hxStreak===3)JOY.pop('連續消除 ×3','#ffd166')}
       if(cleared>=goal){won=true;const free=st.filter(x=>x&&!x.length).length/st.filter(x=>x).length;let s=free>=0.2&&hints<3?3:2;winFx();ui.win(s,`放了 ${placed} 疊，盤面還空 ${Math.round(free*100)}%`);return}
-      if(!st.some(x=>x&&!x.length)){dead=true;ui.lose('格子滿了','盡量把同色放在一起，讓它們合併消除。')}
+      if(!st.some(x=>x&&!x.length)){dead=true;ui.lose('格子滿了','盡量把同色放在一起，讓它們合併消除。')}};
+      hxAnim(pre,preTray,LG,fin)
     }
-    svg.addEventListener('click',e=>{if(won||dead)return;const v=svgPt(svg,e);
+    /* 疊色動畫：照順序重播「放下→飛過去疊上→滿 10 片爆開消除」 */
+    function hxAnim(vs,preTray,LG,fin){
+      if(!LG.length||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){fin();return}
+      animating=true;const NS='http://www.w3.org/2000/svg',wait=ms=>new Promise(r=>setTimeout(r,ms));
+      const fly=(a,b,col,m)=>{const g=document.createElementNS(NS,'g');g.innerHTML=Array.from({length:Math.min(m,6)},(_,q)=>`<polygon points="${HS}" transform="translate(0 ${-q*3})" fill="${col}" stroke="${shade(col,-.6)}" stroke-width="2"/>`).join('');svg.appendChild(g);
+        const A=g.animate([{transform:`translate(${P[a][0]}px,${P[a][1]-6}px) scale(1)`},{transform:`translate(${(P[a][0]+P[b][0])/2}px,${(P[a][1]+P[b][1])/2-Zs*.7}px) scale(1.12)`,offset:.5},{transform:`translate(${P[b][0]}px,${P[b][1]-6}px) scale(1)`}],{duration:300,easing:'ease-in-out',fill:'forwards'});A.onfinish=()=>g.remove()};
+      (async()=>{try{draw(vs,preTray);await wait(180);
+        for(const e of LG){const col=HXC[e.t];
+          if(e.k==='m'){vs[e.a].splice(vs[e.a].length-e.n,e.n);draw(vs,preTray);fly(e.a,e.b,col,e.n);await wait(300);for(let q=0;q<e.n;q++)vs[e.b].push(e.t);draw(vs,preTray);beep(520+e.n*30,0.05);await wait(90)}
+          else{const [x,y]=P[e.a];const gp=document.createElementNS(NS,'g');gp.innerHTML=`<polygon points="${HS}" fill="${col}" stroke="#fff" stroke-width="4"/>`;svg.appendChild(gp);
+            gp.animate([{transform:`translate(${x}px,${y-6}px) scale(1)`,opacity:1},{transform:`translate(${x}px,${y-10}px) scale(1.35)`,opacity:.9,offset:.4},{transform:`translate(${x}px,${y-18}px) scale(.1)`,opacity:0}],{duration:420,easing:'ease-out',fill:'forwards'}).onfinish=()=>gp.remove();
+            vs[e.a].splice(vs[e.a].length-e.n,e.n);draw(vs,preTray);JOY.sparkAt(svg,x,y,col,2);beep(880,0.12);await wait(380)}}
+      }catch(err){}fin()})()
+    }
+    svg.addEventListener('click',e=>{if(won||dead||animating)return;const v=svgPt(svg,e);
       const k=TX.findIndex(x=>Math.hypot(v.x-x,v.y-trayY)<Zs*1.5);if(k>=0){if(tray[k]){sel=k;beep(520,0.04);draw()}return}
       let bi=-1,bd=Zs;P.forEach(([x,y],i)=>{const d=Math.hypot(v.x-x,v.y-y);if(d<bd){bd=d;bi=i}});
       if(hamOn){if(bi>=0&&st[bi]&&st[bi].length){hist.push({st:st.map(x=>x&&x.slice()),tray:tray.map(x=>x&&x.slice()),ptr,cleared,placed,sel,fz:[...FZ]});JOY.sparkAt(svg,P[bi][0],P[bi][1],'#ffd166',2);st[bi]=[];ham--;hamOn=false;beep(180,0.2,'square',0.05);draw()}return}
       if(bi<0||!st[bi]||st[bi].length)return;if(sel<0||!tray[sel])sel=tray.findIndex(x=>x);place(bi,sel)});
     draw();
-    return{undo(){if(won||dead||!hist.length)return;const h=hist.pop();({st,tray,ptr,cleared,placed,sel}=h);if(h.fz){FZ.clear();h.fz.forEach(f=>{FZ.add(f);st[f]=null})}beep(380);draw()},
-      gift(){if(won||dead)return'';let bi=-1;st.forEach((x,i)=>{if(x&&x.length&&(bi<0||x.length>st[bi].length))bi=i});if(bi<0)return'';
+    return{undo(){if(won||dead||animating||!hist.length)return;const h=hist.pop();({st,tray,ptr,cleared,placed,sel}=h);if(h.fz){FZ.clear();h.fz.forEach(f=>{FZ.add(f);st[f]=null})}beep(380);draw()},
+      gift(){if(won||dead||animating)return'';let bi=-1;st.forEach((x,i)=>{if(x&&x.length&&(bi<0||x.length>st[bi].length))bi=i});if(bi<0)return'';
         const k=st[bi].length;JOY.sparkAt(svg,P[bi][0],P[bi][1],'#fff',2);st[bi]=[];draw();return`吸塵器吸走最高的一疊（${k} 片）`},
-      hint(){if(won||dead)return;let best=null;
+      hint(){if(won||dead||animating)return;let best=null;
         tray.forEach((t,k)=>{if(!t)return;st.forEach((x,i)=>{if(!x||x.length)return;const c=st.map(y=>y&&y.slice());c[i]=t.slice();const g=hxSettle(c,i,NB);
           const top=t[t.length-1],adj=NB[i].filter(j=>st[j]&&st[j].length&&st[j][st[j].length-1]===top).length,sc=g*100+adj*10+(c[i].length?0:5);
           if(!best||sc>best[0])best=[sc,i,k]})});
@@ -10774,7 +10793,7 @@ GAMES.push(crown);GAMES.push(nono);GAMES.push(arrow);GAMES.push(bridge);GAMES.pu
 /*NEW14_END*/
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);GAMES.push(brawl);window.__BRX={brLoad,brSave,brLvCost,BRF,BRSTAR,brSlots,brPow,BRMAP,brFoes};
 home();
-const APP_VER='v74';
+const APP_VER='v78';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
