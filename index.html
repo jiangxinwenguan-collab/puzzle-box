@@ -3004,53 +3004,57 @@ const paint={id:'paint',cat:'act',name:'塗色大戰',color:'#4cc9f0',desc:'開�
       boom({x:bi%C*cs+cs/2,y:Math.floor(bi/C)*cs+cs/2},1);pb(bi%C*cs+cs/2,Math.floor(bi/C)*cs+cs/2,'#4cc9f0',20,200,4)}return'三顆油漆炸彈炸成藍色'}};
   }};
 
-/* 6 齒輪工廠（v27 重做）：齒數＝攻擊頻率。買齒輪、同款同階合成升階、排在馬達附近轉得快 */
-const gears={id:'gears',cat:'act',name:'齒輪工廠',color:'#f8961e',desc:'像真的齒輪一樣齒對齒咬合：大齒輪帶小齒輪轉得快、小帶大轉得慢，齒輪轉一圈攻擊固定次數，轉越快打越快。用金幣買齒輪，兩顆同款同階拖在一起合成高階（6→8→12→16→24 齒：轉得慢但一擊更重，也能當大齒盤去帶小齒輪）。齒輪要咬到馬達那一串才會轉；雙層變速齒輪讓後面整串加速，點馬達換大齒盤，但帶太多齒輪馬達會變慢。盾兵、猛兵齒輪會派兵出去擋住、砍倒敵人。',
+/* 6 齒輪工廠（v76 重做）：齒輪從 1 齒開始，同款合成齒數相加（最多 24 齒）；齒碰到旁邊轉動的齒輪才出手，其餘時間空轉 */
+const gears={id:'gears',cat:'act',name:'齒輪工廠',color:'#f8961e',desc:'每顆齒輪都從 1 齒開始。齒輪一轉，每一齒碰到旁邊正在轉的齒輪就出手攻擊一次，沒碰到東西就是空轉，所以每一齒都很重要。用金幣買齒輪，同款齒輪拖在一起合成，齒數相加（最多 24 齒）。齒輪要接上馬達那一串才會轉；放在越多顆齒輪中間，每一齒能碰到的鄰居越多。撥齒輪自己不打，它的齒撥到旁邊就讓那顆齒輪多出手一次；點馬達加速，但帶太多齒輪馬達會變慢。盾兵、猛兵齒輪會派兵出去擋住、砍倒敵人。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><circle cx="30" cy="44" r="12" fill="none" stroke="#f8961e" stroke-width="6" stroke-dasharray="5 3"/><circle cx="50" cy="28" r="9" fill="none" stroke="#ffd166" stroke-width="5" stroke-dasharray="4 3"/><circle cx="30" cy="44" r="4" fill="#f8961e"/>',
   start(n,el,ui){const nE=AE(n);
     const pk=k=>PK('gears',k);
-    /* v31 真實齒輪：所有齒輪節圓半徑相同、相鄰格子齒對齒咬合；轉速＝推它的轉速×推它的齒數÷自己的齒數 */
+    /* 所有齒輪一樣大、相鄰格子互相咬住、整串一起轉（相鄰的方向相反）；齒照齒數平均分布在齒輪上 */
     const cs=56,GW=6,ox=32,GH=clamp(4+Math.floor((arenaH(el)-640)/cs),4,6),N=GW*GH,motor=2+GW*Math.floor((GH-1)/2);
-    const TEETH=[6,8,12,16,24],MUL=[.85,2.3,8,22,80],RAT=[1.25,1.4,1.6,1.8,2.1],MT=[12,16,20,24],MC=[8,14,22];
+    const MAXT=24,MSP=[1,1.22,1.45,1.7],MTH=[1,2,3,4],MC=[8,14,22];
     const TY={
-      bow:{k:'弓',nm:'弓箭齒輪',f:'#ffd166',cost:3,dmg:1,per:1,note:'轉一圈射 6 箭，打最前面的敵人'},
-      can:{k:'砲',nm:'砲台齒輪',f:'#ff8c5a',cost:4,dmg:2.6,per:2,note:'轉一圈 3 發、爆炸範圍傷害'},
-      spd:{k:'變',nm:'變速齒輪',f:'#8ac926',cost:3,dmg:0,per:0,note:'雙層齒輪：被小齒帶、用大齒推，後面整串都變快'},
-      ice:{k:'冰',nm:'冰霜齒輪',f:'#9be7ff',cost:4,dmg:.6,per:1,note:'轉一圈 6 發，打中會讓敵人變慢'},
-      zap:{k:'雷',nm:'雷電齒輪',f:'#c77dff',cost:5,dmg:1.1,per:2,note:'轉一圈 3 發，連鎖打 3 隻'},
-      gru:{k:'盾',nm:'盾兵齒輪',f:'#9fb4d0',cost:4,dmg:0,per:6,unit:1,note:'轉一圈派一名盾兵上前擋住敵人'},
-      bru:{k:'斧',nm:'猛兵齒輪',f:'#ff8c5a',cost:5,dmg:0,per:8,unit:1,note:'轉一圈多派一名猛兵，近戰重擊'}};
+      bow:{k:'弓',nm:'弓箭齒輪',f:'#ffd166',cost:3,dmg:2,per:1,note:'每碰一次齒射 1 箭，打最前面的敵人'},
+      can:{k:'砲',nm:'砲台齒輪',f:'#ff8c5a',cost:4,dmg:4.6,per:2,note:'每碰 2 次齒開 1 砲、爆炸範圍傷害'},
+      spd:{k:'撥',nm:'撥齒輪',f:'#8ac926',cost:3,dmg:0,per:0,note:'自己不打：每一齒撥到旁邊的齒輪，就讓它多出手一次'},
+      ice:{k:'冰',nm:'冰霜齒輪',f:'#9be7ff',cost:4,dmg:1.2,per:1,note:'每碰一次齒 1 發，打中會讓敵人變慢'},
+      zap:{k:'雷',nm:'雷電齒輪',f:'#c77dff',cost:5,dmg:2.2,per:2,note:'每碰 2 次齒放 1 道雷，連鎖打 3 隻'},
+      gru:{k:'盾',nm:'盾兵齒輪',f:'#9fb4d0',cost:4,dmg:0,per:4,unit:1,note:'每碰 4 次齒派一名盾兵上前擋住敵人'},
+      bru:{k:'斧',nm:'猛兵齒輪',f:'#ff8c5a',cost:5,dmg:0,per:5,unit:1,note:'每碰 5 次齒派一名猛兵，近戰重擊'}};
     const ICON={bow:'弓',can:'炸彈',spd:'速',gru:'盾',bru:'斧'};
     const KINDS=['bow','can','spd'];if(n>=3)KINDS.push('gru');if(n>=8)KINDS.push('bru');if(n>=10)KINDS.push('ice');if(n>=30)KINDS.push('zap');
     const nb=i=>[i-GW,i+GW,i%GW?i-1:-1,i%GW<GW-1?i+1:-1].filter(j=>j>=0&&j<N);
-    const val=g=>Math.round(TY[g.t].cost*Math.pow(2.2,g.lv));
+    const val=g=>TY[g.t].cost*g.n;
     const grid=Array(N).fill(null);
-    let gold=10+Math.floor(nE*.6)+3*pk('gold'),fhp=10+2*pk('wall'),fmax=fhp,phase='plan',wave=0,drag=null,info=null,freeRf=1,shop=[],E=[],B=[],SO=[],spawnQ=[],spT=0,oc=0,occd=0,mlv=0,mth=0;
-    const WAVES=Math.min(8,3+Math.floor(nE/15)),OC=n>=20,R0=.16*(1+.06*pk('rpm'));
-    if(pk('start'))grid[motor-GW]={t:'bow',lv:1,tc:0,sh:0};
+    let gold=10+Math.floor(nE*.6)+3*pk('gold'),fhp=10+2*pk('wall'),fmax=fhp,phase='plan',wave=0,drag=null,info=null,freeRf=1,shop=[],E=[],B=[],SO=[],spawnQ=[],spT=0,oc=0,occd=0,mlv=0,mth=0,spk=0;
+    const WAVES=Math.min(8,3+Math.floor(nE/15)),OC=n>=20,R0=.45*(1+.06*pk('rpm'));
+    const mk=(t,nn)=>({t,n:nn,tc:0,sh:0,o:Math.random()*6.2832});
+    if(pk('start'))grid[motor-GW]=mk('bow',2);
     const cellXY=i=>[ox+(i%GW)*cs+cs/2,oy+Math.floor(i/GW)*cs+cs/2];
     const cellAt=(x,y)=>{const gx=Math.floor((x-ox)/cs),gy=Math.floor((y-oy)/cs);return gx<0||gy<0||gx>=GW||gy>=GH?-1:gy*GW+gx};
-    const TM=()=>MT[mlv],CAP=()=>8+2*mlv;
-    const teeth=i=>i===motor?TM():TEETH[grid[i].lv];
-    /* 從馬達往外 BFS：咬合關係、齒速倍率 m（變速齒輪會乘上去）、相位常數 ph、負載 */
-    let pw=new Map(),ord=[],load=0,fac=1;
-    const power=()=>{pw=new Map([[motor,{m:1,p:-1,c:0,r:1}]]);ord=[motor];load=0;
-      for(let q=0;q<ord.length;q++){const i=ord[q],a=pw.get(i),g=grid[i],out=(g&&g.t==='spd'?RAT[g.lv]:1),Ti=teeth(i)*out;
-        for(const j of nb(i))if(grid[j]&&!pw.has(j)){const Tj=TEETH[grid[j].lv],phi=Math.atan2(Math.floor(j/GW)-Math.floor(i/GW),j%GW-i%GW);
-          pw.set(j,{m:a.m*out,p:i,c:phi+Math.PI+(phi*Ti-Math.PI)/Tj,r:Ti/Tj});ord.push(j);load+=(grid[j].t==='spd'?.5:1)*a.m*out}}
+    const CAP=()=>8+2*mlv;
+    const teeth=i=>i===motor?MTH[mlv]:grid[i].n;
+    const dirOf=i=>((i%GW)+Math.floor(i/GW))%2?-1:1;
+    /* 從馬達往外 BFS：哪些齒輪接上了、負載 */
+    let pw=new Set(),ord=[],load=0,fac=1;
+    const power=()=>{pw=new Set([motor]);ord=[motor];load=0;
+      for(let q=0;q<ord.length;q++)for(const j of nb(ord[q]))if(grid[j]&&!pw.has(j)){pw.add(j);ord.push(j);load+=grid[j].t==='spd'?.5:1}
       fac=load<=CAP()?1:Math.sqrt(CAP()/load)};
     const ocm=()=>oc>0?2:1;
-    const TR=i=>{const a=pw.get(i);return a&&i!==motor?R0*TM()*a.m*fac*ocm():0};         /* 每秒通過的齒數 */
-    const rev=i=>TR(i)/teeth(i);                                                        /* 每秒轉幾圈 */
-    const aps=i=>{const g=grid[i];if(!g||g.t==='spd')return 0;return rev(i)*6/TY[g.t].per};
-    const ang=new Float64Array(N);
-    const angles=()=>{ang[motor]=mth;for(let q=1;q<ord.length;q++){const j=ord[q],a=pw.get(j);ang[j]=a.c-ang[a.p]*a.r}};
-    const roll=()=>{const lucky=.1+wave*.04+.06*pk('lucky');shop=[0,1,2].map(()=>{const t=KINDS[Math.floor(Math.random()*KINDS.length)],lv=Math.random()<lucky?1:0;return{t,lv,p:val({t,lv})}})};
-    roll();power();
+    const rev=i=>pw.has(i)?R0*MSP[mlv]*fac*ocm():0;                     /* 每秒轉幾圈（整串一樣） */
+    const nbOn=i=>nb(i).filter(j=>pw.has(j));                            /* 旁邊正在轉的齒輪 */
+    const hitsPerRev=i=>{const g=grid[i];if(!g||!pw.has(i))return 0;let h=g.n*nbOn(i).length;
+      for(const j of nbOn(i))if(j===motor||grid[j].t==='spd')h+=teeth(j);return h};
+    const aps=i=>{const g=grid[i];if(!g||g.t==='spd')return 0;return rev(i)*hitsPerRev(i)/TY[g.t].per};
+    const ang=new Float64Array(N),pa=new Float64Array(N);
+    const angles=()=>{pa.set(ang);for(const i of ord)ang[i]=dirOf(i)*mth+(i===motor?0:grid[i].o)};
+    /* 數這一幀有幾顆齒經過「碰到鄰居」的那個點 */
+    const cross=(i,phi)=>{const T=teeth(i),k=T/6.2832;return Math.abs(Math.floor((ang[i]-phi)*k)-Math.floor((pa[i]-phi)*k))};
+    const roll=()=>{const lucky=.1+wave*.05+.08*pk('lucky');shop=[0,1,2].map(()=>{const t=KINDS[Math.floor(Math.random()*KINDS.length)],nn=Math.random()<lucky?2:1;return{t,n:nn,p:val({t,n:nn})}})};
+    roll();power();angles();
     /* 版面跟著畫布高度走（畫面大小改變時自動貼齊底部） */
     let LH=0,SHY,oy,WALL;const SHOP=[0,1,2].map(k=>[8+k*102,0,96,80]),RF=[314,0,78,80],GO=[120,232,160,52];
     const lay=h=>{if(h===LH)return;LH=h;SHY=LH-88;oy=SHY-8-GH*cs;WALL=oy-14;SHOP.forEach(r=>r[1]=SHY);RF[1]=SHY};lay(Math.max(640,arenaH(el)));
-    const place=g=>{let best=-1,bd=99;for(let i=0;i<N;i++){if(i===motor||grid[i])continue;const d=Math.abs(i%GW-motor%GW)+Math.abs(Math.floor(i/GW)-Math.floor(motor/GW));if(d<bd){bd=d;best=i}}if(best<0)return-1;grid[best]=Object.assign({tc:0,sh:0},g);power();return best};
+    const place=g=>{let best=-1,bd=99;for(let i=0;i<N;i++){if(i===motor||grid[i])continue;const d=Math.abs(i%GW-motor%GW)+Math.abs(Math.floor(i/GW)-Math.floor(motor/GW));if(d<bd){bd=d;best=i}}if(best<0)return-1;grid[best]=mk(g.t,g.n);power();angles();return best};
     const ET={slime:{f:'#ff6f61',hp:1,sp:1,r:11},run:{f:'#ffd166',hp:.55,sp:1.9,r:9},tank:{f:'#9a7cff',hp:3.2,sp:.6,r:15},shield:{f:'#4cc9f0',hp:1.4,sp:.9,r:12,armor:.6},split:{f:'#8ac926',hp:1.3,sp:.9,r:13},boss:{f:'#ff3b6b',hp:14,sp:.5,r:22}};
     const mkWave=()=>{const w=wave,k=6+w*2+Math.floor(nE/8),q=[];for(let j=0;j<k;j++){const r=Math.random();let t='slime';
         if(n>=5&&r<.25)t='run';else if(n>=15&&r<.4)t='tank';else if(n>=22&&r<.55)t='shield';else if(n>=35&&r<.68)t='split';q.push(t)}
@@ -3061,28 +3065,33 @@ const gears={id:'gears',cat:'act',name:'齒輪工廠',color:'#f8961e',desc:'像�
       const used=grid.filter((g,i)=>g&&i!==motor);if(used.length>=4&&grid.every((g,i)=>!g||pw.has(i)))JOY.pop('全線咬合！','#f8961e','每顆齒輪都接上馬達')};
     const front=()=>{let b=null;for(const e of E)if(e.hp>0&&(!b||e.y>b.y))b=e;return b};
     const hurt=(e,d)=>{const a=ET[e.t].armor||0;e.hp-=Math.max(.2,d-a);if(e.hp<=0&&!e.dead){e.dead=1;gold+=e.t==='boss'?6:1;PX.burst(e.x,e.y,ET[e.t].f,10,150,3);if(e.t==='split')for(const s of[-14,14]){spawn('run',e.x+s,e.y);const m=E[E.length-1];m.hp=m.mhp=ehp()*.4}}};
-    const fire=i=>{const g=grid[i],T=TY[g.t],[x,y]=cellXY(i),m=MUL[g.lv];
-      if(T.unit){if(SO.length>=8)return;const gr=g.t==='gru',um=[1,2.1,5.2,10.7,26][g.lv],h=(gr?6+nE*.3:3+nE*.2)*um;SO.push({t:g.t,x:x+(Math.random()-.5)*20,y:WALL+8,hp:h,mhp:h,dmg:(gr?.6:2.4)*um,cd:0,lv:g.lv,ph:Math.random()*6});PX.txt(x,y-30,gr?'盾兵出動':'猛兵出動',T.f,12);return}
+    const fire=i=>{const g=grid[i],T=TY[g.t],[x,y]=cellXY(i),m=1+.05*(g.n-1);
+      if(T.unit){if(SO.length>=8)return;const gr=g.t==='gru',um=1+(g.n-1)*.3,h=(gr?6+nE*.3:3+nE*.2)*um;SO.push({t:g.t,x:x+(Math.random()-.5)*20,y:WALL+8,hp:h,mhp:h,dmg:(gr?.6:2.4)*um,cd:0,n:g.n,ph:Math.random()*6});PX.txt(x,y-30,gr?'盾兵出動':'猛兵出動',T.f,12);return}
       const t=front();if(!t)return;
       if(g.t==='zap'){let ts=[t],cur=t;for(let k=0;k<2;k++){const nx=E.filter(e=>e.hp>0&&!ts.includes(e)).sort((a,b)=>hyp(a.x-cur.x,a.y-cur.y)-hyp(b.x-cur.x,b.y-cur.y))[0];if(!nx||hyp(nx.x-cur.x,nx.y-cur.y)>120)break;ts.push(nx);cur=nx}
         B.push({zap:ts.map(e=>[e.x,e.y]),x,y,l:.18});ts.forEach(e=>hurt(e,T.dmg*m));return}
       B.push({x,y:y-24,tx:t.x,ty:t.y,tg:t,t:g.t,d:T.dmg*m,v:g.t==='can'?380:560,c:T.f})};
+    /* 一次碰齒：這顆齒輪累積一次，夠了就出手 */
+    const bump=i=>{const g=grid[i];if(!g||g.t==='spd')return;g.tc++;g.fl=.1;const per=TY[g.t].per;while(g.tc>=per){g.tc-=per;fire(i)}};
     const buy=k=>{const o=shop[k];if(!o)return false;if(gold<o.p){PX.txt(SHOP[k][0]+48,SHY-12,'金幣不夠','#ff6f61',15);beep(200,.06);return false}
-      const at=place({t:o.t,lv:o.lv});if(at<0){PX.txt(200,SHY-12,'格子滿了：合成或賣掉','#ff6f61',15);return false}gold-=o.p;shop[k]=null;info=null;beep(660,.05);return true};
+      const at=place({t:o.t,n:o.n});if(at<0){PX.txt(200,SHY-12,'格子滿了：合成或賣掉','#ff6f61',15);return false}gold-=o.p;shop[k]=null;info=null;beep(660,.05);return true};
     const reRoll=()=>{const c=freeRf?0:1;if(gold<c)return;gold-=c;freeRf=0;roll();beep(600,.04)};
-    const upMotor=()=>{if(mlv>=MT.length-1){PX.txt(200,oy-24,'馬達齒盤已經最大','#8fa6c4',14);return}const c=MC[mlv];if(gold<c){PX.txt(200,oy-24,`換大齒盤要 ${c} 金`,'#ff6f61',14);beep(200,.06);return}
-      gold-=c;mlv++;power();const [x,y]=cellXY(motor);PX.ring(x,y,'#ffd166',50);PX.txt(x,y-36,`馬達 ${TM()} 齒！`,'#ffd166',17);beep(880,.12,'sine',.06)};
+    const upMotor=()=>{if(mlv>=MSP.length-1){PX.txt(200,oy-24,'馬達已經最強','#8fa6c4',14);return}const c=MC[mlv];if(gold<c){PX.txt(200,oy-24,`馬達升級要 ${c} 金`,'#ff6f61',14);beep(200,.06);return}
+      gold-=c;mlv++;power();angles();const [x,y]=cellXY(motor);PX.ring(x,y,'#ffd166',50);PX.txt(x,y-36,`馬達加速＋${MTH[mlv]} 齒！`,'#ffd166',17);beep(880,.12,'sine',.06)};
     const dropTo=(s,d)=>{if(d<0||d===s||d===motor||!grid[s])return;const a=grid[s],b=grid[d];
-      if(b&&b.t===a.t&&b.lv===a.lv&&a.lv<4){grid[s]=null;b.lv++;b.sh=0;b.tc=0;const [cx,cy]=cellXY(d);PX.ring(cx,cy,TY[b.t].f,46);PX.burst(cx,cy,'#ffd166',18,180,3);PX.txt(cx,cy-36,`升級！${TEETH[b.lv]} 齒`,'#ffd166',18);beep(880,.12,'sine',.06);if(b.lv>=3)JOY.pop(`${TEETH[b.lv]} 齒${TY[b.t].k}輪！`,TY[b.t].f,'威力大幅提升');info=d}
+      if(b&&b.t===a.t&&b.n<MAXT){const sum=a.n+b.n,old=b.n;b.n=Math.min(MAXT,sum);const rem=sum-b.n;if(rem>0)a.n=rem;else grid[s]=null;b.tc=0;
+        const [cx,cy]=cellXY(d);PX.ring(cx,cy,TY[b.t].f,46);PX.burst(cx,cy,'#ffd166',18,180,3);PX.txt(cx,cy-36,`合成！${b.n} 齒`,'#ffd166',18);beep(880,.12,'sine',.06);
+        if(b.n===MAXT)JOY.pop(`滿齒 ${MAXT} 齒${TY[b.t].k}輪！`,TY[b.t].f,'每一圈碰齒次數最多');else if(b.n>=6&&old<6)JOY.pop(`${b.n} 齒${TY[b.t].k}輪！`,TY[b.t].f,'出手次數大增');info=d}
+      else if(b&&b.t===a.t){PX.txt(cellXY(d)[0],cellXY(d)[1]-36,`已經 ${MAXT} 齒滿了`,'#8fa6c4',14);beep(300,.05)}
       else{grid[s]=b;grid[d]=a;beep(560,.04);info=d}
-      power()};
+      power();angles()};
     const H={tall:1,
       down(x,y){if(A.done)return;const i=cellAt(x,y);if(i>=0&&i!==motor&&grid[i])drag={i,x,y,mv:0}},
       move(x,y){if(drag){drag.mv+=1;drag.x=x;drag.y=y}},
       up(x,y,dx,dy){if(A.done)return;
         if(drag){const s=drag.i;drag=null;const moved=hyp(dx,dy)>10;
           if(!moved){info=info===s?null:s;beep(520,.03);return}
-          if(y>=SHY-6){const g=grid[s];const r=Math.ceil(val(g)/2);gold+=r;grid[s]=null;power();PX.txt(x,SHY-20,`賣掉 +${r} 金`,'#ffd166',16);beep(400,.06);info=null;return}
+          if(y>=SHY-6){const g=grid[s];const r=Math.ceil(val(g)/2);gold+=r;grid[s]=null;power();angles();PX.txt(x,SHY-20,`賣掉 +${r} 金`,'#ffd166',16);beep(400,.06);info=null;return}
           dropTo(s,cellAt(x,y));return}
         if(cellAt(x,y)===motor){if(phase==='war'){if(OC&&occd<=0){oc=5;occd=14;PX.txt(200,WALL-40,'超頻！轉速 ×2','#ff6f61',22);beep(880,.2,'sawtooth',.05)}}else upMotor();return}
         for(let k=0;k<3;k++)if(inR(x,y,SHOP[k])&&shop[k]){buy(k);return}
@@ -3091,10 +3100,16 @@ const gears={id:'gears',cat:'act',name:'齒輪工廠',color:'#f8961e',desc:'像�
         info=null},
       update(dt){lay(A.H);
         oc=Math.max(0,oc-dt);occd=Math.max(0,occd-dt);
-        mth+=6.2832*R0*fac*ocm()*dt*(phase==='war'?1:.3);angles();
+        mth+=6.2832*R0*MSP[mlv]*fac*ocm()*dt*(phase==='war'?1:.3);angles();
         if(phase!=='war')return;
-        for(let q=1;q<ord.length;q++){const i=ord[q],g=grid[i];if(g.t==='spd')continue;g.tc+=rev(i)*6*dt;
-          const shots=Math.floor(g.tc/TY[g.t].per);while(g.sh<shots){g.sh++;g.fl=.08;fire(i)}g.fl=Math.max(0,(g.fl||0)-dt)}
+        /* 碰齒判定：每顆轉動的齒輪，每一齒經過「跟鄰居咬合的點」就算碰到一次 */
+        spk=Math.max(0,spk-dt*30);
+        for(const i of ord){const own=i===motor?null:grid[i],push=i===motor||own.t==='spd';
+          const [x,y]=cellXY(i);
+          for(const j of nb(i)){if(!pw.has(j))continue;const phi=Math.atan2(Math.floor(j/GW)-Math.floor(i/GW),j%GW-i%GW),c=cross(i,phi);if(!c)continue;
+            for(let k=0;k<c;k++){if(push)bump(j);else bump(i)}
+            if(spk<8){spk++;PX.burst(x+Math.cos(phi)*28,y+Math.sin(phi)*28,push?'#b8f07a':'#ffe08a',3,70,1.6)}}}
+        for(const i of ord)if(i!==motor)grid[i].fl=Math.max(0,(grid[i].fl||0)-dt);
         if(spawnQ.length&&(spT-=dt)<=0){spT=Math.max(.45,1.3-nE*.012);spawn(spawnQ.shift())}
         for(const o of SO){if(o.hp<=0)continue;let tg=null,bd=1e9;for(const e of E)if(e.hp>0){const dd=hyp(e.x-o.x,e.y-o.y);if(dd<bd){bd=dd;tg=e}}
           o.cd=Math.max(0,o.cd-dt);if(!tg){o.y=Math.min(WALL-14,o.y+20*dt);continue}const rr=ET[tg.t].r+11;
@@ -3107,10 +3122,10 @@ const gears={id:'gears',cat:'act',name:'齒輪工廠',color:'#f8961e',desc:'像�
           if(d<=s+4){b.hit=1;if(b.t==='can'){PX.ring(b.tx,b.ty,'#ff8c5a',38);for(const e of E)if(e.hp>0&&hyp(e.x-b.tx,e.y-b.ty)<40)hurt(e,b.d)}else if(t&&t.hp>0){hurt(t,b.d);if(b.t==='ice')t.sl=1.6}}
           else{b.x+=dx/d*s;b.y+=dy/d*s}}
         B=B.filter(b=>b.zap?b.l>0:!b.hit);E=E.filter(e=>e.hp>0);SO=SO.filter(o=>o.hp>0);
-        if(fhp<=0)return A.end(ui,false,0,'用變速齒輪讓後面整串加速，或點馬達換大齒盤','工廠被攻破');
+        if(fhp<=0)return A.end(ui,false,0,'合成更多齒、讓齒輪夾在別的齒輪中間多碰幾次，或點馬達加速','工廠被攻破');
         if(!spawnQ.length&&!E.length){wave++;B=[];
           if(wave>=WAVES)return A.end(ui,true,lvStars(fhp,fmax*.8,fmax*.4),`工廠剩 ${fhp} / ${fmax} 血`);
-          const inc=5+wave+2*pk('bounty');gold+=inc;phase='plan';freeRf=1;roll();grid.forEach(g=>{if(g){g.tc=0;g.sh=0}});
+          const inc=5+wave+2*pk('bounty');gold+=inc;phase='plan';freeRf=1;roll();grid.forEach(g=>{if(g)g.tc=0});
           JOY.pop(`第 ${wave} 波守住！`,'#ffd166',`+${inc} 金幣，買齒輪、合成、調整排列`)}
       },
       draw(c){lay(A.H);
@@ -3121,20 +3136,18 @@ const gears={id:'gears',cat:'act',name:'齒輪工廠',color:'#f8961e',desc:'像�
         const war=phase==='war';
         /* 馬達底座 */
         {const [x,y]=cellXY(motor);D.rr(c,x-25,y-25,50,50,9,oc>0?'#ffb347':'#c0392b');D.rr(c,x-21,y-21,42,6,3,'#00000033');if(war)SP.glow(c,x,y,44,'#ff6f61',.28)}
-        /* 齒輪（會互相咬合的齒） */
         const hid=drag&&drag.mv>2?drag.i:-1;
         for(let i=0;i<N;i++){if(i===hid)continue;const [x,y]=cellXY(i);
-          if(i===motor){gearAt(c,x,y,TM(),'#c8d2e0','m',ang[i],1);continue}
+          if(i===motor){gearAt(c,x,y,MTH[mlv],'#c8d2e0','m',ang[i],1);continue}
           const g=grid[i];if(!g)continue;const on=pw.has(i);if(g.fl>0)SP.glow(c,x,y,40,TY[g.t].f,.45);
-          gearAt(c,x,y,TEETH[g.lv],on?TY[g.t].f:'#5d6b7d',g.t==='spd'?'s':'w',on?ang[i]:0,1)}
-        /* 不轉的圖示與標籤 */
+          gearAt(c,x,y,g.n,on?TY[g.t].f:'#5d6b7d',g.t==='spd'?'s':'w',on?ang[i]:g.o,1)}
         for(let i=0;i<N;i++){const [x,y]=cellXY(i);
-          if(i===motor){D.rr(c,x-15,y-8,30,16,8,'#0a1222dd');D.tx(c,`${TM()}齒`,x,y,10,'#ffd166');if(!war&&mlv<MT.length-1){D.rr(c,x-24,y+16,48,14,7,'#0a1222ee');D.tx(c,`升級 ${MC[mlv]}金`,x,y+23,9,'#ffd166')}continue}
-          const g=grid[i];if(!g||i===hid)continue;gearLabel(c,x,y,g,i)}
-        if(info!=null&&grid[info]){const g=grid[info],T=TY[g.t],[x,y]=cellXY(info),bx=clamp(x-110,6,174),by=y-cs/2-82,on=pw.has(info);
-          D.rr(c,bx,by,220,74,12,'#0a1222ee');D.tx(c,`${T.nm} Lv${g.lv+1}・${TEETH[g.lv]} 齒`,bx+110,by+15,14,T.f);
-          D.tx(c,on?`${TEETH[g.lv]} 齒・每秒轉 ${rev(info).toFixed(2)} 圈`:'沒咬到馬達那一串，不會轉',bx+110,by+34,12,'#fff');
-          D.tx(c,g.t==='spd'?`後面整串齒輪 ×${RAT[g.lv]} 速`:on?`每秒${T.unit?'派兵':'攻擊'} ${aps(info).toFixed(1)} ${T.unit?'名':'次'}・威力 ×${MUL[g.lv]}`:'',bx+110,by+50,12,'#cfe0ff');D.tx(c,T.note,bx+110,by+65,10,'#8fa6c4')}
+          if(i===motor){D.rr(c,x-17,y-8,34,16,8,'#0a1222dd');D.tx(c,`馬達`,x,y,10,'#ffd166');if(!war&&mlv<MSP.length-1){D.rr(c,x-24,y+16,48,14,7,'#0a1222ee');D.tx(c,`升級 ${MC[mlv]}金`,x,y+23,9,'#ffd166')}continue}
+          const g=grid[i];if(!g||i===hid)continue;gearLabel(c,x,y,g)}
+        if(info!=null&&grid[info]){const g=grid[info],T=TY[g.t],[x,y]=cellXY(info),bx=clamp(x-115,6,164),by=y-cs/2-82,on=pw.has(info),kk=on?nbOn(info).length:0;
+          D.rr(c,bx,by,230,74,12,'#0a1222ee');D.tx(c,`${T.nm}・${g.n} 齒${g.n>=MAXT?'（滿）':''}`,bx+115,by+15,14,T.f);
+          D.tx(c,!on?'沒接上馬達那一串，不會轉':g.t==='spd'?`${g.n} 齒 × 旁邊 ${kk} 顆：每圈撥 ${g.n*kk} 次`:`每圈碰齒 ${hitsPerRev(info)} 次（${g.n} 齒 × 旁邊 ${kk} 顆${hitsPerRev(info)>g.n*kk?'＋被撥':''}）`,bx+115,by+34,12,'#fff');
+          D.tx(c,on&&g.t!=='spd'?`每秒${T.unit?'派兵':'攻擊'} ${aps(info).toFixed(1)} ${T.unit?'名':'次'}`:'',bx+115,by+50,12,'#cfe0ff');D.tx(c,T.note,bx+115,by+65,10,'#8fa6c4')}
         for(const e of E){const d=ET[e.t];if(e.t==='boss')SP.monster(c,e.x,e.y,d.r,d.f,A.t);else SP.blob(c,e.x,e.y,d.r,e.sl>0?'#9be7ff':d.f,{kind:'slime'});if(d.armor){c.strokeStyle='#dff6ff';c.lineWidth=3;c.beginPath();c.arc(e.x,e.y,d.r+3,3.6,5.8);c.stroke()}D.bar(c,e.x-d.r,e.y-d.r-8,d.r*2,4,e.hp/e.mhp,'#ffd166')}
         for(const o of SO){const gr=o.t==='gru',bob=Math.sin(A.t*10+o.ph)*1.5;FIG(c,o.x,o.y+12+bob*.3,28,gr?LK.guard:LK.axe,{pose:o.sw>0?'atk':'walk',ph:((A.t*6+o.ph)|0)%2,key:'so'});SP.icon(c,gr?'盾':'斧',o.x+9,o.y-2+(o.sw>0?-4:0),gr?14:13);if(o.hp<o.mhp)D.bar(c,o.x-10,o.y-18,20,4,o.hp/o.mhp,'#8ac926')}
         for(const b of B){if(b.zap){c.strokeStyle='#e9d5ff';c.lineWidth=3;c.beginPath();c.moveTo(b.x,b.y);b.zap.forEach(([p,q])=>c.lineTo(p+(Math.random()-.5)*8,q));c.stroke();continue}
@@ -3143,46 +3156,51 @@ const gears={id:'gears',cat:'act',name:'齒輪工廠',color:'#f8961e',desc:'像�
         D.rr(c,6,4,388,26,13,'#0a1222bb');SP.heart(c,20,17,6,'#ff6f61');D.bar(c,30,12,90,10,fhp/fmax,fhp/fmax>.4?'#8ac926':'#ff6f61');
         D.tx(c,`第 ${Math.min(wave+1,WAVES)} / ${WAVES} 波`,200,17,14,'#fff');c.save();c.translate(326,17);SP.coin(c,0,0,7);c.restore();D.tx(c,`${gold}`,338,17,15,'#ffd166','left');
         /* 馬達負載（帶太多齒輪會變慢） */
-        {const ov=load>CAP();D.rr(c,ox-10,oy-34,GW*cs+20,20,10,'#0a1222cc');D.tx(c,`馬達 ${TM()} 齒・負載 ${load.toFixed(1)} / ${CAP()}`,ox+4,oy-24,11,ov?'#ff9f8f':'#cfe0ff','left');
+        {const ov=load>CAP();D.rr(c,ox-10,oy-34,GW*cs+20,20,10,'#0a1222cc');D.tx(c,`馬達 Lv${mlv+1}・負載 ${load.toFixed(1)} / ${CAP()}`,ox+4,oy-24,11,ov?'#ff9f8f':'#cfe0ff','left');
           D.bar(c,ox+176,oy-29,90,10,Math.min(1,load/CAP()),ov?'#ff6f61':'#8ac926');D.tx(c,ov?`轉速 ×${fac.toFixed(2)}`:'全速',ox+GW*cs+2,oy-24,11,ov?'#ff6f61':'#8ac926','right')}
         if(OC&&war)D.tx(c,oc>0?`超頻中 ${Math.ceil(oc)}`:occd>0?`超頻冷卻 ${Math.ceil(occd)}`:'點馬達超頻！',200,WALL-50,13,oc>0?'#ff6f61':occd>0?'#8fa6c4':'#ffd166');
-        if(phase==='plan'){D.rr(c,30,64,340,152,18,'#0a1222d8');D.tx(c,wave?`準備第 ${wave+1} 波`:'真實齒輪：咬在一起才會轉',200,86,18,'#fff');
-          D.tx(c,'① 買齒輪，要碰到馬達那一串才會轉',200,114,13,'#cfe0ff');D.tx(c,'② 大帶小轉得快、小帶大轉得慢（看齒數比）',200,134,13,'#cfe0ff');
-          D.tx(c,'③ 轉一圈打固定次數：轉越快打越快',200,154,13,'#cfe0ff');D.tx(c,'升階：齒變多、轉慢但一擊更重・點馬達換大齒盤',200,176,12,'#8fa6c4');
+        if(phase==='plan'){D.rr(c,30,64,340,152,18,'#0a1222d8');D.tx(c,wave?`準備第 ${wave+1} 波`:'每一齒都很重要',200,86,18,'#fff');
+          D.tx(c,'① 齒輪從 1 齒開始，同款拖在一起合成，齒數相加',200,114,13,'#cfe0ff');D.tx(c,'② 齒碰到旁邊轉動的齒輪才出手，其他時候空轉',200,134,13,'#cfe0ff');
+          D.tx(c,'③ 齒越多、旁邊夾越多顆，一圈出手越多次',200,154,13,'#cfe0ff');D.tx(c,'撥齒輪撥到誰，誰就多出手・點馬達加速',200,176,12,'#8fa6c4');
           D.tx(c,mkPreview(),200,200,12,'#ffb3a8');D.btn(c,...GO,'開戰','#f8961e')}
         /* 商店 */
         shop.forEach((o,k)=>{const [x,y,w,h]=SHOP[k];if(!o){D.rr(c,x,y,w,h,12,'#1a222d');D.tx(c,'已購買',x+w/2,y+h/2,12,'#5d6b7d');return}const T=TY[o.t];
-          D.rr(c,x,y,w,h,12,gold>=o.p?'#2c3a52':'#232a36');gearAt(c,x+27,y+36,TEETH[o.lv],T.f,o.t==='spd'?'s':'w',A.t*.6,.72);gearIcon(c,x+27,y+36,o.t,.8);
-          D.tx(c,T.k+(o.lv?'★':''),x+70,y+22,16,T.f);D.tx(c,`${TEETH[o.lv]} 齒`,x+70,y+42,12,'#fff');
+          D.rr(c,x,y,w,h,12,gold>=o.p?'#2c3a52':'#232a36');gearAt(c,x+27,y+36,o.n,T.f,o.t==='spd'?'s':'w',A.t*.6,.72);gearIcon(c,x+27,y+36,o.t,.8);
+          D.tx(c,T.k+(o.n>1?'★':''),x+70,y+22,16,T.f);D.tx(c,`${o.n} 齒`,x+70,y+42,12,'#fff');
           c.save();c.translate(x+58,y+64);SP.coin(c,0,0,6);c.restore();D.tx(c,`${o.p}`,x+68,y+64,13,gold>=o.p?'#ffd166':'#8fa6c4','left')});
         D.rr(c,...RF,12,'#2c3a52');D.tx(c,'換一批',RF[0]+39,RF[1]+30,14,'#fff');D.tx(c,freeRf?'免費':'1 金',RF[0]+39,RF[1]+54,12,'#ffd166');
         if(hid>=0&&grid[hid]){const g=grid[hid];if(drag.y>=SHY-6){D.rr(c,4,SHY-4,392,88,14,'#ff6f6144');D.tx(c,`放開賣掉 +${Math.ceil(val(g)/2)} 金`,200,SHY+40,16,'#fff')}
-          gearAt(c,drag.x,drag.y-10,TEETH[g.lv],TY[g.t].f,g.t==='spd'?'s':'w',A.t,1.05);gearLabel(c,drag.x,drag.y-10,g,-1)}
+          gearAt(c,drag.x,drag.y-10,g.n,TY[g.t].f,g.t==='spd'?'s':'w',A.t,1.05);gearLabel(c,drag.x,drag.y-10,g)}
       }};
     const A=arena(el,H);
     const mkPreview=()=>{const k=6+wave*2+Math.floor(nE/8);const t=[];if(n>=5)t.push('快腿');if(n>=15)t.push('坦克');if(n>=22)t.push('盾兵');if(n>=35)t.push('分裂');if(wave===WAVES-1&&n>=4)t.push('頭目');return`下一波 約 ${k} 隻${t.length?'：'+t.join('、'):''}`};
     function gearIcon(c,x,y,t,s=1){if(ICON[t])SP.icon(c,ICON[t],x,y,17*s);
       else if(t==='ice'){c.strokeStyle='#fff';c.lineWidth=2.2*s;for(let k=0;k<3;k++){const a=k*1.047;c.beginPath();c.moveTo(x+Math.cos(a)*7*s,y+Math.sin(a)*7*s);c.lineTo(x-Math.cos(a)*7*s,y-Math.sin(a)*7*s);c.stroke()}}
       else SP.poly(c,[[x+2*s,y-8*s],[x-5*s,y+1],[x-1,y+1],[x-3*s,y+8*s],[x+5*s,y-2],[x+1,y-2]],'#ffe66d','#0a1222',1.5)}
-    function gearLabel(c,x,y,g,i){gearIcon(c,x,y,g.t);const T=TEETH[g.lv];D.rr(c,x+8,y+9,20,13,6.5,'#0a1222e6');D.tx(c,`${T}`,x+18,y+15.5,9,'#fff');
-      for(let k=0;k<g.lv;k++)SP.star(c,x-g.lv*3.5+3.5+k*7,y-17,3.2,'#ffd166')}
-    return{destroy:A.stop,_s:()=>({grid,gold,wave,phase,fhp,shop,E,aps,rev,TR,power,buy,dropTo,reRoll,goWave,upMotor,motor,WAVES,N,GW,GH,load:()=>load,fac:()=>fac,step:dt=>H.update(dt),done:()=>A.done,setGold:v=>gold=v}),
-      gift(){if(A.done)return'';if(phase==='plan'){const t=KINDS[Math.floor(Math.random()*KINDS.length)];if(place({t,lv:1})>=0)return`送你一顆 8 齒${TY[t].k}輪`;gold+=8;return'金幣 +8'}
+    function gearLabel(c,x,y,g){gearIcon(c,x,y,g.t);D.rr(c,x+7,y+9,22,13,6.5,g.n>=MAXT?'#b8860be6':'#0a1222e6');D.tx(c,`${g.n}齒`,x+18,y+15.5,8.5,'#fff')}
+    return{destroy:A.stop,_s:()=>({grid,gold,wave,phase,fhp,shop,E,aps,rev,hitsPerRev,power,buy,dropTo,reRoll,goWave,upMotor,motor,WAVES,N,GW,GH,load:()=>load,fac:()=>fac,step:dt=>H.update(dt),done:()=>A.done,setGold:v=>gold=v,place:(t,nn)=>place({t,n:nn})}),
+      gift(){if(A.done)return'';if(phase==='plan'){const t=KINDS[Math.floor(Math.random()*KINDS.length)];if(place({t,n:3})>=0)return`送你一顆 3 齒${TY[t].k}輪`;gold+=8;return'金幣 +8'}
         oc=6;PX.ring(cellXY(motor)[0],cellXY(motor)[1],'#ffd166',80);return'馬達超載！6 秒轉速 ×2'}};
   }};
-/* 真實齒輪繪製：節圓半徑 28（相鄰格 56 剛好咬合），齒高固定，齒數越多齒越細；圖做一次快取後旋轉貼上 */
-function gearSprite(T,col,kind){return spr('gear31|'+T+col+kind,68,68,(x)=>{
-  x.translate(34,34);const Rp=28,ad=3.4,de=4,Ro=Rp+ad,Rr=Rp-de,p=6.2832/T;
-  const body=(R0,Rroot,Rtip,TT,cc)=>{const pp=6.2832/TT;x.beginPath();for(let k=0;k<TT;k++){const a=k*pp;
-      const pts=[[Rroot,a-.5*pp],[Rroot,a-.3*pp],[Rtip,a-.17*pp],[Rtip,a+.17*pp],[Rroot,a+.3*pp]];for(const [r,b] of pts)x.lineTo(Math.cos(b)*r,Math.sin(b)*r)}x.closePath();
-    const g=x.createRadialGradient(-R0*.35,-R0*.4,R0*.1,0,0,Rtip);g.addColorStop(0,shade(cc,.5));g.addColorStop(.55,cc);g.addColorStop(1,shade(cc,-.38));x.fillStyle=g;x.fill();x.lineWidth=1.2;x.strokeStyle=shade(cc,-.65);x.stroke()};
-  x.save();x.shadowColor='#0008';x.shadowBlur=4;x.shadowOffsetY=2;body(Rp,Rr,Ro,T,col);x.restore();body(Rp,Rr,Ro,T,col);
+/* 齒輪繪製：外徑固定（相鄰格 56 剛好咬合），齒的大小固定，只畫實際有的齒，平均分布；圖做一次快取後旋轉貼上 */
+function gearSprite(T,col,kind){return spr('gear76|'+T+col+kind,68,68,(x)=>{
+  x.translate(34,34);const Ro=31.2,Rr=24.4,p=6.2832/Math.max(12,T);
+  const fillG=(cc,R)=>{const g=x.createRadialGradient(-R*.35,-R*.4,R*.1,0,0,R);g.addColorStop(0,shade(cc,.5));g.addColorStop(.55,cc);g.addColorStop(1,shade(cc,-.38));return g};
+  const draw=(Rroot,Rtip,TT,cc,pp)=>{const fg=fillG(cc,Rtip);
+    for(let k=0;k<TT;k++){const a=k*6.2832/TT;x.beginPath();
+      for(const [r,b] of [[Rroot-2,a-.34*pp],[Rroot,a-.3*pp],[Rtip,a-.16*pp],[Rtip,a+.16*pp],[Rroot,a+.3*pp],[Rroot-2,a+.34*pp]])x.lineTo(Math.cos(b)*r,Math.sin(b)*r);
+      x.closePath();x.fillStyle=fg;x.fill();x.lineWidth=1.2;x.strokeStyle=shade(cc,-.65);x.stroke()}
+    x.beginPath();x.arc(0,0,Rroot,0,6.2832);x.fillStyle=fg;x.fill();x.lineWidth=1.2;x.strokeStyle=shade(cc,-.65);x.stroke()};
+  x.save();x.shadowColor='#0008';x.shadowBlur=4;x.shadowOffsetY=2;x.beginPath();x.arc(0,0,Rr,0,6.2832);x.fillStyle=col;x.fill();x.restore();
+  draw(Rr,Ro,T,col,p);
+  /* 每一齒根部的亮點（看得出這顆有幾齒） */
+  for(let k=0;k<T;k++){const a=k*6.2832/T;x.beginPath();x.arc(Math.cos(a)*(Rr-3.2),Math.sin(a)*(Rr-3.2),1.6,0,6.2832);x.fillStyle='#fff8';x.fill()}
   /* 輪緣、輻條鏤空、軸心 */
-  x.beginPath();x.arc(0,0,Rr-2.5,0,6.2832);x.lineWidth=1.5;x.strokeStyle=shade(col,-.5);x.stroke();
-  const nh=kind==='m'?6:T<=8?3:T<=12?4:5;for(let k=0;k<nh;k++){const a=k*6.2832/nh+.3,w=6.2832/nh*.6;x.beginPath();x.arc(0,0,Rr-5.5,a,a+w);x.arc(0,0,12.5,a+w,a,true);x.closePath();x.fillStyle='#0b1324d0';x.fill();x.lineWidth=1;x.strokeStyle=shade(col,-.55);x.stroke()}
-  if(kind==='s'){/* 雙層：上面再疊一顆小齒輪 */body(16,13,18.6,Math.max(6,Math.round(T/2)),shade(col,.25));x.beginPath();x.arc(0,0,9,0,6.2832);x.fillStyle=shade(col,-.4);x.fill()}
+  x.beginPath();x.arc(0,0,Rr-6,0,6.2832);x.lineWidth=1.5;x.strokeStyle=shade(col,-.5);x.stroke();
+  const nh=kind==='m'?6:4;for(let k=0;k<nh;k++){const a=k*6.2832/nh+.3,w=6.2832/nh*.6;x.beginPath();x.arc(0,0,Rr-8,a,a+w);x.arc(0,0,12.5,a+w,a,true);x.closePath();x.fillStyle='#0b1324d0';x.fill();x.lineWidth=1;x.strokeStyle=shade(col,-.55);x.stroke()}
+  if(kind==='s'){/* 撥齒輪：上面疊一片撥片 */x.beginPath();x.arc(0,0,15,0,6.2832);x.fillStyle=shade(col,.25);x.fill();x.lineWidth=1;x.strokeStyle=shade(col,-.5);x.stroke();x.beginPath();x.arc(0,0,9,0,6.2832);x.fillStyle=shade(col,-.4);x.fill()}
   const hg=x.createRadialGradient(-3,-3,1,0,0,11);hg.addColorStop(0,'#f4f7fb');hg.addColorStop(1,'#6b7a8f');x.beginPath();x.arc(0,0,10.5,0,6.2832);x.fillStyle=hg;x.fill();x.lineWidth=1.3;x.strokeStyle='#2b3442';x.stroke();
-  x.beginPath();x.arc(0,0,Ro-1,3.6,5.2);x.lineWidth=1.5;x.strokeStyle='#ffffff40';x.stroke()})}
+  x.beginPath();x.arc(0,0,Rr-1,3.6,5.2);x.lineWidth=1.5;x.strokeStyle='#ffffff40';x.stroke()})}
 function gearAt(c,x,y,T,col,kind,a,s){const b=gearSprite(T,col,kind);c.save();c.translate(x,y);c.rotate(a);c.drawImage(b,-34*s,-34*s,68*s,68*s);c.restore()}
 
 /* 7 射箭對決 */
@@ -7720,7 +7738,7 @@ GROW.DEF.paint=[['能量系','#ffd447',[['regen','能量泉','能量回復 +8%']
 GROW.DEF.bag=[['戰士系','#ff5a6e',[['hp','強壯體格','生命上限 +6'],['crit','要害打擊','暴擊率 +6%']]],['收納系','#ffd447',[['kit','老練行囊','開局多 3 金幣'],['rest','戰間休息','每波之間多回 3 血']]],['煉金系','#5ee07a',[['potion','濃縮藥水','藥水類道具每次多回 1 血'],['bomb','烈性炸藥','炸彈開場爆炸 +3']]]];
 GROW.DEF.hexdef=[['經濟系','#ffd447',[['coin','戰備金','開局多 8 金幣'],['bounty','賞金獵人','打怪金幣 +15%']]],['砲塔系','#b388ff',[['range','鷹眼','砲塔射程 +8'],['rate','快速裝填','砲塔出手更快 6%']]],['守城系','#3ad0ff',[['lives','厚城牆','多 2 條命'],['start','預備砲台','開局免費送 1 座 1 級塔']]]];
 GROW.DEF.kings=[['攻擊系','#ff5a6e',[['atk','重拳','點擊傷害提高'],['ult','必殺奧義','必殺傷害 +4']]],['防禦系','#3ad0ff',[['hp','鐵壁','生命 +2'],['guard','反射格擋','沒閃開時有機率擋下']]],['能量系','#ffd447',[['charge','氣力循環','攻擊和閃避充能更多']]]];
-GROW.DEF.gears=[['經濟系','#ffd447',[['gold','開工資金','開局多 3 金幣'],['bounty','廢鐵回收','每波結束多 2 金幣']]],['齒輪系','#f8961e',[['start','傳家齒輪','開局送一顆 8 齒弓箭齒輪'],['lucky','幸運鑄模','商店更常出現 8 齒齒輪']]],['馬達系','#ff6f61',[['rpm','高轉速馬達','全部齒輪轉速 +6%'],['wall','強化工廠','工廠血量 +2']]]];
+GROW.DEF.gears=[['經濟系','#ffd447',[['gold','開工資金','開局多 3 金幣'],['bounty','廢鐵回收','每波結束多 2 金幣']]],['齒輪系','#f8961e',[['start','傳家齒輪','開局送一顆 2 齒弓箭齒輪'],['lucky','幸運鑄模','商店更常出現 2 齒齒輪']]],['馬達系','#ff6f61',[['rpm','高轉速馬達','全部齒輪轉速 +6%'],['wall','強化工廠','工廠血量 +2']]]];
 GROW.DEF.crowd=[['火力系','#ff5a6e',[['rate','連發砲管','發射速度 +8%'],['charge','蓄力核心','王牌炮充得更快']]],['增幅系','#5ee07a',[['gate','門的祝福','穿過加成門時有機率多 1 個'],['goldg','點金','黃金門更常出現']]],['城防系','#3ad0ff',[['hp','加厚城門','生命 +2']]]];
 GROW.DEF.blast=[['火力系','#ff5a6e',[['rate','速射砲','射速 +8%'],['spread','開場散射','開局就有幾秒三向散射']]],['生存系','#3ad0ff',[['lives','備用砲台','多 1 條命'],['shield','防護罩','被打中後無敵時間更長']]],['道具系','#ffd447',[['drop','幸運星','愛心更常掉出來']]]];
 GROW.DEF.survivor=[['火力系','#ff5a6e',[['rate','連射訓練','開局攻速 +8%'],['pierce','穿甲彈','子彈多穿透 1 隻']]],['生存系','#3ad0ff',[['hp','強健體魄','血量上限 +1'],['regen','自癒','每隔一段時間回 1 格血']]],['成長系','#5ee07a',[['mag','寶石磁鐵','吸寶石範圍 +25%'],['start','老兵開局','開局先送 1 張能力卡']]]];
@@ -8296,7 +8314,7 @@ crowd.twists=[{ch:2,title:'翻轉門・護盾門・加速墊',desc:'翻轉門每
 hole.twists=[{ch:2,title:'長腳寶箱怪',desc:'會逃跑的寶箱怪，追上吞掉 +10 秒、黑洞變大'}];
 blast.twists=[{ch:2,title:'隕石掉寶',desc:'打爆大隕石會掉道具：綠色三向散射、藍色時間凍結'}];
 survivor.twists=[{ch:2,title:'星辰磁石祭壇',desc:'碰到藍色祭壇，全地圖的經驗寶石一口氣吸過來'}];
-gears.twists=[{ch:1,title:'冰霜齒輪',desc:'商店開始賣冰霜齒輪：打中的敵人會變慢；新敵人快腿、坦克陸續出現'},{ch:2,title:'過載超頻',desc:'戰鬥中點馬達，5 秒內全部齒輪轉速 ×2，之後要冷卻；盾兵出現，砲台比弓箭有效'},{ch:3,title:'雷電齒輪',desc:'商店開始賣雷電齒輪：兩齒一發，連鎖打 3 隻'}];
+gears.twists=[{ch:1,title:'冰霜齒輪',desc:'商店開始賣冰霜齒輪：打中的敵人會變慢；新敵人快腿、坦克陸續出現'},{ch:2,title:'過載超頻',desc:'戰鬥中點馬達，5 秒內全部齒輪轉速 ×2，之後要冷卻；盾兵出現，砲台比弓箭有效'},{ch:3,title:'雷電齒輪',desc:'商店開始賣雷電齒輪：碰兩次齒放一道雷，連鎖打 3 隻'}];
 plane.twists=[{ch:2,title:'上升氣流柱',desc:'飛進綠色螺旋氣流會被免費往上抬'}];
 slide.twists=[{ch:1,title:'扭轉水道',desc:'彩色扭轉段的滑道會左右翻轉傾斜，水流會把你往低的那邊推，要一直修正'},{ch:1,title:'強弱對手',desc:'強敵比較重、會抄捷徑；加速中從側面撞才擠得動他'},{ch:2,title:'飛躍跳台',desc:'衝上黃色跳台會飛起來，空中可以拖動，順勢落到下面那圈滑道'},{ch:3,title:'斷橋',desc:'滑道中間斷開一截，速度夠快才飛得過去，太慢就會掉下去'}];
 archery.twists=[{ch:2,title:'移動靶標',desc:'治療蘋果會在空中飄來飄去，射中回 1 血'}];
@@ -12422,7 +12440,7 @@ const HOWTO=(()=>{
     draft:[['t','每回合從三張卡點一張加進隊伍'],['g','隊伍會自動對戰，先把對手 3 條命打光就贏'],['t','劍剋斧、斧剋槍、槍剋劍；同職業再選一次會升星']],
     plane:[['d','按住飛機往後拉，放開用彈弓彈出去'],['h','飛行中按住螢幕機頭上揚，放開往下俯衝'],['g','穿過光圈加速、撿金幣，飛到目標距離過關']],
     paint:[['t','開打前點卡片挑 6 張帶上場，再按「開戰」'],['t','點下方一張手牌選它，再點棋盤下半部（藍色區）放下去'],['g','士兵往上走把格子塗成藍色，時間到藍色多就贏'],['w','卡片要花能量，能量會慢慢回滿；看到金色油漆桶快點它']],
-    gears:[['t','點下方商店的齒輪用金幣買下'],['d','把齒輪拖到馬達那一串旁邊咬合；兩顆同款同階拖在一起合成升階'],['g','按「開戰」，齒輪轉越快打越快，擋住來犯的敵人']],
+    gears:[['t','點下方商店的齒輪用金幣買下，每顆從 1 齒開始'],['d','把齒輪拖到馬達那一串旁邊；同款拖在一起合成，齒數相加（最多 24 齒）'],['g','按「開戰」：每一齒碰到旁邊轉動的齒輪才出手，沒碰到就是空轉，夾在越多齒輪中間打越多次']],
     archery:[['t','開打前挑一把武器和一件防具'],['d','輪到你時往後拉瞄準，放開射出'],['g','射中頭部傷害加倍，先把對手血量打光就贏']],
     kings:[['t','先選職業'],['s','怪物亮起左或右的警示時，往反方向滑開閃避'],['t','怪物喘氣時點螢幕攻擊，能量滿按「必殺」']],
     slide:[['d','左右拖動控制在滑道上的位置'],['w','太快過彎會被甩出去；飛出去後還能拖動控制落點'],['g','掉進中央泳池直接到終點，前三名過關']],
@@ -12723,14 +12741,16 @@ const BD=['標準','苗條','壯碩','圓潤'];
 const LOCKHC={26:'alc8',27:'obs9'};
 
 /* ---------- 像素畫布 ---------- */
-const BW=48,BH=64,OX=8,OY=12;let B=null;
-const px=(x,y,c,t)=>{if(!c)return;x=Math.round(x);y=Math.round(y);const X=x+OX,Y=y+OY;if(X<0||Y<0||X>=BW||Y>=BH)return;const i=Y*BW+X;B.c[i]=c;B.t[i]=t||''};
+const K=2,BW=48*K,BH=64*K,OX=8,OY=12;let B=null;
+/* v75 細像素：底圖 2 倍密度（96x128）。px/rc 仍以原本格子為單位，ell/ln 用細格子畫，曲線與斜線更細緻 */
+const fp=(X,Y,c,t)=>{if(X<0||Y<0||X>=BW||Y>=BH)return;const i=Y*BW+X;B.c[i]=c;B.t[i]=t||''};
+const px=(x,y,c,t)=>{if(!c)return;x=Math.round(x);y=Math.round(y);const X=(x+OX)*K,Y=(y+OY)*K;for(let j=0;j<K;j++)for(let i=0;i<K;i++)fp(X+i,Y+j,c,t)};
 const rc=(x,y,w,h,c,t)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(x+i,y+j,typeof c==='function'?c(x+i,y+j):c,t)};
-const gt=(x,y)=>{const X=x+OX,Y=y+OY;return X<0||Y<0||X>=BW||Y>=BH?'':B.t[Y*BW+X]};
+const gt=(x,y)=>{const X=(x+OX)*K+1,Y=(y+OY)*K+1;return X<0||Y<0||X>=BW||Y>=BH?'':B.t[Y*BW+X]};
 const mp=(x,y,c,t)=>{px(x,y,c,t);px(31-x,y,c,t)};
 const mr=(x,y,w,h,c,t)=>{rc(x,y,w,h,c,t);rc(32-x-w,y,w,h,c,t)};
-const ell=(cx,cy,rx,ry,c,t)=>{for(let y=Math.floor(cy-ry);y<=Math.ceil(cy+ry);y++)for(let x=Math.floor(cx-rx);x<=Math.ceil(cx+rx);x++){const a=(x+.5-cx)/rx,b=(y+.5-cy)/ry;if(a*a+b*b<=1)px(x,y,typeof c==='function'?c(x,y):c,t)}};
-const ln=(x0,y0,x1,y1,w,c,t)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));for(let k=0;k<=n;k++){const q=k/n,x=x0+(x1-x0)*q,y=y0+(y1-y0)*q,col=typeof c==='function'?c(q):c;rc(Math.round(x-(w-1)/2),Math.round(y-(w-1)/2),w,w,col,t)}};
+const ell=(cx,cy,rx,ry,c,t)=>{const f=typeof c==='function';for(let Y=Math.floor((cy-ry+OY)*K);Y<=Math.ceil((cy+ry+OY)*K);Y++)for(let X=Math.floor((cx-rx+OX)*K);X<=Math.ceil((cx+rx+OX)*K);X++){const xf=(X+.5)/K-OX,yf=(Y+.5)/K-OY,a=(xf-cx)/rx,b=(yf-cy)/ry;if(a*a+b*b<=1){const col=f?c(Math.floor(xf),Math.floor(yf)):c;if(col)fp(X,Y,col,t)}}};
+const ln=(x0,y0,x1,y1,w,c,t)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))*K));for(let k=0;k<=n;k++){const q=k/n,x=x0+(x1-x0)*q,y=y0+(y1-y0)*q,col=typeof c==='function'?c(q):c;if(!col)continue;const X0=Math.round((x-(w-1)/2+OX)*K),Y0=Math.round((y-(w-1)/2+OY)*K);for(let j=0;j<w*K;j++)for(let i=0;i<w*K;i++)fp(X0+i,Y0+j,col,t)}};
 const tpl=(rows,x0,y0,map,t,mir)=>rows.forEach((r,j)=>{for(let i=0;i<r.length;i++){const col=map[r[i]];if(col)px(mir?x0+r.length-1-i:x0+i,y0+j,col,t)}});
 const star=(cx,cy,c,t)=>{px(cx,cy-1,c,t);rc(cx-1,cy,3,1,c,t);px(cx,cy+1,c,t)};
 const heart=(cx,cy,c,t)=>{px(cx-1,cy,c,t);px(cx+1,cy,c,t);rc(cx-1,cy+1,3,1,c,t);px(cx,cy+2,c,t)};
@@ -13142,13 +13162,13 @@ function build(a,pose,ph){B={c:new Array(BW*BH).fill(null),t:new Array(BW*BH).fi
   /* ===== 後處理：頭髮挑染／特殊髮色、上衣與下身花紋 ===== */
   const special=HAIR[a.hc];
   const h2=HAIR[a.h2][0]==='#'?HAIR[a.h2]:'#ff7aa8';
-  let hy0=99,hy1=-99,hasB=0;for(let i=0;i<BW*BH;i++)if(B.t[i]==='hairb'&&(i/BW|0)-OY>12){hasB=1;break}for(let i=0;i<BW*BH;i++)if(B.t[i]==='hair'||B.t[i]==='hairb'){const y=(i/BW|0);if(y<hy0)hy0=y;if(y>hy1)hy1=y}
-  for(let i=0;i<BW*BH;i++){const t=B.t[i];if(t!=='hair'&&t!=='hairb')continue;const X=i%BW,Y=i/BW|0,x=X-OX,y=Y-OY;let c=B.c[i];
+  let hy0=99,hy1=-99,hasB=0;for(let i=0;i<BW*BH;i++)if(B.t[i]==='hairb'&&((i/BW|0)/K|0)-OY>12){hasB=1;break}for(let i=0;i<BW*BH;i++)if(B.t[i]==='hair'||B.t[i]==='hairb'){const y=(i/BW|0);if(y<hy0)hy0=y;if(y>hy1)hy1=y}
+  for(let i=0;i<BW*BH;i++){const t=B.t[i];if(t!=='hair'&&t!=='hairb')continue;const X=i%BW,Y=i/BW|0,x=(X/K|0)-OX,y=(Y/K|0)-OY;let c=B.c[i];
     if(special==='RAINBOW'){const R=['#ff4d6d','#ff9a2a','#ffe066','#5ee07a','#4cc9f0','#7b6cf0','#c77dff'];c=R[((y+20)>>2)%7]}
     if(special==='GALAXY'){c=mix('#2a1a6a','#7a3ad0',Math.max(0,Math.min(1,(y+4)/30)));if((x*13+y*7)%23===0)c='#ffffff';else if((x*5+y*11)%31===0)c='#ffe066'}
     const hs=a.hs;const below=(Y+1<BH)&&(B.t[i+BW]!==t);
     if(hs===1&&Y>hy0+(hy1-hy0)*.45)c=mix(c,h2,Math.min(1,(Y-(hy0+(hy1-hy0)*.45))/Math.max(4,(hy1-hy0)*.45)));
-    if(hs===2&&(t==='hairb'||!hasB)){let k=0;for(let d=1;d<=3;d++)if(Y+d<BH&&B.t[i+BW*d]!==t)k=1;if(k)c=h2}
+    if(hs===2&&(t==='hairb'||!hasB)){let k=0;for(let d=1;d<=3*K;d++)if(Y+d<BH&&B.t[i+BW*d]!==t)k=1;if(k)c=h2}
     if(hs===3&&(x===10||x===11||x===20))c=h2;
     if(hs===4&&x%4===0)c=h2;
     if(hs===5&&x<16)c=h2;
@@ -13166,12 +13186,12 @@ function build(a,pose,ph){B={c:new Array(BW*BH).fill(null),t:new Array(BW*BH).fi
     case 11:return((x+y)%4+4)%4===0?cA:c;
     case 12:return x<16?c:cA}return c};
   const tpP=tp===23&&a.pt===0?10:a.pt;
-  for(let i=0;i<BW*BH;i++){const t=B.t[i];if(t!=='top'&&t!=='bot')continue;const x=i%BW-OX,y=(i/BW|0)-OY;
+  for(let i=0;i<BW*BH;i++){const t=B.t[i];if(t!=='top'&&t!=='bot')continue;const x=(i%BW/K|0)-OX,y=((i/BW|0)/K|0)-OY;
     if(t==='top'&&tpP){const base=B.c[i];if(base===c1||(tp===24&&base===c1))B.c[i]=pat(tpP,c1,c2===c1?shade(c1,.4):c2,x,y)}
     if(t==='bot'&&a.bp){const base=B.c[i];if(base===b1)B.c[i]=pat(a.bp,b1,b2===b1?shade(b1,.4):b2,x,y)}}
   /* Q 版：把身體與腿各抽掉幾列，頭往下移，頭身比更可愛 */
   const DROP=[22,27,30,32,37,39,41,43],SH=DROP.length;
-  {const nc=new Array(BW*BH).fill(null),nt=new Array(BW*BH).fill('');for(let Y=0;Y<BH;Y++){const y=Y-OY;if(DROP.includes(y))continue;const Y2=Y+DROP.filter(d=>d>y).length;if(Y2>=BH)continue;for(let X=0;X<BW;X++){nc[Y2*BW+X]=B.c[Y*BW+X];nt[Y2*BW+X]=B.t[Y*BW+X]}}B.c=nc;B.t=nt;HL.forEach(q=>q[1]+=SH)}
+  {const nc=new Array(BW*BH).fill(null),nt=new Array(BW*BH).fill('');for(let Y=0;Y<BH;Y++){const y=(Y/K|0)-OY;if(DROP.includes(y))continue;const Y2=Y+DROP.filter(d=>d>y).length*K;if(Y2>=BH)continue;for(let X=0;X<BW;X++){nc[Y2*BW+X]=B.c[Y*BW+X];nt[Y2*BW+X]=B.t[Y*BW+X]}}B.c=nc;B.t=nt;HL.forEach(q=>q[1]+=SH)}
   /* 精緻化：上方物件投下的陰影、左亮右暗的體積、瞳孔下緣反光、頭髮光帶 */
   const G=t=>t==='hair'||t==='hairb'?'H':t==='skin'?'S':t==='top'||t==='top2'||t==='arm'||t==='nk'?'C':t==='bot'||t==='bot2'?'P':t==='shoe'||t==='shoe2'?'F':t==='eye'||t==='mouth'||t==='brow'?'E':t?'O':'';
   const nc=B.c.slice(),irisC=eyeMap.i;
@@ -13180,9 +13200,15 @@ function build(a,pose,ph){B={c:new Array(BW*BH).fill(null),t:new Array(BW*BH).fi
     if('SCPF'.includes(g)&&B.c[i-BW]&&ga!==g&&ga!=='E'&&ga!=='O'&&!(g==='S'&&ga==='C'))k-=.14;
     if('CPFHS'.includes(g)&&g!=='E'){const gr=B.c[i+1]?G(B.t[i+1]):'';const gl=B.c[i-1]?G(B.t[i-1]):'';if(gr!==g&&g!=='S')k-=.1;if(g==='S'&&!B.c[i+1])k-=.08;if(!gl&&g!=='S')k+=.07}
     if(B.t[i]==='eye'&&c===irisC&&B.c[i-BW]===irisC)k+=.3;
-    if(B.t[i]==='hair'&&colTop[X]>=0&&Y===colTop[X]+1&&X-OX>=9&&X-OX<=13)k+=.18;
+    if(B.t[i]==='hair'&&colTop[X]>=0&&Y>colTop[X]&&Y<=colTop[X]+K&&(X/K|0)-OX>=9&&(X/K|0)-OX<=13)k+=.18;
     if(k)nc[i]=shade(c,k)}
   B.c=nc;
+  /* v75 每個配件各自的細輪廓：前景物件（配件＞頭髮＞上衣＞下身＞鞋＞皮膚）在交界畫一條細深線 */
+  {const PR={O:6,H:5,C:4,P:3,F:2,S:1},oc=B.c.slice();
+    for(let Y=1;Y<BH-1;Y++)for(let X=1;X<BW-1;X++){const i=Y*BW+X,c=B.c[i];if(!c)continue;const g=G(B.t[i]),pg=PR[g];if(!pg)continue;let hit=0;
+      for(const j of [i-1,i+1,i-BW,i+BW]){if(!B.c[j])continue;const q=PR[G(B.t[j])];if(q&&q<pg){hit=1;break}}
+      if(hit)oc[i]=mix(c,'#1a1026',.42)}
+    B.c=oc}
   return HL}
 
 /* ---------- 放大、描邊、光影（同擂台 brSprite） ---------- */
@@ -13194,36 +13220,15 @@ function sprite(a,pose,ph,flash){a=norm(a);pose=pose||'idle';ph=ph|0;const key=J
     for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=P(x,y),A=P(x,y-1),Bq=P(x+1,y),C=P(x-1,y),Dd=P(x,y+1);let e0=p,e1=p,e2=p,e3=p;
       if(C===A&&C!==Dd&&A!==Bq)e0=A;if(A===Bq&&A!==C&&Bq!==Dd)e1=Bq;if(Dd===C&&Dd!==Bq&&C!==A)e2=C;if(Bq===Dd&&Bq!==A&&Dd!==C)e3=Dd;
       const i=(y*2)*W2+x*2;o[i]=e0;o[i+1]=e1;o[i+W2]=e2;o[i+W2+1]=e3}return o};
-  src=sc2(src,w,h);w*=2;h*=2;src=sc2(src,w,h);w*=2;h*=2;
-  /* 色塊多數決濾波：把放大後的階梯角磨圓（內外輪廓都變滑順） */
-  {const o=new Uint32Array(src),cs=new Uint32Array(25),cn=new Uint8Array(25);
-    for(let y=0;y<h;y++)for(let x=0;x<w;x++){let n=0;const c0=src[y*w+x];
-      for(let dy=-2;dy<=2;dy++){const yy=y+dy;for(let dx=-2;dx<=2;dx++){const xx=x+dx;const v=(yy<0||xx<0||yy>=h||xx>=w)?0:src[yy*w+xx],wt=(dx===0&&dy===0)?2:(dx*dx+dy*dy>=8?0:1);if(!wt)continue;
-        let j=0;while(j<n&&cs[j]!==v)j++;if(j===n){cs[n]=v;cn[n]=0;n++}cn[j]+=wt}}
-      let bj=-1,bc=0;for(let j=0;j<n;j++)if(cn[j]>bc||(cn[j]===bc&&cs[j]===c0)){bc=cn[j];bj=j}o[y*w+x]=cs[bj]}
-    src=o}
+  while(w<192){src=sc2(src,w,h);w*=2;h*=2}
   if(!flash&&HL.length){const dc=document.createElement('canvas');dc.width=w;dc.height=h;const dx=dc.getContext('2d');dx.putImageData(new ImageData(new Uint8ClampedArray(src.buffer.slice(0)),w,h),0,0);dx.scale(4,4);dx.translate(OX,OY);
     dx.fillStyle='#ffffff';HL.forEach(([x,y])=>{dx.fillRect(x+.12,y+.1,.5,.5);dx.globalAlpha=.8;dx.fillRect(x+1.25,y+1.3,.3,.3);dx.globalAlpha=1});
     src=new Uint32Array(dx.getImageData(0,0,w,h).data.buffer)}
-  /* v74 滑順輪廓：遮罩模糊後重新取邊（圓角、抗鋸齒），外框也用柔邊 */
-  const out=new Uint8ClampedArray(src.buffer.slice(0)),N=w*h,m=new Float32Array(N);for(let i=0;i<N;i++)m[i]=out[i*4+3]>40?1:0;
-  const al=i=>m[i]>0,blur=(q,r)=>{const t=new Float32Array(N),o=new Float32Array(N),d=2*r+1;
-    for(let y=0;y<h;y++){let S=0;const R=y*w;for(let x=0;x<=r&&x<w;x++)S+=q[R+x];for(let x=0;x<w;x++){t[R+x]=S/d;if(x+r+1<w)S+=q[R+x+r+1];if(x-r>=0)S-=q[R+x-r]}}
-    for(let x=0;x<w;x++){let S=0;for(let y=0;y<=r&&y<h;y++)S+=t[y*w+x];for(let y=0;y<h;y++){o[y*w+x]=S/d;if(y+r+1<h)S+=t[(y+r+1)*w+x];if(y-r>=0)S-=t[(y-r)*w+x]}}return o};
-  const ss=(e0,e1,v)=>{v=Math.max(0,Math.min(1,(v-e0)/(e1-e0)));return v*v*(3-2*v)};
-  const bb=blur(blur(m,2),2),ob=flash?null:blur(blur(m,3),3);
-  /* 透明處補上最近的顏色，讓柔邊與外框有色可用 */
-  const col=new Uint8ClampedArray(out),has=new Uint8Array(N);for(let i=0;i<N;i++)has[i]=m[i];
-  for(let it=0;it<10;it++){const nh=has.slice();for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(has[i])continue;
-    const nb=(x>0&&has[i-1])?i-1:(x<w-1&&has[i+1])?i+1:(y>0&&has[i-w])?i-w:(y<h-1&&has[i+w])?i+w:-1;if(nb>=0){col[i*4]=col[nb*4];col[i*4+1]=col[nb*4+1];col[i*4+2]=col[nb*4+2];nh[i]=1}}has.set(nh)}
-  const o2=new Uint8ClampedArray(N*4);
+  const out=new Uint8ClampedArray(src.buffer.slice(0)),al=i=>out[i*4+3]>40,o2=new Uint8ClampedArray(out);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,k=i*4;
-    const A=ss(.42,.58,bb[i]),OA=flash?0:ss(.07,.15,ob[i]);if(A<=0&&OA<=0)continue;
-    let r=col[k],g=col[k+1],bl=col[k+2];
-    if(!flash){let f=1;if(y>2&&!al(i-w*2))f=1.16;else if(y<h-3&&!al(i+w*3))f=.8;else if(x<w-3&&!al(i+3))f=.9;else if(x>2&&!al(i-3))f=1.06;
-      const n=((x*7+y*13)%5)/110;r=Math.min(255,r*(f-n));g=Math.min(255,g*(f-n));bl=Math.min(255,bl*(f-n))}
-    const orr=22+col[k]*.18,og=14+col[k+1]*.14,obb=30+col[k+2]*.18,oa=OA*(1-A),ta=A+oa;
-    o2[k]=(r*A+orr*oa)/ta;o2[k+1]=(g*A+og*oa)/ta;o2[k+2]=(bl*A+obb*oa)/ta;o2[k+3]=ta*255}
+    if(!al(i)){if(!flash){const nb=(x>0&&al(i-1))?i-1:(x<w-1&&al(i+1))?i+1:(y>0&&al(i-w))?i-w:(y<h-1&&al(i+w))?i+w:-1;if(nb>=0){const q=nb*4;o2[k]=18+out[q]*.22;o2[k+1]=12+out[q+1]*.18;o2[k+2]=24+out[q+2]*.22;o2[k+3]=250}}continue}
+    if(flash)continue;let f=1;if(y>2&&!al(i-w*2))f=1.12;else if(y<h-3&&!al(i+w*3))f=.84;else if(x<w-3&&!al(i+3))f=.9;else if(x>2&&!al(i-3))f=1.05;
+    o2[k]=Math.min(255,out[k]*f);o2[k+1]=Math.min(255,out[k+1]*f);o2[k+2]=Math.min(255,out[k+2]*f)}
   cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').putImageData(new ImageData(o2,w,h),0,0);
   if(SPC.size>260)SPC.delete(SPC.keys().next().value);SPC.set(key,cv);return cv}
 
