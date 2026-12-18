@@ -2,6 +2,8 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<style>html,body{background:#0b0820!important}</style>
+<meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>益智合輯</title>
 <meta name="claude:search" content="益智合輯是一個原創的手機益智小遊戲合集，包含光線反射、方塊填滿、倒水分色、解開繩結等玩法。每款遊戲都有六十關，難度逐步增加，進度和星星會存在手機裡。畫面是統一的深海夜藍模板，首頁兩欄大圖示卡片、可切換分類，遊戲區有圓角面板和鮮明的色塊。">
@@ -9,9 +11,20 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="益智合輯">
-<meta name="theme-color" content="#0f1a2b">
+<meta name="theme-color" content="#0b0820">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/s1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/s1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/s1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/s1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/s1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/s1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="splash/s828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/s1242x2208.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="splash/s750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/s1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/s1320x2868.png">
 <style>
 :root{color-scheme:dark;--bg:#0f1a2b;--panel:#172640;--tile:#1f3150;--line:#2c4570;--ink:#eaf4ff;--dim:#8fa6c4;--beam:#fff4d8;--glow:#ffd166;--gem:#ff6f61;--gemlit:#ffe1d6;--mir:#dfeaf7;--fix:#7d93b0;--ac:#ff6f61;--ubg:#0f1a2b;--ucard:#172640;--ucard2:#1f3150;--uink:#eaf4ff;--udim:#8fa6c4;--uline:#2c4570}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -9582,7 +9595,7 @@ function brSpin(mode,done){const s=brLoad();if(mode===1){if(s.tk<1)return;s.tk--
 
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);GAMES.push(brawl);window.__BRX={brLoad,brSave,brLvCost,BRF,BRSTAR,brSlots,brPow,BRMAP,brFoes};
 home();
-const APP_VER='v63';
+const APP_VER='v64';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
