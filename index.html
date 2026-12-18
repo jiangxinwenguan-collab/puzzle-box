@@ -435,7 +435,6 @@ body.actplay #amb{display:none!important}
 <p id="cfgst" style="margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#0f1a2b;color:#cfe0ff">尚未連結</p><div id="cfgguide" style="display:none;margin:0 0 12px;padding:12px;border-radius:12px;background:#2a2410;color:#ffe6a3;font-size:14px"></div>
 <button id="cfgsync" class="cfgb">連結 Google 雲端硬碟並同步</button>
 <button id="cfgredir" class="cfgb" style="background:#1f3150;font-size:14px" hidden>彈窗沒反應？改用跳轉登入</button>
-<button id="cfgctl" class="cfgb" style="background:#1f3150"></button>
 <button id="cfgexp" class="cfgb">匯出存檔（檔案）</button>
 <button id="cfgimp" class="cfgb">匯入存檔（檔案）</button>
 <input id="cfgfile" type="file" accept=".json,application/json" hidden>
@@ -6618,11 +6617,12 @@ const serpent={id:'serpent',cat:'act',endless:true,name:'星蛇大亂鬥',color:
     go.textContent=s.runs?'再開一場':'開始對戰';go.onclick=run;
     const card=(on,ok,col,attr,ic,t,d)=>`<button class="dxb${on?' on':''}" ${attr} ${ok?'':'disabled'} style="--hc:${col}"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="${ok?col:'#4a5d7c'}"/>${ic}</svg><b>${t}</b><small>${d}</small></button>`;
     box.innerHTML=`<section class="chap"><h3><div><span>競技場</span>每一場的對手不一樣</div></h3><div class="dxh">${SAR.map((a,i)=>{const ok=s.best>=a[2];return card(s.ar===i&&ok,ok,a[3],`data-a="${i}"`,'<path d="M10 26c6-8 12 2 20-8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>',a[0],ok?a[1]:`最長到 ${a[2]} 節解鎖`)}).join('')}</div></section>`+
+      `<section class="chap"><h3><div><span>操控方式</span>也可在遊戲中按暫停切換</div></h3><div class="dxu"><div><b>${serpCtlTxt()}</b></div><button data-ctl="1">切換</button></div></section>`+
       `<section class="chap"><h3><div><span>出戰天賦</span>選一個流派</div></h3><div class="dxh">${STAL.map((t,i)=>{const ok=t[2](s);return card(s.tal===i&&ok,ok,t[3],`data-t="${i}"`,'<path d="M20 9l3 8h8l-6 5 2 8-7-5-7 5 2-8-6-5h8z" fill="#fff"/>',t[0],ok?t[1]:t[4])}).join('')}</div></section>`+
       SBR.map(([bn,bc,list])=>`<section class="chap"><h3><div><span style="color:${bc}">${bn}</span>永久升級</div><small>✦ ${s.coin}</small></h3>${list.map(u=>{const lv=s.up[u[0]]|0,mx=lv>=3,c=sCost(lv);
         return`<div class="dxu"><div><b>${u[1]} <small>Lv ${lv} / 3</small></b><small>${u[2]}</small></div><button data-u="${u[0]}" ${mx||s.coin<c?'disabled':''}>${mx?'已滿':'✦ '+c}</button></div>`}).join('')}</section>`).join('')+
       `<section class="chap"><h3><div><span>認識對手</span>名字前面就是牠的個性</div></h3><p class="dxp">亂逛：只會找星屑。膽小：看到比牠長的就衝刺逃跑。獵人：專找比牠短的蛇，會繞到你前面截你。圍堵：繞著獵物轉圈，把你困在牠身體裡。毒蛇：身後留紫色毒霧，碰到會一直掉長度。蛇王：又大又慢，吞掉牠星幣大豐收。名字綠色＝比你短可以吃，紅色＝比你長要躲。</p></section>`;
-    box.onclick=e=>{const a=e.target.closest('[data-a]'),t=e.target.closest('[data-t]'),u=e.target.closest('[data-u]'),s2=sLoad();
+    box.onclick=e=>{if(e.target.closest('[data-ctl]')){serpCtlFlip();return this.lobby(pg,go,box,run)}const a=e.target.closest('[data-a]'),t=e.target.closest('[data-t]'),u=e.target.closest('[data-u]'),s2=sLoad();
       if(a&&!a.disabled){s2.ar=+a.dataset.a;sSave(s2);beep(660,0.08);this.lobby(pg,go,box,run)}
       else if(t&&!t.disabled){s2.tal=+t.dataset.t;sSave(s2);beep(760,0.08);this.lobby(pg,go,box,run)}
       else if(u&&!u.disabled){const k=u.dataset.u,lv=s2.up[k]|0,c=sCost(lv);
@@ -7094,8 +7094,6 @@ try{const h=new URLSearchParams(location.hash.slice(1));if(h.get('state')==='pbx
     setTimeout(()=>{$('cfgov').style.display='flex';cfgMsg('同步中…');syncNow(false)},300)}
   else setTimeout(()=>{$('cfgov').style.display='flex';cfgMsg('Google 登入失敗：'+(h.get('error')||'未知原因'));$('cfgredir').hidden=false},300)}}catch(e){}
 $('cfgsync').onclick=()=>{if(!($('cfgcid').value.trim()||SYNC.cid))return needCid();$('cfgguide').style.display='none';SYNC.cid=$('cfgcid').value.trim()||SYNC.cid||DEFCID;try{localStorage.setItem('puzzlebox.sync.cid',SYNC.cid)}catch(x){}cfgMsg('同步中…（若彈出 Google 視窗請登入並同意）');syncNow(true).catch(e=>cfgMsg('同步失敗：'+e.message))};
-const ctlUI=()=>{$('cfgctl').textContent='星蛇操控：'+(serpCtl()==='finger'?'朝手指方向':'搖桿（以按下位置為中心）')+'（點一下切換）'};
-$('cfgctl').onclick=()=>{try{localStorage.setItem('puzzlebox.serpctl',serpCtl()==='finger'?'joy':'finger')}catch(e){}ctlUI();beep(660,.08)};ctlUI();
 $('cfgexp').onclick=()=>{dl();cfgMsg('已匯出，可存到 iCloud 雲碟或 Google 雲端硬碟')};
 $('cfgimp').onclick=()=>$('cfgfile').click();
 $('cfgfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{cfgMsg(applySnap(JSON.parse(r.result))?'匯入完成（已與本機合併）':'檔案格式不對');home()}catch(x){cfgMsg('檔案格式不對')}};r.readAsText(f);e.target.value=''};
@@ -7275,6 +7273,10 @@ sndUI();
 $('amb').innerHTML=Array.from({length:14},(_,i)=>{const z=4+(i*7)%14;return`<i style="left:${(i*37)%100}%;width:${z}px;height:${z}px;animation-duration:${9+(i*5)%11}s;animation-delay:-${(i*3.7)%12}s"></i>`}).join('');
 $('reset').onclick=()=>play(curG,curN);
 /* v27 暫停：動作類 arena 停止更新、限時衝刺暫停計時 */
+const serpCtlTxt=()=>'星蛇操控：'+(serpCtl()==='finger'?'朝手指方向':'搖桿（以按下位置為中心）')+'（點一下切換）';
+const serpCtlFlip=()=>{try{localStorage.setItem('puzzlebox.serpctl',serpCtl()==='finger'?'joy':'finger')}catch(e){}beep(660,.08)};
+{const b=document.createElement('button');b.id='pzctl';b.className='pzb';b.style.display='none';b.onclick=()=>{serpCtlFlip();b.textContent=serpCtlTxt()};$('pzbk').before(b);
+ const SP0=setPause;setPause=function(v){SP0(v);if(v){const on=curG&&curG.id==='serpent';b.style.display=on?'':'none';if(on)b.textContent=serpCtlTxt()}}}
 $('pause').onclick=()=>setPause(true);$('pzgo').onclick=()=>setPause(false);
 $('pzre').onclick=()=>{setPause(false);$('reset').onclick()};$('pzbk').onclick=()=>{setPause(false);$('back').onclick()};
 $('undo').onclick=()=>ctrl&&ctrl.undo&&ctrl.undo();
@@ -9384,7 +9386,7 @@ function brSpin(mode,done){const s=brLoad();if(mode===1){if(s.tk<1)return;s.tk--
 
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);GAMES.push(brawl);window.__BRX={brLoad,brSave,brLvCost,BRF,BRSTAR,brSlots,brPow,BRMAP,brFoes};
 home();
-const APP_VER='v52';
+const APP_VER='v53';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
