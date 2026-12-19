@@ -311,6 +311,7 @@ body.actplay #amb{display:none!important}
 .hero .go{grid-column:1/-1;min-height:52px;border-radius:16px;font-weight:800;font-size:17px;color:#1a0d10;background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 75%,#fff),var(--ac));box-shadow:0 8px 22px -6px var(--ac)}
 .chap{position:relative;margin:0 0 14px;padding:12px 12px 6px;border-radius:22px;background:linear-gradient(170deg,#1a2c4a,#111e33);box-shadow:0 0 0 1px #2c4570 inset,0 8px 24px #0006;overflow:hidden}
 .chap.lock{opacity:.55}
+#lv .chap{cursor:pointer}#lv .chap h3{margin-bottom:8px;align-items:center}#lv .chap h3::after{content:'▾';margin-left:8px;color:var(--udim);transition:transform .2s}#lv .chap.open h3::after{transform:rotate(180deg)}#lv .chap:not(.open) .route,#lv .chap:not(.open) .twb{display:none}#lv .chap:not(.open){padding-bottom:10px}#lv .chap.all small{color:#8cff8a}
 .chap h3{display:flex;align-items:baseline;justify-content:space-between;margin:0 4px 2px;font-size:15px}
 .chap h3 span{font-size:11px;letter-spacing:.2em;color:color-mix(in srgb,var(--ac) 70%,#fff);margin-right:6px}
 .chap h3 small{font-size:12px;color:var(--glow);font-weight:700}
@@ -7575,7 +7576,9 @@ function levels(g){
   const goN=cur<0?TOTAL-1:cur;$('lvgo').textContent=cur<0?'全部通關！再玩最後一關':p.done?`繼續第 ${goN+1} 關`:'開始第 1 關';
   $('lvgo').onclick=()=>play(g,goN);
   const per=10;let html='';
-  for(let ch=0;ch<TOTAL/per;ch++){
+  const chs=Array.from({length:TOTAL/per},(_,i)=>i),full=c=>Array.from({length:per},(_,k)=>b[c*per+k]!==undefined).every(Boolean);
+  chs.sort((a,c)=>full(a)-full(c)||a-c);
+  for(const ch of chs){
     const ns=Array.from({length:per},(_,k)=>ch*per+k);
     const pos=k=>{const row=k<5?0:1,col=row?4-(k-5):k;return[RX[col],RY[row]]};
     const pts=ns.map((_,k)=>pos(k));
@@ -7583,16 +7586,15 @@ function levels(g){
     const doneIn=ns.filter(n=>b[n]!==undefined).length,starIn=ns.reduce((a,n)=>a+(b[n]||0),0);
     let litK=-1;ns.forEach((n,k)=>{if(b[n]!==undefined)litK=k});
     const lit=litK>0?pts.slice(0,litK+1).map(([x,y],k)=>{if(!k)return`M${x} ${y}`;const [px,py]=pts[k-1];return py===y?`L${x} ${y}`:`C${x+9} ${py} ${x+9} ${y} ${x} ${y}`}).join(' '):'';
-    html+=`<section class="chap${unlocked(g,ns[0])?'':' lock'}"><h3><div><span>第 ${ch+1} 章</span>${chName(g,ch)}</div>${doneIn?`<small>★ ${starIn} / ${per*3}</small>`:`<small class="dim">${ns[0]+1}–${ns[per-1]+1} 關</small>`}</h3><div class="route"><svg class="trk" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="bg" d="${path}" vector-effect="non-scaling-stroke"/><path class="dash" d="${path}" vector-effect="non-scaling-stroke"/>${lit?`<path class="lit" d="${lit}" vector-effect="non-scaling-stroke"/>`:''}</svg>`+
+    html+=`<section data-ch="${ch}" class="chap${unlocked(g,ns[0])?'':' lock'}${full(ch)?' all':''}"><h3><div><span>第 ${ch+1} 章</span>${chName(g,ch)}</div>${doneIn?`<small>★ ${starIn} / ${per*3}</small>`:`<small class="dim">${ns[0]+1}–${ns[per-1]+1} 關</small>`}</h3><div class="route"><svg class="trk" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="bg" d="${path}" vector-effect="non-scaling-stroke"/><path class="dash" d="${path}" vector-effect="non-scaling-stroke"/>${lit?`<path class="lit" d="${lit}" vector-effect="non-scaling-stroke"/>`:''}</svg>`+
       ns.map((n,k)=>{const [x,y]=pts[k],ok=unlocked(g,n),d=b[n]!==undefined;
         return`<button class="nd2${d?' done':''}${n===cur?' cur':''}" style="left:${x}%;top:${y}%" data-n="${n}" ${ok?'':'disabled'} aria-label="第 ${n+1} 關${d?`，${b[n]} 星`:''}">${n===cur?'<span class="flag">現在</span>':''}${ok?n+1:LOCK}${d?`<span class="st">${[0,1,2].map(i=>`<i class="${i<b[n]?'on':''}">★</i>`).join('')}</span>`:''}</button>`}).join('')+`</div></section>`;
   }
   $('lv').innerHTML=html;
   show('levels');
-  const c=$('lv').querySelector('.cur');if(c&&cur>=10)c.scrollIntoView({block:'center'});
 }
 
-$('lv').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(b&&!b.disabled)play(curG,+b.dataset.n)});
+$('lv').addEventListener('click',e=>{const h=e.target.closest('.chap h3');if(h){h.parentNode.classList.toggle('open');return}const b=e.target.closest('button[data-n]');if(b&&!b.disabled)play(curG,+b.dataset.n)});
 $('lvback').onclick=home;
 function stop(){JOY.end();if(ctrl&&ctrl.destroy)ctrl.destroy();ctrl=null;$('stage').innerHTML=''}
 const ui={
@@ -8187,7 +8189,7 @@ play=function(g,n){registerWing(g);const P=$('play'),ch=g.endless?0:Math.floor(n
 /* 選關卡：章節橫幅顯示本章新機關 */
 const levels0=levels;
 levels=function(g){registerWing(g);$('levels').dataset.w=g.wing;levels0(g);
-  if(g.twists&&!g.lobby)[...$('lv').querySelectorAll('section.chap')].forEach((s,ch)=>{const t=g.twists.filter(t=>t.ch===ch).pop();if(t)s.querySelector('h3').insertAdjacentHTML('afterend',`<p class="twb"><b>新機關</b>${t.title}：${t.desc}</p>`)});
+  if(g.twists&&!g.lobby)[...$('lv').querySelectorAll('section.chap')].forEach(s=>{const ch=+s.dataset.ch,t=g.twists.filter(t=>t.ch===ch).pop();if(t)s.querySelector('h3').insertAdjacentHTML('afterend',`<p class="twb"><b>新機關</b>${t.title}：${t.desc}</p>`)});
   const h=$('lvttl');h.innerHTML=`${g.name}<small>${g.subtitle}</small>`};
 
 /* --- 色盲友善：顏色＋星座符號雙重編碼 --- */
