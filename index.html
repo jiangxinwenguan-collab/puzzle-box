@@ -834,10 +834,11 @@ const blocks={id:'blocks',name:'方塊填滿',color:'#4cc9f0',desc:'把下方的
       }else draw();
     };
     trayEl.addEventListener('pointerup',end);trayEl.addEventListener('pointercancel',end);trayEl.addEventListener('lostpointercapture',()=>{if(drag)end()});
+    const docUp=()=>{if(drag)end()};document.addEventListener('pointerup',docUp);document.addEventListener('pointercancel',docUp);
     draw();
     return{undo(){if(over||!hist.length)return;const h=hist.pop();B=h.B;tray=h.tray;lines=h.lines;used=h.used;ice=h.ice||ice;score=h.score||0;streak=h.streak||0;beep(380);draw()},
       gift(){if(over)return'';const k=tray.findIndex(v=>!v);tray[k<0?0:k]=BOMB();draw();return'炸彈方塊：放下去炸掉 3×3'},
-      destroy(){drag&&drag.el.remove()}};
+      destroy(){document.removeEventListener('pointerup',docUp);document.removeEventListener('pointercancel',docUp);drag&&drag.el.remove()}};
   }};
 
 /* ========== 遊戲：倒水分色 ========== */
