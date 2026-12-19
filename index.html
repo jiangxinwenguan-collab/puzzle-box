@@ -12470,7 +12470,7 @@ GAMES.push(bot);GAMES.push(rail);GAMES.push(fab);GAMES.push(pin);GAMES.push(ring
 /*CW8_END*/
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);GAMES.push(brawl);window.__BRX={brLoad,brSave,brLvCost,BRF,BRSTAR,brSlots,brPow,BRMAP,brFoes};
 home();
-const APP_VER='v85';
+const APP_VER='v86';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
@@ -13138,7 +13138,7 @@ const META=(()=>{
     if(q.k==='wing')return pick(GAMES.filter(g=>g.wing===q.w));
     if(q.k==='meteor')return GAMES.find(g=>g.id===omen().g)||null;
     if(q.k==='endl')return GAMES.find(g=>g.endless)||null;
-    if(q.k==='distinct'||q.k==='chain'){const r0=recentIds(),ex=q.k==='distinct'?(q.ids||[]):r0.slice(0,1),ok=GAMES.filter(g=>!ex.includes(g.id)&&!g.endless);return pick(ok)||pick(GAMES)}
+    if(q.k==='distinct'||q.k==='chain'){const r0=recentIds(),ex=q.k==='distinct'?(q.ids||[]):r0.slice(0,1),td=(S.today&&S.today.ids)||[],ok=GAMES.filter(g=>!ex.includes(g.id)&&!g.endless),fr=ok.filter(g=>!td.includes(g.id));return pick(fr)||pick(ok)||pick(GAMES)}
     const rec=recentIds().map(id=>GAMES.find(g=>g.id===id)).filter(Boolean)[0];
     return rec||pick(GAMES)||null};
   const qRow=q=>{const tg=qTarget(q);return`<div class="${q.ok?'on':''}${tg?' qgo':''}" style="--tc:#7dffcf"${tg?` data-qg="${tg.id}"`:''}><i>${q.ok?'✓':''}</i><span><b>${esc(q.t)}</b><small>${q.ok?'已完成':`進度 ${Math.floor(q.p*10)/10} / ${q.goal}`}</small></span>${tg?`<em>${q.k==='chain'?'去下一款':'去玩'} ›</em>`:''}</div>`};
