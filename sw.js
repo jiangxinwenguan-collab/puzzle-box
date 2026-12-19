@@ -1,6 +1,69 @@
-const C='puzzlebox-v88';
-const FILES=['./','index.html','net.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))));self.skipWaiting()});
+const C='puzzlebox-v89';
+/* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
+   更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
+/*FILES*/const FILES={"index.html":"16d074e719c8",
+ "net.js":"d449c3e8659e",
+ "manifest.webmanifest":"4a38a523fc93",
+ "icon-180.png":"3dfdb1c6d943",
+ "icon-192.png":"ec261cefa90c",
+ "icon-512.png":"beb2aeb4c3b8",
+ "app/01-light-blocks-water.js":"46dff6a3c835",
+ "app/02-knot-match-merge-etc.js":"3d85f60f79ef",
+ "app/03-crowd.js":"5133fe997057",
+ "app/04-hole.js":"8d0df5b2952a",
+ "app/05-draft-plane-paint.js":"e29a79d7c6e1",
+ "app/06-gears-archery-kings.js":"e1fe91173bf6",
+ "app/07-slide-survivor.js":"a056bef69555",
+ "app/08-blast.js":"3fdf6900e73a",
+ "app/09-core.js":"c75a643b062d",
+ "app/10-bag.js":"ef46c043913a",
+ "app/11-bounce.js":"c04654b01da4",
+ "app/12-conveyor-hexdef-sudoku-etc.js":"3b8ed8da38b1",
+ "app/13-mine-link-tiles-etc.js":"7c42f3a799aa",
+ "app/14-bus-hexa-mmk-etc.js":"c535eda02c87",
+ "app/15-serpent-lord.js":"6858b888518a",
+ "app/16-ballx.js":"470ff09f141c",
+ "app/17-core.js":"2e3dd725d158",
+ "app/18-core.js":"619a64c7cabc",
+ "app/19-core.js":"90e1e6567295",
+ "app/20-jinnang.js":"e8890c04f022",
+ "app/21-brawl.js":"16664ab5a222",
+ "app/22-crown-nono-arrow-etc.js":"9e16b850f55c",
+ "app/23-tangram-brew-trio-etc.js":"ec39c024baca",
+ "app/24-pixshot-sand-bubble-etc.js":"0afe7ab72a0c",
+ "app/25-rail-fab-pin.js":"c2e5de8b3a7b",
+ "app/26-ring-fly-roll-etc.js":"4ea1ef0a7860",
+ "app/27-core.js":"ea9be21ebe45",
+ "app/28-core.js":"c259afea7a71",
+ "app/29-core.js":"a953bc0e3663"};/*FILES_END*/
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12);
+const sum=async buf=>hex(await crypto.subtle.digest('SHA-256',buf));
+async function oldCopy(f,v){
+  /* 舊快取裡同一個檔，內容指紋一樣就直接沿用，不重新下載 */
+  for(const k of await caches.keys()){if(k===C)continue;
+    const r=await (await caches.open(k)).match(f);if(!r)continue;
+    const buf=await r.arrayBuffer();
+    if(await sum(buf)===v)return new Response(buf,{headers:r.headers})}
+  return null}
+async function grab(f,v){
+  for(let i=0;i<3;i++){
+    /* 第一次用一般網址；GitHub 剛發布時可能拿到舊檔，指紋對不上就加參數再抓 */
+    const res=await fetch(new Request(i?f+'?t='+Date.now():f,{cache:'reload'}));
+    if(!res.ok)throw new Error(f+' '+res.status);
+    const buf=await res.clone().arrayBuffer();
+    if(await sum(buf)===v)return res;
+    await new Promise(r=>setTimeout(r,1500*(i+1)))}
+  throw new Error(f+' 指紋不符')}
+self.addEventListener('install',e=>{e.waitUntil((async()=>{
+  const c=await caches.open(C);
+  await Promise.all(Object.entries(FILES).map(async([f,v])=>{
+    if(await c.match(f))return;/* 上次裝到一半已抓好的 */
+    const r=await oldCopy(f,v)||await grab(f,v);await c.put(f,r)}));
+})());self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp));return res}).catch(()=>caches.match('index.html'))))});
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
+  /* 首頁網址（…/ 或 …/index.html）一律用快取裡同一份 index.html，不再分開存兩份 */
+  const home=u.pathname===new URL('./',self.registration.scope).pathname;
+  const req=home?'index.html':e.request;
+  e.respondWith(caches.match(req,{ignoreSearch:true}).then(r=>r||fetch(e.request).then(res=>{if(res.ok&&!home){const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp))}return res}).catch(()=>caches.match('index.html'))))});
 self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
