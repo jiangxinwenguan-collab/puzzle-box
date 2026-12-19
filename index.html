@@ -12529,8 +12529,9 @@ const META=(()=>{
     const th=new Date(mon.getTime()+3*DAY),y=th.getFullYear(),j1=new Date(y,0,4),w=1+Math.round(((th-j1)/DAY-3+((j1.getDay()+6)%7))/7);
     return{id:`${y}-W${String(w).padStart(2,'0')}`,start:mon.getTime()}};
   let M={};try{M=JSON.parse(localStorage.getItem(MK)||'{}')||{}}catch(e){M={}}
-  const D0={dust:0,life:0,stage:0,sand:0,pity:0,wE:{},cu:{},fr:{},ach:{},st:{},q:{},wk:{},ch:{c:0,last:'',t:0,ws:[]},boxes:0,title:'',cs:{},uf:{},reb:0,bx:{},lg:{d:'',n:0},sz:{},szh:[],xt:[],fs:{},fk:{}};
+  const D0={dust:0,life:0,stage:0,sand:0,pity:0,wE:{},cu:{},fr:{},ach:{},st:{},q:{},wk:{},ch:{c:0,last:'',t:0,ws:[],got:[],intro:0},boxes:0,title:'',cs:{},uf:{},reb:0,bx:{},lg:{d:'',n:0},sz:{},szh:[],xt:[],fs:{},fk:{}};
   for(const k in D0)if(M[k]===undefined||M[k]===null)M[k]=JSON.parse(JSON.stringify(D0[k]));
+  if(!Array.isArray(M.ch.got))M.ch.got=[];
   const S=M.st;['wins','three','runs','res','maxChain','qd','endlMin','streak','bestStreak','lucky','night','bigday','frag','asm','ups','szSet','szAlb','fkN'].forEach(k=>S[k]=S[k]||0);S.g=S.g||{};S.days=S.days||{};if(M.xp===undefined)M.xp=M.life|0;if(!M.born)M.born=Date.now();
   const sv=()=>{try{localStorage.setItem(MK,JSON.stringify(M))}catch(e){}};
 
@@ -12822,6 +12823,14 @@ const META=(()=>{
     passAdd(20,'login');sv();checkAch(true);toast(`登入禮 第 ${i+1} 天`,LGR[i][0],'#ffd166');beep(784,.1);beep(1047,.16,'sine',.06,.1);return i}
 /*LONG_END*/
 
+  /* 四館共鳴進度：集到哪幾館、還差哪館、下一場該去哪款遊戲（不用連續，同館重複不會清空） */
+  const rgPick=w=>{const gs=GAMES.filter(g=>g.wing===w);return gs.find(g=>g&&!g.endless&&nextLv(g)>=0)||gs.find(g=>!g.endless)||gs[0]||null};
+  function rgInfo(){GAMES.forEach(registerWing);const got=M.ch.got.filter(w=>WING_IDS.includes(w)),miss=WING_IDS.filter(w=>!got.includes(w));
+    const w=miss[0];const tg=w?rgPick(w):null;return{got,miss,w,gid:tg?tg.id:'',gn:tg?tg.name:''}}
+  const rgDots=r=>WING_IDS.map(w=>`<i class="${r.got.includes(w)?'on':''}" style="--c:${WINGS[w].gl}">${WINGS[w].short}</i>`).join('');
+  const rgBar=(r,intro)=>`<div class="mrg"><div class="mrgt"><b>🎼 四館共鳴 ${r.got.length} / ${WING_IDS.length}</b><span>${r.miss.length?'還差：'+r.miss.map(w=>WINGS[w].short).join('、'):''}</span></div><div class="mrgd">${rgDots(r)}</div>${r.gid?`<button class="mrgb" data-rg="${r.gid}">下一場去 ${WINGS[r.w].short}：${esc(r.gn)} ›</button>`:''}${intro?`<small>四個分館各過關一場就共鳴，不用連續、順序隨意，同館重複玩也不會歸零。共鳴那一場星塵 ×1.5，必掉稀有以上奇物。</small>`:''}</div>`;
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rg]');if(!b)return;const g=GAMES.find(x=>x.id===b.dataset.rg);if(g){e.stopPropagation();levels(g)}},true);
+
   /* ---------- 一場結束：計算星塵、連鎖、共鳴、委託、成就 ---------- */
   let run={tok:0,t0:0,done:-1};
   function begin(){run.tok++;run.t0=Date.now()}
@@ -12840,7 +12849,9 @@ const META=(()=>{
     // 連鎖
     let alt=false;if(ch.last!==g.id){ch.c++;if(ch.ws.length&&ch.ws[ch.ws.length-1]!==w)alt=true}
     ch.last=g.id;ch.t=now;ch.ws.push(w);if(ch.ws.length>4)ch.ws=ch.ws.slice(-4);
-    const res=ch.ws.length===4&&new Set(ch.ws).size===4;if(res){ch.ws=[];S.res++}
+    const wasNew=!ch.got.includes(w);if(wasNew)ch.got.push(w);
+    const res=WING_IDS.every(x=>ch.got.includes(x));if(res){ch.got=[];ch.ws=[];S.res++}
+    const rg={first:!ch.intro};ch.intro=1;
     S.maxChain=Math.max(S.maxChain,ch.c);
     // 基本星塵
     let base,why=[];
@@ -12874,7 +12885,7 @@ const META=(()=>{
     const ft=festTok(win&&stars>=3?2:1),lvu=xpAdd(dust+(win?20:5));
     sv();const ach=checkAch(true);
     lbPush(g.id);
-    return{dust,base,why,chain:ch.c,res,alt,drops,qdone,ach,gid:g.id,sz:szd,pp,ft,lvu}}
+    return{rg,dust,base,why,chain:ch.c,res,alt,drops,qdone,ach,gid:g.id,sz:szd,pp,ft,lvu}}
 
   /* ---------- 提示訊息 ---------- */
   const tq=[];let tbusy=false;
@@ -12887,7 +12898,7 @@ const META=(()=>{
   function panel(r){const el=$('orw');if(!el)return;if(!r){el.innerHTML='';return}
     if(r.lose){el.innerHTML=r.before?`<div class="mrl">連鎖 ${r.before} → ${r.after}<small>${hasC('clo11')?'永動擺保護：只扣 1':'失敗會讓連鎖減半，換別款遊戲再接再厲'}</small></div>`:'';return}
     el.innerHTML=`<div class="mrd"><b>✦ 星塵 +${r.dust}</b><small>${r.why.map(esc).join('・')}</small></div>`+
-      (r.res?`<div class="mres">四館共鳴！四個分館連續過關</div>`:'')+
+      (r.res?`<div class="mres">四館共鳴！四個分館都過關了，進度重新開始</div>`:'')+(r.res?'':rgBar(rgInfo(),r.rg&&r.rg.first))+
       `<div class="mrc">${Array.from({length:Math.min(10,Math.max(4,r.chain))},(_,i)=>`<i class="${i<r.chain?'on':''}"></i>`).join('')}<span>連鎖 ${r.chain}${r.chain>=chainCap()?'（已達上限）':''}・下一款換不同遊戲 +1</span></div>`+
       (r.drops.length?`<div class="mdr">${r.drops.map(cuChip).join('')}</div>`:'')+(r.sz&&r.sz.length?`<div class="mdr">${r.sz.map(szChip).join('')}</div>`:'')+(actL().length?`<div class="mq" style="--tc:#ffd166">🧩 有 ${actL().length} 件奇物可以組合或升星<small>到星軌中心「收藏」</small></div>`:'')+
       (r.pp?`<div class="mq">🎟 星軌通行證 +${r.pp.add}・第 ${r.pp.tier} / 50 階${r.pp.got.length?'・解鎖 '+r.pp.got.map(i=>PRW(i)[1]).join(''):''}</div>`:'')+
@@ -12935,6 +12946,9 @@ const META=(()=>{
 .mbars div{font-size:11px;color:#d8cfff}
 .mbars i{display:block;height:7px;border-radius:9px;background:#ffffff1c;margin-top:3px;overflow:hidden}
 .mbars i b{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--c1),var(--c3))}
+.mrg{margin:4px 0 8px;padding:9px 11px;border-radius:14px;background:#ffffff10;box-shadow:0 0 0 1px #ffd98a55 inset}.mrgt{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#f0e6ff}.mrgt b{color:#ffd166}.mrgt span{color:#b9acdf;font-size:12px}
+.mrgd{display:flex;gap:6px;margin:7px 0}.mrgd i{flex:1;text-align:center;font-style:normal;font-size:12px;font-weight:800;padding:5px 0;border-radius:999px;color:#8a7aa8;background:#ffffff0d;box-shadow:0 0 0 1px #ffffff22 inset}.mrgd i.on{color:#1a1030;background:var(--c);box-shadow:0 0 10px var(--c)}
+.mrgb{width:100%;min-height:38px;border-radius:999px;background:#ffd166;color:#4a2600;font-weight:900;font-size:13px}.mrg small{display:block;margin-top:6px;font-size:11.5px;line-height:1.5;color:#cfc2f5}
 .mchips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
 .mchips span{font-size:11.5px;padding:4px 9px;border-radius:999px;background:#ffffff14;box-shadow:0 0 0 1px #ffffff22 inset;color:#f0e6ff}
 .mchips span b{color:#ffd166}
@@ -13035,6 +13049,7 @@ const META=(()=>{
       <div class="mt"><b>星軌復興計畫</b><span>${M.stage>=MAXS?'天文台全部修復！可以重啟星域':`天文台 ${M.stage} / ${MAXS} 階${M.reb?`（第 ${M.reb+1} 輪）`:''}・下一座：${CONS[M.stage]}`}</span></div><div class="dz">✦ ${Math.floor(M.dust)}<small>星塵</small></div></div>
       ${M.stage<MAXS?`<div class="mbars">${WS().map(w=>{const W=WINGS[w],e=M.wE[w]||0;return`<div style="--c1:${W.c1};--c3:${W.gl}">${W.short} ${Math.floor(e)} / ${stE(k)}<i><b style="width:${Math.min(100,e/stE(k)*100).toFixed(1)}%"></b></i></div>`}).join('')}</div>`:''}
       <div class="mchips"><span>🔗 連鎖 <b>${live?ch.c:0}</b></span><span>今日閃耀 <b>${WINGS[om.w].short}</b></span><span>流星 <b>${og?esc(og.name):''}</b></span><span>⭐ Lv <b>${lvl().L}</b> ${lvl().rank}</span><span>🗓 ${SZ().nm} <b>剩 ${SZ().left} 天</b></span><span>🎟 通行證 <b>${passTier(M.sz.pt|0)}/50</b></span><span>📣 <b>${evt().nm}</b></span>${fest()?`<span>${fest().e} <b>${esc(fest().nm)}</b></span>`:''}</div>
+      ${rgBar(rgInfo(),!M.ch.intro)}
       ${lgCan()?`<button class="mlg" id="mlg">🎁 領取登入禮・第 ${(M.lg.n|0)%7+1} 天：${LGR[(M.lg.n|0)%7][0]}</button>`:''}
       <div class="mql">${[...Q.list,Q.week].map((q,i)=>`<div class="${q.ok?'ok':''}"><span>${i===Q.list.length?'【週】':''}${esc(q.t)}</span><i><b style="width:${(q.p/q.goal*100).toFixed(0)}%"></b></i></div>`).join('')}</div>
       <div class="mbtn"><button data-t="main" class="${canRestore()?'hot':''}"><i>🔭</i>${canRestore()?'可修復！':'主線'}</button><button data-t="quest"><i>📜</i>委託</button><button data-t="col" class="${actL().length?'hot':''}"><i>${actL().length?'🧩':'🎁'}</i>${actL().length?'可升級 '+actL().length:'收藏 '+owned()}</button><button data-t="season"><i>🗓</i>季節</button><button data-t="ach"><i>🏅</i>成就</button><button data-t="lb"><i>🏆</i>排行</button></div>`}
@@ -13054,12 +13069,12 @@ const META=(()=>{
       B.innerHTML=`${skySvg(1)}<p class="ds">所有遊戲賺的星塵都會灌進天文台。四個分館的能量都要達標、收藏夠多奇物、再捐出星塵，就能點亮下一座星座。共 5 個星域 60 階，前 12 階每階星塵永久 +4%，之後每階 +1%。全部修完可以重啟星域，換永久星徽。${M.reb?`<br>目前第 ${M.reb+1} 輪：需求 ×${rbM()}、星徽 ${M.reb} 枚（星塵 +${M.reb*10}%）。`:''}</p>`+
         (M.stage<MAXS?`<h4>修復第 ${k} 階：${CONS[k-1]}</h4><div class="mneed">${needs(k).map(([t,ok])=>`<div class="${ok?'ok':''}"><b>${ok?'✓':''}</b>${esc(t)}</div>`).join('')}</div><button class="mgo" id="mrest" ${canRestore()?'':'disabled'}>點亮${CONS[k-1]}</button>`:`<h4>天文台全部修復！</h4><p class="ds">重啟星域：天文台階數和分館能量歸零，下一輪需求再多 50%，但會得到一枚永久星徽（星塵 +10%）。奇物、等級、季節、成就都保留。</p><button class="mgo" id="mreb">重啟星域（進入第 ${(M.reb|0)+2} 輪）</button>`)+
         `<h4>修復獎勵</h4><div class="mperk">${Object.entries(PERK).map(([s,t])=>`<div class="${pk(+s)?'on':''}">第 ${s} 階・${t}</div>`).join('')}</div>
-        <h4>規則</h4><p class="ds">・過關星塵＝星數 ×10＋關卡深度；無盡類看撐多久，破紀錄再加。<br>・<b>連鎖</b>：每換一款不同遊戲過關 +1，每層星塵 +10%（上限 ${chainCap()} 層）；和上一場不同分館再 +10%。失敗會讓連鎖減半，45 分鐘沒玩會歸零。<br>・<b>四館共鳴</b>：連續 4 場勝利剛好跑遍四個分館，該場 ×1.5、必掉稀有以上奇物。<br>・<b>今日閃耀分館</b>星塵 ×1.3、能量 ×2；<b>今日流星</b>遊戲第一場 ×2 並必掉奇物，之後 ×1.25。<br>・奇物以<b>碎片</b>掉落，只會掉該分館的；碎片集滿就能組成奇物。每館有 5 個系列：初代珍藏收齊普通 6 件該館星塵 +10%、全套再 +15%；其他系列每收齊一套該館 +4%。</p>`;
+        <h4>規則</h4><p class="ds">・過關星塵＝星數 ×10＋關卡深度；無盡類看撐多久，破紀錄再加。<br>・<b>連鎖</b>：每換一款不同遊戲過關 +1，每層星塵 +10%（上限 ${chainCap()} 層）；和上一場不同分館再 +10%。失敗會讓連鎖減半，45 分鐘沒玩會歸零。<br>・<b>四館共鳴</b>：四個分館各過關一場就集滿（不用連續、順序隨意、同館重複不會清空），該場 ×1.5、必掉稀有以上奇物，集滿後進度重來。<br>・<b>今日閃耀分館</b>星塵 ×1.3、能量 ×2；<b>今日流星</b>遊戲第一場 ×2 並必掉奇物，之後 ×1.25。<br>・奇物以<b>碎片</b>掉落，只會掉該分館的；碎片集滿就能組成奇物。每館有 5 個系列：初代珍藏收齊普通 6 件該館星塵 +10%、全套再 +15%；其他系列每收齊一套該館 +4%。</p>`;
       const r=$('mrest');if(r)r.onclick=()=>{if(restore())render()};
       const rb=$('mreb');if(rb)rb.onclick=()=>{if(M.stage<MAXS)return;if(!rb.dataset.ok){rb.dataset.ok=1;rb.textContent='再按一次確認重啟';return}M.reb=(M.reb|0)+1;M.stage=0;M.wE={};sv();checkAch();
         toast(`星域重啟！第 ${M.reb+1} 輪`,`得到星徽 ×${M.reb}：星塵永久 +${M.reb*10}%`,'#ffd166');try{FX.confetti(['#ffd166','#fff','#c77dff','#4cc9f0'])}catch(e){}render()}}
     else if(tabNow==='quest'){const Q=M.q;
-      B.innerHTML=`<p class="ds">每天換一批委託，完成就自動領獎：每日 40 星塵＋2 片奇物碎片＋季節貼紙＋通行證 30 點；每週委託 250 星塵＋4 片史詩以上碎片＋稀有以上貼紙＋通行證 150 點。</p><h4>今日委託</h4><div class="mal">${Q.list.map(q=>qRow(q)).join('')}</div><h4>本週委託</h4><div class="mal">${qRow(Q.week)}</div>
+      B.innerHTML=`${rgBar(rgInfo(),true)}<p class="ds">每天換一批委託，完成就自動領獎：每日 40 星塵＋2 片奇物碎片＋季節貼紙＋通行證 30 點；每週委託 250 星塵＋4 片史詩以上碎片＋稀有以上貼紙＋通行證 150 點。</p><h4>今日委託</h4><div class="mal">${Q.list.map(q=>qRow(q)).join('')}</div><h4>本週委託</h4><div class="mal">${qRow(Q.week)}</div>
       <h4>今日星象</h4><div class="mal">${(()=>{const om=omen(),g=GAMES.find(x=>x.id===om.g);return`<div class="on" style="--tc:${WINGS[om.w].gl}"><i>✦</i><span><b>閃耀分館：${WINGS[om.w].name}</b><small>這館的遊戲星塵 ×1.3、天文台能量 ×2</small></span></div><div class="on" style="--tc:#ffd166"><i>☄</i><span><b>流星遊戲：${g?esc(g.name):''}</b><small>今天第一場 ×2 且必掉奇物</small></span><button class="mlvb" data-go="${om.g}" style="padding:7px 12px;border-radius:999px;background:#ffd166;color:#4a2600;font-weight:900">去玩</button></div>`})()}</div>`;
       B.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=GAMES.find(x=>x.id===b.dataset.go);if(g)levels(g)});
       B.querySelectorAll('[data-qg]').forEach(b=>b.onclick=()=>{const g=GAMES.find(x=>x.id===b.dataset.qg);if(g)levels(g)})}
@@ -13119,7 +13134,7 @@ const META=(()=>{
       $('mlbs').onchange=e=>{lbG=e.target.value;drawLb()};drawLb()}}
   /* 委託點了直接跳到對應遊戲：分館委託→該館未通關的遊戲；流星→今日流星遊戲；無盡委託→無盡遊戲；其餘（不限定遊戲）→最近玩的遊戲，沒有就第一款未通關的；四館共鳴不指定遊戲 */
   const qTarget=q=>{const pick=gs=>gs.find(g=>g&&!g.endless&&nextLv(g)>=0)||gs[0];
-    if(q.k==='res')return null;
+    if(q.k==='res'){const x=rgInfo();return x.gid?GAMES.find(g=>g.id===x.gid):null}
     if(q.k==='wing')return pick(GAMES.filter(g=>g.wing===q.w));
     if(q.k==='meteor')return GAMES.find(g=>g.id===omen().g)||null;
     if(q.k==='endl')return GAMES.find(g=>g.endless)||null;
