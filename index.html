@@ -784,7 +784,8 @@ const blocks={id:'blocks',name:'方塊填滿',color:'#4cc9f0',desc:'把下方的
       if(drag.ok)sh.c.forEach(([x,y])=>cellsEl[(gy+y)*N+gx+x].classList.add('pv'));
     }
     trayEl.addEventListener('pointerdown',e=>{
-      const d=e.target.closest('[data-k]');if(!d||over)return;
+      const d=e.target.closest('[data-k]');if(!d||over||e.isPrimary===false)return;
+      document.querySelectorAll('body>.drag').forEach(x=>x.remove());drag=null;cellsEl.forEach(c=>c.classList.remove('pv'));
       const k=+d.dataset.k,p=tray[k];if(!p)return;
       const {cs}=geom(),sh=shp(p);
       const de=document.createElement('div');de.className='drag';
@@ -832,7 +833,7 @@ const blocks={id:'blocks',name:'方塊填滿',color:'#4cc9f0',desc:'把下方的
         else if(!tray.some(v=>v&&(anyFit(shp(v))||(ROT&&!v.bomb&&[1,2,3].some(q=>{let t=shp(v);for(let z=0;z<q;z++)t=rotSh(t);return anyFit(t)}))))){over=true;ui.lose('沒有地方可以放了',`消除了 ${lines} / ${goal} 行`)}
       }else draw();
     };
-    trayEl.addEventListener('pointerup',end);trayEl.addEventListener('pointercancel',end);
+    trayEl.addEventListener('pointerup',end);trayEl.addEventListener('pointercancel',end);trayEl.addEventListener('lostpointercapture',()=>{if(drag)end()});
     draw();
     return{undo(){if(over||!hist.length)return;const h=hist.pop();B=h.B;tray=h.tray;lines=h.lines;used=h.used;ice=h.ice||ice;score=h.score||0;streak=h.streak||0;beep(380);draw()},
       gift(){if(over)return'';const k=tray.findIndex(v=>!v);tray[k<0?0:k]=BOMB();draw();return'炸彈方塊：放下去炸掉 3×3'},
