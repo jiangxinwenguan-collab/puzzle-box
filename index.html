@@ -12470,7 +12470,7 @@ GAMES.push(bot);GAMES.push(rail);GAMES.push(fab);GAMES.push(pin);GAMES.push(ring
 /*CW8_END*/
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);GAMES.push(brawl);window.__BRX={brLoad,brSave,brLvCost,BRF,BRSTAR,brSlots,brPow,BRMAP,brFoes};
 home();
-const APP_VER='v82';
+const APP_VER='v84';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
@@ -12914,16 +12914,16 @@ const META=(()=>{
   const pid=()=>{const s=netS();if(!/^[a-z0-9]{12}$/.test(s.pid||'')){s.pid=Array.from({length:12},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random()*36)]).join('');try{localStorage.setItem('puzzlebox.net',JSON.stringify(s))}catch(e){}}return s.pid};
   const myName=()=>String(netS().nm||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,8);
   const setName=n=>{const s=netS();s.nm=String(n||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,8);try{localStorage.setItem('puzzlebox.net',JSON.stringify(s))}catch(e){}};
-  const lbT={},lbQ=new Set();let lbTm=0;const LB={on:null,cache:{}};
-  function lbPush(gid){lbQ.add(gid);lbQ.add('all');clearTimeout(lbTm);lbTm=setTimeout(lbFlush,2500)}
+  const myAv=()=>{try{const a=window.AV&&window.AV.mine();return a?{a}:{}}catch(e){return{}}};const lbT={},lbQ=new Set();let lbTm=0;const LB={on:null,cache:{}};
+  function lbPush(gid){lbQ.add(gid);lbQ.add('all');lbQ.add('prof');clearTimeout(lbTm);lbTm=setTimeout(lbFlush,2500)}
   async function lbFlush(){if(!navigator.onLine)return;const wk=M.wk.id;if(!wk)return;const nm=myName()||'神秘玩家',tt=title();
-    for(const gid of[...lbQ]){if(Date.now()-(lbT[gid]||0)<25e3){clearTimeout(lbTm);lbTm=setTimeout(lbFlush,26e3);continue}
+    for(const gid of[...lbQ]){if(gid==='prof'){lbQ.delete(gid);try{await profPush()}catch(e){}continue}if(Date.now()-(lbT[gid]||0)<25e3){clearTimeout(lbTm);lbTm=setTimeout(lbFlush,26e3);continue}
       lbQ.delete(gid);lbT[gid]=Date.now();const s=gid==='all'?M.wk.all:(M.wk.g[gid]|0);if(!s)continue;
-      try{const r=await fetch(`${LBU()}/lb/${wk}/${gid}/${pid()}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:nm,s:Math.min(s,gid==='all'?200000:50000),ti:tt.slice(0,8),t:{'.sv':'timestamp'}})});LB.on=r.ok}catch(e){LB.on=false}}}
+      try{const r=await fetch(`${LBU()}/lb/${wk}/${gid}/${pid()}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({n:nm,s:Math.min(s,gid==='all'?200000:50000),ti:tt.slice(0,8),t:{'.sv':'timestamp'}},myAv()))});LB.on=r.ok}catch(e){LB.on=false}}}
   async function lbGet(gid){const wk=wkInfo().id,k=wk+'/'+gid;
     try{const r=await fetch(`${LBU()}/lb/${wk}/${gid}.json?orderBy=${encodeURIComponent('"s"')}&limitToLast=50`,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json()||{};
       let ban={};try{ban=await fetch(`${LBU()}/ban.json`,{cache:'no-store'}).then(r=>r.ok?r.json():{})||{}}catch(e){}
-      LB.on=true;return LB.cache[k]=Object.entries(j).filter(([id])=>!ban[id]).map(([id,v])=>({id,n:String(v.n||'玩家').slice(0,8),s:v.s|0,ti:String(v.ti||'').slice(0,8),me:id===pid()}))}
+      LB.on=true;return LB.cache[k]=Object.entries(j).filter(([id])=>!ban[id]).map(([id,v])=>({id,n:String(v.n||'玩家').slice(0,8),s:v.s|0,ti:String(v.ti||'').slice(0,8),a:v.a&&typeof v.a==='object'?v.a:null,me:id===pid()}))}
     catch(e){LB.on=false;return null}}
   const BOTS=['觀星貓','銅齒輪','月光藥師','沙盤騎士','流星郵差','琉璃狐','發條鴞','極光旅人','夜航員','泡泡博士','星砂小鬼','黃銅鷹'];
   function bots(gid){const W=wkInfo(),f=Math.min(1,(Date.now()-W.start)/(7*DAY)*1.15),base=gid==='all'?2600:260;
@@ -13129,7 +13129,7 @@ const META=(()=>{
     else if(tabNow==='lb'){const opts=[['all','總榜（全部遊戲）'],...GAMES.map(g=>[g.id,g.name])];
       B.innerHTML=`<div class="mname"><span class="mnmv">👤 ${esc(myName()||'尚未取暱稱')}<small>${esc(title())}</small></span><button id="mnmok">改暱稱</button></div>
         <select class="mlbsel" id="mlbs">${opts.map(([v,n])=>`<option value="${v}" ${v===lbG?'selected':''}>${esc(n)}</option>`).join('')}</select>
-        <p class="ds" id="mlbn">本週（${wkInfo().id}，每週一重置）比的是在這款遊戲賺到的星塵。載入中…</p><div class="mlb" id="mlbl"></div>`;
+        <p class="ds" id="mlbn">本週（${wkInfo().id}，每週一重置）比的是在這款遊戲賺到的星塵。載入中…</p><button class="mlbme" id="mlbme">🪪 看我的名片・編輯展示櫃</button><p class="ds" style="margin-top:4px">點任何一位玩家，就能看他的名片、各款成績跟你的差距，還能一鍵挑戰他的影子。</p><div class="mlb" id="mlbl"></div>`;
       $('mnmok').onclick=()=>askName(false);
       $('mlbs').onchange=e=>{lbG=e.target.value;drawLb()};drawLb()}}
   /* 委託點了直接跳到對應遊戲：分館委託→該館未通關的遊戲；流星→今日流星遊戲；無盡委託→無盡遊戲；其餘（不限定遊戲）→最近玩的遊戲，沒有就第一款未通關的；四館共鳴不指定遊戲 */
@@ -13145,7 +13145,7 @@ const META=(()=>{
   async function drawLb(){const g=lbG,l=$('mlbl');if(!l)return;const pre=LB.cache[wkInfo().id+'/'+g];l.innerHTML=lbRows(board(g,pre||null));
     const on=await lbGet(g);if(lbG!==g||!$('mlbl'))return;$('mlbl').innerHTML=lbRows(board(g,on));
     $('mlbn').textContent=on?`本週（${wkInfo().id}）全球排行：比的是在${g==='all'?'所有遊戲':'這款遊戲'}賺到的星塵，每週一重置。`:`目前連不上全球排行，先跟星軌電腦對手比（他們的分數會隨著這週慢慢變高）。連上網後成績會自動上傳。`}
-  const lbRows=L=>L.slice(0,40).map((x,i)=>`<div class="${x.me?'me':''}"><b>${i+1}</b><span>${esc(x.n)}${x.me?'（你）':''}<small>${esc(x.ti||'')}</small></span><em>✦ ${x.s}</em></div>`).join('');
+  const lbRows=L=>{lbLast=L.slice(0,40);const AVM=window.__LBAV||(window.__LBAV={});lbLast.forEach(x=>{if(x.a)AVM[x.id]=x.a});return lbLast.map((x,i)=>`<div class="${x.me?'me':''}" data-pi="${i}" data-pid="${esc(x.id)}"><b>${i+1}</b><span>${esc(x.n)}${x.me?'（你）':''}<small>${esc(x.ti||'')}</small></span><em>✦ ${x.s}</em></div>`).join('')};
 
   /* ---------- 暱稱：第一次進遊戲就要取，全合輯（排行榜、星蛇、好友房、影子賽）共用 ---------- */
   document.body.insertAdjacentHTML('beforeend',`<div id="mnmov"><div class="mnmc"><div class="mnmi">✦</div><h2 id="mnmt">歡迎來到星軌奇工坊</h2><p id="mnmd">先取一個暱稱，排行榜、星蛇對戰、好友房間都會用這個名字。</p><input id="mnmin" maxlength="8" placeholder="暱稱（1～8 個字）" autocomplete="nickname"><p class="mnme" id="mnme"></p><button id="mnmgo" class="mgo">開始冒險</button><button id="mnmx" class="mnmx">取消</button></div></div>`);
@@ -13188,6 +13188,187 @@ const META=(()=>{
   setTimeout(()=>checkAch(true),0);
   if(!myName())setTimeout(()=>askName(true),600);
   window.addEventListener('online',()=>{lbQ.add('all');lbFlush()});
+  /*PROF_START*/
+  /* ---------- v84 玩家資料頁：排行榜點人看名片（得意之作、展示櫃、紙娃娃、最常玩、徽章、動態、一鍵挑戰） ---------- */
+  const PK='puzzlebox.prof';let PF={};try{PF=JSON.parse(localStorage.getItem(PK)||'{}')||{}}catch(e){PF={}}
+  PF.g=PF.g||{};PF.feed=Array.isArray(PF.feed)?PF.feed:[];PF.show=Array.isArray(PF.show)?PF.show:[];PF.snap=PF.snap||null;
+  const pfSv=()=>{try{localStorage.setItem(PK,JSON.stringify(PF))}catch(e){}};
+  const pg=id=>PF.g[id]||(PF.g[id]={});
+  /* 最快通關存成 q=99999-秒×10（雲端同步合併時數字取大＝取最快） */
+  const ftOf=o=>o&&o.q>0?Math.round((99999-o.q))/10:0;
+  const fmtT=s=>!s?'—':s<60?`${s.toFixed(s<10?1:0)} 秒`:s<3600?`${Math.floor(s/60)} 分 ${Math.round(s%60)} 秒`:`${Math.floor(s/3600)} 時 ${Math.round(s%3600/60)} 分`;
+  const fmtH=s=>!s?'0 分':s<3600?`${Math.max(1,Math.round(s/60))} 分`:`${(s/3600).toFixed(s<36000?1:0)} 小時`;
+  const ago=t=>{const d=(Date.now()-t)/1000;return d<90?'剛剛':d<3600?`${Math.round(d/60)} 分鐘前`:d<86400?`${Math.round(d/3600)} 小時前`:d<172800?'昨天':`${Math.round(d/86400)} 天前`};
+  const feedAdd=txt=>{PF.feed.unshift([Date.now(),String(txt).slice(0,40)]);PF.feed=PF.feed.slice(0,14);pfSv()};
+  const GM=id=>GAMES.find(g=>g.id===id);
+  const hiOf=g=>{if(!g||g.endless)return 0;const b=save[g.id]||{};let h=0;for(const k in b)if(/^\d+$/.test(k))h=Math.max(h,+k+1);return h};
+  /* 遊玩時間：在遊戲畫面、沒暫停、App 在前景時每 5 秒累加 */
+  let ptDirty=0;
+  setInterval(()=>{if(!curG||PAUSED||document.visibilityState!=='visible'||!$('play').classList.contains('on')||$('ov').classList.contains('on'))return;
+    const o=pg(curG.id);o.pt=(o.pt|0)+5;if(++ptDirty>=6){ptDirty=0;pfSv()}},5000);
+  /* 每場的時間與星塵 */
+  let pfT0=Date.now(),pfDone=0;
+  const P1=play;play=function(g,n){pfT0=Date.now();pfDone=0;P1(g,n);chipShow()};
+  function pfEnd(win,life0){if(pfDone)return;pfDone=1;const g=curG;if(!g)return;const o=pg(g.id),sec=(Date.now()-pfT0)/1000,dust=Math.max(0,Math.round(M.life-life0));
+    const nm=g.name,rec=[];
+    if(dust>(o.bs|0)&&dust>0){if(o.bs)rec.push(`${nm}單場星塵新紀錄 ✦${dust}`);o.bs=dust}
+    if(g.endless&&sec>(o.ls|0)){o.ls=Math.round(sec)}
+    if(win&&!g.endless&&sec>=1){const q=Math.round(99999-sec*10);if(q>(o.q|0)){if(o.q)rec.push(`${nm}最快通關 ${fmtT(sec)}`);o.q=q;o.fn=curN}}
+    if(win&&!g.endless){const h=curN+1;if(h>(o.hi|0)){if(h>=10&&h%10===0)rec.push(`${nm}打到第 ${h} 關`);o.hi=h}}
+    rec.slice(0,1).forEach(feedAdd);pfSv();pfSnap();chEnd(win,sec,dust);lbPush('prof')}
+  {const W1=ui.win,L1=ui.lose;
+    ui.win=function(s,text){const l0=M.life;W1.call(ui,s,text);try{pfEnd(true,l0)}catch(e){}};
+    ui.lose=function(t,x){const l0=M.life;L1.call(ui,t,x);try{pfEnd(false,l0)}catch(e){}}}
+  /* 最近動態：比對上次快照，自動記下升級、天文台、收藏、成就 */
+  function pfSnap(){const L=lvl().L,own=CUR.filter(c=>hasC(c.id)).map(c=>c.id),ach=ACH.filter(a=>M.ach[a.id]).map(a=>a.id);
+    const s=PF.snap;PF.snap={L,st:M.stage,own:own.length,ach:ach.length,reb:M.reb|0};
+    if(!s){pfSv();return}
+    if(M.stage>s.st)feedAdd(`點亮天文台第 ${M.stage} 階：${CONS[M.stage-1]}`);
+    if((M.reb|0)>(s.reb|0))feedAdd(`重啟星域，進入第 ${(M.reb|0)+1} 輪`);
+    if(L>s.L)feedAdd(`升到 Lv ${L}（${lvl().rank}）`);
+    if(own.length>s.own){const nw=CUR.filter(c=>hasC(c.id)).sort((a,b)=>b.r-a.r)[0];const best=CUR.filter(c=>hasC(c.id)&&c.r>=2).slice(-1)[0];feedAdd(`收藏 +${own.length-s.own}（共 ${own.length} 件）${best?'・'+best.e+best.n:''}`)}
+    if(ach.length>s.ach){const a=ACH.filter(a=>M.ach[a.id]).sort((x,y)=>M.ach[y.id]-M.ach[x.id])[0];if(a)feedAdd(`達成成就「${a.n}」`)}
+    pfSv()}
+  setTimeout(()=>{try{pfSnap()}catch(e){}},1500);
+  /* 展示櫃：自己挑 3 件；沒挑就自動放最稀有、星最高的 */
+  const showList=()=>{let L=PF.show.filter(id=>CURM[id]&&hasC(id));if(L.length<3){const auto=CUR.filter(c=>hasC(c.id)&&!L.includes(c.id)).sort((a,b)=>b.r-a.r||starOf(b)-starOf(a));L=L.concat(auto.slice(0,3-L.length).map(c=>c.id))}return L.slice(0,3)};
+  /* 徽章：成就裡等級最高、最新的 8 個 */
+  const badgeIds=()=>ACH.filter(a=>M.ach[a.id]).sort((a,b)=>b.tier-a.tier||M.ach[b.id]-M.ach[a.id]).slice(0,8).map(a=>a.id);
+  /* 我的資料（也是上傳的內容） */
+  function myProf(){const L=lvl(),g={};
+    GAMES.forEach(x=>{const o=PF.g[x.id]||{},f=(S.g[x.id]&&S.g[x.id].f)|0,hi=Math.max(hiOf(x),o.hi|0);
+      if(!f&&!hi&&!o.pt&&!o.bs)return;g[x.id]=[hi,ftOf(o),o.fn|0,o.bs|0,o.pt|0,f,o.ls|0]});
+    let av=null;try{av=window.AV?window.AV.mine():null}catch(e){}
+    return{v:1,L:L.L,rk:L.rank,ti:title(),av,st:M.stage|0,reb:M.reb|0,own:CUR.filter(c=>hasC(c.id)).length,tot:CUR.length,
+      ap:pts(),an:ACH.filter(a=>M.ach[a.id]).length,sk:S.streak|0,bsk:S.bestStreak|0,wins:S.wins|0,
+      show:showList().map(id=>[id,starOf(CURM[id])]),bd:badgeIds(),g,feed:PF.feed.slice(0,8),born:M.born|0}}
+  let pfLast=0,pfSig='';
+  async function profPush(){if(!navigator.onLine)return;const wk=M.wk.id;if(!wk)return;const p=myProf(),sig=JSON.stringify(p);
+    if(sig===pfSig||Date.now()-pfLast<60e3)return;pfLast=Date.now();
+    try{const r=await fetch(`${LBU()}/lb/${wk}/prof/${pid()}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:myName()||'神秘玩家',s:0,ti:title().slice(0,8),t:{'.sv':'timestamp'},p})});if(r.ok)pfSig=sig}catch(e){}}
+  /* 電腦對手也有一張固定的名片 */
+  function botProf(x){const h=hsh('bp'+x.n);let z=h;const r=()=>{z=Math.imul(z^z>>>15,2246822507)+0x6b43a9b5>>>0;return(z%10000)/10000};
+    const pool=GAMES.slice().sort(()=>r()-.5).slice(0,5+Math.floor(r()*5)),g={};
+    pool.forEach((x2,i)=>{const hi=x2.endless?0:5+Math.floor(r()*(60-i*5));g[x2.id]=[hi,x2.endless?0:Math.round((18+r()*120)*10)/10,Math.max(0,hi-1),Math.round(30+r()*90),Math.round((1800+r()*36000)/(i+1)),Math.round(8+r()*80/(i+1)),x2.endless?Math.round(60+r()*400):0]});
+    const own=CUR.filter((c,i)=>r()<.35);const L2=8+Math.floor(r()*40);
+    return{v:1,bot:1,L:L2,rk:'電腦對手',ti:x.ti||'電腦對手',st:Math.floor(r()*14),own:own.length,tot:CUR.length,ap:Math.round(200+r()*1200),an:Math.round(15+r()*60),sk:1+Math.floor(r()*9),bsk:5+Math.floor(r()*30),
+      show:own.sort((a,b)=>b.r-a.r).slice(0,3).map(c=>[c.id,1+Math.floor(r()*3)]),bd:ACH.filter(()=>r()<.12).sort((a,b)=>b.tier-a.tier).slice(0,6).map(a=>a.id),g,
+      feed:[[Date.now()-r()*7e6,`點亮天文台第 ${1+Math.floor(r()*12)} 階`],[Date.now()-8e6-r()*6e7,`升到 Lv ${L2}`]]}}
+  const PC={};
+  async function getProf(x){if(x.me)return myProf();if(x.bot)return botProf(x);if(PC[x.id]&&Date.now()-PC[x.id].t<120e3)return PC[x.id].p;
+    try{const r=await fetch(`${LBU()}/lb/${wkInfo().id}/prof/${x.id}.json`,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();const p=j&&j.p&&typeof j.p==='object'?j.p:null;PC[x.id]={t:Date.now(),p};return p}catch(e){return undefined}}
+  /* ---------- 一鍵挑戰：開同一關，跟對方的成績（影子）比 ---------- */
+  let CH=null;
+  function chipShow(){let c=$('pfch');if(!CH||!curG||curG.id!==CH.gid){if(c)c.remove();if(CH&&curG&&curG.id!==CH.gid)CH=null;return}
+    if(!c){c=document.createElement('div');c.id='pfch';document.body.appendChild(c)}
+    c.innerHTML=`👻 挑戰 <b>${esc(CH.n)}</b> 的影子：${CH.ft&&!curG.endless?`⏱ ${fmtT(CH.ft)}・`:''}✦ ${CH.bs}`}
+  function chEnd(win,sec,dust){if(!CH||!curG||curG.id!==CH.gid)return;const c=CH,g=curG;CH=null;const ch=$('pfch');if(ch)ch.remove();
+    let ok,line;
+    if(!g.endless&&c.ft&&c.n0===curN){ok=win&&sec<c.ft;line=win?(ok?`比 ${c.n} 快了 ${fmtT(c.ft-sec)}！`:`還差 ${fmtT(sec-c.ft)} 就追上 ${c.n}`):`${c.n} 的影子先到終點了`}
+    else{ok=dust>c.bs;line=ok?`星塵 ✦${dust} 贏過 ${c.n} 的 ✦${c.bs}！`:`星塵 ✦${dust}，${c.n} 是 ✦${c.bs}，再加油`}
+    if(ok)feedAdd(`在${g.name}挑戰贏了 ${c.n}`);
+    setTimeout(()=>{const op=$('op');if(op)op.textContent+=`・👻 ${line}`;try{JOY.pop(ok?'挑戰成功！':'挑戰失敗',ok?'#ffd166':'#c9b8ff',line)}catch(e){}if(ok)try{FX.confetti(['#ffd166','#fff','#c77dff'])}catch(e){}},700)}
+  function challenge(x,gid,row){const g=GM(gid);if(!g)return;const [hi,ft,fn,bs]=row;
+    CH={gid,n:x.n,ft:ft||0,bs:bs|0,n0:g.endless?-1:(ft?fn:Math.max(0,hi-1))};pfClose();
+    if(g.endless){levels(g);toast(`挑戰 ${x.n} 的影子`,`在這場賺到超過 ✦${bs|0} 星塵就贏`,'#c77dff')}else play(g,CH.n0)}
+  /* ---------- 名片畫面 ---------- */
+  document.head.insertAdjacentHTML('beforeend',`<style id="pfcss">
+#pfov{position:fixed;inset:0;z-index:88;display:none;background:#07051a;overflow-y:auto;-webkit-overflow-scrolling:touch;bottom:calc(0px - var(--gapb,0px))!important}
+#pfov.on{display:block}
+.pfc{max-width:460px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(30px + env(safe-area-inset-bottom));color:#efe6ff;animation:up .22s ease-out}
+.pfx{position:sticky;top:6px;float:right;width:38px;height:38px;border-radius:50%;border:0;background:#2a1f5a;color:#ffe9b8;font-size:20px;box-shadow:0 0 0 1.5px #ffd98a88;z-index:2}
+.pfh{display:flex;gap:14px;align-items:center;padding:16px;border-radius:22px;background:radial-gradient(120% 90% at 85% 0%,#4b2fa0,#1d1450 60%,#120c34);box-shadow:0 0 0 2px #ffd98a,0 0 0 4px #7a4a0e,0 12px 30px #0008}
+.pfh canvas{width:96px;height:144px;image-rendering:pixelated;flex:none;border-radius:16px;background:radial-gradient(circle at 50% 70%,#ffd98a33,#0000 65%)}
+.pfh h2{margin:0;font-size:22px;color:#ffe9b8}.pfh .pft{display:inline-block;margin:4px 0;padding:2px 10px;border-radius:99px;background:#ffd16622;color:#ffd166;font-size:12px;font-weight:800}
+.pfh .pfl{font-size:13px;color:#cfc2f5;line-height:1.55}.pfh .pfl b{color:#fff}
+.pfs{margin-top:14px;padding:12px;border-radius:18px;background:#160f3c;box-shadow:0 0 0 1.5px #ffffff14 inset}
+.pfs h3{margin:0 0 8px;font-size:15px;color:#ffe9b8;display:flex;align-items:center;gap:6px}.pfs h3 small{margin-left:auto;font-size:11px;color:#b9acdf;font-weight:400}
+.pfst{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}.pfst div{padding:8px 4px;border-radius:12px;background:#ffffff0d;text-align:center;font-size:11px;color:#b9acdf}.pfst b{display:block;font-size:17px;color:#fff}
+.pfcase{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pfcase div{padding:10px 4px 8px;border-radius:14px;text-align:center;background:linear-gradient(#ffffff10,#ffffff04);box-shadow:0 0 0 2px var(--rc) inset,0 0 16px -4px var(--rc)}
+.pfcase i{display:block;font-style:normal;font-size:34px;line-height:1.2}.pfcase b{display:block;font-size:12px;margin-top:2px}.pfcase small{font-size:11px;color:var(--rc)}.pfcase .em{opacity:.4;box-shadow:0 0 0 1.5px #ffffff22 inset}
+.pfgm{display:flex;flex-direction:column;gap:6px}
+.pfgr{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:9px 11px;border-radius:13px;background:#ffffff0b;border:0;color:inherit;text-align:left;font:inherit;box-shadow:inset 4px 0 0 var(--gc)}
+.pfgr>b{font-size:14px}.pfgr>em{font-style:normal;font-size:12px;font-weight:800;color:#ffd166;align-self:center;padding:5px 10px;border-radius:99px;background:#ffd16622}
+.pfcl{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:5px;margin-top:4px}.pfcl span{padding:5px 8px;border-radius:9px;background:#00000033;line-height:1.3}.pfcl small{display:block;font-size:10.5px;color:#b9acdf}.pfcl b{font-size:14px;color:#fff}.pfcl u{display:block;text-decoration:none;font-size:11px;color:#cfc2f5}.pfgr i{font-style:normal}.pfgr .up{color:#7dffcf}.pfgr .dn{color:#ff9fb2}
+.pfmore{width:100%;margin-top:6px;padding:8px;border:0;border-radius:12px;background:#ffffff10;color:#cfc2f5;font:inherit;font-size:13px}
+.pftop{display:flex;flex-direction:column;gap:6px}.pftop div{display:flex;align-items:center;gap:8px;font-size:13px}.pftop i{font-style:normal;width:22px;text-align:center;font-weight:900;color:#ffd166}
+.pftop span{flex:1;min-width:0}.pftop u{display:block;height:6px;border-radius:9px;background:var(--gc);margin-top:3px;text-decoration:none}.pftop em{font-style:normal;color:#ffe9b8;font-weight:800;font-size:12px}
+.pfbd{display:flex;flex-wrap:wrap;gap:6px}.pfbd span{padding:5px 10px;border-radius:99px;font-size:12px;background:#ffffff0d;box-shadow:0 0 0 1.5px var(--tc) inset;color:#fff}.pfbd span small{color:var(--tc);margin-right:4px;font-weight:900}
+.pffd div{display:flex;gap:8px;font-size:13px;padding:6px 0;border-bottom:1px dashed #ffffff14}.pffd div:last-child{border:0}.pffd small{margin-left:auto;flex:none;color:#b9acdf;font-size:11px}
+.pfnote{font-size:12px;color:#b9acdf;margin:6px 0 0;line-height:1.5}
+.pfpick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-height:300px;overflow-y:auto}.pfpick button{padding:6px 2px;border:0;border-radius:12px;background:#ffffff0b;color:#fff;font-size:24px;box-shadow:0 0 0 1.5px var(--rc) inset;opacity:.6}.pfpick button.on{opacity:1;background:#ffd16633;box-shadow:0 0 0 2.5px #ffd166 inset}.pfpick button small{display:block;font-size:9.5px;color:#cfc2f5}
+.mlb div[data-pi]{cursor:pointer}.mlb div[data-pi]:active{transform:scale(.98)}
+.mlbme{display:block;width:100%;margin:8px 0 2px;padding:10px;border:0;border-radius:14px;background:linear-gradient(90deg,#7a4dff,#c77dff);color:#fff;font:inherit;font-weight:800}
+#pfch{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 58px);z-index:40;padding:6px 14px;border-radius:99px;background:#1d1450ee;color:#efe6ff;font-size:12.5px;box-shadow:0 0 0 1.5px #c77dff,0 6px 18px #0008;white-space:nowrap;pointer-events:none}
+#pfch b{color:#ffd166}
+body:not(:has(#play.on)) #pfch{display:none}
+</style>`);
+  document.body.insertAdjacentHTML('beforeend','<div id="pfov"><div class="pfc" id="pfc"></div></div>');
+  function pfClose(){$('pfov').classList.remove('on')}
+  $('pfov').addEventListener('click',e=>{if(e.target.id==='pfov')pfClose()});
+  const avCanvas=(a,seed)=>{const cv=document.createElement('canvas');cv.width=96;cv.height=144;try{const A=window.AV;const sp=A.sprite(a?A.norm(a):A.rand(seed,0),'idle',0);const x=cv.getContext('2d');x.imageSmoothingEnabled=false;
+      const k=Math.min(96/sp.width,144/sp.height);x.drawImage(sp,(96-sp.width*k)/2,144-sp.height*k,sp.width*k,sp.height*k)}catch(e){}return cv};
+  const num=v=>Math.max(0,+v||0);
+  function diffTag(a,b,lowWin){if(!a||!b||a===b)return'';const up=lowWin?b<a:b>a;return` <i class="${up?'up':'dn'}">${up?'▲':'▼'}</i>`}
+  let pfAll=false;
+  async function openProf(x){pfAll=false;const C=$('pfc');C.innerHTML='<p class="pfnote" style="text-align:center;margin-top:40vh">載入名片中…</p>';$('pfov').classList.add('on');$('pfov').scrollTop=0;beep(700,.06);
+    const p=await getProf(x);if(!$('pfov').classList.contains('on'))return;drawProf(x,p)}
+  function drawProf(x,p){const C=$('pfc'),me=!!x.me;
+    if(!p){C.innerHTML=`<button class="pfx" id="pfx">✕</button><div class="pfh"><span id="pfav"></span><div><h2>${esc(x.n)}</h2><span class="pft">${esc(x.ti||'')}</span><div class="pfl">本週星塵 <b>✦ ${x.s|0}</b></div></div></div>
+      <p class="pfnote" style="margin-top:14px">${p===undefined?'現在連不上網，看不到這位玩家的名片。':'這位玩家還沒更新到有名片的版本，等他下次玩過一場就會出現。'}</p>`;
+      $('pfav').replaceWith(avCanvas(null,'lb|'+x.n));$('pfx').onclick=pfClose;return}
+    const mine=myProf(),gs=Object.entries(p.g||{}).filter(([id,r])=>GM(id)&&Array.isArray(r)).map(([id,r])=>[id,r.map(num)]);
+    /* 得意之作：先排有紀錄、分數高的 */
+    gs.sort((a,b)=>(b[1][3]-a[1][3])||(b[1][0]-a[1][0]));
+    const gRow=([id,r])=>{const g=GM(id),m=mine.g[id]||[0,0,0,0,0,0,0];const [hi,ft,fn,bs,pt,f,ls]=r;
+      const bits=[],cell=(k,v,mv,d)=>`<span><small>${k}</small><b>${v}</b>${me?'':`<u>你 ${mv}${d}</u>`}</span>`;
+      if(hi)bits.push(cell('最高關卡',`第 ${hi} 關`,m[0]?`第 ${m[0]} 關`:'—',diffTag(hi,m[0])));
+      if(ft)bits.push(cell(`最快通關・第 ${fn+1} 關`,fmtT(ft),m[1]?fmtT(m[1]):'—',diffTag(ft,m[1],1)));
+      if(ls)bits.push(cell('最久撐',fmtT(ls),m[6]?fmtT(m[6]):'—',diffTag(ls,m[6])));
+      bits.push(cell('單場最高星塵',`✦ ${bs}`,`✦ ${m[3]||0}`,diffTag(bs,m[3])));
+      return`<button class="pfgr" data-cg="${esc(id)}" style="--gc:${esc(g.color||'#c77dff')}"><b>${esc(g.name)}</b><em>${me?'再玩':'👻 挑戰'}</em><div class="pfcl">${bits.join('')}</div></button>`};
+    const top=gs.slice().sort((a,b)=>b[1][4]-a[1][4]||b[1][5]-a[1][5]).slice(0,3),tmax=Math.max(1,...top.map(t=>t[1][4]||t[1][5]));
+    const wsum={};gs.forEach(([id,r])=>{const g=GM(id);if(g&&g.wing)wsum[g.wing]=(wsum[g.wing]||0)+(r[4]||r[5]*60)});const fw=Object.entries(wsum).sort((a,b)=>b[1]-a[1])[0];
+    const totPt=gs.reduce((a,[,r])=>a+r[4],0);
+    const show=(p.show||[]).filter(s=>Array.isArray(s)&&CURM[s[0]]).slice(0,3);
+    const bd=(p.bd||[]).map(id=>ACH.find(a=>a.id===id)).filter(Boolean);
+    const feed=(p.feed||[]).filter(f=>Array.isArray(f)).slice(0,8);
+    const n=esc(x.n);
+    C.innerHTML=`<button class="pfx" id="pfx">✕</button>
+      <div class="pfh"><span id="pfav"></span><div><h2>${n}${me?'<small style="font-size:13px;color:#cfc2f5">（你）</small>':''}</h2><span class="pft">${esc(p.ti||x.ti||'')}</span>
+        <div class="pfl">Lv <b>${num(p.L)}</b>・${esc(p.rk||'')}<br>天文台第 <b>${num(p.st)}</b> 階${p.reb?`・第 ${num(p.reb)+1} 輪`:''}<br>本週星塵 <b>✦ ${x.s|0}</b></div></div></div>
+      <div class="pfst"><div><b>${num(p.own)}</b>收藏 / ${num(p.tot)}</div><div><b>${num(p.an)}</b>成就</div><div><b>${num(p.sk)}</b>連續天數</div><div><b>${fmtH(totPt).replace(' ','')}</b>總遊玩</div></div>
+      <div class="pfs"><h3>🏆 收藏展示櫃${me?'<small><button class="pfmore" id="pfed" style="width:auto;margin:0;padding:3px 10px">編輯</button></small>':''}</h3>
+        <div class="pfcase">${[0,1,2].map(i=>{const s=show[i];if(!s)return'<div class="em"><i>？</i><b>空位</b><small>&nbsp;</small></div>';const c=CURM[s[0]],st=Math.max(1,Math.min(5,num(s[1])));return`<div style="--rc:${RAR[c.r][1]}"><i>${c.e}</i><b>${esc(c.n)}</b><small>${RAR[c.r][0]}・${'★'.repeat(st)}</small></div>`}).join('')}</div>
+        <div id="pfpk"></div></div>
+      <div class="pfs"><h3>⭐ 得意之作<small>${me?'點一款直接再玩':'點一款跟他的影子比'}</small></h3><div class="pfgm" id="pfgm">${gs.length?gs.slice(0,5).map(gRow).join(''):'<p class="pfnote">還沒有紀錄。</p>'}</div>
+        ${gs.length>5?`<button class="pfmore" id="pfall">看全部 ${gs.length} 款</button>`:''}
+        ${me?'':'<p class="pfnote">「你」那行是你的成績：▲ 代表你比他好、▼ 代表他領先。</p>'}</div>
+      <div class="pfs"><h3>🎮 最常玩${fw?`<small>偏好${esc((WINGS[fw[0]]||{}).short||'')}</small>`:''}</h3><div class="pftop">${top.length?top.map(([id,r],i)=>{const g=GM(id);return`<div><i>${i+1}</i><span>${esc(g.name)}<u style="--gc:${esc(g.color||'#c77dff')};width:${Math.max(6,Math.round((r[4]||r[5])/tmax*100))}%"></u></span><em>${r[4]?fmtH(r[4]):r[5]+' 場'}</em></div>`}).join(''):'<p class="pfnote">還沒有紀錄。</p>'}</div></div>
+      <div class="pfs"><h3>🎖️ 成就徽章<small>${num(p.ap)} 點・最長連續 ${num(p.bsk)} 天</small></h3><div class="pfbd">${[
+        num(p.bsk)>=7?`<span style="--tc:#7dffcf"><small>🔥</small>連續 ${num(p.bsk)} 天</span>`:'',
+        num(p.st)>=12?`<span style="--tc:#9cc8ff"><small>🔭</small>天文台 ${num(p.st)} 階</span>`:'',
+        ...bd.map(a=>`<span style="--tc:${TIER[a.tier][2]}"><small>${TIER[a.tier][0]}</small>${esc(a.n)}</span>`)].join('')||'<p class="pfnote">還沒有徽章。</p>'}</div></div>
+      <div class="pfs"><h3>📰 最近動態</h3><div class="pffd">${feed.length?feed.map(([t,s])=>`<div><span>${esc(String(s).slice(0,40))}</span><small>${ago(num(t))}</small></div>`).join(''):'<p class="pfnote">最近沒有新動態。</p>'}</div></div>`;
+    $('pfav').replaceWith(avCanvas(p.av&&typeof p.av==='object'?p.av:null,'lb|'+x.n));
+    $('pfx').onclick=pfClose;
+    const bind=()=>C.querySelectorAll('[data-cg]').forEach(b=>b.onclick=()=>{const r=gs.find(q=>q[0]===b.dataset.cg);if(!r)return;beep(820,.06);
+      if(me){pfClose();const g=GM(r[0]);g.endless?levels(g):play(g,r[1][0]?Math.min(TOTAL-1,r[1][0]):0)}else challenge(x,r[0],r[1])});
+    bind();
+    if($('pfall'))$('pfall').onclick=()=>{$('pfgm').innerHTML=gs.map(gRow).join('');$('pfall').remove();bind()};
+    if($('pfed'))$('pfed').onclick=()=>pickShow(x);
+  }
+  function pickShow(x){const box=$('pfpk');if(!box)return;const L=CUR.filter(c=>hasC(c.id)).sort((a,b)=>b.r-a.r||starOf(b)-starOf(a));
+    let sel=showList();
+    const draw=()=>{box.innerHTML=L.length?`<p class="pfnote">挑最多 3 件（已選 ${sel.length}），按完成就會放上名片。</p><div class="pfpick">${L.map(c=>`<button data-pc="${c.id}" class="${sel.includes(c.id)?'on':''}" style="--rc:${RAR[c.r][1]}">${c.e}<small>${esc(c.n.slice(0,4))}</small></button>`).join('')}</div><button class="mlbme" id="pfok">完成</button>`:'<p class="pfnote">還沒有收藏，玩遊戲撿碎片組合奇物就能展示。</p>';
+      box.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{const id=b.dataset.pc;sel=sel.includes(id)?sel.filter(y=>y!==id):sel.concat(id).slice(-3);beep(660,.04);draw()});
+      if($('pfok'))$('pfok').onclick=()=>{PF.show=sel.slice(0,3);pfSv();lbPush('prof');drawProf(x,myProf())}};draw()}
+  /* 排行榜列：點了開名片 */
+  let lbLast=[];
+  $('mbody').addEventListener('click',e=>{const r=e.target.closest('#mlbl>div[data-pi]');if(r){const x=lbLast[+r.dataset.pi];if(x)openProf(x);return}
+    if(e.target.id==='mlbme')openProf({id:pid(),n:myName()||'你',me:1,s:M.wk.id===wkInfo().id?(M.wk.all|0):0,ti:title()})});
+  window.__PF={myProf,openProf,PF,challenge,get CH(){return CH}};
+  /*PROF_END*/
   return{M,open,askName,finish,omen,quests,restore,ACH,CUR,SER,grant,assemble,_sv:sv,hub,board,wkInfo,_ui:ui,lvl,SZ,szRoll,passAdd,fest,festList,evt,lgClaim,upgrade,starOf,upTot,szCheck};
 })();
 /* ========== v41 操作說明：每款第一次進來自動跳出、右上「?」隨時再看 ========== */
@@ -14157,7 +14338,7 @@ setTimeout(fixChip,0);
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='mnmgo'){setTimeout(()=>{let s=null;try{s=localStorage.getItem(AK)}catch(_){}if(!s&&nm()&&!$('mnmov').classList.contains('on')){open();msg('先幫你隨機捏了一個，喜歡哪裡就改哪裡！')}},350)}},true);
 /* ---------- 排行榜：每列加頭像（自己用自己的；其他人依編號產生固定的隨機形象） ---------- */
 new MutationObserver(rafOnce(()=>{const l=document.getElementById('mlbl');if(!l)return;l.querySelectorAll(':scope>div').forEach(r=>{if(r.querySelector('.avh2'))return;const sp=r.querySelector('span');if(!sp)return;
-    const me=r.classList.contains('me'),nmTxt=(sp.firstChild&&sp.firstChild.textContent)||'';const a=me?wearable(mine()):rand('lb|'+nmTxt,0);
+    const me=r.classList.contains('me'),nmTxt=(sp.firstChild&&sp.firstChild.textContent)||'';const ra=(window.__LBAV||{})[r.dataset.pid];const a=me?wearable(mine()):ra?norm(ra):rand('lb|'+nmTxt,0);
     const im=new Image();im.className='avh2';im.alt='';im.src=headURL(a,60);r.insertBefore(im,sp)})})).observe(document.body,{childList:true,subtree:true});
 
 window.AV={open,close,mine:()=>wearable(mine()),save,rand,fig,head,headURL,headDraw,sprite,SLOTS,lockOf,norm,_build:build,_B:()=>B};
