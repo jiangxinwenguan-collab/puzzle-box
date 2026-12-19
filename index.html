@@ -12619,7 +12619,7 @@ const META=(()=>{
     distinct:(r)=>{const n=3+r%3;return{k:'distinct',goal:n,t:`玩 ${n} 款不同的遊戲`,ids:[]}},
     wing:(r)=>{const w=WS()[r%4],n=2+(r>>>2)%2;return{k:'wing',w,goal:n,t:`在${WINGS[w].short}過關 ${n} 次`}},
     three:(r)=>{const n=2+r%3;return{k:'three',goal:n,t:`拿到 ${n} 次三星`}},
-    chain:(r)=>{const n=3+r%3;return{k:'chain',goal:n,t:`連鎖達到 ${n}`}},
+    chain:(r)=>{const n=3+r%3;return{k:'chain',goal:n,t:`連玩不同遊戲 ${n} 場`}},
     meteor:()=>{const g=GAMES.find(x=>x.id===omen().g);return{k:'meteor',goal:1,t:`在今日流星「${g?g.name:''}」完成 1 場`}},
     res:()=>({k:'res',goal:1,t:'觸發 1 次四館共鳴'}),
     endl:(r)=>{const n=4+r%4;return{k:'endl',goal:n,t:`無盡類遊戲累積玩 ${n} 分鐘`}},
@@ -13141,7 +13141,7 @@ const META=(()=>{
     if(q.k==='distinct'||q.k==='chain'){const r0=recentIds(),ex=q.k==='distinct'?(q.ids||[]):r0.slice(0,1),ok=GAMES.filter(g=>!ex.includes(g.id)&&!g.endless);return pick(ok)||pick(GAMES)}
     const rec=recentIds().map(id=>GAMES.find(g=>g.id===id)).filter(Boolean)[0];
     return rec||pick(GAMES)||null};
-  const qRow=q=>{const tg=qTarget(q);return`<div class="${q.ok?'on':''}${tg?' qgo':''}" style="--tc:#7dffcf"${tg?` data-qg="${tg.id}"`:''}><i>${q.ok?'✓':''}</i><span><b>${esc(q.t)}</b><small>${q.ok?'已完成':`進度 ${Math.floor(q.p*10)/10} / ${q.goal}`}</small></span>${tg?`<em>去玩 ›</em>`:''}</div>`};
+  const qRow=q=>{const tg=qTarget(q);return`<div class="${q.ok?'on':''}${tg?' qgo':''}" style="--tc:#7dffcf"${tg?` data-qg="${tg.id}"`:''}><i>${q.ok?'✓':''}</i><span><b>${esc(q.t)}</b><small>${q.ok?'已完成':`進度 ${Math.floor(q.p*10)/10} / ${q.goal}`}</small></span>${tg?`<em>${q.k==='chain'?'去下一款':'去玩'} ›</em>`:''}</div>`};
   async function drawLb(){const g=lbG,l=$('mlbl');if(!l)return;const pre=LB.cache[wkInfo().id+'/'+g];l.innerHTML=lbRows(board(g,pre||null));
     const on=await lbGet(g);if(lbG!==g||!$('mlbl'))return;$('mlbl').innerHTML=lbRows(board(g,on));
     $('mlbn').textContent=on?`本週（${wkInfo().id}）全球排行：比的是在${g==='all'?'所有遊戲':'這款遊戲'}賺到的星塵，每週一重置。`:`目前連不上全球排行，先跟星軌電腦對手比（他們的分數會隨著這週慢慢變高）。連上網後成績會自動上傳。`}
