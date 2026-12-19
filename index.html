@@ -12472,7 +12472,7 @@ GAMES.push(bot);GAMES.push(rail);GAMES.push(fab);GAMES.push(pin);GAMES.push(ring
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);GAMES.push(brawl);window.__BRX={brLoad,brSave,brLvCost,BRF,BRSTAR,brSlots,brPow,BRMAP,brFoes};
 home();
 function toastR(t){let d=$('toastr');if(!d){d=document.createElement('div');d.id='toastr';d.style.cssText='position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:80;padding:10px 16px;border-radius:999px;background:#172640;color:#e8f0ff;box-shadow:0 4px 16px #0008;font-size:14px';document.body.appendChild(d)}d.textContent=t;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>d.style.display='none',2500)}
-const APP_VER='v87';
+const APP_VER='v88';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
@@ -12595,7 +12595,7 @@ const META=(()=>{
   const MAXS=60,DOM=['初光星域','銀河星域','星雲星域','極光星域','永恆星域'],CONS=Array.from({length:MAXS},(_,i)=>i<12?CONS0[i]:DOM[Math.floor(i/12)].slice(0,2)+'・'+CONS0[i%12]);
   const rbM=()=>1+0.5*(M.reb|0),pk=k=>(M.reb|0)>0||M.stage>=k;
   const stE=k=>Math.round(50*k*(k+1)/2*rbM()),stC=k=>Math.min(3*k,200),stD=k=>Math.round(80*k*rbM());
-  const TRIAL0={3:['最高連鎖達到 5',()=>S.maxChain>=5],6:['觸發四館共鳴 3 次',()=>S.res>=3],9:['玩過 25 款不同遊戲',()=>Object.keys(S.g).length>=25],12:['收藏至少 1 件傳說奇物',()=>legN()>=1]};
+  const TRIAL0={3:['最高連鎖達到 5',()=>S.maxChain>=5],6:[`觸發四館共鳴 2 次（已 ${Math.min(2,S.res)} / 2，這輪集到 ${M.ch.got.length} / 4 館）`,()=>S.res>=2],9:['玩過 25 款不同遊戲',()=>Object.keys(S.g).length>=25],12:['收藏至少 1 件傳說奇物',()=>legN()>=1]};
   const trialOf=k=>{if(TRIAL0[k])return TRIAL0[k];if(k<=12||k%3)return null;const i=(k/3)%5;
     return i===0?[`玩家等級達到 ${k*2}`,()=>lvl().L>=k*2]:i===1?[`奇物升星累積 ${k*3} 星`,()=>upTot()>=k*3]:i===2?[`收齊 ${Math.ceil(k/12)} 套季節貼紙`,()=>(S.szSet|0)>=Math.ceil(k/12)]:i===3?[`完成 ${k*5} 個委託`,()=>S.qd>=k*5]:[`收藏 ${Math.min(6+Math.floor(k/6),20)} 件傳說奇物`,()=>legN()>=Math.min(6+Math.floor(k/6),20)]};
   const TRIAL=new Proxy({},{get:(o,k)=>trialOf(+k)});
@@ -13070,7 +13070,7 @@ const META=(()=>{
     const B=$('mbody');
     if(tabNow==='main'){const k=M.stage+1;
       B.innerHTML=`${skySvg(1)}<p class="ds">所有遊戲賺的星塵都會灌進天文台。四個分館的能量都要達標、收藏夠多奇物、再捐出星塵，就能點亮下一座星座。共 5 個星域 60 階，前 12 階每階星塵永久 +4%，之後每階 +1%。全部修完可以重啟星域，換永久星徽。${M.reb?`<br>目前第 ${M.reb+1} 輪：需求 ×${rbM()}、星徽 ${M.reb} 枚（星塵 +${M.reb*10}%）。`:''}</p>`+
-        (M.stage<MAXS?`<h4>修復第 ${k} 階：${CONS[k-1]}</h4><div class="mneed">${needs(k).map(([t,ok])=>`<div class="${ok?'ok':''}"><b>${ok?'✓':''}</b>${esc(t)}</div>`).join('')}</div><button class="mgo" id="mrest" ${canRestore()?'':'disabled'}>點亮${CONS[k-1]}</button>`:`<h4>天文台全部修復！</h4><p class="ds">重啟星域：天文台階數和分館能量歸零，下一輪需求再多 50%，但會得到一枚永久星徽（星塵 +10%）。奇物、等級、季節、成就都保留。</p><button class="mgo" id="mreb">重啟星域（進入第 ${(M.reb|0)+2} 輪）</button>`)+
+        (M.stage<MAXS?`${k===6?rgBar(rgInfo(),!M.ch.intro):''}<h4>修復第 ${k} 階：${CONS[k-1]}</h4><div class="mneed">${needs(k).map(([t,ok])=>`<div class="${ok?'ok':''}"><b>${ok?'✓':''}</b>${esc(t)}</div>`).join('')}</div><button class="mgo" id="mrest" ${canRestore()?'':'disabled'}>點亮${CONS[k-1]}</button>`:`<h4>天文台全部修復！</h4><p class="ds">重啟星域：天文台階數和分館能量歸零，下一輪需求再多 50%，但會得到一枚永久星徽（星塵 +10%）。奇物、等級、季節、成就都保留。</p><button class="mgo" id="mreb">重啟星域（進入第 ${(M.reb|0)+2} 輪）</button>`)+
         `<h4>修復獎勵</h4><div class="mperk">${Object.entries(PERK).map(([s,t])=>`<div class="${pk(+s)?'on':''}">第 ${s} 階・${t}</div>`).join('')}</div>
         <h4>規則</h4><p class="ds">・過關星塵＝星數 ×10＋關卡深度；無盡類看撐多久，破紀錄再加。<br>・<b>連鎖</b>：每換一款不同遊戲過關 +1，每層星塵 +10%（上限 ${chainCap()} 層）；和上一場不同分館再 +10%。失敗會讓連鎖減半，45 分鐘沒玩會歸零。<br>・<b>四館共鳴</b>：四個分館各過關一場就集滿（不用連續、順序隨意、同館重複不會清空），該場 ×1.5、必掉稀有以上奇物，集滿後進度重來。<br>・<b>今日閃耀分館</b>星塵 ×1.3、能量 ×2；<b>今日流星</b>遊戲第一場 ×2 並必掉奇物，之後 ×1.25。<br>・奇物以<b>碎片</b>掉落，只會掉該分館的；碎片集滿就能組成奇物。每館有 5 個系列：初代珍藏收齊普通 6 件該館星塵 +10%、全套再 +15%；其他系列每收齊一套該館 +4%。</p>`;
       const r=$('mrest');if(r)r.onclick=()=>{if(restore())render()};
