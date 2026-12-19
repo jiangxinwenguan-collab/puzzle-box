@@ -1,0 +1,711 @@
+/*AVA_START*/
+/* ===== v60 紙娃娃捏角：全合輯共用角色（32x48 像素 → Scale2x×2 → 描邊光影，同怪咖擂台畫法） ===== */
+(()=>{
+const AK='puzzlebox.avatar';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mix=(a,b,t)=>{const A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16);const f=(s)=>Math.round(((A>>s)&255)*(1-t)+((B>>s)&255)*t);return'#'+(16777216+(f(16)<<16)+(f(8)<<8)+f(0)).toString(16).slice(1)};
+/* ---------- 色盤 ---------- */
+const SKIN=['#ffe6d2','#fcd8bc','#f6caa6','#f2c09a','#eab38a','#e0a67c','#d4986a','#c88a5c','#b8784c','#a6683e','#925a34','#7c4a2a','#663c22','#4e2e1a','#b8e6a8','#a6d8f4','#cdb8f4','#f6bcd8','#d8dce8','#ffd890'];
+const HAIR=['#1e1a22','#2e2018','#3e2616','#5a3a1e','#7a4a24','#9a6234','#8a3a1e','#c8642a','#e08a48','#d8a84a','#f0d080','#f8ecc0','#e8e4dc','#9a9aa4','#f4f4f8','#d02a3a','#ff7aa8','#ffb8d0','#8a4ad0','#c0a0f0','#3a6ad8','#7ac8ff','#2ab8a8','#9ae8c8','#4aa83a','#ff9a2a','RAINBOW','GALAXY'];
+const EYEC=['#3a2414','#6a4020','#2a5ad0','#4aa0e0','#3a9a4a','#7ac04a','#8a6a2a','#8a8a9a','#8a3ad0','#d02a4a','#ff9a2a','#1e1a22','#2ab8a8','#e8b020'];
+const CLO=['#f4f4f4','#d0d2dc','#9a9aa8','#4a4a58','#1e1e28','#c1121f','#ff4d6d','#ff8fab','#ffc2d4','#ff7a2a','#ffb703','#ffe066','#8ac926','#2a9d4a','#1b5e3a','#4cc9f0','#3a86ff','#1d3a8a','#14213d','#7b2cbf','#c77dff','#e6c8ff','#8a5a2e','#c8a070','#eadcc0','#5a3a1e','#2ec4b6','#a8ece4','#ffd6a5','#b5838d'];
+const LIPC=['#d0606a','#ff4d6d','#c1121f','#ff8fab','#b5838d','#8a3ad0','#e07a4a','#5a1a24'];
+/* ---------- 部位定義 ---------- */
+const FS=[['蛋形',[5,8,9,9,10,10,10,10,10,10,10,10,9,9,8,7,6,3]],['圓臉',[5,8,9,10,10,10,10,10,10,10,10,10,10,9,9,8,7,4]],['方臉',[6,9,10,10,10,10,10,10,10,10,10,10,10,10,9,9,8,6]],['心形',[6,9,10,10,10,10,10,10,10,9,9,8,8,7,6,5,4,2]],
+  ['長臉',[5,7,8,8,9,9,9,9,9,9,9,9,9,8,8,7,6,3]],['肉肉臉',[5,8,9,10,10,11,11,11,11,11,11,11,11,11,10,9,8,5]],['菱形',[4,7,8,9,10,10,11,11,10,10,10,9,9,8,7,6,5,2]],['梨形',[4,7,8,9,9,9,10,10,10,10,11,11,11,10,10,9,7,4]]];
+const EA=['一般','尖耳','大耳','小耳'];
+const EY=[['圓眼',['.kk.','kppk','kiik','.kk.']],['大眼',['kkkk','kppk','kiik','kiik']],['豆豆眼',['....','.kk.','.kk.','....']],['杏仁眼',['....','.kkk','kpik','.kk.'],1],
+  ['細長眼',['....','kkkk','kppk','....']],['瞇瞇笑',['....','.kk.','k..k','....']],['開心閉眼',['....','k..k','.kk.','....']],['睏睏眼',['....','ssss','kkkk','kppk']],
+  ['驚訝眼',['.kk.','kwpk','kwwk','.kk.']],['貓眼',['k...','kkkk','kpik','.kk.'],1],['銳利眼',['....','kkkk','.kpk','..k.'],1],['長睫毛',['l.l.','kkkk','kppk','kiik'],1],
+  ['星星眼',['.yy.','yyyy','.yy.','y..y'],0,'obs6'],['愛心眼',['....','r..r','rrrr','.rr.'],0,'alc1_0'],['眨眼',['.kk.','kppk','kiik','.kk.'],0,0,1],['漩渦眼',['kkkk','k..k','k.kk','kkk.']],
+  ['下垂眼',['....','.kkk','kpik','kk..'],1],['閃亮大眼',['kkkk','kpwk','kiik','kiwk']],['半月眼',['....','kkkk','kiik','....']],['認真眼',['kkkk','kkkk','kppk','....']],['白眼',['.kk.','kwwk','kwwk','.kk.']],['叉叉眼',['k..k','.kk.','.kk.','k..k']]];
+const BR=[['自然',['.bb.','b..b']],['平直',['....','bbbb']],['粗眉',['bbbb','bbbb']],['細眉',['....','.bbb']],['生氣',['bb..','..bb'],1],['擔心',['..bb','bb..'],1],['挑眉',['bbbb','....'],0,1],
+  ['短眉',['....','.bb.']],['麻呂眉',['.bb.','.bb.']],['一字眉',['....','bbbb'],0,2],['濃彎眉',['.bbb','bb.b'],1],['無眉',[]],['彎月',['.bbb','b...'],1]];
+const NS=[['無',[]],['小點',['....','..s.']],['鈕扣',['.hh.','.ss.']],['圓鼻',['.hh.','shhs','.ss.']],['尖鼻',['..h.','..h.','.ss.']],['寬鼻',['.hh.','shhs','sdds']],['鷹勾鼻',['..h.','..hs','.ss.']],
+  ['鼻孔',['....','d..d']],['線條',['..s.','..s.','.ss.']],['小豬鼻',['.ss.','sdds','.ss.']],['紅鼻子',['.rr.','rrrr','.rr.']],['朝天鼻',['....','.hh.','sdds']]];
+const MO=[['微笑',['k....k','.kkkk.']],['大笑',['kkkkkk','mttttm','.mggm.']],['抿嘴',['......','.kkkk.']],['壞笑',['.....k','kkkkk.']],['O 嘴',['..kk..','.kmmk.','..kk..']],['嘟嘴',['..ll..','.llll.','..ll..']],
+  ['吐舌',['kkkkkk','..gg..','..gg..']],['小虎牙',['kkkkkk','.t..t.']],['不開心',['.kkkk.','k....k']],['露齒笑',['kkkkkk','tttttt','.kkkk.']],['貓嘴',['k.kk.k','.k..k.']],['口紅微笑',['l....l','.llll.']],
+  ['哈哈',['kkkkkk','kmmmmk','.kggk.']],['波浪',['k.k.k.','.k.k.k']],['小嘴',['......','..kk..']],['驚訝',['..kk..','.kmmk.','.kmmk.','..kk..']],['鯊魚齒',['kkkkkk','tktktk'],'alc4_4'],['酷酷',['......','..kkkk']]];
+const FH=['無','鬍渣','八字鬍','翹鬍子','山羊鬍','落腮鬍','長鬍子','下巴鬍','小撮鬍','絡腮短鬍','鬢角','八字＋山羊'];
+const MK=[['無'],['雀斑'],['痣'],['疤痕'],['OK 繃'],['星星貼','obs1_7'],['淚痣'],['戰紋'],['貓鬍鬚'],['愛心貼'],['黑眼圈'],['彩虹彩繪'],['閃亮亮'],['花瓣']];
+const BL=['無','淡淡','紅通通','曬傷'];
+const HF=['光頭','平頭','短髮','旁分','齊瀏海','中分','刺蝟頭','捲髮','爆炸頭','龐克','油頭','亂髮','斜瀏海','公主切','波浪瀏海','呆毛','飛機頭','空氣瀏海','單邊剃'];
+const HB=['無','耳下','鮑伯','及肩','長直髮','超長髮','大波浪','馬尾','高馬尾','雙馬尾','包包頭','雙丸子','麻花辮','側馬尾','低雙辮','蓬鬆短髮'];
+const HS=['無','漸層','髮尾','挑染','條紋','陰陽','內層'];
+const HT=[['無'],['棒球帽'],['反戴帽'],['毛帽'],['漁夫帽'],['牛仔帽'],['紳士帽'],['皇冠','san11'],['小皇冠'],['巫師帽','obs7'],['女巫帽','alc2'],['廚師帽'],['騎士盔','san1_0'],['耳機'],['兔耳'],['貓耳'],['蝴蝶結'],['花冠'],
+  ['髮帶'],['光環','obs11'],['惡魔角','san2_9'],['派對帽'],['貝雷帽'],['草帽'],['海盜帽'],['聖誕帽'],['維京盔','san1_4'],['忍者頭帶'],['安全帽'],['飛行帽'],['狐狸耳'],['恐龍帽','san2_6'],['學士帽'],['帽兜'],['頭巾'],['偵探帽'],['警帽'],['熊耳'],['鹿角'],['小丑帽','san4_6'],['精靈帽'],['蘑菇帽'],['天線'],['蛋殼'],['草莓帽'],['魔法髮飾'],['熊熊頭套']];
+const GL=[['無'],['圓框'],['方框'],['粗框'],['半框'],['墨鏡'],['飛行員'],['星星框'],['愛心墨鏡'],['單片眼鏡','clo2_7'],['護目鏡','clo2_8'],['VR 眼鏡'],['眼罩'],['3D 眼鏡'],['貓眼框'],['雷射護目']];
+const ER=[['無'],['小鑽'],['圓圈'],['珍珠'],['流蘇'],['星星'],['愛心'],['十字'],['羽毛','obs10'],['月亮'],['耳骨夾']];
+const NK=[['無'],['細項鍊'],['珍珠項鍊'],['領結'],['圍巾'],['獎牌','san4_9'],['金鍊','san3_7'],['項圈'],['花環'],['鈴鐺'],['領巾'],['星星墜']];
+const TP=[['T 恤'],['V 領'],['背心'],['長袖'],['帽 T'],['毛衣'],['襯衫'],['襯衫領帶'],['西裝'],['皮衣'],['運動外套'],['球衣'],['水手服'],['洋裝'],['蓬蓬洋裝'],['吊帶工作服'],
+  ['白袍','alc0'],['廚師服','san3_1'],['盔甲','san1_2'],['太空衣','obs2_5'],['浴衣'],['法袍'],['毛領大衣'],['花襯衫'],['背心外套'],['連身工作服'],['斗篷'],['平口上衣'],
+  ['牛仔外套'],['學院制服'],['啦啦隊服'],['羽絨外套'],['毛衣背心'],['立領唐裝'],['晚禮服'],['熊熊連身裝'],['恐龍連身裝'],['雨衣'],['圍裙'],['棒球外套'],['魔法少女裝'],['騎士外袍','san1_6'],['偶像演出服']];
+const PT=['素色','橫條','直條','圓點','格紋','星星','愛心','迷彩','漸層','閃電','花朵','斜紋','拼色'];
+const BT=['長褲','牛仔褲','破洞褲','短褲','運動褲','工作褲','短裙','百褶裙','長裙','緊身褲','燈籠褲','吊帶褲','七分褲','南瓜褲','寬褲','蓬蓬紗裙','皮褲','西裝褲','牛仔短褲','格子裙','魚尾裙','運動短褲','喇叭褲','迷你蓬裙','工裝短褲'];
+const SH=[['球鞋'],['帆布鞋'],['短靴'],['長靴'],['涼鞋'],['拖鞋'],['皮鞋'],['高跟鞋'],['雨靴'],['溜冰鞋','clo1_5'],['赤腳'],['毛毛靴'],['太空靴','obs2_4'],['襪子樂福鞋'],['長襪球鞋'],['馬丁靴'],['芭蕾舞鞋'],['木屐'],['高筒球鞋'],['兔兔拖鞋'],['精靈尖頭鞋']];
+const BK=[['無'],['天使翅膀','alc4_9'],['惡魔翅膀','san2_2'],['蝴蝶翅膀','alc10'],['披風','san1_3'],['背包'],['吉他'],['貓尾巴'],['狐狸尾巴'],['噴射背包','obs2_6'],['龜殼'],['背劍'],['龍尾巴','alc4_8'],['光之翼','obs1_8'],['箭袋'],['小熊背包'],['機械翅膀','clo3_7'],['星星披風']];
+const HD=[['無'],['氣球','clo3_9'],['冰淇淋'],['魔杖','san5'],['木劍','san1'],['花束'],['手機'],['珍奶','alc3_3'],['雨傘'],['棒棒糖'],['書'],['麥克風','clo4_4'],['旗子'],['燈籠','obs1_4'],['盾牌'],['鍋鏟'],['甜甜圈'],['釣竿'],['水槍'],['法杖','alc11'],['泰迪熊']];
+const BD=['標準','苗條','壯碩','圓潤'];
+const LOCKHC={26:'alc8',27:'obs9'};
+
+/* ---------- 像素畫布 ---------- */
+const K=2,BW=48*K,BH=64*K,OX=8,OY=12;let B=null;
+/* v75 細像素：底圖 2 倍密度（96x128）。px/rc 仍以原本格子為單位，ell/ln 用細格子畫，曲線與斜線更細緻 */
+const fp=(X,Y,c,t)=>{if(X<0||Y<0||X>=BW||Y>=BH)return;const i=Y*BW+X;B.c[i]=c;B.t[i]=t||''};
+const px=(x,y,c,t)=>{if(!c)return;x=Math.round(x);y=Math.round(y);const X=(x+OX)*K,Y=(y+OY)*K;for(let j=0;j<K;j++)for(let i=0;i<K;i++)fp(X+i,Y+j,c,t)};
+const rc=(x,y,w,h,c,t)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(x+i,y+j,typeof c==='function'?c(x+i,y+j):c,t)};
+const gt=(x,y)=>{const X=(x+OX)*K+1,Y=(y+OY)*K+1;return X<0||Y<0||X>=BW||Y>=BH?'':B.t[Y*BW+X]};
+const mp=(x,y,c,t)=>{px(x,y,c,t);px(31-x,y,c,t)};
+const mr=(x,y,w,h,c,t)=>{rc(x,y,w,h,c,t);rc(32-x-w,y,w,h,c,t)};
+const ell=(cx,cy,rx,ry,c,t)=>{const f=typeof c==='function';for(let Y=Math.floor((cy-ry+OY)*K);Y<=Math.ceil((cy+ry+OY)*K);Y++)for(let X=Math.floor((cx-rx+OX)*K);X<=Math.ceil((cx+rx+OX)*K);X++){const xf=(X+.5)/K-OX,yf=(Y+.5)/K-OY,a=(xf-cx)/rx,b=(yf-cy)/ry;if(a*a+b*b<=1){const col=f?c(Math.floor(xf),Math.floor(yf)):c;if(col)fp(X,Y,col,t)}}};
+const ln=(x0,y0,x1,y1,w,c,t)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))*K));for(let k=0;k<=n;k++){const q=k/n,x=x0+(x1-x0)*q,y=y0+(y1-y0)*q,col=typeof c==='function'?c(q):c;if(!col)continue;const X0=Math.round((x-(w-1)/2+OX)*K),Y0=Math.round((y-(w-1)/2+OY)*K);for(let j=0;j<w*K;j++)for(let i=0;i<w*K;i++)fp(X0+i,Y0+j,col,t)}};
+const tpl=(rows,x0,y0,map,t,mir)=>rows.forEach((r,j)=>{for(let i=0;i<r.length;i++){const col=map[r[i]];if(col)px(mir?x0+r.length-1-i:x0+i,y0+j,col,t)}});
+const star=(cx,cy,c,t)=>{px(cx,cy-1,c,t);rc(cx-1,cy,3,1,c,t);px(cx,cy+1,c,t)};
+const heart=(cx,cy,c,t)=>{px(cx-1,cy,c,t);px(cx+1,cy,c,t);rc(cx-1,cy+1,3,1,c,t);px(cx,cy+2,c,t)};
+const OUTC='#1e1620';
+
+/* ---------- 預設與隨機 ---------- */
+const DEF={fs:0,ea:0,sk:3,ey:1,ec:0,br:0,bc:-1,ns:2,mo:0,lp:0,mk:0,bl:1,fh:0,fc:-1,hf:2,hb:1,hc:2,h2:10,hs:0,ht:0,htc:15,gl:0,glc:4,er:0,nk:0,nkc:5,tp:0,tc1:15,tc2:0,pt:0,bt:0,bc1:17,bc2:0,bp:0,sh:0,sc1:5,sc2:0,bk:0,bkc:5,hd:0,bd:0};
+const SLOTS={fs:FS,ea:EA,sk:SKIN,ey:EY,ec:EYEC,br:BR,bc:HAIR,ns:NS,mo:MO,lp:LIPC,mk:MK,bl:BL,fh:FH,fc:HAIR,hf:HF,hb:HB,hc:HAIR,h2:HAIR,hs:HS,ht:HT,htc:CLO,gl:GL,glc:CLO,er:ER,nk:NK,nkc:CLO,tp:TP,tc1:CLO,tc2:CLO,pt:PT,bt:BT,bc1:CLO,bc2:CLO,bp:PT,sh:SH,sc1:CLO,sc2:CLO,bk:BK,bkc:CLO,hd:HD,bd:BD};
+const lockOf=(k,v)=>{if(k==='hc'||k==='h2'||k==='bc'||k==='fc')return LOCKHC[v]||'';const L=SLOTS[k]&&SLOTS[k][v];if(!Array.isArray(L))return'';if(k==='ey')return L[3]||'';if(k==='mo')return L[2]||'';return typeof L[1]==='string'?L[1]:''};
+const norm=a=>{const o=Object.assign({},DEF);if(a&&typeof a==='object')for(const k in DEF){const v=a[k];if(Number.isInteger(v)&&v>=(k==='bc'||k==='fc'?-1:0)&&v<SLOTS[k].length)o[k]=v}return o};
+function srand(seed){let s=0;for(const ch of String(seed))s=Math.imul(s^ch.charCodeAt(0),16777619)>>>0;s=s||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+function rand(seed,free){const r=seed===undefined?Math.random:srand(seed),pick=(k,w)=>{const n=SLOTS[k].length;for(let i=0;i<20;i++){const v=w?w(r):Math.floor(r()*n);if(!free||isOpen(k,v))return v}return free?(k==='bc'||k==='fc'?-1:DEF[k]):0};
+  const a={};for(const k in DEF)a[k]=pick(k);
+  a.sk=pick('sk',r=>Math.floor(r()*(r()<.9?14:20)));a.hc=pick('hc',r=>Math.floor(r()*(r()<.65?12:26)));a.bc=-1;a.fc=-1;
+  a.fh=r()<.75?0:a.fh;a.mk=r()<.6?0:a.mk;a.ht=r()<.45?0:a.ht;a.gl=r()<.6?0:a.gl;a.er=r()<.6?0:a.er;a.nk=r()<.6?0:a.nk;a.bk=r()<.65?0:a.bk;a.hd=r()<.6?0:a.hd;a.hs=r()<.7?0:a.hs;a.pt=r()<.5?0:a.pt;a.bp=r()<.7?0:a.bp;
+  a.ey=r()<.5?pick('ey',r=>[0,1,3,11,17][Math.floor(r()*5)]):a.ey;a.mo=r()<.5?pick('mo',r=>[0,1,9,14][Math.floor(r()*4)]):a.mo;a.bl=r()<.6?1:a.bl;
+  if([6,9,15].includes(a.ey))a.ey=0;return norm(a)}
+/* 收藏解鎖：跟星軌計畫的奇物連動 */
+const owned=id=>{if(!id)return true;try{return(window.META&&META.M.cu&&META.M.cu[id]|0)>0}catch(e){return false}};
+const curOf=id=>{try{return META.CUR.find(c=>c.id===id)}catch(e){return null}};
+/* ---------- v73 解鎖：初始只開少量基本款，其餘跟著等級、季節通行證、節慶、收藏慢慢開放 ---------- */
+const UK='puzzlebox.avul';let UL={};try{UL=JSON.parse(localStorage.getItem(UK))||{}}catch(e){UL={}}
+const svUL=()=>{try{localStorage.setItem(UK,JSON.stringify(UL))}catch(e){}};
+const PALK={tc1:'clo',tc2:'clo',bc1:'clo',bc2:'clo',sc1:'clo',sc2:'clo',htc:'clo',glc:'clo',nkc:'clo',bkc:'clo',hc:'hair',h2:'hair',bc:'hair',fc:'hair',ec:'eye',lp:'lip',sk:'skin'};
+const uid=(k,v)=>(PALK[k]||k)+':'+v;
+const rng_=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const BASE=new Set([].concat(
+  [0,1,2].map(v=>'fs:'+v),rng_(0,13).map(v=>'skin:'+v),['ea:0'],rng_(0,3).map(v=>'bd:'+v),
+  [0,1,2,5].map(v=>'ey:'+v),[0,1,2,4,11].map(v=>'eye:'+v),[0,1,3,7].map(v=>'br:'+v),[0,1,2].map(v=>'ns:'+v),[0,2,14].map(v=>'mo:'+v),['lip:0','mk:0','bl:0','bl:1','fh:0'],
+  [0,2,3,4].map(v=>'hf:'+v),[0,1,2,4].map(v=>'hb:'+v),[0,1,2,3,4,5,9,10].map(v=>'hair:'+v),['hs:0','ht:0','gl:0','er:0','nk:0','tp:0','tp:3','pt:0','bt:0','bt:3','bt:6','bp:0','sh:0','sh:1','bk:0','hd:0'],
+  [0,2,4,5,6,10,12,15,16,17,19].map(v=>'clo:'+v)));
+const FNM={ny:'新年星光祭',val:'情人星語節',kid:'童趣遊樂節',hal:'萬聖夜行祭',xm:'聖誕星燈節',cny:'新春團圓祭',lan:'元宵燈謎節',dw:'端午龍舟祭',qx:'七夕鵲橋節',mid:'中秋賞月節',ann:'週年慶'};
+const FEST={'ht:25':'xm','ht:38':'xm','nk:4':'xm','ht:21':'ny','mk:12':'ny','hd:12':'ny','gl:8':'val','mk:9':'val','er:6':'val','ht:14':'kid','hd:9':'kid','hd:2':'kid','ht:15':'hal','bk:7':'hal','mk:8':'hal',
+  'tp:33':'cny','nk:9':'cny','hb:11':'lan','hb:10':'lan','ht:18':'dw','nk:10':'dw','er:5':'qx','ht:17':'qx','er:9':'mid','bk:8':'mid','ht:30':'mid','tp:42':'ann'};
+const PASSP=['tp:34','ht:46','gl:7','hd:20','sh:19','tp:40','ht:41','bk:15','hs:5','ht:37','tp:35','ht:44','gl:15','hd:16','bt:15','tp:36','ht:43','bk:10','hf:8','ht:45','tp:14','ht:42','sh:11','tp:21','bk:6'],PTIERS=[8,16,24,32,40];
+let LVM=null;
+function lvMap(){if(LVM)return LVM;LVM={};const keys=['tp','ht','hf','hb','clo','ey','bt','mo','sh','gl','hair','br','hd','nk','er','bk','mk','pt','fh','ns','hs','eye','bp','fs','lip','skin','ea'];
+  const src={clo:CLO,hair:HAIR,eye:EYEC,lip:LIPC,skin:SKIN},bk={};
+  keys.forEach(k=>{const L=src[k]||SLOTS[k];bk[k]=[];L.forEach((_,v)=>{const id=k+':'+v,sk=src[k]?({clo:'tc1',hair:'hc',eye:'ec',lip:'lp',skin:'sk'})[k]:k;if(BASE.has(id)||FEST[id]||PASSP.includes(id)||lockOf(sk,v))return;bk[k].push(id)})});
+  let i=0,more=true;while(more){more=false;for(const k of keys){const id=bk[k].shift();if(id){LVM[id]=2+Math.floor(i/2.5);i++;more=true}}}
+  return LVM}
+const curLv=()=>{try{return META.lvl().L|0}catch(e){return 1}};
+function rule(k,v){if(v<0)return null;const id=uid(k,v);if(BASE.has(id))return null;const c=lockOf(k,v);if(c)return{t:'c',id:c};if(FEST[id])return{t:'f',f:FEST[id]};const pi=PASSP.indexOf(id);if(pi>=0)return{t:'p',i:pi};return{t:'l',L:lvMap()[id]||999}}
+function isOpen(k,v){const r=rule(k,v);if(!r)return true;if(UL[uid(k,v)])return true;if(r.t==='c')return owned(r.id);if(r.t==='l')return curLv()>=r.L;return false}
+function offer(s){const n=PASSP.length;return PTIERS.map((t,j)=>({id:PASSP[(s*5+j)%n],t}))}
+/* 節慶代幣、通行證階數到了就永久解鎖 */
+function syncUL(){let ch=0;try{const M=META.M;
+    if(M.fs&&M.fs.id&&(M.fs.t|0)>=10){const fk=String(M.fs.id).replace(/\d+$/,'');for(const id in FEST)if(FEST[id]===fk&&!UL[id]){UL[id]=1;ch=1}}
+    for(const key in(M.fk||{})){const fk=key.replace(/\d+$/,'');for(const id in FEST)if(FEST[id]===fk&&!UL[id]){UL[id]=1;ch=1}}
+    if(M.sz&&M.sz.s!=null){const tier=Math.floor((M.sz.pt|0)/120);offer(M.sz.s).forEach(o=>{if(tier>=o.t&&!UL[o.id]){UL[o.id]=1;ch=1}})}}catch(e){}
+  if(ch)svUL();return ch}
+function ruleText(k,v){const r=rule(k,v);if(!r)return'';if(r.t==='c')return lockInfo(r.id);if(r.t==='l')return`升到 Lv ${r.L} 解鎖（現在 Lv ${curLv()}，玩任何遊戲都會加經驗）`;
+  if(r.t==='f')return`${FNM[r.f]}限定：節慶期間玩遊戲集到 10 個節慶代幣就解鎖`;
+  let s=0,t=0;try{s=META.M.sz.s|0;t=Math.floor((META.M.sz.pt|0)/120)}catch(e){}const o=offer(s).find(x=>x.id===uid(k,v));
+  return o?`本季星軌通行證第 ${o.t} 階解鎖（目前第 ${t} 階）`:'之後季節的星軌通行證獎勵，換季時會輪到'}
+function tag(k,v){const r=rule(k,v);if(!r||isOpen(k,v))return r&&r.t==='c'?'✦':'';if(r.t==='l')return'Lv'+r.L;if(r.t==='c')return'🔒';if(r.t==='f')return({xm:'🎄',ny:'🎉',val:'💝',kid:'🎈',hal:'🎃',cny:'🧧',lan:'🏮',dw:'🐉',qx:'🎋',mid:'🥮',ann:'🎂'})[r.f]||'🎊';return'🎫'}
+function openCount(){let a=0,b=0;for(const k in SLOTS){if(PALK[k]&&!['tc1','hc','ec','lp','sk'].includes(k))continue;SLOTS[k].forEach((_,v)=>{b++;if(isOpen(k,v))a++})}return[a,b]}
+
+
+/* ---------- 繪製主體 ---------- */
+function build(a,pose,ph){B={c:new Array(BW*BH).fill(null),t:new Array(BW*BH).fill('')};const HL=[];
+  const sk=SKIN[a.sk],skd=shade(sk,-.14),skd2=shade(sk,-.28),hcol=HAIR[a.hc],hc=/^#/.test(hcol)?hcol:hcol==='RAINBOW'?'#ff6a8a':'#3a2a7a';
+  const hw=FS[a.fs][1],FW=y=>y<3?[5,7,8][Math.max(0,y)]||4:hw[Math.min(17,y-3)];
+  const tw=[6,5,7,6][a.bd],round=a.bd===3,TL=16-tw,TR=15+tw;
+  const c1=CLO[a.tc1],c2=CLO[a.tc2],b1=CLO[a.bc1],b2=CLO[a.bc2],s1=CLO[a.sc1],s2=CLO[a.sc2],hk=CLO[a.htc],gk=CLO[a.glc],nk=CLO[a.nkc],bkc=CLO[a.bkc];
+  const fcol=a.fc<0?hc:(HAIR[a.fc][0]==='#'?HAIR[a.fc]:hc),bcol=a.bc<0?shade(hc,-.25):(HAIR[a.bc][0]==='#'?HAIR[a.bc]:hc);
+  const walk=pose==='walk',lift=walk?[ph?2:0,ph?0:2]:[0,0],bob=walk&&ph?0:0;
+  /* 手臂端點 */
+  const SLx=TL-2,SRx=TR+2,SY=24;let hL=[SLx-(pose==='hurt'?2:0),33],hR=[SRx+(pose==='hurt'?2:0),33];
+  if(walk){hL=[SLx+(ph?1:-1)*0,ph?32:34];hR=[SRx,ph?34:32]}
+  if(pose==='atk')hR=[SRx+7,25];if(pose==='cast'||pose==='cheer'){hL=[SLx-2,14];hR=[SRx+2,14]}if(pose==='wave')hR=[SRx+3,15];if(pose==='guard'){hL=[13,28];hR=[18,28]}
+  const top=TP[a.tp][0];const T={sl:.36,sc:c1,cuff:null,stripe:null,wide:0,glove:null,hide:0,legs:null,long:0,post:null,puff:null,noBelt:0};
+  /* ===== 1. 背飾（最後面） ===== */
+  const bk=a.bk;
+  if(bk===1){[[-1]].forEach(()=>{for(let s=0;s<2;s++){const m=x=>s?31-x:x;for(let k=0;k<5;k++){ell(m(6-k*.6),22+k*3,4.5-k*.4,3,k%2?'#f4f6ff':'#e2e8fa','bk')}ell(m(8),20,4,3,'#ffffff','bk');for(let k=0;k<4;k++)px(m(4-k*.5),24+k*3,'#c8d0ea','bk')}})}
+  if(bk===2){for(let s=0;s<2;s++){const m=x=>s?31-x:x,c=a.bkc===5?'#4a1a2a':bkc;ln(m(10),22,m(1),16,2,c,'bk');for(let k=0;k<4;k++){ln(m(1+k*2),16+k,m(2+k*2),31-k*2,1,shade(c,-.2),'bk');rc(m(1+k*2)-(s?1:0),17+k,2,12-k*2,c,'bk')}ln(m(1),16,m(1),12,1,c,'bk')}}
+  if(bk===3){for(let s=0;s<2;s++){const m=x=>s?31-x:x;ell(m(5),19,5,6,bkc,'bk');ell(m(6),31,4,4.5,shade(bkc,-.12),'bk');ell(m(4),18,1.6,1.6,CLO[a.tc2]||'#fff','bk');ell(m(5),31,1.2,1.2,'#ffffff','bk');px(m(3),22,shade(bkc,.4),'bk')}}
+  if(bk===4||bk===17){const c=a.bkc===5?(bk===17?'#1d3a8a':'#b0142a'):bkc;for(let y=22;y<=44;y++){const w=Math.min(12,8+((y-22)>>2));rc(16-w,y,w*2,1,y%3?c:shade(c,-.1),'bk')}rc(4,44,24,1,shade(c,-.3),'bk');mr(4,30,1,14,shade(CLO[a.tc2],-.05),'bk')}
+  if(bk===5){mr(TL-2,25,2,9,bkc,'bk');mr(TL-2,25,2,1,shade(bkc,.3),'bk')}
+  if(bk===6){ln(4,17,22,36,2,'#5a3a1e','bk');ell(23,36,5,4,bkc===CLO[5]?'#c87a2a':bkc,'bk');ell(20,33,3.5,3,bkc===CLO[5]?'#c87a2a':bkc,'bk');ell(22,35,1.3,1.3,'#2a1a10','bk');rc(3,15,3,3,'#2a1a10','bk')}
+  if(bk===7){const c=a.bkc===5?hc:bkc;ln(20,36,27,33,2,c,'bk');ln(27,33,27,25,2,c,'bk');ln(27,25,25,22,2,c,'bk')}
+  if(bk===8){const c=a.bkc===5?'#e8782a':bkc;ell(26,32,5,7,c,'bk');ell(27,26,3.5,3.5,'#ffffff','bk');ell(24,37,3,2,c,'bk')}
+  if(bk===9){mr(5,22,4,12,'#a8b0c0','bk');mr(5,22,4,1,'#e8ecf4','bk');mr(6,24,2,1,'#ff4d6d','bk');mr(5,34,4,1,'#5a6070','bk');mr(6,35,2,2,'#ffb703','bk');mr(6,37,2,2,'#ff7a2a','bk');mr(7,39,1,1,'#ffe066','bk')}
+  if(bk===10){const c=a.bkc===5?'#3a8a3a':bkc;ell(16,30,11,9,c,'bk');for(let k=0;k<5;k++)ell(6+k*5,30+(k%2?-2:2),2,2,shade(c,-.2),'bk')}
+  if(bk===11){ln(5,14,22,38,2,'#5a3a1e','bk');rc(3,12,5,2,'#ffb703','bk');rc(4,10,3,2,'#c8ccd8','bk')}
+  if(bk===13){for(let s=0;s<2;s++){const m=x=>s?31-x:x;ell(m(4),18,3,5.5,'#fff6c8','bk');ell(m(3),26,3,4,'#ffe89a','bk');ell(m(5),32,2.2,3,'#ffd84a','bk');ell(m(7),21,2.4,3,'#ffffff','bk')}}
+  if(bk===14){rc(21,15,4,15,'#8a5a2e','bk');rc(21,15,4,1,'#c8a070','bk');for(let k=0;k<3;k++){rc(21+k,12,1,3,'#d8dce8','bk');px(21+k,11,k%2?'#ffffff':'#ff4d6d','bk')}}
+  if(bk===15){ell(25,27,4,4.5,'#c8a070','bk');ell(22.5,23,1.4,1.4,'#c8a070','bk');ell(27.5,23,1.4,1.4,'#c8a070','bk');px(24,27,'#1e1620','bk');px(26,27,'#1e1620','bk');px(25,28,'#5a3a1e','bk')}
+  if(bk===16){for(let s=0;s<2;s++){const m=x=>s?31-x:x;ln(m(10),23,m(1),15,2,'#8a92a4','bk');ln(m(10),26,m(0),25,2,'#a8b0c0','bk');ln(m(10),29,m(2),34,2,'#8a92a4','bk');px(m(1),15,'#4cc9f0','bk');px(m(0),25,'#4cc9f0','bk');px(m(2),34,'#4cc9f0','bk')}}
+  if(bk===17){for(let k=0;k<7;k++)star(6+((k*7)%20),26+((k*5)%16),'#ffe066','bk')}
+  if(bk===12){const c=a.bkc===5?'#2a9d4a':bkc;ln(18,36,24,41,4,c,'bk');ln(24,41,30,44,3,c,'bk');for(let k=0;k<4;k++)px(20+k*3,37+k*2-2,'#ffe066','bk')}
+  /* ===== 2. 後髮 ===== */
+  const hb=a.hb;const hbT='hairb';
+  const backRows=(y0,y1,hwf)=>{for(let y=y0;y<=y1;y++){const w=hwf(y);if(w>0)rc(16-w,y,w*2,1,hc,hbT)}};
+  if(hb>=1&&hb!==10&&hb!==11||hb===10||hb===11)backRows(0,10,y=>FW(Math.max(3,y))+(y<2?0:2));
+  if(hb===1)backRows(3,14,y=>FW(y)+2);
+  if(hb===2){backRows(3,19,y=>Math.max(FW(Math.min(y,12))+2,10));rc(7,20,18,1,hc,hbT)}
+  if(hb===3)backRows(3,25,y=>y>22?9-(y-22):y>16?10:11);
+  if(hb===4)backRows(3,34,y=>y>30?9-(y-30):y>16?10:11);
+  if(hb===5)backRows(3,43,y=>y>39?9-(y-39):y>16?10:11);
+  if(hb===6)backRows(3,33,y=>11+Math.round(Math.sin(y*.7)*1.2)-(y>30?y-30:0));
+  if(hb===7){ell(26,9,3,3.5,hc,hbT);for(let y=10;y<=24;y++)rc(25+Math.round(Math.sin(y*.4)),y,3-(y>21?1:0),1,hc,hbT);rc(25,8,2,2,'#ff4d6d',hbT)}
+  if(hb===8){ell(17,-2,4,3,hc,hbT);for(let y=-2;y<=20;y++)rc(22+Math.round(Math.sin((y+2)*.3)*2),y,3,1,hc,hbT);rc(20,-2,2,2,'#ff4d6d',hbT)}
+  if(hb===9){for(const s of[0,1])for(let y=3;y<=28;y++){const w=y<8?3:y>24?2:4,x=s?27+Math.round(Math.sin(y*.3)):5-w+1-Math.round(Math.sin(y*.3));rc(x,y,w,1,hc,hbT)}mr(5,3,2,2,'#ff4d6d',hbT)}
+  if(hb===10){ell(16,-1,4,3.2,hc,hbT);rc(14,1,4,1,'#ff4d6d',hbT)}
+  if(hb===11){ell(8,0,3.5,3,hc,hbT);ell(24,0,3.5,3,hc,hbT)}
+  if(hb===13){for(let y=4;y<=26;y++)rc(4-Math.round(Math.sin(y*.35)*1.5),y,3,1,hc,hbT);rc(4,5,3,2,'#ff4d6d',hbT)}
+  if(hb===15)backRows(-1,14,y=>FW(Math.max(3,y))+3-((y*7)%3===0?1:0));
+  /* ===== 3. 腿、下身、鞋 ===== */
+  const legB=[44-lift[0],44-lift[1]],LX=[10,17];
+  for(const s of[0,1])rc(LX[s],35,5,legB[s]-34,sk,'skin');
+  const bt=a.bt;const bshade=(c)=>(x,y)=>x===LX[0]||x===LX[1]?shade(c,-.15):c;
+  const legs=(y1,c,w0,t)=>{for(const s of[0,1]){const yb=Math.min(y1,legB[s]);rc(LX[s]-(w0||0),35,5+(w0||0)*2,yb-34,typeof c==='function'?c:bshade(c),t||'bot')}rc(10,35,12,2,c,t||'bot')};
+  if([0,1,2,4,5,9,11,12,16].includes(bt)){legs(bt===12?41:44,b1);if(bt===9){for(const s of[0,1])rc(LX[s]+4,35,1,legB[s]-34,sk,'skin');rc(10,35,12,2,b1,'bot')}}
+  if(bt===1||bt===2){for(const s of[0,1]){rc(LX[s]+1,36,1,legB[s]-36,shade(b1,.18),'bot2')}rc(10,35,12,1,shade(b1,-.25),'bot2');px(15,35,'#ffd166','bot2')}
+  if(bt===2){mr(11,39,2,2,sk,'skin');mr(12,42,2,1,sk,'skin');mr(11,38,2,1,'#f4f4f4','bot2')}
+  if(bt===3)legs(38,b1);
+  if(bt===4){for(const s of[0,1]){rc(s?LX[s]+4:LX[s],35,1,legB[s]-35,b2,'bot2');rc(LX[s],legB[s]-1,5,2,shade(b1,-.2),'bot2')}}
+  if(bt===5){mr(10,38,2,3,shade(b1,-.18),'bot2');mr(10,38,2,1,shade(b1,.2),'bot2')}
+  if(bt===6)for(let y=35;y<=39;y++){const w=6+((y-35)>>1);rc(16-w,y,w*2,1,b1,'bot')}
+  if(bt===7)for(let y=35;y<=40;y++){const w=6+((y-35)*.6|0);rc(16-w,y,w*2,1,(x)=>(x+(y>36?1:0))%3===0?shade(b1,-.18):b1,'bot')}
+  if(bt===8){for(let y=35;y<=45;y++){const w=6+((y-35)*.35|0);rc(16-w,y,w*2,1,b1,'bot')}}
+  if(bt===10){legs(43,b1,1);for(const s of[0,1])rc(LX[s],Math.min(43,legB[s])-0,5,1,b2,'bot2')}
+  if(bt===11){}
+  if(bt===13){for(let y=35;y<=39;y++){const w=y===35||y===39?7:8;rc(16-w,y,w*2,1,b1,'bot')}rc(9,39,14,1,b2,'bot2')}
+  if(bt===14){for(const s of[0,1]){for(let y=35;y<=legB[s];y++){const ex=(y-35)/4|0;rc(s?16:16-6-ex,y,6+ex,1,b1,'bot')}}rc(15,37,2,8,shade(b1,-.3),'bot2')}
+  if(bt===15){for(let y=35;y<=39;y++){const w=y<37?7:10-(y-37);rc(16-w,y,w*2,1,(x)=>(x+y)%2?b1:shade(b1,.2),'bot')}}
+  if(bt===16){for(const s of[0,1])rc(LX[s]+1,36,1,legB[s]-37,shade(b1,.45),'bot2')}
+  if(bt===17){legs(44,b1);for(const s of[0,1])rc(LX[s]+2,37,1,legB[s]-37,shade(b1,.18),'bot2');rc(10,35,12,1,'#2a1e18','bot2');px(15,35,'#c8ccd8','bot2')}
+  if(bt===18){legs(37,b1);for(const s of[0,1])for(let x=0;x<5;x++)px(LX[s]+x,38,x%2?'#e8eef8':shade(b1,.35),'bot2');rc(10,35,12,1,shade(b1,-.25),'bot2');px(15,35,'#ffd166','bot2')}
+  if(bt===19)for(let y=35;y<=40;y++){const w=6+((y-35)*.6|0);rc(16-w,y,w*2,1,(x)=>x%3===0&&y%3===0?mix(b1,b2,.85):x%3===0||y%3===0?mix(b1,b2,.5):b1,'bot2')}
+  if(bt===20){for(let y=35;y<=46;y++){const w=y<=42?6:7+(y-43);rc(16-w,y,w*2,1,b1,'bot')}rc(9,43,14,1,shade(b1,.25),'bot2')}
+  if(bt===21){legs(38,b1);rc(10,35,1,4,b2,'bot2');rc(21,35,1,4,b2,'bot2');rc(10,38,12,1,shade(b1,-.2),'bot2')}
+  if(bt===22){for(const s of[0,1])for(let y=35;y<=legB[s];y++){const ex=y>42?2:y>39?1:0;rc(LX[s]-ex,y,5+ex*2,1,b1,'bot')}rc(10,35,12,2,b1,'bot')}
+  if(bt===23){for(let y=35;y<=38;y++){const w=[7,8,8,7][y-35];rc(16-w,y,w*2,1,(x)=>(x+y)%3===0?shade(b1,.25):b1,'bot')}rc(9,35,14,1,b2,'bot2')}
+  if(bt===24){legs(39,b1);mr(10,37,2,2,shade(b1,-.2),'bot2');mr(10,37,2,1,shade(b1,.2),'bot2');rc(10,39,12,1,shade(b1,-.2),'bot2')}
+  /* 鞋子 */
+  const sh=a.sh;for(const s of[0,1]){const yb=legB[s],x0=s?17:9,fy=yb+1;
+    const shaft=(yt,c)=>rc(LX[s]-(s?0:0),yt,5,fy-yt,c,'shoe');
+    if(sh===0){rc(x0,fy,6,2,s1,'shoe');rc(x0+1,fy,3,1,s2,'shoe2');rc(x0,fy+2,6,1,'#f4f4f4','shoe2')}
+    if(sh===1){rc(x0,fy,6,2,s1,'shoe');rc(s?x0+3:x0,fy+1,3,1,'#f4f4f4','shoe2');rc(x0,fy+2,6,1,'#f4f4f4','shoe2');px(x0+2,fy,'#ffffff','shoe2')}
+    if(sh===2){shaft(yb-3,s1);rc(x0,fy,6,2,s1,'shoe');rc(x0,fy+2,6,1,shade(s1,-.45),'shoe2');rc(LX[s],yb-3,5,1,shade(s1,.25),'shoe2')}
+    if(sh===3){shaft(38,s1);rc(x0,fy,6,2,s1,'shoe');rc(x0,fy+2,6,1,shade(s1,-.45),'shoe2');rc(LX[s],38,5,1,s2,'shoe2')}
+    if(sh===4){rc(x0,fy,6,2,sk,'skin');rc(x0,fy,6,1,s1,'shoe');px(x0+2,fy+1,s1,'shoe');rc(x0,fy+2,6,1,s2===CLO[0]?'#c8a070':s2,'shoe2')}
+    if(sh===5){rc(x0,fy,6,2,sk,'skin');rc(x0,fy+1,6,1,s1,'shoe');rc(x0,fy+2,6,1,shade(s1,-.3),'shoe2')}
+    if(sh===6){rc(x0,fy,6,3,s1===CLO[5]?'#3a2418':s1,'shoe');px(x0+(s?4:1),fy,'#ffffff','shoe2')}
+    if(sh===7){rc(x0+1,fy,4,1,sk,'skin');rc(x0,fy+1,6,1,s1,'shoe');rc(s?x0+4:x0+1,fy+2,1,1,s1,'shoe');rc(s?x0:x0+3,fy+2,2,1,s1,'shoe');px(x0+(s?1:4),fy,s2,'shoe2')}
+    if(sh===8){shaft(40,s1);rc(x0,fy,6,3,s1,'shoe');rc(LX[s]+1,41,1,4,shade(s1,.5),'shoe2')}
+    if(sh===9){rc(x0,fy-1,6,3,s1,'shoe');rc(x0,fy+2,6,1,'#5a5a6a','shoe2');px(x0+1,fy+3,'#ffd040','shoe2');px(x0+4,fy+3,'#ffd040','shoe2')}
+    if(sh===10){rc(x0+1,fy,5,2,sk,'skin');for(let k=0;k<3;k++)px(x0+(s?4-k:1+k),fy+1,skd,'skin')}
+    if(sh===11){rc(LX[s]-1,yb-3,7,fy-yb+3,s1,'shoe');for(let k=0;k<7;k+=2)px(LX[s]-1+k,yb-4,s1,'shoe');rc(x0,fy,6,3,s1,'shoe');rc(x0,fy+2,6,1,shade(s1,-.3),'shoe2')}
+    if(sh===12){rc(LX[s]-1,yb-2,7,fy-yb+2,s1,'shoe');rc(x0-1,fy,8,3,s1,'shoe');rc(LX[s]-1,yb-1,7,1,s2,'shoe2');rc(x0-1,fy+2,8,1,'#5a5a6a','shoe2')}
+    if(sh===13){rc(LX[s],40,5,fy-40,s2,'shoe2');rc(x0,fy,6,3,s1,'shoe');rc(x0+1,fy,3,1,shade(s1,.25),'shoe2')}
+    if(sh===15){rc(LX[s],yb-3,5,fy-yb+3,s1,'shoe');rc(x0,fy,6,2,s1,'shoe');rc(x0,fy+2,6,1,'#2a1e18','shoe2');for(let k=0;k<2;k++)px(LX[s]+2,yb-3+k*2,s2===s1?'#f4f4f4':s2,'shoe2');px(x0+1,fy+2,'#ffd040','shoe2');px(x0+4,fy+2,'#ffd040','shoe2')}
+    if(sh===16){const c=s1===CLO[5]?'#ffc2d4':s1;rc(x0+1,fy,5,2,c,'shoe');rc(x0+1,fy+2,5,1,shade(c,-.2),'shoe2');px(LX[s]+1,yb-1,c,'shoe2');px(LX[s]+3,yb-2,c,'shoe2');px(LX[s]+1,yb-3,c,'shoe2');px(LX[s]+3,yb-4,c,'shoe2')}
+    if(sh===17){const c=s1===CLO[5]?'#c8a070':s1;rc(x0+1,fy,5,2,sk,'skin');px(x0+3,fy,s2===CLO[0]?'#c1121f':s2,'shoe2');px(x0+3,fy+1,s2===CLO[0]?'#c1121f':s2,'shoe2');rc(x0,fy+2,6,1,c,'shoe');px(x0+1,fy+3,c,'shoe');px(x0+4,fy+3,c,'shoe')}
+    if(sh===18){rc(LX[s],yb-2,5,fy-yb+2,s1,'shoe');rc(x0,fy,6,2,s1,'shoe');rc(x0,fy+2,6,1,'#f4f4f4','shoe2');px(s?LX[s]:LX[s]+4,yb-1,'#f4f4f4','shoe2');rc(s?x0+4:x0,fy+1,2,1,'#f4f4f4','shoe2');rc(LX[s],yb-2,5,1,s2===s1?'#f4f4f4':s2,'shoe2')}
+    if(sh===19){const c=s1===CLO[5]?'#ffc2d4':s1;ell(x0+3,fy+1.5,3.4,2,c,'shoe');px(x0+1,fy-1,c,'shoe');px(x0+4,fy-1,c,'shoe');px(x0+1,fy,'#ff8fab','shoe2');px(x0+4,fy,'#ff8fab','shoe2');px(x0+2,fy+1,'#1e1620','shoe2');px(x0+4,fy+1,'#1e1620','shoe2')}
+    if(sh===20){const c=s1===CLO[5]?'#2a9d4a':s1;rc(x0,fy+1,6,2,c,'shoe');rc(LX[s],fy,5,1,c,'shoe');const tx=s?x0+6:x0-1;px(tx,fy+1,c,'shoe');px(tx,fy,c,'shoe');px(s?tx-1:tx+1,fy-1,c,'shoe');px(s?tx-1:tx+1,fy-2,'#ffe066','shoe2')}
+    if(sh===14){rc(LX[s],39,5,fy-39,'#f4f4f4','shoe2');rc(LX[s],40,5,1,s2,'shoe2');rc(LX[s],42,5,1,s2,'shoe2');rc(x0,fy,6,2,s1,'shoe');rc(x0,fy+2,6,1,'#f4f4f4','shoe2')}}
+  /* ===== 4. 上衣 ===== */
+  const body=(col,y1,t)=>{for(let y=23;y<=(y1||34);y++){const w=tw-(y===23?1:0)+(round&&y>=27&&y<=33?1:0);rc(16-w,y,w*2,1,col,t||'top')}};
+  const tp=a.tp;const crew=()=>rc(14,23,4,1,shade(c1,-.28),'top2');
+  const skirtFlare=(y0,y1,w0,w1,col)=>{for(let y=y0;y<=y1;y++){const w=Math.round(w0+(w1-w0)*(y-y0)/Math.max(1,y1-y0));rc(16-w,y,w*2,1,col,'top')}};
+  if(tp===26){for(let y=22;y<=33;y++){const w=Math.min(11,6+(y-22));rc(16-w,y,w*2,1,c1,'top')}rc(5,29,22,1,c2,'top2');rc(5,31,22,1,c2,'top2');rc(14,22,4,1,sk,'skin');T.hide=1}
+  else if(tp===27){body(c1);rc(TL,23,tw*2,2,sk,'skin');rc(TL,25,tw*2,1,c2,'top2');T.sl=0}
+  else if(tp===25){body(c1);rc(15,23,1,11,'#d0d2dc','top2');rc(TL,32,tw*2,1,c2,'top2');T.sl=.92;T.legs=c1}
+  else if(tp===24){body(c2);rc(TL,23,TL<10?6:5,11,c1,'top');rc(18,23,TR-17,11,c1,'top');px(14,27,'#ffd166','top2');px(14,30,'#ffd166','top2');T.sl=.92;T.sc=c2}
+  else{body(c1);
+    if(tp===0||tp===3){crew();T.sl=tp?0.92:.36}
+    if(tp===1){rc(13,23,6,1,sk,'skin');rc(14,24,4,1,sk,'skin');rc(15,25,2,1,sk,'skin');px(13,24,c2,'top2');px(18,24,c2,'top2');px(14,25,c2,'top2');px(17,25,c2,'top2')}
+    if(tp===2){rc(TL,23,2,3,sk,'skin');rc(TR-1,23,2,3,sk,'skin');rc(13,23,6,2,sk,'skin');T.sl=0}
+    if(tp===4){T.sl=.95;rc(12,29,8,3,shade(c1,-.15),'top2');px(14,24,c2,'top2');px(14,25,c2,'top2');px(17,24,c2,'top2');px(17,25,c2,'top2')}
+    if(tp===5){T.sl=.92;T.cuff=c2;rc(TL,33,tw*2,2,c2,'top2');rc(13,23,6,1,c2,'top2');for(let y=25;y<33;y+=2)rc(TL,y,tw*2,1,shade(c1,-.07),'top')}
+    if(tp===6||tp===7){T.sl=.92;const cc=tp===7?'#f4f4f4':c2;if(tp===7){body('#f4f4f4');T.sc='#f4f4f4'}mp(13,23,cc,'top2');mp(14,23,cc,'top2');mp(14,24,cc,'top2');
+      if(tp===6)for(let y=25;y<34;y+=2)px(15,y,c2,'top2');else{rc(15,23,2,1,shade(c2,-.2),'top2');rc(15,24,2,7,c2,'top2');px(15,31,c2,'top2')}}
+    if(tp===8){T.sl=.92;rc(14,23,4,9,'#f4f4f4','top2');rc(15,24,2,6,c2,'top2');px(15,23,shade(c2,-.2),'top2');px(16,23,shade(c2,-.2),'top2');mp(13,24,shade(c1,-.2),'top2');mp(13,25,shade(c1,-.2),'top2');px(15,32,'#1e1e28','top2');px(15,34,'#1e1e28','top2')}
+    if(tp===9){T.sl=.92;rc(14,23,4,11,c2,'top2');rc(13,23,1,11,shade(c1,-.3),'top2');rc(18,23,1,11,shade(c1,-.3),'top2');mp(12,23,shade(c1,.2),'top2');mp(12,24,shade(c1,.2),'top2')}
+    if(tp===10){T.sl=.92;T.stripe=c2;rc(15,23,1,12,'#d0d2dc','top2');rc(13,23,6,1,c2,'top2');rc(TL,34,tw*2,1,c2,'top2')}
+    if(tp===11){T.sl=.36;T.cuff=c2;crew();rc(13,23,6,1,c2,'top2');const D=[[1,1,1,0,1,0,1,0,1,1,1,1,0,0,1]];const dg='111101101101111',sev='111001001001001';for(let i=0;i<15;i++){if(sev[i]==='1')px(13+i%3,26+(i/3|0),c2,'top2');if(dg[i]==='1')px(17+i%3,26+(i/3|0),c2,'top2')}}
+    if(tp===12){T.sl=.36;T.cuff=c2;rc(TL,23,tw*2,3,c2,'top2');rc(TL,25,tw*2,1,'#f4f4f4','top2');rc(14,23,4,2,sk,'skin');rc(14,26,4,2,'#d02a3a','top2');px(15,28,'#d02a3a','top2');px(16,28,'#d02a3a','top2')}
+    if(tp===13){T.sl=.3;crew();rc(TL,30,tw*2,1,c2,'top2');skirtFlare(35,40,7,10,c1);T.long=40}
+    if(tp===14){T.sl=.25;crew();rc(13,26,6,2,c2,'top2');px(15,28,c2,'top2');skirtFlare(31,44,8,13,c1);for(let y=36;y<=44;y+=4)rc(4,y,24,1,shade(c1,-.12),'top');T.long=44}
+    if(tp===15){body(c2);T.sc=c2;rc(12,27,8,8,c1,'top');mr(12,23,2,5,c1,'top');px(12,27,'#ffd166','top2');px(19,27,'#ffd166','top2');crew()}
+    if(tp===16){T.sl=.95;rc(14,24,4,10,c2,'top2');rc(13,23,1,12,shade(c1,-.2),'top2');rc(18,23,1,12,shade(c1,-.2),'top2');mr(TL,35,5,6,c1,'top');rc(TR-3,29,3,2,shade(c1,-.12),'top2');T.long=40}
+    if(tp===17){T.sl=.92;rc(13,23,6,1,c2,'top2');for(let y=25;y<=32;y+=3){px(13,y,c2,'top2');px(18,y,c2,'top2')}}
+    if(tp===18){T.sl=.95;T.glove=shade(c1,-.1);for(let y=26;y<=32;y+=3)rc(TL,y,tw*2,1,shade(c1,-.25),'top2');ell(TL-1,24,3,2.5,shade(c1,.2),'top2');ell(TR+1,24,3,2.5,shade(c1,.2),'top2');rc(TL,33,tw*2,1,c2,'top2');rc(15,27,2,3,c2,'top2')}
+    if(tp===19){body(c1);for(let y=23;y<=34;y++){px(TL-1,y,c1,'top');px(TR+1,y,c1,'top')}rc(13,26,6,4,'#2a2a3a','top2');px(14,27,'#ff4d6d','top2');px(16,27,'#5ee07a','top2');px(17,28,c2,'top2');rc(12,22,8,1,'#c8ccd8','top2');T.sl=1;T.glove='#f4f4f4'}
+    if(tp===20){T.sl=.9;T.wide=1;for(let y=35;y<=44;y++)rc(9,y,14,1,c1,'top');ln(13,23,18,29,1,c2,'top2');rc(TL,29,tw*2,3,c2,'top2');T.long=44}
+    if(tp===21){T.sl=1;T.wide=1;skirtFlare(34,46,tw,11,c1);rc(15,23,2,24,c2,'top2');rc(5,46,22,1,c2,'top2');crew();T.long=46}
+    if(tp===22){T.sl=.92;T.cuff=c2;mr(TL,35,6,6,c1,'top');rc(15,24,1,16,shade(c1,-.3),'top2');for(let x=11;x<=20;x++)px(x,22+((x*3)%2),c2,'top2');rc(11,23,10,1,c2,'top2');T.long=40}
+    if(tp===28){T.sl=.92;rc(14,23,4,11,c2,'top2');rc(13,23,1,11,shade(c1,-.3),'top2');rc(18,23,1,11,shade(c1,-.3),'top2');mp(12,23,shade(c1,.2),'top2');mp(13,24,shade(c1,.2),'top2');mr(10,26,3,2,shade(c1,-.15),'top2');mr(10,28,3,1,shade(c1,.3),'top2');px(11,26,'#ffc83a','top2');px(20,26,'#ffc83a','top2')}
+    if(tp===29){T.sl=.92;rc(14,23,4,9,'#f4f4f4','top2');rc(13,24,2,2,c2,'top2');rc(17,24,2,2,c2,'top2');rc(15,24,2,1,shade(c2,-.2),'top2');mp(13,26,shade(c1,-.25),'top2');mp(14,27,shade(c1,-.25),'top2');rc(10,27,2,2,'#ffc83a','top2');px(15,32,'#ffc83a','top2');px(16,32,'#ffc83a','top2')}
+    if(tp===30){T.sl=0;rc(TL,23,2,3,sk,'skin');rc(TR-1,23,2,3,sk,'skin');rc(14,23,4,1,sk,'skin');for(let k=0;k<4;k++){px(12+k,26+k,c2,'top2');px(19-k,26+k,c2,'top2');px(12+k,27+k,c2,'top2');px(19-k,27+k,c2,'top2')}rc(TL,33,tw*2,2,c2,'top2');star(15,26,'#ffffff','top2')}
+    if(tp===31){T.sl=1;T.cuff=shade(c1,-.2);for(let y=23;y<=34;y++){px(TL-1,y,c1,'top');px(TR+1,y,c1,'top');if(y%3===2)rc(TL-1,y,tw*2+2,1,shade(c1,-.18),'top2')}rc(15,23,1,12,shade(c1,-.35),'top2');T.post=()=>{rc(12,20,8,3,c1,'top2');rc(12,22,8,1,shade(c1,-.2),'top2')}}
+    if(tp===32){body('#f4f4f4');T.sc='#f4f4f4';T.sl=.92;for(let y=24;y<=34;y++)for(let x=TL;x<=TR;x++){if(y<29&&Math.abs(x-15.5)<29-y-0.5)continue;px(x,y,((x+y)%4===0||(x-y+40)%4===0)?c2:c1,'top2')}rc(TL,34,tw*2,1,shade(c1,-.2),'top2');mp(13,23,'#f4f4f4','top2');mp(14,24,'#e0e0e8','top2')}
+    if(tp===33){T.sl=.92;T.cuff=c2;rc(15,23,1,12,shade(c1,-.25),'top2');for(const y of[25,28,31]){rc(13,y,5,1,c2,'top2');px(12,y,c2,'top2')}T.post=()=>{rc(13,21,6,2,c2,'top2');rc(13,22,6,1,shade(c2,-.2),'top2')}}
+    if(tp===34){T.sl=0;rc(TL,23,tw*2,2,sk,'skin');rc(TL,25,tw*2,1,shade(c1,.3),'top2');skirtFlare(35,42,6,7,c1);skirtFlare(43,46,8,12,c1);for(let k=0;k<12;k++)px(TL+((k*5)%(tw*2)),26+((k*7)%20),'#ffffff','top2');T.long=46}
+    if(tp===35||tp===36){T.sl=1;T.glove=c1;T.legs=c1;T.noBelt=1;if(tp===35){ell(16,30,4,4,c2,'top2');px(16,24,shade(c1,-.3),'top2')}else{for(let y=25;y<=33;y+=2)rc(13,y,6,1,c2,'top2');for(let y=24;y<=34;y+=3){px(TL-1,y,c2,'top2');px(TR+1,y,c2,'top2')}}}
+    if(tp===37){T.sl=.95;mr(TL,35,6,6,c1,'top');rc(15,23,1,17,shade(c1,-.3),'top2');for(const y of[26,30,34])px(14,y,'#f4f4f4','top2');rc(TL+1,24,1,8,shade(c1,.45),'top2');T.long=40}
+    if(tp===38){body(c2);T.sc=c2;rc(12,26,8,9,c1,'top');rc(12,35,8,4,c1,'top');mr(12,23,1,3,c1,'top');rc(14,30,4,2,shade(c1,-.15),'top2');rc(TL,29,tw*2,1,shade(c1,-.25),'top2');T.long=38}
+    if(tp===39){T.sl=.92;T.sc=c2;T.cuff=c1;rc(TL,33,tw*2,2,shade(c1,-.2),'top2');rc(TL,33,tw*2,1,'#f4f4f4','top2');rc(13,23,6,1,'#f4f4f4','top2');star(11,27,c2,'top2');for(let y=25;y<=31;y+=2)px(16,y,'#f4f4f4','top2')}
+    if(tp===40){T.sl=.18;T.puff=c2;rc(12,24,3,3,c2,'top2');rc(17,24,3,3,c2,'top2');rc(15,25,2,2,'#ffe066','top2');skirtFlare(31,39,8,11,c1);rc(5,39,22,1,'#f4f4f4','top2');rc(6,35,20,1,shade(c1,.3),'top2');star(16,29,'#ffe066','top2');T.long=39}
+    if(tp===41){body('#9aa0b0');T.sc='#9aa0b0';T.sl=.92;for(let y=23;y<=34;y++)for(let x=TL;x<=TR;x++)if((x+y)%2)px(x,y,'#848a9a','top2');rc(12,23,8,15,c1,'top');rc(15,26,2,7,c2,'top2');rc(13,28,6,2,c2,'top2');rc(TL,32,tw*2,1,'#5a3a1e','top2');px(15,32,'#ffc83a','top2');T.long=37}
+    if(tp===42){T.sl=.36;T.cuff=c2;for(let y=23;y<=34;y++)for(let x=TL;x<=TR;x++)if((x*7+y*3)%5===0)px(x,y,shade(c1,.45),'top2');rc(TL,34,tw*2,1,c2,'top2');rc(13,23,6,1,c2,'top2');star(16,28,'#ffe066','top2')}
+    if(tp===23){T.sl=.36;rc(14,23,4,1,sk,'skin');rc(15,24,2,1,sk,'skin');mp(13,23,shade(c1,.2),'top2');mp(14,24,shade(c1,.2),'top2')}
+  }
+  if(T.legs){for(const s of[0,1])rc(LX[s],35,5,legB[s]-34,T.legs,'top');rc(10,35,12,2,T.legs,'top');if(!T.noBelt)rc(10,35,12,1,c2,'top2')}
+  /* ===== 5. 手臂 ===== */
+  if(!T.hide){for(const s of[0,1]){const sx=s?SRx:SLx,h=s?hR:hL,sl=T.sl;
+    ln(sx,SY,h[0],h[1]-1,3,(q)=>q<=sl?T.sc:sk,'arm');
+    if(T.wide&&sl>.5){const mx=Math.round(sx+(h[0]-sx)*.8),my=Math.round(SY+(h[1]-SY)*.8);rc(mx-2,my-1,5,2,T.sc,'arm')}
+    if(T.cuff&&sl>.3){const q=sl,cx=Math.round(sx+(h[0]-sx)*q),cy=Math.round(SY+(h[1]-1-SY)*q);rc(cx-1,cy,3,1,T.cuff,'top2')}
+    if(T.stripe){ln(sx+(s?1:-1),SY,h[0]+(s?1:-1),h[1]-2,1,T.stripe,'top2')}
+    rc(h[0]-1,h[1]-1,3,2,T.glove||sk,T.glove?'arm':'skin');px(h[0]-1,h[1],T.glove?shade(T.glove,-.2):skd,'skin')}
+    if(T.puff){ell(SLx+.5,24.5,2.6,2,T.puff,'top2');ell(SRx+.5,24.5,2.6,2,T.puff,'top2')}}
+  /* 吊帶褲肩帶 */
+  if(bt===11){mr(12,23,2,7,b1,'bot');rc(12,29,8,6,b1,'bot');px(12,24,'#ffd166','bot2');px(19,24,'#ffd166','bot2');rc(14,31,4,2,shade(b1,-.18),'bot2')}
+  /* 背包肩帶 */
+  if(bk===5||bk===15){mr(TL+1,23,1,9,bk===15?'#8a5a2e':shade(bkc,-.2),'top2')}
+  /* ===== 6. 脖子、頸飾 ===== */
+  rc(13,20,6,3,skd,'skin');rc(13,22,6,1,skd2,'skin');if(T.post)T.post();
+  if(tp===4)for(let x=10;x<=21;x++)for(let y=19;y<=22;y++){if(Math.abs(x-15.5)>3.5)px(x,y,shade(c1,-.12),'top2')}
+  const nkI=a.nk;
+  if(nkI===1||nkI===11){for(let x=13;x<=18;x++)px(x,23+(x===15||x===16?2:x===14||x===17?1:0),'#ffd166','nk');if(nkI===11)star(15.5,27,'#ffe066','nk')}
+  if(nkI===2){for(let x=12;x<=19;x++)px(x,23+(x>=14&&x<=17?(x===15||x===16?2:1):0),'#fffaf0','nk')}
+  if(nkI===3){rc(13,22,2,3,nk,'nk');rc(17,22,2,3,nk,'nk');rc(15,23,2,1,shade(nk,-.25),'nk')}
+  if(nkI===4){rc(11,21,10,3,nk,'nk');rc(17,24,3,8,nk,'nk');for(let x=11;x<=20;x+=3)px(x,22,CLO[a.tc2]===nk?'#f4f4f4':CLO[a.tc2],'nk');rc(17,31,3,1,shade(nk,-.3),'nk')}
+  if(nkI===5){ln(13,22,15,26,1,'#d02a3a','nk');ln(18,22,16,26,1,'#3a86ff','nk');ell(16,28,2,2,'#ffc83a','nk');px(15,27,'#fff3b0','nk')}
+  if(nkI===6){for(let x=12;x<=19;x++)px(x,23+(x>=14&&x<=17?(x===15||x===16?2:1):0),x%2?'#ffc83a':'#e8a020','nk');rc(15,26,2,2,'#ffc83a','nk')}
+  if(nkI===7){rc(13,21,6,1,nk,'nk');px(15,22,'#c8ccd8','nk')}
+  if(nkI===8){for(let x=11;x<=20;x++){const y=23+(x>=13&&x<=18?(x>=15&&x<=16?2:1):0);px(x,y,['#ff4d6d','#ffe066','#ffffff','#ff8fab'][x%4],'nk');px(x,y+1,x%2?'#5ab84a':['#ff4d6d','#ffe066'][x%2],'nk')}}
+  if(nkI===9){rc(13,21,6,1,'#d02a3a','nk');rc(15,22,2,2,'#ffc83a','nk')}
+  if(nkI===10){for(let y=22;y<=26;y++){const w=Math.max(0,4-(y-22));rc(16-w,y,w*2,1,nk,'nk')}px(14,23,'#f4f4f4','nk');px(17,24,'#f4f4f4','nk')}
+  /* ===== 7. 頭 ===== */
+  /* 耳朵 */
+  const eL=16-FW(11);
+  if(a.ea===0){mr(eL-1,10,1,4,sk,'skin');mr(eL-1,11,1,2,skd,'skin')}
+  if(a.ea===1){mr(eL-1,9,1,5,sk,'skin');mr(eL-2,8,1,4,sk,'skin');mr(eL-3,7,1,2,sk,'skin');mr(eL-1,10,1,2,skd,'skin')}
+  if(a.ea===2){mr(eL-2,9,2,6,sk,'skin');mr(eL-1,10,1,4,skd,'skin')}
+  if(a.ea===3){mr(eL-1,11,1,2,sk,'skin')}
+  for(let r=0;r<18;r++){const w=hw[r];rc(16-w,3+r,w*2,1,sk,'skin')}
+  for(let r=14;r<18;r++){const w=hw[r];px(16-w,3+r,skd,'skin');px(15+w,3+r,skd,'skin')}
+  /* 臉部記號與腮紅 */
+  const bl=a.bl;if(bl){const bc=bl===3?'#e85a4a':'#ff7a9a',t=bl===1?.35:.55;mr(9,14,3,1,(x,y)=>mix(sk,bc,t),'skin');if(bl>=2)mr(10,15,2,1,(x,y)=>mix(sk,bc,t*.7),'skin');if(bl===3)rc(14,13,4,1,(x)=>mix(sk,bc,.35),'skin')}
+  const mk=a.mk;
+  if(mk===1){[[10,14],[12,15],[11,16],[9,15]].forEach(([x,y])=>mp(x,y,mix(sk,'#8a4a2a',.45),'skin'))}
+  if(mk===2)px(20,16,'#3a2418','skin');if(mk===6)px(11,14,'#3a2418','skin');
+  if(mk===3){ln(9,8,12,14,1,'#c06a6a','skin')}
+  if(mk===4){rc(19,14,4,2,'#f0d0a8','mk');px(20,14,'#d8b088','mk');px(21,15,'#d8b088','mk')}
+  if(mk===5)star(21,15,'#ffd040','mk');if(mk===9)heart(21,14,'#ff4d6d','mk');
+  if(mk===7){mr(8,14,4,1,'#d02a3a','mk');mr(8,16,4,1,'#d02a3a','mk')}
+  if(mk===8){mr(6,15,4,1,'#4a3a3a','mk');mr(6,17,4,1,'#4a3a3a','mk')}
+  if(mk===10)mr(10,14,4,1,mix(sk,'#5a3a6a',.35),'skin');
+  if(mk===11){rc(8,14,3,1,'#ff4d6d','mk');rc(8,15,3,1,'#ffd040','mk');rc(8,16,3,1,'#4cc9f0','mk')}
+  if(mk===12){[[9,13],[22,15],[20,12],[11,16]].forEach(([x,y])=>px(x,y,'#fffbe0','mk'))}
+  if(mk===13){px(22,8,'#ff8fab','mk');px(23,9,'#ff8fab','mk');px(21,9,'#ff8fab','mk');px(22,10,'#ff8fab','mk');px(22,9,'#ffe066','mk')}
+  /* 眼睛 */
+  const hurt=pose==='hurt'||pose==='ko';
+  const eyeMap={k:OUTC,w:'#ffffff',i:EYEC[a.ec],p:shade(EYEC[a.ec],-.55),s:skd,l:OUTC,y:'#ffd040',r:'#ff4d6d'};
+  let ey=EY[a.ey];if(hurt)ey=EY[21];
+  const er=ey[1],emir=ey[2];
+  tpl(er,10,10,eyeMap,'eye',0);if(ey[4]&&!hurt)tpl(EY[5][1],18,10,eyeMap,'eye',0);else tpl(er,18,10,eyeMap,'eye',!!emir);
+  er.forEach((r,j)=>{const i=r.search(/[pi]/);if(i>=0&&!HL.length){HL.push([10+i,10+j],[18+(emir?3-r.lastIndexOf(r[i]):i),10+j])}});if(ey[4])HL.length=Math.min(HL.length,1);
+  /* 眉毛 */
+  const bro=BR[a.br];if(bro[1].length){const bmap={b:bcol};const by=8-(bro[1].length>1?0:0);
+    if(bro[3]===1){tpl(['bbbb'],10,7,bmap,'brow');tpl(['bbbb'],18,8,bmap,'brow')}
+    else{tpl(bro[1],10,by,bmap,'brow',0);tpl(bro[1],18,by,bmap,'brow',!!bro[2]);if(bro[3]===2)rc(14,9,4,1,bcol,'brow')}}
+  /* 鼻子 */
+  const nsm={s:shade(sk,-.2),d:shade(sk,-.4),h:shade(sk,.15),r:'#ff5a5a'};tpl(NS[a.ns][1],14,13,nsm,'skin');
+  /* 嘴巴 */
+  const mom={k:'#4a1e24',m:'#5a1a24',t:'#ffffff',g:'#ff7a8a',l:LIPC[a.lp]};tpl((hurt?MO[4]:MO[a.mo])[1],13,16,mom,'mouth');
+  /* 鬍子 */
+  const fh=a.fh,fc=fcol;
+  if(fh===1){for(let y=15;y<=20;y++)for(let x=16-hw[y-3];x<16+hw[y-3];x++){if(gt(x,y)==='skin'&&(x+y)%2===0&&!(y>=16&&y<=18&&x>=13&&x<=18))px(x,y,mix(sk,fc,.4),'skin')}}
+  if(fh===2||fh===11){rc(12,15,8,1,fc,'fh');mp(11,16,fc,'fh')}
+  if(fh===3){rc(13,15,6,1,fc,'fh');mp(12,15,fc,'fh');mp(11,14,fc,'fh');mp(10,13,fc,'fh')}
+  if(fh===4||fh===11){rc(14,19,4,1,fc,'fh');rc(15,20,2,2,fc,'fh')}
+  if(fh===5||fh===6){for(let y=14;y<=20;y++){const w=hw[y-3];for(let x=16-w;x<16+w;x++){if(y<16&&Math.abs(x-15.5)<w-2)continue;if(y>=16&&y<=18&&x>=13&&x<=18)continue;px(x,y,fc,'fh')}}rc(12,21,8,1,fc,'fh');rc(13,15,6,1,fc,'fh');
+    if(fh===6)for(let y=22;y<=29;y++){const w=Math.max(1,4-((y-22)>>1));rc(16-w,y,w*2,1,fc,'fh')}}
+  if(fh===7){for(let y=19;y<=21;y++){const w=hw[Math.min(17,y-3)];rc(16-w+1,y,(w-1)*2,1,fc,'fh')}}
+  if(fh===8)rc(15,19,2,1,fc,'fh');
+  if(fh===9){for(let y=12;y<=20;y++){const w=hw[y-3];px(16-w,y,fc,'fh');px(15+w,y,fc,'fh')}rc(12,20,8,1,fc,'fh')}
+  if(fh===10){for(let y=8;y<=14;y++){const w=hw[y-3];px(16-w,y,fc,'fh');px(15+w,y,fc,'fh')}}
+  /* 低雙辮（在臉前） */
+  if(hb===14){for(const s of[0,1])for(let y=12;y<=32;y++){const x=s?22:7;rc(x,y,3,1,(y%3===0)?shade(hc,-.2):hc,hbT)}mr(7,32,3,1,'#ff4d6d',hbT)}
+  if(hb===12){for(let y=12;y<=32;y++)rc(22+(y>20?1:0),y,3,1,y%3===0?shade(hc,-.2):hc,hbT);rc(23,33,3,1,'#ff4d6d',hbT)}
+  /* ===== 8. 前髮 ===== */
+  const hf=a.hf,HT_='hair';
+  const cap=(y0,y1,ex,col)=>{for(let y=y0;y<=y1;y++){const w=(y<3?[5,7,8][Math.max(0,y)]||4:FW(y)+1)+(ex||0);rc(16-w,y,w*2,1,col||hc,HT_)}};
+  const fringe=f=>{for(let x=16-FW(6);x<16+FW(6);x++){const yb=f(x);for(let y=3;y<=yb;y++)px(x,y,hc,HT_)}};
+  const sides=(yT,w)=>{for(let y=3;y<=yT;y++){const fw=FW(y);rc(16-fw-1,y,w,1,hc,HT_);rc(15+fw-w+2,y,w,1,hc,HT_)}};
+  if(hf===1)cap(1,4,0,mix(hc,sk,.4));
+  if(hf===2||hf===15){cap(0,5);fringe(x=>5+(x%3===0?1:0));sides(9,1);if(hf===15){px(17,-1,hc,HT_);px(18,-2,hc,HT_);px(18,-3,hc,HT_);px(17,-4,hc,HT_)}}
+  if(hf===3){cap(0,5);fringe(x=>x<13?4:Math.min(8,5+((x-13)>>1)));sides(10,1);rc(12,0,1,4,shade(hc,-.3),HT_)}
+  if(hf===4){cap(0,6);fringe(x=>8);sides(12,2)}
+  if(hf===5){cap(0,5);fringe(x=>4+Math.floor(Math.abs(x-15.5)/2));sides(13,2);rc(15,0,2,3,shade(hc,-.35),HT_)}
+  if(hf===6){cap(1,5);for(let k=0;k<6;k++){const bx=Math.round(7+k*3.3);for(let j=0;j<4;j++){const w=4-j;rc(bx+(j>>1)+(k<3?0:0),1-j,w,1,hc,HT_)}}fringe(x=>5+(x%2));sides(8,1)}
+  if(hf===7){cap(-1,6,1);fringe(x=>6+((x>>1)%2));sides(12,2);for(let y=-1;y<6;y+=2)for(let x=6;x<26;x+=3)if(gt(x+(y%4?1:0),y)===HT_)px(x+(y%4?1:0),y,shade(hc,-.22),HT_)}
+  if(hf===8){ell(16,4,13,10,hc,HT_);fringe(x=>5);for(let k=0;k<26;k++){const x=4+(k*7)%25,y=-4+(k*5)%15;if(gt(x,y)===HT_)px(x,y,shade(hc,-.2),HT_)}}
+  if(hf===9){cap(1,4,0,mix(hc,sk,.45));for(let y=-5;y<=4;y++)rc(13,y,6,1,(x)=>x===13||x===18?shade(hc,-.2):hc,HT_);for(let k=0;k<3;k++)rc(14+k*2-1,-6,1,1,hc,HT_)}
+  if(hf===10){cap(-1,4);fringe(x=>4);for(let x=9;x<23;x+=4)rc(x,0,2,1,shade(hc,.3),HT_)}
+  if(hf===11){cap(0,5);for(let k=0;k<9;k++){const x=6+(k*5)%20,y=-2+(k*3)%3;px(x,y,hc,HT_);px(x+1,y+1,hc,HT_)}fringe(x=>6+((x*7)%3));sides(10,1)}
+  if(hf===12){cap(0,5);fringe(x=>Math.round(11-(x-7)*6/17));sides(11,2)}
+  if(hf===13){cap(0,6);fringe(x=>7);for(let y=3;y<=19;y++){const fw=FW(Math.min(y,16));rc(16-fw-1,y,3,1,hc,HT_);rc(15+fw-1,y,3,1,hc,HT_)}}
+  if(hf===14){cap(0,5);fringe(x=>6+Math.round(Math.sin(x*.9)*1.2));sides(12,2)}
+  if(hf===16){cap(0,5);ell(16,0,9,4.5,hc,HT_);fringe(x=>4);rc(10,-3,8,1,shade(hc,.3),HT_)}
+  if(hf===17){cap(0,5);fringe(x=>4+Math.min(6,Math.round(Math.abs(x-15.5)*.8)));sides(14,2)}
+  if(hf===18){cap(0,5,0,null);for(let y=0;y<=8;y++)for(let x=4;x<15;x++)if(gt(x,y)===HT_)px(x,y,mix(hc,sk,.45),HT_);fringe(x=>x<15?4:Math.min(10,5+((x-15)>>1)));sides(12,0);for(let y=3;y<=14;y++){const fw=FW(y);rc(15+fw,y,2,1,hc,HT_)}}
+  if(hf===0){}
+  /* ===== 9. 耳環 ===== */
+  const erI=a.er,ex=eL-1;
+  const earR=(f)=>{for(const s of[0,1]){const m=x=>s?31-x:x;f(m)}};
+  if(erI===1)earR(m=>{px(m(ex),14,'#bfe8ff','ear');px(m(ex),15,'#ffffff','ear')});
+  if(erI===2)earR(m=>{px(m(ex),14,'#ffc83a','ear');px(m(ex)-1,15,'#ffc83a','ear');px(m(ex)+1,15,'#ffc83a','ear');px(m(ex),16,'#ffc83a','ear')});
+  if(erI===3)earR(m=>{px(m(ex),14,'#fffaf0','ear');px(m(ex),15,'#e8e0d0','ear')});
+  if(erI===4)earR(m=>{rc(m(ex),14,1,4,'#ffc83a','ear');px(m(ex),18,'#ff4d6d','ear')});
+  if(erI===5)earR(m=>star(m(ex),16,'#ffe066','ear'));
+  if(erI===6)earR(m=>heart(m(ex),14,'#ff4d6d','ear'));
+  if(erI===7)earR(m=>{rc(m(ex),14,1,4,'#d0d2dc','ear');px(m(ex)-1,15,'#d0d2dc','ear');px(m(ex)+1,15,'#d0d2dc','ear')});
+  if(erI===8)earR(m=>{rc(m(ex),14,1,2,'#ffc83a','ear');rc(m(ex)-1,16,2,4,'#2ec4b6','ear');px(m(ex),19,'#a8ece4','ear')});
+  if(erI===9)earR(m=>{px(m(ex),14,'#ffe066','ear');px(m(ex)-1,15,'#ffe066','ear');px(m(ex),16,'#ffe066','ear')});
+  if(erI===10)earR(m=>{px(m(ex),10,'#d0d2dc','ear');px(m(ex),12,'#d0d2dc','ear');px(m(ex),14,'#ffc83a','ear')});
+  /* ===== 10. 眼鏡 ===== */
+  const gl=a.gl,gk2=gk;
+  const frame=(x0,y0,w,h,c,fill)=>{for(const s of[0,1]){const X=s?31-x0-w+1:x0;if(fill)rc(X+1,y0+1,w-2,h-2,fill,'gl');rc(X,y0,w,1,c,'gl');rc(X,y0+h-1,w,1,c,'gl');rc(X,y0,1,h,c,'gl');rc(X+w-1,y0,1,h,c,'gl')}};
+  if(gl===1){for(const s of[0,1]){const X=s?18:9;rc(X+1,9,4,1,gk2,'gl');rc(X+1,14,4,1,gk2,'gl');rc(X,10,1,4,gk2,'gl');rc(X+5,10,1,4,gk2,'gl')}rc(15,11,2,1,gk2,'gl')}
+  if(gl===2){frame(9,9,6,6,gk2);rc(15,11,2,1,gk2,'gl')}
+  if(gl===3){frame(9,9,6,6,gk2);rc(9,10,6,1,gk2,'gl');rc(17,10,6,1,gk2,'gl');rc(15,10,2,2,gk2,'gl')}
+  if(gl===4){rc(9,9,6,1,gk2,'gl');rc(17,9,6,1,gk2,'gl');rc(9,10,1,2,gk2,'gl');rc(22,10,1,2,gk2,'gl');rc(15,10,2,1,gk2,'gl')}
+  if(gl===5){frame(9,10,6,4,gk2===CLO[4]?'#1e1e28':gk2,'#1a1a24');rc(15,11,2,1,gk2,'gl');px(10,11,'#6a6a7a','gl');px(18,11,'#6a6a7a','gl')}
+  if(gl===6){for(const s of[0,1]){const X=s?17:9;rc(X,10,6,3,mix('#3a3a5a',gk2,.35),'gl');rc(X+1,13,4,1,mix('#3a3a5a',gk2,.35),'gl');rc(X,9,6,1,'#ffc83a','gl')}rc(15,10,2,1,'#ffc83a','gl')}
+  if(gl===7){for(const s of[0,1]){const cx=s?20:11;px(cx,9,gk2,'gl');rc(cx-2,10,5,1,gk2,'gl');rc(cx-1,11,3,2,'#ffffff33'==='x'?gk2:gk2,'gl');px(cx-2,13,gk2,'gl');px(cx+2,13,gk2,'gl')}rc(15,11,2,1,gk2,'gl');rc(10,11,3,2,'#ffffff','gl');rc(19,11,3,2,'#ffffff','gl');px(11,11,OUTC,'gl');px(20,11,OUTC,'gl')}
+  if(gl===8){const c=gk2===CLO[4]?'#ff4d6d':gk2;for(const s of[0,1]){const X=s?18:9;rc(X,10,2,1,c,'gl');rc(X+3,10,2,1,c,'gl');rc(X,11,5,1,c,'gl');rc(X+1,12,3,1,c,'gl');px(X+2,13,c,'gl')}rc(14,11,4,1,c,'gl');px(10,10,'#ffffff','gl')}
+  if(gl===9){rc(18,9,5,1,'#ffc83a','gl');rc(18,14,5,1,'#ffc83a','gl');rc(17,10,1,4,'#ffc83a','gl');rc(23,10,1,4,'#ffc83a','gl');ln(23,14,24,20,1,'#ffc83a','gl')}
+  if(gl===10){rc(4,10,24,2,gk2===CLO[4]?'#5a3a1e':gk2,'gl');ell(12,11,3,2.6,'#7ad8ff','gl');ell(20,11,3,2.6,'#7ad8ff','gl');px(11,10,'#ffffff','gl');px(19,10,'#ffffff','gl')}
+  if(gl===11){rc(8,9,16,5,gk2===CLO[4]?'#2a2a3a':gk2,'gl');rc(9,12,14,1,'#4cc9f0','gl');rc(5,10,3,2,'#2a2a3a','gl');rc(24,10,3,2,'#2a2a3a','gl')}
+  if(gl===12){ln(7,6,25,12,1,'#1e1e28','gl');rc(9,9,5,5,'#1e1e28','gl')}
+  if(gl===13){frame(9,9,6,5,'#f4f4f4');rc(10,10,4,3,'#ff4d6d','gl');rc(18,10,4,3,'#4cc9f0','gl');rc(15,10,2,1,'#f4f4f4','gl')}
+  if(gl===14){frame(9,10,6,4,gk2);px(8,9,gk2,'gl');px(23,9,gk2,'gl');rc(15,11,2,1,gk2,'gl')}
+  if(gl===15){rc(7,10,18,3,gk2===CLO[4]?'#ff4d6d':gk2,'gl');rc(7,10,18,1,'#ffffff','gl');rc(6,10,1,3,'#2a2a3a','gl');rc(25,10,1,3,'#2a2a3a','gl')}
+  /* ===== 11. 帽子 ===== */
+  const ht=a.ht,hk2=hk;const dome=(y0,y1,col,ex)=>{for(let y=y0;y<=y1;y++){const k=y-y0,w=Math.min(11+(ex||0),[6,9,10][k]||11+(ex||0));rc(16-w,y,w*2,1,col,'hat')}};
+  if(ht===1){dome(-1,4,hk2);rc(6,5,20,1,shade(hk2,-.15),'hat');rc(7,6,18,1,shade(hk2,-.35),'hat');px(15,-2,shade(hk2,-.2),'hat');px(16,-2,shade(hk2,-.2),'hat');rc(14,1,4,2,CLO[a.tc2]===hk2?'#f4f4f4':CLO[a.tc2],'hat2')}
+  if(ht===2){dome(-1,4,hk2);rc(6,4,20,1,shade(hk2,-.3),'hat');rc(14,3,4,2,'#00000000'===''?hk2:shade(hk2,-.4),'hat2');rc(11,-2,10,1,shade(hk2,-.2),'hat')}
+  if(ht===3){dome(-2,5,hk2);for(let x=6;x<26;x+=2)rc(x,0,1,4,shade(hk2,-.1),'hat');rc(6,4,20,3,(x)=>x%2?CLO[a.tc2]:shade(CLO[a.tc2],-.15),'hat2');ell(16,-3,2.6,2.2,CLO[a.tc2],'hat2')}
+  if(ht===4){dome(0,4,hk2);rc(4,5,24,1,shade(hk2,-.15),'hat');rc(3,6,26,1,shade(hk2,-.3),'hat')}
+  if(ht===5){const c=a.htc===15?'#8a5a2e':hk2;for(let y=-3;y<=3;y++)rc(9,y,14,1,c,'hat');px(15,-3,shade(c,-.3),'hat');px(16,-3,shade(c,-.3),'hat');rc(9,2,14,1,'#3a2418','hat2');rc(1,4,30,1,c,'hat');rc(3,5,26,1,shade(c,-.2),'hat');px(0,3,c,'hat');px(31,3,c,'hat')}
+  if(ht===6){const c=a.htc===15?'#1e1e28':hk2;rc(9,-9,14,12,c,'hat');rc(9,0,14,2,a.htc===15?'#c1121f':CLO[a.tc2],'hat2');rc(5,3,22,2,c,'hat');rc(10,-9,3,9,shade(c,.2),'hat')}
+  if(ht===7){rc(9,0,14,3,'#ffc83a','hat');for(const x of[9,13,16,19,22]){const xx=x===16?15:x;rc(xx,-3,x===16?2:1,3,'#ffc83a','hat');px(xx,-4,'#fff3b0','hat')}[[11,1,'#ff4d6d'],[15,1,'#4cc9f0'],[20,1,'#5ee07a']].forEach(([x,y,c])=>rc(x,y,x===15?2:1,1,c,'hat2'));rc(9,2,14,1,'#c88a10','hat')}
+  if(ht===8){rc(10,3,12,1,'#d8dce8','hat');rc(15,0,2,3,'#d8dce8','hat');px(15,1,'#c77dff','hat2');px(16,1,'#c77dff','hat2');px(12,2,'#d8dce8','hat');px(19,2,'#d8dce8','hat')}
+  if(ht===9||ht===10){const c=a.htc===15?(ht===9?'#3a2a9a':'#2a1a3a'):hk2;for(let y=-12;y<=2;y++){const w=Math.max(1,Math.round((y+12)*.62)),cx=16+(ht===10?Math.round((y+12<6?(6-(y+12))*-.8:0)):Math.round((y+12<5?(5-(y+12))*.6:0)));rc(cx-w,y,w*2,1,c,'hat')}rc(4,3,24,2,c,'hat');rc(6,1,20,1,ht===9?'#ffe066':CLO[a.tc2],'hat2');if(ht===9){star(13,-4,'#ffe066','hat2');star(18,-7,'#ffe066','hat2')}}
+  if(ht===11){for(const [x,y,r] of[[11,-4,3.5],[16,-6,4],[21,-4,3.5],[16,-2,5]])ell(x,y,r,r*.9,'#ffffff','hat');rc(8,0,16,4,'#f4f4f4','hat');rc(8,3,16,1,'#d8dce8','hat')}
+  if(ht===12){const c=a.htc===15?'#b8c0d0':hk2;dome(-2,4,c);for(let y=5;y<=13;y++){const fw=FW(y);rc(16-fw-1,y,2,1,c,'hat');rc(15+fw,y,2,1,c,'hat')}rc(15,4,2,4,c,'hat');rc(9,3,14,1,shade(c,-.25),'hat');for(let y=-6;y<=-2;y++)rc(15,y,2,1,'#c1121f','hat2');px(14,-5,'#c1121f','hat2')}
+  if(ht===13){for(let x=7;x<=24;x++)px(x,x<10||x>21?1:-1,hk2,'hat');rc(10,-2,12,1,hk2,'hat');for(const s of[0,1]){const X=s?24:5;rc(X,8,3,7,hk2,'hat');rc(s?X:X+2,9,1,5,CLO[a.tc2],'hat2')}}
+  if(ht===14){for(const x of[12,20]){ell(x,-5,2,6,hk2,'hat');ell(x,-4,1,4,'#ffb3c6','hat2')}rc(9,1,14,1,hk2,'hat')}
+  if(ht===15||ht===30){const c=ht===30&&a.htc===15?'#e8782a':hk2;for(const s of[0,1]){const m=x=>s?31-x:x,h=ht===30?6:4;for(let j=0;j<h;j++)rc(m(8+(s?j>>1:0))-(s?(2-(j>>1)):0)+(s?0:j>>1),2-j,3-(j>>1),1,c,'hat');px(m(10),0,ht===30?'#ffffff':'#ffb3c6','hat2');px(m(10),1,ht===30?'#ffffff':'#ffb3c6','hat2')}}
+  if(ht===16){const c=a.htc===15?'#ff4d6d':hk2;rc(18,-1,3,5,c,'hat');rc(25,-1,3,5,c,'hat');rc(19,0,8,3,c,'hat');rc(21,0,3,3,shade(c,-.25),'hat2');px(19,0,shade(c,.3),'hat')}
+  if(ht===17){for(let x=7;x<=24;x+=2){px(x,3,'#5ab84a','hat');ell(x+.5,2,1.3,1.3,['#ff4d6d','#ffe066','#ffffff','#c77dff','#ff8fab'][(x>>1)%5],'hat2')}}
+  if(ht===18){rc(7,4,18,2,hk2,'hat');rc(23,5,3,3,hk2,'hat');px(26,8,hk2,'hat')}
+  if(ht===19){for(let x=9;x<=22;x++){px(x,-5,'#ffe066','hat');px(x,-3,'#ffc83a','hat')}px(8,-4,'#ffe066','hat');px(23,-4,'#ffe066','hat')}
+  if(ht===20){const c=a.htc===15?'#8a1a2a':hk2;for(const s of[0,1]){const m=x=>s?31-x:x;rc(m(9)-(s?1:0),0,2,3,c,'hat');rc(m(8)-(s?1:0),-2,2,2,c,'hat');px(m(8),-3,c,'hat');px(m(9),-4,shade(c,.3),'hat')}}
+  if(ht===21){for(let y=-9;y<=2;y++){const w=Math.max(1,Math.round((y+9)*.45));rc(16-w,y,w*2,1,(x)=>((y+30)>>1)%2?hk2:CLO[a.tc2],'hat')}ell(16,-10,1.6,1.6,'#ffe066','hat2')}
+  if(ht===22){for(let y=-1;y<=3;y++){const w=y===-1?7:y===3?9:11;rc(16-w-(y>1?1:0),y,w*2,1,hk2,'hat')}px(16,-2,hk2,'hat')}
+  if(ht===23){const c=a.htc===15?'#e8c870':hk2;rc(8,-2,16,5,c,'hat');rc(8,1,16,2,CLO[a.tc2],'hat2');rc(1,4,30,1,c,'hat');rc(2,5,28,1,shade(c,-.15),'hat');for(let x=2;x<30;x+=3)px(x,4,shade(c,-.2),'hat')}
+  if(ht===24){const c=a.htc===15?'#1e1e28':hk2;rc(9,-3,14,7,c,'hat');rc(3,3,26,2,c,'hat');px(3,2,c,'hat');px(28,2,c,'hat');rc(4,1,3,2,c,'hat');rc(25,1,3,2,c,'hat');rc(15,-1,2,2,'#f4f4f4','hat2');px(14,1,'#f4f4f4','hat2');px(17,1,'#f4f4f4','hat2');rc(3,4,26,1,'#ffc83a','hat2')}
+  if(ht===25){const c=a.htc===15?'#d02a3a':hk2;dome(-2,3,c);for(let k=0;k<7;k++)rc(18+k,-2+k,3,2,c,'hat');ell(26,6,2,2,'#ffffff','hat2');rc(6,3,20,3,'#ffffff','hat2')}
+  if(ht===26){const c=a.htc===15?'#a8b0c0':hk2;dome(-1,4,c);rc(6,3,20,2,shade(c,-.3),'hat');for(const s of[0,1]){const m=x=>s?31-x:x;rc(m(5)-(s?1:0),0,2,3,'#f4ecd8','hat2');rc(m(4)-(s?1:0),-3,2,3,'#f4ecd8','hat2');px(m(4),-4,'#f4ecd8','hat2')}}
+  if(ht===27){rc(7,4,18,2,hk2,'hat');rc(12,4,8,2,'#c8ccd8','hat2');px(14,4,'#6a6a7a','hat2');px(17,4,'#6a6a7a','hat2');ln(25,5,29,9,1,hk2,'hat');ln(25,6,28,11,1,hk2,'hat')}
+  if(ht===28){const c=a.htc===15?'#ffc83a':hk2;dome(-2,4,c);rc(5,5,22,1,shade(c,-.2),'hat');rc(15,-2,2,7,shade(c,.25),'hat2')}
+  if(ht===29){const c=a.htc===15?'#7a4a24':hk2;dome(-1,4,c);for(let y=5;y<=15;y++){const fw=FW(y);rc(16-fw-1,y,2,1,c,'hat');rc(15+fw,y,2,1,c,'hat')}ell(12,2,2.5,2,'#7ad8ff','hat2');ell(20,2,2.5,2,'#7ad8ff','hat2');rc(14,2,4,1,'#3a2418','hat2')}
+  if(ht===31){const c=a.htc===15?'#5ab84a':hk2;for(let y=-2;y<=16;y++){const fw=y<3?[6,9,10,11,11][y+2]:FW(y)+2;rc(16-fw,y,y>=4?2:fw*2,1,c,'hat');if(y>=4)rc(16+fw-2,y,2,1,c,'hat')}for(let k=0;k<4;k++){px(15,-3-k*0,CLO[a.tc2]==='#f4f4f4'?'#ffe066':CLO[a.tc2],'hat2');rc(8+k*5,-3,2,2,'#ffe066','hat2')}px(10,1,'#ffffff','hat2');px(21,1,'#ffffff','hat2')}
+  if(ht===32){const c=a.htc===15?'#1e1e28':hk2;rc(9,0,14,4,c,'hat');rc(4,-2,24,2,c,'hat');rc(4,-2,24,1,shade(c,.2),'hat');ln(16,-2,25,1,1,'#ffc83a','hat2');rc(25,1,1,5,'#ffc83a','hat2')}
+  if(ht===33||ht===46){const c=ht===46&&a.htc===15?'#a8743a':hk2;for(let y=-2;y<=17;y++){const fw=y<3?[7,9,10,11,11][y+2]:FW(Math.min(y,16))+2;rc(16-fw,y,y>=4?3:fw*2,1,c,'hat');if(y>=4)rc(16+fw-3,y,3,1,c,'hat')}for(let y=4;y<=16;y++){const fw=FW(Math.min(y,16))+2;px(16-fw+2,y,shade(c,-.3),'hat');px(16+fw-3,y,shade(c,-.3),'hat')}}
+  if(ht===35){const c=a.htc===15?'#a8845a':hk2;dome(-1,4,(x,y)=>(x%3===0||y%3===0)?shade(c,-.2):c);for(let y=5;y<=9;y++){const fw=FW(y);rc(16-fw-1,y,2,1,c,'hat');rc(15+fw,y,2,1,c,'hat')}rc(15,-2,2,1,shade(c,-.3),'hat')}
+  if(ht===36){const c=a.htc===15?'#1d3a8a':hk2;dome(-1,3,c);rc(6,3,20,1,'#1e1e28','hat');rc(7,4,18,1,'#1e1e28','hat2');rc(15,0,2,2,'#ffc83a','hat2');rc(6,2,20,1,shade(c,-.25),'hat')}
+  if(ht===37||ht===46){const c=ht===46?(a.htc===15?'#a8743a':hk2):(a.htc===15?'#8a5a2e':hk2);ell(8,0,2.8,2.8,c,'hat');ell(24,0,2.8,2.8,c,'hat');ell(8,0,1.4,1.4,'#ffb3c6','hat2');ell(24,0,1.4,1.4,'#ffb3c6','hat2')}
+  if(ht===38){const c=a.htc===15?'#8a5a2e':hk2;for(const s of[0,1]){const m=x=>s?31-x:x;ln(m(10),2,m(8),-4,1,c,'hat');ln(m(8),-1,m(5),-3,1,c,'hat');ln(m(9),-3,m(11),-7,1,c,'hat');ln(m(8),-4,m(6),-8,1,c,'hat')}}
+  if(ht===39){const c1h=hk2,c2h=CLO[a.tc2]===hk2?'#ffe066':CLO[a.tc2];rc(7,2,18,2,(x)=>(x>>1)%2?c1h:c2h,'hat');for(let j=0;j<6;j++){rc(9-j,1-j,4,1,c1h,'hat');rc(19+j,1-j,4,1,c2h,'hat')}ell(3.5,-5,1.6,1.6,'#ffe066','hat2');ell(28.5,-5,1.6,1.6,'#ffe066','hat2')}
+  if(ht===40){const c=a.htc===15?'#2a9d4a':hk2;for(let y=-6;y<=3;y++){const w=Math.max(1,Math.round((y+7)*.95)),cx=16+Math.round((3-y)*.45);rc(cx-w,y,w*2,1,c,'hat')}ln(20,-7,25,-4,1,c,'hat');ell(26,-3,1.4,1.4,'#ffe066','hat2');rc(6,3,20,1,'#f4f4f4','hat2')}
+  if(ht===41){const c=a.htc===15?'#e63946':hk2;ell(16,0.5,13,5.5,c,'hat');for(let y=5;y<=8;y++)for(let x=0;x<32;x++)if(gt(x,y)==='hat')px(x,y,y===5?'#f4ecd8':null);rc(4,5,24,1,'#f4ecd8','hat2');[[9,-1,1.6],[16,-3,2],[22,0,1.6],[12,2,1.1],[26,2,1]].forEach(([x,y,r])=>ell(x,y,r,r,'#ffffff','hat2'))}
+  if(ht===42){const c=hk2;for(let x=7;x<=24;x++)px(x,x<10||x>21?2:1,c,'hat');ln(11,1,9,-6,1,'#2a2a3a','hat');ln(20,1,22,-6,1,'#2a2a3a','hat');const bc2=CLO[a.tc2]===CLO[0]?'#ff4d6d':CLO[a.tc2];ell(9,-7,1.7,1.7,bc2,'hat2');ell(22.5,-7,1.7,1.7,bc2,'hat2')}
+  if(ht===43){for(let y=0;y<=4;y++){const w=[7,9,10,10,10][y];rc(16-w,y,w*2,1,'#fffaf0','hat')}for(let x=9;x<23;x++)px(x,-1,x%2?'#fffaf0':null,'hat');for(let x=7;x<25;x+=3)px(x,3,'#e8dcc8','hat2')}
+  if(ht===44){dome(-2,4,'#e63946');for(let y=-1;y<=4;y+=2)for(let x=7+(y%4?1:0);x<25;x+=3)if(gt(x,y)==='hat')px(x,y,'#ffe066','hat2');rc(11,-3,10,1,'#5ab84a','hat2');px(10,-2,'#5ab84a','hat2');px(21,-2,'#5ab84a','hat2');rc(15,-5,2,2,'#3a8a3a','hat2')}
+  if(ht===45){heart(23,1,hk2===CLO[15]?'#ff4d6d':hk2,'hat');px(20,0,'#ffffff','hat2');px(19,-1,'#ffffff','hat2');px(26,0,'#ffffff','hat2');px(27,-1,'#ffffff','hat2');star(9,2,'#ffe066','hat2')}
+  if(ht===34){const c=hk2;dome(-1,4,c);for(let y=-1;y<=4;y++)for(let x=6;x<26;x++)if(gt(x,y)==='hat'&&(x+y*2)%5===0)px(x,y,CLO[a.tc2],'hat2');rc(25,3,2,2,c,'hat');rc(27,4,2,3,c,'hat')}
+  /* ===== 12. 手持物 ===== */
+  const hd=a.hd;let hx=hR[0],hy=hR[1]-1;
+  if(hd===1){ln(hx,hy,hx+3,hy-12,1,'#d8dce8','hd');ell(hx+3,hy-16,3.2,4,CLO[a.tc2]===CLO[0]?'#ff4d6d':CLO[a.tc2],'hd');px(hx+2,hy-18,'#ffffff','hd');px(hx+3,hy-12,'#c8ccd8','hd')}
+  if(hd===2){ln(hx,hy,hx,hy-4,2,'#e0a050','hd');ell(hx+.5,hy-6,2.2,2,'#ffb3c6','hd');ell(hx+.5,hy-8,1.8,1.6,'#a8ece4','hd');px(hx,hy-10,'#d02a3a','hd')}
+  if(hd===3){ln(hx,hy+1,hx+4,hy-8,1,'#5a3a1e','hd');star(hx+4,hy-10,'#ffe066','hd');px(hx+5,hy-12,'#ffffff','hd')}
+  if(hd===4){rc(hx-2,hy-1,5,1,'#5a3a1e','hd');ln(hx,hy-2,hx,hy-13,2,'#d8dce8','hd');px(hx,hy-14,'#ffffff','hd');rc(hx,hy,1,2,'#5a3a1e','hd')}
+  if(hd===5){ln(hx,hy,hx,hy-4,1,'#3a8a3a','hd');[[-2,-6,'#ff4d6d'],[1,-7,'#ffe066'],[0,-5,'#ffffff'],[2,-5,'#c77dff'],[-1,-8,'#ff8fab']].forEach(([dx,dy,c])=>ell(hx+dx+.5,hy+dy+.5,1.3,1.3,c,'hd'))}
+  if(hd===6){rc(hx-1,hy-4,3,5,'#1e1e28','hd');rc(hx,hy-3,1,3,'#7ad8ff','hd')}
+  if(hd===7){rc(hx-1,hy-5,4,6,'#f4e8d4','hd');rc(hx-1,hy-1,4,2,'#3a2414','hd');px(hx,hy,'#1e1a22','hd');ln(hx+2,hy-5,hx+3,hy-9,1,'#ff4d6d','hd')}
+  if(hd===8){const c=CLO[a.tc2]===CLO[0]?'#3a86ff':CLO[a.tc2];ln(hx,hy,hx,hy-14,1,'#3a2418','hd');for(let y=-19;y<=-14;y++){const w=Math.round(Math.sqrt(Math.max(0,36-(y+14)*(y+14)))*1.3);rc(hx-w,hy+y,w*2+1,1,(x)=>((x-hx+20)>>1)%2?c:shade(c,.3),'hd')}}
+  if(hd===9){ln(hx,hy,hx,hy-5,1,'#f4f4f4','hd');ell(hx+.5,hy-8,3,3,'#ff4d6d','hd');px(hx,hy-9,'#ffffff','hd');px(hx+1,hy-7,'#ffe066','hd');px(hx-1,hy-8,'#ffe066','hd')}
+  if(hd===10){rc(hx-2,hy-4,5,6,CLO[a.tc2]===CLO[0]?'#c1121f':CLO[a.tc2],'hd');rc(hx+2,hy-4,1,6,'#f4ecd8','hd')}
+  if(hd===11){ln(hx,hy+1,hx,hy-4,1,'#2a2a3a','hd');ell(hx+.5,hy-6,1.8,1.8,'#9a9aa8','hd');px(hx,hy-7,'#ffffff','hd')}
+  if(hd===12){ln(hx,hy+1,hx,hy-14,1,'#5a3a1e','hd');rc(hx+1,hy-14,7,5,CLO[a.tc2]===CLO[0]?'#ff4d6d':CLO[a.tc2],'hd');star(hx+4,hy-12,'#ffffff','hd')}
+  if(hd===13){ln(hx,hy,hx,hy-3,1,'#3a2418','hd');rc(hx-2,hy-9,5,6,'#d02a3a','hd');rc(hx-2,hy-10,5,1,'#ffc83a','hd');rc(hx-2,hy-3,5,1,'#ffc83a','hd');rc(hx-1,hy-8,3,4,'#ff7a4a','hd')}
+  if(hd===15){ln(hx,hy+1,hx,hy-7,1,'#5a3a1e','hd');rc(hx-1,hy-11,3,4,'#c8ccd8','hd');px(hx,hy-10,'#8a92a4','hd')}
+  if(hd===16){ell(hx+.5,hy-3,3.2,3.2,'#e0a050','hd');ell(hx+.5,hy-3.5,2.8,2.4,'#ff8fab','hd');px(hx,hy-3,'#c88a40','hd');px(hx-1,hy-5,'#ffe066','hd');px(hx+2,hy-4,'#4cc9f0','hd');px(hx+1,hy-6,'#ffffff','hd')}
+  if(hd===17){ln(hx,hy+1,hx+8,hy-14,1,'#5a3a1e','hd');ln(hx+8,hy-14,hx+9,hy-2,1,'#d8dce8','hd');px(hx+9,hy-1,'#ff4d6d','hd');px(hx+9,hy,'#ffffff','hd')}
+  if(hd===18){const c=CLO[a.tc2]===CLO[0]?'#3a86ff':CLO[a.tc2];rc(hx-1,hy-3,6,2,c,'hd');rc(hx-1,hy-1,2,3,c,'hd');rc(hx+1,hy-5,2,2,'#ffe066','hd');px(hx+5,hy-3,'#ff7a2a','hd')}
+  if(hd===19){ln(hx,hy+2,hx,hy-16,1,'#5a3a1e','hd');px(hx-1,hy-17,'#ffc83a','hd');px(hx+1,hy-17,'#ffc83a','hd');ell(hx+.5,hy-19,2,2,'#c77dff','hd');px(hx,hy-20,'#ffffff','hd')}
+  if(hd===20){ell(hx+.5,hy-3,3,3.5,'#c8a070','hd');ell(hx+.5,hy-8,2.6,2.4,'#c8a070','hd');px(hx-2,hy-10,'#c8a070','hd');px(hx+3,hy-10,'#c8a070','hd');px(hx-1,hy-8,'#1e1620','hd');px(hx+2,hy-8,'#1e1620','hd');px(hx,hy-6,'#ff4d6d','hd');px(hx+1,hy-6,'#ff4d6d','hd')}
+  if(hd===14){ell(hx+.5,hy-1,4,4.5,CLO[a.tc2]===CLO[0]?'#3a6ad8':CLO[a.tc2],'hd');ell(hx+.5,hy-1,2,2.4,'#ffc83a','hd')}
+  /* ===== 後處理：頭髮挑染／特殊髮色、上衣與下身花紋 ===== */
+  const special=HAIR[a.hc];
+  const h2=HAIR[a.h2][0]==='#'?HAIR[a.h2]:'#ff7aa8';
+  let hy0=99,hy1=-99,hasB=0;for(let i=0;i<BW*BH;i++)if(B.t[i]==='hairb'&&((i/BW|0)/K|0)-OY>12){hasB=1;break}for(let i=0;i<BW*BH;i++)if(B.t[i]==='hair'||B.t[i]==='hairb'){const y=(i/BW|0);if(y<hy0)hy0=y;if(y>hy1)hy1=y}
+  for(let i=0;i<BW*BH;i++){const t=B.t[i];if(t!=='hair'&&t!=='hairb')continue;const X=i%BW,Y=i/BW|0,x=(X/K|0)-OX,y=(Y/K|0)-OY;let c=B.c[i];
+    if(special==='RAINBOW'){const R=['#ff4d6d','#ff9a2a','#ffe066','#5ee07a','#4cc9f0','#7b6cf0','#c77dff'];c=R[((y+20)>>2)%7]}
+    if(special==='GALAXY'){c=mix('#2a1a6a','#7a3ad0',Math.max(0,Math.min(1,(y+4)/30)));if((x*13+y*7)%23===0)c='#ffffff';else if((x*5+y*11)%31===0)c='#ffe066'}
+    const hs=a.hs;const below=(Y+1<BH)&&(B.t[i+BW]!==t);
+    if(hs===1&&Y>hy0+(hy1-hy0)*.45)c=mix(c,h2,Math.min(1,(Y-(hy0+(hy1-hy0)*.45))/Math.max(4,(hy1-hy0)*.45)));
+    if(hs===2&&(t==='hairb'||!hasB)){let k=0;for(let d=1;d<=3*K;d++)if(Y+d<BH&&B.t[i+BW*d]!==t)k=1;if(k)c=h2}
+    if(hs===3&&(x===10||x===11||x===20))c=h2;
+    if(hs===4&&x%4===0)c=h2;
+    if(hs===5&&x<16)c=h2;
+    if(hs===6&&t==='hairb')c=h2;
+    if(special[0]==='#'&&x%3===0&&y>2&&(y+x)%7!==0)c=shade(c,-.08);
+    if(Y>0&&B.t[i-BW]!==t&&B.t[i-BW]!=='hair'&&x>=8&&x<=14&&y<8)c=shade(c,.32);
+    B.c[i]=c}
+  const pat=(p,c,cA,x,y)=>{switch(p){case 1:return y%3===0?cA:c;case 2:return x%3===0?cA:c;case 3:return(y%4===1&&(x+(y%8<4?0:2))%4===0)?cA:c;case 4:return x%4===0&&y%4===0?mix(c,cA,.8):x%4===0||y%4===0?mix(c,cA,.45):c;
+    case 5:{const gx=((x+40)%6),gy=((y+40)%6),o=((y/6|0)%2)*3;const g2=(x+40+o)%6;return(g2===2&&(gy>=1&&gy<=3))||(gy===2&&g2>=1&&g2<=3)?cA:c}
+    case 6:{const o=((y+40)/5|0)%2*3,gx=(x+40+o)%6,gy=(y+40)%5;return(gy===1&&(gx===1||gx===3))||(gy===2&&gx>=1&&gx<=3)||(gy===3&&gx===2)?cA:c}
+    case 7:{const n=Math.sin(x*1.7+y*.9)+Math.sin(x*.6-y*1.3);return n>.8?cA:n<-.8?shade(c,-.3):c}
+    case 8:return mix(c,cA,Math.max(0,Math.min(1,(y-23)/12)));
+    case 9:return Math.abs(((x+y*1.2)%8+8)%8-4)<1&&y%6<4?cA:c;
+    case 10:{const o=((y+40)/6|0)%2*3,gx=(x+40+o)%6,gy=(y+40)%6;return(gx===2&&gy===2)?'#ffe066':((gx===2&&(gy===1||gy===3))||(gy===2&&(gx===1||gx===3)))?cA:c}
+    case 11:return((x+y)%4+4)%4===0?cA:c;
+    case 12:return x<16?c:cA}return c};
+  const tpP=tp===23&&a.pt===0?10:a.pt;
+  for(let i=0;i<BW*BH;i++){const t=B.t[i];if(t!=='top'&&t!=='bot')continue;const x=(i%BW/K|0)-OX,y=((i/BW|0)/K|0)-OY;
+    if(t==='top'&&tpP){const base=B.c[i];if(base===c1||(tp===24&&base===c1))B.c[i]=pat(tpP,c1,c2===c1?shade(c1,.4):c2,x,y)}
+    if(t==='bot'&&a.bp){const base=B.c[i];if(base===b1)B.c[i]=pat(a.bp,b1,b2===b1?shade(b1,.4):b2,x,y)}}
+  /* Q 版：把身體與腿各抽掉幾列，頭往下移，頭身比更可愛 */
+  const DROP=[22,27,30,32,37,39,41,43],SH=DROP.length;
+  {const nc=new Array(BW*BH).fill(null),nt=new Array(BW*BH).fill('');for(let Y=0;Y<BH;Y++){const y=(Y/K|0)-OY;if(DROP.includes(y))continue;const Y2=Y+DROP.filter(d=>d>y).length*K;if(Y2>=BH)continue;for(let X=0;X<BW;X++){nc[Y2*BW+X]=B.c[Y*BW+X];nt[Y2*BW+X]=B.t[Y*BW+X]}}B.c=nc;B.t=nt;HL.forEach(q=>q[1]+=SH)}
+  /* 精緻化：上方物件投下的陰影、左亮右暗的體積、瞳孔下緣反光、頭髮光帶 */
+  const G=t=>t==='hair'||t==='hairb'?'H':t==='skin'?'S':t==='top'||t==='top2'||t==='arm'||t==='nk'?'C':t==='bot'||t==='bot2'?'P':t==='shoe'||t==='shoe2'?'F':t==='eye'||t==='mouth'||t==='brow'?'E':t?'O':'';
+  const nc=B.c.slice(),irisC=eyeMap.i;
+  const colTop=new Array(BW).fill(-1);for(let X=0;X<BW;X++)for(let Y=0;Y<BH;Y++)if(B.t[Y*BW+X]==='hair'){colTop[X]=Y;break}
+  for(let Y=1;Y<BH-1;Y++)for(let X=1;X<BW-1;X++){const i=Y*BW+X,c=B.c[i];if(!c)continue;const g=G(B.t[i]),ga=G(B.t[i-BW]);let k=0;
+    if('SCPF'.includes(g)&&B.c[i-BW]&&ga!==g&&ga!=='E'&&ga!=='O'&&!(g==='S'&&ga==='C'))k-=.14;
+    if('CPFHS'.includes(g)&&g!=='E'){const gr=B.c[i+1]?G(B.t[i+1]):'';const gl=B.c[i-1]?G(B.t[i-1]):'';if(gr!==g&&g!=='S')k-=.1;if(g==='S'&&!B.c[i+1])k-=.08;if(!gl&&g!=='S')k+=.07}
+    if(B.t[i]==='eye'&&c===irisC&&B.c[i-BW]===irisC)k+=.3;
+    if(B.t[i]==='hair'&&colTop[X]>=0&&Y>colTop[X]&&Y<=colTop[X]+K&&(X/K|0)-OX>=9&&(X/K|0)-OX<=13)k+=.18;
+    if(k)nc[i]=shade(c,k)}
+  B.c=nc;
+  /* v75 每個配件各自的細輪廓：前景物件（配件＞頭髮＞上衣＞下身＞鞋＞皮膚）在交界畫一條細深線 */
+  {const PR={O:6,H:5,C:4,P:3,F:2,S:1},oc=B.c.slice();
+    for(let Y=1;Y<BH-1;Y++)for(let X=1;X<BW-1;X++){const i=Y*BW+X,c=B.c[i];if(!c)continue;const g=G(B.t[i]),pg=PR[g];if(!pg)continue;let hit=0;
+      for(const j of [i-1,i+1,i-BW,i+BW]){if(!B.c[j])continue;const q=PR[G(B.t[j])];if(q&&q<pg){hit=1;break}}
+      if(hit)oc[i]=mix(c,'#1a1026',.42)}
+    B.c=oc}
+  return HL}
+
+/* ---------- 放大、描邊、光影（同擂台 brSprite） ---------- */
+const SPC=new Map();
+const hex2u=h=>{const v=parseInt(h.slice(1,7),16);return(255<<24|((v&255)<<16)|(v&0xff00)|(v>>16&255))>>>0};
+function sprite(a,pose,ph,flash){a=norm(a);pose=pose||'idle';ph=ph|0;const key=JSON.stringify(a)+pose+ph+(flash?1:0);let cv=SPC.get(key);if(cv)return cv;
+  const HL=build(a,pose,ph);let src=new Uint32Array(BW*BH);for(let i=0;i<BW*BH;i++){const c=B.c[i];if(c)src[i]=flash?0xffffffff:hex2u(c)}
+  let w=BW,h=BH;const sc2=(s,w,h)=>{const o=new Uint32Array(w*h*4),P=(x,y)=>x<0||y<0||x>=w||y>=h?0:s[y*w+x],W2=w*2;
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=P(x,y),A=P(x,y-1),Bq=P(x+1,y),C=P(x-1,y),Dd=P(x,y+1);let e0=p,e1=p,e2=p,e3=p;
+      if(C===A&&C!==Dd&&A!==Bq)e0=A;if(A===Bq&&A!==C&&Bq!==Dd)e1=Bq;if(Dd===C&&Dd!==Bq&&C!==A)e2=C;if(Bq===Dd&&Bq!==A&&Dd!==C)e3=Dd;
+      const i=(y*2)*W2+x*2;o[i]=e0;o[i+1]=e1;o[i+W2]=e2;o[i+W2+1]=e3}return o};
+  while(w<192){src=sc2(src,w,h);w*=2;h*=2}
+  if(!flash&&HL.length){const dc=document.createElement('canvas');dc.width=w;dc.height=h;const dx=dc.getContext('2d');dx.putImageData(new ImageData(new Uint8ClampedArray(src.buffer.slice(0)),w,h),0,0);dx.scale(4,4);dx.translate(OX,OY);
+    dx.fillStyle='#ffffff';HL.forEach(([x,y])=>{dx.fillRect(x+.12,y+.1,.5,.5);dx.globalAlpha=.8;dx.fillRect(x+1.25,y+1.3,.3,.3);dx.globalAlpha=1});
+    src=new Uint32Array(dx.getImageData(0,0,w,h).data.buffer)}
+  const out=new Uint8ClampedArray(src.buffer.slice(0)),al=i=>out[i*4+3]>40,o2=new Uint8ClampedArray(out);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,k=i*4;
+    if(!al(i)){if(!flash){const nb=(x>0&&al(i-1))?i-1:(x<w-1&&al(i+1))?i+1:(y>0&&al(i-w))?i-w:(y<h-1&&al(i+w))?i+w:-1;if(nb>=0){const q=nb*4;o2[k]=18+out[q]*.22;o2[k+1]=12+out[q+1]*.18;o2[k+2]=24+out[q+2]*.22;o2[k+3]=250}}continue}
+    if(flash)continue;let f=1;if(y>2&&!al(i-w*2))f=1.12;else if(y<h-3&&!al(i+w*3))f=.84;else if(x<w-3&&!al(i+3))f=.9;else if(x>2&&!al(i-3))f=1.05;
+    o2[k]=Math.min(255,out[k]*f);o2[k+1]=Math.min(255,out[k+1]*f);o2[k+2]=Math.min(255,out[k+2]*f)}
+  cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').putImageData(new ImageData(o2,w,h),0,0);
+  if(SPC.size>260)SPC.delete(SPC.keys().next().value);SPC.set(key,cv);return cv}
+
+/* ---------- 存檔 ---------- */
+let ME=null;
+function mine(){if(ME)return ME;let s=null;try{s=JSON.parse(localStorage.getItem(AK))}catch(e){}
+  if(!s){let pid='';try{pid=(JSON.parse(localStorage.getItem('puzzlebox.net'))||{}).pid||''}catch(e){}ME=rand(pid||'me',1);ME._auto=1}else ME=norm(s);return ME}
+function save(a){ME=norm(a);try{localStorage.setItem(AK,JSON.stringify(ME))}catch(e){}HEADC.clear();refresh()}
+/* 沒解鎖的服裝（例如雲端同步或碎片退回）先換回預設 */
+function wearable(a){const o=Object.assign({},a);for(const k in SLOTS){if(!isOpen(k,o[k]))o[k]=k==='bc'||k==='fc'?-1:DEF[k]}return o}
+/* 舊存檔：改版前已經穿在身上的款式直接算解鎖 */
+if(!UL._m){try{const s=JSON.parse(localStorage.getItem(AK));if(s)for(const k in SLOTS){const v=s[k];if(Number.isInteger(v)&&v>=0&&rule(k,v)&&rule(k,v).t!=='c')UL[uid(k,v)]=1}}catch(e){}UL._m=1;svUL()}
+
+/* ---------- 遊戲內繪製 ---------- */
+const SMC=new Map();
+function fig(c,x,y,h,o,a){o=o||{};a=wearable(a||mine());if(o.hold!=null)a=Object.assign({},a,{hd:o.hold});
+  let pose=o.pose||'idle';if(pose==='ko')pose='hurt';const ph=o.ph!=null?o.ph:((performance.now()/180+x*.1)|0)%2;
+  let sp=sprite(a,pose,pose==='walk'?ph:0,o.flash);let ax=96,ay=240,s=h/160;
+  if(h<=60){const hq=Math.round(h),ck=sp.__id||(sp.__id=Math.random().toString(36).slice(2));const k2=ck+'|'+hq;let sm=SMC.get(k2);
+    if(!sm){const sc=Math.min(1,hq/192*2.5);sm=document.createElement('canvas');sm.width=Math.ceil(192*sc);sm.height=Math.ceil(256*sc);const q=sm.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(sp,0,0,sm.width,sm.height);sm.__s=sc;if(SMC.size>500)SMC.clear();SMC.set(k2,sm)}
+    sp=sm;ax=96*sm.__s;ay=240*sm.__s;s=h/(160*sm.__s)}
+  if(!o.noShadow&&window.SP&&SP.shadow)SP.shadow(c,x,y,h*.3,h*.07,.35);
+  const f=o.face<0?-1:1;c.save();c.translate(x,y);c.scale(f*s,s);c.drawImage(sp,-ax,-ay);c.restore()}
+const HEADC=new Map();
+function head(a,size,pose){a=norm(a||mine());const k=JSON.stringify(a)+size+(pose||'');let cv=HEADC.get(k);if(cv)return cv;const sp=sprite(a,pose||'idle',0);
+  cv=document.createElement('canvas');cv.width=cv.height=size;const q=cv.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(sp,36,48,120,120,0,0,size,size);if(HEADC.size>300)HEADC.clear();HEADC.set(k,cv);return cv}
+function headURL(a,size){const c=head(a,size);return c.__u||(c.__u=c.toDataURL())}
+function headDraw(c,x,y,r,a){const im=head(wearable(a||mine()),96);c.save();c.beginPath();c.arc(x,y,r,0,7);c.fillStyle='#2a1f5a';c.fill();c.clip();c.drawImage(im,x-r*1.1,y-r*1.05,r*2.2,r*2.2);c.restore();c.save();c.lineWidth=Math.max(1.5,r*.14);c.strokeStyle='#ffd98a';c.beginPath();c.arc(x,y,r,0,7);c.stroke();c.restore()}
+
+/* ---------- 接上共用人物 FIG：look 寫 'ME' 就畫玩家自己捏的角色 ---------- */
+const FIG0=window.FIG;
+window.FIG=function(c,x,y,h,L,o){if(L==='ME'||(L&&L.av))return fig(c,x,y,h,o,L&&L.av?L.av:null);return FIG0(c,x,y,h,L,o)};
+
+/* ---------- 介面：捏角色 ---------- */
+const CATS=[
+  ['face','臉型','🙂',[['fs','臉型',FS,'h'],['sk','膚色',SKIN,'c'],['ea','耳朵',EA,'h'],['bd','體型',BD,'b']]],
+  ['eyes','眼睛','👁️',[['ey','眼型',EY,'e'],['ec','瞳色',EYEC,'c']]],
+  ['brow','眉毛','〰️',[['br','眉型',BR,'e'],['bc','眉色',HAIR,'c',1]]],
+  ['nose','鼻子','👃',[['ns','鼻型',NS,'e']]],
+  ['mouth','嘴巴','👄',[['mo','嘴型',MO,'e'],['lp','唇色',LIPC,'c']]],
+  ['mark','臉部','✨',[['mk','記號',MK,'e'],['bl','腮紅',BL,'e']]],
+  ['beard','鬍子','🧔',[['fh','鬍子',FH,'e'],['fc','鬍色',HAIR,'c',1]]],
+  ['hairf','前髮','💇',[['hf','前髮',HF,'h'],['hc','髮色',HAIR,'c']]],
+  ['hairb','後髮','👱',[['hb','後髮',HB,'h'],['hc','髮色',HAIR,'c']]],
+  ['hairs','挑染','🌈',[['hs','挑染',HS,'h'],['h2','第二髮色',HAIR,'c']]],
+  ['hat','帽子','🎩',[['ht','帽子',HT,'h'],['htc','帽子顏色',CLO,'c']]],
+  ['glass','眼鏡','👓',[['gl','眼鏡',GL,'e'],['glc','鏡框顏色',CLO,'c']]],
+  ['ear','耳環','💎',[['er','耳環',ER,'h']]],
+  ['neck','項鍊','📿',[['nk','頸飾',NK,'b'],['nkc','顏色',CLO,'c']]],
+  ['top','上衣','👕',[['tp','上衣',TP,'b'],['tc1','主色',CLO,'c'],['tc2','副色',CLO,'c']]],
+  ['tpat','衣服花紋','🔷',[['pt','上衣花紋',PT,'b'],['tc1','主色',CLO,'c'],['tc2','花紋色',CLO,'c']]],
+  ['bot','下身','👖',[['bt','褲子裙子',BT,'l'],['bc1','主色',CLO,'c'],['bc2','副色',CLO,'c'],['bp','花紋',PT,'l']]],
+  ['shoe','鞋子','👟',[['sh','鞋子',SH,'f'],['sc1','主色',CLO,'c'],['sc2','副色',CLO,'c']]],
+  ['back','背飾','🪽',[['bk','背飾',BK,'w'],['bkc','顏色',CLO,'c']]],
+  ['hand','手持','🎈',[['hd','手持',HD,'w']]]];
+const css=`
+#avov{position:fixed;inset:0;z-index:96;display:none;flex-direction:column;background:radial-gradient(120% 70% at 80% 0%,#4b2fa0,#1d1450 55%,#120c34);color:#f4ecff;padding-top:env(safe-area-inset-top)}
+#avov.on{display:flex}
+#avov .avh{display:flex;align-items:center;gap:8px;padding:10px 12px 6px}
+#avov .avh h2{flex:1;margin:0;font-size:19px;color:#ffe9b8;letter-spacing:.05em}
+#avov .avh button,#avov .avpz button{min-height:36px;padding:0 12px;border-radius:999px;background:#ffffff18;box-shadow:0 0 0 1.5px #ffd98a77 inset;color:#ffe9b8;font-weight:800;font-size:13px}
+#avov .avpv{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:10px;height:clamp(170px,30vh,250px);margin:0 12px;border-radius:22px;background:radial-gradient(60% 60% at 50% 70%,#6a4ad0,#2a1f6a 70%);box-shadow:0 0 0 2px #ffd98a,0 0 0 4px #7a4a0e;overflow:hidden}
+#avov .avpv:before{content:'';position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(#3a2a8a,#241a5a);border-top:2px solid #ffd98a55}
+#avov .avpv canvas{position:relative;height:96%;width:auto;image-rendering:auto}
+#avov .avpz{position:absolute;left:8px;top:8px;display:flex;gap:5px;flex-wrap:wrap;z-index:2}
+#avov .avpz button{min-height:28px;padding:0 9px;font-size:11.5px}
+#avov .avpz button.on{background:#ffd166;color:#3a2a00}
+#avov .avnm{position:absolute;right:10px;top:10px;z-index:2;font-weight:900;font-size:14px;color:#fff;text-shadow:0 2px 0 #0008;max-width:40%;text-align:right}
+#avov .avnm small{display:block;font-size:10.5px;color:#d8cfff;font-weight:700}
+#avtabs{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 6px;scrollbar-width:none;flex:none}
+#avtabs::-webkit-scrollbar{display:none}
+#avtabs button{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:54px;padding:5px 6px;border-radius:14px;background:#ffffff12;color:#d8cfff;font-size:11px;font-weight:800}
+#avtabs button i{font-style:normal;font-size:18px}
+#avtabs button.on{background:linear-gradient(180deg,#ffd98a,#e8a83a);color:#3a2400;box-shadow:0 3px 0 #7a4a0e}
+#avbody{flex:1;min-height:0;overflow-y:auto;padding:4px 12px 12px;-webkit-overflow-scrolling:touch}
+#avbody h4{margin:10px 2px 6px;font-size:12.5px;color:#ffd98a;display:flex;justify-content:space-between}
+#avbody h4 small{color:#b9acdf;font-weight:600}
+.avsw{display:flex;flex-wrap:wrap;gap:7px}
+.avsw button{width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 2px #ffffff33 inset;position:relative}
+.avsw button.on{box-shadow:0 0 0 3px #fff,0 0 0 5px #ffd166}
+.avsw button.lk:after{content:'🔒';position:absolute;right:-5px;bottom:-5px;font-size:12px}
+.avsw button.fl{background:conic-gradient(#888,#bbb,#888)!important;font-size:10px;color:#fff;font-weight:900}
+.avgr{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.avgr button{position:relative;display:flex;flex-direction:column;align-items:center;padding:4px 2px 5px;border-radius:14px;background:#ffffff12;box-shadow:0 0 0 1.5px #ffffff22 inset;color:#efe6ff;font-size:10.5px;font-weight:700;line-height:1.15;min-height:0}
+.avgr button canvas{width:100%;aspect-ratio:1;border-radius:10px;background:radial-gradient(70% 70% at 50% 40%,#5a3ab8,#2a1f6a)}
+.avgr button.on{background:#ffd16633;box-shadow:0 0 0 2.5px #ffd166 inset}
+.avgr button.lk canvas{filter:grayscale(.85) brightness(.55)}
+.avgr button .lkb{position:absolute;top:6px;right:6px;font-size:12px;background:#120c34cc;border-radius:8px;padding:1px 4px;color:#ffd98a}
+#avfoot{display:flex;gap:8px;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:#120c34ee;box-shadow:0 -1px 0 #ffd98a44;flex:none}
+#avfoot button{flex:1;min-height:46px;border-radius:999px;font-weight:900;font-size:15px;background:#ffffff18;color:#ffe9b8}
+#avfoot button.go{flex:2;background:linear-gradient(180deg,#ffe28a,#f0a830);color:#3a2400;box-shadow:0 3px 0 #7a4a0e}
+#avmsg{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:3;max-width:88%;padding:7px 12px;border-radius:12px;background:#120c34ee;box-shadow:0 0 0 1.5px #ffd98a88;font-size:12px;font-weight:700;color:#ffe9b8;text-align:center;display:none}
+#mnmchip{position:relative}#mnmchip .avnew{position:absolute;right:-4px;top:-6px;font-style:normal;font-size:9.5px;font-weight:900;color:#fff;background:#ff4d6d;border-radius:8px;padding:1px 4px;box-shadow:0 0 0 1.5px #fff}
+.avul{margin:6px 2px 0;font-size:12px;color:#ffe9b8;line-height:1.45}.avul small{color:#cfc2f5;font-size:11px}
+#avov .avpv canvas{animation:avbob 1.6s ease-in-out infinite;transform-origin:50% 100%}@keyframes avbob{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.97)}}
+#mnmchip canvas{width:22px;height:22px;border-radius:50%;margin:-2px 2px -2px -5px;background:#2a1f5a;box-shadow:0 0 0 1.5px #ffd98a}
+.mlb .avh2{width:30px;height:30px;border-radius:50%;flex:none;background:#2a1f5a;box-shadow:0 0 0 1.5px #ffd98a66;margin-right:6px;vertical-align:middle}
+#avhubfig{flex:none;width:44px;height:58px;margin:-6px -2px -6px 0;cursor:pointer}
+`;
+document.head.insertAdjacentHTML('beforeend',`<style id="avcss">${css}</style>`);
+document.body.insertAdjacentHTML('beforeend',`<div id="avov"><div class="avh"><h2>捏角色</h2><button id="avrnd">🎲 隨機</button><button id="avundo">↶</button><button id="avx">✕</button></div>
+<div class="avpv"><div class="avpz"><button data-p="idle" class="on">站</button><button data-p="walk">走</button><button data-p="wave">揮手</button><button data-p="cheer">歡呼</button><button data-p="atk">出拳</button></div><div class="avnm" id="avnm"></div><canvas id="avcv" width="192" height="256"></canvas><div id="avmsg"></div></div>
+<div id="avtabs"></div><div id="avbody"></div>
+<div id="avfoot"><button id="avname">✏️ 改暱稱</button><button id="avok" class="go">完成</button></div></div>`);
+const $=id=>document.getElementById(id);
+let ED=null,HIST=[],CAT='face',POSE='idle',ptm=0,THQ=[],thTm=0,thSeq=0;
+function msg(t){const m=$('avmsg');m.textContent=t;m.style.display='block';clearTimeout(msg.t);msg.t=setTimeout(()=>m.style.display='none',2600)}
+function lockInfo(id){const c=curOf(id);if(!c)return'收藏奇物解鎖';const need=[3,8,16,30][c.r]||3,have=Math.min(need,(META.M.fr&&META.M.fr[id])|0);return`收藏「${c.e} ${c.n}」解鎖（碎片 ${have} / ${need}，在星軌計畫的收藏頁組合）`}
+function drawPv(){const cv=$('avcv'),q=cv.getContext('2d');q.clearRect(0,0,192,256);const ph=((performance.now()/220)|0)%2;q.drawImage(sprite(ED,POSE,POSE==='walk'?ph:0),0,0)}
+function loopPv(){if(!$('avov').classList.contains('on'))return;if(POSE==='walk')drawPv();ptm=requestAnimationFrame(loopPv)}
+function nm(){let s={};try{s=JSON.parse(localStorage.getItem('puzzlebox.net'))||{}}catch(e){}return String(s.nm||'').replace(/[\u0000-\u001f<>]/g,'').slice(0,8)}
+function crop(kind,v,k){/* 縮圖：依部位裁頭部或全身 */
+  const a=Object.assign({},ED,{[k]:v});if(['hf','hb','hs','hc','h2'].includes(k))a.ht=0;if(['ey','br','ns','mo','mk','bl','fh','ec','bc','lp','fc'].includes(k)&&[12,29,31,33].includes(a.ht))a.ht=0;
+  const pose=k==='hd'?'wave':'idle',sp=sprite(a,pose,0),cv=document.createElement('canvas');cv.width=cv.height=96;const q=cv.getContext('2d');q.imageSmoothingQuality='high';
+  const R={h:[24,28,144,144],e:[50,82,92,92],b:[16,42,160,200],l:[34,154,124,102],f:[38,168,116,88],w:[0,30,192,226]}[kind]||[0,0,192,256];
+  const sw=R[2],sh=R[3],sc=Math.min(96/sw,96/sh);q.drawImage(sp,R[0],R[1],sw,sh,(96-sw*sc)/2,(96-sh*sc)/2,sw*sc,sh*sc);return cv}
+function pump(){clearTimeout(thTm);const seq=thSeq;const t0=performance.now();while(THQ.length&&performance.now()-t0<14){const j=THQ.shift();if(j.seq!==seq)continue;const cv=crop(j.kind,j.v,j.k),dst=j.el;if(dst.isConnected){const x=dst.getContext('2d');x.clearRect(0,0,96,96);x.drawImage(cv,0,0)}}if(THQ.length)thTm=setTimeout(pump,0)}
+function tabs(){$('avtabs').innerHTML=CATS.map(([id,n,ic])=>`<button data-c="${id}" class="${id===CAT?'on':''}"><i>${ic}</i>${n}</button>`).join('');
+  $('avtabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{CAT=b.dataset.c;tabs();panel();$('avbody').scrollTop=0})}
+function panel(){const cat=CATS.find(c=>c[0]===CAT),B2=$('avbody');thSeq++;THQ=[];let h='';
+  let lkN=0,lkO=0;cat[3].forEach(([k,label,L,kind,fol])=>{
+    if(kind==='c'){h+=`<h4>${label}</h4><div class="avsw" data-k="${k}">${fol?`<button class="fl ${ED[k]===-1?'on':''}" data-v="-1">同髮</button>`:''}${L.map((c,i)=>{const lk=!isOpen(k,i);const bg=c==='RAINBOW'?'conic-gradient(#ff4d6d,#ffe066,#5ee07a,#4cc9f0,#c77dff,#ff4d6d)':c==='GALAXY'?'radial-gradient(#7a3ad0,#2a1a6a)':c;return`<button style="background:${bg}" class="${ED[k]===i?'on':''} ${lk?'lk':''}" data-v="${i}" aria-label="${label} ${i+1}"></button>`}).join('')}</div>`}
+    else{const names=L.map(x=>Array.isArray(x)?x[0]:x);names.forEach((n,i)=>{lkN++;if(isOpen(k,i))lkO++});
+      h+=`<h4>${label}<small>${names.length} 種</small></h4><div class="avgr" data-k="${k}" data-kind="${kind}">${names.map((n,i)=>{const lk=!isOpen(k,i),tg=tag(k,i);return`<button class="${ED[k]===i?'on':''} ${lk?'lk':''}" data-v="${i}"><canvas width="96" height="96"></canvas>${esc(n)}${tg?`<span class="lkb">${tg}</span>`:''}</button>`}).join('')}</div>`}});
+  {const[a,b]=openCount();h=`<p class="avul">Lv ${curLv()}・全部款式已解鎖 <b>${a}</b> / ${b}　這一頁 ${lkO} / ${lkN}<br><small>灰色款式會慢慢開放：升等級（Lv）、星軌通行證（🎫）、節慶活動（🎄🎃…）、收藏奇物（🔒）。點一下可以看條件。</small></p>`+h}
+  B2.innerHTML=h;
+  B2.querySelectorAll('.avgr').forEach(g=>{const k=g.dataset.k,kind=g.dataset.kind;g.querySelectorAll('button').forEach(b=>{const v=+b.dataset.v;THQ.push({seq:thSeq,kind,v,k,el:b.querySelector('canvas')});b.onclick=()=>pick(k,v)})});
+  B2.querySelectorAll('.avsw').forEach(g=>{const k=g.dataset.k;g.querySelectorAll('button').forEach(b=>b.onclick=()=>pick(k,+b.dataset.v))});
+  pump()}
+function pick(k,v){if(!isOpen(k,v)){msg(ruleText(k,v));try{beep(220,.08)}catch(e){}return}
+  if(ED[k]===v)return;HIST.push(Object.assign({},ED));if(HIST.length>40)HIST.shift();ED=Object.assign({},ED,{[k]:v});
+  if(k==='tp'&&[13,14,20,21].includes(v)){}
+  try{beep(700+Math.random()*200,.04,'sine',.04)}catch(e){}drawPv();
+  const cat=CATS.find(c=>c[0]===CAT);const kinds=cat[3].map(x=>x[3]);
+  /* 只有顏色或同一格改變：更新選取框與縮圖 */
+  $('avbody').querySelectorAll(`[data-k="${k}"] button`).forEach(b=>b.classList.toggle('on',+b.dataset.v===v));
+  thSeq++;THQ=[];$('avbody').querySelectorAll('.avgr').forEach(g=>{const kk=g.dataset.k,kind=g.dataset.kind;g.querySelectorAll('button').forEach(b=>THQ.push({seq:thSeq,kind,v:+b.dataset.v,k:kk,el:b.querySelector('canvas')}))});pump()}
+function open(){syncUL();try{UL._seen=openCount()[0];svUL()}catch(e){}const nb=document.querySelector('#mnmchip .avnew');if(nb)nb.remove();ED=Object.assign({},wearable(mine()));delete ED._auto;HIST=[];$('avov').classList.add('on');$('avnm').innerHTML=`${esc(nm()||'玩家')}<small>全合輯共用形象</small>`;tabs();panel();drawPv();cancelAnimationFrame(ptm);loopPv()}
+function close(){$('avov').classList.remove('on');cancelAnimationFrame(ptm);THQ=[]}
+$('avx').onclick=close;
+$('avok').onclick=()=>{save(ED);close();try{beep(784,.1);beep(1046,.14,'sine',.06,.1)}catch(e){}try{if(window.FX&&FX.confetti)FX.confetti(['#ffd166','#c77dff','#4cc9f0'])}catch(e){}};
+$('avrnd').onclick=()=>{HIST.push(Object.assign({},ED));ED=rand(undefined,1);drawPv();panel()};
+$('avundo').onclick=()=>{if(!HIST.length)return;ED=HIST.pop();drawPv();panel()};
+$('avname').onclick=()=>{try{META.askName(false)}catch(e){}};
+document.querySelectorAll('#avov .avpz button').forEach(b=>b.onclick=()=>{POSE=b.dataset.p;document.querySelectorAll('#avov .avpz button').forEach(x=>x.classList.toggle('on',x===b));drawPv()});
+/* 改完暱稱後更新預覽上的名字 */
+new MutationObserver(()=>{if($('avov').classList.contains('on'))$('avnm').innerHTML=`${esc(nm()||'玩家')}<small>全合輯共用形象</small>`}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+
+/* ---------- 首頁：暱稱旁顯示頭像，點了打開捏角色；星軌計畫面板站一個全身 ---------- */
+function refresh(){syncUL();const ch=$('mnmchip');if(ch){if(!ch.__av){ch.__av=1;ch.onclick=e=>{e.stopPropagation();open()}}
+    {const n=openCount()[0];if(UL._seen==null){UL._seen=n;svUL()}if(n>UL._seen&&!ch.querySelector('.avnew')){const b=document.createElement('i');b.className='avnew';b.textContent='新';ch.appendChild(b)}}
+    const a=wearable(mine());let cv=ch.querySelector('canvas');if(!cv){cv=document.createElement('canvas');cv.width=cv.height=44;ch.insertBefore(cv,ch.firstChild)}
+    const q=cv.getContext('2d');q.clearRect(0,0,44,44);q.drawImage(head(a,44),0,0);if(ch.lastChild.nodeType===3)ch.lastChild.textContent=ch.lastChild.textContent.replace(/^👤\s*/,'')}
+  const hub=$('mhub');if(hub){let im=$('avhubfig');if(!im){im=document.createElement('canvas');im.id='avhubfig';im.width=192;im.height=256;im.title='捏角色';im.onclick=e=>{e.stopPropagation();open()};const hd=hub.querySelector('.hd'),dz=hd&&hd.querySelector('.dz');if(dz)hd.insertBefore(im,dz);else hub.appendChild(im)}const q=im.getContext('2d');q.clearRect(0,0,192,256);q.drawImage(sprite(wearable(mine()),'wave',0),0,0)}}
+const fixChip=()=>{const ch=$('mnmchip');if(ch&&ch.firstChild&&ch.firstChild.nodeType===3)ch.firstChild.textContent=ch.firstChild.textContent.replace(/^👤\s*/,'');refresh()};
+const rafOnce=f=>{let p=0;return()=>{if(p||$('play').classList.contains('on'))return;p=requestAnimationFrame(()=>{p=0;f()})}};
+new MutationObserver(rafOnce(()=>{const ch=$('mnmchip');if(ch&&(!ch.querySelector('canvas')||/👤/.test(ch.textContent)))fixChip();if($('mhub')&&!$('avhubfig'))refresh()})).observe(document.body,{childList:true,subtree:true,characterData:true});
+setTimeout(fixChip,0);
+/* 第一次取完暱稱就帶去捏角色 */
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='mnmgo'){setTimeout(()=>{let s=null;try{s=localStorage.getItem(AK)}catch(_){}if(!s&&nm()&&!$('mnmov').classList.contains('on')){open();msg('先幫你隨機捏了一個，喜歡哪裡就改哪裡！')}},350)}},true);
+/* ---------- 排行榜：每列加頭像（自己用自己的；其他人依編號產生固定的隨機形象） ---------- */
+new MutationObserver(rafOnce(()=>{const l=document.getElementById('mlbl');if(!l)return;l.querySelectorAll(':scope>div').forEach(r=>{if(r.querySelector('.avh2'))return;const sp=r.querySelector('span');if(!sp)return;
+    const me=r.classList.contains('me'),nmTxt=(sp.firstChild&&sp.firstChild.textContent)||'';const ra=(window.__LBAV||{})[r.dataset.pid];const a=me?wearable(mine()):ra?norm(ra):rand('lb|'+nmTxt,0);
+    const im=new Image();im.className='avh2';im.alt='';im.src=headURL(a,60);r.insertBefore(im,sp)})})).observe(document.body,{childList:true,subtree:true});
+
+window.AV={open,close,mine:()=>wearable(mine()),save,rand,fig,head,headURL,headDraw,sprite,SLOTS,lockOf,norm,_build:build,_B:()=>B};
+})();
+/*AVA_END*/
+
+window.PBX={arena,D,PX,FX,JOY,beep,play,levels,home,serpent,hyp,clamp,inR,rng,pattern};
+window.__T={lGen,wGen,kGen,wSolve,pGen,sGen,sdGen,ppGen,sbGen,sbSolve,mnGen,nlGen,tlGen,tlSolve,buGen,hxGen};
+}

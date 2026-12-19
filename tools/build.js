@@ -1,0 +1,105 @@
+#!/usr/bin/env node
+/* 益智合輯 建置工具（不用裝任何套件，Node 18+）
+ *
+ * 程式本體放在 app/*.js（照檔名順序接起來＝一整支程式，跟以前 index.html 裡那一大段 <script> 完全一樣）。
+ * 改完任何檔案後一定要跑：  node tools/build.js
+ *   → 重算每個檔案的指紋，寫進 index.html 的 APP_FILES 和 sw.js 的 FILES。
+ *     iPhone 更新時只會重新下載指紋有變的檔案，沒變的直接沿用舊快取。
+ *
+ * 其他用法：
+ *   node tools/build.js --check          只檢查指紋是不是最新（CI 用，不對就失敗）
+ *   node tools/build.js --bundle out.html 把 app/*.js 塞回一個單檔 html（測試用，跟拆檔前一樣）
+ *   node tools/build.js --split           把舊的單檔 index.html 拆成 app/*.js（只在合併舊分支時用）
+ */
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const ROOT = path.join(__dirname, '..');
+const rd = f => fs.readFileSync(path.join(ROOT, f));
+const wr = (f, s) => fs.writeFileSync(path.join(ROOT, f), s);
+const h = buf => crypto.createHash('sha256').update(buf).digest('hex').slice(0, 12);
+/* 除了 app/*.js 之外也要離線快取的檔案（index.html 一定要第一個） */
+const STATIC = ['index.html', 'net.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const LOADER_OPEN = '<script id="apploader">', MAIN_OPEN = '<script>\n';
+
+function appFiles() {
+  return fs.readdirSync(path.join(ROOT, 'app')).filter(f => f.endsWith('.js')).sort().map(f => 'app/' + f);
+}
+
+function loaderScript(list) {
+  /* 依序抓完所有檔案、接成一段，用一個 <script> 執行（行為跟原本單一大段程式完全相同），再載入 net.js */
+  return `${LOADER_OPEN}
+/* APP_FILES：由 node tools/build.js 自動產生，不要手改 */
+const APP_FILES=${JSON.stringify(list)};
+(()=>{const s0=document.currentScript;
+const get=([f,v])=>fetch(f+'?h='+v).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.text()});
+const fail=e=>{console.error(e);const d=document.createElement('div');d.style.cssText='position:fixed;inset:auto 16px 40px;z-index:99999;padding:14px;border-radius:14px;background:#172640;color:#e8f0ff;font:16px/1.5 -apple-system,sans-serif;text-align:center';d.innerHTML='遊戲檔案沒有載入完整。<br>請連上網路後重新開啟。<br><button style="margin-top:8px;padding:8px 18px;border:0;border-radius:999px;background:#2f6fe0;color:#fff;font:inherit" onclick="location.reload()">重新載入</button>';document.body.appendChild(d)};
+Promise.all(APP_FILES.filter(x=>x[0]!=='net.js').map(get)).then(parts=>{
+  const s=document.createElement('script');s.textContent=parts.join('');s0.after(s);
+  const n=document.createElement('script');n.src='net.js?h='+APP_FILES.find(x=>x[0]==='net.js')[1];s.after(n);
+}).catch(fail)})();
+</script>`;
+}
+
+function build(check) {
+  const list = appFiles().map(f => [f, h(rd(f))]);
+  list.push(['net.js', h(rd('net.js'))]);
+  let html = rd('index.html').toString();
+  const a = html.indexOf(LOADER_OPEN), b = html.indexOf('</script>', a) + 9;
+  if (a < 0) throw new Error('index.html 找不到 apploader');
+  html = html.slice(0, a) + loaderScript(list) + html.slice(b);
+  const files = {};
+  for (const f of STATIC) files[f] = f === 'index.html' ? h(Buffer.from(html)) : h(rd(f));
+  for (const [f, v] of list) if (f.startsWith('app/')) files[f] = v;
+  let sw = rd('sw.js').toString();
+  sw = sw.replace(/\/\*FILES\*\/[\s\S]*?\/\*FILES_END\*\//, '/*FILES*/const FILES=' + JSON.stringify(files, null, 0).replace(/,"/g, ',\n "') + ';/*FILES_END*/');
+  if (check) {
+    const ok = html === rd('index.html').toString() && sw === rd('sw.js').toString();
+    if (!ok) { console.error('指紋不是最新的：請執行 node tools/build.js 後再提交'); process.exit(1); }
+    console.log('OK，指紋都是最新的'); return;
+  }
+  wr('index.html', html); wr('sw.js', sw);
+  console.log(`已更新 ${list.length} 個程式檔的指紋（index.html ${(html.length / 1024).toFixed(0)} KB）`);
+}
+
+function bundle(out) {
+  let html = rd('index.html').toString();
+  const a = html.indexOf(LOADER_OPEN), b = html.indexOf('</script>', a) + 9;
+  const code = appFiles().map(f => rd(f).toString()).join('');
+  html = html.slice(0, a) + MAIN_OPEN + code + '</script>\n<script src="net.js"></script>' + html.slice(b);
+  fs.writeFileSync(out, html);
+  console.log('已輸出單檔', out);
+}
+
+/* 拆檔：在「/* ==== 標題」或 /*XXX_START*\/ 這類段落開頭切開，小段落併在一起（每檔約 40KB 起跳；「/* 3 選卡對決」這種編號標題也算段落開頭） */
+function split() {
+  let html = rd('index.html').toString();
+  const a = html.indexOf('\n' + MAIN_OPEN) + 1;
+  const b = html.indexOf('</script>\n<script src="net.js"></script>', a);
+  if (a <= 0 || b < 0) throw new Error('index.html 不是單檔格式');
+  const code = html.slice(a + MAIN_OPEN.length, b);
+  const lines = code.split('\n').map((l, i, arr) => i < arr.length - 1 ? l + '\n' : l);
+  const isHead = l => /^\/\* *={3,}/.test(l) || /^\/\* \d+ \S/.test(l) || /^\/\*[A-Z0-9]+_START/.test(l) || /^\/\*KCORE\*\/$/.test(l.trim());
+  const chunks = []; let cur = [], size = 0;
+  for (const l of lines) {
+    if (isHead(l) && size >= 40000) { chunks.push(cur); cur = []; size = 0; }
+    cur.push(l); size += Buffer.byteLength(l);
+  }
+  if (cur.length) chunks.push(cur);
+  const dir = path.join(ROOT, 'app');
+  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) fs.unlinkSync(path.join(dir, f)); else fs.mkdirSync(dir);
+  chunks.forEach((c, i) => {
+    const txt = c.join('');
+    const ids = [...txt.matchAll(/^const \w+=\{id:'(\w+)'/gm)].map(m => m[1]);
+    const name = ids.length ? ids.slice(0, 3).join('-') + (ids.length > 3 ? '-etc' : '') : 'core';
+    fs.writeFileSync(path.join(dir, String(i + 1).padStart(2, '0') + '-' + name + '.js'), txt);
+  });
+  if (appFiles().map(f => rd(f).toString()).join('') !== code) throw new Error('拆檔後內容不一致');
+  html = html.slice(0, a) + LOADER_OPEN + '</script>' + html.slice(b + '</script>\n<script src="net.js"></script>'.length);
+  wr('index.html', html);
+  console.log(`拆成 ${chunks.length} 個檔`);
+  build(false);
+}
+
+const arg = process.argv[2];
+if (arg === '--split') split();
+else if (arg === '--bundle') bundle(process.argv[3] || 'bundle.html');
+else build(arg === '--check');
