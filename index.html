@@ -409,6 +409,7 @@ body.actplay #amb{display:none!important}
       <div class="who"><h1>益智合輯</h1><div class="xp"><i id="xpbar"></i></div><div class="xpt" id="sumdone"></div></div>
       <span class="pill" id="sumstar">★ 0</span>
       <button id="snd2" class="ib" aria-label="音效開關"></button>
+      <button id="refresh" class="ib" aria-label="重新整理／檢查更新"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
       <button id="cfg" class="ib" aria-label="存檔與雲端同步"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 010-8 5.5 5.5 0 0110.6 1.5A3.4 3.4 0 0117 18z"/></svg></button>
     </header>
     <div class="car" id="car"></div>
@@ -12470,7 +12471,8 @@ GAMES.push(bot);GAMES.push(rail);GAMES.push(fab);GAMES.push(pin);GAMES.push(ring
 /*CW8_END*/
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);GAMES.push(brawl);window.__BRX={brLoad,brSave,brLvCost,BRF,BRSTAR,brSlots,brPow,BRMAP,brFoes};
 home();
-const APP_VER='v86';
+function toastR(t){let d=$('toastr');if(!d){d=document.createElement('div');d.id='toastr';d.style.cssText='position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:80;padding:10px 16px;border-radius:999px;background:#172640;color:#e8f0ff;box-shadow:0 4px 16px #0008;font-size:14px';document.body.appendChild(d)}d.textContent=t;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>d.style.display='none',2500)}
+const APP_VER='v87';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
@@ -12478,6 +12480,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.tes
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)showUpd()});
   navigator.serviceWorker.register('sw.js').then(r=>{reg=r;if(had&&r.waiting)showUpd()}).catch(()=>{});
   $('updbar').onclick=()=>location.reload();
+  $('refresh').onclick=async()=>{$('cfgup').onclick();await new Promise(f=>setTimeout(f,2800));toastR($('cfgst').textContent)};
   $('cfgup').onclick=async()=>{
     if(ready){location.reload();return}
     if(!navigator.onLine){cfgMsg('沒有網路，無法檢查更新');return}
@@ -12488,7 +12491,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.tes
       else if(r.installing)cfgMsg('新版下載中，請稍後再按一次');
       else cfgMsg('已經是最新版（'+APP_VER+'）')}
     catch(e){cfgMsg('檢查失敗，請確認網路後再試')}}
-}else $('cfgup').onclick=()=>cfgMsg('此環境不支援更新檢查')}catch(e){}
+}else{$('cfgup').onclick=()=>cfgMsg('此環境不支援更新檢查');$('refresh').onclick=()=>location.reload()}}catch(e){}
 /* 給 net.js（連線對戰）用的介面 */
 /* ===== v27 遊戲畫面放大：邊框變細、功能鍵移到上方同一排、加暫停 ===== */
 (()=>{const st=document.createElement('style');st.id='v27';st.textContent=`
