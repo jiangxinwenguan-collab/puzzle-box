@@ -12480,9 +12480,6 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.tes
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)showUpd()});
   navigator.serviceWorker.register('sw.js').then(r=>{reg=r;if(had&&r.waiting)showUpd()}).catch(()=>{});
   $('updbar').onclick=()=>location.reload();
-  const bgChk=async()=>{if(!navigator.onLine)return;try{const r=reg||await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}};
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')bgChk()});
-  setInterval(()=>{if(document.visibilityState==='visible')bgChk()},180000);
   $('refresh').onclick=async()=>{$('cfgup').onclick();await new Promise(f=>setTimeout(f,2800));toastR($('cfgst').textContent)};
   $('cfgup').onclick=async()=>{
     if(ready){location.reload();return}
