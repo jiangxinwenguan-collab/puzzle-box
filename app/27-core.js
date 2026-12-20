@@ -332,7 +332,7 @@ const META=(()=>{
 /*LONG_END*/
 
   /* 四館共鳴進度：集到哪幾館、還差哪館、下一場該去哪款遊戲（不用連續，同館重複不會清空） */
-  const rgPick=w=>{const gs=GAMES.filter(g=>g.wing===w);return gs.find(g=>g&&!g.endless&&nextLv(g)>=0)||gs.find(g=>!g.endless)||gs[0]||null};
+  const rgPick=w=>{const gs=GAMES.filter(g=>g.wing===w),pd=M.tp&&M.tp.d===dstr(Date.now())?M.tp.ids:[],nw=gs.filter(g=>!pd.includes(g.id));return nw.find(g=>g&&!g.endless&&nextLv(g)>=0)||nw.find(g=>!g.endless)||nw[0]||gs.find(g=>g&&!g.endless&&nextLv(g)>=0)||gs.find(g=>!g.endless)||gs[0]||null};
   function rgInfo(){GAMES.forEach(registerWing);const got=M.ch.got.filter(w=>WING_IDS.includes(w)),miss=WING_IDS.filter(w=>!got.includes(w));
     const w=miss[0];const tg=w?rgPick(w):null;return{got,miss,w,gid:tg?tg.id:'',gn:tg?tg.name:''}}
   const rgDots=r=>WING_IDS.map(w=>`<i class="${r.got.includes(w)?'on':''}" style="--c:${WINGS[w].gl}">${WINGS[w].short}</i>`).join('');
@@ -348,6 +348,7 @@ const META=(()=>{
     const win=kind==='win',ok=win||(endless&&sec>=30);
     const ch=M.ch;if(now-ch.t>45*60e3){ch.c=0;ch.ws=[];ch.last=''}
     const gs=S.g[g.id]||(S.g[g.id]={f:0,d:0,w:0});
+    if(!M.tp||M.tp.d!==d)M.tp={d,ids:[]};if(!M.tp.ids.includes(g.id))M.tp.ids.push(g.id);
     // 每日上線連續天數
     if(!S.days[d]){const y=dstr(now-DAY);S.streak=S.days[y]?S.streak+1:1;S.bestStreak=Math.max(S.bestStreak,S.streak);S.days={[y]:S.days[y]||0,[d]:1}}
     S.today=S.today&&S.today.d===d?S.today:{d,ids:[]};
@@ -442,7 +443,7 @@ const META=(()=>{
 
   /* ---------- 介面：首頁面板 ---------- */
   document.head.insertAdjacentHTML('beforeend',`<style id="metacss">
-#mhub{position:relative;margin:6px 0 18px;padding:14px 14px 12px;border-radius:24px;background:radial-gradient(120% 90% at 85% 0%,#4b2fa0 0%,#251a5c 45%,#160f3a 100%);box-shadow:0 0 0 2px #ffd98a,0 0 0 4px #7a4a0e,0 12px 30px #0009;color:#f4ecff;overflow:hidden}
+#mhub{position:relative;margin:6px 16px 18px;padding:14px 14px 12px;border-radius:24px;background:radial-gradient(120% 90% at 85% 0%,#4b2fa0 0%,#251a5c 45%,#160f3a 100%);box-shadow:0 0 0 2px #ffd98a,0 0 0 4px #7a4a0e,0 12px 30px #0009;color:#f4ecff;overflow:hidden}
 #mhub .hd{display:flex;align-items:center;gap:10px}
 #mhub .hd svg{width:54px;height:54px;flex:none}
 #mhub .mt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -543,7 +544,7 @@ const META=(()=>{
 </style>`);
   document.body.insertAdjacentHTML('beforeend',`<section id="meta" class="scr"><div class="in top"><button id="mback" class="rb" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="t">星軌復興計畫<small id="msub"></small></div><div class="mv" id="mdust"></div></div><div class="tabs2" id="mtabs"></div><div class="scroll" style="flex:1"><div class="in" id="mbody"></div></div></section><div id="mtoast"></div>`);
   $('op').insertAdjacentHTML('afterend','<div id="orw"></div>');
-  document.getElementById('tabs').insertAdjacentHTML('beforebegin','<div id="mhub"></div>');
+  (document.querySelector('h3.wh')||document.getElementById('tabs')).insertAdjacentHTML('beforebegin','<div id="mhub"></div>');
 
   const consPts=k=>{const r=rng(hsh('cons'+k)),n=5+k%3,p=[];for(let i=0;i<n;i++)p.push([8+r()*64,8+r()*44]);return p};
   function skySvg(full){const cols=4,W=80,H=60;let s='';
