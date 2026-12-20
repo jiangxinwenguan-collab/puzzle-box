@@ -33,6 +33,7 @@ const META=(()=>{
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const hsh=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
   const dstr=t=>{const d=new Date(t||Date.now());return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+  const moId=t=>{const d=new Date(t||Date.now());return`${d.getFullYear()}-M${String(d.getMonth()+1).padStart(2,'0')}`};
   const wkInfo=t=>{const d=new Date(t||Date.now());d.setHours(0,0,0,0);const wd=(d.getDay()+6)%7;const mon=new Date(d.getTime()-wd*DAY);
     const th=new Date(mon.getTime()+3*DAY),y=th.getFullYear(),j1=new Date(y,0,4),w=1+Math.round(((th-j1)/DAY-3+((j1.getDay()+6)%7))/7);
     return{id:`${y}-W${String(w).padStart(2,'0')}`,start:mon.getTime()}};
@@ -378,6 +379,7 @@ const META=(()=>{
     if(new Date(now).getHours()<4)S.night++;if(!S.today.ids.includes(g.id))S.today.ids.push(g.id);S.bigday=Math.max(S.bigday,S.today.ids.length);
     // 週排行
     const wk=wkInfo(now).id;if(M.wk.id!==wk)M.wk={id:wk,g:{},all:0};M.wk.g[g.id]=(M.wk.g[g.id]|0)+dust;M.wk.all+=dust;
+    {const mid=moId(now);if(!M.mo||M.mo.id!==mid)M.mo={id:mid,all:0};M.mo.all+=dust;M.tot=(M.tot==null?M.life:M.tot)+dust}
     // 掉落
     let p=.6+(win&&stars>=3?.2:0)+(ch.c>=3?.1:0)+(setF(w)?.1:0)+(EV.k==='frag'?.2:0),minR=0;if(res||metFirst){p=1;minR=1}
     const drops=[];if(Math.random()<p){const o=grant(w,minR);drops.push(o);if(o.c.r===3)S.lucky++}
@@ -428,8 +430,11 @@ const META=(()=>{
   async function lbFlush(){if(!navigator.onLine)return;const wk=M.wk.id;if(!wk)return;const nm=myName()||'神秘玩家',tt=title();
     for(const gid of[...lbQ]){if(gid==='prof'){lbQ.delete(gid);try{await profPush()}catch(e){}continue}if(Date.now()-(lbT[gid]||0)<25e3){clearTimeout(lbTm);lbTm=setTimeout(lbFlush,26e3);continue}
       lbQ.delete(gid);lbT[gid]=Date.now();const s=gid==='all'?M.wk.all:(M.wk.g[gid]|0);if(!s)continue;
-      try{const r=await fetch(`${LBU()}/lb/${wk}/${gid}/${pid()}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({n:nm,s:Math.min(s,gid==='all'?200000:50000),ti:tt.slice(0,8),t:{'.sv':'timestamp'}},myAv()))});LB.on=r.ok}catch(e){LB.on=false}}}
-  async function lbGet(gid){const wk=wkInfo().id,k=wk+'/'+gid;
+      const put=async(k,g2,v,mx)=>{try{const r=await fetch(`${LBU()}/lb/${k}/${g2}/${pid()}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({n:nm,s:Math.min(v,mx),ti:tt.slice(0,8),t:{'.sv':'timestamp'}},myAv()))});LB.on=r.ok}catch(e){LB.on=false}};
+      await put(wk,gid,s,gid==='all'?200000:50000);
+      if(gid==='all'){if(M.mo&&M.mo.id===moId()&&M.mo.all>0)await put(M.mo.id,'all',M.mo.all,900000);const tv=Math.max(M.tot==null?0:M.tot,M.life|0);if(tv>0)await put('ALL','all',tv,20000000)}}}
+  const perId=per=>per==='mo'?moId():per==='tot'?'ALL':wkInfo().id;
+  async function lbGet(gid,per){const wk=perId(per),k=wk+'/'+gid;
     try{const r=await fetch(`${LBU()}/lb/${wk}/${gid}.json?orderBy=${encodeURIComponent('"s"')}&limitToLast=50`,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json()||{};
       let ban={};try{ban=await fetch(`${LBU()}/ban.json`,{cache:'no-store'}).then(r=>r.ok?r.json():{})||{}}catch(e){}
       LB.on=true;return LB.cache[k]=Object.entries(j).filter(([id])=>!ban[id]).map(([id,v])=>({id,n:String(v.n||'玩家').slice(0,8),s:v.s|0,ti:String(v.ti||'').slice(0,8),a:v.a&&typeof v.a==='object'?v.a:null,me:id===pid()}))}
@@ -437,9 +442,9 @@ const META=(()=>{
   const BOTS=['觀星貓','銅齒輪','月光藥師','沙盤騎士','流星郵差','琉璃狐','發條鴞','極光旅人','夜航員','泡泡博士','星砂小鬼','黃銅鷹'];
   function bots(gid){const W=wkInfo(),f=Math.min(1,(Date.now()-W.start)/(7*DAY)*1.15),base=gid==='all'?2600:260;
     return BOTS.slice(0,10).map((n,i)=>{const h=hsh(W.id+gid+n),t=base*(.15+((h%1000)/1000)*.35+i*.11);return{id:'bot'+i,n,s:Math.round(t*Math.pow(f,.85+(h%7)/20)),bot:1,ti:'電腦對手'}})}
-  function board(gid,online){const mine={id:pid(),n:myName()||'你',s:gid==='all'?(M.wk.all|0):(M.wk.g[gid]|0),me:1,ti:title()};
+  function board(gid,online,per){const cur=M.wk.id===wkInfo().id;const sc=per==='mo'?(M.mo&&M.mo.id===moId()?M.mo.all|0:0):per==='tot'?Math.max(M.tot==null?0:M.tot,M.life|0):!cur?0:gid==='all'?(M.wk.all|0):(M.wk.g[gid]|0);const mine={id:pid(),n:myName()||'你',s:sc,me:1,ti:title()};
     let L=online?online.slice():[];if(!L.some(x=>x.me))L.push(mine);else L.forEach(x=>{if(x.me)x.s=Math.max(x.s,mine.s)});
-    if(L.length<8)L=L.concat(bots(gid));return L.sort((a,b)=>b.s-a.s)}
+    if(L.length<8)L=L.concat(per==='tot'||per==='mo'?[]:bots(gid));return L.sort((a,b)=>b.s-a.s)}
 
   /* ---------- 介面：首頁面板 ---------- */
   document.head.insertAdjacentHTML('beforeend',`<style id="metacss">
@@ -566,7 +571,7 @@ const META=(()=>{
 
   /* ---------- 介面：星軌中心 ---------- */
   const TABS=[['main','主線'],['quest','委託'],['col','收藏'],['season','季節'],['ach','成就'],['lb','排行榜']];
-  let tabNow='main',lbG='all',achF='all',colW='';
+  let tabNow='main',lbG='all',lbP='wk',achF='all',colW='';
   function open(t,gid){tabNow=t||'main';if(gid)lbG=gid;stop();render();show('meta');$('mbody').parentNode.scrollTop=0}
   $('mback').onclick=()=>home();
   $('mtabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b){tabNow=b.dataset.t;beep(620,.06);render();$('mbody').parentNode.scrollTop=0}});
@@ -635,12 +640,13 @@ const META=(()=>{
         <div class="mal">${list.map(a=>{const on=!!M.ach[a.id],T=TIER[a.tier],p=a.p&&!on?a.p():null;return`<div class="${on?'on':''}" style="--tc:${T[2]}"><i>${T[0]}</i><span><b>${esc(a.n)}</b><small>${esc(a.d)}</small></span><em>${on?'+'+T[1]:p?`${Math.floor(p[0])}/${p[1]}`:''}</em></div>`}).join('')}</div>`;
       B.querySelectorAll('[data-ti]').forEach(b=>b.onclick=()=>{M.title=b.dataset.ti;sv();lbPush('all');render()});
       B.querySelectorAll('[data-af]').forEach(b=>b.onclick=()=>{achF=b.dataset.af;render()})}
-    else if(tabNow==='lb'){const opts=[['all','總榜（全部遊戲）'],...GAMES.map(g=>[g.id,g.name])];
+    else if(tabNow==='lb'){if(lbP!=='wk')lbG='all';const opts=[['all','總榜（全部遊戲）'],...GAMES.map(g=>[g.id,g.name])];
       B.innerHTML=`<div class="mname"><span class="mnmv">👤 ${esc(myName()||'尚未取暱稱')}<small>${esc(title())}</small></span><button id="mnmok">改暱稱</button></div>
-        <select class="mlbsel" id="mlbs">${opts.map(([v,n])=>`<option value="${v}" ${v===lbG?'selected':''}>${esc(n)}</option>`).join('')}</select>
-        <p class="ds" id="mlbn">本週（${wkInfo().id}，每週一重置）比的是在這款遊戲賺到的星塵。載入中…</p><button class="mlbme" id="mlbme">🪪 看我的名片・編輯展示櫃</button><p class="ds" style="margin-top:4px">點任何一位玩家，就能看他的名片、各款成績跟你的差距，還能一鍵挑戰他的影子。</p><div class="mlb" id="mlbl"></div>`;
+        <div class="mtl" style="margin:0 0 8px">${[['wk','週榜'],['mo','月榜'],['tot','總榜']].map(([k,n])=>`<button data-lp="${k}" class="${k===lbP?'on':''}">${n}</button>`).join('')}</div>
+        <select class="mlbsel" id="mlbs" ${lbP==='wk'?'':'hidden'}>${opts.map(([v,n])=>`<option value="${v}" ${v===lbG?'selected':''}>${esc(n)}</option>`).join('')}</select>
+        <p class="ds" id="mlbn">${lbP==='mo'?`本月（${moId()}，每月 1 號重置）比的是所有遊戲賺到的星塵。`:lbP==='tot'?'總榜：累積賺到的星塵，不重置。':`本週（${wkInfo().id}，每週一重置）比的是在這款遊戲賺到的星塵。`}載入中…</p><button class="mlbme" id="mlbme">🪪 看我的名片・編輯展示櫃</button><p class="ds" style="margin-top:4px">點任何一位玩家，就能看他的名片、各款成績跟你的差距，還能一鍵挑戰他的影子。</p><div class="mlb" id="mlbl"></div>`;
       $('mnmok').onclick=()=>askName(false);
-      $('mlbs').onchange=e=>{lbG=e.target.value;drawLb()};drawLb()}}
+      $('mlbs').onchange=e=>{lbG=e.target.value;drawLb()};B.querySelectorAll('[data-lp]').forEach(b=>b.onclick=()=>{lbP=b.dataset.lp;render()});drawLb()}}
   /* 委託點了直接跳到對應遊戲：分館委託→該館未通關的遊戲；流星→今日流星遊戲；無盡委託→無盡遊戲；其餘（不限定遊戲）→最近玩的遊戲，沒有就第一款未通關的；四館共鳴不指定遊戲 */
   const qTarget=q=>{const pick=gs=>gs.find(g=>g&&!g.endless&&nextLv(g)>=0)||gs[0];
     if(q.k==='res'){const x=rgInfo();return x.gid?GAMES.find(g=>g.id===x.gid):null}
@@ -651,9 +657,9 @@ const META=(()=>{
     const rec=recentIds().map(id=>GAMES.find(g=>g.id===id)).filter(Boolean)[0];
     return rec||pick(GAMES)||null};
   const qRow=q=>{const tg=qTarget(q);return`<div class="${q.ok?'on':''}${tg?' qgo':''}" style="--tc:#7dffcf"${tg?` data-qg="${tg.id}"`:''}><i>${q.ok?'✓':''}</i><span><b>${esc(q.t)}</b><small>${q.ok?'已完成':`進度 ${Math.floor(q.p*10)/10} / ${q.goal}`}</small></span>${tg?`<em>${q.k==='chain'?'去下一款':'去玩'} ›</em>`:''}</div>`};
-  async function drawLb(){const g=lbG,l=$('mlbl');if(!l)return;const pre=LB.cache[wkInfo().id+'/'+g];l.innerHTML=lbRows(board(g,pre||null));
-    const on=await lbGet(g);if(lbG!==g||!$('mlbl'))return;$('mlbl').innerHTML=lbRows(board(g,on));
-    $('mlbn').textContent=on?`本週（${wkInfo().id}）全球排行：比的是在${g==='all'?'所有遊戲':'這款遊戲'}賺到的星塵，每週一重置。`:`目前連不上全球排行，先跟星軌電腦對手比（他們的分數會隨著這週慢慢變高）。連上網後成績會自動上傳。`}
+  async function drawLb(){const g=lbG,l=$('mlbl');if(!l)return;const per=lbP,pre=LB.cache[perId(per)+'/'+g];l.innerHTML=lbRows(board(g,pre||null,per));
+    const on=await lbGet(g,per);if(lbG!==g||lbP!==per||!$('mlbl'))return;$('mlbl').innerHTML=lbRows(board(g,on,per));
+    $('mlbn').textContent=on?(per==='mo'?`本月（${moId()}）全球排行：所有遊戲賺到的星塵，每月 1 號重置。`:per==='tot'?'總榜：累積賺到的星塵，不重置。':`本週（${wkInfo().id}）全球排行：比的是在${g==='all'?'所有遊戲':'這款遊戲'}賺到的星塵，每週一重置。`):`目前連不上全球排行，先跟星軌電腦對手比（他們的分數會隨著這週慢慢變高）。連上網後成績會自動上傳。`}
   const lbRows=L=>{lbLast=L.slice(0,40);const AVM=window.__LBAV||(window.__LBAV={});lbLast.forEach(x=>{if(x.a)AVM[x.id]=x.a});return lbLast.map((x,i)=>`<div class="${x.me?'me':''}" data-pi="${i}" data-pid="${esc(x.id)}"><b>${i+1}</b><span>${esc(x.n)}${x.me?'（你）':''}<small>${esc(x.ti||'')}</small></span><em>✦ ${x.s}</em></div>`).join('')};
 
   /* ---------- 暱稱：第一次進遊戲就要取，全合輯（排行榜、星蛇、好友房、影子賽）共用 ---------- */
