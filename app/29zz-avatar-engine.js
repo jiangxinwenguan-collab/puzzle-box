@@ -40,7 +40,7 @@ function project(F,B,ang,flash){const th=ang*Math.PI/180,co=Math.cos(th),si=Math
     for(let y=0;y<PH;y++){let l=-1,r=-1;const R=y*PW*4;for(let x=0;x<PW;x++){const i=R+x*4+3;if(fd[i]>90||(bd&&bd[i]>90)){if(l<0)l=x;r=x}}lo[y]=l;hi[y]=r}
     for(let y=0;y<PH;y++){if(lo[y]<0)continue;const c=(lo[y]+hi[y]+1)/2,rad=(hi[y]+1-lo[y])/2;
       let sr=0,n=0;for(let d=-8;d<=8;d+=2){const yy=y+d;if(yy<0||yy>=PH||lo[yy]<0)continue;const r2=(hi[yy]+1-lo[yy])/2,c2=(lo[yy]+hi[yy]+1)/2;if(Math.abs(c2-c)<rad*.6+3){sr+=r2;n++}}
-      const rS=sr/n,rz=Math.max(1,k*rS),rin=Math.max(.5,rad-3.2),cx=C0+(c-C0)*co+z0*si,d0=-(c-C0)*si+z0*co,wp=Math.sqrt(rad*rad*co*co+rz*rz*si*si),dl=Math.atan2(rz*si,rad*co);
+      const rS=sr/n,rz=Math.max(1,k*rS),rin=rad-Math.min(3.2,rad*.2),cx=C0+(c-C0)*co+z0*si,d0=-(c-C0)*si+z0*co,wp=Math.sqrt(rad*rad*co*co+rz*rz*si*si),dl=Math.atan2(rz*si,rad*co);
       const R=y*PW;for(let X=Math.max(0,Math.floor(cx-wp));X<=Math.min(PW-1,Math.ceil(cx+wp));X++){const u=(X+.5-cx)/wp;if(u<-1||u>1)continue;const p1=Math.asin(u);
         const cand=[p1-dl,Math.PI-p1-dl];const dep=cand.map(ph=>-rad*Math.sin(ph)*si+rz*Math.cos(ph)*co);if(dep[1]>dep[0]){cand.reverse();dep.reverse()}
         for(let j=0;j<2;j++){const ph=cand[j],cs=Math.cos(ph),wx=Math.floor(c+rin*Math.sin(ph));if(wx<0||wx>=PW)continue;const src=(cs>=0||!bd)?fd:bd,si4=(R+wx)*4;if(src[si4+3]<100)continue;
