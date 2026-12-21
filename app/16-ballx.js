@@ -293,7 +293,6 @@ const goLabel=g=>{if(g.endless)return'進入大廳';const p=prog(g),n=nextLv(g);
 const subText=g=>{if(g.prog)return g.prog();const p=prog(g);return p.done?`★ ${p.stars} · ${p.done}/${TOTAL}`:''};
 const quick=g=>{if(g.endless){levels(g);return}const n=nextLv(g);play(g,n<0?TOTAL-1:n)};
 (()=>{let h='';const r=rng(7);for(let i=0;i<18;i++)h+=`<i style="left:${(r()*100).toFixed(1)}%;top:${(r()*100).toFixed(1)}%;animation-delay:${(r()*3).toFixed(2)}s"></i>`;$('sky').innerHTML=h})();
-let carT=0;
 function home(){
   stop();
   let sd=0,ss=0;GAMES.forEach(g=>{const p=prog(g);sd+=p.done;ss+=p.stars});
@@ -304,18 +303,18 @@ function home(){
   const day=Math.floor(Date.now()/864e5),pool=GAMES.filter(g=>!rec.includes(g));
   const fresh=pool.filter(g=>!prog(g).done),src=fresh.length?fresh:pool;
   const feat=[];if(rec[0])feat.push([rec[0],'繼續挑戰']);
-  for(let k=0;feat.length<5&&k<src.length;k++)feat.push([src[(day*7+k*5)%src.length],k?'推薦給你':'今日推薦']);
+  for(let k=0;feat.length<2&&k<src.length;k++)/* 只放「繼續」和「今日推薦」兩張，不自動輪播 */feat.push([src[(day*7+k*5)%src.length],k?'推薦給你':'今日推薦']);
   const uniq=[];feat.forEach(f=>{if(!uniq.some(u=>u[0]===f[0]))uniq.push(f)});
-  $('car').innerHTML=uniq.map(([g,t])=>`<div class="hx" data-id="${g.id}" role="button" tabindex="0" style="--c:${g.color}"><div><div class="big">${gIc(g)}</div><div class="tx"><span class="tag">${t}</span><h2>${g.name}</h2><p>${g.desc}</p><button class="go2" data-go="${g.id}">▶ ${goLabel(g)}</button></div></div></div>`).join('');
+  $('car').innerHTML=uniq.map(([g,t])=>`<div class="hx" data-id="${g.id}" role="button" tabindex="0" style="--c:${g.color}"><div><div class="big">${gIc(g)}</div><div class="tx"><span class="tag">${t}</span><h2>${g.name}</h2><button class="go2" data-go="${g.id}">${goLabel(g)}</button></div></div></div>`).join('');
   $('dots').innerHTML=uniq.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');
-  $('car').scrollLeft=0;clearInterval(carT);
-  carT=setInterval(()=>{const c=$('car');if(!$('home').classList.contains('on')||editing||!c.children.length)return;const w=c.clientWidth,i=Math.round(c.scrollLeft/w);c.scrollTo({left:((i+1)%c.children.length)*w,behavior:'smooth'})},5000);
+  $('car').scrollLeft=0;
   // 繼續遊玩
   const ring=f=>`<svg class="rg" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" fill="none" stroke="#ffffff22" stroke-width="3"/><circle cx="26" cy="26" r="24" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(f*150.8).toFixed(1)} 200"/></svg>`;
-  $('recent').innerHTML=rec.length?`<h3>繼續遊玩</h3><div class="row">${rec.map(g=>{const p=prog(g),n=nextLv(g);return`<button class="ct" data-go="${g.id}"><span class="ri">${ring(g.endless?0:p.done/TOTAL)}${gIc(g)}</span><span><b>${g.name}</b><small>${g.endless?g.prog():n<0?'全部通關':`第 ${n+1} 關`}</small></span></button>`}).join('')}</div>`:'';
+  const rec2=rec.slice(1);/* 第一款已經在上面的大卡 */
+  $('recent').innerHTML=rec2.length?`<h3>最近玩過</h3><div class="row">${rec2.map(g=>{const p=prog(g),n=nextLv(g);return`<button class="ct" data-go="${g.id}"><span class="ri">${ring(g.endless?0:p.done/TOTAL)}${gIc(g)}</span><span><b>${g.name}</b><small>${g.endless?g.prog():n<0?'全部通關':`第 ${n+1} 關`}</small></span></button>`}).join('')}</div>`:'';
   // 分類
   $('tabs').innerHTML=CATS.map(([id,name,f])=>`<button data-c="${id}" class="${id===tab?'on':''}">${name} ${GAMES.filter(f).length}</button>`).join('');
-  const card=g=>{const p=prog(g);return`<button class="gc" data-id="${g.id}" style="--ac:${g.color}"><div class="pt">${!g.endless&&!p.done?'<span class="nw">NEW</span>':''}${gIc(g)}${subText(g)?`<div class="sb">${subText(g)}</div>`:''}</div><b>${g.name}</b></button>`};
+  const card=g=>{return`<button class="gc" data-id="${g.id}" style="--ac:${g.color}"><div class="pt">${gIc(g)}</div><b>${g.name}</b><small class="sb">${subText(g)||'還沒玩過'}</small></button>`};
   const list=sortedGames();
   $('cards').innerHTML=tab==='all'?CATS.slice(1).map(([id,name,f])=>{const l=list.filter(f);return`<h3>${name} <small>${l.length} 款</small></h3><div class="row shelf">${l.map(card).join('')}</div>`}).join('')
     :`<h3>${CATS.find(c=>c[0]===tab)[1]} <small>長按可排序</small></h3><div class="grid shelf">${list.filter(CATS.find(c=>c[0]===tab)[2]).map(card).join('')}</div>`;
