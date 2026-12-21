@@ -80,9 +80,9 @@ function project(F,B,ang,flash){const th=ang*Math.PI/180,co=Math.cos(th),si=Math
           if(src[si4+3]<100&&pr){const lim=pr[2]*K-2.5,dx=wx-c;if(Math.abs(dx)>lim){si4=(R+Math.floor(c+Math.sign(dx)*lim))*4}}
           if(src[si4+3]<100)continue;
           const D=d0+dp,o=R+X;if(D<=zb[o])break;zb[o]=D;lid[o]=li;
-          /* 賽璐璐陰影：法線背光就壓暗一階 */
+          /* 賽璐璐陰影：法線背光就壓暗一階（v101 拿掉亮面，因為亮暗交界剛好落在正中間，變成一條直線） */
           const nx=Math.sin(ph)/rS,nz=cs/rz,nn=Math.hypot(nx,nz)||1,sx=(nx*co+nz*si)/nn,sz=(-nx*si+nz*co)/nn,lit=sx*lx+sz*lz;
-          let r=src[si4],g=src[si4+1],bb=src[si4+2];if(flash){r=g=bb=255}else if(f.nl){}else if(lit<.1){r*=.8;g*=.78;bb=bb*.84+6}else if(lit>.86){r=Math.min(255,r*1.05+4);g=Math.min(255,g*1.05+4);bb=Math.min(255,bb*1.05+4)}
+          let r=src[si4],g=src[si4+1],bb=src[si4+2];if(flash){r=g=bb=255}else if(f.nl){}else if(lit<.1){r*=.8;g*=.78;bb=bb*.84+6}
           const o4=o*4;out[o4]=r;out[o4+1]=g;out[o4+2]=bb;out[o4+3]=255;break}}}});
   /* 外框：碰到空白或後面的圖層就描深色 */
   const o2=new Uint8ClampedArray(out);for(let y=1;y<PH-1;y++)for(let x=1;x<PW-1;x++){const o=y*PW+x;if(lid[o]<0)continue;let e=0;
