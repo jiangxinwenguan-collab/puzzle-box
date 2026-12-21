@@ -51,7 +51,9 @@ const LOCKHC={26:'alc8',27:'obs9'};
 /* ---------- 像素畫布 ---------- */
 const K=2,BW=48*K,BH=64*K,OX=8,OY=12;let B=null;
 /* v75 細像素：底圖 2 倍密度（96x128）。px/rc 仍以原本格子為單位，ell/ln 用細格子畫，曲線與斜線更細緻 */
-const fp=(X,Y,c,t)=>{if(X<0||Y<0||X>=BW||Y>=BH)return;const i=Y*BW+X;B.c[i]=c;B.t[i]=t||''};
+/* v95 背面：VIEW=1 時臉部五官不畫，圖層改用背面前後順序（帽子＞頭髮＞背飾＞身體＞手持物） */
+let VIEW=0;const FSK={eye:1,brow:1,mouth:1,fh:1,mk:1,gl:1},BPR={hat:4,hat2:4,hair:3,hairb:3,bk:2.5,hd:0};
+const fp=(X,Y,c,t)=>{if(X<0||Y<0||X>=BW||Y>=BH)return;const i=Y*BW+X;if(VIEW){if(FSK[t])return;const p=BPR[t]!=null?BPR[t]:1,q=B.t[i]&&BPR[B.t[i]]!=null?BPR[B.t[i]]:1;if(B.c[i]&&p<q)return}B.c[i]=c;B.t[i]=t||''};
 const px=(x,y,c,t)=>{if(!c)return;x=Math.round(x);y=Math.round(y);const X=(x+OX)*K,Y=(y+OY)*K;for(let j=0;j<K;j++)for(let i=0;i<K;i++)fp(X+i,Y+j,c,t)};
 const rc=(x,y,w,h,c,t)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(x+i,y+j,typeof c==='function'?c(x+i,y+j):c,t)};
 const gt=(x,y)=>{const X=(x+OX)*K+1,Y=(y+OY)*K+1;return X<0||Y<0||X>=BW||Y>=BH?'':B.t[Y*BW+X]};
@@ -65,15 +67,15 @@ const heart=(cx,cy,c,t)=>{px(cx-1,cy,c,t);px(cx+1,cy,c,t);rc(cx-1,cy+1,3,1,c,t);
 const OUTC='#1e1620';
 
 /* ---------- 預設與隨機 ---------- */
-const DEF={fs:0,ea:0,sk:3,ey:1,ec:0,br:0,bc:-1,ns:2,mo:0,lp:0,mk:0,bl:1,fh:0,fc:-1,hf:2,hb:1,hc:2,h2:10,hs:0,ht:0,htc:15,gl:0,glc:4,er:0,nk:0,nkc:5,tp:0,tc1:15,tc2:0,pt:0,bt:0,bc1:17,bc2:0,bp:0,sh:0,sc1:5,sc2:0,bk:0,bkc:5,hd:0,bd:0};
-const SLOTS={fs:FS,ea:EA,sk:SKIN,ey:EY,ec:EYEC,br:BR,bc:HAIR,ns:NS,mo:MO,lp:LIPC,mk:MK,bl:BL,fh:FH,fc:HAIR,hf:HF,hb:HB,hc:HAIR,h2:HAIR,hs:HS,ht:HT,htc:CLO,gl:GL,glc:CLO,er:ER,nk:NK,nkc:CLO,tp:TP,tc1:CLO,tc2:CLO,pt:PT,bt:BT,bc1:CLO,bc2:CLO,bp:PT,sh:SH,sc1:CLO,sc2:CLO,bk:BK,bkc:CLO,hd:HD,bd:BD};
+const DEF={fs:0,ea:0,sk:3,ey:1,ec:0,br:0,bc:-1,ns:2,mo:0,lp:0,mk:0,bl:1,fh:0,fc:-1,hf:2,hb:1,hc:2,h2:10,hs:0,ht:0,htc:15,gl:0,glc:4,er:0,nk:0,nkc:5,tp:0,tc1:15,tc2:0,pt:0,bt:0,bc1:17,bc2:0,bp:0,sh:0,sc1:5,sc2:0,bk:0,bkc:5,hd:0,bd:0,po:0};
+const SLOTS={fs:FS,ea:EA,sk:SKIN,ey:EY,ec:EYEC,br:BR,bc:HAIR,ns:NS,mo:MO,lp:LIPC,mk:MK,bl:BL,fh:FH,fc:HAIR,hf:HF,hb:HB,hc:HAIR,h2:HAIR,hs:HS,ht:HT,htc:CLO,gl:GL,glc:CLO,er:ER,nk:NK,nkc:CLO,tp:TP,tc1:CLO,tc2:CLO,pt:PT,bt:BT,bc1:CLO,bc2:CLO,bp:PT,sh:SH,sc1:CLO,sc2:CLO,bk:BK,bkc:CLO,hd:HD,bd:BD,po:ACT};
 const lockOf=(k,v)=>{if(k==='hc'||k==='h2'||k==='bc'||k==='fc')return LOCKHC[v]||'';const L=SLOTS[k]&&SLOTS[k][v];if(!Array.isArray(L))return'';if(k==='ey')return L[3]||'';if(k==='mo')return L[2]||'';return typeof L[1]==='string'?L[1]:''};
 const norm=a=>{const o=Object.assign({},DEF);if(a&&typeof a==='object')for(const k in DEF){const v=a[k];if(Number.isInteger(v)&&v>=(k==='bc'||k==='fc'?-1:0)&&v<SLOTS[k].length)o[k]=v}return o};
 function srand(seed){let s=0;for(const ch of String(seed))s=Math.imul(s^ch.charCodeAt(0),16777619)>>>0;s=s||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
 function rand(seed,free){const r=seed===undefined?Math.random:srand(seed),pick=(k,w)=>{const n=SLOTS[k].length;for(let i=0;i<20;i++){const v=w?w(r):Math.floor(r()*n);if(!free||isOpen(k,v))return v}return free?(k==='bc'||k==='fc'?-1:DEF[k]):0};
   const a={};for(const k in DEF)a[k]=pick(k);
   a.sk=pick('sk',r=>Math.floor(r()*(r()<.9?14:20)));a.hc=pick('hc',r=>Math.floor(r()*(r()<.65?12:26)));a.bc=-1;a.fc=-1;
-  a.fh=r()<.75?0:a.fh;a.mk=r()<.6?0:a.mk;a.ht=r()<.45?0:a.ht;a.gl=r()<.6?0:a.gl;a.er=r()<.6?0:a.er;a.nk=r()<.6?0:a.nk;a.bk=r()<.65?0:a.bk;a.hd=r()<.6?0:a.hd;a.hs=r()<.7?0:a.hs;a.pt=r()<.5?0:a.pt;a.bp=r()<.7?0:a.bp;
+  a.fh=r()<.75?0:a.fh;a.mk=r()<.6?0:a.mk;a.ht=r()<.45?0:a.ht;a.gl=r()<.6?0:a.gl;a.er=r()<.6?0:a.er;a.nk=r()<.6?0:a.nk;a.bk=r()<.65?0:a.bk;a.hd=r()<.6?0:a.hd;a.po=r()<.5?0:a.po;a.hs=r()<.7?0:a.hs;a.pt=r()<.5?0:a.pt;a.bp=r()<.7?0:a.bp;
   a.ey=r()<.5?pick('ey',r=>[0,1,3,11,17][Math.floor(r()*5)]):a.ey;a.mo=r()<.5?pick('mo',r=>[0,1,9,14][Math.floor(r()*4)]):a.mo;a.bl=r()<.6?1:a.bl;
   if([6,9,15].includes(a.ey))a.ey=0;return norm(a)}
 /* 收藏解鎖：跟星軌計畫的奇物連動 */
@@ -89,7 +91,7 @@ const BASE=new Set([].concat(
   [0,1,2].map(v=>'fs:'+v),rng_(0,13).map(v=>'skin:'+v),['ea:0'],rng_(0,3).map(v=>'bd:'+v),
   [0,1,2,5].map(v=>'ey:'+v),[0,1,2,4,11].map(v=>'eye:'+v),[0,1,3,7].map(v=>'br:'+v),[0,1,2].map(v=>'ns:'+v),[0,2,14].map(v=>'mo:'+v),['lip:0','mk:0','bl:0','bl:1','fh:0'],
   [0,2,3,4].map(v=>'hf:'+v),[0,1,2,4].map(v=>'hb:'+v),[0,1,2,3,4,5,9,10].map(v=>'hair:'+v),['hs:0','ht:0','gl:0','er:0','nk:0','tp:0','tp:3','pt:0','bt:0','bt:3','bt:6','bp:0','sh:0','sh:1','bk:0','hd:0'],
-  [0,2,4,5,6,10,12,15,16,17,19].map(v=>'clo:'+v)));
+  [0,2,4,5,6,10,12,15,16,17,19].map(v=>'clo:'+v),rng_(0,9).map(v=>'po:'+v)));
 const FNM={ny:'新年星光祭',val:'情人星語節',kid:'童趣遊樂節',hal:'萬聖夜行祭',xm:'聖誕星燈節',cny:'新春團圓祭',lan:'元宵燈謎節',dw:'端午龍舟祭',qx:'七夕鵲橋節',mid:'中秋賞月節',ann:'週年慶'};
 const FEST={'ht:25':'xm','ht:38':'xm','nk:4':'xm','ht:21':'ny','mk:12':'ny','hd:12':'ny','gl:8':'val','mk:9':'val','er:6':'val','ht:14':'kid','hd:9':'kid','hd:2':'kid','ht:15':'hal','bk:7':'hal','mk:8':'hal',
   'tp:33':'cny','nk:9':'cny','hb:11':'lan','hb:10':'lan','ht:18':'dw','nk:10':'dw','er:5':'qx','ht:17':'qx','er:9':'mid','bk:8':'mid','ht:30':'mid','tp:42':'ann'};
@@ -119,7 +121,7 @@ function openCount(){let a=0,b=0;for(const k in SLOTS){if(PALK[k]&&!['tc1','hc',
 
 
 /* ---------- 繪製主體 ---------- */
-function build(a,pose,ph){B={c:new Array(BW*BH).fill(null),t:new Array(BW*BH).fill('')};const HL=[];
+function build(a,pose,ph,view){B={c:new Array(BW*BH).fill(null),t:new Array(BW*BH).fill('')};const HL=[];VIEW=view==='b'?1:0;try{
   const sk=SKIN[a.sk],skd=shade(sk,-.14),skd2=shade(sk,-.28),hcol=HAIR[a.hc],hc=/^#/.test(hcol)?hcol:hcol==='RAINBOW'?'#ff6a8a':'#3a2a7a';
   const hw=FS[a.fs][1],FW=y=>y<3?[5,7,8][Math.max(0,y)]||4:hw[Math.min(17,y-3)];
   const tw=[6,5,7,6][a.bd],round=a.bd===3,TL=16-tw,TR=15+tw;
@@ -467,6 +469,12 @@ function build(a,pose,ph){B={c:new Array(BW*BH).fill(null),t:new Array(BW*BH).fi
   if(hd===19){ln(hx,hy+2,hx,hy-16,1,'#5a3a1e','hd');px(hx-1,hy-17,'#ffc83a','hd');px(hx+1,hy-17,'#ffc83a','hd');ell(hx+.5,hy-19,2,2,'#c77dff','hd');px(hx,hy-20,'#ffffff','hd')}
   if(hd===20){ell(hx+.5,hy-3,3,3.5,'#c8a070','hd');ell(hx+.5,hy-8,2.6,2.4,'#c8a070','hd');px(hx-2,hy-10,'#c8a070','hd');px(hx+3,hy-10,'#c8a070','hd');px(hx-1,hy-8,'#1e1620','hd');px(hx+2,hy-8,'#1e1620','hd');px(hx,hy-6,'#ff4d6d','hd');px(hx+1,hy-6,'#ff4d6d','hd')}
   if(hd===14){ell(hx+.5,hy-1,4,4.5,CLO[a.tc2]===CLO[0]?'#3a6ad8':CLO[a.tc2],'hd');ell(hx+.5,hy-1,2,2.4,'#ffc83a','hd')}
+  /* v95 背面：後腦補滿頭髮（光頭／沒頭髮就是皮膚與後頸），整張左右鏡像（從背後看左右相反） */
+  if(VIEW){const hyB=a.hf===1?13:16,cut=X=>hyB+((X>>1)%3===0?1:0);
+    for(let y=3;y<=20;y++){const w=hw[y-3];for(let X=(16-w+OX)*K;X<(16+w+OX)*K;X++)for(let j=0;j<K;j++){const Y=(y+OY)*K+j,i=Y*BW+X,t=B.t[i];if(!(t==='skin'||t===''))continue;
+      if(a.hf!==0&&y<=cut(X)){B.c[i]=a.hf===1?mix(hc,sk,.4):hc;B.t[i]=a.hf===1?'hair':'hairb'}else{B.c[i]=y>=18?skd:sk;B.t[i]='skin'}}}
+    for(let Y=0;Y<BH;Y++)for(let X=0;X<BW/2;X++){const i=Y*BW+X,j=Y*BW+BW-1-X,c=B.c[i],t=B.t[i];B.c[i]=B.c[j];B.t[i]=B.t[j];B.c[j]=c;B.t[j]=t}
+    HL.length=0}
   /* ===== 後處理：頭髮挑染／特殊髮色、上衣與下身花紋 ===== */
   const special=HAIR[a.hc];
   const h2=HAIR[a.h2][0]==='#'?HAIR[a.h2]:'#ff7aa8';
@@ -517,28 +525,53 @@ function build(a,pose,ph){B={c:new Array(BW*BH).fill(null),t:new Array(BW*BH).fi
       for(const j of [i-1,i+1,i-BW,i+BW]){if(!B.c[j])continue;const q=PR[G(B.t[j])];if(q&&q<pg){hit=1;break}}
       if(hit)oc[i]=mix(c,'#1a1026',.42)}
     B.c=oc}
-  return HL}
+  return HL}finally{VIEW=0}}
 
 /* ---------- 放大、描邊、光影（同擂台 brSprite） ---------- */
 const SPC=new Map();
 const hex2u=h=>{const v=parseInt(h.slice(1,7),16);return(255<<24|((v&255)<<16)|(v&0xff00)|(v>>16&255))>>>0};
-function sprite(a,pose,ph,flash){a=norm(a);pose=pose||'idle';ph=ph|0;const key=JSON.stringify(a)+pose+ph+(flash?1:0);let cv=SPC.get(key);if(cv)return cv;
-  const HL=build(a,pose,ph);let src=new Uint32Array(BW*BH);for(let i=0;i<BW*BH;i++){const c=B.c[i];if(c)src[i]=flash?0xffffffff:hex2u(c)}
-  let w=BW,h=BH;const sc2=(s,w,h)=>{const o=new Uint32Array(w*h*4),P=(x,y)=>x<0||y<0||x>=w||y>=h?0:s[y*w+x],W2=w*2;
-    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=P(x,y),A=P(x,y-1),Bq=P(x+1,y),C=P(x-1,y),Dd=P(x,y+1);let e0=p,e1=p,e2=p,e3=p;
-      if(C===A&&C!==Dd&&A!==Bq)e0=A;if(A===Bq&&A!==C&&Bq!==Dd)e1=Bq;if(Dd===C&&Dd!==Bq&&C!==A)e2=C;if(Bq===Dd&&Bq!==A&&Dd!==C)e3=Dd;
-      const i=(y*2)*W2+x*2;o[i]=e0;o[i+1]=e1;o[i+W2]=e2;o[i+W2+1]=e3}return o};
-  while(w<192){src=sc2(src,w,h);w*=2;h*=2}
-  if(!flash&&HL.length){const dc=document.createElement('canvas');dc.width=w;dc.height=h;const dx=dc.getContext('2d');dx.putImageData(new ImageData(new Uint8ClampedArray(src.buffer.slice(0)),w,h),0,0);dx.scale(4,4);dx.translate(OX,OY);
-    dx.fillStyle='#ffffff';HL.forEach(([x,y])=>{dx.fillRect(x+.12,y+.1,.5,.5);dx.globalAlpha=.8;dx.fillRect(x+1.25,y+1.3,.3,.3);dx.globalAlpha=1});
-    src=new Uint32Array(dx.getImageData(0,0,w,h).data.buffer)}
-  const out=new Uint8ClampedArray(src.buffer.slice(0)),al=i=>out[i*4+3]>40,o2=new Uint8ClampedArray(out);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,k=i*4;
-    if(!al(i)){if(!flash){const nb=(x>0&&al(i-1))?i-1:(x<w-1&&al(i+1))?i+1:(y>0&&al(i-w))?i-w:(y<h-1&&al(i+w))?i+w:-1;if(nb>=0){const q=nb*4;o2[k]=18+out[q]*.22;o2[k+1]=12+out[q+1]*.18;o2[k+2]=24+out[q+2]*.22;o2[k+3]=250}}continue}
-    if(flash)continue;let f=1;if(y>2&&!al(i-w*2))f=1.12;else if(y<h-3&&!al(i+w*3))f=.84;else if(x<w-3&&!al(i+3))f=.9;else if(x>2&&!al(i-3))f=1.05;
-    o2[k]=Math.min(255,out[k]*f);o2[k+1]=Math.min(255,out[k+1]*f);o2[k+2]=Math.min(255,out[k+2]*f)}
-  cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').putImageData(new ImageData(o2,w,h),0,0);
-  if(SPC.size>260)SPC.delete(SPC.keys().next().value);SPC.set(key,cv);return cv}
+/* ---------- v95 轉身＋立體光影：正面、背面兩張圖，每一列按連續區段當成一根圓柱，
+   旋轉時把每個像素投影到新角度（z-buffer 決定前後），再依圓柱法線打左上方來的光 ---------- */
+const TXC=new Map();
+function tex(a,pose,ph,back){const k=JSON.stringify(a)+pose+ph+(back?'b':'');let T=TXC.get(k);if(T)return T;
+  const HL=build(a,pose,ph,back?'b':0);T={c:B.c.map(c=>c?hex2u(c):0),t:B.t.slice(),HL};if(TXC.size>40)TXC.delete(TXC.keys().next().value);TXC.set(k,T);return T}
+const LGX=-.45,LGZ=.89,DK=.85;
+function compose(a,pose,ph,ang){const F=tex(a,pose,ph),Bk=ang?tex(a,pose,ph,1):null,N=BW*BH,cx=BW/2,th=ang*Math.PI/180,co=Math.cos(th),si=Math.sin(th);
+  const out=new Uint32Array(N),zb=new Float32Array(N).fill(-1e9),tg=new Array(N).fill(''),body=t=>t&&t!=='bk'&&t!=='hd',map=new Int16Array(N).fill(-1);
+  const put=(Y,xe0,z0,z1,zc,col,t,f,si0)=>{const u0=(xe0-cx)*co+z0*si+cx,u1=(xe0+1-cx)*co+z1*si+cx,d=-(xe0+.5-cx)*si+zc*co;let lo=Math.min(u0,u1),hi=Math.max(u0,u1),Xa=Math.ceil(lo-.5),Xb=Math.floor(hi-.5);
+    if(Xa>Xb)Xa=Xb=Math.floor((lo+hi)/2);if(si0>=0)map[si0]=Xa;
+    if(f!==1){const r=Math.min(255,(col&255)*f),g=Math.min(255,(col>>8&255)*f),b=Math.min(255,(col>>16&255)*f);col=(255<<24|b<<16|g<<8|r)>>>0}
+    for(let X=Math.max(0,Xa);X<=Math.min(BW-1,Xb);X++){const o=Y*BW+X;if(d>zb[o]){zb[o]=d;out[o]=col;tg[o]=t}}};
+  /* 每列找連續區段（正面∪背面鏡回來的輪廓），同一段共用一根圓柱；再上下各兩列平均，轉身時才不會一條一條 */
+  const CR=new Float32Array(N),RR=new Float32Array(N),MID=new Float32Array(BH);
+  for(let Y=0;Y<BH;Y++){const R=Y*BW;let st=-1;for(let X=0;X<=BW;X++){const on=X<BW&&((F.c[R+X]&&body(F.t[R+X]))||(Bk&&Bk.c[R+BW-1-X]&&body(Bk.t[R+BW-1-X])));
+      if(on&&st<0)st=X;if(!on&&st>=0){const c0=(st+X)/2,r0=(X-st)/2;for(let q=st;q<X;q++){CR[R+q]=c0;RR[R+q]=r0}if(st<=cx&&X>=cx)MID[Y]=r0;st=-1}}}
+  const cr=new Float32Array(BW),rr=new Float32Array(BW),rs=new Float32Array(BW);
+  for(let Y=0;Y<BH;Y++){const R=Y*BW;
+    /* 寬度用這一列的實際寬，厚度（前後深度）取上下幾列平均：橢圓柱 */
+    for(let X=0;X<BW;){const r0=RR[R+X];if(!r0){rr[X]=0;X++;continue}const c0=CR[R+X],st=Math.round(c0-r0),en=Math.round(c0+r0),M=Math.min(BW-1,Math.floor(c0));let sr=0,n=0;
+      for(let d=-4;d<=4;d++){const y=Y+d;if(y<0||y>=BH)continue;const j=y*BW+M,r=RR[j];if(r&&Math.abs(CR[j]-c0)<4&&Math.abs(r-r0)<8){sr+=r;n++}}
+      for(let q=st;q<en;q++){cr[q]=c0;rr[q]=r0;rs[q]=sr/n}X=Math.max(en,X+1)}
+    const mid=MID[Y];
+    const zbk=(mid||8)*DK+2;const zf=(x,X)=>{const u=(x-cr[X])/rr[X],v=1-u*u;return v>0?DK*rs[X]*Math.sqrt(v):0};
+    const lit=(X,sg)=>{const nx=(X+.5-cr[X])/rr[X],nz=sg*Math.sqrt(Math.max(0,1-nx*nx)),fa=-nx*si+nz*co;if(fa<-.15)return -1;const sx=nx*co+nz*si;return .84+.24*Math.max(0,sx*LGX+fa*LGZ)};
+    for(let X=0;X<BW;X++){const i=R+X,c=F.c[i];if(!c)continue;const t=F.t[i];
+      if(body(t)){const f=lit(X,1);if(f<0)continue;put(Y,X,zf(X,X),zf(X+1,X),zf(X+.5,X),c,t,f,i)}
+      else if(t==='hd'){const z=zbk-1;put(Y,X,z,z,z,c,t,1,i)}
+      else if(!Bk){const z=-(zbk+.4*Math.abs(X+.5-cx));put(Y,X,z,z,z,c,t,1,i)}}
+    if(Bk)for(let Xb=0;Xb<BW;Xb++){const c=Bk.c[R+Xb];if(!c)continue;const t=Bk.t[R+Xb],X=BW-1-Xb;
+      if(body(t)){const f=lit(X,-1);if(f<0)continue;put(Y,X,-zf(X,X),-zf(X+1,X),-zf(X+.5,X),c,t,f,-1)}
+      else if(t==='bk'){const z=-(zbk+.4*Math.abs(X+.5-cx));put(Y,X,z,z,z,c,t,1,-1)}}}
+  /* 眼睛反光點跟著移動，被轉到看不見就不畫 */
+  const HL=[];F.HL.forEach(([x,y])=>{const X=(x+OX)*K,Y=(y+OY)*K,i=Y*BW+X;if(i<0||i>=N)return;const m=map[i];if(m<0||m>=BW||tg[Y*BW+m]!=='eye')return;HL.push([m/K-OX,y])});
+  return{px:out,HL}}
+function sprite(a,pose,ph,flash,ang){a=norm(a);pose=pose||'idle';if(pose==='act')pose='act:'+a.po;if(pose==='act:0')pose='idle';ph=ph|0;ang=((Math.round((ang||0)/15)*15)%360+360)%360;const key=JSON.stringify(a)+pose+ph+(flash?1:0)+'@'+ang;let cv=SPC.get(key);if(cv)return cv;
+  /* v96 日系動畫插畫風（app/29x～29zz）：回傳 384x512 畫布（邏輯 192x256 的 2 倍） */
+  const hcol=HAIR[a.hc],hc=hcol[0]==='#'?hcol:hcol==='RAINBOW'?'#ff6a8a':'#3a2a7a';
+  const T={sk:SKIN[a.sk],hc,h2:HAIR[a.h2][0]==='#'?HAIR[a.h2]:'#ff7aa8',hsp:hcol[0]==='#'?'':hcol,CLO,eyec:EYEC[a.ec],lip:LIPC[a.lp],
+    bcol:a.bc<0?shade(hc,-.3):(HAIR[a.bc][0]==='#'?HAIR[a.bc]:hc),fcol:a.fc<0?hc:(HAIR[a.fc][0]==='#'?HAIR[a.fc]:hc),HT,GL,ER,NK,BK,HD};
+  cv=window.AVART.sprite(a,pose,ph,ang,flash,T);
+  if(SPC.size>160)SPC.delete(SPC.keys().next().value);SPC.set(key,cv);return cv}
 
 /* ---------- 存檔 ---------- */
 let ME=null;
@@ -554,15 +587,15 @@ if(!UL._m){try{const s=JSON.parse(localStorage.getItem(AK));if(s)for(const k in 
 const SMC=new Map();
 function fig(c,x,y,h,o,a){o=o||{};a=wearable(a||mine());if(o.hold!=null)a=Object.assign({},a,{hd:o.hold});
   let pose=o.pose||'idle';if(pose==='ko')pose='hurt';const ph=o.ph!=null?o.ph:((performance.now()/180+x*.1)|0)%2;
-  let sp=sprite(a,pose,pose==='walk'?ph:0,o.flash);let ax=96,ay=240,s=h/160;
+  let sp=sprite(a,pose,pose==='walk'||pose.startsWith('act')?ph:0,o.flash);let ax=192,ay=480,s=h/320;
   if(h<=60){const hq=Math.round(h),ck=sp.__id||(sp.__id=Math.random().toString(36).slice(2));const k2=ck+'|'+hq;let sm=SMC.get(k2);
-    if(!sm){const sc=Math.min(1,hq/192*2.5);sm=document.createElement('canvas');sm.width=Math.ceil(192*sc);sm.height=Math.ceil(256*sc);const q=sm.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(sp,0,0,sm.width,sm.height);sm.__s=sc;if(SMC.size>500)SMC.clear();SMC.set(k2,sm)}
-    sp=sm;ax=96*sm.__s;ay=240*sm.__s;s=h/(160*sm.__s)}
+    if(!sm){const sc=Math.min(1,hq/384*2.5);sm=document.createElement('canvas');sm.width=Math.ceil(384*sc);sm.height=Math.ceil(512*sc);const q=sm.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(sp,0,0,sm.width,sm.height);sm.__s=sc;if(SMC.size>500)SMC.clear();SMC.set(k2,sm)}
+    sp=sm;ax=192*sm.__s;ay=480*sm.__s;s=h/(320*sm.__s)}
   if(!o.noShadow&&window.SP&&SP.shadow)SP.shadow(c,x,y,h*.3,h*.07,.35);
   const f=o.face<0?-1:1;c.save();c.translate(x,y);c.scale(f*s,s);c.drawImage(sp,-ax,-ay);c.restore()}
 const HEADC=new Map();
 function head(a,size,pose){a=norm(a||mine());const k=JSON.stringify(a)+size+(pose||'');let cv=HEADC.get(k);if(cv)return cv;const sp=sprite(a,pose||'idle',0);
-  cv=document.createElement('canvas');cv.width=cv.height=size;const q=cv.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(sp,36,48,120,120,0,0,size,size);if(HEADC.size>300)HEADC.clear();HEADC.set(k,cv);return cv}
+  cv=document.createElement('canvas');cv.width=cv.height=size;const q=cv.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(sp,124,112,136,136,0,0,size,size);if(HEADC.size>300)HEADC.clear();HEADC.set(k,cv);return cv}
 function headURL(a,size){const c=head(a,size);return c.__u||(c.__u=c.toDataURL())}
 function headDraw(c,x,y,r,a){const im=head(wearable(a||mine()),96);c.save();c.beginPath();c.arc(x,y,r,0,7);c.fillStyle='#2a1f5a';c.fill();c.clip();c.drawImage(im,x-r*1.1,y-r*1.05,r*2.2,r*2.2);c.restore();c.save();c.lineWidth=Math.max(1.5,r*.14);c.strokeStyle='#ffd98a';c.beginPath();c.arc(x,y,r,0,7);c.stroke();c.restore()}
 
@@ -589,6 +622,7 @@ const CATS=[
   ['top','上衣','👕',[['tp','上衣',TP,'b'],['tc1','主色',CLO,'c'],['tc2','副色',CLO,'c']]],
   ['tpat','衣服花紋','🔷',[['pt','上衣花紋',PT,'b'],['tc1','主色',CLO,'c'],['tc2','花紋色',CLO,'c']]],
   ['bot','下身','👖',[['bt','褲子裙子',BT,'l'],['bc1','主色',CLO,'c'],['bc2','副色',CLO,'c'],['bp','花紋',PT,'l']]],
+  ['act','動作','🕺',[['po','招牌動作',ACT,'p']]],
   ['shoe','鞋子','👟',[['sh','鞋子',SH,'f'],['sc1','主色',CLO,'c'],['sc2','副色',CLO,'c']]],
   ['back','背飾','🪽',[['bk','背飾',BK,'w'],['bkc','顏色',CLO,'c']]],
   ['hand','手持','🎈',[['hd','手持',HD,'w']]]];
@@ -604,6 +638,7 @@ const css=`
 #avov .avpz{position:absolute;left:8px;top:8px;display:flex;gap:5px;flex-wrap:wrap;z-index:2}
 #avov .avpz button{min-height:28px;padding:0 9px;font-size:11.5px}
 #avov .avpz button.on{background:#ffd166;color:#3a2a00}
+#avov .avpv{touch-action:pan-y}#avov .avrot{position:absolute;right:10px;bottom:8px;z-index:2;font-size:11px;font-weight:700;color:#ffe9b8aa;pointer-events:none}
 #avov .avnm{position:absolute;right:10px;top:10px;z-index:2;font-weight:900;font-size:14px;color:#fff;text-shadow:0 2px 0 #0008;max-width:40%;text-align:right}
 #avov .avnm small{display:block;font-size:10.5px;color:#d8cfff;font-weight:700}
 #avtabs{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 6px;scrollbar-width:none;flex:none}
@@ -638,20 +673,20 @@ const css=`
 `;
 document.head.insertAdjacentHTML('beforeend',`<style id="avcss">${css}</style>`);
 document.body.insertAdjacentHTML('beforeend',`<div id="avov"><div class="avh"><h2>捏角色</h2><button id="avrnd">🎲 隨機</button><button id="avundo">↶</button><button id="avx">✕</button></div>
-<div class="avpv"><div class="avpz"><button data-p="idle" class="on">站</button><button data-p="walk">走</button><button data-p="wave">揮手</button><button data-p="cheer">歡呼</button><button data-p="atk">出拳</button></div><div class="avnm" id="avnm"></div><canvas id="avcv" width="192" height="256"></canvas><div id="avmsg"></div></div>
+<div class="avpv"><div class="avpz"><button data-p="act" class="on">招牌</button><button data-p="idle">站</button><button data-p="walk">走</button><button data-p="wave">揮手</button><button data-p="cheer">歡呼</button><button data-p="atk">出拳</button><button id="avturn">↻ 轉身</button></div><div class="avrot">↔ 左右拖曳轉身</div><div class="avnm" id="avnm"></div><canvas id="avcv" width="384" height="512"></canvas><div id="avmsg"></div></div>
 <div id="avtabs"></div><div id="avbody"></div>
 <div id="avfoot"><button id="avname">✏️ 改暱稱</button><button id="avok" class="go">完成</button></div></div>`);
 const $=id=>document.getElementById(id);
-let ED=null,HIST=[],CAT='face',POSE='idle',ptm=0,THQ=[],thTm=0,thSeq=0;
+let ED=null,HIST=[],CAT='face',POSE='act',ptm=0,THQ=[],thTm=0,thSeq=0,ANG=0;
 function msg(t){const m=$('avmsg');m.textContent=t;m.style.display='block';clearTimeout(msg.t);msg.t=setTimeout(()=>m.style.display='none',2600)}
 function lockInfo(id){const c=curOf(id);if(!c)return'收藏奇物解鎖';const need=[3,8,16,30][c.r]||3,have=Math.min(need,(META.M.fr&&META.M.fr[id])|0);return`收藏「${c.e} ${c.n}」解鎖（碎片 ${have} / ${need}，在星軌計畫的收藏頁組合）`}
-function drawPv(){const cv=$('avcv'),q=cv.getContext('2d');q.clearRect(0,0,192,256);const ph=((performance.now()/220)|0)%2;q.drawImage(sprite(ED,POSE,POSE==='walk'?ph:0),0,0)}
-function loopPv(){if(!$('avov').classList.contains('on'))return;if(POSE==='walk')drawPv();ptm=requestAnimationFrame(loopPv)}
+function drawPv(){const cv=$('avcv'),q=cv.getContext('2d');q.clearRect(0,0,384,512);const ph=((performance.now()/(POSE==='act'?420:220))|0)%2;q.drawImage(sprite(ED,POSE,POSE==='walk'||POSE==='act'?ph:0,0,ANG),32,62,320,427,0,0,384,512)}
+function loopPv(){if(!$('avov').classList.contains('on'))return;if(POSE==='walk'||POSE==='act'){const f=((performance.now()/(POSE==='act'?420:220))|0)%2;if(f!==loopPv.f){loopPv.f=f;drawPv()}}ptm=requestAnimationFrame(loopPv)}
 function nm(){let s={};try{s=JSON.parse(localStorage.getItem('puzzlebox.net'))||{}}catch(e){}return String(s.nm||'').replace(/[\u0000-\u001f<>]/g,'').slice(0,8)}
 function crop(kind,v,k){/* 縮圖：依部位裁頭部或全身 */
   const a=Object.assign({},ED,{[k]:v});if(['hf','hb','hs','hc','h2'].includes(k))a.ht=0;if(['ey','br','ns','mo','mk','bl','fh','ec','bc','lp','fc'].includes(k)&&[12,29,31,33].includes(a.ht))a.ht=0;
-  const pose=k==='hd'?'wave':'idle',sp=sprite(a,pose,0),cv=document.createElement('canvas');cv.width=cv.height=96;const q=cv.getContext('2d');q.imageSmoothingQuality='high';
-  const R={h:[24,28,144,144],e:[50,82,92,92],b:[16,42,160,200],l:[34,154,124,102],f:[38,168,116,88],w:[0,30,192,226]}[kind]||[0,0,192,256];
+  const pose=k==='po'?'act:'+v:k==='hd'?'wave':'idle',sp=sprite(a,pose,0),cv=document.createElement('canvas');cv.width=cv.height=96;const q=cv.getContext('2d');q.imageSmoothingQuality='high';
+  const R=({h:[52,52,88,88],e:[74,82,44,44],b:[42,100,108,76],l:[58,146,76,96],f:[66,212,60,32],w:[0,52,192,196]}[kind]||[0,0,192,256]).map(v=>v*2);
   const sw=R[2],sh=R[3],sc=Math.min(96/sw,96/sh);q.drawImage(sp,R[0],R[1],sw,sh,(96-sw*sc)/2,(96-sh*sc)/2,sw*sc,sh*sc);return cv}
 function pump(){clearTimeout(thTm);const seq=thSeq;const t0=performance.now();while(THQ.length&&performance.now()-t0<14){const j=THQ.shift();if(j.seq!==seq)continue;const cv=crop(j.kind,j.v,j.k),dst=j.el;if(dst.isConnected){const x=dst.getContext('2d');x.clearRect(0,0,96,96);x.drawImage(cv,0,0)}}if(THQ.length)thTm=setTimeout(pump,0)}
 function tabs(){$('avtabs').innerHTML=CATS.map(([id,n,ic])=>`<button data-c="${id}" class="${id===CAT?'on':''}"><i>${ic}</i>${n}</button>`).join('');
@@ -668,7 +703,7 @@ function panel(){const cat=CATS.find(c=>c[0]===CAT),B2=$('avbody');thSeq++;THQ=[
   pump()}
 function pick(k,v){if(!isOpen(k,v)){msg(ruleText(k,v));try{beep(220,.08)}catch(e){}return}
   if(ED[k]===v)return;HIST.push(Object.assign({},ED));if(HIST.length>40)HIST.shift();ED=Object.assign({},ED,{[k]:v});
-  if(k==='tp'&&[13,14,20,21].includes(v)){}
+  if(k==='tp'&&[13,14,20,21].includes(v)){}if(k==='po'){POSE='act';document.querySelectorAll('#avov .avpz button[data-p]').forEach(x=>x.classList.toggle('on',x.dataset.p==='act'))}
   try{beep(700+Math.random()*200,.04,'sine',.04)}catch(e){}drawPv();
   const cat=CATS.find(c=>c[0]===CAT);const kinds=cat[3].map(x=>x[3]);
   /* 只有顏色或同一格改變：更新選取框與縮圖 */
@@ -681,7 +716,13 @@ $('avok').onclick=()=>{save(ED);close();try{beep(784,.1);beep(1046,.14,'sine',.0
 $('avrnd').onclick=()=>{HIST.push(Object.assign({},ED));ED=rand(undefined,1);drawPv();panel()};
 $('avundo').onclick=()=>{if(!HIST.length)return;ED=HIST.pop();drawPv();panel()};
 $('avname').onclick=()=>{try{META.askName(false)}catch(e){}};
-document.querySelectorAll('#avov .avpz button').forEach(b=>b.onclick=()=>{POSE=b.dataset.p;document.querySelectorAll('#avov .avpz button').forEach(x=>x.classList.toggle('on',x===b));drawPv()});
+/* v95 預覽可以轉身：左右拖曳任意角度、按「轉身」每次轉 45 度、點兩下回正面 */
+{const pv=document.querySelector('#avov .avpv');let x0=null,a0=0;const setA=v=>{const q=((Math.round(v/15)*15)%360+360)%360;if(q!==ANG){ANG=q;drawPv()}};
+  pv.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;x0=e.clientX;a0=ANG});
+  pv.addEventListener('pointermove',e=>{if(x0==null)return;setA(a0+(e.clientX-x0)*1.4)});
+  const up=()=>{x0=null};pv.addEventListener('pointerup',up);pv.addEventListener('pointercancel',up);pv.addEventListener('pointerleave',up);
+  pv.addEventListener('dblclick',()=>setA(0));$('avturn').onclick=()=>{let n=0;const go=()=>{setA(ANG+15);if(++n<3)setTimeout(go,60)};go()}}
+document.querySelectorAll('#avov .avpz button[data-p]').forEach(b=>b.onclick=()=>{POSE=b.dataset.p;document.querySelectorAll('#avov .avpz button[data-p]').forEach(x=>x.classList.toggle('on',x===b));drawPv()});
 /* 改完暱稱後更新預覽上的名字 */
 new MutationObserver(()=>{if($('avov').classList.contains('on'))$('avnm').innerHTML=`${esc(nm()||'玩家')}<small>全合輯共用形象</small>`}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
 
@@ -690,7 +731,7 @@ function refresh(){syncUL();const ch=$('mnmchip');if(ch){if(!ch.__av){ch.__av=1;
     {const n=openCount()[0];if(UL._seen==null){UL._seen=n;svUL()}if(n>UL._seen&&!ch.querySelector('.avnew')){const b=document.createElement('i');b.className='avnew';b.textContent='新';ch.appendChild(b)}}
     const a=wearable(mine());let cv=ch.querySelector('canvas');if(!cv){cv=document.createElement('canvas');cv.width=cv.height=44;ch.insertBefore(cv,ch.firstChild)}
     const q=cv.getContext('2d');q.clearRect(0,0,44,44);q.drawImage(head(a,44),0,0);if(ch.lastChild.nodeType===3)ch.lastChild.textContent=ch.lastChild.textContent.replace(/^👤\s*/,'')}
-  const hub=$('mhub');if(hub){let im=$('avhubfig');if(!im){im=document.createElement('canvas');im.id='avhubfig';im.width=192;im.height=256;im.title='捏角色';im.onclick=e=>{e.stopPropagation();open()};const hd=hub.querySelector('.hd'),dz=hd&&hd.querySelector('.dz');if(dz)hd.insertBefore(im,dz);else hub.appendChild(im)}const q=im.getContext('2d');q.clearRect(0,0,192,256);q.drawImage(sprite(wearable(mine()),'wave',0),0,0)}}
+  const hub=$('mhub');if(hub){let im=$('avhubfig');if(!im){im=document.createElement('canvas');im.id='avhubfig';im.width=192;im.height=256;im.title='捏角色';im.onclick=e=>{e.stopPropagation();open()};const hd=hub.querySelector('.hd'),dz=hd&&hd.querySelector('.dz');if(dz)hd.insertBefore(im,dz);else hub.appendChild(im)}const q=im.getContext('2d');q.clearRect(0,0,192,256);q.imageSmoothingQuality='high';q.drawImage(sprite(wearable(mine()),wearable(mine()).po?'act':'wave',0),0,0,192,256)}}
 const fixChip=()=>{const ch=$('mnmchip');if(ch&&ch.firstChild&&ch.firstChild.nodeType===3)ch.firstChild.textContent=ch.firstChild.textContent.replace(/^👤\s*/,'');refresh()};
 const rafOnce=f=>{let p=0;return()=>{if(p||$('play').classList.contains('on'))return;p=requestAnimationFrame(()=>{p=0;f()})}};
 new MutationObserver(rafOnce(()=>{const ch=$('mnmchip');if(ch&&(!ch.querySelector('canvas')||/👤/.test(ch.textContent)))fixChip();if($('mhub')&&!$('avhubfig'))refresh()})).observe(document.body,{childList:true,subtree:true,characterData:true});

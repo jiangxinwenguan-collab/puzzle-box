@@ -95,9 +95,9 @@ const JOY=(()=>{/* note() 見下 */
   }
   function begin(n,ctrl){
     clear();found=[];owner=ctrl;if(!ctrl||!ctrl.gift)return;
-    const lucky=n%5===4;
+    const lucky=n%8===7;
     if(lucky)setTimeout(()=>{if(owner===ctrl&&!over())pop('驚喜關','#ff9fd2','注意飄過去的禮物盒！')},1300);
-    else if(Math.random()<0.8)return;/* 非驚喜關的禮物機率 30%→20%，整體出現率約 76%→36%（驚喜關每 5 關固定出現） */
+    else if(Math.random()<0.92)return;/* 非驚喜關禮物機率 20%→8%，驚喜關改每 8 關一次，整體出現率約 36%→19% */
     const [a,b]=ctrl.giftAt||[6,16];tm=setTimeout(()=>fly(ctrl),(a+Math.random()*(b-a))*1000);
   }
   function end(){const f=found.slice();clear();owner=null;return f}

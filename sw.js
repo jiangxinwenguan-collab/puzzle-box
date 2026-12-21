@@ -1,15 +1,15 @@
-const C='puzzlebox-v94';
+const C='puzzlebox-v99';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"9fa34c43ca04",
+/*FILES*/const FILES={"index.html":"3e2c2fe645ed",
  "net.js":"d449c3e8659e",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
  "icon-192.png":"ec261cefa90c",
  "icon-512.png":"beb2aeb4c3b8",
- "app/01-light-blocks-water.js":"46dff6a3c835",
+ "app/01-light-blocks-water.js":"8dcf1a1c43be",
  "app/02-knot-match-merge-etc.js":"3d85f60f79ef",
- "app/03-crowd.js":"5133fe997057",
+ "app/03-crowd.js":"002a2ba06d90",
  "app/04-hole.js":"8d0df5b2952a",
  "app/05-draft-plane-paint.js":"e29a79d7c6e1",
  "app/06-gears-archery-kings.js":"e1fe91173bf6",
@@ -19,7 +19,7 @@ const C='puzzlebox-v94';
  "app/10-bag.js":"ef46c043913a",
  "app/11-bounce.js":"c04654b01da4",
  "app/12-conveyor-hexdef-sudoku-etc.js":"3b8ed8da38b1",
- "app/13-mine-link-tiles-etc.js":"7c42f3a799aa",
+ "app/13-mine-link-tiles-etc.js":"607c6c755d20",
  "app/14-bus-hexa-mmk-etc.js":"c535eda02c87",
  "app/15-serpent-lord.js":"6858b888518a",
  "app/16-ballx.js":"470ff09f141c",
@@ -32,10 +32,16 @@ const C='puzzlebox-v94';
  "app/23-tangram-brew-trio-etc.js":"ec39c024baca",
  "app/24-pixshot-sand-bubble-etc.js":"0afe7ab72a0c",
  "app/25-rail-fab-pin.js":"c2e5de8b3a7b",
- "app/26-ring-fly-roll-etc.js":"b5a9de00dac6",
- "app/27-core.js":"bd7ec2a401a1",
- "app/28-core.js":"f800c5e8011b",
- "app/29-core.js":"a953bc0e3663",
+ "app/26-ring-fly-roll-etc.js":"3ba6ce71aed8",
+ "app/27-core.js":"b9466d29ac17",
+ "app/28-core.js":"044e18f946aa",
+ "app/28z-avatar-acts.js":"3bac3ef545eb",
+ "app/29-core.js":"fa81fc6504dc",
+ "app/29x-avatar-art.js":"94a7e782a9ab",
+ "app/29y-avatar-hair.js":"7f003a26ff32",
+ "app/29z-avatar-body.js":"cb82765bbbd0",
+ "app/29zx-avatar-acc.js":"ae8711a0d7c9",
+ "app/29zz-avatar-engine.js":"582dd916d2e3",
  "app/30-share-url.js":"1c9facdc51ee"};/*FILES_END*/
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12);
 const sum=async buf=>hex(await crypto.subtle.digest('SHA-256',buf));

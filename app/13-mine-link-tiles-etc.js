@@ -762,12 +762,12 @@ const S3=(()=>{const S3={};
 
   /* ---- WebGL ---- */
   const VS='attribute vec3 aP;attribute vec3 aN;attribute vec3 aC;uniform mat4 uM;uniform mat4 uVP;varying vec3 vN;varying vec3 vW;varying vec3 vC;void main(){vec4 w=uM*vec4(aP,1.);vW=w.xyz;vN=mat3(uM)*aN;vC=aC;gl_Position=uVP*w;}';
-  const FS='precision mediump float;uniform vec3 uK;uniform vec3 uHi;uniform float uA;uniform float uU;uniform vec3 uCam;varying vec3 vN;varying vec3 vW;varying vec3 vC;void main(){vec3 n=normalize(vN);vec3 v=normalize(uCam-vW);vec3 l=normalize(vec3(-.45,.8,.6));'+
+  const FS='precision mediump float;uniform vec3 uK;uniform vec3 uHi;uniform float uA;uniform float uU;uniform float uF;uniform vec3 uCam;varying vec3 vN;varying vec3 vW;varying vec3 vC;void main(){vec3 n=normalize(vN);vec3 v=normalize(uCam-vW);vec3 l=normalize(vec3(-.45,.8,.6));'+
     'float d=max(dot(n,l),0.);vec3 h=normalize(l+v);float s=pow(max(dot(n,h),0.),36.)*.38;float hemi=.5+.5*n.y;vec3 amb=mix(vec3(.42,.38,.55),vec3(.78,.80,.92),hemi);float rim=pow(1.-max(dot(n,v),0.),2.6);'+
-    'vec3 base=mix(vC,vC*uK,uU);vec3 c=base*(amb*.72+d*vec3(1.,.95,.86)*.78)+s+rim*.28*vec3(.55,.7,1.)+uHi;gl_FragColor=vec4(c,uA);}';
+    'vec3 base=mix(vC,vC*uK,uU);vec3 c=base*(amb*.72+d*vec3(1.,.95,.86)*.78)+s+rim*.28*vec3(.55,.7,1.)+uHi*(1.-uF);gl_FragColor=vec4(mix(c,uHi,uF),uA);}';
   const FSID='precision mediump float;uniform vec3 uK;void main(){gl_FragColor=vec4(uK,1.);}';
   function prog(gl,vs,fs){const p=gl.createProgram();[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]].forEach(([t,s])=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);gl.attachShader(p,sh)});
-    gl.bindAttribLocation(p,0,'aP');gl.bindAttribLocation(p,1,'aN');gl.bindAttribLocation(p,2,'aC');gl.linkProgram(p);const u={};['uM','uVP','uK','uHi','uA','uU','uCam'].forEach(k=>u[k]=gl.getUniformLocation(p,k));return{p,u}}
+    gl.bindAttribLocation(p,0,'aP');gl.bindAttribLocation(p,1,'aN');gl.bindAttribLocation(p,2,'aC');gl.linkProgram(p);const u={};['uM','uVP','uK','uHi','uA','uU','uF','uCam'].forEach(k=>u[k]=gl.getUniformLocation(p,k));return{p,u}}
   function mesh(gl,pt){const n=pt.P.length/3,buf=new Float32Array(n*9);for(let i=0;i<n;i++){buf.set(pt.P.slice(i*3,i*3+3),i*9);buf.set(pt.N.slice(i*3,i*3+3),i*9+3);buf.set(pt.C.slice(i*3,i*3+3),i*9+6)}
     const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);return{b,n}}
   function bind(gl,m){gl.bindBuffer(gl.ARRAY_BUFFER,m.b);gl.vertexAttribPointer(0,3,gl.FLOAT,false,36,0);gl.vertexAttribPointer(1,3,gl.FLOAT,false,36,12);gl.vertexAttribPointer(2,3,gl.FLOAT,false,36,24)}
@@ -837,8 +837,16 @@ const screws={id:'screw',endless:true,name:'立體拆螺絲',color:'#9fb4d0',
       gl.useProgram(PR.p);gl.uniformMatrix4fv(PR.u.uVP,false,VP);gl.uniform3f(PR.u.uCam,-pan[0],-pan[1],camZ);gl.uniform1f(PR.u.uA,1);gl.uniform1f(PR.u.uU,0);gl.disable(gl.BLEND);
       parts.forEach((p,k)=>{if(!alive.has(k)||fall.has(k))return;S3.bind(gl,meshes[k]);gl.uniformMatrix4fv(PR.u.uM,false,Rm);const f=flash.get(k)||0;gl.uniform3f(PR.u.uHi,f*.55,0,0);gl.drawArrays(gl.TRIANGLES,0,meshes[k].n)});
       S3.bind(gl,SM);gl.uniform1f(PR.u.uU,1);
-      rem.forEach(i=>{const a=anim.find(x=>x.i===i);if(!alive.has(sc[i].p))return;let c=colOf(i);if(ICE.get(i)>0)c=c.map(v=>v*.35+.6);
-        gl.uniform3f(PR.u.uK,...c);const h=i===hintI?(.35+.35*Math.sin(hintT*10)):0;gl.uniform3f(PR.u.uHi,h,h,h*.5);gl.uniformMatrix4fv(PR.u.uM,false,screwM(i,a?a.t:0));gl.drawArrays(gl.TRIANGLES,0,SM.n)});
+      /* 能拆／拆不動要一眼分得出來：能拆的螺絲外圍一圈亮白描邊、顏色飽滿；被擋住的整顆壓暗褪色、描深色邊，
+         就算跟零件疊在一起也不會被看成能拆。描邊是把螺絲放大一點先畫（不寫深度），再畫本體蓋上去。 */
+      const pulse=.96;
+      rem.forEach(i=>{const a=anim.find(x=>x.i===i);if(!alive.has(sc[i].p))return;const free=!blockedBy(i).length,m0=screwM(i,a?a.t:0);
+        gl.depthMask(false);gl.uniform1f(PR.u.uF,1);
+        if(free)gl.uniform3f(PR.u.uHi,pulse,pulse*.96,pulse*.78);else gl.uniform3f(PR.u.uHi,.04,.06,.11);
+        gl.uniformMatrix4fv(PR.u.uM,false,M.mul(m0,free?M.S(1.34,1.12,1.34):M.S(1.16,1.04,1.16)));gl.drawArrays(gl.TRIANGLES,0,SM.n);
+        gl.depthMask(true);gl.uniform1f(PR.u.uF,0);
+        let c=colOf(i);if(!free){const g=(c[0]+c[1]+c[2])/3;c=c.map(v=>(v*.45+g*.55)*.42)}if(ICE.get(i)>0)c=c.map(v=>v*.35+.6);
+        gl.uniform3f(PR.u.uK,...c);const h=i===hintI?(.35+.35*Math.sin(hintT*10)):free?.06:0;gl.uniform3f(PR.u.uHi,h,h,h*.5);gl.uniformMatrix4fv(PR.u.uM,false,m0);gl.drawArrays(gl.TRIANGLES,0,SM.n)});
       anim.forEach(a=>{if(rem.has(a.i))return;gl.uniform3f(PR.u.uK,...colOf(a.i));gl.uniform3f(PR.u.uHi,.15,.15,.15);gl.uniformMatrix4fv(PR.u.uM,false,screwM(a.i,a.t));gl.drawArrays(gl.TRIANGLES,0,SM.n)});
       gl.uniform1f(PR.u.uU,0);gl.uniform3f(PR.u.uHi,0,0,0);
       if(fall.size){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);fall.forEach((f,k)=>{S3.bind(gl,meshes[k]);gl.uniform1f(PR.u.uA,Math.max(0,Math.min(1,1.6-f.t*1.4)));gl.uniformMatrix4fv(PR.u.uM,false,partM(k));gl.drawArrays(gl.TRIANGLES,0,meshes[k].n)});gl.disable(gl.BLEND)}

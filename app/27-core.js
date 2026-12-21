@@ -333,7 +333,12 @@ const META=(()=>{
 /*LONG_END*/
 
   /* 四館共鳴進度：集到哪幾館、還差哪館、下一場該去哪款遊戲（不用連續，同館重複不會清空） */
-  const rgPick=w=>{const gs=GAMES.filter(g=>g.wing===w),td=dstr(Date.now()),pd=[...(M.tp&&M.tp.d===td?M.tp.ids:[]),...(S.today&&S.today.d===td?S.today.ids:[])],nw=gs.filter(g=>!pd.includes(g.id));return nw.find(g=>g&&!g.endless&&nextLv(g)>=0)||nw.find(g=>!g.endless)||nw[0]||gs.find(g=>g&&!g.endless&&nextLv(g)>=0)||gs.find(g=>!g.endless)||gs[0]||null};
+  const rgCache={};
+  const rgPick=w=>{const gs=GAMES.filter(g=>g.wing===w),td=dstr(Date.now()),pd=[...(M.tp&&M.tp.d===td?M.tp.ids:[]),...(S.today&&S.today.d===td?S.today.ids:[])],nw=gs.filter(g=>!pd.includes(g.id)),
+      rnd=a=>a.length?a[Math.floor(Math.random()*a.length)]:null,c=rgCache[w];
+    if(c&&c.d===td&&nw.some(g=>g.id===c.id))return gs.find(g=>g.id===c.id);
+    const g=rnd(nw.filter(g=>g&&!g.endless&&nextLv(g)>=0))||rnd(nw.filter(g=>!g.endless))||rnd(nw)||rnd(gs.filter(g=>g&&!g.endless&&nextLv(g)>=0))||rnd(gs.filter(g=>!g.endless))||rnd(gs)||null;
+    if(g)rgCache[w]={d:td,id:g.id};return g};
   function rgInfo(){GAMES.forEach(registerWing);const got=M.ch.got.filter(w=>WING_IDS.includes(w)),miss=WING_IDS.filter(w=>!got.includes(w));
     const w=miss[0];const tg=w?rgPick(w):null;return{got,miss,w,gid:tg?tg.id:'',gn:tg?tg.name:''}}
   const rgDots=r=>WING_IDS.map(w=>`<i class="${r.got.includes(w)?'on':''}" style="--c:${WINGS[w].gl}">${WINGS[w].short}</i>`).join('');
@@ -821,7 +826,7 @@ body:not(:has(#play.on)) #pfch{display:none}
   document.body.insertAdjacentHTML('beforeend','<div id="pfov"><div class="pfc" id="pfc"></div></div>');
   function pfClose(){$('pfov').classList.remove('on')}
   $('pfov').addEventListener('click',e=>{if(e.target.id==='pfov')pfClose()});
-  const avCanvas=(a,seed)=>{const cv=document.createElement('canvas');cv.width=96;cv.height=144;try{const A=window.AV;const sp=A.sprite(a?A.norm(a):A.rand(seed,0),'idle',0);const x=cv.getContext('2d');x.imageSmoothingEnabled=false;
+  const avCanvas=(a,seed)=>{const cv=document.createElement('canvas');cv.width=96;cv.height=144;try{const A=window.AV;const sp=A.sprite(a?A.norm(a):A.rand(seed,0),'act',0);const x=cv.getContext('2d');x.imageSmoothingQuality='high';
       const k=Math.min(96/sp.width,144/sp.height);x.drawImage(sp,(96-sp.width*k)/2,144-sp.height*k,sp.width*k,sp.height*k)}catch(e){}return cv};
   const num=v=>Math.max(0,+v||0);
   function diffTag(a,b,lowWin){if(!a||!b||a===b)return'';const up=lowWin?b<a:b>a;return` <i class="${up?'up':'dn'}">${up?'▲':'▼'}</i>`}
