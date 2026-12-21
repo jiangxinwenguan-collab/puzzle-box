@@ -821,7 +821,7 @@ body:not(:has(#play.on)) #pfch{display:none}
   document.body.insertAdjacentHTML('beforeend','<div id="pfov"><div class="pfc" id="pfc"></div></div>');
   function pfClose(){$('pfov').classList.remove('on')}
   $('pfov').addEventListener('click',e=>{if(e.target.id==='pfov')pfClose()});
-  const avCanvas=(a,seed)=>{const cv=document.createElement('canvas');cv.width=96;cv.height=144;try{const A=window.AV;const sp=A.sprite(a?A.norm(a):A.rand(seed,0),'idle',0);const x=cv.getContext('2d');x.imageSmoothingEnabled=false;
+  const avCanvas=(a,seed)=>{const cv=document.createElement('canvas');cv.width=96;cv.height=144;try{const A=window.AV;const sp=A.sprite(a?A.norm(a):A.rand(seed,0),'idle',0);const x=cv.getContext('2d');x.imageSmoothingQuality='high';
       const k=Math.min(96/sp.width,144/sp.height);x.drawImage(sp,(96-sp.width*k)/2,144-sp.height*k,sp.width*k,sp.height*k)}catch(e){}return cv};
   const num=v=>Math.max(0,+v||0);
   function diffTag(a,b,lowWin){if(!a||!b||a===b)return'';const up=lowWin?b<a:b>a;return` <i class="${up?'up':'dn'}">${up?'▲':'▼'}</i>`}

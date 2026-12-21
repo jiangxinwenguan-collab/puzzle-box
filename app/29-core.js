@@ -566,22 +566,12 @@ function compose(a,pose,ph,ang){const F=tex(a,pose,ph),Bk=ang?tex(a,pose,ph,1):n
   const HL=[];F.HL.forEach(([x,y])=>{const X=(x+OX)*K,Y=(y+OY)*K,i=Y*BW+X;if(i<0||i>=N)return;const m=map[i];if(m<0||m>=BW||tg[Y*BW+m]!=='eye')return;HL.push([m/K-OX,y])});
   return{px:out,HL}}
 function sprite(a,pose,ph,flash,ang){a=norm(a);pose=pose||'idle';ph=ph|0;ang=((Math.round((ang||0)/15)*15)%360+360)%360;const key=JSON.stringify(a)+pose+ph+(flash?1:0)+'@'+ang;let cv=SPC.get(key);if(cv)return cv;
-  const CM=compose(a,pose,ph,ang),HL=CM.HL;let src=new Uint32Array(BW*BH);for(let i=0;i<BW*BH;i++){const c=CM.px[i];if(c)src[i]=flash?0xffffffff:c}
-  let w=BW,h=BH;const sc2=(s,w,h)=>{const o=new Uint32Array(w*h*4),P=(x,y)=>x<0||y<0||x>=w||y>=h?0:s[y*w+x],W2=w*2;
-    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=P(x,y),A=P(x,y-1),Bq=P(x+1,y),C=P(x-1,y),Dd=P(x,y+1);let e0=p,e1=p,e2=p,e3=p;
-      if(C===A&&C!==Dd&&A!==Bq)e0=A;if(A===Bq&&A!==C&&Bq!==Dd)e1=Bq;if(Dd===C&&Dd!==Bq&&C!==A)e2=C;if(Bq===Dd&&Bq!==A&&Dd!==C)e3=Dd;
-      const i=(y*2)*W2+x*2;o[i]=e0;o[i+1]=e1;o[i+W2]=e2;o[i+W2+1]=e3}return o};
-  while(w<192){src=sc2(src,w,h);w*=2;h*=2}
-  if(!flash&&HL.length){const dc=document.createElement('canvas');dc.width=w;dc.height=h;const dx=dc.getContext('2d');dx.putImageData(new ImageData(new Uint8ClampedArray(src.buffer.slice(0)),w,h),0,0);dx.scale(4,4);dx.translate(OX,OY);
-    dx.fillStyle='#ffffff';HL.forEach(([x,y])=>{dx.fillRect(x+.12,y+.1,.5,.5);dx.globalAlpha=.8;dx.fillRect(x+1.25,y+1.3,.3,.3);dx.globalAlpha=1});
-    src=new Uint32Array(dx.getImageData(0,0,w,h).data.buffer)}
-  const out=new Uint8ClampedArray(src.buffer.slice(0)),al=i=>out[i*4+3]>40,o2=new Uint8ClampedArray(out);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,k=i*4;
-    if(!al(i)){if(!flash){const nb=(x>0&&al(i-1))?i-1:(x<w-1&&al(i+1))?i+1:(y>0&&al(i-w))?i-w:(y<h-1&&al(i+w))?i+w:-1;if(nb>=0){const q=nb*4;o2[k]=18+out[q]*.22;o2[k+1]=12+out[q+1]*.18;o2[k+2]=24+out[q+2]*.22;o2[k+3]=250}}continue}
-    if(flash)continue;let f=1;if(y>2&&!al(i-w*2))f=1.12;else if(y<h-3&&!al(i+w*3))f=.84;else if(x<w-3&&!al(i+3))f=.9;else if(x>2&&!al(i-3))f=1.05;
-    o2[k]=Math.min(255,out[k]*f);o2[k+1]=Math.min(255,out[k+1]*f);o2[k+2]=Math.min(255,out[k+2]*f)}
-  cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').putImageData(new ImageData(o2,w,h),0,0);
-  if(SPC.size>260)SPC.delete(SPC.keys().next().value);SPC.set(key,cv);return cv}
+  /* v96 日系動畫插畫風（app/29x～29zz）：回傳 384x512 畫布（邏輯 192x256 的 2 倍） */
+  const hcol=HAIR[a.hc],hc=hcol[0]==='#'?hcol:hcol==='RAINBOW'?'#ff6a8a':'#3a2a7a';
+  const T={sk:SKIN[a.sk],hc,h2:HAIR[a.h2][0]==='#'?HAIR[a.h2]:'#ff7aa8',hsp:hcol[0]==='#'?'':hcol,CLO,eyec:EYEC[a.ec],lip:LIPC[a.lp],
+    bcol:a.bc<0?shade(hc,-.3):(HAIR[a.bc][0]==='#'?HAIR[a.bc]:hc),fcol:a.fc<0?hc:(HAIR[a.fc][0]==='#'?HAIR[a.fc]:hc),HT,GL,ER,NK,BK,HD};
+  cv=window.AVART.sprite(a,pose,ph,ang,flash,T);
+  if(SPC.size>160)SPC.delete(SPC.keys().next().value);SPC.set(key,cv);return cv}
 
 /* ---------- 存檔 ---------- */
 let ME=null;
@@ -597,15 +587,15 @@ if(!UL._m){try{const s=JSON.parse(localStorage.getItem(AK));if(s)for(const k in 
 const SMC=new Map();
 function fig(c,x,y,h,o,a){o=o||{};a=wearable(a||mine());if(o.hold!=null)a=Object.assign({},a,{hd:o.hold});
   let pose=o.pose||'idle';if(pose==='ko')pose='hurt';const ph=o.ph!=null?o.ph:((performance.now()/180+x*.1)|0)%2;
-  let sp=sprite(a,pose,pose==='walk'?ph:0,o.flash);let ax=96,ay=240,s=h/160;
+  let sp=sprite(a,pose,pose==='walk'?ph:0,o.flash);let ax=192,ay=480,s=h/320;
   if(h<=60){const hq=Math.round(h),ck=sp.__id||(sp.__id=Math.random().toString(36).slice(2));const k2=ck+'|'+hq;let sm=SMC.get(k2);
-    if(!sm){const sc=Math.min(1,hq/192*2.5);sm=document.createElement('canvas');sm.width=Math.ceil(192*sc);sm.height=Math.ceil(256*sc);const q=sm.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(sp,0,0,sm.width,sm.height);sm.__s=sc;if(SMC.size>500)SMC.clear();SMC.set(k2,sm)}
-    sp=sm;ax=96*sm.__s;ay=240*sm.__s;s=h/(160*sm.__s)}
+    if(!sm){const sc=Math.min(1,hq/384*2.5);sm=document.createElement('canvas');sm.width=Math.ceil(384*sc);sm.height=Math.ceil(512*sc);const q=sm.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(sp,0,0,sm.width,sm.height);sm.__s=sc;if(SMC.size>500)SMC.clear();SMC.set(k2,sm)}
+    sp=sm;ax=192*sm.__s;ay=480*sm.__s;s=h/(320*sm.__s)}
   if(!o.noShadow&&window.SP&&SP.shadow)SP.shadow(c,x,y,h*.3,h*.07,.35);
   const f=o.face<0?-1:1;c.save();c.translate(x,y);c.scale(f*s,s);c.drawImage(sp,-ax,-ay);c.restore()}
 const HEADC=new Map();
 function head(a,size,pose){a=norm(a||mine());const k=JSON.stringify(a)+size+(pose||'');let cv=HEADC.get(k);if(cv)return cv;const sp=sprite(a,pose||'idle',0);
-  cv=document.createElement('canvas');cv.width=cv.height=size;const q=cv.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(sp,36,48,120,120,0,0,size,size);if(HEADC.size>300)HEADC.clear();HEADC.set(k,cv);return cv}
+  cv=document.createElement('canvas');cv.width=cv.height=size;const q=cv.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(sp,124,112,136,136,0,0,size,size);if(HEADC.size>300)HEADC.clear();HEADC.set(k,cv);return cv}
 function headURL(a,size){const c=head(a,size);return c.__u||(c.__u=c.toDataURL())}
 function headDraw(c,x,y,r,a){const im=head(wearable(a||mine()),96);c.save();c.beginPath();c.arc(x,y,r,0,7);c.fillStyle='#2a1f5a';c.fill();c.clip();c.drawImage(im,x-r*1.1,y-r*1.05,r*2.2,r*2.2);c.restore();c.save();c.lineWidth=Math.max(1.5,r*.14);c.strokeStyle='#ffd98a';c.beginPath();c.arc(x,y,r,0,7);c.stroke();c.restore()}
 
@@ -682,20 +672,20 @@ const css=`
 `;
 document.head.insertAdjacentHTML('beforeend',`<style id="avcss">${css}</style>`);
 document.body.insertAdjacentHTML('beforeend',`<div id="avov"><div class="avh"><h2>捏角色</h2><button id="avrnd">🎲 隨機</button><button id="avundo">↶</button><button id="avx">✕</button></div>
-<div class="avpv"><div class="avpz"><button data-p="idle" class="on">站</button><button data-p="walk">走</button><button data-p="wave">揮手</button><button data-p="cheer">歡呼</button><button data-p="atk">出拳</button><button id="avturn">↻ 轉身</button></div><div class="avrot">↔ 左右拖曳轉身</div><div class="avnm" id="avnm"></div><canvas id="avcv" width="192" height="256"></canvas><div id="avmsg"></div></div>
+<div class="avpv"><div class="avpz"><button data-p="idle" class="on">站</button><button data-p="walk">走</button><button data-p="wave">揮手</button><button data-p="cheer">歡呼</button><button data-p="atk">出拳</button><button id="avturn">↻ 轉身</button></div><div class="avrot">↔ 左右拖曳轉身</div><div class="avnm" id="avnm"></div><canvas id="avcv" width="384" height="512"></canvas><div id="avmsg"></div></div>
 <div id="avtabs"></div><div id="avbody"></div>
 <div id="avfoot"><button id="avname">✏️ 改暱稱</button><button id="avok" class="go">完成</button></div></div>`);
 const $=id=>document.getElementById(id);
 let ED=null,HIST=[],CAT='face',POSE='idle',ptm=0,THQ=[],thTm=0,thSeq=0,ANG=0;
 function msg(t){const m=$('avmsg');m.textContent=t;m.style.display='block';clearTimeout(msg.t);msg.t=setTimeout(()=>m.style.display='none',2600)}
 function lockInfo(id){const c=curOf(id);if(!c)return'收藏奇物解鎖';const need=[3,8,16,30][c.r]||3,have=Math.min(need,(META.M.fr&&META.M.fr[id])|0);return`收藏「${c.e} ${c.n}」解鎖（碎片 ${have} / ${need}，在星軌計畫的收藏頁組合）`}
-function drawPv(){const cv=$('avcv'),q=cv.getContext('2d');q.clearRect(0,0,192,256);const ph=((performance.now()/220)|0)%2;q.drawImage(sprite(ED,POSE,POSE==='walk'?ph:0,0,ANG),0,0)}
+function drawPv(){const cv=$('avcv'),q=cv.getContext('2d');q.clearRect(0,0,384,512);const ph=((performance.now()/220)|0)%2;q.drawImage(sprite(ED,POSE,POSE==='walk'?ph:0,0,ANG),32,62,320,427,0,0,384,512)}
 function loopPv(){if(!$('avov').classList.contains('on'))return;if(POSE==='walk')drawPv();ptm=requestAnimationFrame(loopPv)}
 function nm(){let s={};try{s=JSON.parse(localStorage.getItem('puzzlebox.net'))||{}}catch(e){}return String(s.nm||'').replace(/[\u0000-\u001f<>]/g,'').slice(0,8)}
 function crop(kind,v,k){/* 縮圖：依部位裁頭部或全身 */
   const a=Object.assign({},ED,{[k]:v});if(['hf','hb','hs','hc','h2'].includes(k))a.ht=0;if(['ey','br','ns','mo','mk','bl','fh','ec','bc','lp','fc'].includes(k)&&[12,29,31,33].includes(a.ht))a.ht=0;
   const pose=k==='hd'?'wave':'idle',sp=sprite(a,pose,0),cv=document.createElement('canvas');cv.width=cv.height=96;const q=cv.getContext('2d');q.imageSmoothingQuality='high';
-  const R={h:[24,28,144,144],e:[50,82,92,92],b:[16,42,160,200],l:[34,154,124,102],f:[38,168,116,88],w:[0,30,192,226]}[kind]||[0,0,192,256];
+  const R=({h:[52,52,88,88],e:[74,82,44,44],b:[42,100,108,76],l:[58,146,76,96],f:[66,212,60,32],w:[0,52,192,196]}[kind]||[0,0,192,256]).map(v=>v*2);
   const sw=R[2],sh=R[3],sc=Math.min(96/sw,96/sh);q.drawImage(sp,R[0],R[1],sw,sh,(96-sw*sc)/2,(96-sh*sc)/2,sw*sc,sh*sc);return cv}
 function pump(){clearTimeout(thTm);const seq=thSeq;const t0=performance.now();while(THQ.length&&performance.now()-t0<14){const j=THQ.shift();if(j.seq!==seq)continue;const cv=crop(j.kind,j.v,j.k),dst=j.el;if(dst.isConnected){const x=dst.getContext('2d');x.clearRect(0,0,96,96);x.drawImage(cv,0,0)}}if(THQ.length)thTm=setTimeout(pump,0)}
 function tabs(){$('avtabs').innerHTML=CATS.map(([id,n,ic])=>`<button data-c="${id}" class="${id===CAT?'on':''}"><i>${ic}</i>${n}</button>`).join('');
@@ -740,7 +730,7 @@ function refresh(){syncUL();const ch=$('mnmchip');if(ch){if(!ch.__av){ch.__av=1;
     {const n=openCount()[0];if(UL._seen==null){UL._seen=n;svUL()}if(n>UL._seen&&!ch.querySelector('.avnew')){const b=document.createElement('i');b.className='avnew';b.textContent='新';ch.appendChild(b)}}
     const a=wearable(mine());let cv=ch.querySelector('canvas');if(!cv){cv=document.createElement('canvas');cv.width=cv.height=44;ch.insertBefore(cv,ch.firstChild)}
     const q=cv.getContext('2d');q.clearRect(0,0,44,44);q.drawImage(head(a,44),0,0);if(ch.lastChild.nodeType===3)ch.lastChild.textContent=ch.lastChild.textContent.replace(/^👤\s*/,'')}
-  const hub=$('mhub');if(hub){let im=$('avhubfig');if(!im){im=document.createElement('canvas');im.id='avhubfig';im.width=192;im.height=256;im.title='捏角色';im.onclick=e=>{e.stopPropagation();open()};const hd=hub.querySelector('.hd'),dz=hd&&hd.querySelector('.dz');if(dz)hd.insertBefore(im,dz);else hub.appendChild(im)}const q=im.getContext('2d');q.clearRect(0,0,192,256);q.drawImage(sprite(wearable(mine()),'wave',0),0,0)}}
+  const hub=$('mhub');if(hub){let im=$('avhubfig');if(!im){im=document.createElement('canvas');im.id='avhubfig';im.width=192;im.height=256;im.title='捏角色';im.onclick=e=>{e.stopPropagation();open()};const hd=hub.querySelector('.hd'),dz=hd&&hd.querySelector('.dz');if(dz)hd.insertBefore(im,dz);else hub.appendChild(im)}const q=im.getContext('2d');q.clearRect(0,0,192,256);q.imageSmoothingQuality='high';q.drawImage(sprite(wearable(mine()),'wave',0),0,0,192,256)}}
 const fixChip=()=>{const ch=$('mnmchip');if(ch&&ch.firstChild&&ch.firstChild.nodeType===3)ch.firstChild.textContent=ch.firstChild.textContent.replace(/^👤\s*/,'');refresh()};
 const rafOnce=f=>{let p=0;return()=>{if(p||$('play').classList.contains('on'))return;p=requestAnimationFrame(()=>{p=0;f()})}};
 new MutationObserver(rafOnce(()=>{const ch=$('mnmchip');if(ch&&(!ch.querySelector('canvas')||/👤/.test(ch.textContent)))fixChip();if($('mhub')&&!$('avhubfig'))refresh()})).observe(document.body,{childList:true,subtree:true,characterData:true});
