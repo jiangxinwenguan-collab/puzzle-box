@@ -1,7 +1,7 @@
-const C='puzzlebox-v92';
+const C='puzzlebox-v93';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"c3dbf8bac1eb",
+/*FILES*/const FILES={"index.html":"1f405f234a96",
  "net.js":"d449c3e8659e",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
@@ -28,13 +28,13 @@ const C='puzzlebox-v92';
  "app/19-core.js":"90e1e6567295",
  "app/20-jinnang.js":"e8890c04f022",
  "app/21-brawl.js":"16664ab5a222",
- "app/22-crown-nono-arrow-etc.js":"9e16b850f55c",
+ "app/22-crown-nono-arrow-etc.js":"ac319cf94c84",
  "app/23-tangram-brew-trio-etc.js":"ec39c024baca",
  "app/24-pixshot-sand-bubble-etc.js":"0afe7ab72a0c",
  "app/25-rail-fab-pin.js":"c2e5de8b3a7b",
- "app/26-ring-fly-roll-etc.js":"53f6dfb84638",
+ "app/26-ring-fly-roll-etc.js":"f6c25d9c237a",
  "app/27-core.js":"bd7ec2a401a1",
- "app/28-core.js":"c259afea7a71",
+ "app/28-core.js":"f800c5e8011b",
  "app/29-core.js":"a953bc0e3663"};/*FILES_END*/
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12);
 const sum=async buf=>hex(await crypto.subtle.digest('SHA-256',buf));
