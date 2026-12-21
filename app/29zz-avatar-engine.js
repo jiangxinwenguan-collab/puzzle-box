@@ -4,28 +4,31 @@ const A=window.AVART_;const{K,PW,PH,CX,sd}=A;
 const mk=()=>{const c=document.createElement('canvas');c.width=PW;c.height=PH;const x=c.getContext('2d');x.scale(K,K);return{c,x}};
 /* ---------- 頭部圖層 ---------- */
 function earLayer(a,T,V,s){const sk=T.sk,[tw,cw]=A.FSP[a.fs]||A.FSP[0],ex=CX+s*(cw-.6),p=A.P();if(a.ea===1){p.moveTo(ex,92);p.quadraticCurveTo(ex+s*9,84,ex+s*7,86);p.quadraticCurveTo(ex+s*5,96,ex,102)}else{const r=a.ea===2?4.4:a.ea===3?2.4:3.3;p.ellipse(ex+s*r*.35,97.5,r*.75,r*1.25,0,0,7)}A.fill(p,sk,.9);if(!V)A.curve(ex+s*.6,95,ex+s*2.4,97,ex+s*.8,100,sd(sk,-.2),.6)}
-function headLayer(a,T,V,pose){const X=A.getX(),sk=T.sk,fs=a.fs,[tw,cw]=A.FSP[fs]||A.FSP[0];A.setSK(sk);
+function headLayer(a,T,V,pose,P){const X=A.getX(),sk=T.sk,fs=a.fs,[tw,cw]=A.FSP[fs]||A.FSP[0];A.setSK(sk);
   const H={c:T.hc,h2:T.h2,hs:a.hs,sp:T.hsp};const hf=a.hf===0&&a.hb>0&&a.hb!==10&&a.hb!==11?10:a.hf;
   const hp=A.headPath(fs);A.fill(hp,sk,1.15);
   if(!V){
     /* 臉頰微紅底 */
-    const hurt=pose==='hurt';let es=A.EYS[a.ey]||A.EYS[0];if(hurt)es=A.EYS[21];
+    const hurt=pose==='hurt';let es=A.EYS[a.ey]||A.EYS[0];if(hurt)es=A.EYS[21];if(P&&P.e!=null)es=A.EYS[P.e]||es;
     A.blush(a.bl,sk);A.makeup(a.mk,sk);
     if(es[0]==='wink'){A.eye(-1,A.EYS[1],T.eyec);A.eye(1,A.EYS[6],T.eyec)}else{A.eye(-1,es,T.eyec);A.eye(1,es,T.eyec)}
-    const bs=A.BRS[a.br]||A.BRS[0];A.brow(-1,bs,T.bcol);A.brow(1,bs,T.bcol);
-    A.nose(a.ns,sk);A.mouth(hurt?4:a.mo,T.lip);A.beard(a.fh,T.fcol,sk);
+    const bs=A.BRS[P&&P.b!=null?P.b:a.br]||A.BRS[0];A.brow(-1,bs,T.bcol);A.brow(1,bs,T.bcol);
+    A.nose(a.ns,sk);A.mouth(hurt?4:P&&P.m!=null?P.m:a.mo,T.lip);A.beard(a.fh,T.fcol,sk);
     /* 瀏海在額頭的影子 */
     if(hf>1){X.save();X.clip(hp);X.translate(0,1.8);X.globalAlpha=.28;A.hair.front(Object.assign({},H,{sh:'#5a2a4a'}),hf,fs,sk);X.restore()}
     A.hair.front(H,hf,fs,sk)}
   else{A.hair.back(H,hf,fs,sk)}}
 /* ---------- 畫出一個方向（0 正面／1 背面）的所有圖層 ---------- */
 function layers(a,pose,ph,T,V){const R=A.rig(a,pose,ph),out={};
-  const L=(name,z,k)=>{if(!out[name])out[name]=Object.assign(mk(),{z,k});A.setX(out[name].x);return out[name]};
+  const P=R.P,rot=(x,cx,cy,d)=>{if(!d)return;x.translate(cx,cy);x.rotate(d*Math.PI/180);x.translate(-cx,-cy)};
+  const L=(name,z,k)=>{if(!out[name]){out[name]=Object.assign(mk(),{z,k});if(P){const x=out[name].x;x.translate(0,P.dy);
+      if(!/^(leg|shoe)/.test(name)){rot(x,CX,165,P.ln);if(/^(head|ear|hairB|tail)/.test(name))rot(x,CX,116,P.tl)}}}
+    A.setX(out[name].x);return out[name]};
   L('torso',0,.7);A.body.torso(R,a,T,V);
   for(const s of[-1,1]){L('leg'+s,-2.5,1);A.body.leg(R,s,a,T,V);L('shoe'+s,2,1.3);A.body.shoe(R,s,a,T,V);L('arm'+s,R.J[s].z,1);A.body.arm(R,s,a,T,V)}
   const H={c:T.hc,h2:T.h2,hs:a.hs,sp:T.hsp};A.hair.backParts(H,a.hb,a.fs).forEach(o=>{L(o.L,o.z,o.k);o.f(V)});
   for(const s of[-1,1]){L('ear'+s,-1,.5);earLayer(a,T,V,s)}
-  L('head',0,.95);headLayer(a,T,V,pose);
+  L('head',0,.95);headLayer(a,T,V,pose,P);
   if(A.extra)A.extra(R,a,T,V,L,pose);
   return out}
 /* ---------- 投影 ---------- */

@@ -32,7 +32,16 @@ const heartP=(x,y,r,c,ol)=>{const p=P();p.moveTo(x,y+r*.9);p.bezierCurveTo(x-r*1
 
 /* ---------- 體型與姿勢 ---------- */
 const BODY=[{sw:18,wa:13.5,hp:15.5,ar:1,lg:1},{sw:15.5,wa:11.5,hp:13.5,ar:.85,lg:.88},{sw:21.5,wa:16,hp:16.5,ar:1.25,lg:1.15},{sw:19.5,wa:18.5,hp:19,ar:1.15,lg:1.2}];
-function rig(a,pose,ph){const B=BODY[a.bd]||BODY[0],sw=B.sw,J={};
+/* v97 動作：用角度描述手、用反向運動算膝蓋 */
+function actRig(B,n,ph){const AC=window.AVACT||[[0,0,{}]],row=AC[n]||AC[0],F=(ph&&row[3])||row[2],sw=B.sw,J={},L={},dy=F.dy||0,rad=Math.PI/180;
+  for(const s of[-1,1]){const q=(s<0?F.l:F.r)||[13,3],S=[CX+s*(sw-3.5),124],u=q[0]*rad,f=q[1]*rad;
+    const E=[S[0]+s*Math.sin(u)*22.6,S[1]+Math.cos(u)*22.6],W=[E[0]+s*Math.sin(f)*19,E[1]+Math.cos(f)*19];J[s]={S,E,W,z:q[2]||0};
+    const g=(s<0?F.L:F.R)||[0,0,1],Hh=[CX+s*7,160],Aa=[CX+s*(7+g[0]),231+g[1]-dy],dx=Aa[0]-Hh[0],dz=Aa[1]-Hh[1],d=Math.hypot(dx,dz)||1,a1=37,a2=34;let Kn;
+    if(d>=a1+a2-.05||!g[2]){const t=d>=a1+a2?a1/(a1+a2):.52;Kn=[Hh[0]+dx*t,Hh[1]+dz*t];if(d>a1+a2){Aa[0]=Hh[0]+dx/d*(a1+a2);Aa[1]=Hh[1]+dz/d*(a1+a2)}}
+    else{const ux=dx/d,uy=dz/d,x=(a1*a1-a2*a2+d*d)/(2*d),h=Math.sqrt(Math.max(0,a1*a1-x*x));let nx=-uy,ny=ux;if(Math.sign(nx)!==s*g[2]){nx=-nx;ny=-ny}Kn=[Hh[0]+ux*x+nx*h,Hh[1]+uy*x+ny*h]}
+    L[s]={H:Hh,Kn,A:Aa}}
+  return{B,sw,J,L,P:{dy,ln:F.ln||0,tl:F.tl||0,e:F.e,b:F.b,m:F.m}}}
+function rig(a,pose,ph){const B=BODY[a.bd]||BODY[0],sw=B.sw,J={};if(pose&&pose.startsWith('act:'))return actRig(B,+pose.slice(4)|0,ph);
   for(const s of[-1,1]){const S=[CX+s*(sw-3.5),124];let E=[CX+s*(sw+1.5),146],Wr=[CX+s*(sw+2.5),165],z=0;
     if(pose==='walk'){Wr=[CX+s*(sw+2),ph^(s>0)?162:167];E=[CX+s*(sw+1.5),145]}
     if(pose==='wave'&&s>0){E=[CX+sw+10,121];Wr=[CX+sw+13,101]}
