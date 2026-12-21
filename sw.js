@@ -1,7 +1,7 @@
-const C='puzzlebox-v100';
+const C='puzzlebox-v101';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"3648bc5dee8a",
+/*FILES*/const FILES={"index.html":"96fdcad6cce6",
  "net.js":"d449c3e8659e",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
@@ -32,12 +32,12 @@ const C='puzzlebox-v100';
  "app/23-tangram-brew-trio-etc.js":"ec39c024baca",
  "app/24-pixshot-sand-bubble-etc.js":"0afe7ab72a0c",
  "app/25-rail-fab-pin.js":"c2e5de8b3a7b",
- "app/26-ring-fly-roll-etc.js":"423c7633cf14",
+ "app/26-ring-fly-roll-etc.js":"3635bb37591b",
  "app/27-core.js":"b9466d29ac17",
  "app/28-core.js":"044e18f946aa",
  "app/28z-avatar-acts.js":"3bac3ef545eb",
- "app/29-core.js":"849f38ca91e2",
- "app/29x-avatar-art.js":"94a7e782a9ab",
+ "app/29-core.js":"500995978fa7",
+ "app/29x-avatar-art.js":"55e25437d993",
  "app/29y-avatar-hair.js":"7f003a26ff32",
  "app/29z-avatar-body.js":"cb82765bbbd0",
  "app/29zx-avatar-acc.js":"ae8711a0d7c9",

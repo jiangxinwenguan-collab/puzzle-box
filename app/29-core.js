@@ -12,7 +12,11 @@ const CLO=['#f4f4f4','#d0d2dc','#9a9aa8','#4a4a58','#1e1e28','#c1121f','#ff4d6d'
 const LIPC=['#d0606a','#ff4d6d','#c1121f','#ff8fab','#b5838d','#8a3ad0','#e07a4a','#5a1a24'];
 /* ---------- 部位定義 ---------- */
 const FS=[['蛋形',[5,8,9,9,10,10,10,10,10,10,10,10,9,9,8,7,6,3]],['圓臉',[5,8,9,10,10,10,10,10,10,10,10,10,10,9,9,8,7,4]],['方臉',[6,9,10,10,10,10,10,10,10,10,10,10,10,10,9,9,8,6]],['心形',[6,9,10,10,10,10,10,10,10,9,9,8,8,7,6,5,4,2]],
-  ['長臉',[5,7,8,8,9,9,9,9,9,9,9,9,9,8,8,7,6,3]],['肉肉臉',[5,8,9,10,10,11,11,11,11,11,11,11,11,11,10,9,8,5]],['菱形',[4,7,8,9,10,10,11,11,10,10,10,9,9,8,7,6,5,2]],['梨形',[4,7,8,9,9,9,10,10,10,10,11,11,11,10,10,9,7,4]]];
+  ['長臉',[5,7,8,8,9,9,9,9,9,9,9,9,9,8,8,7,6,3]],['肉肉臉',[5,8,9,10,10,11,11,11,11,11,11,11,11,11,10,9,8,5]],['菱形',[4,7,8,9,10,10,11,11,10,10,10,9,9,8,7,6,5,2]],['梨形',[4,7,8,9,9,9,10,10,10,10,11,11,11,10,10,9,7,4]],
+  /* v101 新增臉型（舊像素寬度只是備用，實際畫法看 29x 的 FSP） */
+  ['瓜子臉',[5,8,9,9,10,10,10,10,9,9,8,7,6,5,4,3,2,1]],['鵝蛋臉',[5,8,9,9,10,10,10,10,10,10,10,9,9,8,7,6,5,3]],['娃娃臉',[6,9,10,10,11,11,11,11,11,11,10,10,9,8,7,5,0,0]],['包子臉',[5,8,9,10,10,11,11,11,11,11,11,11,11,10,10,9,7,5]],
+  ['小V臉',[5,8,9,9,9,10,10,9,9,8,7,6,5,4,3,2,1,1]],['國字臉',[6,9,10,10,10,10,10,10,10,10,10,10,10,10,10,10,9,7]],['尖長臉',[5,7,8,8,9,9,9,9,8,8,7,7,6,5,4,3,2,1]],['寬額頭',[6,9,10,10,10,10,10,10,9,9,8,8,7,6,5,4,3,2]],
+  ['圓下巴',[5,8,9,9,10,10,10,10,10,10,10,10,9,9,8,7,6,4]],['稜角臉',[5,8,9,9,10,10,10,10,10,10,11,11,11,10,10,9,7,4]],['嬰兒肥',[5,8,9,10,10,11,11,11,11,11,11,11,11,10,10,9,8,5]],['窄長臉',[4,7,8,8,8,8,9,9,9,9,9,9,8,8,7,6,5,3]]];
 const EA=['一般','尖耳','大耳','小耳'];
 const EY=[['圓眼',['.kk.','kppk','kiik','.kk.']],['大眼',['kkkk','kppk','kiik','kiik']],['豆豆眼',['....','.kk.','.kk.','....']],['杏仁眼',['....','.kkk','kpik','.kk.'],1],
   ['細長眼',['....','kkkk','kppk','....']],['瞇瞇笑',['....','.kk.','k..k','....']],['開心閉眼',['....','k..k','.kk.','....']],['睏睏眼',['....','ssss','kkkk','kppk']],
@@ -88,7 +92,7 @@ const PALK={tc1:'clo',tc2:'clo',bc1:'clo',bc2:'clo',sc1:'clo',sc2:'clo',htc:'clo
 const uid=(k,v)=>(PALK[k]||k)+':'+v;
 const rng_=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
 const BASE=new Set([].concat(
-  [0,1,2].map(v=>'fs:'+v),rng_(0,13).map(v=>'skin:'+v),['ea:0'],rng_(0,3).map(v=>'bd:'+v),
+  [0,1,2,8,9,10,11].map(v=>'fs:'+v),rng_(0,13).map(v=>'skin:'+v),['ea:0'],rng_(0,3).map(v=>'bd:'+v),
   [0,1,2,5].map(v=>'ey:'+v),[0,1,2,4,11].map(v=>'eye:'+v),[0,1,3,7].map(v=>'br:'+v),[0,1,2].map(v=>'ns:'+v),[0,2,14].map(v=>'mo:'+v),['lip:0','mk:0','bl:0','bl:1','fh:0'],
   [0,2,3,4].map(v=>'hf:'+v),[0,1,2,4].map(v=>'hb:'+v),[0,1,2,3,4,5,9,10].map(v=>'hair:'+v),['hs:0','ht:0','gl:0','er:0','nk:0','tp:0','tp:3','pt:0','bt:0','bt:3','bt:6','bp:0','sh:0','sh:1','bk:0','hd:0'],
   [0,2,4,5,6,10,12,15,16,17,19].map(v=>'clo:'+v),rng_(0,9).map(v=>'po:'+v)));
@@ -97,10 +101,12 @@ const FEST={'ht:25':'xm','ht:38':'xm','nk:4':'xm','ht:21':'ny','mk:12':'ny','hd:
   'tp:33':'cny','nk:9':'cny','hb:11':'lan','hb:10':'lan','ht:18':'dw','nk:10':'dw','er:5':'qx','ht:17':'qx','er:9':'mid','bk:8':'mid','ht:30':'mid','tp:42':'ann'};
 const PASSP=['tp:34','ht:46','gl:7','hd:20','sh:19','tp:40','ht:41','bk:15','hs:5','ht:37','tp:35','ht:44','gl:15','hd:16','bt:15','tp:36','ht:43','bk:10','hf:8','ht:45','tp:14','ht:42','sh:11','tp:21','bk:6'],PTIERS=[8,16,24,32,40];
 let LVM=null;
+/* v101 新臉型另外指定等級，不打亂其他部件原本的解鎖等級 */
+const FSLV={'fs:12':3,'fs:13':5,'fs:14':7,'fs:15':9,'fs:16':12,'fs:17':15,'fs:18':18,'fs:19':22};
 function lvMap(){if(LVM)return LVM;LVM={};const keys=['tp','ht','hf','hb','clo','ey','bt','mo','sh','gl','hair','br','hd','nk','er','bk','mk','pt','fh','ns','hs','eye','bp','fs','lip','skin','ea'];
   const src={clo:CLO,hair:HAIR,eye:EYEC,lip:LIPC,skin:SKIN},bk={};
-  keys.forEach(k=>{const L=src[k]||SLOTS[k];bk[k]=[];L.forEach((_,v)=>{const id=k+':'+v,sk=src[k]?({clo:'tc1',hair:'hc',eye:'ec',lip:'lp',skin:'sk'})[k]:k;if(BASE.has(id)||FEST[id]||PASSP.includes(id)||lockOf(sk,v))return;bk[k].push(id)})});
-  let i=0,more=true;while(more){more=false;for(const k of keys){const id=bk[k].shift();if(id){LVM[id]=2+Math.floor(i/2.5);i++;more=true}}}
+  keys.forEach(k=>{const L=src[k]||SLOTS[k];bk[k]=[];L.forEach((_,v)=>{const id=k+':'+v,sk=src[k]?({clo:'tc1',hair:'hc',eye:'ec',lip:'lp',skin:'sk'})[k]:k;if(BASE.has(id)||FEST[id]||PASSP.includes(id)||FSLV[id]||lockOf(sk,v))return;bk[k].push(id)})});
+  Object.assign(LVM,FSLV);let i=0,more=true;while(more){more=false;for(const k of keys){const id=bk[k].shift();if(id){LVM[id]=2+Math.floor(i/2.5);i++;more=true}}}
   return LVM}
 const curLv=()=>{try{return META.lvl().L|0}catch(e){return 1}};
 function rule(k,v){if(v<0)return null;const id=uid(k,v);if(BASE.has(id))return null;const c=lockOf(k,v);if(c)return{t:'c',id:c};if(FEST[id])return{t:'f',f:FEST[id]};const pi=PASSP.indexOf(id);if(pi>=0)return{t:'p',i:pi};return{t:'l',L:lvMap()[id]||999}}
