@@ -41,12 +41,17 @@ function mk(el,ui,h){let q=[],tw=[],tipS=null;const btn=[];let pressed=null;
   const hh={tall:1,
     update(dt){if(tw.length){const dn=[];for(const z of tw){const u=clamp((A.t-z.t0)/z.d,0,1);if(A.t<z.t0)continue;if(!z.f){z.f={};for(const k in z.to)z.f[k]=z.o[k]}const e=z.e(u);for(const k in z.to)z.o[k]=z.f[k]+(z.to[k]-z.f[k])*e;if(u>=1){z.end=1;if(z.cb)dn.push(z.cb)}}tw=tw.filter(z=>!z.end);dn.forEach(f=>f())}
       if(q.length){const r=q.filter(z=>A.t>=z[0]);if(r.length){q=q.filter(z=>A.t<z[0]);r.forEach(z=>z[1]())}}h.update&&h.update(dt)},
-    draw(c){c.save();h.draw(c);c.restore();for(const b of btn){if(b.hide&&b.hide())continue;const [x,y,w,hh]=b.r();but(c,x,y,w,hh,typeof b.label==='function'?b.label():b.label,typeof b.col==='function'?b.col():b.col,{off:b.off&&b.off(),on:b.on&&b.on(),down:pressed===b,art:b.art,z:b.z})}h.top&&h.top(c)},
-    down(x,y){if(A.done)return;if(h.pre&&h.pre(x,y))return;for(const b of btn){if(b.hide&&b.hide())continue;const r=b.r();if(inR(x,y,[r[0]-4,r[1]-4,r[2]+8,r[3]+10])){if(b.off&&b.off()){beep(170,.05);return}pressed=b;beep(560,.05);b.fn();return}}h.down&&h.down(x,y)},
+    draw(c){c.save();h.draw(c);c.restore();for(const b of btn){if(b.hide&&b.hide())continue;const [x,y,w,hh]=b.r();but(c,x,y,w,hh,typeof b.label==='function'?b.label():b.label,typeof b.col==='function'?b.col():b.col,{off:b.off&&b.off(),on:b.on&&b.on(),down:pressed===b,art:b.art,z:b.z})}h.top&&h.top(c);if(A.modal)A.modal.draw(c)},
+    down(x,y){if(A.done)return;if(A.modal){A.modal.down(x,y);return}if(h.pre&&h.pre(x,y))return;for(const b of btn){if(b.hide&&b.hide())continue;const r=b.r();if(inR(x,y,[r[0]-4,r[1]-4,r[2]+8,r[3]+10])){if(b.off&&b.off()){beep(170,.05);return}pressed=b;beep(560,.05);b.fn();return}}h.down&&h.down(x,y)},
     move(x,y,dx,dy){if(!pressed&&h.move)h.move(x,y,dx,dy)},up(x,y,dx,dy){if(pressed){pressed=null;return}h.up&&h.up(x,y,dx,dy)}},A=arena(el,hh);A.step=dt=>{if(A.done)return;A.t+=dt;hh.update(dt)};
   A.tip=s=>{if(s!==tipS){tipS=s;ui.tip(s)}};A.after=(t,f)=>q.push([A.t+t,f]);A.tw=(o,to,d,e,cb,dl)=>{tw.push({o,to,d:Math.max(.001,d),e:E[e]||E.out,cb,t0:A.t+(dl||0)})};A.busy=()=>tw.length>0||q.length>0;A.btn=b=>{btn.push(b);return b};A.clear=()=>{btn.length=0};
+  /* 三選一（或多選一）面板：list=[{name,desc,tag,col,art(c,x,y,s),fn}]；o.skip 略過鈕文字、o.sub 小字 */
+  A.choose=(title,list,o={})=>{const t0=A.t,k=list.length,w=k>3?90:116,H=o.h||206,rx=i=>200+(i-(k-1)/2)*(w+9)-w/2,ry=()=>A.H/2-H/2+14;const close=f=>{A.modal=null;beep(720,.08);f&&f()};
+    A.modal={list,skip:o.skip,pick(i){close(list[i].fn)},pass(){close(o.onSkip)},draw(c){const u=E.out(clamp((A.t-t0)/.25,0,1));c.fillStyle=`rgba(6,8,20,${.72*u})`;c.fillRect(0,0,400,A.H);const y=ry();T(c,title,200,y-46,24,'#ffe6a8','#1a1020');if(o.sub)T(c,o.sub,200,y-20,13,'#c8d0e8');list.forEach((q,i)=>{const e=E.back(clamp((A.t-t0-i*.06)/.3,0,1)),x=rx(i),Y=y+(1-e)*60;c.save();c.globalAlpha=clamp(e,0,1);XK.pickCard(c,x,Y,w,H,q);c.restore()});if(o.skip)but(c,130,y+H+22,140,42,o.skip,'#4a5578')},
+      down(x,y){if(A.t-t0<.3)return;const Y=ry();for(let i=0;i<k;i++)if(inR(x,y,[rx(i),Y,w,H])){close(list[i].fn);return}if(o.skip&&inR(x,y,[130,Y+H+22,140,46]))close(o.onSkip)}}};
   A.win=(s,t)=>A.end(ui,true,s,t);A.lose=(title,t)=>A.end(ui,false,0,t,title);A.flush=()=>{for(let k=0;k<60&&(tw.length||q.length);k++){A.t+=.5;for(const z of tw.splice(0)){for(const kk in z.to)z.o[kk]=z.to[kk];z.cb&&z.cb()}const r=q;q=[];r.forEach(z=>z[1]())}};
   return A}
+const pickCard=(c,x,y,w,h,q)=>{const col=q.col||'#4a6ab0';SP.shadow(c,x+w/2,y+h+4,w*.45,8,.5);c.fillStyle='#1a1428';c.beginPath();c.roundRect(x-3,y-3,w+6,h+6,14);c.fill();const g=c.createLinearGradient(x,y,x,y+h);g.addColorStop(0,shade(col,.25));g.addColorStop(1,shade(col,-.45));c.fillStyle=g;c.beginPath();c.roundRect(x,y,w,h,12);c.fill();c.lineWidth=2;c.strokeStyle='#ffd98a';c.stroke();const ah=w*.72;c.fillStyle='#ffffff20';c.beginPath();c.roundRect(x+8,y+30,w-16,ah-8,9);c.fill();q.art&&q.art(c,x+w/2,y+26+ah/2,w*.52);T(c,q.name,x+w/2,y+16,q.name.length>5?13:15,'#fff','#1a1428');c.fillStyle='#fff6e2';c.beginPath();c.roundRect(x+6,y+30+ah,w-12,h-38-ah,8);c.fill();if(q.tag){T(c,q.tag,x+w/2,y+44+ah,11,shade(col,-.3))}para(c,q.desc,x+12,y+(q.tag?62:46)+ah,w-22,12,'#3a2418',16.5)};
 const bg=(c,A)=>D.rr(c,0,0,400,Math.max(640,A.H),0,'#101a30');
 /* 邏輯盤面共用：格子、工具列、復原、提示、過關 */
 function puz(el,n,ui,o){const {W,H}=o,[pl,pt,pr,pb]=o.pad||[0,0,0,0],hist=[];let drag=null;const TL=o.tools||null;
@@ -105,4 +110,4 @@ const scn=(id,k,s)=>{SCN[id]=x=>TH[k](x,s||7);AMCT[id]={camp:{fly:9,mote:5},nigh
 /* 益智類紀錄用：把新遊戲加入清單 */
 const add=(g,th,s,how)=>{scn(g.id,th,s);GAMES.push(g);XK.how[g.id]=how};
 /* 路人造型：從共用的職業造型輪著拿 */const look=i=>{const L=Object.values(window.LK);return L[Math.abs(i|0)%L.length]};
-return{look,T,para,E,frame,tile,panel,but,mk,bg,puz,fixSol,TH,scn,add,pine,cloudIn,how:{},TAU}})();
+return{look,pickCard,T,para,E,frame,tile,panel,but,mk,bg,puz,fixSol,TH,scn,add,pine,cloudIn,how:{},TAU}})();
