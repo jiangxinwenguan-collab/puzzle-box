@@ -425,7 +425,7 @@ const META=(()=>{
     if(r.drops.some(o=>o.rd||o.c.r>=3)||(r.sz||[]).some(o=>o.fin))setTimeout(()=>{try{FX.confetti([RAR[r.drops[0].c.r][1],'#fff','#ffd166'])}catch(e){}},700)}
 
   /* ---------- 排行榜（全球：Firebase；離線：星軌對手） ---------- */
-  const LBU=()=>{try{const x=localStorage.getItem('puzzlebox.lburl');if(x)return x.replace(/\/$/,'')}catch(e){}return'https://puzzle-box-rank-default-rtdb.asia-southeast1.firebasedatabase.app'};
+  const LBU=()=>{try{const x=localStorage.getItem('puzzlebox.lburl');if(x&&/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.firebasedatabase\.app\/?$/.test(x))return x.replace(/\/$/,'')}catch(e){}return'https://puzzle-box-rank-default-rtdb.asia-southeast1.firebasedatabase.app'};
   const netS=()=>{let s={};try{s=JSON.parse(localStorage.getItem('puzzlebox.net'))||{}}catch(e){}return s};
   const pid=()=>{const s=netS();if(!/^[a-z0-9]{12}$/.test(s.pid||'')){s.pid=Array.from({length:12},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random()*36)]).join('');try{localStorage.setItem('puzzlebox.net',JSON.stringify(s))}catch(e){}}return s.pid};
   const myName=()=>String(netS().nm||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,8);
@@ -680,7 +680,7 @@ const META=(()=>{
 .mnmx{display:block;width:100%;margin-top:8px;min-height:40px;border-radius:999px;background:transparent;color:#b9acdf;font-weight:700}
 .mnmv{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:6px 12px;border-radius:12px;background:#1d1550;box-shadow:0 0 0 1.5px #ffd98a66 inset;font-weight:800;font-size:15px}
 .mnmv small{font-size:11px;color:#b9acdf;font-weight:600}
-#mnmchip{display:inline-flex!important;align-items:center;gap:4px;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:9em;margin-left:6px;padding:3px 9px!important;line-height:1.3;border-radius:999px;font-size:11.5px;font-weight:800;color:#ffe9b8;background:#ffffff18;box-shadow:0 0 0 1px #ffd98a66 inset;vertical-align:middle;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#mnmchip{display:inline-flex!important;align-items:center;gap:4px;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:9em;margin-left:6px;padding:9px 13px!important;min-height:36px!important;margin-top:-6px;margin-bottom:-6px;line-height:1.3;border-radius:999px;font-size:11.5px;font-weight:800;color:#ffe9b8;background:#ffffff18;box-shadow:0 0 0 1px #ffd98a66 inset;vertical-align:middle;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 </style>`);
   const BAD=/[\u0000-\u001f<>]/;
   function askName(first){const ov=$('mnmov'),inp=$('mnmin');const cur=myName();first=first||!cur;

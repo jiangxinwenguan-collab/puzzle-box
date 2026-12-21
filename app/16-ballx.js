@@ -194,7 +194,7 @@ let curG=null,curN=0,ctrl=null;
 const DEFCID='45496618581-a2qt9g6dl5le9sd91t0ab2862i2rfb1h.apps.googleusercontent.com';
 const SYNC={cid:DEFCID,fname:'puzzlebox-save.json',tok:null,exp:0};
 try{SYNC.cid=localStorage.getItem('puzzlebox.sync.cid')||DEFCID}catch(e){}
-const isSaveKey=k=>k.indexOf('puzzlebox.')===0&&k.indexOf('puzzlebox.sync')!==0;
+const isSaveKey=k=>k.indexOf('puzzlebox.')===0&&k.indexOf('puzzlebox.sync')!==0&&!/^puzzlebox\.(lburl|peerhost|netT)$/.test(k);
 const snapshot=()=>{const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(isSaveKey(k))d[k]=localStorage.getItem(k)}}catch(e){}return{app:'puzzlebox',t:Date.now(),data:d}};
 function mergeVal(a,b){ // 數字取大；物件逐項合併；其他以本機為主
   if(typeof a==='number'&&typeof b==='number')return Math.max(a,b);
@@ -202,7 +202,7 @@ function mergeVal(a,b){ // 數字取大；物件逐項合併；其他以本機�
   return a===undefined||a===null?b:a}
 function applySnap(sn){ // 合併進本機
   if(!sn||sn.app!=='puzzlebox'||!sn.data)return false;
-  for(const k in sn.data){if(!isSaveKey(k))continue;let nv=sn.data[k];
+  for(const k in sn.data){if(!isSaveKey(k)||typeof sn.data[k]!=='string'||sn.data[k].length>3e6)continue;let nv=sn.data[k];
     if(k!=='puzzlebox.mute'){const lo=localStorage.getItem(k);if(lo!==null){try{nv=JSON.stringify(mergeVal(JSON.parse(lo),JSON.parse(sn.data[k])))}catch(e){nv=lo}}}
     try{localStorage.setItem(k,nv)}catch(e){}}
   try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object')save=s}catch(e){}
@@ -276,7 +276,7 @@ if(/\.github\.io$/.test(location.hostname)){const b=document.createElement('div'
   b.querySelector('span').onclick=()=>b.remove();document.body.appendChild(b)}
 
 
-function show(id){JOY.clearQ();if(id!=='play')document.body.classList.remove('actplay');document.querySelectorAll('.jnote').forEach(e=>e.remove());for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);$('ov').classList.remove('on')}
+function show(id){try{if(id!=='home'&&!(history.state&&history.state.pb))history.pushState({pb:1},'')}catch(e){}JOY.clearQ();if(id!=='play')document.body.classList.remove('actplay');document.querySelectorAll('.jnote').forEach(e=>e.remove());for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);$('ov').classList.remove('on')}
 let tab='all',editing=false;
 const OKEY='puzzlebox.order';
 let order=[];try{const o=JSON.parse(localStorage.getItem(OKEY));if(Array.isArray(o))order=o}catch(e){}
@@ -429,6 +429,8 @@ function play(g,n){
   JOY.begin(n,ctrl);
 }
 $('back').onclick=()=>levels(curG);
+/* iPhone 左滑／返回：遊戲中→關卡表→首頁，不會直接離開網站 */
+addEventListener('popstate',()=>{if($('play').classList.contains('on')){setPause(false);levels(curG)}else if($('levels').classList.contains('on'))home()});
 $('ohome').onclick=home;
 $('oback').onclick=()=>$('back').onclick();
 /* 點擊漣漪、音效開關、背景氣泡 */
@@ -439,14 +441,17 @@ const sndUI=()=>{for(const id of['snd','snd2']){$(id).innerHTML=muted?SND_OFF:SN
 $('snd2').onclick=$('snd').onclick=()=>{muted=!muted;try{localStorage.setItem('puzzlebox.mute',muted?'1':'0')}catch(e){}sndUI();beep(660,0.08)};
 sndUI();
 $('amb').innerHTML=Array.from({length:14},(_,i)=>{const z=4+(i*7)%14;return`<i style="left:${(i*37)%100}%;width:${z}px;height:${z}px;animation-duration:${9+(i*5)%11}s;animation-delay:-${(i*3.7)%12}s"></i>`}).join('');
-$('reset').onclick=()=>play(curG,curN);
+const doReset=()=>play(curG,curN);let rsArm=0;
+/* 誤觸防護：第一下只亮起來，2.5 秒內再按一次才真的重來 */
+$('reset').onclick=()=>{const b=$('reset');if(rsArm){clearTimeout(rsArm);rsArm=0;b.classList.remove('arm');doReset();return}
+  b.classList.add('arm');beep(520,.06);rsArm=setTimeout(()=>{rsArm=0;b.classList.remove('arm')},2500)};
 /* v27 暫停：動作類 arena 停止更新、限時衝刺暫停計時 */
 const serpCtlTxt=()=>'星蛇操控：'+(serpCtl()==='finger'?'朝手指方向':'搖桿（以按下位置為中心）')+'（點一下切換）';
 const serpCtlFlip=()=>{try{localStorage.setItem('puzzlebox.serpctl',serpCtl()==='finger'?'joy':'finger')}catch(e){}beep(660,.08)};
 {const b=document.createElement('button');b.id='pzctl';b.className='pzb';b.style.display='none';b.onclick=()=>{serpCtlFlip();b.textContent=serpCtlTxt()};$('pzbk').before(b);
  const SP0=setPause;setPause=function(v){SP0(v);if(v){const on=curG&&curG.id==='serpent';b.style.display=on?'':'none';if(on)b.textContent=serpCtlTxt()}}}
 $('pause').onclick=()=>setPause(true);$('pzgo').onclick=()=>setPause(false);
-$('pzre').onclick=()=>{setPause(false);$('reset').onclick()};$('pzbk').onclick=()=>{setPause(false);$('back').onclick()};
+$('pzre').onclick=()=>{setPause(false);doReset()};$('pzbk').onclick=()=>{setPause(false);$('back').onclick()};
 $('undo').onclick=()=>ctrl&&ctrl.undo&&ctrl.undo();
 $('hint').onclick=()=>ctrl&&ctrl.hint&&ctrl.hint();
 
