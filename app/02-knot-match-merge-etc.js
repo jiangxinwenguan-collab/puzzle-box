@@ -118,7 +118,9 @@ const match3={id:'match',name:'寶石三連',color:'#b388ff',desc:'交換相鄰�
     const OV={h:'<rect x="3" y="16" width="34" height="8" rx="4" fill="#fff" opacity=".9"/><rect x="3" y="18.5" width="34" height="3" rx="1.5" fill="#0a1222" opacity=".35"/>',v:'<rect x="16" y="3" width="8" height="34" rx="4" fill="#fff" opacity=".9"/><rect x="18.5" y="3" width="3" height="34" rx="1.5" fill="#0a1222" opacity=".35"/>',w:'<rect x="2.5" y="2.5" width="35" height="35" rx="10" fill="none" stroke="#fff" stroke-width="3.5"/><rect x="7" y="7" width="26" height="26" rx="7" fill="none" stroke="#0a1222" stroke-width="1.2" opacity=".5"/>'};
     el.innerHTML=`<div class="grid8 m3">${'<i></i>'.repeat(N*N)}</div>`;
     const grid=el.firstChild,cs=[...grid.children];
-    function draw(pop){
+    /* 立體寶石畫面（app/28u）；手機不支援時是 null，用原本的 SVG */
+    const V=typeof M3V==='function'?M3V(grid,cs,N,{g:i=>g[i],sp:i=>sp[i],col,CB}):null;
+    function draw(pop){if(V)V.sync();
       cs.forEach((c,i)=>{const cn=(i===sel?'sel ':'')+(pop&&pop.has(i)?'pop':'');if(c.className!==cn)c.className=cn;const k=g[i]+'|'+sp[i];if(c._k!==k){c._k=k;c.innerHTML=g[i]==null?'':g[i]===CB?CBSVG:g[i]<0?SLSVG:`<svg viewBox="0 0 40 40" fill="${col(g[i])}">${GEMS[g[i]]}${sp[i]?OV[sp[i]]:''}</svg>`}});
       ui.moves(M-left);ui.tip(`已消除 ${Math.min(got,need)} / ${need} 顆・剩 ${left} 步`);
     }
@@ -127,21 +129,21 @@ const match3={id:'match',name:'寶石三連',color:'#b388ff',desc:'交換相鄰�
     const box=(i,rad)=>{const o=[],y0=Math.floor(i/N),x0=i%N;for(let dy=-rad;dy<=rad;dy++)for(let dx=-rad;dx<=rad;dx++){const y=y0+dy,x=x0+dx;if(x>=0&&y>=0&&x<N&&y<N)o.push(y*N+x)}return o};
     const pend=[];// 爆彈寶石的第二爆
     function expand(m){const q=[...m],seen=new Set();while(q.length){const i=q.pop();if(seen.has(i))continue;seen.add(i);const t=sp[i];if(!t)continue;sp[i]=0;
-        const add=t==='h'?rowOf(i):t==='v'?colOf(i):box(i,1);if(t==='w')pend.push(i);add.forEach(j=>{if(g[j]!=null&&g[j]!==-1){m.add(j);q.push(j)}});
+        const add=t==='h'?rowOf(i):t==='v'?colOf(i):box(i,1);if(t==='w')pend.push(i);if(V)V.blast(i,t);add.forEach(j=>{if(g[j]!=null&&g[j]!==-1){m.add(j);q.push(j)}});
         beep(t==='w'?220:900,0.08,'square',0.03)}
       return m}
     async function clearSet(m,combo){
       if(SLIME){const adj=[];m.forEach(i=>[i-N,i+N,i%N?i-1:-1,i%N<N-1?i+1:-1].forEach(j=>{if(j>=0&&j<N*N&&g[j]===-1&&!m.has(j))adj.push(j)}));
         if(adj.length){new Set(adj).forEach(j=>{m.add(j);const y=Math.floor(j/N),x=j%N;for(let q=0;q<N;q++){if(g[y*N+q]>=0)m.add(y*N+q);if(g[q*N+x]>=0)m.add(q*N+x)}});JOY.pop('淨化史萊姆！','#a855f7','噴出彩虹光束')}}
       expand(m);got+=m.size;beep(500+combo*120,0.1,'sine',0.06);
-      draw(m);await wait(230);m.forEach(i=>{g[i]=null;sp[i]=0});
-      for(let x=0;x<N;x++){const cv=[];for(let y=N-1;y>=0;y--)if(g[y*N+x]!=null)cv.push([g[y*N+x],sp[y*N+x]]);for(let y=N-1,k=0;y>=0;y--,k++){const v=k<cv.length?cv[k]:[rnd(),0];g[y*N+x]=v[0];sp[y*N+x]=v[1]}}
-      draw();await wait(160)}
+      draw(m);if(V)V.pop(m,combo);await wait(V?V.popMs(m):230);m.forEach(i=>{g[i]=null;sp[i]=0});
+      for(let x=0;x<N;x++){const cv=[];for(let y=N-1;y>=0;y--)if(g[y*N+x]!=null)cv.push([g[y*N+x],sp[y*N+x],y]);if(V)V.fall(x,cv);for(let y=N-1,k=0;y>=0;y--,k++){const v=k<cv.length?cv[k]:[rnd(),0];g[y*N+x]=v[0];sp[y*N+x]=v[1]}}
+      draw();await wait(V?V.settle():160)}
     async function resolve(swapAt){
       busy=true;let combo=0;
       for(let m=matches();m.size;m=matches()){
         combo++;
-        if(TOTEM&&cross){const pool=[...Array(N*N).keys()].filter(i=>!m.has(i)&&g[i]>=0&&g[i]!==CB);shuffle(r,pool).slice(0,6).forEach(i=>m.add(i));JOY.pop('星座圖騰！','#38bdf8','召喚流星炸掉 6 顆寶石');beep(1320,0.12)}
+        if(TOTEM&&cross){const pool=[...Array(N*N).keys()].filter(i=>!m.has(i)&&g[i]>=0&&g[i]!==CB);shuffle(r,pool).slice(0,6).forEach(i=>{m.add(i);if(V)V.meteor(i)});JOY.pop('星座圖騰！','#38bdf8','召喚流星炸掉 6 顆寶石');beep(1320,0.12)}
         // 生成特殊寶石
         const R0=runs(),mk=[],cellCnt={};R0.forEach(q=>q.c.forEach(i=>cellCnt[i]=(cellCnt[i]||0)+1));
         R0.forEach(q=>{const at=(swapAt&&swapAt.find(i=>q.c.includes(i)))??q.c[Math.floor(q.c.length/2)];
@@ -152,7 +154,7 @@ const match3={id:'match',name:'寶石三連',color:'#b388ff',desc:'交換相鄰�
         const snap=[...keep];
         await clearSetKeep(m,combo,snap);
         swapAt=null;
-        while(pend.length){const i=pend.shift();const m2=new Set(box(i,1).filter(j=>g[j]!=null&&g[j]!==-1));if(m2.size){await clearSet(m2,combo)}}
+        while(pend.length){const i=pend.shift();if(V)V.blast(i,'w');const m2=new Set(box(i,1).filter(j=>g[j]!=null&&g[j]!==-1));if(m2.size){await clearSet(m2,combo)}}
       }
       busy=false;
       if(combo>=3&&got<need){left++;JOY.pop(`連鎖 ×${combo}`,'#ffd166','多送 1 步')}
@@ -163,10 +165,10 @@ const match3={id:'match',name:'寶石三連',color:'#b388ff',desc:'交換相鄰�
       if(SLIME){const adj=[];m.forEach(i=>[i-N,i+N,i%N?i-1:-1,i%N<N-1?i+1:-1].forEach(j=>{if(j>=0&&j<N*N&&g[j]===-1&&!m.has(j))adj.push(j)}));
         if(adj.length){new Set(adj).forEach(j=>{m.add(j);const y=Math.floor(j/N),x=j%N;for(let q=0;q<N;q++){if(g[y*N+q]>=0)m.add(y*N+q);if(g[q*N+x]>=0)m.add(q*N+x)}});JOY.pop('淨化史萊姆！','#a855f7','噴出彩虹光束')}}
       expand(m);snap.forEach(([i])=>m.delete(i));got+=m.size+snap.length;beep(500+combo*120,0.1,'sine',0.06);
-      draw(m);await wait(230);m.forEach(i=>{g[i]=null;sp[i]=0});
-      snap.forEach(([i,[t,c]])=>{if(t==='c'){g[i]=CB;sp[i]=0;JOY.pop('彩虹寶石！','#ffd166','和任何寶石交換，清掉那個顏色')}else{g[i]=c;sp[i]=t;if(t==='w')JOY.pop('爆彈寶石！','#ff9f40','消除時炸開 3×3 兩次');else JOY.pop('條紋寶石！','#9be7ff','消除時清掉一整排')}});
-      for(let x=0;x<N;x++){const cv=[];for(let y=N-1;y>=0;y--)if(g[y*N+x]!=null)cv.push([g[y*N+x],sp[y*N+x]]);for(let y=N-1,k=0;y>=0;y--,k++){const v=k<cv.length?cv[k]:[rnd(),0];g[y*N+x]=v[0];sp[y*N+x]=v[1]}}
-      draw();await wait(160)}
+      draw(m);if(V)V.pop(m,combo);await wait(V?V.popMs(m):230);m.forEach(i=>{g[i]=null;sp[i]=0});
+      snap.forEach(([i,[t,c]])=>{if(t==='c'){g[i]=CB;sp[i]=0;if(V)V.born(i);JOY.pop('彩虹寶石！','#ffd166','和任何寶石交換，清掉那個顏色')}else{g[i]=c;sp[i]=t;if(V)V.born(i);if(t==='w')JOY.pop('爆彈寶石！','#ff9f40','消除時炸開 3×3 兩次');else JOY.pop('條紋寶石！','#9be7ff','消除時清掉一整排')}});
+      for(let x=0;x<N;x++){const cv=[];for(let y=N-1;y>=0;y--)if(g[y*N+x]!=null)cv.push([g[y*N+x],sp[y*N+x],y]);if(V)V.fall(x,cv);for(let y=N-1,k=0;y>=0;y--,k++){const v=k<cv.length?cv[k]:[rnd(),0];g[y*N+x]=v[0];sp[y*N+x]=v[1]}}
+      draw();await wait(V?V.settle():160)}
     function finish(){
       if(got>=need){over=true;const s=left>=M*0.1?3:2;ui.win(s,`剩下 ${left} 步，消除 ${got} 顆`)}
       else if(left<=0){over=true;ui.lose('步數用完了',`消除了 ${got} / ${need} 顆`)}
@@ -174,34 +176,34 @@ const match3={id:'match',name:'寶石三連',color:'#b388ff',desc:'交換相鄰�
     }
     async function special(a,b){
       busy=true;left--;const A0=g[a],B0=g[b],ta=sp[a],tb=sp[b];let m=new Set();
-      if(A0===CB&&B0===CB){for(let i=0;i<N*N;i++)if(g[i]!=null&&g[i]!==-1)m.add(i);JOY.pop('雙彩虹！','#ffd166','整盤清空');g[a]=g[b]=0}
+      if(A0===CB&&B0===CB){if(V)V.nova(b);for(let i=0;i<N*N;i++)if(g[i]!=null&&g[i]!==-1)m.add(i);JOY.pop('雙彩虹！','#ffd166','整盤清空');g[a]=g[b]=0}
       else if(A0===CB||B0===CB){const [cb,o]=A0===CB?[a,b]:[b,a],cc=g[o],t=sp[o];g[cb]=cc;sp[cb]=0;m.add(cb);
-        for(let i=0;i<N*N;i++)if(g[i]===cc){m.add(i);if(t)sp[i]=t==='w'?'w':(Math.random()<.5?'h':'v')}JOY.pop(t?'彩虹＋特殊！':'彩虹寶石！','#ffd166',t?'同色全部變成特殊寶石':'清掉同色寶石')}
+        for(let i=0;i<N*N;i++)if(g[i]===cc){m.add(i);if(V&&i!==cb)V.arc(cb,i);if(t)sp[i]=t==='w'?'w':(Math.random()<.5?'h':'v')}JOY.pop(t?'彩虹＋特殊！':'彩虹寶石！','#ffd166',t?'同色全部變成特殊寶石':'清掉同色寶石')}
       else{// 兩個特殊寶石互換
         const set=new Set([ta,tb]);sp[a]=sp[b]=0;m.add(a);m.add(b);
-        if(set.has('w')&&set.size===1){box(b,2).forEach(i=>m.add(i));JOY.pop('雙爆彈！','#ff9f40','5×5 大爆炸')}
-        else if(set.has('w')){[-1,0,1].forEach(d=>{const y=Math.floor(b/N)+d,x=b%N+d;if(y>=0&&y<N)rowOf(y*N).forEach(i=>m.add(i));if(x>=0&&x<N)colOf(x).forEach(i=>m.add(i))});JOY.pop('巨型十字！','#9be7ff','三排加三列')}
-        else{rowOf(b).forEach(i=>m.add(i));colOf(b).forEach(i=>m.add(i));JOY.pop('十字條紋！','#9be7ff','一整排加一整列')}}
+        if(set.has('w')&&set.size===1){if(V)V.blast(b,'W');box(b,2).forEach(i=>m.add(i));JOY.pop('雙爆彈！','#ff9f40','5×5 大爆炸')}
+        else if(set.has('w')){if(V)V.blast(b,'X');[-1,0,1].forEach(d=>{const y=Math.floor(b/N)+d,x=b%N+d;if(y>=0&&y<N)rowOf(y*N).forEach(i=>m.add(i));if(x>=0&&x<N)colOf(x).forEach(i=>m.add(i))});JOY.pop('巨型十字！','#9be7ff','三排加三列')}
+        else{if(V){V.blast(b,'h');V.blast(b,'v')}rowOf(b).forEach(i=>m.add(i));colOf(b).forEach(i=>m.add(i));JOY.pop('十字條紋！','#9be7ff','一整排加一整列')}}
       [...m].forEach(i=>{if(g[i]===-1)m.delete(i)});
-      await clearSet(m,1);while(pend.length){const i=pend.shift();const m2=new Set(box(i,1).filter(j=>g[j]!=null&&g[j]!==-1));if(m2.size)await clearSet(m2,1)}
+      await clearSet(m,1);while(pend.length){const i=pend.shift();if(V)V.blast(i,'w');const m2=new Set(box(i,1).filter(j=>g[j]!=null&&g[j]!==-1));if(m2.size)await clearSet(m2,1)}
       busy=false;await resolve(null);
     }
     async function trySwap(a,b){
       if(busy||over)return;sel=-1;
       if(g[a]===-1||g[b]===-1){draw();return}
-      if(g[a]===CB||g[b]===CB||(sp[a]&&sp[b])){sw(a,b);draw();await wait(120);return special(b,a)}
-      sw(a,b);
-      if(!matches().size){draw();beep(160,0.08,'sine',0.05);await wait(160);sw(a,b);draw();return}
-      left--;await resolve([a,b]);
+      if(g[a]===CB||g[b]===CB||(sp[a]&&sp[b])){sw(a,b);if(V)V.swap(a,b);draw();await wait(V?170:120);return special(b,a)}
+      sw(a,b);if(V)V.swap(a,b);
+      if(!matches().size){draw();beep(160,0.08,'sine',0.05);await wait(160);sw(a,b);if(V)V.swap(a,b);draw();return}
+      if(V){busy=true;await wait(130)}left--;await resolve([a,b]);
     }
     let down=null;
     const cellAt=e=>{const rc=grid.getBoundingClientRect(),x=Math.floor((e.clientX-rc.left)/rc.width*N),y=Math.floor((e.clientY-rc.top)/rc.height*N);return x>=0&&y>=0&&x<N&&y<N?y*N+x:-1};
     /* 拖動換位：按住寶石會放大發亮、跟著手指走，拖過半格就直接交換；點一下也會亮起來（再點相鄰的換位） */
-    const lift=(i,on)=>{const c=cs[i];if(!c)return;c.classList.toggle('grab',on);const v=c.firstElementChild;if(v&&!on)v.style.transform=''};
+    const lift=(i,on)=>{const c=cs[i];if(!c)return;c.classList.toggle('grab',on);const v=c.firstElementChild;if(v&&!on)v.style.transform='';if(V&&!on)V.drag(-1)};
     const swipeTo=(i,dx,dy)=>Math.abs(dx)>Math.abs(dy)?(dx>0?(i%N<N-1?i+1:-1):(i%N>0?i-1:-1)):(dy>0?(i+N<N*N?i+N:-1):(i-N>=0?i-N:-1));
     grid.addEventListener('pointerdown',e=>{if(busy||over)return;const i=cellAt(e);if(i<0)return;down={i,x:e.clientX,y:e.clientY,cw:grid.getBoundingClientRect().width/N};lift(i,true);beep(660,.03,'sine',.03);try{grid.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
     grid.addEventListener('pointermove',e=>{if(!down||down.done)return;const dx=e.clientX-down.x,dy=e.clientY-down.y,cw=down.cw,v=cs[down.i]&&cs[down.i].firstElementChild;
-      const hx=Math.abs(dx)>Math.abs(dy),m=Math.min(cw*.5,Math.hypot(dx,dy));if(v)v.style.transform=`translate(${hx?Math.sign(dx)*m:0}px,${hx?0:Math.sign(dy)*m}px) scale(1.18)`;
+      const hx=Math.abs(dx)>Math.abs(dy),m=Math.min(cw*.5,Math.hypot(dx,dy));if(V)V.drag(down.i,hx?Math.sign(dx)*m:0,hx?0:Math.sign(dy)*m);if(v)v.style.transform=`translate(${hx?Math.sign(dx)*m:0}px,${hx?0:Math.sign(dy)*m}px) scale(1.18)`;
       if(Math.hypot(dx,dy)>cw*.45){const j=swipeTo(down.i,dx,dy);const i=down.i;down.done=1;lift(i,false);if(j>=0&&!busy&&!over){sel=-1;trySwap(i,j)}}});
     const endDrag=()=>{if(down){lift(down.i,false);down=null}};
     grid.addEventListener('pointercancel',endDrag);
