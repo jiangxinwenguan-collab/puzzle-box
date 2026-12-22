@@ -60,17 +60,17 @@ void main(){
   /* ---------- 圖集 ---------- */
   const TIER=lv=>lv>=5?3:lv>=3?2:1,MC=['#ff6f61','#8ac926','#4cc9f0','#ffd166','#f8961e','#ff8a3c'];
   const EN={soldier:[10,'#4c7fd0'],scout:[11,'#6fae2e'],tank:[12,'#7d8fd8'],thief:[13,'#6a5a9a'],boss:[14,'#ff4d6d']};
-  const monS=(k,lv,atk)=>MONB.get(k,MC[k],TIER(lv),144,atk),foeS=(k,atk)=>MONB.get(EN[k][0],EN[k][1],1,k==='boss'?200:128,atk);
+  const monS=(k,lv,atk)=>k===1?SLIMB.get(MC[1],lv,168,atk):MONB.get(k,MC[k],TIER(lv),144,atk),foeS=(k,atk)=>MONB.get(EN[k][0],EN[k][1],1,k==='boss'?200:128,atk);
   const need=s=>{if(s.done<s.n&&!s.q){s.q=1;BAKE.QJ.push(s)}return s};
   function shadow(c,x,y,rx,ry,a){const g=c.globalAlpha;c.globalAlpha=g*a;c.drawImage(shd(),x-rx,y-ry,rx*2,ry*2);c.globalAlpha=g}
   let SH=null;function shd(){if(!SH){SH=BAKE.can(64);const x=SH.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#000');g.addColorStop(.55,'#000a');g.addColorStop(1,'#0000');x.fillStyle=g;x.fillRect(0,0,64,64)}return SH}
   const add=(c,f)=>{const o=c.globalCompositeOperation;c.globalCompositeOperation='lighter';f();c.globalCompositeOperation=o};
   /* 一隻魔物：q=壓扁彈性（正=扁），a=攻擊剩餘時間 */
-  function mon(c,t,lv,x,y,tm,a,o){o=o||{};if(!on())return false;const k=o.fz?5:t,R=(12+lv*1.7)*1.02,E=MONB.ext(k)*R,S=a>0?monS(k,lv,1):monS(k,lv);need(S);need(monS(k,lv,1));if(!S.at(0))return false;
+  function mon(c,t,lv,x,y,tm,a,o){o=o||{};if(!on())return false;const k=o.fz?5:t,R=t===1&&!o.fz?15.6+lv*1.2:(12+lv*1.7)*1.02,E=MONB.ext(k)*R,S=a>0?monS(k,lv,1):monS(k,lv);need(S);need(monS(k,lv,1));if(!S.at(0))return false;
     const br=Math.sin(tm*3.1+x*.7+y)*.018,q=(o.q||0)+br-(a>0?.10:0),w=E*2*(1+q*.8),h=E*2*(1-q),fly=t===2||t===3?3+Math.sin(tm*2.4+x)*2:0,by=y+R*1.02;
     shadow(c,x,by-1,R*(1.05-fly*.03),R*.30,.55);
     if(lv>=4||o.fz)add(c,()=>{BAKE.glow(c,x,y,R*(2.1+.15*Math.sin(tm*3)),lv===5?'#ffd166':MC[k],lv===5?.55:.4)});
-    S.draw(c,(tm*1.15+x*.013+y*.02)*MONB.FR,x-w/2,by+E*.02-fly-h*.5-E*(1.02-q)*.5-(a>0?3:0),w,h);
+    S.draw(c,(tm*(t===1&&!o.fz?.8:1.15)+x*.013+y*.02)*S.n,x-w/2,by+E*.02-fly-h*.5-E*(1.02-q)*.5-(a>0?3:0),w,h);
     if(o.hot>0)add(c,()=>{c.globalAlpha=Math.min(1,o.hot);for(let i=0;i<2;i++)S.draw(c,0,x-w/2,by+E*.02-fly-h*.5-E*(1.02-q)*.5,w,h);c.globalAlpha=1});
     return true}
   function foe(c,e,tm){if(!on())return false;const R=e.R*(e.kind==='boss'?1.35:1.68),S=foeS(e.kind,0),SA=foeS(e.kind,1);need(S);need(SA);if(!S.at(0))return false;

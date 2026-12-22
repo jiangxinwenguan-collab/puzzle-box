@@ -330,14 +330,14 @@ const mmk={id:'mmk',cat:'act',name:'魔物合成堡',color:'#ff7a5c',desc:'你�
         if(m._new&&b<.18){const k=b/.18,e=k*k*(3-2*k),g=m._mg||{x:x,y:y-26},col=MKX.MC[m.fz?5:m.t],r=R*(1+.18*Math.sin(k*Math.PI));
           MKX.goo(c,g.x+(x-g.x)*e,g.y+(y-g.y)*e,R*.86,x,y,r,g.t!==undefined?MKX.MC[g.t]:col);continue}
         const u=m._new?b-.18:b,q=u<.9?Math.cos(u*24)*Math.exp(-u*5.5)*(m._new?.34:.22):0,s=m._new?Math.min(1.12,.7+u*5)-Math.max(0,Math.min(.12,(u-.09)*.8)):Math.min(1,b*6);
-        c.save();c.translate(x,y);if(s!==1)c.scale(s,s);mkMon(c,m.t,m.lv,0,0,tm+i*.37,m.stun>0?0:m.a,{fz:m.fz,q,hot:m._new?1-u*4:0});c.restore();
+        c.save();c.translate(x,y-4);if(s!==1)c.scale(s,s);mkMon(c,m.t,m.lv,0,0,tm+i*.37,m.stun>0?0:m.a,{fz:m.fz,q,hot:m._new?1-u*4:0});c.restore();
         if(m.stun>0){c.save();c.globalAlpha=.5;D.rr(c,x-34,y-23,68,46,11,'#2a1030');c.restore();D.ln(c,x-26,y-16,x+26,y+16,3,'#ff4d6d');D.ln(c,x+26,y-16,x-26,y+16,3,'#ff4d6d');D.tx(c,`封印 ${Math.ceil(m.stun)}`,x,y,12,'#fff')}
-        MKX.pips(c,x,y+20,m.lv)}};
+        MKX.pips(c,x,y+22,m.lv)}};
     /* 拖著走：速度越快拉得越長；靠近能合成的對象會牽出黏液 */
     let dv={x:0,y:0,q:0};const drawDrag=(c,tm)=>{const m=drag&&G.cells[drag.i];if(!m){dv.on=0;return}const px=A.ptr.x,py=A.ptr.y-10;if(!dv.on)dv={x:px,y:py,q:-.12,v:0,on:1};
       const sp=Math.hypot(px-dv.x,py-dv.y);dv.x+=(px-dv.x)*.45;dv.y+=(py-dv.y)*.45;dv.v+=((-Math.min(.2,sp*.012))-dv.q)*.25-dv.v*.2;dv.q+=dv.v;const R=12+m.lv*1.7;
       let bi=-1,bd=82;G.cells.forEach((o,i)=>{if(i===drag.i||!same(m,o))return;const [a,b]=mkCell(i),d=Math.hypot(a-dv.x,b-dv.y);if(d<bd){bd=d;bi=i}});
-      if(bi>=0){const [a,b]=mkCell(bi),k=1-bd/82;MKX.goo(c,dv.x,dv.y+3,R*.82,a,b+3,R*(.8+k*.12),MKX.MC[m.fz?5:m.t],.5+k*.35);const o=G.cells[bi];mkMon(c,o.t,o.lv,a,b,tm,0,{fz:o.fz,q:-.1*k});MKX.pips(c,a,b+20,o.lv)}
+      if(bi>=0){const [a,b]=mkCell(bi),k=1-bd/82;MKX.goo(c,dv.x,dv.y+3,R*.82,a,b+3,R*(.8+k*.12),MKX.MC[m.fz?5:m.t],.5+k*.35);const o=G.cells[bi];mkMon(c,o.t,o.lv,a,b-4,tm,0,{fz:o.fz,q:-.1*k});MKX.pips(c,a,b+22,o.lv)}
       mkMon(c,m.t,m.lv,dv.x,dv.y,tm,0,{fz:m.fz,q:dv.q})};
     /* 事件 → 精緻特效；回傳 true 表示舊的粒子不用再放 */
     const fxEv=v=>{const say=(z,c)=>v.s&&PX.txt(v.x,v.y-(v.k==='die'?16:v.k==='coin'||v.k==='txt'?0:30),v.s,c||v.c,z),i=cellAt(v.x,v.y),m=i>=0?G.cells[i]:null;

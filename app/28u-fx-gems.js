@@ -17,7 +17,7 @@ function M3V(grid,cs,N,Q){
   const cx=i=>ox+(i%N)*st+sz/2,cy=i=>oy+Math.floor(i/N)*st+sz/2;
   const strip=k=>k===Q.CB?GEMB.orb():k<0?slime():GEMB.gem(k,colOf(k));
   /* 暗影史萊姆：半透明果凍，內核會發光 */
-  let SL=null;const slime=()=>SL||(SL=typeof MONB!=='undefined'?MONB.get(1,'#8a3df0',2,112):GEMB.orb());
+  let SL=null;const slime=()=>SL||(SL=typeof SLIMB!=='undefined'?SLIMB.get('#8a3df0',3,112):GEMB.orb());
   function fit(){
     const a=cs[0],b=cs[N+1];const w=grid.offsetWidth,h=grid.offsetHeight;if(!w||!h)return false;if(w===W&&cv.width)return true;W=w;
     ox=a.offsetLeft+BL;oy=a.offsetTop+BL;sz=a.offsetWidth;st=b.offsetLeft-a.offsetLeft;dpr=Math.min(2,window.devicePixelRatio||1);
