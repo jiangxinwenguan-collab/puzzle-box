@@ -244,10 +244,10 @@ const shelf={id:'shelf',wing:'alchemy',name:'藥櫃三同歸位',color:'#d6b26e'
     const G=shGen(n),S=G.S;let plan=G.sol?G.sol.slice():null,s=shClone(G.s),hist=[],hints=0,won=false,mv=0,sel=null,combo=0,lastClr=0;const rows=Math.ceil(S/3),SW=128,SH=124;
     const X=j=>6+(j%3)*(SW+4),Y=j=>8+Math.floor(j/3)*(SH+8);
     let t='';for(let j=0;j<S;j++){const x=X(j),y=Y(j);t+=`<g transform="translate(${x} ${y})"><rect width="${SW}" height="${SH}" rx="12" fill="#3a2414" stroke="#d6b26e" stroke-width="3"/><rect x="6" y="6" width="${SW-12}" height="44" rx="8" fill="#24160c"/><rect x="6" y="54" width="${SW-12}" height="62" rx="8" fill="#5a3a20"/><rect x="4" y="${SH-12}" width="${SW-8}" height="8" rx="3" fill="#8a6038"/></g>`}
-    t+='<g id="it"></g>';
+    t+='<rect id="dc" width="'+SW+'" height="'+SH+'" rx="12" fill="#ffd16618" stroke="#ffd166" stroke-width="4" opacity="0" style="pointer-events:none"/><g id="it"></g><g id="dg" style="pointer-events:none"></g>';
     el.innerHTML=`<svg class="board" viewBox="-4 -4 ${3*SW+16} ${rows*(SH+8)+14}" preserveAspectRatio="xMidYMid meet">${t}</svg>`;
     const svg=el.firstChild,q$=x=>svg.querySelector(x),SX=(j,k)=>X(j)+24+k*40;
-    function draw(){let o='';s.forEach((L,j)=>{const y=Y(j);
+    function draw(){if(drag)endDrag();let o='';s.forEach((L,j)=>{const y=Y(j);
         if(L[1])L[1].forEach((v,k)=>{if(v>=0)o+=`<g transform="translate(${SX(j,k)} ${y+30})" opacity=".42">${algIcon(v,.72)}</g>`});
         if(L.length>2)o+=`<text x="${X(j)+SW-12}" y="${y+22}" text-anchor="end" font-size="13" font-weight="900" fill="#d6b26e" font-family="system-ui">+${L.length-1}</text>`;
         L[0].forEach((v,k)=>{const on=sel&&sel[0]===j&&sel[1]===k;o+=`<g data-s="${j},${k}" transform="translate(${SX(j,k)} ${y+86-(on?8:0)})" style="cursor:pointer"><rect x="-19" y="-28" width="38" height="58" fill="#0000"/>${v>=0?`${on?'<circle r="22" fill="#ffd16655"/>':''}<ellipse cy="22" rx="14" ry="4" fill="#0006"/>${algIcon(v,1.05)}`:'<circle r="4" fill="#ffffff14"/>'}</g>`})});
@@ -257,14 +257,27 @@ const shelf={id:'shelf',wing:'alchemy',name:'藥櫃三同歸位',color:'#d6b26e'
     function move(a,ia,b,ib){if(s[a][0][ia]<0||s[b][0][ib]>=0||a===b&&ia===ib)return false;if(plan&&plan.length&&plan[0][1]===a&&plan[0][2]===ia&&plan[0][3]===b&&plan[0][4]===ib)plan.shift();else plan=null;hist.push(shClone(s));const v=s[a][0][ia];s[b][0][ib]=v;s[a][0][ia]=-1;mv++;
       const c=shFix(s,b);shFix(s,a);beep(c?990:520,.06);if(c){const now=performance.now();combo=now-lastClr<4000?combo+1:1;lastClr=now;JOY.sparkAt(svg,X(b)+SW/2,Y(b)+80,ALGC[v%12],combo);if(combo>=3)JOY.pop(`連續收納 ×${combo}`,'#d6b26e')}
       sel=null;check();return true}
+    /* 拖移：手指移動超過 6px 就把材料拿起來跟著手指走，放開才決定落點 */
     let drag=null;
-    svg.addEventListener('pointerdown',e=>{if(won)return;const g=e.target.closest&&e.target.closest('[data-s]');if(!g)return;e.preventDefault();const [j,k]=g.dataset.s.split(',').map(Number);
-      if(s[j][0][k]<0){if(sel){move(sel[0],sel[1],j,k)}return}drag={j,k,sx:e.clientX,sy:e.clientY};try{svg.setPointerCapture(e.pointerId)}catch(_){}});
-    svg.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;if(won)return;
-      if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<10){sel=sel&&sel[0]===d.j&&sel[1]===d.k?null:[d.j,d.k];beep(600,.04);draw();return}
-      const tg=document.elementFromPoint(e.clientX,e.clientY),g=tg&&tg.closest&&tg.closest('[data-s]');if(!g){draw();return}const [j,k]=g.dataset.s.split(',').map(Number);
-      if(s[j][0][k]>=0){const ib=s[j][0].indexOf(-1);if(ib<0){beep(180,.06);return}move(d.j,d.k,j,ib)}else move(d.j,d.k,j,k)});
-    svg.addEventListener('pointercancel',()=>drag=null);
+    const node=(j,k)=>q$(`[data-s="${j},${k}"]`);
+    function endDrag(){const d=drag;drag=null;if(d&&d.g)d.g.remove();if(d&&d.on&&d.src)d.src.style.opacity='';q$('#dc').setAttribute('opacity',0)}
+    /* 手指在哪一櫃、最靠近哪個空位；放不進去回傳 null */
+    function dropAt(v,d){for(let j=0;j<S;j++){if(v.x<X(j)-2||v.x>X(j)+SW+2||v.y<Y(j)-4||v.y>Y(j)+SH+4)continue;
+        const k=Math.max(0,Math.min(2,Math.round((v.x-X(j)-24)/40))),F=s[j][0];if(F[k]<0)return[j,k];if(j===d.j)return null;const ib=F.indexOf(-1);return ib<0?null:[j,ib]}return null}
+    function flyBack(d){const src=node(d.j,d.k),g=d.g;if(!src||!g)return;src.style.opacity='0';q$('#dg').appendChild(g);g.style.transition='transform .16s ease-out';g.getBoundingClientRect();
+      g.style.transform=`translate(${SX(d.j,d.k)}px,${Y(d.j)+86}px)`;setTimeout(()=>{g.remove();src.style.opacity=''},170)}
+    svg.addEventListener('pointerdown',e=>{if(won||drag)return;const g=e.target.closest&&e.target.closest('[data-s]');if(!g)return;e.preventDefault();const [j,k]=g.dataset.s.split(',').map(Number);
+      if(s[j][0][k]<0){if(sel){move(sel[0],sel[1],j,k)}return}const v=svgPt(svg,e);
+      drag={j,k,id:e.pointerId,sx:e.clientX,sy:e.clientY,ox:SX(j,k)-v.x,oy:Y(j)+86-v.y-(e.pointerType==='touch'?16:0),src:g,on:false,g:null};try{svg.setPointerCapture(e.pointerId)}catch(_){}});
+    svg.addEventListener('pointermove',e=>{const d=drag;if(!d||e.pointerId!==d.id)return;
+      if(!d.on){if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<6)return;d.on=true;sel=null;d.src.style.opacity='0';
+        d.g=document.createElementNS('http://www.w3.org/2000/svg','g');d.g.innerHTML=`<ellipse cy="26" rx="15" ry="4" fill="#0005"/>${algIcon(s[d.j][0][d.k],1.3)}`;q$('#dg').appendChild(d.g)}
+      const v=svgPt(svg,e),to=dropAt(v,d),dc=q$('#dc');d.g.style.transform=`translate(${v.x+d.ox}px,${v.y+d.oy}px)`;
+      if(to&&to[0]!==d.j){dc.setAttribute('x',X(to[0]));dc.setAttribute('y',Y(to[0]));dc.setAttribute('opacity',1)}else dc.setAttribute('opacity',0)});
+    svg.addEventListener('pointerup',e=>{const d=drag;if(!d||e.pointerId!==d.id)return;endDrag();if(won)return;
+      if(!d.on){sel=sel&&sel[0]===d.j&&sel[1]===d.k?null:[d.j,d.k];beep(600,.04);draw();return}
+      const to=dropAt(svgPt(svg,e),d);if(to&&move(d.j,d.k,to[0],to[1]))return;beep(180,.06);draw();flyBack(d)});
+    svg.addEventListener('pointercancel',e=>{const d=drag;if(!d||e.pointerId!==d.id)return;endDrag();draw();if(d.on)flyBack(d)});
     const solve1=()=>{if(!plan||!plan.length)plan=shSolve(s,40000);if(plan&&plan.length)return plan[0];const m=shMoves(s);return m[0]||null};
     draw();
     return{undo(){if(won||!hist.length)return;s=hist.pop();plan=null;sel=null;mv++;beep(380);draw()},

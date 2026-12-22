@@ -192,10 +192,14 @@ const MEK={soldier:{n:'劍士',h:1,sp:30,d:1,rw:2,col:'#9fb4d0',R:12},scout:{n:'
   boss:{n:'勇者',h:14,sp:13,d:5,rw:30,col:'#ff4d6d',R:24}};
 const mkLoad=()=>{let s=null;try{s=JSON.parse(localStorage.getItem(MKEY))}catch(e){}if(!s||typeof s!=='object')s={};if(!(s.cr>=0))s.cr=0;if(!Array.isArray(s.u)||s.u.length!==6)s.u=[0,0,0,0,0,0];return s};
 const mkSave=s=>{try{localStorage.setItem(MKEY,JSON.stringify(s))}catch(e){}};
-const mkCost=lv=>10+lv*8;
+const mkCost=lv=>10+lv*8,MKUP=30;
+/* 難度階梯 [關卡序號, 難度]：前 20 關照舊，之後照自動試玩的勝率校正（強化跟著練，上限 30 級約第 280 關全滿）：
+   第 100 關約 90%、200 關 75%、300 關 60%、400 關 45%、500 關 30% */
+const MKAE=[[0,0],[19,19],[49,36],[99,73],[149,88],[174,95],[199,102],[249,156],[299,190],[349,199],[399,213],[499,231]];
+const mkAE=n=>{let i=1;while(i<MKAE.length-1&&n>MKAE[i][0])i++;const [a,x]=MKAE[i-1],[b,y]=MKAE[i];return x+(y-x)*(n-a)/(b-a)};
 const MWALL=352,mkCell=i=>[40+(i%5)*80,438+Math.floor(i/5)*56];
 function mkCore(n,sv,R){
-  R=R||Math.random;const nE=AE(n),nQ=Math.min(nE,110),u=sv.u,W=Math.min(12,5+Math.floor(nE/10)),cells=Array(15).fill(null);
+  R=R||Math.random;const nE=mkAE(n),nQ=Math.min(nE,110),u=sv.u,W=Math.min(12,5+Math.floor(nE/10)),cells=Array(15).fill(null);
   const unit=w=>(4+2.4*w)*(1+nE*.085+nQ*nQ*.0007);
   const G={n,W,wave:0,phase:'prep',cells,E:[],P:[],Z:[],souls:45+u[5]*10,cost:8,hp:20+u[5]*4,mhp:20+u[5]*4,rage:0,rageN:24,b:{},offer:null,rest:0,spawn:[],st:0,gap:1,kills:0,ev:[],sum:0,pu:[0,0,0,0,0]};
   /* 原作的局內強化：花魂讓某一種魔物整族變強（最多 5 級，每級 +25%） */
@@ -229,7 +233,7 @@ function mkCore(n,sv,R){
     if(G.phase==='rest'){if((G.rest-=dt)<=0)startWave()}
     /* v21 企劃②：城牆隕石法陣（第 3 章起）每 8 秒自動轟炸最前面的冒險者 */
     if(n>=20&&G.phase==='fight'){G.mt=(G.mt||8)-dt;if(G.mt<=0){G.mt=8;let f=null;for(const e of G.E)if(!e.dead&&e.y>40&&(!f||e.y>f.y))f=e;if(f){ev('boom',f.x,f.y,'',MT[0].col,56);for(const e of G.E)if(!e.dead&&Math.hypot(e.x-f.x,e.y-f.y)<56)hit(e,e.kind==='boss'?e.mhp*.06:e.mhp*.22,'#ff8a3c');ev('txt',f.x,f.y-30,'隕石法陣','#ff8a3c')}}}
-    else if(G.phase==='fight'){if(G.spawn.length&&(G.st-=dt)<=0){const k=G.spawn.pop(),K=MEK[k],lane=Math.floor(R()*5),h=K.h*unit(G.wave+1)*(k==='boss'?1+G.W*.12:1);
+    if(G.phase==='fight'){if(G.spawn.length&&(G.st-=dt)<=0){const k=G.spawn.pop(),K=MEK[k],lane=Math.floor(R()*5),h=K.h*unit(G.wave+1)*(k==='boss'?1+G.W*.12:1);
         G.E.push({kind:k,x:40+lane*80+(R()-.5)*22,y:-20,hp:h,mhp:h,sp:K.sp*(1+nE*.004),d:K.d,rw:K.rw+Math.floor(G.wave/2),R:K.R,col:K.col,slow:0,sf:1,ch:0,atk:false,ph:R()*6});G.st=k==='boss'?2:G.gap}
       if(!G.spawn.length&&!G.E.length){G.wave++;
         if(G.wave>=W){G.phase='end';G.win=true}
@@ -317,7 +321,7 @@ const mmk={id:'mmk',cat:'act',name:'魔物合成堡',color:'#ff7a5c',desc:'你�
     const A=arena(el,{
       down(x,y){if(G.phase==='prep'||G.phase==='bless')return;const i=cellAt(x,y);if(i>=0&&G.cells[i])drag={i}},
       up(x,y){
-        if(G.phase==='prep'){for(let k=0;k<6;k++)if(inR(x,y,upR(k))){const L=sv.u[k];if(L<10&&sv.cr>=mkCost(L)){sv.cr-=mkCost(L);sv.u[k]++;mkSave(sv);const r=upR(k);PX.burst(r[0]+r[2]/2,r[1]+30,'#b388ff',14,140,3);beep(880,.1)}else beep(200,.08)}
+        if(G.phase==='prep'){for(let k=0;k<6;k++)if(inR(x,y,upR(k))){const L=sv.u[k];if(L<MKUP&&sv.cr>=mkCost(L)){sv.cr-=mkCost(L);sv.u[k]++;mkSave(sv);const r=upR(k);PX.burst(r[0]+r[2]/2,r[1]+30,'#b388ff',14,140,3);beep(880,.1)}else beep(200,.08)}
           if(inR(x,y,goR)){G.souls=45+sv.u[5]*10;G.hp=G.mhp=20+sv.u[5]*4;G.go();beep(520,.1)}return}
         if(G.phase==='bless'){for(let k=0;k<3;k++)if(inR(x,y,blR(k))){G.choose(k);beep(990,.12);const r=blR(k);PX.burst(r[0]+58,r[1]+80,'#ffd166',18,180,3)}return}
         if(drag){const j=cellAt(x,y),i=drag.i;drag=null;if(j>=0&&j!==i){const r=G.move(i,j);beep(r===2?880:440,r===2?.14:.05)}return}
@@ -373,10 +377,10 @@ const mmk={id:'mmk',cat:'act',name:'魔物合成堡',color:'#ff7a5c',desc:'你�
         if(G.phase==='rest'&&G.rest>0&&!banner)D.tx(c,`下一波 ${Math.ceil(G.rest)}`,200,320,16,'#ffffffaa');
         c.restore();
         if(G.phase==='prep'){c.fillStyle='#05030ae6';c.fillRect(0,0,400,640);D.tx(c,'出戰準備・強化魔物',200,74,22,'#fff');SP.gem(c,166,112,9,'#b388ff');D.tx(c,`水晶 ${sv.cr}`,180,113,17,'#c9b8ff','left');
-          for(let k=0;k<6;k++){const [x,y,w,h]=upR(k),L=sv.u[k],ok=L<10&&sv.cr>=mkCost(L);SP.card(c,x,y,w,h,k<5?MT[k].col:'#6e5f86',{art:false});
+          for(let k=0;k<6;k++){const [x,y,w,h]=upR(k),L=sv.u[k],ok=L<MKUP&&sv.cr>=mkCost(L);SP.card(c,x,y,w,h,k<5?MT[k].col:'#6e5f86',{art:false});
             if(k<5)mkMon(c,k,Math.min(5,1+Math.floor(L/2)),x+34,y+44,tm,0);else{bricks(c,x+12,y+26,44,30,11,8,'#6e5f86',3);SP.heart(c,x+34,y+24,8,'#ff6f61')}
-            D.tx(c,MUP[k].k,x+66,y+24,14,'#1a1020','left');D.tx(c,`Lv ${L}`,x+66,y+44,13,'#2a1a40','left');D.tx(c,MUP[k].d,x+66,y+62,10,'#2a1a40','left');
-            D.rr(c,x+66,y+70,96,18,9,ok?'#2a1a40':'#00000040');D.tx(c,L>=10?'已滿級':`◆ ${mkCost(L)} 強化`,x+114,y+79,11,ok?'#fff':'#5a4a6a')}
+            D.tx(c,MUP[k].k,x+66,y+24,14,'#1a1020','left');D.tx(c,`Lv ${L} / ${MKUP}`,x+66,y+44,13,'#2a1a40','left');D.tx(c,MUP[k].d,x+66,y+62,10,'#2a1a40','left');
+            D.rr(c,x+66,y+70,96,18,9,ok?'#2a1a40':'#00000040');D.tx(c,L>=MKUP?'已滿級':`◆ ${mkCost(L)} 強化`,x+114,y+79,11,ok?'#fff':'#5a4a6a')}
           D.tx(c,'過關或失敗都能拿到水晶',200,450,12,'#c9b8ffaa');D.btn(c,...goR,'開戰！','#ffd166')}
         if(G.phase==='bless'&&G.offer){c.fillStyle='#05030ad0';c.fillRect(0,0,400,640);D.tx(c,'選一個魔王祝福',200,150,24,'#ffd166');D.tx(c,`已擋下 ${G.wave} 波，下一波更強`,200,180,13,'#c9b8ff');
           G.offer.forEach((o,k)=>{const [x,y,w,h]=blR(k),col=o.t!==undefined?MT[o.t].col:'#b388ff',bob=Math.sin(tm*3+k)*3;SP.card(c,x,y+bob,w,h,col,{ah:80});

@@ -37,6 +37,8 @@ html,body{background:var(--k-bg)!important}
 .gc .pt{border-radius:16px;box-shadow:none}
 .gc b{font-size:14px;font-weight:700}
 .gc small.sb{position:static;display:block;padding:0;background:none;color:var(--k-dim);font-size:12px;font-weight:500}
+/* 名牌：看起來 26px 高，透明邊框把可以按的範圍補到 36px，不會壓到經驗條 */
+.L .bar.avg #mnmchip{min-height:36px!important;padding:0 11px!important;margin-top:-8px;margin-bottom:-8px;border:solid transparent!important;border-width:5px 0!important;background-clip:padding-box!important}
 /* 星軌復興計畫面板 */
 #mhub{margin:22px 16px 0;padding:16px;border-radius:20px;background:var(--k-card);box-shadow:none;color:var(--k-ink)}
 #mhub .hd{min-height:112px!important;padding-right:92px!important;flex-direction:column;align-items:flex-start!important;gap:6px}
@@ -139,6 +141,9 @@ html,body{background:var(--k-bg)!important}
 .hwl i svg,.hwl li.hw-g i svg,.hwl li.hw-w i svg{background:var(--k-card2);color:var(--k-ink)}
 .hwl i small,.hwl li.hw-g i small,.hwl li.hw-w i small{color:var(--k-dim)}
 .vline{color:var(--k-ink)}.vline span b,.vline small{color:var(--k-ink)}.vline small{color:var(--k-dim)}.vline>i b{background:var(--k-ink);opacity:.75}
+/* 沒有訊息時整個藏起來：有瀏海的 iPhone 上只往上推不夠遠，會露出一條空膠囊 */
+#mtoast{visibility:hidden;opacity:0;transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .2s,visibility 0s .35s}
+#mtoast.on{visibility:visible;opacity:1;transition-delay:0s}
 #mtoast{background:var(--k-card2);box-shadow:0 8px 24px #0006}#mtoast small{color:var(--k-dim)}
 /* ---------- 星軌計畫頁、捏角色 ---------- */
 #meta{background:var(--k-bg)}
