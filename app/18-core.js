@@ -1,22 +1,7 @@
 /* ===== v18 星軌奇工坊 ===== */
 .L .who h1 small{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;letter-spacing:.15em;color:#ffd98a;vertical-align:middle;padding:2px 7px;border-radius:99px;box-shadow:0 0 0 1px #ffd98a66 inset}
-.L h3.wh{margin-top:24px}
-.wings{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
-.wg{position:relative;overflow:hidden;min-height:88px;display:flex;flex-direction:column;justify-content:center;padding:12px 12px 14px 84px;border-radius:22px;text-align:left;color:#fff;background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--w1) 70%,#fff2) ,transparent 60%),linear-gradient(160deg,var(--w1),var(--w2));box-shadow:0 0 0 2px #ffd98a88,0 0 0 4px #5a340888,0 10px 22px #0007,0 0 30px -8px var(--wg)}
-.wg::before{content:"";position:absolute;inset:4px;border-radius:18px;border:1px solid #ffffff2a;pointer-events:none}
-.wg::after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:radial-gradient(closest-side,#ffffff30,transparent);pointer-events:none}
-.wg.on{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--wg),0 10px 26px #000a,0 0 36px var(--wg)}
-.wg .isl{position:absolute;left:8px;top:50%;width:68px;height:68px;margin-top:-34px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#ffffff40,#0000 60%),radial-gradient(circle,var(--w2),#000a);box-shadow:0 0 0 2px #ffd98a,0 0 0 4px #5a3408,0 8px 0 -2px #0006,0 0 18px var(--wg);animation:isl 4s ease-in-out infinite alternate}
-.wg:nth-child(2) .isl{animation-delay:-1s}.wg:nth-child(3) .isl{animation-delay:-2s}.wg:nth-child(4) .isl{animation-delay:-3s}
-@keyframes isl{to{transform:translateY(-4px)}}
-.wg .isl svg{width:100%;height:100%;filter:drop-shadow(0 2px 2px #0008)}
-.wg b{display:block;font-size:16px;line-height:1.2;text-shadow:0 2px 0 #0006}
-.wg small{display:block;font-size:11px;color:#ffe9b8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wg>i{display:block;height:5px;margin-top:6px;border-radius:9px;background:#0006;overflow:hidden;position:relative}
-.wg>i::after{content:"";position:absolute;inset:0;width:var(--p);background:linear-gradient(90deg,#ffd98a,var(--wg));border-radius:9px}
 .L h3.wsh{padding-left:12px;position:relative}
 .L h3.wsh::before{content:"";position:absolute;left:0;top:3px;bottom:3px;width:5px;border-radius:4px;background:linear-gradient(var(--w1),#ffd98a)}
-@media (prefers-reduced-motion:reduce){.wg .isl{animation:none}}
 /* 關卡頁：分館色調、章節新機關 */
 #levels[data-w]{background:radial-gradient(90% 40% at 50% -5%,color-mix(in srgb,var(--wc,#3d5cff) 45%,transparent),transparent 70%),linear-gradient(180deg,#161830,#0d0e20)}
 #levels[data-w=observatory]{--wc:#3d5cff}#levels[data-w=alchemy]{--wc:#13a37a}#levels[data-w=clockwork]{--wc:#d98a1a}#levels[data-w=sandbox]{--wc:#c2378a}
@@ -122,21 +107,15 @@ const rankOf=lv=>RANKS[Math.min(RANKS.length-1,Math.floor((lv-1)/4))];
 /* 分館分類：取代原本的益智／動作頁籤（排序仍照使用者自訂） */
 CATS.length=0;CATS.push(['all','全部',g=>true],...WING_IDS.map(w=>[w,WINGS[w].short,g=>g.wing===w]));
 if(tab!=='all'&&!WINGS[tab])tab='all';
-/* 首頁：四大分館浮空島 */
-document.getElementById('tabs').insertAdjacentHTML('beforebegin','<h3 class="wh">星軌天文台 <small>四大分館</small></h3><div class="wings" id="wings"></div>');
 const home0=home;
 home=function(){
   GAMES.forEach(registerWing);
   home0();
   const lv=+$('lvnum').textContent||1;$('sumdone').textContent=rankOf(lv)+'・'+$('sumdone').textContent;
-  document.querySelector('.L .who h1').innerHTML='星軌奇工坊<small>益智合輯</small>';
-  $('wings').innerHTML=WING_IDS.map(w=>{const W=WINGS[w],gs=GAMES.filter(g=>g.wing===w);let st=0,mx=0;gs.forEach(g=>{if(g.endless)return;st+=prog(g).stars;mx+=TOTAL*3});
-    return`<button class="wg${tab===w?' on':''}" data-w="${w}" style="--w1:${W.c1};--w2:${W.c2};--wg:${W.gl}"><span class="isl"><svg viewBox="0 0 76 76" aria-hidden="true">${W.em}</svg></span><b>${W.name}</b><small>${gs.length} 座儀器・★ ${st}</small><i style="--p:${mx?Math.round(st/mx*100):0}%"></i></button>`}).join('');
-  [...$('car').querySelectorAll('.tag')].forEach(t=>{if(t.textContent==='今日推薦')t.textContent='今日星象儀'});
+  document.querySelector('.L .who h1').innerHTML='星軌奇工坊';
+  [...$('car').querySelectorAll('.tag')].forEach(t=>{if(t.textContent==='今日推薦')t.textContent='今天玩這款'});
   if(tab==='all')[...$('cards').querySelectorAll('h3')].forEach((h,k)=>{const w=WING_IDS[k];if(!w)return;h.className='wsh';h.style.setProperty('--w1',WINGS[w].c1);h.firstChild.textContent=WINGS[w].name+' '});
 };
-$('wings').addEventListener('click',e=>{const b=e.target.closest('.wg');if(!b)return;tab=tab===b.dataset.w?'all':b.dataset.w;beep(620,.08);home();$('tabs').scrollIntoView({behavior:'smooth',block:'start'})});
-
 /* 進入遊戲：掛上分館與章節（章節換膚） */
 const WAMB={
   observatory:`<svg class="wd" viewBox="0 0 400 400"><g fill="none" stroke="#9cc8ff" stroke-opacity=".35"><circle cx="200" cy="200" r="180" stroke-width="1.5"/><circle cx="200" cy="200" r="150" stroke-dasharray="2 8" stroke-width="3"/><circle cx="200" cy="200" r="110" stroke-width="1"/>${Array.from({length:24},(_,i)=>{const a=i/24*Math.PI*2;return`<path d="M${200+Math.cos(a)*172} ${200+Math.sin(a)*172}L${200+Math.cos(a)*186} ${200+Math.sin(a)*186}"/>`}).join('')}<path d="M200 20V380M20 200H380" stroke-dasharray="4 10"/><path d="M80 120L150 90L210 130L290 100L330 160" stroke="#fff" stroke-opacity=".5"/></g><g fill="#fff">${[[80,120],[150,90],[210,130],[290,100],[330,160]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5"/>`).join('')}</g></svg>`,

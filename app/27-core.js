@@ -418,14 +418,15 @@ const META=(()=>{
   function panel(r){const el=$('orw');if(!el)return;if(!r){el.innerHTML='';return}
     if(r.lose){el.innerHTML=r.before?`<div class="mrl">連鎖 ${r.before} → ${r.after}<small>${hasC('clo11')?'永動擺保護：只扣 1':'失敗會讓連鎖減半，換別款遊戲再接再厲'}</small></div>`:'';if(r.mas)el.innerHTML+=MAS.line(r.mas);return}
     el.innerHTML=`<div class="mrd"><b>✦ 星塵 +${r.dust}</b><small>${r.why.map(esc).join('・')}</small></div>`+(r.mas?MAS.line(r.mas):'')+
-      (r.res?`<div class="mres">四館共鳴！四個分館都過關了，進度重新開始</div>`:'')+(r.res?'':rgBar(rgInfo(),r.rg&&r.rg.first))+
-      `<div class="mrc">${Array.from({length:Math.min(10,Math.max(4,r.chain))},(_,i)=>`<i class="${i<r.chain?'on':''}"></i>`).join('')}<span>連鎖 ${r.chain}${r.chain>=chainCap()?'（已達上限）':''}・下一款換不同遊戲 +1</span></div>`+
+      (r.res?`<div class="mres">四館共鳴！四個分館都過關了，進度重新開始</div>`:'')+
       (r.drops.length?`<div class="mdr">${r.drops.map(cuChip).join('')}</div>`:'')+(r.sz&&r.sz.length?`<div class="mdr">${r.sz.map(szChip).join('')}</div>`:'')+(actL().length?`<div class="mq" style="--tc:#ffd166">🧩 有 ${actL().length} 件奇物可以組合或升星<small>到星軌中心「收藏」</small></div>`:'')+
-      (r.pp?`<div class="mq">🎟 星軌通行證 +${r.pp.add}・第 ${r.pp.tier} / 50 階${r.pp.got.length?'・解鎖 '+r.pp.got.map(i=>PRW(i)[1]).join(''):''}</div>`:'')+
       (r.lvu&&r.lvu.length?r.lvu.slice(-2).map(([L,o])=>`<div class="mq">⭐ 升級！Lv ${L}（${lvl().rank}）<small>${o.join('・')}</small></div>`).join(''):'')+
       (r.ft&&r.ft.F?`<div class="mq">${r.ft.F.e} ${esc(r.ft.F.nm)}代幣 ${r.ft.t}${r.ft.got.length?'・得到 '+r.ft.got.join('、'):''}</div>`:'')+
       r.qdone.map(q=>`<div class="mq">委託完成：${esc(q.t)}<small>星塵 +${q.rw}</small></div>`).join('')+
-      r.ach.slice(0,4).map(a=>`<div class="mq ac" style="--tc:${TIER[a.tier][2]}">成就：${esc(a.n)}<small>+${TIER[a.tier][1]} 點</small></div>`).join('');
+      `<details class="mmore"><summary>本場詳情<span>連鎖 ${r.chain}${r.res?'':`・共鳴 ${rgInfo().got.length} / ${WING_IDS.length}`}${r.ach.length?`・成就 +${r.ach.length}`:''}</span></summary>`+(r.res?'':rgBar(rgInfo(),r.rg&&r.rg.first))+
+      `<div class="mrc">${Array.from({length:Math.min(10,Math.max(4,r.chain))},(_,i)=>`<i class="${i<r.chain?'on':''}"></i>`).join('')}<span>連鎖 ${r.chain}${r.chain>=chainCap()?'（已達上限）':''}・下一款換不同遊戲 +1</span></div>`+
+      (r.pp?`<div class="mq">🎟 星軌通行證 +${r.pp.add}・第 ${r.pp.tier} / 50 階${r.pp.got.length?'・解鎖 '+r.pp.got.map(i=>PRW(i)[1]).join(''):''}</div>`:'')+
+      r.ach.slice(0,4).map(a=>`<div class="mq ac" style="--tc:${TIER[a.tier][2]}">成就：${esc(a.n)}<small>+${TIER[a.tier][1]} 點</small></div>`).join('')+'</details>';
     if(r.drops.some(o=>o.rd||o.c.r>=3)||(r.sz||[]).some(o=>o.fin))setTimeout(()=>{try{FX.confetti([RAR[r.drops[0].c.r][1],'#fff','#ffd166'])}catch(e){}},700)}
 
   /* ---------- 排行榜（全球：Firebase；離線：星軌對手） ---------- */
@@ -567,7 +568,7 @@ const META=(()=>{
 </style>`);
   document.body.insertAdjacentHTML('beforeend',`<section id="meta" class="scr"><div class="in top"><button id="mback" class="rb" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="t">星軌復興計畫<small id="msub"></small></div><div class="mv" id="mdust"></div></div><div class="tabs2" id="mtabs"></div><div class="scroll" style="flex:1"><div class="in" id="mbody"></div></div></section><div id="mtoast"></div>`);
   $('op').insertAdjacentHTML('afterend','<div id="orw"></div>');
-  (document.querySelector('h3.wh')||document.getElementById('tabs')).insertAdjacentHTML('beforebegin','<div id="mhub"></div>');
+  document.getElementById('tabs').insertAdjacentHTML('beforebegin','<div id="mhub"></div>');
 
   const consPts=k=>{const r=rng(hsh('cons'+k)),n=5+k%3,p=[];for(let i=0;i<n;i++)p.push([8+r()*64,8+r()*44]);return p};
   function skySvg(full){const cols=4,W=80,H=60;let s='';
@@ -575,17 +576,26 @@ const META=(()=>{
     for(let k=0;k<12;k++){const ox=(k%cols)*W,oy=Math.floor(k/cols)*H,lit=b0+k<M.stage,nxt=b0+k===M.stage,p=consPts(b0+k);
       s+=`<g transform="translate(${ox} ${oy})" opacity="${lit?1:nxt?.75:.32}"><path d="M${p.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="${lit?'#ffd98a':'#8a80c0'}" stroke-width="${lit?1.6:1}" ${lit?'':'stroke-dasharray="2 3"'}/>${p.map(q=>`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${lit?2.6:1.6}" fill="${lit?'#fff6d0':'#9a90d0'}"/>`).join('')}${full?`<text x="40" y="57" text-anchor="middle" font-size="7.5" font-weight="800" fill="${lit?'#ffd166':nxt?'#e6dcff':'#8a80c0'}">${b0+k+1}・${CONS[b0+k].replace(/^..・/,'')}</text>`:''}</g>`}
     return`<svg class="msky" viewBox="0 0 320 180">${s}</svg>`}
+  let hubOpen=false;/* 首頁只露重點，細節收在「今日進度」裡 */
   function hub(){const el=$('mhub');if(!el)return;GAMES.forEach(registerWing);quests();buildAch();szCheck();annGift();const om=omen(),og=GAMES.find(g=>g.id===om.g),k=M.stage+1,Q=M.q;
+    const HB=[['main',canRestore()?'可修復':'主線','<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',canRestore()],
+      ['quest','委託','<path d="M9 4h6v3H9zM7 5.5H5V21h14V5.5h-2M9 12h6M9 16h4"/>'],
+      ['col',actL().length?'可升級 '+actL().length:'收藏','<path d="M12 3l8 6-8 12L4 9zM4 9h16"/>',actL().length],
+      ['season','季節','<rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>'],
+      ['ach','成就','<circle cx="12" cy="9" r="5.5"/><path d="M8.7 13.6L7.5 21l4.5-2.4 4.5 2.4-1.2-7.4"/>'],
+      ['lb','排行','<path d="M5 20v-7M12 20V5M19 20v-10"/>']];
     const ch=M.ch,live=Date.now()-ch.t<45*60e3&&ch.c;
     el.innerHTML=`<div class="hd"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" fill="#120c34" stroke="#ffd98a" stroke-width="3"/>${consPts(Math.min(11,M.stage)).map((q,i,a)=>`${i?`<line x1="${(a[i-1][0]/80*56+12).toFixed(1)}" y1="${(a[i-1][1]/60*46+17).toFixed(1)}" x2="${(q[0]/80*56+12).toFixed(1)}" y2="${(q[1]/60*46+17).toFixed(1)}" stroke="#ffd98a" stroke-width="1.5"/>`:''}<circle cx="${(q[0]/80*56+12).toFixed(1)}" cy="${(q[1]/60*46+17).toFixed(1)}" r="2.6" fill="#fff6d0"/>`).join('')}</svg>
       <div class="mt"><b>星軌復興計畫</b><span>${M.stage>=MAXS?'天文台全部修復！可以重啟星域':`天文台 ${M.stage} / ${MAXS} 階${M.reb?`（第 ${M.reb+1} 輪）`:''}・下一座：${CONS[M.stage]}`}</span></div><div class="dz">✦ ${Math.floor(M.dust)}<small>星塵</small></div></div>
-      ${M.stage<MAXS?`<div class="mbars">${WS().map(w=>{const W=WINGS[w],e=M.wE[w]||0;return`<div style="--c1:${W.c1};--c3:${W.gl}">${W.short} ${Math.floor(e)} / ${stE(k)}<i><b style="width:${Math.min(100,e/stE(k)*100).toFixed(1)}%"></b></i></div>`}).join('')}</div>`:''}
-      <div class="mchips"><span>🔗 連鎖 <b>${live?ch.c:0}</b></span><span>今日閃耀 <b>${WINGS[om.w].short}</b></span><span>流星 <b>${og?esc(og.name):''}</b></span><span>⭐ Lv <b>${lvl().L}</b> ${lvl().rank}</span><span>🗓 ${SZ().nm} <b>剩 ${SZ().left} 天</b></span><span>🎟 通行證 <b>${passTier(M.sz.pt|0)}/50</b></span><span>📣 <b>${evt().nm}</b></span>${fest()?`<span>${fest().e} <b>${esc(fest().nm)}</b></span>`:''}</div>
-      ${rgBar(rgInfo(),!M.ch.intro)}
       ${lgCan()?`<button class="mlg" id="mlg">🎁 領取登入禮・第 ${(M.lg.n|0)%7+1} 天：${LGR[(M.lg.n|0)%7][0]}</button>`:''}
+      <div class="mbtn">${HB.map(([t,n,p,hot])=>`<button data-t="${t}" class="${hot?'hot':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>${n}</button>`).join('')}</div>
+      <details class="mmore" ${hubOpen?'open':''}><summary>今日進度<span>委託 ${Q.list.filter(q=>q.ok).length} / ${Q.list.length}・共鳴 ${rgInfo().got.length} / ${WING_IDS.length}</span></summary>
       <div class="mql">${[...Q.list,Q.week].map((q,i)=>`<div class="${q.ok?'ok':''}"><span>${i===Q.list.length?'【週】':''}${esc(q.t)}</span><i><b style="width:${(q.p/q.goal*100).toFixed(0)}%"></b></i></div>`).join('')}${window.MAS?MAS.hubRow():''}</div>
-      <div class="mbtn"><button data-t="main" class="${canRestore()?'hot':''}"><i>🔭</i>${canRestore()?'可修復！':'主線'}</button><button data-t="quest"><i>📜</i>委託</button><button data-t="col" class="${actL().length?'hot':''}"><i>${actL().length?'🧩':'🎁'}</i>${actL().length?'可升級 '+actL().length:'收藏 '+owned()}</button><button data-t="season"><i>🗓</i>季節</button><button data-t="ach"><i>🏅</i>成就</button><button data-t="lb"><i>🏆</i>排行</button></div>`}
-  $('mhub').addEventListener('click',e=>{const lb=e.target.closest('#mlg');if(lb){lgClaim();hub();return}const b=e.target.closest('[data-t]');open(b?b.dataset.t:'main')});
+      ${rgBar(rgInfo(),!M.ch.intro)}
+      ${M.stage<MAXS?`<div class="mbars">${WS().map(w=>{const W=WINGS[w],e=M.wE[w]||0;return`<div style="--c1:${W.c1};--c3:${W.gl}">${W.short} ${Math.floor(e)} / ${stE(k)}<i><b style="width:${Math.min(100,e/stE(k)*100).toFixed(1)}%"></b></i></div>`}).join('')}</div>`:''}
+      <div class="mchips"><span>🔗 連鎖 <b>${live?ch.c:0}</b></span><span>今日閃耀 <b>${WINGS[om.w].short}</b></span><span>流星 <b>${og?esc(og.name):''}</b></span><span>⭐ Lv <b>${lvl().L}</b> ${lvl().rank}</span><span>🗓 ${SZ().nm} <b>剩 ${SZ().left} 天</b></span><span>🎟 通行證 <b>${passTier(M.sz.pt|0)}/50</b></span><span>📣 <b>${evt().nm}</b></span>${fest()?`<span>${fest().e} <b>${esc(fest().nm)}</b></span>`:''}</div></details>`;
+    const dt=el.querySelector('.mmore');dt.ontoggle=()=>{hubOpen=dt.open}}
+  $('mhub').addEventListener('click',e=>{if(e.target.closest('.mmore')&&!e.target.closest('button,[data-t]'))return;const lb=e.target.closest('#mlg');if(lb){lgClaim();hub();return}const b=e.target.closest('button[data-t],.mql [data-t]');open(b?b.dataset.t:'main')});
 
   /* ---------- 介面：星軌中心 ---------- */
   const TABS=[['main','主線'],['quest','委託'],['col','收藏'],['season','季節'],['ach','成就'],['lb','排行榜']];

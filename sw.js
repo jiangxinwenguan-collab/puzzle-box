@@ -1,13 +1,13 @@
 const C='puzzlebox-v101';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"58e258e2038c",
+/*FILES*/const FILES={"index.html":"c26fbd84a241",
  "net.js":"3884d40dd3c5",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
  "icon-192.png":"ec261cefa90c",
  "icon-512.png":"beb2aeb4c3b8",
- "app/01-light-blocks-water.js":"3bba7f479df2",
+ "app/01-light-blocks-water.js":"31636c6c2b1b",
  "app/02-knot-match-merge-etc.js":"3d85f60f79ef",
  "app/03-crowd.js":"002a2ba06d90",
  "app/04-hole.js":"8d0df5b2952a",
@@ -22,10 +22,10 @@ const C='puzzlebox-v101';
  "app/13-mine-link-tiles-etc.js":"607c6c755d20",
  "app/14-bus-hexa-mmk-etc.js":"c535eda02c87",
  "app/15-serpent-lord.js":"6858b888518a",
- "app/16-ballx.js":"daeaab7d6f5d",
+ "app/16-ballx.js":"c6058a3f0eab",
  "app/17-core.js":"2e3dd725d158",
- "app/18-core.js":"619a64c7cabc",
- "app/19-core.js":"90e1e6567295",
+ "app/18-core.js":"7c5620c251da",
+ "app/19-core.js":"678696256999",
  "app/20-jinnang.js":"e8890c04f022",
  "app/21-brawl.js":"16664ab5a222",
  "app/22-crown-nono-arrow-etc.js":"ac319cf94c84",
@@ -33,8 +33,8 @@ const C='puzzlebox-v101';
  "app/24-pixshot-sand-bubble-etc.js":"0afe7ab72a0c",
  "app/25-rail-fab-pin.js":"c2e5de8b3a7b",
  "app/26-ring-fly-roll-etc.js":"3635bb37591b",
- "app/27-core.js":"39a9a5b503a7",
- "app/28-core.js":"044e18f946aa",
+ "app/27-core.js":"50619ecc4b13",
+ "app/28-core.js":"4c09dc325a7f",
  "app/28y-mastery.js":"805ce2061db7",
  "app/28z-avatar-acts.js":"3bac3ef545eb",
  "app/29-core.js":"849f38ca91e2",
@@ -43,6 +43,7 @@ const C='puzzlebox-v101';
  "app/29z-avatar-body.js":"cb82765bbbd0",
  "app/29zx-avatar-acc.js":"ae8711a0d7c9",
  "app/29zz-avatar-engine.js":"582dd916d2e3",
+ "app/29zzz-clean-ui.js":"886d8ed0ed6e",
  "app/30-share-url.js":"1c9facdc51ee"};/*FILES_END*/
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12);
 const sum=async buf=>hex(await crypto.subtle.digest('SHA-256',buf));
