@@ -327,7 +327,7 @@ const KIND={
   shoot:()=>({x:Math.random()*300+80,y:Math.random()*200,vx:-260,vy:120,s:2,c:'#fff',ph:0,shoot:1,l:.9})
 };
 const AMC={crowd:{leaf:4,mote:8},draft:{mote:10,ember:4},gears:{ember:6,mote:6},bag:{ember:12},blast:{mote:8,shoot:.15},bounce:{mote:10},conveyor:{mote:10},hexdef:{leaf:6,fly:8},
-  plane:{cloud:4,mote:6},archery:{fly:10,shoot:.2},kings:{ember:14,mote:6},slide:{leaf:6,mote:6},survivor:{},paint:{mote:10},hole:{mote:10},drip:{drop:14,mote:10},mmk:{ember:12,mote:6},lord:{mote:10,leaf:3},ballx:{mote:12},jinnang:{leaf:5,mote:8},brawl:{mote:4}};
+  plane:{cloud:4,mote:6},archery:{fly:10,shoot:.2},kings:{ember:14,mote:6},slide:{leaf:6,mote:6},survivor:{},paint:{mote:10},hole:{mote:10},drip:{drop:14,mote:10},mmk:{ember:12,mote:6},lord:{mote:10,leaf:3},ballx:{mote:12},jinnang:{leaf:5,mote:8},brawl:{mote:4}};window.AMCT=AMC;
 let AP=[];
 function ambient(c,dt){
   if(amId!==CURID){amId=CURID;AP=[];amT=0}const cfg=AMC[CURID]||{mote:10};amT+=dt;

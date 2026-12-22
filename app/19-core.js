@@ -249,7 +249,7 @@ const LUX=(()=>{
     s+=`<rect width="200" height="250" fill="url(#qb)"/><ellipse cx="${f(40+R()*120)}" cy="${f(60+R()*80)}" rx="90" ry="50" fill="${g.color}" opacity=".22" transform="rotate(${f(R()*60-30)} 100 125)"/><ellipse cx="${f(R()*200)}" cy="${f(150+R()*80)}" rx="70" ry="40" fill="${W.gl}" opacity=".14"/>`;
     for(let i=0;i<26;i++){const x=R()*200,y=R()*250,r=R();s+=r>.85?sp(x,y,2+r*2,'#fff'):`<circle cx="${f(x)}" cy="${f(y)}" r="${f(.5+r)}" fill="#fff" opacity="${f(.3+r*.6)}"/>`}
     s+=BG[g.wing](R,W);
-    s+=SC[g.id]?SC[g.id](g):medal(g);
+    s+=SC[g.id]?SC[g.id](g):g.poster?g.poster({glow,orb,sp,tile,tx,plate,gear,person,car,mon,hero,card,rivet}):medal(g);
     s+='</svg>';
     return cache[g.id]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)}
   return{poster,gear,gearP,rivet,DEFS,sp,orb,tube}
