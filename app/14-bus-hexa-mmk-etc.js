@@ -193,8 +193,10 @@ const MEK={soldier:{n:'劍士',h:1,sp:30,d:1,rw:2,col:'#9fb4d0',R:12},scout:{n:'
 const mkLoad=()=>{let s=null;try{s=JSON.parse(localStorage.getItem(MKEY))}catch(e){}if(!s||typeof s!=='object')s={};if(!(s.cr>=0))s.cr=0;if(!Array.isArray(s.u)||s.u.length!==6)s.u=[0,0,0,0,0,0];return s};
 const mkSave=s=>{try{localStorage.setItem(MKEY,JSON.stringify(s))}catch(e){}};
 const mkCost=lv=>10+lv*8,MKUP=30;
-/* 難度階梯：前 20 關照舊，之後放慢爬升，配合強化上限 30 級（約第 280 關才會全滿） */
-const mkAE=n=>n<20?n:n<100?20+(n-20)*.5:n<300?60+(n-100)*.36:132+(n-300)*.15;
+/* 難度階梯 [關卡序號, 難度]：前 20 關照舊，之後照自動試玩的勝率校正（強化跟著練，上限 30 級約第 280 關全滿）：
+   第 100 關約 90%、200 關 75%、300 關 60%、400 關 45%、500 關 30% */
+const MKAE=[[0,0],[19,19],[49,36],[99,73],[149,88],[174,95],[199,102],[249,156],[299,190],[349,199],[399,213],[499,231]];
+const mkAE=n=>{let i=1;while(i<MKAE.length-1&&n>MKAE[i][0])i++;const [a,x]=MKAE[i-1],[b,y]=MKAE[i];return x+(y-x)*(n-a)/(b-a)};
 const MWALL=352,mkCell=i=>[40+(i%5)*80,438+Math.floor(i/5)*56];
 function mkCore(n,sv,R){
   R=R||Math.random;const nE=mkAE(n),nQ=Math.min(nE,110),u=sv.u,W=Math.min(12,5+Math.floor(nE/10)),cells=Array(15).fill(null);
