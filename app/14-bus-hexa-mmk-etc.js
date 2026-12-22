@@ -229,7 +229,7 @@ function mkCore(n,sv,R){
     if(G.phase==='rest'){if((G.rest-=dt)<=0)startWave()}
     /* v21 企劃②：城牆隕石法陣（第 3 章起）每 8 秒自動轟炸最前面的冒險者 */
     if(n>=20&&G.phase==='fight'){G.mt=(G.mt||8)-dt;if(G.mt<=0){G.mt=8;let f=null;for(const e of G.E)if(!e.dead&&e.y>40&&(!f||e.y>f.y))f=e;if(f){ev('boom',f.x,f.y,'',MT[0].col,56);for(const e of G.E)if(!e.dead&&Math.hypot(e.x-f.x,e.y-f.y)<56)hit(e,e.kind==='boss'?e.mhp*.06:e.mhp*.22,'#ff8a3c');ev('txt',f.x,f.y-30,'隕石法陣','#ff8a3c')}}}
-    else if(G.phase==='fight'){if(G.spawn.length&&(G.st-=dt)<=0){const k=G.spawn.pop(),K=MEK[k],lane=Math.floor(R()*5),h=K.h*unit(G.wave+1)*(k==='boss'?1+G.W*.12:1);
+    if(G.phase==='fight'){if(G.spawn.length&&(G.st-=dt)<=0){const k=G.spawn.pop(),K=MEK[k],lane=Math.floor(R()*5),h=K.h*unit(G.wave+1)*(k==='boss'?1+G.W*.12:1);
         G.E.push({kind:k,x:40+lane*80+(R()-.5)*22,y:-20,hp:h,mhp:h,sp:K.sp*(1+nE*.004),d:K.d,rw:K.rw+Math.floor(G.wave/2),R:K.R,col:K.col,slow:0,sf:1,ch:0,atk:false,ph:R()*6});G.st=k==='boss'?2:G.gap}
       if(!G.spawn.length&&!G.E.length){G.wave++;
         if(G.wave>=W){G.phase='end';G.win=true}
