@@ -109,7 +109,7 @@ function nnGen(n){const S=n<8?5:n<30?8:n<80?10:n<160?12:15;
     if(giv.length>S*S*.12&&a<40)continue;
     return{S,g,R,C,giv}}}
 const nono={id:'nono',wing:'observatory',name:'星圖數織',color:'#9cc8ff',
-  desc:'照旁邊的數字把格子塗滿，拼出一張星圖。左邊的數字是那一橫列「連續塗色的格子各有幾格」，上面的數字是那一直行的，順序就是由左到右、由上到下，每段之間至少隔一格空白。切換「✕」模式可以標記確定空白的格子。每一格都要自己一個一個點，不會自動打叉也不能拖曳。塗錯或標錯會扣一顆心，三顆心用完就失敗。',
+  desc:'照旁邊的數字把格子塗滿，拼出一張星圖。左邊的數字是那一橫列「連續塗色的格子各有幾格」，上面的數字是那一直行的，順序就是由左到右、由上到下，每段之間至少隔一格空白。切換「✕」模式可以標記確定空白的格子。可以點一格，也可以按住往橫或直拉一整排；不會自動打叉，空白要自己標。塗錯或標錯會扣一顆心，三顆心用完就失敗。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#0e1a36"/><g fill="#9cc8ff"><rect x="26" y="26" width="12" height="12" rx="2"/><rect x="40" y="26" width="12" height="12" rx="2"/><rect x="40" y="40" width="12" height="12" rx="2"/><rect x="54" y="40" width="12" height="12" rx="2"/><rect x="26" y="54" width="12" height="12" rx="2"/></g><g font-size="10" font-weight="800" fill="#ffd166" font-family="system-ui" text-anchor="middle"><text x="16" y="36">2</text><text x="16" y="50">2</text><text x="16" y="64">1</text><text x="32" y="20">1</text><text x="46" y="20">2</text><text x="60" y="20">1</text></g>',
   start(n,el,ui){
     const {S,g:sol,R,C,giv}=nnGen(n),Z=40,FS=15;let st=new Array(S*S).fill(0),hist=[],hints=0,won=false,lives=3,mode=1;
@@ -147,7 +147,13 @@ const nono={id:'nono',wing:'observatory',name:'星圖數織',color:'#9cc8ff',
       if(mode===1){if(sol[i]){st[i]=1;beep(520+Math.random()*120,.04);return 1}st[i]=3}
       else{if(!sol[i]){st[i]=2;beep(400,.03);return 1}st[i]=4}
       lives--;beep(160,.2,'sine',.06);const st2=el.closest('#stage')||el;st2.classList.remove('shake');void st2.offsetWidth;st2.classList.add('shake');return -1}
-    svg.addEventListener('pointerdown',e=>{if(won)return;const i=cellAt(e);if(i<0)return;e.preventDefault();hist.push(st.slice());if(act(i)===0)hist.pop();check()});
+    let drag=null;
+    svg.addEventListener('pointerdown',e=>{if(won)return;const i=cellAt(e);if(i<0)return;e.preventDefault();hist.push(st.slice());drag={i0:i,ax:-1,stop:false};const r=act(i);if(r===0)hist.pop();if(r<0)drag.stop=true;check();try{svg.setPointerCapture(e.pointerId)}catch(_){}});
+    svg.addEventListener('pointermove',e=>{if(!drag||drag.stop||won)return;const j=cellAt(e);if(j<0)return;const x0=drag.i0%S,y0=(drag.i0/S)|0,x=j%S,y=(j/S)|0;
+      if(drag.ax<0){if(x!==x0)drag.ax=0;else if(y!==y0)drag.ax=1;else return}
+      const a=drag.ax===0?Math.min(x0,x):Math.min(y0,y),b=drag.ax===0?Math.max(x0,x):Math.max(y0,y);
+      for(let k=a;k<=b;k++){const c=drag.ax===0?y0*S+k:k*S+x0;if(act(c)<0){drag.stop=true;break}}check()});
+    const up=()=>{drag=null};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
     function reveal(i){st[i]=sol[i]?1:2}
     function deduce(){const k=st.map(v=>isF(v)?1:isX(v)?0:-1);
       for(let y=0;y<S;y++){const row=k.slice(y*S,y*S+S),o=nnLine(R[y],row);if(o)for(let x=0;x<S;x++)if(row[x]<0&&o[x]>=0)return y*S+x}
