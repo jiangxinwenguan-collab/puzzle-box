@@ -61,6 +61,9 @@ const HOWTO=(()=>{
   const b=document.createElement('button');b.id='help';b.className='rb';b.setAttribute('aria-label','怎麼玩');b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 9a3 3 0 115.2 2c-1.2 1-2.4 1.6-2.4 3.2"/><path d="M12 18.2v.3"/></svg>';
   b.onclick=()=>open(curG);$('reset').parentNode.insertBefore(b,$('reset'));
   const pb=document.createElement('button');pb.className='pzb';pb.textContent='怎麼玩';pb.onclick=()=>{setPause(false);open(curG)};$('pzbk').after(pb);
+  /* 遊戲上方列只留重來、暫停；說明和音效都收進暫停選單 */
+  const sb=document.createElement('button');sb.className='pzb';const st=()=>sb.textContent=muted?'音效：關':'音效：開';sb.onclick=()=>{$('snd').onclick();st()};st();pb.after(sb);
+  const SP=setPause;setPause=function(v){SP(v);st()};
   /* 選關頁也放一顆「怎麼玩」 */
   const lb=document.createElement('button');lb.id='lvhow';lb.type='button';lb.textContent='？ 怎麼玩';$('lvdesc').after(lb);
   const L=levels;levels=function(g){L(g);lb.onclick=()=>open(g)};
@@ -90,6 +93,7 @@ Object.assign(HOWTO.H,{
   sand:[['d','左右拖動移動方塊，點一下旋轉'],['s','往下快速一滑直接落下'],['g','同色沙從左牆連到右牆就消除，達到次數過關'],['w','沙子堆到最上面就失敗']],
   bubble:[['d','按住拖動瞄準，放開發射，可以靠牆反彈'],['g','3 顆同色相連就消掉，斷開的會掉下來，清光過關'],['w','一直沒消到天花板會下壓，碰到紅線就失敗']]
 });
+Object.assign(HOWTO.H,XK.how);/* v102 新增 42 款的說明（寫在各遊戲檔裡） */
 window.META=META;window.__allG=GAMES;home();
 
 /*V59_START*/

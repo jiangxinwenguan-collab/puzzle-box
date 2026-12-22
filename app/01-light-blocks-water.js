@@ -1,7 +1,7 @@
 {
 const $=id=>document.getElementById(id);
-/* v39：每款 300 關、難度一路往上。lvU：第 60 關以後從 a 線性升到 b（第 n1 關封頂）；AE：動作類的強度等效關卡（60 關後放慢但持續上升） */
-const LVN=300,lvU=(n,a,b,n0=60,n1=299)=>a+(b-a)*Math.max(0,Math.min(1,(n-n0)/(n1-n0))),lvI=(n,a,b,n0,n1)=>Math.round(lvU(n,a,b,n0,n1)),AE=n=>n<60?n:60+(n-60)*.4;
+/* v102：每款 500 關、難度一路往上。lvU：第 60 關以後從 a 線性升到 b（第 n1 關到 b；n1 是預設 299 的，第 300 關起再慢慢多升最多一成）；AE：動作類的強度等效關卡（60 關後放慢、300 關後更慢，但持續上升） */
+const LVN=500,lvU=(n,a,b,n0=60,n1=299)=>a+(b-a)*(Math.max(0,Math.min(1,(n-n0)/(n1-n0)))+(n1===299?.1*Math.max(0,Math.min(1,(n-299)/200)):0)),lvI=(n,a,b,n0,n1)=>Math.round(lvU(n,a,b,n0,n1)),AE=n=>n<60?n:n<300?60+(n-60)*.4:156+(n-300)*.15;
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const pick=(r,a)=>a[Math.floor(r()*a.length)];
 function shuffle(r,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -47,7 +47,7 @@ const FX=(()=>{
   return{
     ripple(x,y,col){if(reduce)return;add({k:'ring',x,y,r:34,col,life:.45,max:.45});for(let i=0;i<5;i++){const a=Math.random()*7,v=1.5+Math.random()*2.5;add({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,s:2.5,col,life:.4,max:.4})}go()},
     burst(x,y,col,n=24){if(reduce)return;for(let i=0;i<n;i++){const a=Math.random()*7,v=2+Math.random()*6;add({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.08,s:2+Math.random()*3,col,life:.8,max:.8})}go()},
-    confetti(cols){if(reduce)return;const W=innerWidth;for(let i=0;i<140;i++){const left=i%2,a=(left?-1:1)*(0.6+Math.random()*0.7);add({k:i%7?'conf':'star',x:left?-10:W+10,y:innerHeight*(0.55+Math.random()*0.3),vx:-Math.sin(a)*(4+Math.random()*6),vy:-(9+Math.random()*8),g:.28,dr:.985,s:7+Math.random()*6,vr:(Math.random()-.5)*.4,rot:Math.random()*6,col:cols[i%cols.length],life:2.6+Math.random(),max:3.4})}go()}
+    confetti(cols){if(reduce)return;const W=innerWidth;for(let i=0;i<56;i++){const left=i%2,a=(left?-1:1)*(0.6+Math.random()*0.7);add({k:i%7?'conf':'star',x:left?-10:W+10,y:innerHeight*(0.55+Math.random()*0.3),vx:-Math.sin(a)*(4+Math.random()*6),vy:-(9+Math.random()*8),g:.28,dr:.985,s:7+Math.random()*6,vr:(Math.random()-.5)*.4,rot:Math.random()*6,col:cols[i%cols.length],life:2.6+Math.random(),max:3.4})}go()}
   };
 })();
 const accent=()=>getComputedStyle(document.documentElement).getPropertyValue('--ac').trim()||'#ffd166';
@@ -96,8 +96,9 @@ const JOY=(()=>{/* note() 見下 */
   function begin(n,ctrl){
     clear();found=[];owner=ctrl;if(!ctrl||!ctrl.gift)return;
     const lucky=n%8===7;
+    /* 再降頻：驚喜關（每 8 關一次）50%、一般關 4%，整體出現率約 19%→10%。驚喜提示只在真的會飄禮物時才跳 */
+    if(Math.random()>=(lucky?0.5:0.04))return;
     if(lucky)setTimeout(()=>{if(owner===ctrl&&!over())pop('驚喜關','#ff9fd2','注意飄過去的禮物盒！')},1300);
-    else if(Math.random()<0.92)return;/* 非驚喜關禮物機率 20%→8%，驚喜關改每 8 關一次，整體出現率約 36%→19% */
     const [a,b]=ctrl.giftAt||[6,16];tm=setTimeout(()=>fly(ctrl),(a+Math.random()*(b-a))*1000);
   }
   function end(){const f=found.slice();clear();owner=null;return f}

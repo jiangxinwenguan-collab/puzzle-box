@@ -356,11 +356,14 @@ const META=(()=>{
     const gs=S.g[g.id]||(S.g[g.id]={f:0,d:0,w:0});
     if(!M.tp||M.tp.d!==d)M.tp={d,ids:[]};if(!M.tp.ids.includes(g.id))M.tp.ids.push(g.id);
     // 每日上線連續天數
-    if(!S.days[d]){const y=dstr(now-DAY);S.streak=S.days[y]?S.streak+1:1;S.bestStreak=Math.max(S.bestStreak,S.streak);S.days={[y]:S.days[y]||0,[d]:1}}
+    if(!S.days[d]){// v102 休息卡：每連續 7 天存 1 張（最多 2 張），漏掉的天數自動用卡補，連續天數不歸零
+      const l=Object.keys(S.days).filter(k=>S.days[k]).sort().pop(),miss=l?Math.max(0,Math.round((new Date(d+'T12:00:00')-new Date(l+'T12:00:00'))/DAY)-1):0;if(S.rest===undefined)S.rest=1;
+      if(l&&miss<=S.rest){S.streak++;if(miss){S.rest-=miss;toast('休息卡幫你補上了',`連續 ${S.streak} 天沒有中斷・還有 ${S.rest} 張`,'#9cc8ff')}}else S.streak=1;
+      if(S.streak%7===0)S.rest=Math.min(2,S.rest+1);S.bestStreak=Math.max(S.bestStreak,S.streak);S.days={[d]:1}}
     S.today=S.today&&S.today.d===d?S.today:{d,ids:[]};
     if(!ok){// 失敗：連鎖減半（永動擺只扣 1）
-      const before=ch.c;ch.c=hasC('clo11')?Math.max(0,ch.c-1):Math.floor(ch.c/2);ch.t=now;sv();
-      return{lose:1,before,after:ch.c,gid:g.id}}
+      const before=ch.c;ch.c=hasC('clo11')?Math.max(0,ch.c-1):Math.floor(ch.c/2);ch.t=now;const mas=window.MAS?MAS.gain(g,curN,{lose:1,sec}):null;sv();
+      return{lose:1,mas,before,after:ch.c,gid:g.id}}
     // 連鎖
     let alt=false;if(ch.last!==g.id){ch.c++;if(ch.ws.length&&ch.ws[ch.ws.length-1]!==w)alt=true}
     ch.last=g.id;ch.t=now;ch.ws.push(w);if(ch.ws.length>4)ch.ws=ch.ws.slice(-4);
@@ -399,9 +402,10 @@ const META=(()=>{
     let pp=null;const pa=(n,src)=>{const x=passAdd(n,src);if(x)pp={add:(pp?pp.add:0)+x.add,tier:x.tier,got:[...(pp?pp.got:[]),...x.got]}};
     pa(10,'game');if(win&&M.sz.fw!==d){M.sz.fw=d;pa(40,'fw')}qdone.forEach(q=>pa(q===Q.week?150:30,'quest'));
     const ft=festTok(win&&stars>=3?2:1),lvu=xpAdd(dust+(win?20:5));
+    const mas=window.MAS?MAS.gain(g,curN,{win,stars,sec,rec:/新紀錄/.test(title||'')}):null;
     sv();const ach=checkAch(true);
     lbPush(g.id);
-    return{rg,dust,base,why,chain:ch.c,res,alt,drops,qdone,ach,gid:g.id,sz:szd,pp,ft,lvu}}
+    return{mas,rg,dust,base,why,chain:ch.c,res,alt,drops,qdone,ach,gid:g.id,sz:szd,pp,ft,lvu}}
 
   /* ---------- 提示訊息 ---------- */
   const tq=[];let tbusy=false;
@@ -412,20 +416,21 @@ const META=(()=>{
   const cuChip=o=>`<span class="mcu" style="--rc:${RAR[o.c.r][1]}"><i>${o.c.e}</i><span class="mcut"><b>${esc(o.c.n)}碎片 ×${o.n}</b><small>${RAR[o.c.r][0]}${o.dup?`・已滿星 → 星砂 +${o.sand}`:o.up?(o.rd?'・可以升星了！':`・升 ★${starOf(o.c)+1} ${o.have} / ${o.need}`):o.rd?'・集滿了！去收藏組合':`・${o.have} / ${o.need}`}</small>${o.dup?'':`<u><s style="width:${(o.have/o.need*100).toFixed(0)}%"></s></u>`}</span></span>`;
   const szChip=o=>`<span class="mcu" style="--rc:${RAR[o.c.r][1]}"><i>${o.c.e}</i><span class="mcut"><b>${esc(o.c.n)}</b><small>${o.dup?`季節貼紙（重複）・季星 +${o.star}`:o.fin?`新貼紙！收齊「${esc(o.fin)}」`:'季節貼紙・新！'}</small></span></span>`;
   function panel(r){const el=$('orw');if(!el)return;if(!r){el.innerHTML='';return}
-    if(r.lose){el.innerHTML=r.before?`<div class="mrl">連鎖 ${r.before} → ${r.after}<small>${hasC('clo11')?'永動擺保護：只扣 1':'失敗會讓連鎖減半，換別款遊戲再接再厲'}</small></div>`:'';return}
-    el.innerHTML=`<div class="mrd"><b>✦ 星塵 +${r.dust}</b><small>${r.why.map(esc).join('・')}</small></div>`+
-      (r.res?`<div class="mres">四館共鳴！四個分館都過關了，進度重新開始</div>`:'')+(r.res?'':rgBar(rgInfo(),r.rg&&r.rg.first))+
-      `<div class="mrc">${Array.from({length:Math.min(10,Math.max(4,r.chain))},(_,i)=>`<i class="${i<r.chain?'on':''}"></i>`).join('')}<span>連鎖 ${r.chain}${r.chain>=chainCap()?'（已達上限）':''}・下一款換不同遊戲 +1</span></div>`+
+    if(r.lose){el.innerHTML=r.before?`<div class="mrl">連鎖 ${r.before} → ${r.after}<small>${hasC('clo11')?'永動擺保護：只扣 1':'失敗會讓連鎖減半，換別款遊戲再接再厲'}</small></div>`:'';if(r.mas)el.innerHTML+=MAS.line(r.mas);return}
+    el.innerHTML=`<div class="mrd"><b>✦ 星塵 +${r.dust}</b><small>${r.why.map(esc).join('・')}</small></div>`+(r.mas?MAS.line(r.mas):'')+
+      (r.res?`<div class="mres">四館共鳴！四個分館都過關了，進度重新開始</div>`:'')+
       (r.drops.length?`<div class="mdr">${r.drops.map(cuChip).join('')}</div>`:'')+(r.sz&&r.sz.length?`<div class="mdr">${r.sz.map(szChip).join('')}</div>`:'')+(actL().length?`<div class="mq" style="--tc:#ffd166">🧩 有 ${actL().length} 件奇物可以組合或升星<small>到星軌中心「收藏」</small></div>`:'')+
-      (r.pp?`<div class="mq">🎟 星軌通行證 +${r.pp.add}・第 ${r.pp.tier} / 50 階${r.pp.got.length?'・解鎖 '+r.pp.got.map(i=>PRW(i)[1]).join(''):''}</div>`:'')+
       (r.lvu&&r.lvu.length?r.lvu.slice(-2).map(([L,o])=>`<div class="mq">⭐ 升級！Lv ${L}（${lvl().rank}）<small>${o.join('・')}</small></div>`).join(''):'')+
       (r.ft&&r.ft.F?`<div class="mq">${r.ft.F.e} ${esc(r.ft.F.nm)}代幣 ${r.ft.t}${r.ft.got.length?'・得到 '+r.ft.got.join('、'):''}</div>`:'')+
       r.qdone.map(q=>`<div class="mq">委託完成：${esc(q.t)}<small>星塵 +${q.rw}</small></div>`).join('')+
-      r.ach.slice(0,4).map(a=>`<div class="mq ac" style="--tc:${TIER[a.tier][2]}">成就：${esc(a.n)}<small>+${TIER[a.tier][1]} 點</small></div>`).join('');
+      `<details class="mmore"><summary>本場詳情<span>連鎖 ${r.chain}${r.res?'':`・共鳴 ${rgInfo().got.length} / ${WING_IDS.length}`}${r.ach.length?`・成就 +${r.ach.length}`:''}</span></summary>`+(r.res?'':rgBar(rgInfo(),r.rg&&r.rg.first))+
+      `<div class="mrc">${Array.from({length:Math.min(10,Math.max(4,r.chain))},(_,i)=>`<i class="${i<r.chain?'on':''}"></i>`).join('')}<span>連鎖 ${r.chain}${r.chain>=chainCap()?'（已達上限）':''}・下一款換不同遊戲 +1</span></div>`+
+      (r.pp?`<div class="mq">🎟 星軌通行證 +${r.pp.add}・第 ${r.pp.tier} / 50 階${r.pp.got.length?'・解鎖 '+r.pp.got.map(i=>PRW(i)[1]).join(''):''}</div>`:'')+
+      r.ach.slice(0,4).map(a=>`<div class="mq ac" style="--tc:${TIER[a.tier][2]}">成就：${esc(a.n)}<small>+${TIER[a.tier][1]} 點</small></div>`).join('')+'</details>';
     if(r.drops.some(o=>o.rd||o.c.r>=3)||(r.sz||[]).some(o=>o.fin))setTimeout(()=>{try{FX.confetti([RAR[r.drops[0].c.r][1],'#fff','#ffd166'])}catch(e){}},700)}
 
   /* ---------- 排行榜（全球：Firebase；離線：星軌對手） ---------- */
-  const LBU=()=>{try{const x=localStorage.getItem('puzzlebox.lburl');if(x)return x.replace(/\/$/,'')}catch(e){}return'https://puzzle-box-rank-default-rtdb.asia-southeast1.firebasedatabase.app'};
+  const LBU=()=>{try{const x=localStorage.getItem('puzzlebox.lburl');if(x&&/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.firebasedatabase\.app\/?$/.test(x))return x.replace(/\/$/,'')}catch(e){}return'https://puzzle-box-rank-default-rtdb.asia-southeast1.firebasedatabase.app'};
   const netS=()=>{let s={};try{s=JSON.parse(localStorage.getItem('puzzlebox.net'))||{}}catch(e){}return s};
   const pid=()=>{const s=netS();if(!/^[a-z0-9]{12}$/.test(s.pid||'')){s.pid=Array.from({length:12},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random()*36)]).join('');try{localStorage.setItem('puzzlebox.net',JSON.stringify(s))}catch(e){}}return s.pid};
   const myName=()=>String(netS().nm||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,8);
@@ -444,6 +449,15 @@ const META=(()=>{
       let ban={};try{ban=await fetch(`${LBU()}/ban.json`,{cache:'no-store'}).then(r=>r.ok?r.json():{})||{}}catch(e){}
       LB.on=true;return LB.cache[k]=Object.entries(j).filter(([id])=>!ban[id]).map(([id,v])=>({id,n:String(v.n||'玩家').slice(0,8),s:v.s|0,ti:String(v.ti||'').slice(0,8),a:v.a&&typeof v.a==='object'?v.a:null,me:id===pid()}))}
     catch(e){LB.on=false;return null}}
+  /* ---------- 暱稱不重複：names/<正規化名稱> 只能新建，已被別人佔走就擋下（沒網路或規則還沒開時放行） ---------- */
+  const nameKey=n=>{let t=String(n).normalize('NFKC').toLowerCase().replace(/\s+/g,'');return[...t].map(c=>c.codePointAt(0).toString(16)).join('_')};
+  async function nameClaim(n){const k=nameKey(n);if(!k)return'ok';
+    if(BOTS.some(b=>nameKey(b)===k))return'taken';
+    try{const u=`${LBU()}/names/${k}.json`;const r=await fetch(u,{cache:'no-store'});if(!r.ok)return'ok';const j=await r.json();
+      if(j&&j.p)return j.p===pid()?'ok':'taken';
+      const w=await fetch(u,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({p:pid(),t:{'.sv':'timestamp'}})});
+      if(w.ok)return'ok';
+      const j2=await fetch(u,{cache:'no-store'}).then(x=>x.json()).catch(()=>null);return j2&&j2.p&&j2.p!==pid()?'taken':'ok'}catch(e){return'ok'}}
   const BOTS=['觀星貓','銅齒輪','月光藥師','沙盤騎士','流星郵差','琉璃狐','發條鴞','極光旅人','夜航員','泡泡博士','星砂小鬼','黃銅鷹'];
   function bots(gid){const W=wkInfo(),f=Math.min(1,(Date.now()-W.start)/(7*DAY)*1.15),base=gid==='all'?2600:260;
     return BOTS.slice(0,10).map((n,i)=>{const h=hsh(W.id+gid+n),t=base*(.15+((h%1000)/1000)*.35+i*.11);return{id:'bot'+i,n,s:Math.round(t*Math.pow(f,.85+(h%7)/20)),bot:1,ti:'電腦對手'}})}
@@ -554,7 +568,7 @@ const META=(()=>{
 </style>`);
   document.body.insertAdjacentHTML('beforeend',`<section id="meta" class="scr"><div class="in top"><button id="mback" class="rb" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="t">星軌復興計畫<small id="msub"></small></div><div class="mv" id="mdust"></div></div><div class="tabs2" id="mtabs"></div><div class="scroll" style="flex:1"><div class="in" id="mbody"></div></div></section><div id="mtoast"></div>`);
   $('op').insertAdjacentHTML('afterend','<div id="orw"></div>');
-  (document.querySelector('h3.wh')||document.getElementById('tabs')).insertAdjacentHTML('beforebegin','<div id="mhub"></div>');
+  document.getElementById('tabs').insertAdjacentHTML('beforebegin','<div id="mhub"></div>');
 
   const consPts=k=>{const r=rng(hsh('cons'+k)),n=5+k%3,p=[];for(let i=0;i<n;i++)p.push([8+r()*64,8+r()*44]);return p};
   function skySvg(full){const cols=4,W=80,H=60;let s='';
@@ -562,17 +576,26 @@ const META=(()=>{
     for(let k=0;k<12;k++){const ox=(k%cols)*W,oy=Math.floor(k/cols)*H,lit=b0+k<M.stage,nxt=b0+k===M.stage,p=consPts(b0+k);
       s+=`<g transform="translate(${ox} ${oy})" opacity="${lit?1:nxt?.75:.32}"><path d="M${p.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="${lit?'#ffd98a':'#8a80c0'}" stroke-width="${lit?1.6:1}" ${lit?'':'stroke-dasharray="2 3"'}/>${p.map(q=>`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${lit?2.6:1.6}" fill="${lit?'#fff6d0':'#9a90d0'}"/>`).join('')}${full?`<text x="40" y="57" text-anchor="middle" font-size="7.5" font-weight="800" fill="${lit?'#ffd166':nxt?'#e6dcff':'#8a80c0'}">${b0+k+1}・${CONS[b0+k].replace(/^..・/,'')}</text>`:''}</g>`}
     return`<svg class="msky" viewBox="0 0 320 180">${s}</svg>`}
+  let hubOpen=false;/* 首頁只露重點，細節收在「今日進度」裡 */
   function hub(){const el=$('mhub');if(!el)return;GAMES.forEach(registerWing);quests();buildAch();szCheck();annGift();const om=omen(),og=GAMES.find(g=>g.id===om.g),k=M.stage+1,Q=M.q;
+    const HB=[['main',canRestore()?'可修復':'主線','<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',canRestore()],
+      ['quest','委託','<path d="M9 4h6v3H9zM7 5.5H5V21h14V5.5h-2M9 12h6M9 16h4"/>'],
+      ['col',actL().length?'可升級 '+actL().length:'收藏','<path d="M12 3l8 6-8 12L4 9zM4 9h16"/>',actL().length],
+      ['season','季節','<rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>'],
+      ['ach','成就','<circle cx="12" cy="9" r="5.5"/><path d="M8.7 13.6L7.5 21l4.5-2.4 4.5 2.4-1.2-7.4"/>'],
+      ['lb','排行','<path d="M5 20v-7M12 20V5M19 20v-10"/>']];
     const ch=M.ch,live=Date.now()-ch.t<45*60e3&&ch.c;
     el.innerHTML=`<div class="hd"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" fill="#120c34" stroke="#ffd98a" stroke-width="3"/>${consPts(Math.min(11,M.stage)).map((q,i,a)=>`${i?`<line x1="${(a[i-1][0]/80*56+12).toFixed(1)}" y1="${(a[i-1][1]/60*46+17).toFixed(1)}" x2="${(q[0]/80*56+12).toFixed(1)}" y2="${(q[1]/60*46+17).toFixed(1)}" stroke="#ffd98a" stroke-width="1.5"/>`:''}<circle cx="${(q[0]/80*56+12).toFixed(1)}" cy="${(q[1]/60*46+17).toFixed(1)}" r="2.6" fill="#fff6d0"/>`).join('')}</svg>
       <div class="mt"><b>星軌復興計畫</b><span>${M.stage>=MAXS?'天文台全部修復！可以重啟星域':`天文台 ${M.stage} / ${MAXS} 階${M.reb?`（第 ${M.reb+1} 輪）`:''}・下一座：${CONS[M.stage]}`}</span></div><div class="dz">✦ ${Math.floor(M.dust)}<small>星塵</small></div></div>
-      ${M.stage<MAXS?`<div class="mbars">${WS().map(w=>{const W=WINGS[w],e=M.wE[w]||0;return`<div style="--c1:${W.c1};--c3:${W.gl}">${W.short} ${Math.floor(e)} / ${stE(k)}<i><b style="width:${Math.min(100,e/stE(k)*100).toFixed(1)}%"></b></i></div>`}).join('')}</div>`:''}
-      <div class="mchips"><span>🔗 連鎖 <b>${live?ch.c:0}</b></span><span>今日閃耀 <b>${WINGS[om.w].short}</b></span><span>流星 <b>${og?esc(og.name):''}</b></span><span>⭐ Lv <b>${lvl().L}</b> ${lvl().rank}</span><span>🗓 ${SZ().nm} <b>剩 ${SZ().left} 天</b></span><span>🎟 通行證 <b>${passTier(M.sz.pt|0)}/50</b></span><span>📣 <b>${evt().nm}</b></span>${fest()?`<span>${fest().e} <b>${esc(fest().nm)}</b></span>`:''}</div>
-      ${rgBar(rgInfo(),!M.ch.intro)}
       ${lgCan()?`<button class="mlg" id="mlg">🎁 領取登入禮・第 ${(M.lg.n|0)%7+1} 天：${LGR[(M.lg.n|0)%7][0]}</button>`:''}
-      <div class="mql">${[...Q.list,Q.week].map((q,i)=>`<div class="${q.ok?'ok':''}"><span>${i===Q.list.length?'【週】':''}${esc(q.t)}</span><i><b style="width:${(q.p/q.goal*100).toFixed(0)}%"></b></i></div>`).join('')}</div>
-      <div class="mbtn"><button data-t="main" class="${canRestore()?'hot':''}"><i>🔭</i>${canRestore()?'可修復！':'主線'}</button><button data-t="quest"><i>📜</i>委託</button><button data-t="col" class="${actL().length?'hot':''}"><i>${actL().length?'🧩':'🎁'}</i>${actL().length?'可升級 '+actL().length:'收藏 '+owned()}</button><button data-t="season"><i>🗓</i>季節</button><button data-t="ach"><i>🏅</i>成就</button><button data-t="lb"><i>🏆</i>排行</button></div>`}
-  $('mhub').addEventListener('click',e=>{const lb=e.target.closest('#mlg');if(lb){lgClaim();hub();return}const b=e.target.closest('button[data-t]');open(b?b.dataset.t:'main')});
+      <div class="mbtn">${HB.map(([t,n,p,hot])=>`<button data-t="${t}" class="${hot?'hot':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>${n}</button>`).join('')}</div>
+      <details class="mmore" ${hubOpen?'open':''}><summary>今日進度<span>委託 ${Q.list.filter(q=>q.ok).length} / ${Q.list.length}・共鳴 ${rgInfo().got.length} / ${WING_IDS.length}</span></summary>
+      <div class="mql">${[...Q.list,Q.week].map((q,i)=>`<div class="${q.ok?'ok':''}"><span>${i===Q.list.length?'【週】':''}${esc(q.t)}</span><i><b style="width:${(q.p/q.goal*100).toFixed(0)}%"></b></i></div>`).join('')}${window.MAS?MAS.hubRow():''}</div>
+      ${rgBar(rgInfo(),!M.ch.intro)}
+      ${M.stage<MAXS?`<div class="mbars">${WS().map(w=>{const W=WINGS[w],e=M.wE[w]||0;return`<div style="--c1:${W.c1};--c3:${W.gl}">${W.short} ${Math.floor(e)} / ${stE(k)}<i><b style="width:${Math.min(100,e/stE(k)*100).toFixed(1)}%"></b></i></div>`}).join('')}</div>`:''}
+      <div class="mchips"><span>🔗 連鎖 <b>${live?ch.c:0}</b></span><span>今日閃耀 <b>${WINGS[om.w].short}</b></span><span>流星 <b>${og?esc(og.name):''}</b></span><span>⭐ Lv <b>${lvl().L}</b> ${lvl().rank}</span><span>🗓 ${SZ().nm} <b>剩 ${SZ().left} 天</b></span><span>🎟 通行證 <b>${passTier(M.sz.pt|0)}/50</b></span><span>📣 <b>${evt().nm}</b></span>${fest()?`<span>${fest().e} <b>${esc(fest().nm)}</b></span>`:''}</div></details>`;
+    const dt=el.querySelector('.mmore');dt.ontoggle=()=>{hubOpen=dt.open}}
+  $('mhub').addEventListener('click',e=>{if(e.target.closest('.mmore')&&!e.target.closest('button,[data-t]'))return;const lb=e.target.closest('#mlg');if(lb){lgClaim();hub();return}const b=e.target.closest('button[data-t],.mql [data-t]');open(b?b.dataset.t:'main')});
 
   /* ---------- 介面：星軌中心 ---------- */
   const TABS=[['main','主線'],['quest','委託'],['col','收藏'],['season','季節'],['ach','成就'],['lb','排行榜']];
@@ -593,8 +616,9 @@ const META=(()=>{
       const rb=$('mreb');if(rb)rb.onclick=()=>{if(M.stage<MAXS)return;if(!rb.dataset.ok){rb.dataset.ok=1;rb.textContent='再按一次確認重啟';return}M.reb=(M.reb|0)+1;M.stage=0;M.wE={};sv();checkAch();
         toast(`星域重啟！第 ${M.reb+1} 輪`,`得到星徽 ×${M.reb}：星塵永久 +${M.reb*10}%`,'#ffd166');try{FX.confetti(['#ffd166','#fff','#c77dff','#4cc9f0'])}catch(e){}render()}}
     else if(tabNow==='quest'){const Q=M.q;
-      B.innerHTML=`${rgBar(rgInfo(),true)}<p class="ds">每天換一批委託，完成就自動領獎：每日 40 星塵＋2 片奇物碎片＋季節貼紙＋通行證 30 點；每週委託 250 星塵＋4 片史詩以上碎片＋稀有以上貼紙＋通行證 150 點。</p><h4>今日委託</h4><div class="mal">${Q.list.map(q=>qRow(q)).join('')}</div><h4>本週委託</h4><div class="mal">${qRow(Q.week)}</div>
+      B.innerHTML=`${rgBar(rgInfo(),true)}<p class="ds">每天換一批委託，完成就自動領獎：每日 40 星塵＋2 片奇物碎片＋季節貼紙＋通行證 30 點；每週委託 250 星塵＋4 片史詩以上碎片＋稀有以上貼紙＋通行證 150 點。</p><h4>今日委託</h4><div class="mal">${Q.list.map(q=>qRow(q)).join('')}</div><h4>本週委託</h4><div class="mal">${qRow(Q.week)}</div>${window.MAS?MAS.html():''}
       <h4>今日星象</h4><div class="mal">${(()=>{const om=omen(),g=GAMES.find(x=>x.id===om.g);return`<div class="on" style="--tc:${WINGS[om.w].gl}"><i>✦</i><span><b>閃耀分館：${WINGS[om.w].name}</b><small>這館的遊戲星塵 ×1.3、天文台能量 ×2</small></span></div><div class="on" style="--tc:#ffd166"><i>☄</i><span><b>流星遊戲：${g?esc(g.name):''}</b><small>今天第一場 ×2 且必掉奇物</small></span><button class="mlvb" data-go="${om.g}" style="padding:7px 12px;border-radius:999px;background:#ffd166;color:#4a2600;font-weight:900">去玩</button></div>`})()}</div>`;
+      if(window.MAS)MAS.bind(B);
       B.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=GAMES.find(x=>x.id===b.dataset.go);if(g)levels(g)});
       B.querySelectorAll('[data-qg]').forEach(b=>b.onclick=()=>{const g=GAMES.find(x=>x.id===b.dataset.qg);if(g)levels(g)})}
     else if(tabNow==='col'){const cost=boxCost(),free=(pk(12)&&M.q.free!==dstr())||(M.q.free2|0)>0,rl=actL();if(!WS().includes(colW))colW=WS()[0];
@@ -680,14 +704,16 @@ const META=(()=>{
 .mnmx{display:block;width:100%;margin-top:8px;min-height:40px;border-radius:999px;background:transparent;color:#b9acdf;font-weight:700}
 .mnmv{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:6px 12px;border-radius:12px;background:#1d1550;box-shadow:0 0 0 1.5px #ffd98a66 inset;font-weight:800;font-size:15px}
 .mnmv small{font-size:11px;color:#b9acdf;font-weight:600}
-#mnmchip{display:inline-flex!important;align-items:center;gap:4px;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:9em;margin-left:6px;padding:3px 9px!important;line-height:1.3;border-radius:999px;font-size:11.5px;font-weight:800;color:#ffe9b8;background:#ffffff18;box-shadow:0 0 0 1px #ffd98a66 inset;vertical-align:middle;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#mnmchip{display:inline-flex!important;align-items:center;gap:4px;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:9em;margin-left:6px;padding:9px 13px!important;min-height:36px!important;margin-top:-6px;margin-bottom:-6px;line-height:1.3;border-radius:999px;font-size:11.5px;font-weight:800;color:#ffe9b8;background:#ffffff18;box-shadow:0 0 0 1px #ffd98a66 inset;vertical-align:middle;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 </style>`);
   const BAD=/[\u0000-\u001f<>]/;
   function askName(first){const ov=$('mnmov'),inp=$('mnmin');const cur=myName();first=first||!cur;
     $('mnmt').textContent=first?'歡迎來到星軌奇工坊':'修改暱稱';$('mnmd').textContent=first?'先取一個暱稱，排行榜、星蛇對戰、好友房間都會用這個名字。':'改完之後，排行榜、星蛇對戰、好友房間都會一起換成新名字。';
     $('mnmgo').textContent=first?'開始冒險':'儲存';$('mnmx').hidden=first;inp.value=cur;$('mnme').textContent='';ov.classList.add('on');setTimeout(()=>{try{inp.focus()}catch(e){}},250)}
   $('mnmgo').onclick=()=>{const v=$('mnmin').value.trim();if(!v){$('mnme').textContent='請輸入暱稱';return}if(BAD.test(v)){$('mnme').textContent='暱稱不能有 < > 等符號';return}if([...v].length>8){$('mnme').textContent='最多 8 個字';return}
-    setName(v);$('mnmov').classList.remove('on');toast('你好，'+myName()+'！','暱稱已設定，全合輯都會用這個名字','#ffd166');beep(784,.12);lbPush('all');Object.keys(M.wk.g||{}).forEach(lbPush);nameChip();if($('meta').classList.contains('on'))render()};
+    const go=$('mnmgo');if(go.disabled)return;go.disabled=true;$('mnme').textContent='確認名稱中…';
+    nameClaim(v).then(st=>{go.disabled=false;if(st==='taken'){$('mnme').textContent='這個名稱已經有人用了，換一個吧';return}$('mnme').textContent='';
+    setName(v);$('mnmov').classList.remove('on');toast('你好，'+myName()+'！','暱稱已設定，全合輯都會用這個名字','#ffd166');beep(784,.12);lbPush('all');Object.keys(M.wk.g||{}).forEach(lbPush);nameChip();if($('meta').classList.contains('on'))render()})};
   $('mnmin').addEventListener('keydown',e=>{if(e.key==='Enter')$('mnmgo').click()});
   $('mnmx').onclick=()=>$('mnmov').classList.remove('on');
   function nameChip(){const h=document.querySelector('.L .who h1');if(!h)return;let c=$('mnmchip');if(!c){c=document.createElement('button');c.id='mnmchip';c.onclick=e=>{e.stopPropagation();askName(false)};}c.textContent='👤 '+(myName()||'取暱稱');if(c.parentNode!==h)h.appendChild(c)}
@@ -696,11 +722,10 @@ const META=(()=>{
   ui.win=function(s,text){const r=finish('win',Math.max(2,Math.min(3,s||2)),text);W0.call(ui,s,text);panel(r);if(r&&r.ach.length)r.ach.slice(0,2).forEach(a=>setTimeout(()=>toast('成就：'+a.n,a.d,TIER[a.tier][2]),900))};
   ui.lose=function(t,x){const r=finish('lose',0,t);L0.call(ui,t,x);panel(r);if(r&&r.ach&&r.ach.length)r.ach.slice(0,2).forEach(a=>setTimeout(()=>toast('成就：'+a.n,a.d,TIER[a.tier][2]),900))};
   const P0=play;play=function(g,n){P0(g,n);begin();panel(null)};
-  const H0=home;home=function(){H0();hub();nameChip();const v=lvl();try{$('lvnum').textContent=v.L;$('xpbar').style.width=(v.cur/v.need*100).toFixed(1)+'%';$('sumdone').textContent=`${v.rank}・再 ${v.need-v.cur} 經驗升級`}catch(e){}};
+  const H0=home;home=function(){H0();hub();nameChip();if(!window.__nc&&myName()){window.__nc=1;nameClaim(myName())}const v=lvl();try{$('lvnum').textContent=v.L;$('xpbar').style.width=(v.cur/v.need*100).toFixed(1)+'%';$('sumdone').textContent=`${v.rank}・再 ${v.need-v.cur} 經驗升級`}catch(e){}};
   const V0=levels;levels=function(g){V0(g);registerWing(g);const gs=S.g[g.id]||{},wk=M.wk.id===wkInfo().id?(M.wk.g[g.id]|0):0,om=omen();buildAch();
-    const ga=ACH.filter(a=>a.gid===g.id),gd=ga.filter(a=>M.ach[a.id]).length;
     const box=$('hero');box.querySelectorAll('.mlvc').forEach(e=>e.remove());
-    box.insertAdjacentHTML('beforeend',`<div class="mlvc"><span>本週星塵 <b>✦ ${wk}</b>・精通 ${'★'.repeat(gd)}${'☆'.repeat(3-gd)}<br><small>${WINGS[g.wing].short}・${om.g===g.id?'今日流星 ×2！':om.w===g.wing?'今日閃耀分館 ×1.3':'奇物從這館掉落'}${gs.f?`・累積 ${gs.f} 場`:''}</small></span><button data-lb="${g.id}">排行榜</button></div>`);
+    box.insertAdjacentHTML('beforeend',`<div class="mlvc"><span>本週星塵 <b>✦ ${wk}</b>・熟練 <b>Lv ${window.MAS?MAS.lv(g).L:1}</b> ${window.MAS?MAS.lv(g).rank:''}<br><small>${WINGS[g.wing].short}・${om.g===g.id?'今日流星 ×2！':om.w===g.wing?'今日閃耀分館 ×1.3':'奇物從這館掉落'}${gs.f?`・累積 ${gs.f} 場`:''}</small></span><button data-lb="${g.id}">排行榜</button></div>`);
     box.querySelector('[data-lb]').onclick=()=>open('lb',g.id)};
   // 舊存檔補助：用現有星星換算初始能量與星塵（只做一次）
   if(!M.boot){M.boot=1;GAMES.forEach(registerWing);let tot=0;GAMES.forEach(g=>{const p=prog(g);if(!p.stars)return;tot+=p.stars;M.wE[g.wing]=(M.wE[g.wing]||0)+p.stars*5;S.g[g.id]=S.g[g.id]||{f:p.done,d:0,w:p.done}});
@@ -889,5 +914,5 @@ body:not(:has(#play.on)) #pfch{display:none}
     if(e.target.id==='mlbme')openProf({id:pid(),n:myName()||'你',me:1,s:M.wk.id===wkInfo().id?(M.wk.all|0):0,ti:title()})});
   window.__PF={myProf,openProf,PF,challenge,get CH(){return CH}};
   /*PROF_END*/
-  return{M,open,askName,finish,omen,quests,restore,ACH,CUR,SER,grant,assemble,_sv:sv,hub,board,wkInfo,_ui:ui,lvl,SZ,szRoll,passAdd,fest,festList,evt,lgClaim,upgrade,starOf,upTot,szCheck};
+  return{M,toast,open,askName,finish,omen,quests,restore,ACH,CUR,SER,grant,assemble,_sv:sv,hub,board,wkInfo,_ui:ui,lvl,SZ,szRoll,passAdd,fest,festList,evt,lgClaim,upgrade,starOf,upTot,szCheck};
 })();

@@ -194,7 +194,7 @@ let curG=null,curN=0,ctrl=null;
 const DEFCID='45496618581-a2qt9g6dl5le9sd91t0ab2862i2rfb1h.apps.googleusercontent.com';
 const SYNC={cid:DEFCID,fname:'puzzlebox-save.json',tok:null,exp:0};
 try{SYNC.cid=localStorage.getItem('puzzlebox.sync.cid')||DEFCID}catch(e){}
-const isSaveKey=k=>k.indexOf('puzzlebox.')===0&&k.indexOf('puzzlebox.sync')!==0;
+const isSaveKey=k=>k.indexOf('puzzlebox.')===0&&k.indexOf('puzzlebox.sync')!==0&&!/^puzzlebox\.(lburl|peerhost|netT)$/.test(k);
 const snapshot=()=>{const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(isSaveKey(k))d[k]=localStorage.getItem(k)}}catch(e){}return{app:'puzzlebox',t:Date.now(),data:d}};
 function mergeVal(a,b){ // 數字取大；物件逐項合併；其他以本機為主
   if(typeof a==='number'&&typeof b==='number')return Math.max(a,b);
@@ -202,7 +202,7 @@ function mergeVal(a,b){ // 數字取大；物件逐項合併；其他以本機�
   return a===undefined||a===null?b:a}
 function applySnap(sn){ // 合併進本機
   if(!sn||sn.app!=='puzzlebox'||!sn.data)return false;
-  for(const k in sn.data){if(!isSaveKey(k))continue;let nv=sn.data[k];
+  for(const k in sn.data){if(!isSaveKey(k)||typeof sn.data[k]!=='string'||sn.data[k].length>3e6)continue;let nv=sn.data[k];
     if(k!=='puzzlebox.mute'){const lo=localStorage.getItem(k);if(lo!==null){try{nv=JSON.stringify(mergeVal(JSON.parse(lo),JSON.parse(sn.data[k])))}catch(e){nv=lo}}}
     try{localStorage.setItem(k,nv)}catch(e){}}
   try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object')save=s}catch(e){}
@@ -276,7 +276,7 @@ if(/\.github\.io$/.test(location.hostname)){const b=document.createElement('div'
   b.querySelector('span').onclick=()=>b.remove();document.body.appendChild(b)}
 
 
-function show(id){JOY.clearQ();if(id!=='play')document.body.classList.remove('actplay');document.querySelectorAll('.jnote').forEach(e=>e.remove());for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);$('ov').classList.remove('on')}
+function show(id){try{if(id!=='home'&&!(history.state&&history.state.pb))history.pushState({pb:1},'')}catch(e){}JOY.clearQ();if(id!=='play')document.body.classList.remove('actplay');document.querySelectorAll('.jnote').forEach(e=>e.remove());for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);$('ov').classList.remove('on')}
 let tab='all',editing=false;
 const OKEY='puzzlebox.order';
 let order=[];try{const o=JSON.parse(localStorage.getItem(OKEY));if(Array.isArray(o))order=o}catch(e){}
@@ -293,7 +293,6 @@ const goLabel=g=>{if(g.endless)return'進入大廳';const p=prog(g),n=nextLv(g);
 const subText=g=>{if(g.prog)return g.prog();const p=prog(g);return p.done?`★ ${p.stars} · ${p.done}/${TOTAL}`:''};
 const quick=g=>{if(g.endless){levels(g);return}const n=nextLv(g);play(g,n<0?TOTAL-1:n)};
 (()=>{let h='';const r=rng(7);for(let i=0;i<18;i++)h+=`<i style="left:${(r()*100).toFixed(1)}%;top:${(r()*100).toFixed(1)}%;animation-delay:${(r()*3).toFixed(2)}s"></i>`;$('sky').innerHTML=h})();
-let carT=0;
 function home(){
   stop();
   let sd=0,ss=0;GAMES.forEach(g=>{const p=prog(g);sd+=p.done;ss+=p.stars});
@@ -304,18 +303,18 @@ function home(){
   const day=Math.floor(Date.now()/864e5),pool=GAMES.filter(g=>!rec.includes(g));
   const fresh=pool.filter(g=>!prog(g).done),src=fresh.length?fresh:pool;
   const feat=[];if(rec[0])feat.push([rec[0],'繼續挑戰']);
-  for(let k=0;feat.length<5&&k<src.length;k++)feat.push([src[(day*7+k*5)%src.length],k?'推薦給你':'今日推薦']);
+  for(let k=0;feat.length<2&&k<src.length;k++)/* 只放「繼續」和「今日推薦」兩張，不自動輪播 */feat.push([src[(day*7+k*5)%src.length],k?'推薦給你':'今日推薦']);
   const uniq=[];feat.forEach(f=>{if(!uniq.some(u=>u[0]===f[0]))uniq.push(f)});
-  $('car').innerHTML=uniq.map(([g,t])=>`<div class="hx" data-id="${g.id}" role="button" tabindex="0" style="--c:${g.color}"><div><div class="big">${gIc(g)}</div><div class="tx"><span class="tag">${t}</span><h2>${g.name}</h2><p>${g.desc}</p><button class="go2" data-go="${g.id}">▶ ${goLabel(g)}</button></div></div></div>`).join('');
+  $('car').innerHTML=uniq.map(([g,t])=>`<div class="hx" data-id="${g.id}" role="button" tabindex="0" style="--c:${g.color}"><div><div class="big">${gIc(g)}</div><div class="tx"><span class="tag">${t}</span><h2>${g.name}</h2><button class="go2" data-go="${g.id}">${goLabel(g)}</button></div></div></div>`).join('');
   $('dots').innerHTML=uniq.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');
-  $('car').scrollLeft=0;clearInterval(carT);
-  carT=setInterval(()=>{const c=$('car');if(!$('home').classList.contains('on')||editing||!c.children.length)return;const w=c.clientWidth,i=Math.round(c.scrollLeft/w);c.scrollTo({left:((i+1)%c.children.length)*w,behavior:'smooth'})},5000);
+  $('car').scrollLeft=0;
   // 繼續遊玩
   const ring=f=>`<svg class="rg" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" fill="none" stroke="#ffffff22" stroke-width="3"/><circle cx="26" cy="26" r="24" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(f*150.8).toFixed(1)} 200"/></svg>`;
-  $('recent').innerHTML=rec.length?`<h3>繼續遊玩</h3><div class="row">${rec.map(g=>{const p=prog(g),n=nextLv(g);return`<button class="ct" data-go="${g.id}"><span class="ri">${ring(g.endless?0:p.done/TOTAL)}${gIc(g)}</span><span><b>${g.name}</b><small>${g.endless?g.prog():n<0?'全部通關':`第 ${n+1} 關`}</small></span></button>`}).join('')}</div>`:'';
+  const rec2=rec.slice(1);/* 第一款已經在上面的大卡 */
+  $('recent').innerHTML=rec2.length?`<h3>最近玩過</h3><div class="row">${rec2.map(g=>{const p=prog(g),n=nextLv(g);return`<button class="ct" data-go="${g.id}"><span class="ri">${ring(g.endless?0:p.done/TOTAL)}${gIc(g)}</span><span><b>${g.name}</b><small>${g.endless?g.prog():n<0?'全部通關':`第 ${n+1} 關`}</small></span></button>`}).join('')}</div>`:'';
   // 分類
   $('tabs').innerHTML=CATS.map(([id,name,f])=>`<button data-c="${id}" class="${id===tab?'on':''}">${name} ${GAMES.filter(f).length}</button>`).join('');
-  const card=g=>{const p=prog(g);return`<button class="gc" data-id="${g.id}" style="--ac:${g.color}"><div class="pt">${!g.endless&&!p.done?'<span class="nw">NEW</span>':''}${gIc(g)}${subText(g)?`<div class="sb">${subText(g)}</div>`:''}</div><b>${g.name}</b></button>`};
+  const card=g=>{return`<button class="gc" data-id="${g.id}" style="--ac:${g.color}"><div class="pt">${gIc(g)}</div><b>${g.name}</b><small class="sb">${subText(g)||'還沒玩過'}</small></button>`};
   const list=sortedGames();
   $('cards').innerHTML=tab==='all'?CATS.slice(1).map(([id,name,f])=>{const l=list.filter(f);return`<h3>${name} <small>${l.length} 款</small></h3><div class="row shelf">${l.map(card).join('')}</div>`}).join('')
     :`<h3>${CATS.find(c=>c[0]===tab)[1]} <small>長按可排序</small></h3><div class="grid shelf">${list.filter(CATS.find(c=>c[0]===tab)[2]).map(card).join('')}</div>`;
@@ -349,7 +348,7 @@ $('eddone').onclick=()=>{editing=false;home()};
   box.addEventListener('contextmenu',e=>e.preventDefault());
 })();
 const CHAP=['淺灘','珊瑚礁','海草林','沉船灣','深淵','海溝'];
-const chName=(g,ch)=>{const a=g.chap||CHAP,k=Math.floor(ch/a.length),t=a[ch%a.length]||'';return k?`${t}・${['','貳','參','肆','伍','陸'][k]||k+1}`:t};
+const chName=(g,ch)=>{const a=g.chap||CHAP,k=Math.floor(ch/a.length),t=a[ch%a.length]||'';return k?`${t}・${['','貳','參','肆','伍','陸','柒','捌','玖','拾'][k]||k+1}`:t};
 const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
 const RX=[11,30,50,70,89],RY=[30,76];
 function levels(g){
@@ -429,6 +428,8 @@ function play(g,n){
   JOY.begin(n,ctrl);
 }
 $('back').onclick=()=>levels(curG);
+/* iPhone 左滑／返回：遊戲中→關卡表→首頁，不會直接離開網站 */
+addEventListener('popstate',()=>{if($('play').classList.contains('on')){setPause(false);levels(curG)}else if($('levels').classList.contains('on'))home()});
 $('ohome').onclick=home;
 $('oback').onclick=()=>$('back').onclick();
 /* 點擊漣漪、音效開關、背景氣泡 */
@@ -439,14 +440,17 @@ const sndUI=()=>{for(const id of['snd','snd2']){$(id).innerHTML=muted?SND_OFF:SN
 $('snd2').onclick=$('snd').onclick=()=>{muted=!muted;try{localStorage.setItem('puzzlebox.mute',muted?'1':'0')}catch(e){}sndUI();beep(660,0.08)};
 sndUI();
 $('amb').innerHTML=Array.from({length:14},(_,i)=>{const z=4+(i*7)%14;return`<i style="left:${(i*37)%100}%;width:${z}px;height:${z}px;animation-duration:${9+(i*5)%11}s;animation-delay:-${(i*3.7)%12}s"></i>`}).join('');
-$('reset').onclick=()=>play(curG,curN);
+const doReset=()=>play(curG,curN);let rsArm=0;
+/* 誤觸防護：第一下只亮起來，2.5 秒內再按一次才真的重來 */
+$('reset').onclick=()=>{const b=$('reset');if(rsArm){clearTimeout(rsArm);rsArm=0;b.classList.remove('arm');doReset();return}
+  b.classList.add('arm');beep(520,.06);rsArm=setTimeout(()=>{rsArm=0;b.classList.remove('arm')},2500)};
 /* v27 暫停：動作類 arena 停止更新、限時衝刺暫停計時 */
 const serpCtlTxt=()=>'星蛇操控：'+(serpCtl()==='finger'?'朝手指方向':'搖桿（以按下位置為中心）')+'（點一下切換）';
 const serpCtlFlip=()=>{try{localStorage.setItem('puzzlebox.serpctl',serpCtl()==='finger'?'joy':'finger')}catch(e){}beep(660,.08)};
 {const b=document.createElement('button');b.id='pzctl';b.className='pzb';b.style.display='none';b.onclick=()=>{serpCtlFlip();b.textContent=serpCtlTxt()};$('pzbk').before(b);
  const SP0=setPause;setPause=function(v){SP0(v);if(v){const on=curG&&curG.id==='serpent';b.style.display=on?'':'none';if(on)b.textContent=serpCtlTxt()}}}
 $('pause').onclick=()=>setPause(true);$('pzgo').onclick=()=>setPause(false);
-$('pzre').onclick=()=>{setPause(false);$('reset').onclick()};$('pzbk').onclick=()=>{setPause(false);$('back').onclick()};
+$('pzre').onclick=()=>{setPause(false);doReset()};$('pzbk').onclick=()=>{setPause(false);$('back').onclick()};
 $('undo').onclick=()=>ctrl&&ctrl.undo&&ctrl.undo();
 $('hint').onclick=()=>ctrl&&ctrl.hint&&ctrl.hint();
 

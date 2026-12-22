@@ -241,9 +241,6 @@ const LUX=(()=>{
   });
   /* 沒有專屬主視覺：用黃銅徽章框住原本圖示 */
   const medal=g=>{const W=WINGS[g.wing];return glow(100,128,82,.55)+`<circle cx="100" cy="132" r="64" fill="#0007"/><circle cx="100" cy="128" r="64" fill="url(#qg)"/>${Array.from({length:16},(_,i)=>{const a=i/16*Math.PI*2;return rivet(100+Math.cos(a)*58,128+Math.sin(a)*58,1.6)}).join('')}<circle cx="100" cy="128" r="52" fill="${W.c2}"/><circle cx="100" cy="128" r="52" fill="${g.color}" opacity=".35"/><circle cx="100" cy="128" r="52" fill="url(#qs)"/><svg x="62" y="90" width="76" height="76" viewBox="0 0 76 76">${g.icon}</svg><ellipse cx="84" cy="100" rx="26" ry="12" fill="#fff" opacity=".18" transform="rotate(-25 84 100)"/>`};
-  /* 鎏金畫框 */
-  const frame=W=>{const c=(x,y,sx,sy)=>`<path transform="translate(${x} ${y}) scale(${sx} ${sy})" d="M0 22V8Q0 0 8 0H22Q14 4 12 12Q4 14 0 22Z" fill="url(#qg)" stroke="#5a3408" stroke-width=".8"/>`;
-    return`<rect x="4" y="4" width="192" height="242" rx="18" fill="none" stroke="url(#qg)" stroke-width="4"/><rect x="10" y="10" width="180" height="230" rx="13" fill="none" stroke="#ffe9a0" stroke-opacity=".35" stroke-width="1"/>`+c(4,4,1,1)+c(196,4,-1,1)+c(4,246,1,-1)+c(196,246,-1,-1)+`<path d="M86 4h28l-6 8h-16z" fill="url(#qg)"/><circle cx="100" cy="8" r="4" fill="${W.gl}" stroke="#5a3408"/>`};
   const cache={};
   function poster(g){
     if(cache[g.id])return cache[g.id];
@@ -252,8 +249,8 @@ const LUX=(()=>{
     s+=`<rect width="200" height="250" fill="url(#qb)"/><ellipse cx="${f(40+R()*120)}" cy="${f(60+R()*80)}" rx="90" ry="50" fill="${g.color}" opacity=".22" transform="rotate(${f(R()*60-30)} 100 125)"/><ellipse cx="${f(R()*200)}" cy="${f(150+R()*80)}" rx="70" ry="40" fill="${W.gl}" opacity=".14"/>`;
     for(let i=0;i<26;i++){const x=R()*200,y=R()*250,r=R();s+=r>.85?sp(x,y,2+r*2,'#fff'):`<circle cx="${f(x)}" cy="${f(y)}" r="${f(.5+r)}" fill="#fff" opacity="${f(.3+r*.6)}"/>`}
     s+=BG[g.wing](R,W);
-    s+=SC[g.id]?SC[g.id](g):medal(g);
-    s+=frame(W)+'</svg>';
+    s+=SC[g.id]?SC[g.id](g):g.poster?g.poster({glow,orb,sp,tile,tx,plate,gear,person,car,mon,hero,card,rivet}):medal(g);
+    s+='</svg>';
     return cache[g.id]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)}
   return{poster,gear,gearP,rivet,DEFS,sp,orb,tube}
 })();
