@@ -348,7 +348,7 @@ $('eddone').onclick=()=>{editing=false;home()};
   box.addEventListener('contextmenu',e=>e.preventDefault());
 })();
 const CHAP=['淺灘','珊瑚礁','海草林','沉船灣','深淵','海溝'];
-const chName=(g,ch)=>{const a=g.chap||CHAP,k=Math.floor(ch/a.length),t=a[ch%a.length]||'';return k?`${t}・${['','貳','參','肆','伍','陸'][k]||k+1}`:t};
+const chName=(g,ch)=>{const a=g.chap||CHAP,k=Math.floor(ch/a.length),t=a[ch%a.length]||'';return k?`${t}・${['','貳','參','肆','伍','陸','柒','捌','玖','拾'][k]||k+1}`:t};
 const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
 const RX=[11,30,50,70,89],RY=[30,76];
 function levels(g){

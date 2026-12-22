@@ -1,7 +1,7 @@
 {
 const $=id=>document.getElementById(id);
-/* v39：每款 300 關、難度一路往上。lvU：第 60 關以後從 a 線性升到 b（第 n1 關封頂）；AE：動作類的強度等效關卡（60 關後放慢但持續上升） */
-const LVN=300,lvU=(n,a,b,n0=60,n1=299)=>a+(b-a)*Math.max(0,Math.min(1,(n-n0)/(n1-n0))),lvI=(n,a,b,n0,n1)=>Math.round(lvU(n,a,b,n0,n1)),AE=n=>n<60?n:60+(n-60)*.4;
+/* v102：每款 500 關、難度一路往上。lvU：第 60 關以後從 a 線性升到 b（第 n1 關到 b；n1 是預設 299 的，第 300 關起再慢慢多升最多一成）；AE：動作類的強度等效關卡（60 關後放慢、300 關後更慢，但持續上升） */
+const LVN=500,lvU=(n,a,b,n0=60,n1=299)=>a+(b-a)*(Math.max(0,Math.min(1,(n-n0)/(n1-n0)))+(n1===299?.1*Math.max(0,Math.min(1,(n-299)/200)):0)),lvI=(n,a,b,n0,n1)=>Math.round(lvU(n,a,b,n0,n1)),AE=n=>n<60?n:n<300?60+(n-60)*.4:156+(n-300)*.15;
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const pick=(r,a)=>a[Math.floor(r()*a.length)];
 function shuffle(r,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
