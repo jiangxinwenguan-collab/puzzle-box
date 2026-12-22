@@ -297,7 +297,7 @@ function dailyEnd(d,me,smp,gr,ui){
    資料放在 /serp/<日期>/<玩家隨機 id>：{n 暱稱, s 最長節數, k 吞蛇數, g 影子連結, t 伺服器時間}。
    資料庫規則限制格式與大小、只能往上改成績；沒設定網址時整個排行榜自動隱藏。 */
 const LBURL='https://puzzle-box-rank-default-rtdb.asia-southeast1.firebasedatabase.app';
-const lbUrl=()=>{try{const x=localStorage.getItem('puzzlebox.lburl');if(x)return x.replace(/\/$/,'')}catch(e){}return LBURL};
+const lbUrl=()=>{try{const x=localStorage.getItem('puzzlebox.lburl');if(x&&/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.firebasedatabase\.app\/?$/.test(x))return x.replace(/\/$/,'')}catch(e){}return LBURL};
 const pid=()=>{const s=nLoad();if(!/^[a-z0-9]{12}$/.test(s.pid||'')){s.pid=Array.from({length:12},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random()*36)]).join('');nSave(s)}return s.pid};
 const LB={cache:{},busy:{}};
 /* 防作弊第 1 層（資料庫規則也會擋）：90 秒內不可能超過 LBMAX 節；同一人一分鐘最多上傳一次；一定要附走位影子 */

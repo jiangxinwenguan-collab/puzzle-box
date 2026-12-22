@@ -425,7 +425,7 @@ const META=(()=>{
     if(r.drops.some(o=>o.rd||o.c.r>=3)||(r.sz||[]).some(o=>o.fin))setTimeout(()=>{try{FX.confetti([RAR[r.drops[0].c.r][1],'#fff','#ffd166'])}catch(e){}},700)}
 
   /* ---------- 排行榜（全球：Firebase；離線：星軌對手） ---------- */
-  const LBU=()=>{try{const x=localStorage.getItem('puzzlebox.lburl');if(x)return x.replace(/\/$/,'')}catch(e){}return'https://puzzle-box-rank-default-rtdb.asia-southeast1.firebasedatabase.app'};
+  const LBU=()=>{try{const x=localStorage.getItem('puzzlebox.lburl');if(x&&/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.firebasedatabase\.app\/?$/.test(x))return x.replace(/\/$/,'')}catch(e){}return'https://puzzle-box-rank-default-rtdb.asia-southeast1.firebasedatabase.app'};
   const netS=()=>{let s={};try{s=JSON.parse(localStorage.getItem('puzzlebox.net'))||{}}catch(e){}return s};
   const pid=()=>{const s=netS();if(!/^[a-z0-9]{12}$/.test(s.pid||'')){s.pid=Array.from({length:12},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random()*36)]).join('');try{localStorage.setItem('puzzlebox.net',JSON.stringify(s))}catch(e){}}return s.pid};
   const myName=()=>String(netS().nm||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,8);
@@ -444,6 +444,15 @@ const META=(()=>{
       let ban={};try{ban=await fetch(`${LBU()}/ban.json`,{cache:'no-store'}).then(r=>r.ok?r.json():{})||{}}catch(e){}
       LB.on=true;return LB.cache[k]=Object.entries(j).filter(([id])=>!ban[id]).map(([id,v])=>({id,n:String(v.n||'玩家').slice(0,8),s:v.s|0,ti:String(v.ti||'').slice(0,8),a:v.a&&typeof v.a==='object'?v.a:null,me:id===pid()}))}
     catch(e){LB.on=false;return null}}
+  /* ---------- 暱稱不重複：names/<正規化名稱> 只能新建，已被別人佔走就擋下（沒網路或規則還沒開時放行） ---------- */
+  const nameKey=n=>{let t=String(n).normalize('NFKC').toLowerCase().replace(/\s+/g,'');return[...t].map(c=>c.codePointAt(0).toString(16)).join('_')};
+  async function nameClaim(n){const k=nameKey(n);if(!k)return'ok';
+    if(BOTS.some(b=>nameKey(b)===k))return'taken';
+    try{const u=`${LBU()}/names/${k}.json`;const r=await fetch(u,{cache:'no-store'});if(!r.ok)return'ok';const j=await r.json();
+      if(j&&j.p)return j.p===pid()?'ok':'taken';
+      const w=await fetch(u,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({p:pid(),t:{'.sv':'timestamp'}})});
+      if(w.ok)return'ok';
+      const j2=await fetch(u,{cache:'no-store'}).then(x=>x.json()).catch(()=>null);return j2&&j2.p&&j2.p!==pid()?'taken':'ok'}catch(e){return'ok'}}
   const BOTS=['觀星貓','銅齒輪','月光藥師','沙盤騎士','流星郵差','琉璃狐','發條鴞','極光旅人','夜航員','泡泡博士','星砂小鬼','黃銅鷹'];
   function bots(gid){const W=wkInfo(),f=Math.min(1,(Date.now()-W.start)/(7*DAY)*1.15),base=gid==='all'?2600:260;
     return BOTS.slice(0,10).map((n,i)=>{const h=hsh(W.id+gid+n),t=base*(.15+((h%1000)/1000)*.35+i*.11);return{id:'bot'+i,n,s:Math.round(t*Math.pow(f,.85+(h%7)/20)),bot:1,ti:'電腦對手'}})}
@@ -680,14 +689,16 @@ const META=(()=>{
 .mnmx{display:block;width:100%;margin-top:8px;min-height:40px;border-radius:999px;background:transparent;color:#b9acdf;font-weight:700}
 .mnmv{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:6px 12px;border-radius:12px;background:#1d1550;box-shadow:0 0 0 1.5px #ffd98a66 inset;font-weight:800;font-size:15px}
 .mnmv small{font-size:11px;color:#b9acdf;font-weight:600}
-#mnmchip{display:inline-flex!important;align-items:center;gap:4px;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:9em;margin-left:6px;padding:3px 9px!important;line-height:1.3;border-radius:999px;font-size:11.5px;font-weight:800;color:#ffe9b8;background:#ffffff18;box-shadow:0 0 0 1px #ffd98a66 inset;vertical-align:middle;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#mnmchip{display:inline-flex!important;align-items:center;gap:4px;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:9em;margin-left:6px;padding:9px 13px!important;min-height:36px!important;margin-top:-6px;margin-bottom:-6px;line-height:1.3;border-radius:999px;font-size:11.5px;font-weight:800;color:#ffe9b8;background:#ffffff18;box-shadow:0 0 0 1px #ffd98a66 inset;vertical-align:middle;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 </style>`);
   const BAD=/[\u0000-\u001f<>]/;
   function askName(first){const ov=$('mnmov'),inp=$('mnmin');const cur=myName();first=first||!cur;
     $('mnmt').textContent=first?'歡迎來到星軌奇工坊':'修改暱稱';$('mnmd').textContent=first?'先取一個暱稱，排行榜、星蛇對戰、好友房間都會用這個名字。':'改完之後，排行榜、星蛇對戰、好友房間都會一起換成新名字。';
     $('mnmgo').textContent=first?'開始冒險':'儲存';$('mnmx').hidden=first;inp.value=cur;$('mnme').textContent='';ov.classList.add('on');setTimeout(()=>{try{inp.focus()}catch(e){}},250)}
   $('mnmgo').onclick=()=>{const v=$('mnmin').value.trim();if(!v){$('mnme').textContent='請輸入暱稱';return}if(BAD.test(v)){$('mnme').textContent='暱稱不能有 < > 等符號';return}if([...v].length>8){$('mnme').textContent='最多 8 個字';return}
-    setName(v);$('mnmov').classList.remove('on');toast('你好，'+myName()+'！','暱稱已設定，全合輯都會用這個名字','#ffd166');beep(784,.12);lbPush('all');Object.keys(M.wk.g||{}).forEach(lbPush);nameChip();if($('meta').classList.contains('on'))render()};
+    const go=$('mnmgo');if(go.disabled)return;go.disabled=true;$('mnme').textContent='確認名稱中…';
+    nameClaim(v).then(st=>{go.disabled=false;if(st==='taken'){$('mnme').textContent='這個名稱已經有人用了，換一個吧';return}$('mnme').textContent='';
+    setName(v);$('mnmov').classList.remove('on');toast('你好，'+myName()+'！','暱稱已設定，全合輯都會用這個名字','#ffd166');beep(784,.12);lbPush('all');Object.keys(M.wk.g||{}).forEach(lbPush);nameChip();if($('meta').classList.contains('on'))render()})};
   $('mnmin').addEventListener('keydown',e=>{if(e.key==='Enter')$('mnmgo').click()});
   $('mnmx').onclick=()=>$('mnmov').classList.remove('on');
   function nameChip(){const h=document.querySelector('.L .who h1');if(!h)return;let c=$('mnmchip');if(!c){c=document.createElement('button');c.id='mnmchip';c.onclick=e=>{e.stopPropagation();askName(false)};}c.textContent='👤 '+(myName()||'取暱稱');if(c.parentNode!==h)h.appendChild(c)}
@@ -696,7 +707,7 @@ const META=(()=>{
   ui.win=function(s,text){const r=finish('win',Math.max(2,Math.min(3,s||2)),text);W0.call(ui,s,text);panel(r);if(r&&r.ach.length)r.ach.slice(0,2).forEach(a=>setTimeout(()=>toast('成就：'+a.n,a.d,TIER[a.tier][2]),900))};
   ui.lose=function(t,x){const r=finish('lose',0,t);L0.call(ui,t,x);panel(r);if(r&&r.ach&&r.ach.length)r.ach.slice(0,2).forEach(a=>setTimeout(()=>toast('成就：'+a.n,a.d,TIER[a.tier][2]),900))};
   const P0=play;play=function(g,n){P0(g,n);begin();panel(null)};
-  const H0=home;home=function(){H0();hub();nameChip();const v=lvl();try{$('lvnum').textContent=v.L;$('xpbar').style.width=(v.cur/v.need*100).toFixed(1)+'%';$('sumdone').textContent=`${v.rank}・再 ${v.need-v.cur} 經驗升級`}catch(e){}};
+  const H0=home;home=function(){H0();hub();nameChip();if(!window.__nc&&myName()){window.__nc=1;nameClaim(myName())}const v=lvl();try{$('lvnum').textContent=v.L;$('xpbar').style.width=(v.cur/v.need*100).toFixed(1)+'%';$('sumdone').textContent=`${v.rank}・再 ${v.need-v.cur} 經驗升級`}catch(e){}};
   const V0=levels;levels=function(g){V0(g);registerWing(g);const gs=S.g[g.id]||{},wk=M.wk.id===wkInfo().id?(M.wk.g[g.id]|0):0,om=omen();buildAch();
     const ga=ACH.filter(a=>a.gid===g.id),gd=ga.filter(a=>M.ach[a.id]).length;
     const box=$('hero');box.querySelectorAll('.mlvc').forEach(e=>e.remove());
