@@ -192,10 +192,10 @@ const arrow={id:'arrow',wing:'observatory',name:'星箭脫軌',color:'#ff9f43',
     let t='';for(let j=0;j<W*H;j++){const [x,y]=ctr(j);t+=`<circle cx="${x}" cy="${y}" r="4" fill="#ffffff22"/>`}
     t+=A.map((c,i)=>`<g id="a${i}" data-a="${i}"><polyline fill="none" stroke="${NXC[i%12]}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><polyline class="hi" fill="none" stroke="#ffffff55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-2 -3)"/><path fill="${NXC[i%12]}" stroke="#0a1322" stroke-width="2.5" stroke-linejoin="round"/></g>`).join('');
     el.innerHTML=`<svg class="board" viewBox="-14 -14 ${W*Z+28} ${H*Z+28}" preserveAspectRatio="xMidYMid meet" style="overflow:visible"><rect x="-10" y="-10" width="${W*Z+20}" height="${H*Z+20}" rx="16" fill="#0d1838" stroke="#ffd98a55" stroke-width="2"/>${t}</svg>`;
-    const svg=el.firstChild,q$=s=>svg.querySelector(s);
+    const svg=el.firstChild,q$=s=>svg.querySelector(s),PT=[],els=A.map((_,i)=>q$('#a'+i));let last3=0;const X3=TOYG.arrow(el,svg,()=>({W,H,A,PT,busy,gone,els,cr:crash,last:last3,dir:A.map(c=>{const h=c[c.length-1],p=c[c.length-2];return Math.atan2(((h/W)|0)-((p/W)|0),h%W-p%W)})}));
     const path=i=>{const c=A[i],P=c.map(ctr),rr=ray(c),h=c[c.length-1],p=c[c.length-2],dx=(h%W-p%W)*Z,dy=(((h/W)|0)-((p/W)|0))*Z;rr.forEach(j=>P.push(ctr(j)));let [x,y]=P[P.length-1];for(let k=0;k<c.length+2;k++){x+=dx;y+=dy;P.push([x,y])}return{P,rl:rr.length,dx,dy}};
     const ptAt=(P,s)=>{const i=Math.max(0,Math.min(P.length-1,Math.floor(s))),f=s-i,a=P[i],b=P[Math.min(P.length-1,i+1)];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};
-    function render(i,s){const c=A[i],{P,dx,dy}=path(i),L=c.length,pts=[ptAt(P,s)];for(let k=Math.floor(s)+1;k<s+L-1-1e-6;k++)pts.push(P[k]);pts.push(ptAt(P,s+L-1));
+    function render(i,s){const c=A[i],{P,dx,dy}=path(i),L=c.length,pts=[ptAt(P,s)];for(let k=Math.floor(s)+1;k<s+L-1-1e-6;k++)pts.push(P[k]);pts.push(ptAt(P,s+L-1));PT[i]=pts;
       const g=q$('#a'+i),str=pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ');g.children[0].setAttribute('points',str);g.children[1].setAttribute('points',str);
       const [hx,hy]=pts[pts.length-1];let [px,py]=pts[pts.length-2]||[hx-dx,hy-dy];if(Math.hypot(hx-px,hy-py)<.5){px=hx-dx;py=hy-dy}
       const a=Math.atan2(hy-py,hx-px),ca=Math.cos(a),sa=Math.sin(a),T=(u,v)=>`${(hx+u*ca-v*sa).toFixed(1)} ${(hy+u*sa+v*ca).toFixed(1)}`;
@@ -208,7 +208,7 @@ const arrow={id:'arrow',wing:'observatory',name:'星箭脫軌',color:'#ff9f43',
       if(k<0){hist.push(i);gone[i]=true;A[i].forEach(j=>occ[j]=-1);beep(700+Math.random()*200,.07);const g=q$('#a'+i);
         anim(i,A[i].length+rr.length+1,false,()=>{g.style.display='none'});JOY.sparkEl(g,NXC[i%12],cnt%5);
         if(gone.every(v=>v)){won=true;setTimeout(()=>{winFx();ui.win(crash===0&&hints<3?3:2,`清掉 ${K} 支星箭${crash?`・撞了 ${crash} 次`:'・一次都沒撞'}`)},350)}}
-      else{crash++;lives--;beep(170,.18,'sawtooth',.05);const b=occ[rr[k]];anim(i,k+.35,true);const bg=q$('#a'+b);bg.classList.remove('nxhl');void bg.getBBox();bg.classList.add('nxhl');setTimeout(()=>bg.classList.remove('nxhl'),1200);
+      else{crash++;last3=i;lives--;beep(170,.18,'sawtooth',.05);const b=occ[rr[k]];anim(i,k+.35,true);const bg=q$('#a'+b);bg.classList.remove('nxhl');void bg.getBBox();bg.classList.add('nxhl');setTimeout(()=>bg.classList.remove('nxhl'),1200);
         if(lives<=0){won=true;setTimeout(()=>ui.lose('星箭撞成一團','撞了三次，換個順序再試試！'),500)}}
       tip()}
     svg.addEventListener('pointerdown',e=>{if(won)return;e.preventDefault();const tg=e.target.closest&&e.target.closest('[data-a]');let i=tg?+tg.dataset.a:-1;
@@ -218,7 +218,7 @@ const arrow={id:'arrow',wing:'observatory',name:'星箭脫軌',color:'#ff9f43',
     return{undo(){if(won||!hist.length)return;const i=hist.pop();gone[i]=false;A[i].forEach(j=>occ[j]=i);const g=q$('#a'+i);g.style.display='';render(i,0);cnt++;beep(380);tip()},
       hint(){if(won)return;const i=free();if(i<0)return;hints++;const g=q$('#a'+i);g.classList.remove('nxhl');void g.getBBox();g.classList.add('nxhl');setTimeout(()=>g.classList.remove('nxhl'),2100);beep(660,.12)},
       gift(){if(won)return'';const i=free();if(i<0)return'';fly(i);if(lives<3){lives++;tip()}return'一支星箭自己飛走了'},
-      _A:()=>({free,fly,gone})};
+      _A:()=>({free,fly,gone}),destroy(){X3&&X3.destroy()}};
   }};
 
 /* ========== 星橋連島（Hashiwokakero 類原創版）========== */
@@ -253,6 +253,7 @@ const bridge={id:'bridge',wing:'observatory',name:'星橋連島',color:'#4cc9f0'
     t+=I.map((c,a)=>{const [x,y]=ctr(c);return`<g id="i${a}" data-i="${a}" transform="translate(${x} ${y})" style="cursor:pointer"><circle r="21" fill="#4cc9f0" stroke="#0a1322" stroke-width="3"/><circle r="15" fill="#ffffff22"/><text y="7" text-anchor="middle" font-size="21" font-weight="900" fill="#0a1322" font-family="system-ui">${num[a]}</text></g>`}).join('');
     el.innerHTML=`<svg class="board" viewBox="-12 -12 ${W*Z+24} ${H*Z+24}" preserveAspectRatio="xMidYMid meet">${t}</svg>`;
     const svg=el.firstChild,q$=s=>svg.querySelector(s);
+    let drag=null;const X3=TOYG.bridge(el,svg,()=>({W,H,I,num,cur,deg,drag,nb}));
     const conn=()=>{const adj=I.map(()=>[]);for(const [k,c] of cur)if(c){const [a,b]=k.split('-').map(Number);adj[a].push(b);adj[b].push(a)}const s=new Set([0]),st=[0];while(st.length){const u=st.pop();adj[u].forEach(v=>{if(!s.has(v)){s.add(v);st.push(v)}})}return s.size===NI};
     function draw(){let s='';for(const [k,c] of cur){if(!c)continue;const [a,b]=k.split('-').map(Number);const [x1,y1]=ctr(I[a]),[x2,y2]=ctr(I[b]),hz=y1===y2;
         const off=c===2?[-5,5]:[0];off.forEach(o=>{s+=`<path d="M${x1+(hz?0:o)} ${y1+(hz?o:0)}L${x2+(hz?0:o)} ${y2+(hz?o:0)}" stroke="#ffd98a" stroke-width="${c===2?4.5:6}" stroke-linecap="round"/>`})}
@@ -263,7 +264,6 @@ const bridge={id:'bridge',wing:'observatory',name:'星橋連島',color:'#4cc9f0'
     function cycle(a,b){const k=key(a,b),c=cur.get(k)||0,nc=(c+1)%3;if(nc>0&&c===0){const o=occMap();if(midOf(a,b).some(m=>o.has(m))){beep(150,.1,'sine',.05);ui.tip('星橋不能交叉喔！');return}}
       hist.push(new Map(cur));cur.set(k,nc);mv++;beep(nc?520+nc*160:300,.06);
       const d=deg();[a,b].forEach(z=>{if(d[z]===num[z])JOY.sparkEl(q$('#i'+z),'#ffd166',1)});check()}
-    let drag=null;
     svg.addEventListener('pointerdown',e=>{if(won)return;e.preventDefault();const v=svgPt(svg,e),tg=e.target.closest&&e.target.closest('[data-i]');
       if(tg){drag={a:+tg.dataset.i,x:v.x,y:v.y};try{svg.setPointerCapture(e.pointerId)}catch(_){}return}
       const x=Math.floor(v.x/Z),y=Math.floor(v.y/Z);if(x<0||y<0||x>=W||y>=H)return;const o=occMap().get(y*W+x);if(o){const [a,b]=o.k.split('-').map(Number);cycle(a,b)}});
@@ -276,7 +276,7 @@ const bridge={id:'bridge',wing:'observatory',name:'星橋連島',color:'#4cc9f0'
     draw();
     return{undo(){if(won||!hist.length)return;cur=hist.pop();mv++;beep(380);draw()},
       hint(){if(won)return;hist.push(new Map(cur));if(!fixPair()){hist.pop();return}hints++;beep(660,.12);check()},
-      gift(){if(won)return'';hist.push(new Map(cur));let k=0;for(;k<3;k++)if(!fixPair())break;check();return k?`修好 ${k} 段星橋`:''}};
+      gift(){if(won)return'';hist.push(new Map(cur));let k=0;for(;k<3;k++)if(!fixPair())break;check();return k?`修好 ${k} 段星橋`:''},destroy(){X3&&X3.destroy()}};
   }};
 
 /* ========== 熄燈星陣（Lights Out 類原創版，第 120 關起出現三段亮度）========== */
@@ -302,7 +302,7 @@ const lumen={id:'lumen',wing:'observatory',name:'熄燈星陣',color:'#ffd98a',
     let t='';for(let i=0;i<W*H;i++){if(!mask[i])continue;const x=i%W*Z,y=((i/W)|0)*Z;
       t+=`<g id="u${i}" class="nxcell" transform="translate(${x+Z/2} ${y+Z/2})"><circle class="gl" r="38" fill="#ffd16655" opacity="0"/><rect x="-31" y="-31" width="62" height="62" rx="14" stroke="#0a1322" stroke-width="3"/><path d="M0 -15L4.4 -4.6L15 -3.5L7 3.7L9.3 14.3L0 8.8L-9.3 14.3L-7 3.7L-15 -3.5L-4.4 -4.6Z" /></g>`}
     el.innerHTML=`<svg class="board" viewBox="-10 -10 ${W*Z+20} ${H*Z+20}" preserveAspectRatio="xMidYMid meet">${t}</svg>`;
-    const svg=el.firstChild,q$=s2=>svg.querySelector(s2);
+    const svg=el.firstChild,q$=s2=>svg.querySelector(s2);const X3=TOYG.lumen(el,svg,()=>({W,H,mask,m,s}));
     const FC=m===2?['#1c2a52','#ffd166']:['#1c2a52','#ff8fd0','#ffd166'];
     function draw(){for(let i=0;i<W*H;i++){if(!mask[i])continue;const g=q$('#u'+i),v=s[i];g.children[1].setAttribute('fill',FC[v]);g.children[2].setAttribute('fill',v?'#fff8e0':'#33467a');g.children[0].setAttribute('opacity',v?1:0);g.children[0].setAttribute('fill',FC[v]+'55')}
       ui.moves(mv);const on=s.filter(v=>v).length;ui.tip(n===0?'點星燈，十字範圍會一起切換。把燈全部熄滅！':`還亮著 ${on} 盞${m===3?'・三段亮度':''}`)}
@@ -314,7 +314,7 @@ const lumen={id:'lumen',wing:'observatory',name:'熄燈星陣',color:'#ffd98a',
     const next=()=>{const x=luSolve(W,H,mask,m,s);if(!x)return-1;return x.findIndex(v=>v>0)};
     return{undo(){if(won||!hist.length)return;s=hist.pop();mv++;beep(380);draw()},
       hint(){if(won)return;const i=next();if(i<0)return;hints++;const g=q$('#u'+i);JOY.sparkEl(g,'#ffd98a',1);press(i)},
-      gift(){if(won)return'';let k=0;for(;k<3&&!won;k++){const i=next();if(i<0)break;press(i)}return k?`星靈幫你按了 ${k} 下`:''}};
+      gift(){if(won)return'';let k=0;for(;k<3&&!won;k++){const i=next();if(i<0)break;press(i)}return k?`星靈幫你按了 ${k} 下`:''},destroy(){X3&&X3.destroy()}};
   }};
 
 /* ========== 星環圍籬（Slitherlink 類原創版）========== */

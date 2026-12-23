@@ -119,7 +119,7 @@ const numlink={id:'link',name:'數字連線',color:'#b388ff',desc:'從一個圓�
     t+=sol.map((p,c)=>[p[0],p[p.length-1]].map(i=>`<circle cx="${i%S*Z+50}" cy="${Math.floor(i/S)*Z+50}" r="34" fill="${NLC[c]}" stroke="#0a1322" stroke-width="4"/><text x="${i%S*Z+50}" y="${Math.floor(i/S)*Z+53}" text-anchor="middle" dominant-baseline="middle" font-size="36" font-weight="800" fill="#0a1322">${c+1}</text>`).join('')).join('');
     t+=Object.keys(RELAY).map(i=>`<path class="rly" id="ry${i}" d="M0 -26L7.6 -10.5L24.7 -8L12.4 4L15.3 21L0 13L-15.3 21L-12.4 4L-24.7 -8L-7.6 -10.5Z" transform="translate(${i%S*Z+50} ${Math.floor(i/S)*Z+50})" fill="#fff" stroke="${NLC[RELAY[i]]}" stroke-width="7"/>`).join('');
     el.innerHTML=`<svg class="board" viewBox="-6 -6 ${S*Z+12} ${S*Z+12}" preserveAspectRatio="xMidYMid meet">${t}</svg>`;
-    const svg=el.firstChild,q=s=>svg.querySelector(s),ctr=i=>`${i%S*Z+50},${Math.floor(i/S)*Z+50}`;
+    const svg=el.firstChild,q=s=>svg.querySelector(s),ctr=i=>`${i%S*Z+50},${Math.floor(i/S)*Z+50}`;const X3=TOYG.link(el,svg,()=>({S,cur,sol,RELAY,BR,act,done}));
     function draw(){const own=new Array(N).fill(-1);cur.forEach((p,c)=>p.forEach(i=>own[i]=c));
       for(let i=0;i<N;i++)q('#q'+i).style.fill=own[i]>=0?`color-mix(in srgb,${NLC[own[i]]} 26%,#1f3150)`:'';
       cur.forEach((p,c)=>q('#l'+c).setAttribute('points',p.map(ctr).join(' ')));
@@ -152,7 +152,7 @@ const numlink={id:'link',name:'數字連線',color:'#b388ff',desc:'從一個圓�
       hint(){if(won)return;const c=sol.findIndex((p,c)=>!(done(c)&&cur[c].length===p.length&&cur[c].every((v,k)=>v===p[k]||v===p[p.length-1-k])));if(c<0)return;
         snap();cur[c]=sol[c].slice();const set=new Set(sol[c]);cur.forEach((p,o)=>{if(o===c)return;const k=p.findIndex(v=>set.has(v));if(k>=0)cur[o]=p.slice(0,k)});
         hints++;beep(660,0.12);check()},
-      gift(){if(won)return'';const c=sol.findIndex((p,c)=>!done(c));if(c<0)return'';snap();cur[c]=sol[c].slice();const set=new Set(sol[c]);cur.forEach((p,o)=>{if(o===c)return;const k=p.findIndex(v=>set.has(v));if(k>=0)cur[o]=p.slice(0,k)});check();return`自動連好第 ${c+1} 對`}};
+      gift(){if(won)return'';const c=sol.findIndex((p,c)=>!done(c));if(c<0)return'';snap();cur[c]=sol[c].slice();const set=new Set(sol[c]);cur.forEach((p,o)=>{if(o===c)return;const k=p.findIndex(v=>set.has(v));if(k>=0)cur[o]=p.slice(0,k)});check();return`自動連好第 ${c+1} 對`},destroy(){X3&&X3.destroy()}};
   }};
 
 /* ========== 遊戲：滑動拼圖 ========== */

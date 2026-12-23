@@ -26,9 +26,9 @@ const busjam={id:'bus',name:'排隊上車',color:'#8ac926',desc:'點乘客讓他
     const MYS=new Set();if(n>=10){const rm=rng(n*83+1);for(let i=W;i<W*H;i++)if(cell[i]===1&&rm()<Math.min(.6,.3+(n-10)*.006))MYS.add(i)}
     let streak=0,boost=0;const FAST=n>=30;
     el.innerHTML=`<svg class="board" viewBox="0 0 400 ${vh}" preserveAspectRatio="xMidYMid meet"></svg>`;
-    const svg=el.firstChild,cx=i=>x0+i%W*Z+Z/2,cy=i=>y0+Math.floor(i/W)*Z+Z/2;
+    const svg=el.firstChild,cx=i=>x0+i%W*Z+Z/2,cy=i=>y0+Math.floor(i/W)*Z+Z/2;let op3=null;const X3=TOYG.bus(el,svg,()=>({W,H,cell,Q,boxes,col:G.col,BUF,MYS,x0,y0,buf:Q.buf.length,can:i=>buCan(W,H,cell,op3||buOpen(W,H,cell),i)}));
     function draw(){
-      const o=buOpen(W,H,cell);let s='';
+      const o=op3=buOpen(W,H,cell);let s='';
       const b=Q.A[0];
       if(b!==undefined){const c=JC[boxes[b]];s+=`<rect x="30" y="18" width="250" height="86" rx="18" fill="#000" opacity=".3"/><rect x="28" y="14" width="250" height="86" rx="18" fill="${c}" stroke="${shade(c,-.55)}" stroke-width="3"/><rect x="36" y="17" width="234" height="8" rx="4" fill="#fff" opacity=".35"/><rect x="28" y="78" width="250" height="22" fill="#0002"/><rect x="262" y="30" width="12" height="40" rx="5" fill="#bfe6ff" opacity=".85"/><circle cx="272" cy="86" r="5" fill="#fff6b0"/><g transform="translate(250 89)"><circle r="12" fill="#fff" opacity=".85"/>${glySvg(c,1.1)}</g><circle cx="76" cy="102" r="13" fill="#15151a"/><circle cx="76" cy="102" r="5.5" fill="#aebccc"/><circle cx="230" cy="102" r="13" fill="#15151a"/><circle cx="230" cy="102" r="5.5" fill="#aebccc"/>`;
         for(let k=0;k<3;k++){const wx=48+k*72;s+=`<rect x="${wx}" y="28" width="62" height="46" rx="10" fill="#0a1322" opacity=".6"/>`;if(k<Q.fill[b])s+=person(wx+31,56,c,0.85)}}

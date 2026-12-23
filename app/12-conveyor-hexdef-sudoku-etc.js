@@ -172,16 +172,17 @@ const sudoku={id:'sudoku',name:'數獨',color:'#ffd166',desc:'點一格再按下
     for(let i=0;i<N*N;i++){const x=i%N*Z,y=Math.floor(i/N)*Z;cells+=`<rect id="r${i}" x="${x}" y="${y}" width="${Z}" height="${Z}"/><text id="t${i}" x="${x+50}" y="${y+53}" text-anchor="middle" dominant-baseline="middle" font-size="${N===9?60:64}" font-weight="700"></text><g id="n${i}" font-size="26" font-weight="700" fill="#2f6fd0" text-anchor="middle" dominant-baseline="middle" pointer-events="none"></g>`}
     for(let k=0;k<=N;k++){lines+=`<line x1="${k*Z}" y1="0" x2="${k*Z}" y2="${T}" stroke="${k%bw?'#2c4570':'#8fa6c4'}" stroke-width="${k%bw?2:6}"/><line x1="0" y1="${k*Z}" x2="${T}" y2="${k*Z}" stroke="${k%bh?'#2c4570':'#8fa6c4'}" stroke-width="${k%bh?2:6}"/>`}
     // v18：第2章起鍊金珍珠（兩格之間的白珍珠＝兩數差 1），第4章起殺手求和框（虛線框裡的數字加起來等於角落的數）
-    let extra='';const rx=rng(n*131+17);
+    let extra='';const rx=rng(n*131+17),PL3=[],CG3=[];
     if(n>=10){const pr=[];for(let i=0;i<N*N;i++){if(i%N<N-1&&Math.abs(sol[i]-sol[i+1])===1)pr.push([i,i+1]);if(i+N<N*N&&Math.abs(sol[i]-sol[i+N])===1)pr.push([i,i+N])}
-      shuffle(rx,pr.filter(([a,b])=>!giv[a]||!giv[b])).slice(0,Math.min(pr.length,Math.round(N*1.2))).forEach(([a,b])=>{const h=b===a+1,cx=(a%N+(h?1:.5))*Z,cy=(Math.floor(a/N)+(h?.5:1))*Z;extra+=`<circle class="prl" cx="${cx}" cy="${cy}" r="11"/>`})}
+      shuffle(rx,pr.filter(([a,b])=>!giv[a]||!giv[b])).slice(0,Math.min(pr.length,Math.round(N*1.2))).forEach(([a,b])=>{PL3.push([a,b]);const h=b===a+1,cx=(a%N+(h?1:.5))*Z,cy=(Math.floor(a/N)+(h?.5:1))*Z;extra+=`<circle class="prl" cx="${cx}" cy="${cy}" r="11"/>`})}
     if(n>=30){const used=new Set(),cg=[];for(const i of shuffle(rx,[...Array(N*N).keys()])){if(cg.length>=Math.min(6,3+Math.floor((n-30)/10)))break;if(used.has(i)||giv[i])continue;
         const nb=[i+1,i+N].filter(j=>j<N*N&&(j!==i+1||i%N<N-1)&&!used.has(j)&&!giv[j]);if(!nb.length)continue;const c=[i,pick(rx,nb)];
         const nb2=[c[1]+1,c[1]+N].filter(j=>j<N*N&&(j!==c[1]+1||c[1]%N<N-1)&&!used.has(j)&&!giv[j]&&!c.includes(j));if(nb2.length&&rx()<.5)c.push(pick(rx,nb2));c.forEach(j=>used.add(j));cg.push(c)}
       cg.forEach(c=>{const m=Math.min(...c);c.forEach(j=>{const x=j%N*Z,y=Math.floor(j/N)*Z;extra+=`<rect class="cage" x="${x+7}" y="${y+7}" width="${Z-14}" height="${Z-14}" rx="8"/>`});
-        const sum=c.reduce((t,j)=>t+sol[j],0);extra+=`<text class="cgs" x="${m%N*Z+12}" y="${Math.floor(m/N)*Z+26}">${sum}</text>`})}
+        const sum=c.reduce((t,j)=>t+sol[j],0);CG3.push({c,sum});extra+=`<text class="cgs" x="${m%N*Z+12}" y="${Math.floor(m/N)*Z+26}">${sum}</text>`})}
     el.innerHTML=`<div class="bk" style="gap:12px"><svg class="board" style="flex:1;min-height:0" viewBox="-6 -6 ${T+12} ${T+12}" preserveAspectRatio="xMidYMid meet">${cells}${lines}${extra}</svg><div class="pad" style="grid-template-columns:repeat(${N+2},minmax(0,1fr))">${[...Array(N)].map((_,k)=>`<button data-v="${k+1}">${k+1}</button>`).join('')}<button data-v="0" aria-label="清除">⌫</button><button data-v="-1" class="sdn" aria-label="筆記">✎</button></div></div>`;
     const svg=el.querySelector('svg'),q=s=>svg.querySelector(s);
+    const X3=TOYG.sudoku(el,svg,()=>({N,bw,bh,g,giv,sol,sel,peer,NT,noteM,PL:PL3,CG:CG3}));
     const peer=(a,b)=>a%N===b%N||((a/N)|0)===((b/N)|0)||bx[a]===bx[b];
     function draw(){
       const sv=sel>=0?g[sel]:0;
@@ -210,7 +211,7 @@ const sudoku={id:'sudoku',name:'數獨',color:'#ffd166',desc:'點一格再按下
       gift(){if(won)return'';
       /* v21 企劃③：透視鏡（第 2 章起）：一次揭開還沒填完的一整個宮格 */
       if(n>=10){const bs=[...new Set(bx)].filter(b=>[...Array(N*N).keys()].some(i=>bx[i]===b&&g[i]!==sol[i]));if(bs.length){const b=pick(Math.random,bs),e=[...Array(N*N).keys()].filter(i=>bx[i]===b&&g[i]!==sol[i]);e.forEach(i=>{g[i]=sol[i];JOY.sparkEl(q('#r'+i),'#ffd166')});draw();check();return`透視鏡：揭開一整個宮格（${e.length} 格）`}}
-      const e=reveal(3);check();return e.length?`幫你填好 ${e.length} 格`:''}};
+      const e=reveal(3);check();return e.length?`幫你填好 ${e.length} 格`:''},destroy(){X3&&X3.destroy()}};
   }};
 
 /* ========== 遊戲：接水管 ========== */
