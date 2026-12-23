@@ -45,6 +45,12 @@ function shaper(F){const fr0=-.03;return p=>{const n=p.length/3,o=new Float32Arr
     if(F.k){const q=Math.exp(-((x0/.045)**2)-(((y0+.048)/.016)**2))*fr;y+=x0*F.k*q}
     const e=ss(.079,.092,ax)*(1-ss(0,.03,z0))*(1-ss(.05,.07,y0));if(e>0){x+=sx*F.q.ro*.017*e;x+=(sx*.082-x)*(1-F.ear)*e;y+=-y*(1-F.ear)*e;if(F.elf){const t=ss(.006,.030,y0)*e;x+=sx*.030*t;y+=.026*t;z-=.018*t}}
     x*=F.wide;o[i*3]=x;o[i*3+1]=y+1.44;o[i*3+2]=z}return o}}
+/* 圓臉：量出臉的下緣輪廓，往橢圓靠過去，臉頰不會有尖角、下巴不會太平 */
+const RC=1.44-.004;function rounder(F,g){const Q=F.q,q=v=>Math.max(0,v),am=Math.min(.92,(q(Q.fk)*.9+q(-Q.fl)*.9+q(Q.fj)*.75)*1.3)*(1-.45*q(Q.fn));if(!(am>0))return g;
+  const N=24,R=new Float32Array(N+1),s0=arr('fa_p'),p=g(s0);for(let i=0;i<p.length;i+=3){const x=Math.abs(p[i]),y=RC-p[i+1];if(y<-.004||p[i+2]<-.03||Math.abs(s0[i])>.078)continue;const t=Math.atan2(y,x)/(Math.PI/2)*N,r=Math.hypot(x,y);for(const k of[Math.floor(t),Math.ceil(t)])if(k>=0&&k<=N)R[k]=Math.max(R[k],r)}
+  for(let k=1;k<=N;k++)if(!R[k])R[k]=R[k-1];for(let n=0;n<3;n++){const o=R.slice();for(let k=1;k<N;k++)R[k]=(o[k-1]+2*o[k]+o[k+1])/4}
+  const a=R[0],b=R[N],K=R.map((r,k)=>{const t=k/N*Math.PI/2;return 1+(Math.pow(Math.pow(Math.cos(t)/a,2.25)+Math.pow(Math.sin(t)/b,2.25),-1/2.25)/r-1)*am});
+  return P=>{const o=g(P);for(let i=0;i<o.length;i+=3){const x=Math.abs(o[i]),y=RC-o[i+1];if(y<=0)continue;const t=Math.min(N-1e-4,Math.atan2(y,x)/(Math.PI/2)*N),k=t|0,f=t-k,r=Math.hypot(x,y)/(R[k]*(1-f)+R[k+1]*f),w=Math.min(1,r*r*r)*ss(-.07,-.02,o[i+2]),m=1+(K[k]*(1-f)+K[k+1]*f-1)*w;o[i]*=m;o[i+1]=RC-y*m}return o}}
 /* 切細：每個三角形切四塊並順著弧度鼓起，側臉輪廓才圓滑（切法只跟面有關，算一次就好） */
 const SUB={};function subdiv(k,p,n,uv,f){let S=SUB[k];const nv=p.length/3;if(!S){const m=new Map(),E=[],nf=new Uint32Array(f.length*4);const mid=(a,b)=>{const q=a<b?a*65536+b:b*65536+a;let i=m.get(q);if(i===undefined){i=nv+E.length/2;m.set(q,i);E.push(Math.min(a,b),Math.max(a,b))}return i};
       for(let t=0,o=0;t<f.length;t+=3){const a=f[t],b=f[t+1],c=f[t+2],x=mid(a,b),y=mid(b,c),z=mid(c,a);for(const i of[a,x,z,x,b,y,z,y,c,x,y,z])nf[o++]=i}S=SUB[k]={E,f:nf}}
@@ -94,14 +100,14 @@ function params(a,X,T){X=X||{};const g=a.gd,fs=FACES[a.fs]||FACES[0],E=Object.as
   const sk=h2(T.sk),lum=(sk[0]+sk[1]+sk[2])/765,F=Object.assign({},E,{jaw:fs[0]-(g?.06:0),long:fs[1]-(g?.03:0),chinw:fs[2]*(g?.4:1),wide:fs[3]*(g?.985:1),muz:.006,chinz:.003,art:N[0],nose:N[1],bridge:N[2]+(g?0:.001),nvol:N[3],nw:N[4],ear:[g?.84:.86,.92,1.12,.62][a.ea]||.86,elf:a.ea===1,sk,sh:g?[.90,.70,.70]:[.86,.67,.65],line:lum<.45?[40,16,18]:g?[112,40,46]:[74,28,32],
     k:mo.k||0,mo,d:mo.d,B,bl:a.bl,mk:a.mk,fh:a.fh,fc:h2(T.fcol),bc:h2(T.bcol),ec:h2(T.eyec),lp:a.lp,lip:h2(T.lip),lk:Math.min(1.5,(mo.w||1)*.3+.75),neck:g?(a.fs===13?1.10:1.06):(a.fs===13?1.26:1.20)});
   /* 拉桿：50 是這款臉原本的樣子，往兩邊調 */
-  F.e0=[F.eh,F.ew,F.et];const Q=F.q={any:0};for(const k of FK){Q[k]=Math.max(-1,Math.min(1,((a[k]===undefined?50:a[k])-50)/50));if(Q[k])Q.any=1}
+  F.e0=[F.eh,F.ew,F.et];F.n0={jaw:F.jaw,long:F.long,chinw:F.chinw};const Q=F.q={any:0};for(const k of FK){Q[k]=Math.max(-1,Math.min(1,((a[k]===undefined?50:a[k])-50)/50));if(Q[k])Q.any=1}
   if(Q.any){const c=(v,a,b)=>Math.max(a,Math.min(b,v)),z=1+Q.ez*(Q.ez<0?.24:.26);F.eh=c(F.eh*z*(1+Q.eo*(Q.eo<0?.36:.34)),.40,1.85);F.ew=c(F.ew*(1+(z-1)*.62)*(1+Q.eg*(Q.eg<0?.20:.22)),.70,1.42);F.et+=Q.et*.42;F.ir=c(F.ir*(1+(z-1)*.5)*(1+Q.ei*(Q.ei<0?.42:.36)),.32,1.36);
     F.jaw+=Q.fj*(Q.fj<0?.17:.27);F.jaw=c(F.jaw,-.28,.50);F.long+=Q.fl*(Q.fl<0?.20:.26);F.chinw+=Q.fn*(Q.fn<0?.40:.75);F.nose+=Q.nz*(Q.nz<0?.006:.013);F.bridge+=Q.nz*(Q.nz<0?.005:.008);F.ear*=1+Q.rz*(Q.rz<0?.40:.45);
     if(B)F.B=[B[0]*(1+Q.bw*(Q.bw<0?.62:1.3)),B[1]+Q.by*.0105,B[2]+Q.ba*.034,...[3,4,5].map(i=>B[i])]}
   F.mw=Object.assign({},E.m,mo.m||{},B&&B[3]||{});if(!mo.t&&!mo.fang)F.mw.HA_Hide=mo.m&&(mo.m.MTH_Joy>.6)?0:1;if(mo.fang){F.mw.HA_Fung1=1}if(E.hide)F.mw.EYE_Close=1;return F}
 const FK=['fl','fj','fn','fz','fk','ez','eo','eg','ep','eu','et','ei','by','ba','bw','bn','bg','ni','nw','nz','ny','mw','my','mt','mc','rz','ro'];
 const loopP=(p,L)=>L.map(i=>[p[i*3],p[i*3+1],p[i*3+2]]);
-function build(a,X,T){const F=params(a,X,T),g=shaper(F),out=[],add=(m,o)=>out.push({m,o:Object.assign({bone:4},o)});
+function build(a,X,T){const F=params(a,X,T),g0=shaper(F),g=rounder(F,g0),out=[],add=(m,o)=>out.push({m,o:Object.assign({bone:4},o)});
   /* 臉皮 */
   {let p=g(morph('fa',F.mw));const f=arr('fa_f'),n=normals(p,f,A.weldF);A.weldF=n.W;const m=n.length/3;
     /* 嘴邊的法線修平，嘴角才不會有髒陰影 */
@@ -131,7 +137,7 @@ function build(a,X,T){const F=params(a,X,T),g=shaper(F),out=[],add=(m,o)=>out.pu
         const mid=fit(I.map(i=>Math.abs(w[i*3])),I.map(i=>w[i*3+1]));for(const i of I){const x=Math.abs(w[i*3]),m=mid(x),t=(x-x0)/(x1-x0);let y=m+(w[i*3+1]-m)*B[0]*(1.15-.5*t)+B[1]+B[2]*(t-.4);if(B[4]===1&&s>0)y+=.008*Math.sin(Math.PI*Math.min(1,t*1.1));w[i*3+1]=y;w[i*3+2]+=.0012;if(F.q.bn||F.q.bg)w[i*3]=s*((x0+x1)/2+(x-(x0+x1)/2)*(1+F.q.bn*(F.q.bn<0?.55:.40))+F.q.bg*.0100);if(B[5])w[i*3]=s*((x0+x1)/2+(x-(x0+x1)/2)*B[5]);if(B[4]===2)w[i*3]=s*(x0*.05+(x-x0)*(x1-x0*.05)/(x1-x0))}}
     const p=g(w);for(let i=0;i<n;i++)c.set([F.bc[0],F.bc[1],F.bc[2],255],i*4);add({p,n:new Float32Array(p.length).fill(.57),c,f:arr('br_f')},Object.assign({bias:.001},FLAT))}
   /* 脖子（跟著頭） */
-  {const p=g(arr('ne_p')),n=p.length/3;for(let i=0;i<n;i++){const k=1+(F.neck-1)*(1-ss(1.345,1.40,p[i*3+1]));p[i*3]*=k;p[i*3+2]=-.022+(p[i*3+2]+.022)*k}const N=normals(p,arr('ne_f'));let ym=9;for(let i=0;i<n;i++)ym=Math.min(ym,p[i*3+1]);let w=0,z0=9,z1=-9;for(let i=0;i<n;i++)if(p[i*3+1]<ym+.0098){w=Math.max(w,Math.abs(p[i*3]));z0=Math.min(z0,p[i*3+2]);z1=Math.max(z1,p[i*3+2])}
+  {const p=g(arr('ne_p')),n=p.length/3;/* 脖子下半段不跟著臉型變細變長，才會好好接到衣領裡 */if(F.q.any){const F0=Object.assign({},F,F.n0,{q:Object.fromEntries([['any',0],...FK.map(k=>[k,0])])}),p0=shaper(F0)(arr('ne_p'));for(let i=0;i<n;i++){const k=ss(-.092,-.045,arr('ne_p')[i*3+1]);for(let c=0;c<3;c++)p[i*3+c]=p0[i*3+c]+(p[i*3+c]-p0[i*3+c])*k}}for(let i=0;i<n;i++){const k=1+(F.neck-1)*(1-ss(1.345,1.40,p[i*3+1]));p[i*3]*=k;p[i*3+2]=-.022+(p[i*3+2]+.022)*k}const N=normals(p,arr('ne_f'));let ym=9;for(let i=0;i<n;i++)ym=Math.min(ym,p[i*3+1]);let w=0,z0=9,z1=-9;for(let i=0;i<n;i++)if(p[i*3+1]<ym+.0098){w=Math.max(w,Math.abs(p[i*3]));z0=Math.min(z0,p[i*3+2]);z1=Math.max(z1,p[i*3+2])}
     out.neck={ym,w,z0,z1};const c=new Uint8Array(n*4);for(let i=0;i<n;i++)c.set([...F.sk,255],i*4);add({p,n:N,c,f:arr('ne_f')},{shade:F.sh,olc:[.38,.22,.2],thr:.40})}
   /* 給眼鏡、耳環用的位置 */
   {const e=g(new Float32Array([.0425,EY-.004,.0605]));out.eye=[e[0],e[1],e[2]];const b=arr('fa_p');let k=0,y=9;for(let i=0;i<b.length;i+=3)if(b[i]>.088&&b[i+2]>-.07&&b[i+2]<-.01&&b[i+1]<y){y=b[i+1];k=i}const q=g(b.slice(k,k+3));out.ear=[q[0],q[1]+.006,q[2]]}
