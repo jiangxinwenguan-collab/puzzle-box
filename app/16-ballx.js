@@ -22,7 +22,7 @@ const bCost=lv=>Math.round(20*Math.pow(1.38,lv));
 const ballx={id:'ballx',cat:'act',name:'球球遠征',color:'#ff9f5a',chap:BERA.map(e=>e[0]+'時代'),
   desc:'你的球會自己在場上彈來彈去，揮武器打倒一波波敵人。點場地可以讓球衝過去，下方三個技能可以自己按或交給「自動」。過關開寶箱換更好的裝備（偶爾出現可以多敲幾下的幸運寶箱），用金幣升級，慢慢解鎖射手、刺客、法師；同一職業打越多關，職業等級越高。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><circle cx="36" cy="40" r="12" fill="#ff9f5a"/><path d="M44 32L60 16" stroke="#c9d4e0" stroke-width="5" stroke-linecap="round"/><circle cx="18" cy="20" r="6" fill="#ff6f61"/><circle cx="58" cy="56" r="6" fill="#ff6f61"/><circle cx="16" cy="58" r="5" fill="#ff6f61"/>',
-  start(n,el,ui){
+  start(n,el,ui){const XA={};
     const nB=n<60?n:59+(n-59)*.12,S=bLoad(),ch=Math.min(5,Math.floor(n/10)),k=n%10,boss=k===9,era=BERA[Math.floor(n/10)%BERA.length];
     if(BCLS[S.cls].need>S.max)S.cls=0;
     const X0=12,Y0=96,X1=388,Y1=556;
@@ -111,6 +111,7 @@ const ballx={id:'ballx',cat:'act',name:'球球遠征',color:'#ff9f5a',chap:BERA.
           phase='chest';const lucky=Math.random()<.2;taps=lucky?5:3;const r=Math.random(),base=Math.floor(n/6)+(r<0.25?-1:r>0.85?1:0)+(Math.random()<S.up[2]*0.1?1:0);
           chest={s:Math.floor(Math.random()*3),t:clamp(base+(boss?1:0),0,9),lucky};if(!S.cx)S.cx=[0,0,0,0];S.cx[S.cls]=(S.cx[S.cls]|0)+1;beep(880,0.2);if(lucky)JOY.pop('幸運寶箱！','#ffd166','可以敲 5 下，升級機率更高')}},
       draw(c){
+        if(GX12.on()){GX12.ballx(c,A,{x:XA,phase,S,CL:BCLS,TR:BTIER,SLN:BSLOT,n,era:BERA.indexOf(era),eraN:era[0],stat:bStat(S),clv:i=>bClv(S,i),cost:bCost,E,P,Z,F,balls,buf,MEC,ang,flash,hp,mhp,wave,nW:W.length,boss,gold,sk,skOk,banner,chest,taps,better:chest&&bScore(chest.s,chest)>bScore(chest.s,S.gear[chest.s]),sell:chest?Math.round(bItemP(chest.s,chest.t,.5)*1.5+5):0});return}
         D.rr(c,0,0,400,640,0,era[1]);
         if(phase==='prep'){bPrep(c,S,n,era,A.t);return}
         D.rr(c,X0,Y0,X1-X0,Y1-Y0,18,era[2]);c.save();c.globalAlpha=0.06;for(let i=0;i<9;i++)D.ln(c,X0+20,Y0+30+i*50,X1-20,Y0+30+i*50,1,'#fff');c.restore();

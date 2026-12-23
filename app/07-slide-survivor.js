@@ -155,7 +155,7 @@ const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'3D �
     const gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false});
     if(!gl){el.innerHTML='<p style="padding:20px">這台裝置不支援 3D 畫面（WebGL）。</p>';return{}}
     gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);gl.enableVertexAttribArray(2);gl.enable(gl.DEPTH_TEST);
-    const PR=S3.prog(gl,S3.VS,S3.FS),W3=slWorld(G,n),at=W3.at,world=slUpload(gl,W3.m),RM=slRiderMesh(),mT=slUpload(gl,RM.t),mH=slUpload(gl,RM.h),mG=slUpload(gl,RM.g);
+    const PR=GX12.on()?GX12.prog3(gl,'slide'):S3.prog(gl,S3.VS,S3.FS),W3=slWorld(G,n),at=W3.at,world=slUpload(gl,W3.m),RM=slRiderMesh(),mT=slUpload(gl,RM.t),mH=slUpload(gl,RM.h),mG=slUpload(gl,RM.g),SKY=PR.fx?(()=>{const q=slMeshBuilder();q.sphere(0,0,0,1,1,1,'#ffffff',24);return slUpload(gl,q)})():null;
     let W=1,H=1,dpr=QG.dpr();
     function resize(){dpr=QG.dpr();const r=wrap.getBoundingClientRect();W=Math.max(10,r.width);H=Math.max(10,r.height);cv.width=ov.width=Math.round(W*dpr);cv.height=ov.height=Math.round(H*dpr)}
     /* 參賽者 */
@@ -253,6 +253,7 @@ const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'3D �
       if(cv.width!==Math.round(W*dpr))resize();
       gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(PR.p);
       gl.uniformMatrix4fv(PR.u.uVP,false,VP);gl.uniform3f(PR.u.uCam,...eye);gl.uniform1f(PR.u.uA,1);gl.uniform1f(PR.u.uU,0);gl.uniform3f(PR.u.uHi,0,0,0);gl.uniformMatrix4fv(PR.u.uM,false,M.id());
+      if(SKY){gl.uniform1f(PR.u.uT,t%600);gl.uniform1f(PR.u.uF,1);gl.disable(gl.DEPTH_TEST);gl.uniformMatrix4fv(PR.u.uM,false,M.ch(M.T(...eye),M.S(300)));bind(SKY);gl.drawArrays(gl.TRIANGLES,0,SKY.n);gl.enable(gl.DEPTH_TEST);gl.uniform1f(PR.u.uF,0);gl.uniformMatrix4fv(PR.u.uM,false,M.id())}
       bind(world);gl.drawArrays(gl.TRIANGLES,0,world.n);
       for(const R of all){if(R.dead||(R.fin&&!R.air))continue;const m=riderM(R);if(!R.me&&Math.hypot(m[12]-eye[0],m[13]-eye[1],m[14]-eye[2])<3.2)continue;gl.uniformMatrix4fv(PR.u.uM,false,m);gl.uniform1f(PR.u.uU,1);gl.uniform3f(PR.u.uK,...S3.rgb(R.col));
         gl.uniform3f(PR.u.uHi,R.me?.08:0,R.me?.05:0,R.me?.08:0);bind(mT);gl.drawArrays(gl.TRIANGLES,0,mT.n);gl.uniform1f(PR.u.uU,0);gl.uniform3f(PR.u.uHi,0,0,0);bind(mH);gl.drawArrays(gl.TRIANGLES,0,mH.n)}
@@ -261,6 +262,9 @@ const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'3D �
       hud()}
     function rank(){const sc=R=>R.fin?1e6-R.fin:R.dead===1?-1:(R.air?R.air.from:R.s);const m=sc(me);return 1+bots.filter(b=>sc(b)>m).length}
     function hud(){const c=ox;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+      if(PR.fx){const pr=R=>Math.max(0,Math.min(1,(R.fin?N:(R.air?R.air.from:R.s))/N)),tag=[];let flag='';for(const b of bots){b.pb=pr(b);if(b.dead||b.fin)continue;const q=proj(V.add(b.air?b.air.p:at(b.s,b.phi).p,[0,2,0]));if(q&&q[2]<=70&&q[2]>=4)tag.push([b,q])}
+        if(!me.air&&!me.dead&&!done&&t>3.2){const i=gfrom(me);for(let k=i;k<i+30;k++)if(mark.has(k)){flag=mark.get(k).j>=N?'金旗：往內側飛出去就是終點泳池！':'前面金旗：從那一側飛出去有捷徑';break}}
+        GX12.slHud(c,{W,H,t,me,bots,prog:pr(me),rank:me.fin||rank(),hearts:Math.max(0,hearts),H0:HEART0,done,pred,msg,tag,flag,spd:Math.round((me.air?Math.hypot(...me.air.v):me.v)*3.6),AVd:window.AV&&AV.headDraw});return}
       const txt=(s,x,y,z,col,al='center',st=1)=>{c.font=`900 ${z}px -apple-system,"PingFang TC",system-ui,sans-serif`;c.textAlign=al;c.textBaseline='middle';if(st){c.lineWidth=4;c.strokeStyle='#0a1222';c.strokeText(s,x,y)}c.fillStyle=col;c.fillText(s,x,y)};
       /* 名牌 */
       for(const b of bots){if(b.dead||b.fin)continue;const p=b.air?b.air.p:at(b.s,b.phi).p,q=proj(V.add(p,[0,2,0]));if(!q||q[2]>70||q[2]<4)continue;txt(b.nm,q[0],q[1],Math.max(10,15-q[2]/10),b.tier===2?'#ff8fa3':b.tier?'#ffd447':'#9be7a0')}

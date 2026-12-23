@@ -271,7 +271,7 @@ const lord={id:'lord',cat:'act',name:'領主遠征',color:'#ffb703',
   chap:LCH.map(c=>c.nm),
   desc:'出征前用金幣升級領地建築。行軍時左右拖動帶著部隊穿過數字門：藍色的「+」「×」會加兵，紅色的「−」「÷」會減兵，要算算哪邊比較划算。撞上敵軍會互相消耗，閃開鋸片和滾木，最後兵力比守軍多就攻下城堡，每 5 關還有巨人守將。攻下後剩下的士兵爬終點階梯，爬越高金幣越多。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#3d6b34"/><rect x="24" y="8" width="28" height="60" fill="#c9a46a"/><rect x="12" y="16" width="24" height="12" rx="3" fill="#1f5fc0"/><text x="24" y="25.5" font-size="9" font-weight="900" text-anchor="middle" fill="#fff">×2</text><rect x="40" y="16" width="24" height="12" rx="3" fill="#b3122a"/><text x="52" y="25.5" font-size="9" font-weight="900" text-anchor="middle" fill="#fff">−5</text><g fill="#4c8cf0" stroke="#14101c" stroke-width="1"><circle cx="30" cy="48" r="3.5"/><circle cx="38" cy="46" r="3.5"/><circle cx="46" cy="48" r="3.5"/><circle cx="34" cy="55" r="3.5"/><circle cx="42" cy="55" r="3.5"/></g><path d="M38 34l-3 6h6z" fill="#ffd166"/>',
-  start(n,el,ui){
+  start(n,el,ui){const XA={};
     const S=lLoad(),lv=lordGen(n),ch=Math.min(5,Math.floor(n/10)),T=LCH[ch];
     /* v21 企劃①：兵種轉化門（第 2 章起）：聖殿門＝騎兵戰力 ×1.5，弓箭門＝下一隊敵軍先被射掉一半 */
     let archers=0;if(n>=10){const gs=lv.S.filter(s=>s.t==='gate');[[1,'聖殿'],[3,'弓箭']].forEach(([k,nm])=>{const g=gs[k];if(!g)return;const bad=lGood(g.o[0])?1:0;g.o[bad]=[nm,'']})}
@@ -329,6 +329,7 @@ const lord={id:'lord',cat:'act',name:'領主遠征',color:'#ffb703',
         for(const u of U){const [ox,oy]=off(u.i);const tx=ax+ox,ty=AY+oy;u.x+=(tx-u.x)*Math.min(1,dt*(9-u.i*.08));u.y+=(ty-u.y)*Math.min(1,dt*(9-u.i*.08))}
       },
       draw(c){
+        if(GX12.on()){GX12.lord(c,A,{x:XA,ph,ch,d,AY,ax,U,lv,cnt,fight,sy,TH:T,owned,G,flash,coins,horn,msg,msgT,Rf:R,S,st:stats(),n,GI,title:title(),bR:bRects,goR,cost:lCost,LB:LBLD});return}
         if(ph==='prep'){drawPrep(c);return}
         const t=A.t;
         c.fillStyle=pattern(c,'lg'+ch,120,120,(x,w,h)=>{const r=srnd(ch*7+3);x.fillStyle=T.g;x.fillRect(0,0,w,h);for(let i=0;i<40;i++){x.fillStyle=shade(T.g,(r()-.5)*.25);x.beginPath();x.ellipse(r()*w,r()*h,4+r()*10,2+r()*5,r()*3,0,7);x.fill()}x.lineWidth=1.2;for(let i=0;i<70;i++){const px=r()*w,py=r()*h;x.strokeStyle=shade(T.g,r()<.5?.2:-.25);x.beginPath();x.moveTo(px,py);x.lineTo(px+(r()-.5)*3,py-4);x.stroke()}});

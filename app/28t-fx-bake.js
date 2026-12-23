@@ -20,11 +20,13 @@ const BAKE=(()=>{
     p=null;if(a&&b){p=gl.createProgram();gl.attachShader(p,a);gl.attachShader(p,b);gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))p=null;else p._u={}}
     progs.set(key,p);return p}
   /* 畫一張 w×h 的圖，回傳畫布（要立刻 drawImage 走，下一次 run 會蓋掉）；失敗回傳 null */
+  let tx1=null;/* 貼圖：uniform 給一張畫布就會上傳（同時只用一張） */
   function run(key,src,w,h,u){
     if(!init())return null;const p=prog(key,src);if(!p||!gl)return null;
     if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
     gl.viewport(0,0,w,h);gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
     for(const k in u){const val=u[k],l=k in p._u?p._u[k]:(p._u[k]=gl.getUniformLocation(p,k));if(!l)continue;
+      if(val&&val.getContext){if(!tx1){tx1=gl.createTexture()}gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tx1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,val);for(const [q,z] of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,q,z);gl.uniform1i(l,0);continue}
       if(typeof val==='number')gl.uniform1f(l,val);else if(val.length===2)gl.uniform2fv(l,val);else if(val.length===3)gl.uniform3fv(l,val);else gl.uniform4fv(l,val)}
     gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3);
     return gl&&!gl.isContextLost()?cv:null}

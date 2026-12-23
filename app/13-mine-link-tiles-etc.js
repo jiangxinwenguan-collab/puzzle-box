@@ -816,7 +816,7 @@ const screws={id:'screw',endless:true,name:'立體拆螺絲',color:'#9fb4d0',
     const gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false,preserveDrawingBuffer:false});
     if(!gl){el.innerHTML='<p style="padding:20px">這台裝置不支援 3D 畫面（WebGL）。</p>';return{}}
     gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);gl.enableVertexAttribArray(2);gl.enable(gl.DEPTH_TEST);
-    const PR=S3.prog(gl,S3.VS,S3.FS),PI=S3.prog(gl,S3.VS,S3.FSID);
+    const PR=GX12.on()?GX12.prog3(gl,'screw'):S3.prog(gl,S3.VS,S3.FS),PI=S3.prog(gl,S3.VS,S3.FSID);
     const meshes=parts.map(p=>S3.mesh(gl,p)),SM=S3.mesh(gl,S3.screwMesh());
     const fb=gl.createFramebuffer(),tex=gl.createTexture(),rb=gl.createRenderbuffer();let fbW=0,fbH=0;
     /* 鏡頭與旋轉 */
@@ -857,7 +857,7 @@ const screws={id:'screw',endless:true,name:'立體拆螺絲',color:'#9fb4d0',
       rem.forEach(i=>{if(!(ICE.has(i)&&ICE.get(i)>0)&&!BOMB.has(i)&&!isLocked(i)&&!KEYN.has(i))return;if(!alive.has(sc[i].p))return;const s=sc[i],nw=M.xv(Rm,s.n),[x,y,w]=proj(V.add(s.pos,V.mul(s.n,.06)));
         const face=V.dot(nw,V.nrm(V.sub([0,0,camZ],w)));if(face<.15||blockedBy(i).length)return;
         const lab=ICE.get(i)>0?['❄'+ICE.get(i),'#dff6ff','#2a6a9a']:BOMB.has(i)?['💣'+BOMB.get(i),'#ff4d5e','#fff']:isLocked(i)?['🔒'+(LOCK.size>1?LOCK.get(i).no:''),'#ffd166','#5a3408']:KEYN.has(i)?['🔑'+(LOCK.size>1?KEYN.get(i):''),'#ffd166','#5a3408']:null;if(!lab)return;
-        ox.font='bold 13px system-ui';const tw=ox.measureText(lab[0]).width+12;ox.fillStyle=lab[1];ox.beginPath();ox.roundRect?ox.roundRect(x+8,y-26,tw,20,10):ox.rect(x+8,y-26,tw,20);ox.fill();ox.fillStyle=lab[2];ox.fillText(lab[0],x+14,y-11)})}
+        if(PR.fx){const k=ICE.get(i)>0?'ice':BOMB.has(i)?'bomb':isLocked(i)?'lock':'key';GX12.screwTag(ox,x,y,k,k==='ice'?ICE.get(i):k==='bomb'?BOMB.get(i):LOCK.size>1?(k==='lock'?LOCK.get(i).no:KEYN.get(i)):'');return}ox.font='bold 13px system-ui';const tw=ox.measureText(lab[0]).width+12;ox.fillStyle=lab[1];ox.beginPath();ox.roundRect?ox.roundRect(x+8,y-26,tw,20,10):ox.rect(x+8,y-26,tw,20);ox.fill();ox.fillStyle=lab[2];ox.fillText(lab[0],x+14,y-11)})}
     /* 點選：ID 緩衝 */
     function pickAt(px,py){const w=cv.width,h=cv.height;
       if(fbW!==w||fbH!==h){fbW=w;fbH=h;gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
@@ -929,11 +929,11 @@ const screws={id:'screw',endless:true,name:'立體拆螺絲',color:'#9fb4d0',
     cv.addEventListener('pointerdown',pd);cv.addEventListener('pointermove',pm);cv.addEventListener('pointerup',pu);cv.addEventListener('pointercancel',pu);
     const wh=e=>{e.preventDefault();zoom=Math.max(.6,Math.min(ZMAX,zoom*(e.deltaY>0?.92:1.08)));dirty=true;kick()};cv.addEventListener('wheel',wh,{passive:false});
     const ro=new ResizeObserver(()=>{resize();kick()});ro.observe(wrap);
-    let gone=false;resize();hud();kick();
+    let gone=false;resize();hud();kick();const FXM=GX12.on()&&GX12.screwUI(svg,root,()=>({Q,BX:boxes,JC,BUF}));
     /* 轉到某顆螺絲正面 */
     function face(i,done){const nw=M.xv(Rm,sc[i].n),tgt=V.nrm([0,.25,1]);const ax=V.cross(nw,tgt),s=V.len(ax),a=Math.atan2(s,V.dot(nw,tgt));if(s<1e-4){done&&done();return}turnTo={ax:V.nrm(ax),a,t:0,e:0,done};kick()}
     return{
-      destroy(){gone=true;if(raf)cancelAnimationFrame(raf);ro.disconnect();const ext=gl.getExtension('WEBGL_lose_context');ext&&ext.loseContext()},
+      destroy(){gone=true;FXM&&FXM.destroy();if(raf)cancelAnimationFrame(raf);ro.disconnect();const ext=gl.getExtension('WEBGL_lose_context');ext&&ext.loseContext()},
       undo(){if(won||!hist.length)return;dead=false;const h=hist.pop();rem=h.rem;alive=h.alive;Q=h.Q;taps=h.taps;furnace=h.furnace;ICE=h.ICE;BOMB=h.BOMB;KEYN=h.KEYN;BUF=h.BUF;streak=h.streak;boost=h.boost;fall.clear();anim.length=0;beep(380);hud();dirty=true;kick()},
       hint(){if(won||dead||turnTo)return;const av=[...rem].filter(i=>!blockedBy(i).length&&!locked(i));if(!av.length)return;
         const bo=av.filter(i=>BOMB.has(i)&&BOMB.get(i)<=4),m=bo.length?bo:av.filter(i=>Q.A.some(b=>boxes[b]===G.col[i]&&Q.fill[b]<3)),i=(m.length?m:av).sort((a,b)=>G.order.indexOf(a)-G.order.indexOf(b))[0];hints++;hintI=i;hintT=0;face(i,()=>setTimeout(()=>{if(!gone&&rem.has(i)&&!won&&!dead)take(i)},350))},

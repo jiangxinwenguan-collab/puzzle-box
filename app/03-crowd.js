@@ -306,7 +306,7 @@ function crPrep(s,n,go){bCss();crCss();let tab='can';const I=crInfo(n);
   draw();d.querySelector('#crgo').onclick=()=>d._close();return d}
 const crowd={id:'crowd',cat:'act',name:'人潮大砲',color:'#4cc9f0',desc:'按住螢幕發射小人，左右滑動瞄準（手指放哪都行，不用蓋住砲台），穿過「×2」「+5」門變多，衝垮敵方基地。出戰前可以換砲台、兵種、冠軍和大招，打贏開寶箱拿卡片升級。關卡有多座基地的攻城戰、守城戰、限時掠奪和頭目戰；路上有牆、彈跳柱、旋轉刀片、加速墊和各種特殊門。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><rect x="26" y="12" width="24" height="10" rx="3" fill="#ff6f61"/><rect x="14" y="34" width="22" height="9" rx="3" fill="#8ac926"/><text x="25" y="41.5" font-size="8" font-weight="700" text-anchor="middle" fill="#132">×2</text><g fill="#4cc9f0"><circle cx="40" cy="28" r="2.5"/><circle cx="46" cy="32" r="2.5"/><circle cx="30" cy="48" r="2.5"/><circle cx="36" cy="52" r="2.5"/></g><rect x="30" y="56" width="16" height="9" rx="3" fill="#4cc9f0"/>',
-  start(n,el,ui){
+  start(n,el,ui){const XA={};
     const pk=k=>PK('crowd',k),s=crLoad(),nE=AE(n),TY=crType(n),NS=crNS(n),R=Math.random;
     let CAN,MOB,CH,ULT,lvC,lvM,lvH,lvUl,chM,ulM,mHp,mDmg,mSp;
     const cfg=()=>{CAN=crCard('can',s.sel.can);MOB=crCard('mob',s.sel.mob);CH=crCard('ch',s.sel.ch);ULT=crCard('ult',s.sel.ult);
@@ -499,7 +499,7 @@ const crowd={id:'crowd',cat:'act',name:'人潮大砲',color:'#4cc9f0',desc:'按�
       down(x,y){if(hyp(x-368,y-560)<30){noFire=true;if(useUlt()){}else beep(200,.05);return}noFire=false;ax=x;ac0=cx},
       up(){noFire=false},
       update:upd,
-      draw(c){c.save();if(shake>0)c.translate((Math.random()-.5)*8*shake,(Math.random()-.5)*8*shake);
+      draw(c){if(GX12.on()){GX12.crowd(c,A,{x:XA,n,TY,U,E,G,O,P,MK,BS,VT,base,champ,ultOn,LZ,cx,shake,stage,NS,clock,DT,LT,CAN,MOB,noFire,phase,hp,CHN:CH.n,chg,ult,ULT,banner,chH:24*chM,BN:CRB[Math.floor(n/10)%CRB.length].n});return}c.save();if(shake>0)c.translate((Math.random()-.5)*8*shake,(Math.random()-.5)*8*shake);
         D.rr(c,0,0,400,640,0,'#13213a');c.fillStyle='#06101c38';c.fillRect(0,-300,400,940);
         const fl=Math.sin(A.t*5),col=base?base.col:'#9a3f55';
         /* 上方：基地／傳送門／金庫／頭目城 */
