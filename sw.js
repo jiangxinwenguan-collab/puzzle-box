@@ -1,7 +1,7 @@
-const C='puzzlebox-v115';
+const C='puzzlebox-v116';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"1555ccaf2d4a",
+/*FILES*/const FILES={"index.html":"573afb84933d",
  "net.js":"3884d40dd3c5",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
@@ -32,13 +32,13 @@ const C='puzzlebox-v115';
  "app/23-tangram-brew-trio-etc.js":"3af107193caf",
  "app/24-pixshot-sand-bubble-etc.js":"c962f5b16614",
  "app/25-rail-fab-pin.js":"c2e5de8b3a7b",
- "app/26-ring-fly-roll-etc.js":"c148c5f6bc46",
+ "app/26-ring-fly-roll-etc.js":"833afd69829e",
  "app/26b-new43-kit.js":"75d303765258",
  "app/26c-new43-logic.js":"6f95c911c7af",
  "app/26d-new43-logic2.js":"5d4fdb999f8c",
  "app/26e-new43-space.js":"7b6d2159242f",
  "app/26f-new43-picture.js":"e40f1f77bc01",
- "app/26g-new43-match.js":"0a7047b895c7",
+ "app/26g-new43-match.js":"de77aec2f9a8",
  "app/26h-new43-match2.js":"145a88e2b357",
  "app/26i-new43-cards.js":"6c787b86ab26",
  "app/26j-new43-rogue.js":"1a5c13f3d7eb",
