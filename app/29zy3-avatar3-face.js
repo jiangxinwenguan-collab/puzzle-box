@@ -91,7 +91,7 @@ function build(a,X,T){const F=params(a,X,T),g=shaper(F),out=[],add=(m,o)=>out.pu
   {let p=g(morph('fa',F.mw));const f=arr('fa_f'),n=normals(p,f,A.weldF);A.weldF=n.W;const m=n.length/3;
     /* 嘴邊的法線修平，嘴角才不會有髒陰影 */
     for(let i=0;i<m;i++){const x=p[i*3],y=p[i*3+1],z=p[i*3+2],q=Math.exp(-((x/.05)**4)-(((y-1.392)/.026)**4))*ss(.03,.05,z);if(q>.01){let a=n[i*3]*(1-q)+x*9*q,b=n[i*3+1]*(1-q)+.02*q,c=n[i*3+2]*(1-q)+.9*q;const l=Math.hypot(a,b,c);n[i*3]=a/l;n[i*3+1]=b/l;n[i*3+2]=c/l}}
-    add(subdiv('fa',p,n,arr('fa_u'),f),{shade:F.sh,olc:[.38,.22,.2],thr:.40,tx:faceTex(F)});
+    add(subdiv('fa',p,n,arr('fa_u'),f),{shade:F.sh,olc:[.38,.22,.2],thr:.40,nose:.024,tx:faceTex(F)});
     const LN=F.line,mw=(.0011+.0007*(F.mo.w||1))*(a.gd?.9:1);
     for(const L of window.AVD3.H.loops){let P=loopP(p,L),cx=0,cy=0;P.forEach(q=>{cx+=q[0]/P.length});let i0=0;P.forEach((q,i)=>{if(q[0]<P[i0][0])i0=i});P=P.slice(i0).concat(P.slice(0,i0));let j=0;P.forEach((q,i)=>{if(q[0]>P[j][0])j=i});let U=P.slice(0,j+1),D=P.slice(j).concat([P[0]]).reverse();const av=Q=>Q.reduce((s,q)=>s+q[1],0)/Q.length;if(av(U)<av(D))[U,D]=[D,U];
       const bell=t=>Math.sin(Math.PI*t);let y0=9,y1=-9;P.forEach(q=>{y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])});

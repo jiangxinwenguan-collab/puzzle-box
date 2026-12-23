@@ -45,13 +45,13 @@ const hex=h=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseI
 /* ---------- WebGL ---------- */
 const VS=`#version 300 es
 layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec2 uv;layout(location=3)in vec4 col;layout(location=4)in float rg;layout(location=5)in vec3 bi;layout(location=6)in vec3 bw;
-uniform mat4 V,L;uniform vec4 B[96];uniform vec4 uC[8];uniform vec2 px;uniform float out_,bias,lift;out vec3 N,P,R0,N0;out vec2 U;out vec4 C,S;flat out float G;
+uniform mat4 V,L;uniform vec4 B[96];uniform vec4 uC[8];uniform vec2 px;uniform float out_,bias,lift,nz;out vec3 N,P,R0,N0;out vec2 U;out vec4 C,S;flat out float G;
 vec3 pt(int b,vec4 q){return vec3(dot(B[b],q),dot(B[b+1],q),dot(B[b+2],q));}
-void main(){vec3 q=vec3(0),m=vec3(0),p0=p;p0.y+=lift*(1.-smoothstep(.04,.42,p.y));for(int i=0;i<3;i++){float w=bw[i];if(w>0.){int b=int(bi[i]+.5)*3;q+=w*pt(b,vec4(p0,1.));m+=w*pt(b,vec4(n,0.));}}
+void main(){vec3 q=vec3(0),m=vec3(0),p0=p;p0.z-=nz*exp(-p.x*p.x/3.e-4-(p.y-1.417)*(p.y-1.417)/9.e-4);p0.y+=lift*(1.-smoothstep(.04,.42,p.y));for(int i=0;i<3;i++){float w=bw[i];if(w>0.){int b=int(bi[i]+.5)*3;q+=w*pt(b,vec4(p0,1.));m+=w*pt(b,vec4(n,0.));}}
  m=normalize(m);N=m;N0=n;U=uv;C=uC[int(rg+.5)]*col;G=rg;P=q;R0=p;S=L*vec4(q+m*.0012,1.);gl_Position=V*vec4(q,1.);
  if(out_>0.){vec2 d=(V*vec4(m,0.)).xy/px;gl_Position.xy+=normalize(d+1e-6)*px*out_*2.;gl_Position.z+=.0012;}gl_Position.z-=bias;}`;
 const FS=`#version 300 es
-precision highp float;in vec3 N,P,R0;in vec2 U;in vec4 C,S;flat in float G;out vec4 o;uniform sampler2D T,D,K;uniform vec4 kd;in vec3 N0;uniform vec3 ld,vd,shade,olc;uniform float out_,tex,flat_,thr,spec,recv,white,clip;uniform vec4 pt;uniform vec3 pc;
+precision highp float;in vec3 N,P,R0;in vec2 U;in vec4 C,S;flat in float G;out vec4 o;uniform sampler2D T,D,K;uniform vec4 kd;uniform vec3 sc3;in vec3 N0;uniform vec3 ld,vd,shade,olc;uniform float out_,tex,flat_,thr,spec,recv,white,clip;uniform vec4 pt;uniform vec3 pc;
 float h1(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
 vec3 pat(vec3 c){float k=pt.x;vec2 q=vec2(R0.x*(R0.z<0.?-1.:1.),R0.y);float m=0.;
  if(k<1.5)m=step(.5,fract(q.y*16.));else if(k<2.5)m=step(.55,fract(q.x*20.+.25));else if(k<3.5){vec2 g=q*17.;g.x+=.5*mod(floor(g.y),2.);m=step(length(fract(g)-.5),.24);}
@@ -65,7 +65,7 @@ vec3 pat(vec3 c){float k=pt.x;vec2 q=vec2(R0.x*(R0.z<0.?-1.:1.),R0.y);float m=0.
  return mix(c,pc,m);}
 void main(){if(R0.y<clip)discard;vec4 c=C;if(tex>.5)c=texture(T,U)*C;if(c.a<.02)discard;if(white>.5){o=vec4(1.);return;}
  if(pt.x>.5&&(abs(G-pt.y)<.1||(pt.y<.5&&abs(G-5.)<.1)))c.rgb=pat(c.rgb);
- if(kd.w>.5){float f=step(0.,N0.z);vec4 d=texture(K,vec2(.5-.25*(2.*f-1.)+(2.*f-1.)*R0.x*kd.x,(kd.y-R0.y)*kd.z));c.rgb=mix(c.rgb,d.rgb,d.a);}
+ if(kd.w>.5){float f=step(0.,N0.z);vec4 d=texture(K,vec2(.5-.25*(2.*f-1.)+(2.*f-1.)*R0.x*kd.x,(kd.y-R0.y)*kd.z));c.rgb=mix(c.rgb,d.rgb,d.a);if(kd.w>1.5&&N0.x*R0.x>0.&&abs(N0.z)<.17&&R0.y<.12)c.rgb=abs(N0.z)<.055?c.rgb:sc3;}
  if(R0.y<clip+.0055)c.rgb*=.45;
  if(out_>0.){o=vec4(c.rgb*olc,1.);return;}if(flat_>.5){o=c;return;}
  vec3 n=normalize(N);if(!gl_FrontFacing)n=-n;float l=dot(n,ld)*.5+.5,s=0.;vec3 q=S.xyz/S.w*.5+.5;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++)s+=step(q.z-.0022,texture(D,q.xy+vec2(i,j)/SM.).r);s=mix(1.,s/9.,recv);
@@ -98,9 +98,9 @@ function draw(parts,B,cam){const s=cam.ss||2,W=Math.round(cam.w*s),H=Math.round(
   const O=(q,k,d)=>q[k]!==undefined?q[k]:q.g.o[k]!==undefined?q.g.o[k]:d;
   gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.depthMask(true);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);gl.bindFramebuffer(gl.FRAMEBUFFER,smF);gl.viewport(0,0,SM,SM);gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(u.V,false,L);gl.uniform1f(u.out_,0);gl.uniform1f(u.bias,0);gl.uniform1f(u.tex,0);gl.uniform1f(u.flat_,1);gl.uniform4f(u.pt,0,0,0,0);gl.uniform4fv(u.uC,wh);
-  if(!cam.white)for(const q of parts)if(!O(q,'nocast')){gl.uniform1f(u.clip,O(q,'clip',-9));gl.uniform1f(u.lift,q.lift||0);go(q)}
+  if(!cam.white)for(const q of parts)if(!O(q,'nocast')){gl.uniform1f(u.clip,O(q,'clip',-9));gl.uniform1f(u.lift,q.lift||0);gl.uniform1f(u.nz,O(q,'nose',0));go(q)}gl.uniform1f(u.nz,0);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,smT);gl.activeTexture(gl.TEXTURE0);gl.uniformMatrix4fv(u.V,false,VM);
-  const set=q=>{gl.uniform1f(u.lift,q.lift||0);gl.uniform1f(u.clip,O(q,'clip',-9));const t=q.g.tex;if(t)gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1f(u.tex,t?1:0);gl.uniform4fv(u.uC,q.col||wh);gl.uniform3fv(u.shade,O(q,'shade',[.68,.64,.78]));gl.uniform1f(u.flat_,O(q,'flat')?1:0);gl.uniform1f(u.thr,O(q,'thr',.46));gl.uniform1f(u.spec,O(q,'spec',0));gl.uniform1f(u.recv,O(q,'recv',1));gl.uniform3fv(u.olc,O(q,'olc',[.28,.26,.32]));gl.uniform1f(u.bias,O(q,'bias',0));const kd=O(q,'kd');gl.uniform4fv(u.kd,kd||[0,0,0,0]);if(kd){gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,q.kt);gl.activeTexture(gl.TEXTURE0)}const pt=O(q,'pt');gl.uniform4fv(u.pt,pt||[0,0,0,0]);if(pt)gl.uniform3fv(u.pc,q.pc)};
+  const set=q=>{gl.uniform1f(u.lift,q.lift||0);gl.uniform1f(u.clip,O(q,'clip',-9));const t=q.g.tex;if(t)gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1f(u.tex,t?1:0);gl.uniform4fv(u.uC,q.col||wh);gl.uniform3fv(u.shade,O(q,'shade',[.68,.64,.78]));gl.uniform1f(u.flat_,O(q,'flat')?1:0);gl.uniform1f(u.thr,O(q,'thr',.46));gl.uniform1f(u.spec,O(q,'spec',0));gl.uniform1f(u.recv,O(q,'recv',1));gl.uniform3fv(u.olc,O(q,'olc',[.28,.26,.32]));gl.uniform1f(u.bias,O(q,'bias',0));const kd=O(q,'kd');gl.uniform4fv(u.kd,kd||[0,0,0,0]);if(kd){if(q.sc3)gl.uniform3fv(u.sc3,q.sc3);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,q.kt);gl.activeTexture(gl.TEXTURE0)}const pt=O(q,'pt');gl.uniform4fv(u.pt,pt||[0,0,0,0]);if(pt)gl.uniform3fv(u.pc,q.pc)};
   for(const q of parts)if(!O(q,'blend')){set(q);gl.uniform1f(u.out_,0);go(q)}
   if(cam.lw){gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT);for(const q of parts)if(!O(q,'noline')){set(q);gl.uniform1f(u.out_,cam.lw*s*O(q,'lw',1));go(q)}gl.disable(gl.CULL_FACE);gl.uniform1f(u.out_,0)}
   gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);for(const q of parts)if(O(q,'blend')){set(q);go(q)}gl.depthMask(true);gl.disable(gl.BLEND);gl.bindVertexArray(null);
