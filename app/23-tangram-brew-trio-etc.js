@@ -64,10 +64,10 @@ const tangram={id:'tangram',wing:'observatory',name:'七巧星座',color:'#ff8fa
       P.forEach(p=>{if(p.at&&Qof(p).some(([x,y,q])=>keys.has(tgKey(x+p.at[0],y+p.at[1],q))))p.at=null});
       const p=P.find(p=>!p.at&&TGK[p.id]===TGK[s.id])||P.find(p=>TGK[p.id]===TGK[s.id]&&!pcs.some((z,i)=>used.has(i)&&p.at&&same(p,z)));if(!p)return false;
       p.id=s.id;p.rot=s.rot;p.flip=s.flip;p.at=[s.ox,s.oy];return true}
-    draw();
+    const sil3=[...sil].map(k=>k.split(',').map(Number)),gd3=n<12?pcs.map(p=>tgXf(TGT[p.id],p.rot,p.flip).map(([x,y,q])=>[x+p.ox,y+p.oy,q])):[];const X3=TOYG.tangram(el,svg,()=>({P,Qof,sil:sil3,guide:gd3,Z,BW,TY,SW,SH,TH:rows*SH,slot,drag,sel,won}));draw();
     return{undo(){if(won||!hist.length)return;hist.pop().forEach((z,i)=>Object.assign(P[i],z));mv++;beep(380);draw()},
       hint(){if(won)return;hist.push(P.map(z=>({...z})));if(!solveOne()){hist.pop();return}hints++;beep(660,.12);check()},
-      gift(){if(won)return'';hist.push(P.map(z=>({...z})));const ok=solveOne();check();return ok?'星靈幫你放好一片':''}};
+      gift(){if(won)return'';hist.push(P.map(z=>({...z})));const ok=solveOne();check();return ok?'星靈幫你放好一片':''},destroy(){X3&&X3.destroy()}};
   }};
 
 /* ========== 煉金室共用：材料圖示 ========== */
@@ -162,10 +162,10 @@ const brew={id:'brew',wing:'alchemy',name:'魔藥合成鍋',color:'#7ae582',
       if(!B.some(v=>!v)){const tr=B.findIndex((v,i)=>v&&v.g===undefined&&!used.has(i)&&!want.some(w=>w.c===v.c&&w.l>v.l));if(tr>=0){snap();B[tr]=null;check();return true}}
       for(const w of want){const gi=B.findIndex(v=>v&&v.g===w.c);if(gi>=0&&nearEmpty(gi)>=0&&energy>0)return spawn(gi)}
       return false}
-    draw();
+    const X3=TOYG.brew(el,svg,()=>({CW,CH,TOP,B,ORD,shown,drag,findNeed,energy,budget,done}));draw();
     return{undo(){if(won||!hist.length)return;const h=hist.pop();h.B.forEach((v,i)=>B[i]=v);({energy,done,coins,nextO}=h);shown=h.shown;moves++;beep(380);draw()},
       hint(){if(won)return;if(auto())hints++},
-      gift(){if(won)return'';energy+=10;draw();return'補充 10 點能量'}};
+      gift(){if(won)return'';energy+=10;draw();return'補充 10 點能量'},destroy(){X3&&X3.destroy()}};
   }};
 
 /* ========== 三消收集槽（Tile Match 類原創版）========== */
@@ -204,7 +204,7 @@ const trio={id:'trio',wing:'alchemy',name:'三消收集槽',color:'#ffd166',
         if(T.every(z=>z.st===2)&&!won){won=true;setTimeout(()=>{winFx();ui.win(hints<2&&undos<3?3:2,`清空 ${T.length} 張材料牌`)},420)}}
       else if(tray.length>=SL){won=true;setTimeout(()=>ui.lose('收集槽滿了','7 格都塞滿了，試試先湊成三張再拿新的'),300)}}
     svg.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('[data-t]');if(!g)return;e.preventDefault();const t=T[+g.dataset.t];if(t.st===0){if(cov(t)){beep(160,.06);return}take(t)}});
-    lay();
+    const X3=TOYG.trio(el,svg,()=>({T,tray,TRY,OX,OY,cov,won}));lay();
     const best=()=>{const ex=T.filter(t=>t.st===0&&!cov(t)),cnt={};tray.forEach(t=>cnt[t.k]=(cnt[t.k]||0)+1);
       let c=ex.filter(t=>cnt[t.k]===2);if(c.length)return c[0];
       const ec={};ex.forEach(t=>ec[t.k]=(ec[t.k]||0)+1);c=ex.filter(t=>cnt[t.k]===1&&ec[t.k]>=2);if(c.length)return c[0];
@@ -213,7 +213,7 @@ const trio={id:'trio',wing:'alchemy',name:'三消收集槽',color:'#ffd166',
     return{undo(){if(won||!hist.length)return;const h=hist.pop();T.forEach((t,i)=>{t.st=h.st[i];const g=q$('#t'+i);g.style.pointerEvents='';g.style.transition='transform .22s cubic-bezier(.3,1.3,.5,1),opacity .2s'});tray=h.tray.map(i=>T[i]);mv++;undos++;beep(380);lay()},
       hint(){if(won)return;const t=best();if(!t)return;hints++;take(t)},
       gift(){if(won)return'';const k=(tray[0]||T.find(t=>t.st===0)||{}).k;if(k===undefined)return'';const all=[...tray.filter(t=>t.k===k),...T.filter(t=>t.st===0&&t.k===k).sort((a,b)=>b.l-a.l)].slice(0,3);if(all.length<3)return'';
-        snap();all.forEach(t=>{if(t.st===1)tray.splice(tray.indexOf(t),1);t.st=2});lay();if(T.every(z=>z.st===2)&&!won){won=true;winFx();ui.win(3,'清空全部材料牌')}return'煉金術變走一組三張牌'}};
+        snap();all.forEach(t=>{if(t.st===1)tray.splice(tray.indexOf(t),1);t.st=2});lay();if(T.every(z=>z.st===2)&&!won){won=true;winFx();ui.win(3,'清空全部材料牌')}return'煉金術變走一組三張牌'},destroy(){X3&&X3.destroy()}};
   }};
 
 /* ========== 藥櫃三同歸位（Goods Sort 類原創版）========== */
@@ -255,10 +255,10 @@ const shelf={id:'shelf',wing:'alchemy',name:'藥櫃三同歸位',color:'#d6b26e'
     function check(){draw();if(won)return;if(shWin(s)){won=true;winFx();JOY.pop('藥櫃清空！','#d6b26e');ui.win(hints===0?3:2,`移動 ${mv} 次`);return}
       if(!s.some(L=>L[0].includes(-1))){won=true;ui.lose('藥櫃塞滿了','每一格都滿了又湊不出三件，再試一次吧！')}}
     function move(a,ia,b,ib){if(s[a][0][ia]<0||s[b][0][ib]>=0||a===b&&ia===ib)return false;if(plan&&plan.length&&plan[0][1]===a&&plan[0][2]===ia&&plan[0][3]===b&&plan[0][4]===ib)plan.shift();else plan=null;hist.push(shClone(s));const v=s[a][0][ia];s[b][0][ib]=v;s[a][0][ia]=-1;mv++;
-      const c=shFix(s,b);shFix(s,a);beep(c?990:520,.06);if(c){const now=performance.now();combo=now-lastClr<4000?combo+1:1;lastClr=now;JOY.sparkAt(svg,X(b)+SW/2,Y(b)+80,ALGC[v%12],combo);if(combo>=3)JOY.pop(`連續收納 ×${combo}`,'#d6b26e')}
+      const c=shFix(s,b);shFix(s,a);last3={id:++id3,v,a,ia,b,ib,c,dr:dr3};dr3=0;beep(c?990:520,.06);if(c){const now=performance.now();combo=now-lastClr<4000?combo+1:1;lastClr=now;JOY.sparkAt(svg,X(b)+SW/2,Y(b)+80,ALGC[v%12],combo);if(combo>=3)JOY.pop(`連續收納 ×${combo}`,'#d6b26e')}
       sel=null;check();return true}
     /* 拖移：手指移動超過 6px 就把材料拿起來跟著手指走，放開才決定落點 */
-    let drag=null;
+    let drag=null,last3=null,id3=0,dr3=0;
     const node=(j,k)=>q$(`[data-s="${j},${k}"]`);
     function endDrag(){const d=drag;drag=null;if(d&&d.g)d.g.remove();if(d&&d.on&&d.src)d.src.style.opacity='';q$('#dc').setAttribute('opacity',0)}
     /* 手指在哪一櫃、最靠近哪個空位；放不進去回傳 null */
@@ -272,17 +272,17 @@ const shelf={id:'shelf',wing:'alchemy',name:'藥櫃三同歸位',color:'#d6b26e'
     svg.addEventListener('pointermove',e=>{const d=drag;if(!d||e.pointerId!==d.id)return;
       if(!d.on){if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<6)return;d.on=true;sel=null;d.src.style.opacity='0';
         d.g=document.createElementNS('http://www.w3.org/2000/svg','g');d.g.innerHTML=`<ellipse cy="26" rx="15" ry="4" fill="#0005"/>${algIcon(s[d.j][0][d.k],1.3)}`;q$('#dg').appendChild(d.g)}
-      const v=svgPt(svg,e),to=dropAt(v,d),dc=q$('#dc');d.g.style.transform=`translate(${v.x+d.ox}px,${v.y+d.oy}px)`;
+      const v=svgPt(svg,e),to=dropAt(v,d),dc=q$('#dc');d.px=v.x+d.ox;d.py=v.y+d.oy;d.to=to;d.g.style.transform=`translate(${v.x+d.ox}px,${v.y+d.oy}px)`;
       if(to&&to[0]!==d.j){dc.setAttribute('x',X(to[0]));dc.setAttribute('y',Y(to[0]));dc.setAttribute('opacity',1)}else dc.setAttribute('opacity',0)});
     svg.addEventListener('pointerup',e=>{const d=drag;if(!d||e.pointerId!==d.id)return;endDrag();if(won)return;
       if(!d.on){sel=sel&&sel[0]===d.j&&sel[1]===d.k?null:[d.j,d.k];beep(600,.04);draw();return}
-      const to=dropAt(svgPt(svg,e),d);if(to&&move(d.j,d.k,to[0],to[1]))return;beep(180,.06);draw();flyBack(d)});
+      const to=dropAt(svgPt(svg,e),d);dr3=1;if(to&&move(d.j,d.k,to[0],to[1]))return;dr3=0;beep(180,.06);draw();flyBack(d)});
     svg.addEventListener('pointercancel',e=>{const d=drag;if(!d||e.pointerId!==d.id)return;endDrag();draw();if(d.on)flyBack(d)});
     const solve1=()=>{if(!plan||!plan.length)plan=shSolve(s,40000);if(plan&&plan.length)return plan[0];const m=shMoves(s);return m[0]||null};
-    draw();
+    const X3=TOYG.shelf(el,svg,()=>({s,X,Y,SX,SW,SH,drag,sel,last:last3}));draw();
     return{undo(){if(won||!hist.length)return;s=hist.pop();plan=null;sel=null;mv++;beep(380);draw()},
       hint(){if(won)return;const m=solve1();if(!m)return;hints++;move(m[1],m[2],m[3],m[4])},
-      gift(){if(won)return'';let k=0;for(;k<3&&!won;k++){const m=solve1();if(!m)break;move(m[1],m[2],m[3],m[4])}return k?`倉庫精靈幫你搬了 ${k} 次`:''}};
+      gift(){if(won)return'';let k=0;for(;k<3&&!won;k++){const m=solve1();if(!m)break;move(m[1],m[2],m[3],m[4])}return k?`倉庫精靈幫你搬了 ${k} 次`:''},destroy(){X3&&X3.destroy()}};
   }};
 
 /* ========== 調色漸層（I Love Hue 類原創版）========== */
@@ -316,16 +316,16 @@ const hue={id:'hue',wing:'alchemy',name:'調色漸層',color:'#ff8fd0',
     let drag=null;
     svg.addEventListener('pointerdown',e=>{if(won)return;const i=at(e);if(i<0)return;e.preventDefault();if(fix[i]){beep(180,.05);return}drag={i,sx:e.clientX,sy:e.clientY};try{svg.setPointerCapture(e.pointerId)}catch(_){}
       const g=q$('#h'+perm[i]);g.parentNode.appendChild(g);g.style.transition='none'});
-    svg.addEventListener('pointermove',e=>{if(!drag)return;const v=svgPt(svg,e),[x,y]=pos(drag.i);const o=svg.getScreenCTM();void o;const p0=new DOMPoint(drag.sx,drag.sy).matrixTransform(svg.getScreenCTM().inverse());
+    svg.addEventListener('pointermove',e=>{if(!drag)return;const v=svgPt(svg,e),[x,y]=pos(drag.i);const o=svg.getScreenCTM();void o;const p0=new DOMPoint(drag.sx,drag.sy).matrixTransform(svg.getScreenCTM().inverse());drag.dx=v.x-p0.x;drag.dy=v.y-p0.y;
       q$('#h'+perm[drag.i]).style.transform=`translate(${x+v.x-p0.x}px,${y+v.y-p0.y}px) scale(1.06)`});
     svg.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;q$('#h'+perm[d.i]).style.transition='transform .2s ease';if(won)return;const j=at(e);
       if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<8){if(sel>=0&&sel!==d.i){swap(sel,d.i);return}sel=sel===d.i?-1:d.i;lay();return}
       if(j>=0&&!fix[j])swap(d.i,j);else lay()});
     svg.addEventListener('pointercancel',()=>{drag=null;lay()});
-    lay();
+    const X3=TOYG.hue(el,svg,()=>({W,H,TW,TH,col,fix,perm,sel,drag,won}));lay();
     const fix1=()=>{const i=perm.findIndex((k,i)=>k!==i);if(i<0)return false;swap(i,perm.indexOf(i));return true};
     return{undo(){if(won||!hist.length)return;perm=hist.pop();mv++;beep(380);lay()},
       hint(){if(won)return;hints++;fix1()},
-      gift(){if(won)return'';let k=0;for(;k<3&&!won;k++)if(!fix1())break;return k?`調色精靈幫你歸位 ${k} 塊`:''}};
+      gift(){if(won)return'';let k=0;for(;k<3&&!won;k++)if(!fix1())break;return k?`調色精靈幫你歸位 ${k} 塊`:''},destroy(){X3&&X3.destroy()}};
   }};
 

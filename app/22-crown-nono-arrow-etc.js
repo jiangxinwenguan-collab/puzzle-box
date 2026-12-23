@@ -69,10 +69,10 @@ const crown={id:'crown',wing:'observatory',name:'星冠佈陣',color:'#ffd166',
       const y=q.findIndex((c,y)=>st[y*N+c]!==2);if(y<0)return'';const i=y*N+q[y];st[i]=2;
       for(let j=0;j<N*N;j++){if(st[j])continue;const xj=j%N,yj=(j/N)|0;if(xj===q[y]||yj===y||reg[j]===reg[i]||(Math.abs(xj-q[y])<=1&&Math.abs(yj-y)<=1))st[j]=1}
       return'點亮一頂星冠'};
-    draw();
+    const X3=TOYG.crown(el,svg,()=>({N,reg,st,confl}));draw();
     return{undo(){if(won||!hist.length)return;st=hist.pop();beep(380);draw()},
       hint(){if(won)return;snap();const m=place();if(!m){hist.pop();return}hints++;beep(660,.12);check()},
-      gift(){if(won)return'';snap();const m=place();check();return m}};
+      gift(){if(won)return'';snap();const m=place();check();return m},destroy(){X3&&X3.destroy()}};
   }};
 
 /* ========== 星圖數織（Nonogram 類原創版）========== */
@@ -159,10 +159,10 @@ const nono={id:'nono',wing:'observatory',name:'星圖數織',color:'#9cc8ff',
       for(let y=0;y<S;y++){const row=k.slice(y*S,y*S+S),o=nnLine(R[y],row);if(o)for(let x=0;x<S;x++)if(row[x]<0&&o[x]>=0)return y*S+x}
       for(let x=0;x<S;x++){const col=[];for(let y=0;y<S;y++)col.push(k[y*S+x]);const o=nnLine(C[x],col);if(o)for(let y=0;y<S;y++)if(col[y]<0&&o[y]>=0)return y*S+x}
       return st.findIndex((v,i)=>!v&&sol[i])}
-    draw();
+    const X3=TOYG.nono(el,svg,()=>({N:S,st,R,C,lineDone,won,LW,TH}));draw();
     return{undo(){if(won||!hist.length)return;const keep=lives;st=hist.pop();lives=keep;beep(380);draw()},
       hint(){if(won)return;const i=deduce();if(i<0)return;hist.push(st.slice());reveal(i);hints++;beep(660,.12);JOY.sparkEl(q$('#k'+i),'#9cc8ff',1);check()},
-      gift(){if(won)return'';let best=-1,bc=0;for(let y=0;y<S;y++){let c=0;for(let x=0;x<S;x++)if(!st[y*S+x])c++;if(c>bc){bc=c;best=y}}if(best<0)return'';hist.push(st.slice());for(let x=0;x<S;x++)if(!st[best*S+x])reveal(best*S+x);if(lives<3)lives++;check();return`自動畫好第 ${best+1} 列${lives<=3?'，還補回一顆心':''}`}};
+      gift(){if(won)return'';let best=-1,bc=0;for(let y=0;y<S;y++){let c=0;for(let x=0;x<S;x++)if(!st[y*S+x])c++;if(c>bc){bc=c;best=y}}if(best<0)return'';hist.push(st.slice());for(let x=0;x<S;x++)if(!st[best*S+x])reveal(best*S+x);if(lives<3)lives++;check();return`自動畫好第 ${best+1} 列${lives<=3?'，還補回一顆心':''}`},destroy(){X3&&X3.destroy()}};
   }};
 
 /* ========== 星箭脫軌（Arrows / 箭頭脫出類原創版）========== */
@@ -374,9 +374,9 @@ const loop={id:'loop',wing:'observatory',name:'星環圍籬',color:'#7ae582',
     svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',()=>drag=null);
     function fix(){let k=hz.findIndex((v,i)=>v===1&&!P.hz[i]);if(k>=0){hz[k]=0;return 1}k=vt.findIndex((v,i)=>v===1&&!P.vt[i]);if(k>=0){vt[k]=0;return 1}
       k=hz.findIndex((v,i)=>v!==1&&P.hz[i]);if(k>=0){hz[k]=1;return 1}k=vt.findIndex((v,i)=>v!==1&&P.vt[i]);if(k>=0){vt[k]=1;return 1}return 0}
-    draw();
+    const X3=TOYG.loop(el,svg,()=>({W,H,clue,show,hz,vt,cnt:cellCnt,drag}));draw();
     return{undo(){if(won||!hist.length)return;[hz,vt]=hist.pop();mv++;beep(380);draw()},
       hint(){if(won)return;hist.push([hz.slice(),vt.slice()]);if(!fix()){hist.pop();return}hints++;beep(660,.12);check()},
-      gift(){if(won)return'';hist.push([hz.slice(),vt.slice()]);let k=0;for(;k<4;k++)if(!fix())break;check();return k?`幫你畫好 ${k} 段星環`:''}};
+      gift(){if(won)return'';hist.push([hz.slice(),vt.slice()]);let k=0;for(;k<4;k++)if(!fix())break;check();return k?`幫你畫好 ${k} 段星環`:''},destroy(){X3&&X3.destroy()}};
   }};
 
