@@ -164,7 +164,7 @@ function camOf(a,T,o){const w=o.w||384,h=o.h||512,Q=person(a,o.pose||'idle',o.ph
   /* 頭頂捏得很高時鏡頭往後退一點 */const tall=o.view==='near'||o.view==='head'?Math.max(0,Q.U1):0;if(tall)c=V.add(c,[0,tall*.06,0]);
   const hh=(v.hh+tall*.07)*(o.z||1)*fit,near=!!v.b,pm=h/2/hh;
   return{Q,S,c,hh,near,pm,w,h}}
-function render(a,T,o){if(!A.boot())return null;const{Q,S,c,hh,near,pm,w,h}=camOf(a,T,o);
+function render(a,T,o){if(!A.boot())return null;A.tqWant=o.tq||((o.h||512)<=200?.25:.5);const{Q,S,c,hh,near,pm,w,h}=camOf(a,T,o);
   return A.draw(Q.parts,S.B,{shape:S.U,ang:-(o.ang||0),c,hh,w,h,ss:o.ss||(h<=200?3:2),lw:o.flash?0:Math.max(.55,Math.min(3.2,pm*.0021+.35)),sr:near?.42:1.25,sc:near?c:[0,.95,0],white:o.flash})}
 /* 6 款畫風的一鍵套用（男、女各一）：臉型 眼 眉 鼻 嘴 前髮 後髮 髮色 瞳色 膚色 上衣(款,主,副) 下身(款,主) 鞋(款,主) */
 const PRE=[['熱血少年',0,[8,22,13,12,18,19,16,28,14,1],[9,9,0],[1,17],[0,5]],['熱血少女',1,[8,23,14,12,19,20,22,29,15,0],[15,26,24],[0,17],[0,10]],['銳利寫實・男',0,[9,24,15,13,20,21,17,0,11,1],[8,4,0],[17,4],[6,4]],['銳利寫實・女',1,[9,25,16,13,21,22,23,1,0,0],[9,2,0],[9,3],[2,4]],

@@ -1,7 +1,7 @@
 const C='puzzlebox-v116';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"a13020aa4a63",
+/*FILES*/const FILES={"index.html":"e0af63346cb2",
  "net.js":"7835b76a26e1",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
@@ -72,7 +72,8 @@ const C='puzzlebox-v116';
  "app/28y7-fx-toygames3.js":"adeb5d16ddba",
  "app/28z-avatar-acts.js":"3bac3ef545eb",
  "app/28za-search.js":"e4839bbcb79b",
- "app/29-core.js":"9b0dafa97f81",
+ "app/28zb-costume-list.js":"88fb5835f36b",
+ "app/29-core.js":"1889e96e17cf",
  "app/29x-avatar-art.js":"94a7e782a9ab",
  "app/29y-avatar-hair.js":"7f003a26ff32",
  "app/29z-avatar-body.js":"cb82765bbbd0",
@@ -81,16 +82,29 @@ const C='puzzlebox-v116';
  "app/29zy2-avatar3-core.js":"42b7814115c3",
  "app/29zy3-avatar3-face.js":"de6fb037cdc2",
  "app/29zy4-avatar3-hair.js":"1fcbdac98e96",
- "app/29zy5-avatar3-body.js":"e5baa0b81612",
+ "app/29zy5-avatar3-body.js":"48fa807624d3",
  "app/29zy6-avatar3-acc.js":"cea583b9c682",
  "app/29zy7-avatar3-cloth.js":"66f65ff86d0d",
  "app/29zy8-avatar3-shape.js":"75c72e665496",
  "app/29zy9-avatar3-pinch.js":"806114a138f8",
- "app/29zy9a-avatar3-luxe.js":"9e1f53160665",
- "app/29zy9b-avatar3-costumes.js":"fb87779177ad",
+ "app/29zy9a-avatar3-luxe.js":"3faa81c1b37f",
+ "app/29zy9b-avatar3-costumes.js":"56b3d30fe002",
+ "app/29zy9c-avatar3-tailor.js":"43e053e21531",
  "app/29zz-avatar-engine.js":"582dd916d2e3",
+ "app/29zza-costume-ui.js":"e3c9349dfbd1",
  "app/29zzz-clean-ui.js":"ddfa14923f48",
- "app/30-share-url.js":"1c9facdc51ee"};/*FILES_END*/
+ "app/30-share-url.js":"1c9facdc51ee",
+ "cos/01-ming-ma-mian.js":"d2a079b9ce16",
+ "cos/02-furisode.js":"ae9bea8dcccc",
+ "cos/03-agbada.js":"a199a5da5b0d",
+ "cos/04-sherwani.js":"cc7835cf147e",
+ "cos/05-star-gown.js":"57b701f16d1a",
+ "cos/06-sun-raiment.js":"2a222205986f",
+ "cos/13-tang-ruqun.js":"de0bc014560a",
+ "cos/14-beizi.js":"afa222163315",
+ "cos/21-hanbok.js":"2f8aa9de32c1",
+ "cos/30-deel.js":"0b009e0714b7",
+ "cos/37-highland.js":"f22a02eef597"};/*FILES_END*/
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12);
 const sum=async buf=>hex(await crypto.subtle.digest('SHA-256',buf));
 async function oldCopy(f,v){

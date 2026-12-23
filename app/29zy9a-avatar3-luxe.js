@@ -4,9 +4,9 @@
 const A=window.AV3_,{V,M,ss}=A,Z=A.acc.shapes,D=Math.PI/180,TAU=Math.PI*2,mix=(a,b,t)=>a+(b-a)*t,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const {sd}=Z,mixc=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(mix(parseInt(a.slice(i,i+2),16),parseInt(b.slice(i,i+2),16),t)).toString(16).padStart(2,'0')).join('');
 const rnd=s=>()=>{s=(s*16807+11)%2147483647;return s/2147483647};
-/* ---------- 紋樣畫筆 ---------- */
+/* ---------- 紋樣畫筆 ---------- 座標都用原尺寸寫；A.tq 是實際畫多細（手機預覽 .5、縮圖 .25、出成果圖 1） */
 class Tex{
-  constructor(w,h,base='#fff',sheen=.4){this.w=w;this.h=h;const mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};this.cv=mk();this.mv=mk();this.c=this.cv.getContext('2d');this.m=this.mv.getContext('2d');for(const x of[this.c,this.m])x.lineJoin=x.lineCap='round';this.sheen=sheen;this.c.fillStyle=base;this.c.fillRect(0,0,w,h);this.m.fillStyle=this.mat(0,.35,sheen);this.m.fillRect(0,0,w,h)}
+  constructor(w,h,base='#fff',sheen=.4){this.w=w;this.h=h;const q=A.tq||1,mk=()=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*q));c.height=Math.max(1,Math.round(h*q));return c};this.cv=mk();this.mv=mk();this.c=this.cv.getContext('2d');this.m=this.mv.getContext('2d');for(const x of[this.c,this.m])x.scale(this.cv.width/w,this.cv.height/h),x.lineJoin=x.lineCap='round';this.sheen=sheen;this.c.fillStyle=base;this.c.fillRect(0,0,w,h);this.m.fillStyle=this.mat(0,.35,sheen);this.m.fillRect(0,0,w,h)}
   mat(m,h,s){return`rgb(${m*255|0},${h*255|0},${(s===undefined?this.sheen:s)*255|0})`}
   /* 位移、旋轉、縮放後再畫 */
   at(x,y,r,s,fn){const sx=Array.isArray(s)?s[0]:s,sy=Array.isArray(s)?s[1]:s;for(const q of[this.c,this.m]){q.save();q.translate(x,y);q.rotate((r||0)*D);q.scale(sx,sy)}fn(this);for(const q of[this.c,this.m])q.restore();return this}
