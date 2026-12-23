@@ -1,0 +1,15 @@
+/* ===== 73 彭巴草原｜高卓騎手裝（阿根廷），普通 =====
+   依據：寬鬆燈籠褲 bombacha 塞進長靴，白襯衫、頸巾、斗篷 poncho，寬皮帶 rastra 釘銀幣，寬簷帽。 */
+({n:'彭巴草原',st:.85,ds:.8,out:4,sh:'boot',shc:'#3a261c',base:{er:0},build(g){const c=tl(g),{ny,hy,m,H,J,O,BI}=c,W='#f8f3e6',R='#a83a30',K='#2c2622',S='#b8a07a',B='#6a4a30',PO='#8a3a34',CR='#ecdcb8';
+  pants(c,{shape:'b_legg',col:S});O.wear[0][2].sat=.15;hose(c,K,{a1:.80,fat:.018,sheen:.8,cuff:.05});
+  /* 燈籠褲蓬度：膝上鼓出來 */
+  for(const s of[1,-1]){const A_=J.ulL,K_=J.llL,X=t=>[mix(K_[0],A_[0],t)*s,mix(K_[1],A_[1],t),mix(K_[2],A_[2],t)];O.push(part(sheet(41,22,(u,v)=>{const a=u*TAU,t=mix(-.20,.86,v),p=X(t),r=(m?.098:.092)*(.70+.42*Math.sin(Math.PI*cl((v+.02)*.98))**.7)+.004*Math.sin(a*11+v*3);return{p:[p[0]+Math.sin(a)*r*(Math.sin(a)*s<0?.86:1),p[1],p[2]+Math.cos(a)*r*1.06],w:(k=>[s>0?BI.ulL:BI.ulR,s>0?BI.llL:BI.llR,0,255*k,255*(1-k),0])(ss(-.12,.10,t)),o:p,uv:[u,1-v],ao:.88+.12*Math.sin(a*11+v*3)}}),plain(.15,{col1:S})))}
+  top(c,{id:'gau',col:W,sheen:.15,v:.070,vw:.040,hem:hy+.10});sleeveT(c,{W:256,H:256,col:W,sheen:.15,r:t=>(m?.080:.066)-(t>.86?.024:0)-.010*t,wob:.006,wn:26,lin:'#e0d8c4'});
+  /* 斗篷：前後兩片菱形垂下，兩側短 */
+  {const T=new Tex(3072,1024,PO,.2);T.weave();for(const[y,h,k]of[[560,26,CR],[610,70,K],[704,26,CR],[860,16,CR],[900,60,K]])T.rect(0,y,3072,h,k,{h:.6});for(let x=48;x<3072;x+=96)T.at(x,645,0,1,t=>dia(t,34,CR,PO));for(let x=0;x<3072;x+=14)T.rect(x,980,6,44,CR,{h:.6});const nu=141,nv=28;O.push(part(sheet(nu,nv,(u,v)=>{const a=(u*2-1)*Math.PI,q=Math.abs(Math.sin(a)),L=mix(.60,.24,q**1.5),b=Math.min(1,v*2.6),rs=J.uaL[0]*1.24,e=1/Math.hypot(Math.sin(a),Math.cos(a)/.68),r=mix(.074,rs*e,Math.sin(b*Math.PI/2))+Math.max(0,v-.38)*.085+.008*Math.sin(a*9)*v,y=ny-.008-(1-Math.cos(b*Math.PI/2))*.080-Math.max(0,v-.38)/.62*L;const s=q**2*ss(.3,.9,b)*.62;return{p:[Math.sin(a)*r,y,-.002+Math.cos(a)*r],w:[BI.chest,Math.sin(a)>0?BI.uaL:BI.uaR,BI.spine,255*(1-s)*(1-.5*v),255*s,255*(1-s)*.5*v],o:[0,y,0],uv:[u,v],ao:.90+.10*Math.sin(a*9)}}),tx(T,.25,.003,{lin:rgb1(PO)})))}
+  /* 頸巾 */
+  O.push(part(band(g,Array.from({length:25},(_,i)=>[-180+i*15,ny-.004-.030*Math.max(0,Math.cos((-180+i*15)*D))]),.036,.022,{n:97,h:.010}),plain(.4,{col1:R})));bow(c,H.at(0,ny-.062,.062),.034,R,{tails:[[-.022,.085,.034],[.024,.095,.034]]});
+  /* 銀幣皮帶 */
+  sash(c,hy+.125,.064,'#3a261c',{off:.020,h:.009,sheen:.7});{const k=new Kit();for(let i=-6;i<=6;i++)for(const y of[.140,.110]){const p=H.pos(i*13+(y<.12?6:0),hy+y,.031);k.g.add(Z.ball(p,[.0098,.0098,.005],12),SV)}const p=H.pos(0,hy+.125,.036);k.at(M.I,p,q=>{q.g.add(flat(Z.star(.030,.80,12),.007),SV);q.g.add(Z.ball([0,0,.007],[.014,.014,.005],14),'#ffffff')});O.push(...k.out(BI.hip))}
+  O.head=g=>{const k=new Kit(),L=[hat(g,[[.02,.196],[.72,.192],[1.05,.170],[1.14,.105],[1.14,.034],[1.22,.020],[1.62,.022],[1.86,.030],[1.87,.024],[1.6,.014],[1.04,.014]],K,{tilt:-9,sheen:.3,wave:(a,v)=>v>.55?.020*Math.sin(a)**2*ss(.55,.8,v):0}),hat(g,[[1.13,.072],[1.16,.066],[1.17,.040],[1.13,.034]],R,{hard:1,tilt:-9,sheen:.4})];return hats(L,k)};
+  return O}})

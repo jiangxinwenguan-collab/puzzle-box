@@ -1,0 +1,15 @@
+/* ===== 74 扶桑海風｜荷洛庫長裙 holokū（夏威夷），普通 =====
+   依據：高領長袖、胸口過肩片以下寬鬆直落、後面帶拖襬的長衣，棉布印花；配花環 lei。扶桑花印花自創。 */
+({n:'扶桑海風',leg:1,ds:.45,st:.6,out:4,sh:'leat',shc:'#c8a06a',base:{er:0},build(g){const c=tl(g),{ny,hy,m,H,O,BI}=c,T1='#2f9a9e',T2='#1f7480',W='#fff8ec',PK='#f58aa0',Y='#ffd46a',GN='#8ed0b0',CO='#f06a5a';
+  const hib=(t,r,k)=>{for(let i=0;i<5;i++)t.at(0,0,i*72,1,q=>{q.fill(P(`M0 0C${r*.62} ${-r*.28} ${r*.66} ${-r*1.0} ${r*.10} ${-r}Q0 ${-r*.90} ${-r*.10} ${-r}C${-r*.66} ${-r*1.0} ${-r*.62} ${-r*.28} 0 0Z`),k,{h:.55});q.line(P(`M0 ${-r*.2}V${-r*.7}`),r*.04,'rgba(255,255,255,.6)')});t.fill(circ(r*.20),CO,{h:.6});t.line(P(`M0 0L${r*.42} ${-r*.42}`),r*.07,Y,{h:.7});t.fill(circ(r*.09,r*.46,-r*.46),Y,{h:.8})};
+  const leafs=(t,r)=>{for(const a of[-140,-100,-60])t.at(0,0,a,1,q=>{q.fill(leafP(r*1.7,r*.34),GN,{h:.45});q.line(P(`M0 0V${-r*1.6}`),r*.04,T1)})};
+  const pat=(T,w,h,s)=>{const r=rnd(7);rep(T,w,h,300*s,250*s,(t,i,j)=>t.at((r()-.5)*40*s,(r()-.5)*40*s,r()*360,1,q=>{leafs(q,46*s);hib(q,58*s,(i+j)%2?W:PK)}))};
+  top(c,{id:'holo',col:T1,sheen:.12,hem:ny-.26,paint:(T,side)=>pat(T,3072,1200,.7)});
+  O.push(part(stand(g,{h:.044,r:1.22,gap:0,y:-.040}),plain(.12,{col1:W})));
+  {const p=Array.from({length:37},(_,i)=>[-180+i*10,ny-.165]);O.push(part(band(g,p,.040,.020,{n:145,nv:9,h:.010}),tx((()=>{const T=new Tex(2048,128,W,.15);for(let x=16;x<2048;x+=32)T.line(P(`M${x} 14V114`),5,'#e6dccb',{h:.3});return T})(),.15,.003)))}
+  skirtT(c,{W:3072,H:2048,col:T1,sheen:.12,grad:[[0,T1],[.5,T1],[1,T2]],y0:ny-.175,y1:-.832,off:.020,off0:.012,hem:m?[.40,.36]:[.40,.37],pw:.95,nu:261,nv:50,train:.26,leg:.55,fold:th=>folds(th,15,2),am:.024,fp:.55,lin:W,paint:(T,w,h)=>{pat(T,w,h-110,1.05);T.rect(0,h-104,w,104,W);T.rect(0,h-104,w,10,CO);for(let x=48;x<w;x+=96)T.at(x,h-46,0,1,t=>hib(t,32,x%192<96?PK:'#8fd4d0'))}});
+  sleeveT(c,{W:1024,H:1024,col:T1,sheen:.12,raw:1,t0:.02,t1:.96,r:t=>(m?.082:.070)-(m?.034:.030)*ss(.35,.62,t)+.014*Math.sin(Math.PI*cl(t*2.2)),wob:.005,wn:24,lin:W,paint:(T,w,h)=>{pat(T,w-70,h,.9);T.rect(w-64,0,64,h,W);T.rect(w-64,0,8,h,CO)}});
+  /* 花環 */
+  {const k=new Kit();for(let i=0;i<46;i++){const t=i/46*TAU,f=Math.cos(t),p=f>-.2?H.at(Math.sin(t)*.105,ny-.030-.235*Math.max(0,(f+.2)/1.2)**.9,.056):[Math.sin(t)*.105,ny+.006,-.055+.03*(f+.2)];for(let j=0;j<3;j++){const a=j*120+i*47;k.c.add(Z.ball([p[0]+Math.sin(a*D)*.009,p[1]+Math.cos(a*D)*.009,p[2]+.004*(j-1)],[.0105,.0105,.0085],7),[W,'#ffe6ec',PK][(i+j)%3])}k.c.add(Z.ball([p[0],p[1],p[2]+.011],.0045,6),Y)}O.push(...k.out(BI.chest))}
+  O.head=g=>{const k=new Kit(),[mt,p]=onH(62,26,.030);k.at(mt,p,q=>{for(let i=0;i<5;i++)q.c.add(Z.mv(Z.puff([[0,0],[.017,.014],[.016,.034],[0,.040],[-.016,.034],[-.017,.014]],.004,[0,.02]),Z.mm(Z.rz(i*72),Z.rx(22)),[0,0,0]),PK);q.c.add(Z.ball([0,0,.006],.008,8),CO);q.c.add(Z.tube([[0,0,.006],[.004,.010,.030]],.0026,{n:6}),Y);q.c.add(Z.ball([.004,.011,.031],.0042,6),Y);for(const a of[130,210])q.c.add(Z.mv(Z.puff([[0,0],[.010,.018],[0,.048],[-.010,.018]],.003),Z.rz(a),[0,0,-.004]),'#4f9a70')});return k};
+  return O}})
