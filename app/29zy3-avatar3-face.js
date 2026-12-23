@@ -145,5 +145,7 @@ function build(a,X,T){const F=params(a,X,T),g0=shaper(F),g=rounder(F,g0),out=[],
 /* 三次曲線擬合（眉毛中線） */
 function fit(X,Y){const N=4,A_=Array.from({length:N},()=>new Array(N+1).fill(0)),m=X.reduce((a,b)=>a+b,0)/X.length;for(let k=0;k<X.length;k++){const x=(X[k]-m)*50,q=[1,x,x*x,x*x*x];for(let i=0;i<N;i++){for(let j=0;j<N;j++)A_[i][j]+=q[i]*q[j];A_[i][N]+=q[i]*Y[k]}}
   for(let i=0;i<N;i++){let p=i;for(let r=i+1;r<N;r++)if(Math.abs(A_[r][i])>Math.abs(A_[p][i]))p=r;[A_[i],A_[p]]=[A_[p],A_[i]];for(let r=0;r<N;r++)if(r!==i){const k=A_[r][i]/(A_[i][i]||1e-9);for(let c=i;c<=N;c++)A_[r][c]-=k*A_[i][c]}}const c=A_.map((r,i)=>r[N]/(r[i]||1e-9));return x=>{x=(x-m)*50;return c[0]+x*(c[1]+x*(c[2]+x*c[3]))}}
-A.face={FK,build,params,EYES,BROWS,NOSES,MOUTH,FACES};
+/* 把臉上的點（鼻尖高度附近為 0）推到捏過之後的位置 */
+function at(a,T,P){const F=params(a,{},T);return rounder(F,shaper(F))(new Float32Array(P.flat()))}
+A.face={FK,at,build,params,EYES,BROWS,NOSES,MOUTH,FACES};
 })();

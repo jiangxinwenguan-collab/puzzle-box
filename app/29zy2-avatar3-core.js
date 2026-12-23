@@ -46,12 +46,12 @@ const hex=h=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseI
 const VS=`#version 300 es
 layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec2 uv;layout(location=3)in vec4 col;layout(location=4)in float rg;layout(location=5)in vec3 bi;layout(location=6)in vec3 bw;
 uniform mat4 V,L;uniform vec4 B[96];uniform vec4 uC[8];uniform vec2 px;uniform float out_,bias,lift,nz,wide;out vec3 N,P,R0,N0;out vec2 U;out vec4 C,S;flat out float G;
-uniform vec4 W[5];
+uniform vec4 W[6];
 vec3 wp(vec3 q){float a=smoothstep(W[0].x,W[0].y,q.y),b=smoothstep(W[0].y,W[0].z,q.y),c=(1.-smoothstep(W[0].z,W[4].x,q.y))*smoothstep(W[0].x-.36,W[0].x-.02,q.y),u=abs(q.x);
  float ax=mix(W[1].x,W[1].y,a)+(W[1].z-W[1].y)*b,az=mix(W[2].x,W[2].y,a)+(W[2].z-W[2].y)*b;vec2 e=vec2(u-W[3].x,q.y-W[3].y)/vec2(.058,q.y<W[3].y?.050:.075),f=vec2(q.x/.115,(q.y-(W[0].x+W[0].y)*.5-.01)/.10),g=vec2(u-.065,q.y-W[0].x+.01)/vec2(.065,.075);
  return q+vec3(clamp(q.x,-.2,.2)*ax*c+sign(q.x)*W[1].w*smoothstep(.05,.17,u)*smoothstep(W[0].y,W[0].w,q.y),0.,clamp(q.z-.02,-.13,.13)*az*c+W[2].w*exp(-dot(e,e))*smoothstep(.02,.09,q.z)+W[3].z*exp(-dot(f,f))*smoothstep(0.,.09,q.z)-W[3].w*exp(-dot(g,g))*smoothstep(0.,.06,-q.z));}
 vec3 pt(int b,vec4 q){return vec3(dot(B[b],q),dot(B[b+1],q),dot(B[b+2],q));}
-void main(){vec3 q=vec3(0),m=vec3(0),p0=p;p0.z-=nz*exp(-p.x*p.x/3.e-4-(p.y-1.417)*(p.y-1.417)/9.e-4);if(bi.x>28.5&&bi.x<29.5){p0.x*=mix(1.,W[4].z,smoothstep(1.345,1.395,p.y));p0.y+=max(0.,p.y-1.455)*W[4].w;}p0.y+=lift*(1.-smoothstep(.04,.42,p.y));vec3 pw=p0,nw=n;if(W[4].y>.5){pw=wp(p0);vec3 t=normalize(cross(n,abs(n.y)<.9?vec3(0,1,0):vec3(1,0,0))),s=cross(n,t);nw=normalize(cross(wp(p0+t*.004)-pw,wp(p0+s*.004)-pw));}pw.xz*=1.+wide;
+void main(){vec3 q=vec3(0),m=vec3(0),p0=p;p0.z-=nz*exp(-p.x*p.x/3.e-4-(p.y-1.417)*(p.y-1.417)/9.e-4);if(bi.x>28.5&&bi.x<29.5){p0.x*=mix(1.,W[4].z,smoothstep(1.345,1.395,p.y));p0.y+=max(0.,p.y-1.455)*W[4].w;/* 頭型：頭寬、頭頂高、頭頂寬窄、後腦 */p0.x*=1.+W[5].x*smoothstep(1.425,1.53,p.y);p0.y+=max(0.,p.y-1.49)*W[5].y;p0.xz*=1.+W[5].z*smoothstep(1.49,1.64,p.y);p0.z-=W[5].w*clamp(-p.z-.02,0.,.12)*smoothstep(1.35,1.45,p.y);}p0.y+=lift*(1.-smoothstep(.04,.42,p.y));vec3 pw=p0,nw=n;if(W[4].y>.5){pw=wp(p0);vec3 t=normalize(cross(n,abs(n.y)<.9?vec3(0,1,0):vec3(1,0,0))),s=cross(n,t);nw=normalize(cross(wp(p0+t*.004)-pw,wp(p0+s*.004)-pw));}pw.xz*=1.+wide;
  for(int i=0;i<3;i++){float w=bw[i];if(w>0.){int j=int(bi[i]+.5),b=j*3;bool k=j<3||j==5||j==17||(j>13&&j<17)||(j>25&&j<29);q+=w*pt(b,vec4(k?pw:p0,1.));m+=w*pt(b,vec4(k?nw:n,0.));}}
  m=normalize(m);N=m;N0=n;U=uv;C=uC[int(rg+.5)]*col;G=rg;P=q;R0=p;S=L*vec4(q+m*.0012,1.);gl_Position=V*vec4(q,1.);
  if(out_>0.){vec2 d=(V*vec4(m,0.)).xy/px;gl_Position.xy+=normalize(d+1e-6)*px*out_*2.;gl_Position.z+=.0012;}gl_Position.z-=bias;}`;
@@ -86,7 +86,7 @@ function boot(){if(gl)return!lost;if(bad)return false;const c=document.createEle
     /* 手機把畫圖資源收回去時：全部丟掉，下次要畫再重建 */
     c.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null;reset.forEach(f=>f())});return true}
   catch(e){bad=1;gl=null;try{console.warn('AV3',e)}catch(_){}return false}}
-const reset=[],W0=new Float32Array(20);W0[18]=1;
+const reset=[],W0=new Float32Array(24);W0[18]=1;
 /* 建一塊模型：p 位置 n 法線 uv 貼圖 c 顏色 r 區塊 bi/bw 骨頭（沒有就整塊跟著 bone） f 三角形 */
 function mesh(m,o){const vao=gl.createVertexArray(),bufs=[];gl.bindVertexArray(vao);const at=(i,d,k,ty,nm)=>{if(!d)return;const b=gl.createBuffer();bufs.push(b);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,k,ty||gl.FLOAT,!!nm,0,0)};
   at(0,m.p,3);at(1,m.n,3);at(2,m.uv,2);at(3,m.c,4,gl.UNSIGNED_BYTE,1);at(4,m.r,1,gl.UNSIGNED_BYTE);at(5,m.bi,3,gl.UNSIGNED_BYTE);at(6,m.bw,3,gl.UNSIGNED_BYTE,1);
