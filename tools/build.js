@@ -27,11 +27,17 @@ function appFiles() {
   return fs.readdirSync(path.join(ROOT, 'app')).filter(f => f.endsWith('.js')).sort().map(f => 'app/' + f);
 }
 
+/* 整套華服：cos/編號-名字.js，遊戲裡穿到、看到才下載（sw.js 照樣先存好，離線也能用） */
+function cosFiles() {
+  return fs.readdirSync(path.join(ROOT, 'cos')).filter(f => /^\d+-.*\.js$/.test(f)).sort().map(f => [parseInt(f, 10), 'cos/' + f]);
+}
+
 function loaderScript(list) {
   /* 依序抓完所有檔案、接成一段，用一個 <script> 執行（行為跟原本單一大段程式完全相同），再載入 net.js */
   return `${LOADER_OPEN}
 /* APP_FILES：由 node tools/build.js 自動產生，不要手改 */
 const APP_FILES=${JSON.stringify(list)};
+window.COS_FILES=${JSON.stringify(Object.fromEntries(cosFiles().map(([n, f]) => [n, [f, h(rd(f))]])))};
 (()=>{const s0=document.currentScript;
 const get=([f,v])=>fetch(f+'?h='+v).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.text()});
 const fail=e=>{console.error(e);const d=document.createElement('div');d.style.cssText='position:fixed;inset:auto 16px 40px;z-index:99999;padding:14px;border-radius:14px;background:#172640;color:#e8f0ff;font:16px/1.5 -apple-system,sans-serif;text-align:center';d.innerHTML='遊戲檔案沒有載入完整。<br>請連上網路後重新開啟。<br><button style="margin-top:8px;padding:8px 18px;border:0;border-radius:999px;background:#2f6fe0;color:#fff;font:inherit" onclick="location.reload()">重新載入</button>';document.body.appendChild(d)};
@@ -59,6 +65,7 @@ function build(check) {
   for (const f of STATIC) files[f] = f === 'index.html' ? h(Buffer.from(html)) : h(rd(f));
   for (const [f, v] of list) if (f.startsWith('app/')) files[f] = v;
   for (const [f, v] of pics) files['poster/' + f] = v;
+  for (const [, f] of cosFiles()) files[f] = h(rd(f));
   let sw = rd('sw.js').toString();
   sw = sw.replace(/\/\*FILES\*\/[\s\S]*?\/\*FILES_END\*\//, '/*FILES*/const FILES=' + JSON.stringify(files, null, 0).replace(/,"/g, ',\n "') + ';/*FILES_END*/');
   if (check) {
@@ -74,7 +81,8 @@ function bundle(out) {
   let html = rd('index.html').toString();
   const a = html.indexOf(LOADER_OPEN), b = html.indexOf('</script>', a) + 9;
   const code = appFiles().map(f => rd(f).toString()).join('');
-  html = html.slice(0, a) + MAIN_OPEN + code + '</script>\n<script src="net.js"></script>' + html.slice(b);
+  const cos = 'window.COS_FILES=' + JSON.stringify(Object.fromEntries(cosFiles().map(([n, f]) => [n, { src: rd(f).toString() }]))).replace(/<\//g, '<\\/') + ';\n';
+  html = html.slice(0, a) + MAIN_OPEN + cos + code + '</script>\n<script src="net.js"></script>' + html.slice(b);
   fs.writeFileSync(out, html);
   console.log('已輸出單檔', out);
 }

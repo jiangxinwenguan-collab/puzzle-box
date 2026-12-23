@@ -69,8 +69,10 @@ const heart=(cx,cy,c,t)=>{px(cx-1,cy,c,t);px(cx+1,cy,c,t);rc(cx-1,cy+1,3,1,c,t);
 const OUTC='#1e1620';
 
 /* ---------- 預設與隨機 ---------- */
-const DEF={fs:0,ea:0,sk:3,ey:1,ec:0,br:0,bc:-1,ns:2,mo:0,lp:0,mk:0,bl:1,fh:0,fc:-1,hf:2,hb:1,hc:2,h2:10,hs:0,ht:0,htc:15,gl:0,glc:4,er:0,nk:0,nkc:5,tp:0,tc1:15,tc2:0,pt:0,bt:0,bc1:17,bc2:0,bp:0,sh:0,sc1:5,sc2:0,bk:0,bkc:5,hd:0,bd:0,po:0,gd:0};
-const SLOTS={fs:FS,ea:EA,sk:SKIN,ey:EY,ec:EYEC,br:BR,bc:HAIR,ns:NS,mo:MO,lp:LIPC,mk:MK,bl:BL,fh:FH,fc:HAIR,hf:HF,hb:HB,hc:HAIR,h2:HAIR,hs:HS,ht:HT,htc:CLO,gl:GL,glc:CLO,er:ER,nk:NK,nkc:CLO,tp:TP,tc1:CLO,tc2:CLO,pt:PT,bt:BT,bc1:CLO,bc2:CLO,bp:PT,sh:SH,sc1:CLO,sc2:CLO,bk:BK,bkc:CLO,hd:HD,bd:BD,po:ACT,gd:GD};
+const DEF={fs:0,ea:0,sk:3,ey:1,ec:0,br:0,bc:-1,ns:2,mo:0,lp:0,mk:0,bl:1,fh:0,fc:-1,hf:2,hb:1,hc:2,h2:10,hs:0,ht:0,htc:15,gl:0,glc:4,er:0,nk:0,nkc:5,tp:0,tc1:15,tc2:0,pt:0,bt:0,bc1:17,bc2:0,bp:0,sh:0,sc1:5,sc2:0,bk:0,bkc:5,hd:0,bd:0,po:0,gd:0,cs:0};
+/* cs＝整套華服（28zb 目錄、cos/ 每套一個檔） */
+const CO=window.COSD,cosOn=()=>on3()&&!!(window.AV3_&&AV3_.costume);
+const SLOTS={fs:FS,ea:EA,sk:SKIN,ey:EY,ec:EYEC,br:BR,bc:HAIR,ns:NS,mo:MO,lp:LIPC,mk:MK,bl:BL,fh:FH,fc:HAIR,hf:HF,hb:HB,hc:HAIR,h2:HAIR,hs:HS,ht:HT,htc:CLO,gl:GL,glc:CLO,er:ER,nk:NK,nkc:CLO,tp:TP,tc1:CLO,tc2:CLO,pt:PT,bt:BT,bc1:CLO,bc2:CLO,bp:PT,sh:SH,sc1:CLO,sc2:CLO,bk:BK,bkc:CLO,hd:HD,bd:BD,po:ACT,gd:GD,cs:CO.L.map(o=>o?o.n:'不穿')};
 /* 拉桿：0～100，50 是原本的樣子。身材：四種體型各有一組起點，舊存檔用自己體型的那組；臉：以選到的款式為準再微調 */
 const TUNE={body:[['整體',[['wh','高矮','矮','高'],['ww','胖瘦','瘦','胖'],['wd','頭大小','小','大'],['wn','脖子粗細','細','粗'],['wj','脖子長短','短','長']]],['上半身',[['ws','肩寬','窄','寬'],['wb','胸圍','小','大'],['wa','腰圍','細','粗'],['wy','肚子','平','凸']]],['手',[['wr','上臂','細','粗'],['we','前臂','細','粗'],['wm','手臂長','短','長'],['wk','手掌','小','大']]],['下半身',[['wp','臀圍','小','大'],['wu','臀部','平','翹'],['wl','大腿','細','粗'],['wc','小腿','細','粗'],['wg','腿長','短','長'],['wf','腳掌','小','大']]]],
   face:[['臉',[['fw','臉寬','窄','寬'],['fl','臉長','短','長'],['fo','額頭','低','高'],['fk','臉頰','凹','鼓'],['fj','下顎','窄','寬'],['fn','下巴形狀','尖','方'],['fz','下巴長','短','長']]],['耳朵',[['rz','大小','小','大'],['ro','外張','貼','開']]]],
@@ -90,7 +92,7 @@ function srand(seed){let s=0;for(const ch of String(seed))s=Math.imul(s^ch.charC
 /* 隨機微調：多半落在中間，偶爾誇張 */
 const rjit=(r,w=1)=>Math.max(0,Math.min(100,Math.round(50+(r()+r()-1)*50*w)));
 function rand(seed,free){const r=seed===undefined?Math.random:srand(seed),pick=(k,w)=>{const n=SLOTS[k].length;for(let i=0;i<20;i++){const v=w?w(r):Math.floor(r()*n);if(!free||isOpen(k,v))return v}return free?(k==='bc'||k==='fc'?-1:DEF[k]):0};
-  const a={};for(const k in DEF)a[k]=pick(k);
+  const a={};for(const k in DEF)a[k]=k==='cs'?0:pick(k);
   a.sk=pick('sk',r=>Math.floor(r()*(r()<.9?14:20)));a.hc=pick('hc',r=>Math.floor(r()*(r()<.65?12:26)));a.bc=-1;a.fc=-1;
   a.fh=r()<.75?0:a.fh;a.mk=r()<.6?0:a.mk;a.ht=r()<.45?0:a.ht;a.gl=r()<.6?0:a.gl;a.er=r()<.6?0:a.er;a.nk=r()<.6?0:a.nk;a.bk=r()<.65?0:a.bk;a.hd=r()<.6?0:a.hd;a.po=r()<.5?0:a.po;a.hs=r()<.7?0:a.hs;a.pt=r()<.5?0:a.pt;a.bp=r()<.7?0:a.bp;
   a.ey=r()<.5?pick('ey',r=>[0,1,3,11,17][Math.floor(r()*5)]):a.ey;a.mo=r()<.5?pick('mo',r=>[0,1,9,14][Math.floor(r()*4)]):a.mo;a.bl=r()<.6?1:a.bl;
@@ -117,8 +119,8 @@ const FNM={ny:'新年星光祭',val:'情人星語節',kid:'童趣遊樂節',hal:
 const FEST={'ht:25':'xm','ht:38':'xm','nk:4':'xm','ht:21':'ny','mk:12':'ny','hd:12':'ny','gl:8':'val','mk:9':'val','er:6':'val','ht:14':'kid','hd:9':'kid','hd:2':'kid','ht:15':'hal','bk:7':'hal','mk:8':'hal',
   'tp:33':'cny','nk:9':'cny','hb:11':'lan','hb:10':'lan','ht:18':'dw','nk:10':'dw','er:5':'qx','ht:17':'qx','er:9':'mid','bk:8':'mid','ht:30':'mid','tp:42':'ann'};
 const PASSP=['tp:34','ht:46','gl:7','hd:20','sh:19','tp:40','ht:41','bk:15','tp:37','ht:37','tp:35','ht:44','gl:15','hd:16','bt:15','tp:36','ht:43','bk:10','tp:39','ht:45','tp:14','ht:42','sh:11','tp:21','bk:6'],PTIERS=[8,16,24,32,40];
-/* 通行證原本的 hf:8、hs:5 是頭髮，長相免費後變成空獎勵，換成兩件上衣。等級順序照舊，原本靠等級拿到這兩件的人照樣有效 */
-const PASS0=['hf:8','hs:5'],PASS1=['tp:37','tp:39'];
+/* 前髮、挑染改免費後，通行證空出來的兩格換成衣服；舊的兩個照樣不排進等級，其他衣服的等級才不會跑掉 */
+const PASS0=['hf:8','hs:5'],PASS1=['tp:37','tp:39'];/* PASS1：原本靠等級也拿得到，照樣有效 */
 let LVM=null;
 function lvMap(){if(LVM)return LVM;LVM={};const keys=['tp','ht','hf','hb','clo','ey','bt','mo','sh','gl','hair','br','hd','nk','er','bk','mk','pt','fh','ns','hs','eye','bp','fs','lip','skin','ea'];
   const src={clo:CLO,hair:HAIR,eye:EYEC,lip:LIPC,skin:SKIN},bk={};
@@ -126,21 +128,21 @@ function lvMap(){if(LVM)return LVM;LVM={};const keys=['tp','ht','hf','hb','clo',
   let i=0,more=true;while(more){more=false;for(const k of keys){const id=bk[k].shift();if(id){LVM[id]=2+Math.floor(i/2.5);i++;more=true}}}
   return LVM}
 const curLv=()=>{try{return META.lvl().L|0}catch(e){return 1}};
-function rule(k,v){if(v<0||LOOKS.has(PALK[k]||k))return null;const id=uid(k,v);if(BASE.has(id))return null;const c=lockOf(k,v);if(c)return{t:'c',id:c};if(FEST[id])return{t:'f',f:FEST[id]};const pi=PASSP.indexOf(id);if(pi>=0)return{t:'p',i:pi};return{t:'l',L:lvMap()[id]||999}}
-function isOpen(k,v){if(k==='_st')return true;const r=rule(k,v);if(!r)return true;if(UL[uid(k,v)])return true;if(r.t==='c')return owned(r.id);if(r.t==='l')return curLv()>=r.L;return PASS1.includes(uid(k,v))&&curLv()>=(lvMap()[uid(k,v)]||999)}
+function rule(k,v){if(k==='cs')return v?{t:'d'}:null;if(v<0||LOOKS.has(PALK[k]||k))return null;const id=uid(k,v);if(BASE.has(id))return null;const c=lockOf(k,v);if(c)return{t:'c',id:c};if(FEST[id])return{t:'f',f:FEST[id]};const pi=PASSP.indexOf(id);if(pi>=0)return{t:'p',i:pi};return{t:'l',L:lvMap()[id]||999}}
+function isOpen(k,v){if(k==='_st')return true;const r=rule(k,v);if(!r)return true;if(r.t==='d')return CO.has(v)&&CO.own(v);if(UL[uid(k,v)])return true;if(r.t==='c')return owned(r.id);if(r.t==='l')return curLv()>=r.L;return PASS1.includes(uid(k,v))&&curLv()>=(lvMap()[uid(k,v)]||999)}
 function offer(s){const n=PASSP.length;return PTIERS.map((t,j)=>({id:PASSP[(s*5+j)%n],t}))}
 /* 節慶代幣、通行證階數到了就永久解鎖 */
-function syncUL(){let ch=0;try{const M=META.M;
+function syncUL(){let ch=0;try{CO.sync().forEach((id,i)=>setTimeout(()=>META.toast(`得到華服「${CO.L[id].n}」`,'到「捏角色」的華服頁穿上','#ffd166'),500+i*700))}catch(e){}try{const M=META.M;
     if(M.fs&&M.fs.id&&(M.fs.t|0)>=10){const fk=String(M.fs.id).replace(/\d+$/,'');for(const id in FEST)if(FEST[id]===fk&&!UL[id]){UL[id]=1;ch=1}}
     for(const key in(M.fk||{})){const fk=key.replace(/\d+$/,'');for(const id in FEST)if(FEST[id]===fk&&!UL[id]){UL[id]=1;ch=1}}
     if(M.sz&&M.sz.s!=null){const tier=Math.floor((M.sz.pt|0)/120);offer(M.sz.s).forEach(o=>{if(tier>=o.t&&!UL[o.id]){UL[o.id]=1;ch=1}})}}catch(e){}
   if(ch)svUL();return ch}
-function ruleText(k,v){const r=rule(k,v);if(!r)return'';if(r.t==='c')return lockInfo(r.id);if(r.t==='l')return`升到 Lv ${r.L} 解鎖（現在 Lv ${curLv()}，玩任何遊戲都會加經驗）`;
+function ruleText(k,v){const r=rule(k,v);if(!r)return'';if(r.t==='d')return CO.how(v);if(r.t==='c')return lockInfo(r.id);if(r.t==='l')return`升到 Lv ${r.L} 解鎖（現在 Lv ${curLv()}，玩任何遊戲都會加經驗）`;
   if(r.t==='f')return`${FNM[r.f]}限定：節慶期間玩遊戲集到 10 個節慶代幣就解鎖`;
   let s=0,t=0;try{s=META.M.sz.s|0;t=Math.floor((META.M.sz.pt|0)/120)}catch(e){}const o=offer(s).find(x=>x.id===uid(k,v));
   return o?`本季星軌通行證第 ${o.t} 階解鎖（目前第 ${t} 階）`:'之後季節的星軌通行證獎勵，換季時會輪到'}
 function tag(k,v){if(k==='_st')return'';const r=rule(k,v);if(!r||isOpen(k,v))return r&&r.t==='c'?'✦':'';if(r.t==='l')return'Lv'+r.L;if(r.t==='c')return'🔒';if(r.t==='f')return({xm:'🎄',ny:'🎉',val:'💝',kid:'🎈',hal:'🎃',cny:'🧧',lan:'🏮',dw:'🐉',qx:'🎋',mid:'🥮',ann:'🎂'})[r.f]||'🎊';return'🎫'}
-function openCount(){let a=0,b=0;for(const k in SLOTS){if(PALK[k]&&!['tc1','hc','ec','lp','sk'].includes(k))continue;SLOTS[k].forEach((_,v)=>{b++;if(isOpen(k,v))a++})}return[a,b]}
+function openCount(){let a=0,b=0;for(const k in SLOTS){if(PALK[k]&&!['tc1','hc','ec','lp','sk'].includes(k))continue;SLOTS[k].forEach((_,v)=>{if(k==='cs'&&(!v||!CO.has(v)))return;b++;if(isOpen(k,v))a++})}return[a,b]}
 
 
 /* ---------- 繪製主體 ---------- */
@@ -612,7 +614,7 @@ function save(a){ME=norm(a);try{localStorage.setItem(AK,JSON.stringify(ME))}catc
 /* 沒解鎖的服裝（例如雲端同步或碎片退回）先換回預設 */
 function wearable(a){const o=Object.assign({},a);for(const k in SLOTS){if(!isOpen(k,o[k]))o[k]=k==='bc'||k==='fc'?-1:DEF[k]}return o}
 /* 舊存檔：改版前已經穿在身上的款式直接算解鎖 */
-if(!UL._m){try{const s=JSON.parse(localStorage.getItem(AK));if(s)for(const k in SLOTS){const v=s[k];if(Number.isInteger(v)&&v>=0&&rule(k,v)&&rule(k,v).t!=='c')UL[uid(k,v)]=1}}catch(e){}UL._m=1;svUL()}
+if(!UL._m){try{const s=JSON.parse(localStorage.getItem(AK));if(s)for(const k in SLOTS){const v=s[k];if(Number.isInteger(v)&&v>=0&&rule(k,v)&&rule(k,v).t!=='c'&&rule(k,v).t!=='d')UL[uid(k,v)]=1}}catch(e){}UL._m=1;svUL()}
 
 /* ---------- 遊戲內繪製 ---------- */
 const SMC=new Map();
@@ -623,7 +625,7 @@ function fig(c,x,y,h,o,a){o=o||{};a=wearable(a||mine());if(o.hold!=null)a=Object
     if(!sm){const sc=Math.min(1,hq/384*2.5);sm=document.createElement('canvas');sm.width=Math.ceil(384*sc);sm.height=Math.ceil(512*sc);const q=sm.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(sp,0,0,sm.width,sm.height);sm.__s=sc;if(SMC.size>500)SMC.clear();SMC.set(k2,sm)}
     sp=sm;ax=192*sm.__s;ay=480*sm.__s;s=h/(320*sm.__s)}
   if(!o.noShadow&&window.SP&&SP.shadow)SP.shadow(c,x,y,h*.3,h*.07,.35);
-  const f=o.face<0?-1:1;c.save();c.translate(x,y);c.scale(f*s,s);c.drawImage(sp,-ax,-ay);c.restore()}
+  const f=o.face<0?-1:1;c.save();c.translate(x,y);c.scale(f*s,s);c.drawImage(sp,-ax,-ay);c.restore();if(a.cs&&h>60&&!o.flash&&cosOn())window.COSFX(c,x,y,h,a.cs,performance.now()/1000)}
 const HEADC=new Map();
 function head(a,size,pose){a=norm(a||mine());const k=JSON.stringify(a)+size+(pose||'');let cv=HEADC.get(k);if(cv)return cv;cv=shot(a,'head',size,size,{pose:pose||'idle'});if(cv){if(HEADC.size>300)HEADC.clear();HEADC.set(k,cv);return cv}const sp=sprite(a,pose||'idle',0);
   cv=document.createElement('canvas');cv.width=cv.height=size;const q=cv.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(sp,124,112,136,136,0,0,size,size);if(HEADC.size>300)HEADC.clear();HEADC.set(k,cv);return cv}
@@ -653,6 +655,7 @@ const CATS=[
   ['glass','眼鏡','👓',[['gl','眼鏡',GL,'e'],['glc','鏡框顏色',CLO,'c']]],
   ['ear','耳環','💎',[['er','耳環',ER,'h']]],
   ['neck','項鍊','📿',[['nk','頸飾',NK,'b'],['nkc','顏色',CLO,'c']]],
+  ['cos','華服','👑',[['cs','華服',SLOTS.cs,'p']]],
   ['top','上衣','👕',[['tp','上衣',TP,'b'],['tc1','主色',CLO,'c'],['tc2','副色',CLO,'c']]],
   ['tpat','衣服花紋','🔷',[['pt','上衣花紋',PT,'b'],['tc1','主色',CLO,'c'],['tc2','花紋色',CLO,'c']]],
   ['bot','下身','👖',[['bt','褲子裙子',BT,'l'],['bc1','主色',CLO,'c'],['bc2','副色',CLO,'c'],['bp','花紋',PT,'l']]],
@@ -694,6 +697,10 @@ const css=`
 #avzm{position:absolute;left:10px;bottom:10px;z-index:2;min-height:34px;padding:0 12px;border-radius:999px;background:var(--k-card2,#ffffff18);color:inherit;font-weight:700;font-size:12px}#avzm[hidden],#avpin[hidden],#avtip[hidden]{display:none}
 #avpin{position:absolute;right:10px;bottom:10px;z-index:2;min-height:34px;padding:0 12px;border-radius:999px;background:var(--k-card2,#ffffff18);color:inherit;font-weight:700;font-size:12px}#avpin.on{background:#f4f4fa;color:#1a1c2e}
 #avov .avpv.pin{height:clamp(230px,40vh,350px);touch-action:none}#avov .avpv.pin canvas{animation:none;height:100%}#avov .avpv.pin .avpz button[data-p]{display:none}#avov .avpv.pin .avrot{right:auto;left:50%;bottom:16px;transform:translateX(-50%);white-space:nowrap}
+#avfx{position:absolute!important;left:50%;bottom:0;transform:translateX(-50%);pointer-events:none;animation:none!important}
+#avinfo{display:none;margin:8px 12px 0;padding:10px 12px;border-radius:14px;background:#ffffff14;font-size:13px;line-height:1.5;color:#efe6ff}#avinfo.on{display:flex;gap:10px;align-items:center}#avinfo div{flex:1}#avinfo b{font-size:15px}#avinfo em{font-style:normal;font-weight:800;margin-left:6px}#avinfo small{display:block;color:#cfc2f5;font-size:12px}#avinfo button{flex:none;min-height:44px;padding:0 14px;border-radius:999px;font-weight:800;font-size:13px;background:linear-gradient(180deg,#ffe28a,#f0a830);color:#3a2400}#avinfo button:disabled{background:#ffffff18;color:#cfc2f5}
+.cobox{padding:12px;border-radius:16px;background:#ffffff12;margin:2px 0 8px}.cobox p{margin:0 0 8px;font-size:12.5px;line-height:1.5;color:#efe6ff}.cobox .r{display:flex;gap:8px}.cobox .r button{flex:1;min-height:46px;border-radius:999px;font-weight:900;font-size:14px;background:#ffffff1c;color:#ffe9b8}.cobox .r button.go{background:linear-gradient(180deg,#ffe28a,#f0a830);color:#3a2400}.cobox .r button:disabled{opacity:.45}.cobox details{margin-top:8px;font-size:12px;color:#cfc2f5}.cobox summary{min-height:32px;line-height:32px;cursor:pointer}.cobox table{width:100%;border-collapse:collapse}.cobox td,.cobox th{padding:4px 2px;text-align:left;border-top:1px solid #ffffff1c;font-weight:600}
+.avgr.co{grid-template-columns:repeat(3,1fr)}.avgr.co button{box-shadow:0 0 0 1.5px var(--rc) inset;font-size:12px}.avgr.co button canvas{aspect-ratio:3/4}.avgr.co button small{color:var(--rc);font-size:11px}.avgr.co button.on{box-shadow:0 0 0 3px #ffd166 inset}.avgr.co button.try{box-shadow:0 0 0 3px #fff inset}.avgr.co button.lk canvas{filter:brightness(.72) saturate(.7)}
 #avdots{position:absolute;inset:0;z-index:1;pointer-events:none}#avdots i{position:absolute;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:#ffffff30;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #1a1c2ecc;transition:transform .12s}#avdots i.on{background:var(--k-gold,#ffd166);transform:scale(1.45)}#avdots.drag i:not(.on){opacity:.25}
 #avtip{position:absolute;z-index:3;transform:translate(-50%,-100%);padding:5px 10px;border-radius:10px;background:#1a1c2ef2;color:#fff;font-size:12.5px;font-weight:700;white-space:nowrap;pointer-events:none}
 .avgr{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
@@ -715,8 +722,8 @@ const css=`
 `;
 document.head.insertAdjacentHTML('beforeend',`<style id="avcss">${css}</style>`);
 document.body.insertAdjacentHTML('beforeend',`<div id="avov"><div class="avh"><h2>捏角色</h2><button id="avrnd">🎲 隨機</button><button id="avundo">↶</button><button id="avx">✕</button></div>
-<div class="avpv"><div class="avpz"><button data-p="act" class="on">招牌</button><button data-p="idle">站</button><button data-p="walk">走</button><button data-p="wave">揮手</button><button data-p="cheer">歡呼</button><button data-p="atk">出拳</button><button id="avturn">↻ 轉身</button></div><button id="avzm" hidden></button><div class="avrot"></div><button id="avpin" hidden></button><div id="avdots"></div><div id="avtip" hidden></div><div class="avnm" id="avnm"></div><canvas id="avcv" width="384" height="512"></canvas><div id="avmsg"></div></div>
-<div id="avtabs"></div><div id="avbody"></div>
+<div class="avpv"><div class="avpz"><button data-p="act" class="on">招牌</button><button data-p="idle">站</button><button data-p="walk">走</button><button data-p="wave">揮手</button><button data-p="cheer">歡呼</button><button data-p="atk">出拳</button><button id="avturn">↻ 轉身</button></div><button id="avzm" hidden></button><div class="avrot"></div><button id="avpin" hidden></button><div id="avdots"></div><div id="avtip" hidden></div><div class="avnm" id="avnm"></div><canvas id="avcv" width="384" height="512"></canvas><canvas id="avfx" width="288" height="384" hidden></canvas><div id="avmsg"></div></div>
+<div id="avinfo"></div><div id="avtabs"></div><div id="avbody"></div>
 <div id="avfoot"><button id="avname">✏️ 改暱稱</button><button id="avok" class="go">完成</button></div></div>`);
 const $=id=>document.getElementById(id);
 let ED=null,HIST=[],CAT='style',POSE='act',ptm=0,THQ=[],thTm=0,thSeq=0,ANG=0;
@@ -726,12 +733,14 @@ function lockInfo(id){const c=curOf(id);if(!c)return'收藏奇物解鎖';const n
 let ZOOM=1,PIN=1,BZ=0,GRAB=null;const NEARC=[...FACEC,'mark','beard','hairf','hairb','hairs','hat','glass','ear'],canPin=()=>on3()&&!!TUNE[CAT],pinOn=()=>PIN&&ZOOM&&canPin(),
   /* 現在用哪個鏡頭：null 是原本的全身姿勢 */
   cam=()=>!ZOOM||!on3()?null:NEARC.includes(CAT)?(PIN&&['eyes','brow','nose','mouth'].includes(CAT)?'face':'near'):CAT==='body'&&PIN?['up','low','pv'][BZ]:null,near=()=>!!cam();
-function drawPv(){const v=cam(),zm=$('avzm'),pn=$('avpin'),pv=zm.parentNode,on=pinOn();zm.hidden=!on3()||!(NEARC.includes(CAT)||CAT==='body'&&PIN);zm.textContent=CAT==='body'?(v?['🔍 上半身','🔍 下半身','🧍 全身'][BZ]:'🔍 近看'):v?'🧍 全身':'🔍 看臉';
+/* 還沒拿到的華服可以先試穿：只有預覽看得到，不會存 */
+let TRY=0;const VED=()=>TRY&&CAT==='cos'?Object.assign({},ED,{cs:TRY}):ED;
+function drawPv(){const ED_=VED();const v=cam(),zm=$('avzm'),pn=$('avpin'),pv=zm.parentNode,on=pinOn();zm.hidden=!on3()||!(NEARC.includes(CAT)||CAT==='body'&&PIN);zm.textContent=CAT==='body'?(v?['🔍 上半身','🔍 下半身','🧍 全身'][BZ]:'🔍 近看'):v?'🧍 全身':'🔍 看臉';
   pn.hidden=!canPin();pn.textContent=on?'✋ 用手捏：開':'✋ 用手捏：關';pn.classList.toggle('on',!!on);pv.classList.toggle('pin',!!on);pv.querySelector('.avrot').textContent=on?'':'↔ 左右拖曳轉身';pv.querySelector('.avrot').style.bottom=canPin()?'52px':'';
-  if(v){const cv=$('avcv'),k=v+JSON.stringify(ED)+ANG;let im=PVC.get(k);if(!im){im=shot(ED,v,912,600,{pose:'idle',ang:ANG});if(PVC.size>30)PVC.delete(PVC.keys().next().value);PVC.set(k,im)}if(cv.width!==912){cv.width=912;cv.height=600}const q=cv.getContext('2d');q.clearRect(0,0,912,600);q.drawImage(im,0,0);dots();return}
+  if(v){const cv=$('avcv'),k=v+JSON.stringify(ED_)+ANG;let im=PVC.get(k);if(!im){im=shot(ED_,v,912,600,{pose:'idle',ang:ANG});if(PVC.size>30)PVC.delete(PVC.keys().next().value);PVC.set(k,im)}if(cv.width!==912){cv.width=912;cv.height=600}const q=cv.getContext('2d');q.clearRect(0,0,912,600);q.drawImage(im,0,0);dots();return}
   dots();
-  const cv=$('avcv'),q=cv.getContext('2d');const ph=((performance.now()/(POSE==='act'?420:220))|0)%2,f=POSE==='walk'||POSE==='act'||POSE==='wave'?ph:0,k=JSON.stringify(ED)+POSE+f+'@'+ANG;let im=PVC.get(k);if(!im){im=shot(ED,'pv',576,768,{pose:POSE,ph:f,ang:ANG});if(im){if(PVC.size>30)PVC.delete(PVC.keys().next().value);PVC.set(k,im)}}
-  if(cv.width!==576&&im){cv.width=576;cv.height=768}q.clearRect(0,0,cv.width,cv.height);if(im)q.drawImage(im,0,0);else q.drawImage(sprite(ED,POSE,f,0,ANG),32,62,320,427,0,0,cv.width,cv.height)}
+  const cv=$('avcv'),q=cv.getContext('2d');const ph=((performance.now()/(POSE==='act'?420:220))|0)%2,f=POSE==='walk'||POSE==='act'||POSE==='wave'?ph:0,k=JSON.stringify(ED_)+POSE+f+'@'+ANG;let im=PVC.get(k);if(!im){im=shot(ED_,'pv',576,768,{pose:POSE,ph:f,ang:ANG});if(im){if(PVC.size>30)PVC.delete(PVC.keys().next().value);PVC.set(k,im)}}
+  if(cv.width!==576&&im){cv.width=576;cv.height=768}q.clearRect(0,0,cv.width,cv.height);if(im)q.drawImage(im,0,0);else q.drawImage(sprite(ED_,POSE,f,0,ANG),32,62,320,427,0,0,cv.width,cv.height)}
 const PVC=new Map();
 /* 用手捏：圓點貼在部位上，按住圓點拖就改那個部位；沒按到圓點就是轉身 */
 let DOT=[];const TN={};for(const c in TUNE)for(const g of TUNE[c])for(const q of g[1])TN[q[0]]=q;
@@ -740,16 +749,16 @@ function dots(){const bx=$('avdots');DOT=pinOn()?ank(CAT):[];const w=bx.offsetWi
 function tip(){const t=$('avtip'),d=DOT.find(q=>q.id===GRAB.id)||GRAB.d,w=$('avdots').offsetWidth;t.hidden=false;t.textContent=GRAB.mv&&GRAB.d.ax.length<2?`${GRAB.id} ${ED[GRAB.d.ax[0][0]]}`:GRAB.id+(GRAB.mv?'　'+GRAB.d.ax.filter(([k])=>GRAB.d.ax.length<2||ED[k]!==GRAB.v[k]).map(([k])=>`${TN[k][1]} ${ED[k]}`).join('・'):'');const hw=t.offsetWidth/2+6;t.style.left=Math.max(hw,Math.min(w-hw,d.x))+'px';t.style.top=Math.max(34,d.y-18)+'px'}
 /* 手拖的時候，下面的拉桿一起動 */
 function syncT(k){const e=$('avbody').querySelector(`[data-s="${k}"]`),b=$('avbody').querySelector(`[data-r="${k}"]`);if(e)e.value=ED[k];if(b)b.disabled=ED[k]===dfl(k)}
-function loopPv(){if(!$('avov').classList.contains('on'))return;if(!near()&&(POSE==='walk'||POSE==='act'||POSE==='wave')){const f=((performance.now()/(POSE==='act'?420:220))|0)%2;if(f!==loopPv.f){loopPv.f=f;drawPv()}}ptm=requestAnimationFrame(loopPv)}
+function loopPv(){if(!$('avov').classList.contains('on'))return;{const id=near()?0:VED().cs,f=$('avfx'),on=!!(id&&CO.L[id].fx&&cosOn());f.hidden=!on;if(on){const q=f.getContext('2d');q.clearRect(0,0,288,384);window.COSFX(q,144,372,325,id,performance.now()/1000)}}if(!near()&&(POSE==='walk'||POSE==='act'||POSE==='wave')){const f=((performance.now()/(POSE==='act'?420:220))|0)%2;if(f!==loopPv.f){loopPv.f=f;drawPv()}}ptm=requestAnimationFrame(loopPv)}
 function nm(){let s={};try{s=JSON.parse(localStorage.getItem('puzzlebox.net'))||{}}catch(e){}return String(s.nm||'').replace(/[\u0000-\u001f<>]/g,'').slice(0,8)}
 function crop(kind,v,k){/* 縮圖：依部位裁頭部或全身 */
-  const a=k==='_st'?Object.assign({},ED,AV3.PRE[v].a,Object.fromEntries(FTK.map(q=>[q,50])),{ht:0,gl:0}):Object.assign({},ED,{[k]:v},k==='bd'?bdp(v):{});if(['hf','hb','hs','hc','h2'].includes(k))a.ht=0;if(['ey','br','ns','mo','mk','bl','fh','ec','bc','lp','fc'].includes(k)&&[12,29,31,33].includes(a.ht))a.ht=0;
-  const pose=k==='po'?'act:'+v:k==='hd'?'wave':'idle',s3=shot(a,{h:'head',e:'face',b:'top',l:'leg',f:'foot',w:'full',p:'pv'}[kind]||'full',144,144,{pose,ang:k==='hb'?-140:0});if(s3)return s3;const sp=sprite(a,pose,0),cv=document.createElement('canvas');cv.width=cv.height=96;const q=cv.getContext('2d');q.imageSmoothingQuality='high';
+  const a=k==='_st'?Object.assign({},ED,AV3.PRE[v].a,Object.fromEntries(FTK.map(q=>[q,50])),{ht:0,gl:0}):Object.assign({},ED,{[k]:v},k==='bd'?bdp(v):{});if(k!=='cs')a.cs=0;if(['hf','hb','hs','hc','h2'].includes(k))a.ht=0;if(['ey','br','ns','mo','mk','bl','fh','ec','bc','lp','fc'].includes(k)&&[12,29,31,33].includes(a.ht))a.ht=0;
+  if(k==='cs')return shot(a,'pv',144,192,{pose:'idle'});const pose=k==='po'?'act:'+v:k==='hd'?'wave':'idle',s3=shot(a,{h:'head',e:'face',b:'top',l:'leg',f:'foot',w:'full',p:'pv'}[kind]||'full',144,144,{pose,ang:k==='hb'?-140:0});if(s3)return s3;const sp=sprite(a,pose,0),cv=document.createElement('canvas');cv.width=cv.height=96;const q=cv.getContext('2d');q.imageSmoothingQuality='high';
   const R=({h:[52,52,88,88],e:[74,82,44,44],b:[42,100,108,76],l:[58,146,76,96],f:[66,212,60,32],w:[0,52,192,196]}[kind]||[0,0,192,256]).map(v=>v*2);
   const sw=R[2],sh=R[3],sc=Math.min(96/sw,96/sh);q.drawImage(sp,R[0],R[1],sw,sh,(96-sw*sc)/2,(96-sh*sc)/2,sw*sc,sh*sc);return cv}
-function pump(){clearTimeout(thTm);const seq=thSeq;const t0=performance.now();while(THQ.length&&performance.now()-t0<14){const j=THQ.shift();if(j.seq!==seq)continue;const cv=crop(j.kind,j.v,j.k),dst=j.el;if(dst.isConnected){const x=dst.getContext('2d');x.clearRect(0,0,144,144);x.drawImage(cv,0,0,144,144)}}if(THQ.length)thTm=setTimeout(pump,0)}
+function pump(){clearTimeout(thTm);const seq=thSeq;const t0=performance.now();while(THQ.length&&performance.now()-t0<14){const j=THQ.shift();if(j.seq!==seq)continue;if(j.k==='cs'&&j.v&&!AV3_.costume.need(j.v)){AV3_.costume.load(j.v).then(ok=>{if(ok&&j.seq===thSeq){THQ.push(j);clearTimeout(thTm);thTm=setTimeout(pump,0)}});continue}const cv=crop(j.kind,j.v,j.k),dst=j.el;if(dst.isConnected){const x=dst.getContext('2d');x.clearRect(0,0,dst.width,dst.height);x.drawImage(cv,0,0,dst.width,dst.height);if(j.k==='cs')coIO_.m.set(String(j.v),dst)}}if(THQ.length)thTm=setTimeout(pump,0)}
 function tabs(){$('avtabs').innerHTML=CATS.map(([id,n,ic])=>`<button data-c="${id}" class="${id===CAT?'on':''}"><i>${ic}</i>${n}</button>`).join('');
-  $('avtabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{CAT=b.dataset.c;ZOOM=1;const sl=$('avtabs').scrollLeft;tabs();$('avtabs').scrollLeft=sl;{const e=$('avtabs').querySelector('.on');if(e)e.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}panel();drawPv();$('avbody').scrollTop=0})}
+  $('avtabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{CAT=b.dataset.c;ZOOM=1;TRY=0;info();const sl=$('avtabs').scrollLeft;tabs();$('avtabs').scrollLeft=sl;{const e=$('avtabs').querySelector('.on');if(e)e.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}panel();drawPv();$('avbody').scrollTop=0})}
 /* 每頁上方切換：款式／微調 */
 let TMODE=0;const dfl=k=>k in bdp(0)?bdp(ED.bd)[k]:50,hist=()=>{HIST.push(Object.assign({},ED));if(HIST.length>40)HIST.shift()},hasT=()=>!!TUNE[CAT]&&on3(),segH=()=>hasT()&&CATS.find(c=>c[0]===CAT)[3].length?`<div class="avseg"><button data-m="0" class="${TMODE?'':'on'}">款式</button><button data-m="1" class="${TMODE?'on':''}">微調</button></div>`:'',segB=()=>$('avbody').querySelectorAll('.avseg button').forEach(b=>b.onclick=()=>{TMODE=+b.dataset.m;panel();$('avbody').scrollTop=0});
 function tune(){const B2=$('avbody'),ks=tk(CAT);thSeq++;THQ=[];
@@ -759,7 +768,7 @@ function tune(){const B2=$('avbody'),ks=tk(CAT);thSeq++;THQ=[];
   B2.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const k=b.dataset.r;hist();ED=Object.assign({},ED,{[k]:dfl(k)});B2.querySelector(`[data-s="${k}"]`).value=ED[k];mark(k);draw()});
   const all=f=>{hist();const o={};for(const k of ks)o[k]=f(k);ED=Object.assign({},ED,o);for(const k of ks){B2.querySelector(`[data-s="${k}"]`).value=ED[k];mark(k)}draw()};
   $('avtr').onclick=()=>all(()=>rjit(Math.random,CAT==='body'?.8:1));$('avt0').onclick=()=>all(dfl)}
-function panel(){if(hasT()&&(TMODE||!CATS.find(c=>c[0]===CAT)[3].length))return tune();const cat=CATS.find(c=>c[0]===CAT),B2=$('avbody');thSeq++;THQ=[];let h='';
+function panel(){if(CAT==='cos')return cosPanel();if(hasT()&&(TMODE||!CATS.find(c=>c[0]===CAT)[3].length))return tune();const cat=CATS.find(c=>c[0]===CAT),B2=$('avbody');thSeq++;THQ=[];let h='';
   let lkN=0,lkO=0;cat[3].forEach(([k,label,L,kind,fol])=>{
     if(kind==='c'){h+=`<h4>${label}</h4><div class="avsw" data-k="${k}">${fol?`<button class="fl ${ED[k]===-1?'on':''}" data-v="-1">同髮</button>`:''}${L.map((c,i)=>{const lk=!isOpen(k,i);const bg=c==='RAINBOW'?'conic-gradient(#ff4d6d,#ffe066,#5ee07a,#4cc9f0,#c77dff,#ff4d6d)':c==='GALAXY'?'radial-gradient(#7a3ad0,#2a1a6a)':c;return`<button style="background:${bg}" class="${ED[k]===i?'on':''} ${lk?'lk':''}" data-v="${i}" aria-label="${label} ${i+1}"></button>`}).join('')}</div>`}
     else{const names=L.map(x=>Array.isArray(x)?x[0]:x);names.forEach((n,i)=>{lkN++;if(isOpen(k,i))lkO++});
@@ -769,22 +778,44 @@ function panel(){if(hasT()&&(TMODE||!CATS.find(c=>c[0]===CAT)[3].length))return 
   B2.querySelectorAll('.avgr').forEach(g=>{const k=g.dataset.k,kind=g.dataset.kind;g.querySelectorAll('button').forEach(b=>{const v=+b.dataset.v;THQ.push({seq:thSeq,kind,v,k,el:b.querySelector('canvas')});b.onclick=()=>pick(k,v)})});
   B2.querySelectorAll('.avsw').forEach(g=>{const k=g.dataset.k;g.querySelectorAll('button').forEach(b=>b.onclick=()=>pick(k,+b.dataset.v))});
   pump()}
+/* ---------- 華服頁：衣箱、便服、每個系列 ---------- */
+const CASUAL=[['白 T 恤日常',{tp:0,tc1:0,pt:0,bt:0,bc1:17,bp:0,sh:0,sc1:0}],['條紋散步',{tp:3,tc1:15,tc2:0,pt:0,bt:3,bc1:4,bp:0,sh:0,sc1:5}],['輕便短裙',{tp:0,tc1:6,pt:0,bt:6,bc1:17,bp:0,sh:1,sc1:0}],['休閒外出',{tp:3,tc1:12,tc2:0,pt:0,bt:0,bc1:4,bp:0,sh:1,sc1:4}]];
+function info(){const e=$('avinfo'),id=CAT==='cos'?TRY||ED.cs:0;e.classList.toggle('on',!!id);if(!id)return;const o=CO.L[id],mineIt=CO.own(id),c=CO.st(),p=CO.PRICE[o.r];
+  e.innerHTML=`<div><b>${o.n}</b><em style="color:${CO.RC[o.r]}">${CO.RN[o.r]}</em><small>${o.t}</small>${mineIt?'':`<small>${CO.how(id)}</small>`}</div>${mineIt?`<button id="avco0">脫下</button>`:o.h==='d'?`<button id="avcob" ${c.cl<p?'disabled':''}>布料 ${c.cl}/${p}</button>`:''}`;
+  if($('avco0'))$('avco0').onclick=()=>{hist();ED=Object.assign({},ED,{cs:0});TRY=0;info();drawPv();cosPanel(1)};
+  if($('avcob'))$('avcob').onclick=()=>{if(!CO.buy(id))return;hist();ED=Object.assign({},ED,{cs:id});TRY=0;try{FX.confetti([CO.RC[o.r],'#fff'])}catch(e){}msg(`換到「${o.n}」，已經穿上`);info();drawPv();cosPanel(1)}}
+let coIO=null;
+function cosPanel(stay){const B2=$('avbody'),t0=B2.scrollTop;thSeq++;THQ=[];if(!cosOn()){B2.innerHTML='<p class="avul">這台裝置的瀏覽器不支援立體華服，請更新系統後再試。</p>';return}
+  const c=CO.st(),A_=CO.all(),dust=META.M.dust|0,rd=CO.ready(),n=A_.filter(o=>CO.own(o.id)).length;
+  B2.innerHTML=`<div class="cobox"><p>星塵 <b>${dust}</b>・布料 <b>${c.cl}</b>・已收 <b>${n}</b> / ${A_.length} 套<br>最多再 ${CO.P3-c.p3} 抽出史詩以上，最多再 ${CO.P1-c.p1} 抽出傳說</p><div class="r"><button data-n="1" ${!rd||dust<CO.COST?'disabled':''}>抽 1 次・${CO.COST}</button><button class="go" data-n="10" ${!rd||dust<CO.COST*10?'disabled':''}>抽 10 次・${CO.COST*10}</button></div>
+  <details><summary>機率與規則</summary><table><tr><th>稀有度</th><th>機率</th><th>套數</th><th>重複得到</th><th>指定兌換</th></tr>${[3,2,1,0].map(r=>`<tr><td style="color:${CO.RC[r]}">${CO.RN[r]}</td><td>${CO.ODDS[r]}%</td><td>${CO.pool(r).length}</td><td>${CO.DUP[r]} 布料</td><td>${CO.PRICE[r]} 布料</td></tr>`).join('')}</table><p>同一個稀有度裡，每一套機會都一樣。連續 ${CO.P3-1} 抽沒有史詩以上，下一抽一定是史詩以上；連續 ${CO.P1-1} 抽沒有傳說，下一抽一定是傳說。星塵玩遊戲就會得到，不能用錢買。通行證、節慶、收藏的限定款不在衣箱裡。</p></details></div>
+  <h4>便服<small>免費</small></h4><div class="avgr co" style="--rc:#ffffff44">${CASUAL.map(([m],i)=>`<button data-f="${i}"><canvas width="144" height="192"></canvas>${m}</button>`).join('')}</div>`+
+  CO.SER.map((sn,s)=>{const L=A_.filter(o=>o.s===s).sort((a,b)=>b.r-a.r||a.id-b.id);return L.length?`<h4>${sn}<small>${L.filter(o=>CO.own(o.id)).length} / ${L.length}</small></h4><div class="avgr co">${L.map(o=>{const me=CO.own(o.id);return`<button data-v="${o.id}" style="--rc:${CO.RC[o.r]}" class="${me?'':'lk'} ${ED.cs===o.id&&!TRY?'on':''} ${TRY===o.id?'try':''}"><canvas width="144" height="192"></canvas>${o.n}<small>${CO.RN[o.r]}</small>${me?'':`<span class="lkb">${{d:'🔒',p:'🎫',f:'🎊',c:'🏛️'}[o.h[0]]}</span>`}</button>`}).join('')}</div>`:''}).join('');
+  B2.scrollTop=stay?t0:0;
+  B2.querySelectorAll('.cobox [data-n]').forEach(b=>b.onclick=()=>{const k=+b.dataset.n,R=CO.draw(k);if(!R)return;TRY=0;window.COSUI.show(R,Object.assign({},ED),id=>{if(id){hist();ED=Object.assign({},ED,{cs:id})}info();drawPv();cosPanel(1)})});
+  B2.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{hist();ED=Object.assign({},ED,CASUAL[+b.dataset.f][1],{cs:0,ht:0,bk:0});TRY=0;info();drawPv();cosPanel(1)});
+  B2.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=+b.dataset.v;if(CO.own(v)){if(ED.cs!==v||TRY){hist();ED=Object.assign({},ED,{cs:v})}TRY=0}else TRY=v;try{beep(760,.04,'sine',.04)}catch(e){}B2.querySelectorAll('[data-v]').forEach(x=>{const q=+x.dataset.v;x.classList.toggle('on',ED.cs===q&&!TRY);x.classList.toggle('try',TRY===q)});info();drawPv()});
+  /* 捲到才畫縮圖；畫過的留著，換頁回來不用重畫 */
+  if(coIO)coIO.disconnect();const base=JSON.stringify(Object.assign({},ED,{cs:0}));if(coIO_.k!==base){coIO_.k=base;coIO_.m.clear()}
+  coIO=new IntersectionObserver(E=>{for(const e of E)if(e.isIntersecting){coIO.unobserve(e.target);const v=e.target.dataset.v,el=e.target.querySelector('canvas'),h=coIO_.m.get(v);if(v===undefined){const cv=shot(Object.assign({},ED,CASUAL[+e.target.dataset.f][1],{cs:0,ht:0,bk:0}),'pv',144,192,{pose:'idle'});if(cv)el.getContext('2d').drawImage(cv,0,0)}else if(h)el.getContext('2d').drawImage(h,0,0);else{THQ.push({seq:thSeq,kind:'p',v:+v,k:'cs',el})}}clearTimeout(thTm);thTm=setTimeout(pump,0)},{root:B2,rootMargin:'80px'});
+  B2.querySelectorAll('.co button').forEach(b=>coIO.observe(b))}
+const coIO_={k:'',m:new Map()};
 function rethumb(){thSeq++;THQ=[];$('avbody').querySelectorAll('.avgr').forEach(g=>{const kk=g.dataset.k,kind=g.dataset.kind;g.querySelectorAll('button').forEach(b=>THQ.push({seq:thSeq,kind,v:+b.dataset.v,k:kk,el:b.querySelector('canvas')}))});pump()}
 function pick(k,v){if(!isOpen(k,v)){msg(ruleText(k,v));try{beep(220,.08)}catch(e){}return}
-  if(k==='_st'){HIST.push(Object.assign({},ED));if(HIST.length>40)HIST.shift();ED=Object.assign({},ED,AV3.PRE[v].a);for(const q of FTK)ED[q]=50;for(const q in AV3.PRE[v].a)if(!isOpen(q,ED[q]))ED[q]=HIST[HIST.length-1][q];try{beep(900,.05,'sine',.05)}catch(e){}drawPv();panel();return}
-  if(ED[k]===v&&!(k==='bd'&&!isBd(ED,v)))return;HIST.push(Object.assign({},ED));if(HIST.length>40)HIST.shift();ED=Object.assign({},ED,{[k]:v},k==='bd'?bdp(v):{});if(k==='bd'){drawPv();const t=$('avbody').scrollTop;panel();$('avbody').scrollTop=t;return}
+  if(k==='_st'){HIST.push(Object.assign({},ED));if(HIST.length>40)HIST.shift();ED=Object.assign({},ED,AV3.PRE[v].a,{cs:0});for(const q of FTK)ED[q]=50;for(const q in AV3.PRE[v].a)if(!isOpen(q,ED[q]))ED[q]=HIST[HIST.length-1][q];try{beep(900,.05,'sine',.05)}catch(e){}drawPv();panel();return}
+  if(ED[k]===v&&!(k==='bd'&&!isBd(ED,v)))return;HIST.push(Object.assign({},ED));if(HIST.length>40)HIST.shift();const off=ED.cs&&['tp','tc1','tc2','pt','bt','bc1','bc2','bp','sh','sc1','sc2','ht','htc','bk','bkc','nk','nkc'].includes(k);ED=Object.assign({},ED,{[k]:v},k==='bd'?bdp(v):{},off?{cs:0}:{});if(off)msg('已脫下華服，換回一般衣服');if(k==='bd'){drawPv();const t=$('avbody').scrollTop;panel();$('avbody').scrollTop=t;return}
   if(k==='tp'&&[13,14,20,21].includes(v)){}if(k==='po'){POSE='act';document.querySelectorAll('#avov .avpz button[data-p]').forEach(x=>x.classList.toggle('on',x.dataset.p==='act'))}
   try{beep(700+Math.random()*200,.04,'sine',.04)}catch(e){}drawPv();
   const cat=CATS.find(c=>c[0]===CAT);const kinds=cat[3].map(x=>x[3]);
   /* 只有顏色或同一格改變：更新選取框與縮圖 */
   $('avbody').querySelectorAll(`[data-k="${k}"] button`).forEach(b=>b.classList.toggle('on',+b.dataset.v===v));
   rethumb()}
-function open(){syncUL();if(on3())CATS[0][3][0][2]=AV3.PRE.map(p=>p.n);else if(CATS[0][0]==='style'){CATS.shift();CATS.splice(CATS.findIndex(c=>c[0]==='skull'),1);CAT='face'}try{UL._seen=openCount()[0];svUL()}catch(e){}document.querySelectorAll('#mnmchip .avnew,.L .bar .av .avnew').forEach(x=>x.remove());ED=Object.assign({},wearable(mine()));delete ED._auto;HIST=[];$('avov').classList.add('on');$('avnm').innerHTML=`${esc(nm()||'玩家')}<small>全合輯共用形象</small>`;tabs();panel();drawPv();cancelAnimationFrame(ptm);loopPv()}
+function open(){syncUL();if(on3())CATS[0][3][0][2]=AV3.PRE.map(p=>p.n);else if(CATS[0][0]==='style'){CATS.shift();CATS.splice(CATS.findIndex(c=>c[0]==='skull'),1);CAT='face'}try{UL._seen=openCount()[0];svUL()}catch(e){}document.querySelectorAll('#mnmchip .avnew,.L .bar .av .avnew').forEach(x=>x.remove());ED=Object.assign({},wearable(mine()));delete ED._auto;HIST=[];TRY=0;$('avov').classList.add('on');$('avnm').innerHTML=`${esc(nm()||'玩家')}<small>全合輯共用形象</small>`;tabs();panel();info();drawPv();cancelAnimationFrame(ptm);loopPv()}
 function close(){$('avov').classList.remove('on');try{refresh()}catch(e){}cancelAnimationFrame(ptm);THQ=[]}
 $('avx').onclick=close;$('avzm').onclick=()=>{if(CAT==='body'&&ZOOM)BZ=(BZ+1)%3;else ZOOM=ZOOM?0:1;drawPv()};$('avpin').onclick=()=>{if(pinOn())PIN=0;else{PIN=1;ZOOM=1}drawPv()};
 $('avok').onclick=()=>{save(ED);close();try{beep(784,.1);beep(1046,.14,'sine',.06,.1)}catch(e){}try{if(window.FX&&FX.confetti)FX.confetti(['#ffd166','#c77dff','#4cc9f0'])}catch(e){}};
-$('avrnd').onclick=()=>{HIST.push(Object.assign({},ED));ED=rand(undefined,1);drawPv();panel()};
-$('avundo').onclick=()=>{if(!HIST.length)return;ED=HIST.pop();drawPv();panel()};
+$('avrnd').onclick=()=>{HIST.push(Object.assign({},ED));ED=rand(undefined,1);TRY=0;info();drawPv();panel()};
+$('avundo').onclick=()=>{if(!HIST.length)return;ED=HIST.pop();TRY=0;info();drawPv();panel()};
 $('avname').onclick=()=>{try{META.askName(false)}catch(e){}};
 /* v95 預覽可以轉身：左右拖曳任意角度、按「轉身」每次轉 45 度、點兩下回正面 */
 {const pv=document.querySelector('#avov .avpv');let x0=null,a0=0;const setA=v=>{const q=((Math.round(v/15)*15)%360+360)%360;if(q!==ANG){ANG=q;drawPv()}};
@@ -824,7 +855,9 @@ new MutationObserver(rafOnce(()=>{const l=document.getElementById('mlbl');if(!l)
     const me=r.classList.contains('me'),nmTxt=(sp.firstChild&&sp.firstChild.textContent)||'';const ra=(window.__LBAV||{})[r.dataset.pid];const a=me?wearable(mine()):ra?norm(ra):rand('lb|'+nmTxt,0);
     const im=new Image();im.className='avh2';im.alt='';im.src=headURL(a,60);r.insertBefore(im,sp)})})).observe(document.body,{childList:true,subtree:true});
 
-window.AV={open,close,mine:()=>wearable(mine()),save,rand,fig,head,headURL,headDraw,sprite,SLOTS,lockOf,norm,_build:build,_B:()=>B};
+/* 華服檔案抓好了：之前先用一般衣服頂著的圖全部重畫 */
+setTimeout(()=>{if(!cosOn())return;AV3_.costume.on(()=>{SPC.clear();SMC.clear();HEADC.clear();PVC.clear();if($('avov').classList.contains('on'))drawPv();refresh();document.querySelectorAll('#mlbl .avh2').forEach(x=>x.remove())});AV3_.costume.need(wearable(mine()).cs)},0);
+window.AV={open,shot,close,close,mine:()=>wearable(mine()),save,rand,fig,head,headURL,headDraw,sprite,SLOTS,lockOf,norm,_build:build,_B:()=>B};
 })();
 /*AVA_END*/
 
