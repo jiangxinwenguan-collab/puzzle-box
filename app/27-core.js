@@ -431,13 +431,16 @@ const META=(()=>{
 
   /* ---------- 排行榜（全球：Firebase；離線：星軌對手） ---------- */
   const LBU=()=>{try{const x=localStorage.getItem('puzzlebox.lburl');if(x&&/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.firebasedatabase\.app\/?$/.test(x))return x.replace(/\/$/,'')}catch(e){}return'https://puzzle-box-rank-default-rtdb.asia-southeast1.firebasedatabase.app'};
+  /* 只有正式網站上的真人玩家能寫排行榜：自動測試（localhost、無頭瀏覽器）一律不寫，免得假玩家混進榜。
+     測試排行榜時把 puzzlebox.lburl 指向別的假資料庫即可照常寫。 */
+  const lbCanWrite=()=>{if(!/\/\/puzzle-box-rank-default-rtdb\./.test(LBU()))return true;return!navigator.webdriver&&/^(puzzle\.jiangxinlab\.com|jiangxinwenguan-collab\.github\.io)$/.test(location.hostname)};
   const netS=()=>{let s={};try{s=JSON.parse(localStorage.getItem('puzzlebox.net'))||{}}catch(e){}return s};
   const pid=()=>{const s=netS();if(!/^[a-z0-9]{12}$/.test(s.pid||'')){s.pid=Array.from({length:12},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random()*36)]).join('');try{localStorage.setItem('puzzlebox.net',JSON.stringify(s))}catch(e){}}return s.pid};
   const myName=()=>String(netS().nm||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,8);
   const setName=n=>{const s=netS();s.nm=String(n||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,8);try{localStorage.setItem('puzzlebox.net',JSON.stringify(s))}catch(e){}};
   const myAv=()=>{try{const a=window.AV&&window.AV.mine();return a?{a}:{}}catch(e){return{}}};const lbT={},lbQ=new Set();let lbTm=0;const LB={on:null,cache:{}};
   function lbPush(gid){lbQ.add(gid);lbQ.add('all');lbQ.add('prof');clearTimeout(lbTm);lbTm=setTimeout(lbFlush,2500)}
-  async function lbFlush(){if(!navigator.onLine)return;const wk=M.wk.id;if(!wk)return;const nm=myName()||'神秘玩家',tt=title();
+  async function lbFlush(){if(!navigator.onLine||!lbCanWrite())return;const wk=M.wk.id;if(!wk)return;const nm=myName()||'神秘玩家',tt=title();
     for(const gid of[...lbQ]){if(gid==='prof'){lbQ.delete(gid);try{await profPush()}catch(e){}continue}if(Date.now()-(lbT[gid]||0)<25e3){clearTimeout(lbTm);lbTm=setTimeout(lbFlush,26e3);continue}
       lbQ.delete(gid);lbT[gid]=Date.now();const s=gid==='all'?M.wk.all:(M.wk.g[gid]|0);if(!s)continue;
       const put=async(k,g2,v,mx)=>{try{const r=await fetch(`${LBU()}/lb/${k}/${g2}/${pid()}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({n:nm,s:Math.min(v,mx),ti:tt.slice(0,8),t:{'.sv':'timestamp'}},myAv()))});LB.on=r.ok}catch(e){LB.on=false}};
@@ -455,6 +458,7 @@ const META=(()=>{
     if(BOTS.some(b=>nameKey(b)===k))return'taken';
     try{const u=`${LBU()}/names/${k}.json`;const r=await fetch(u,{cache:'no-store'});if(!r.ok)return'ok';const j=await r.json();
       if(j&&j.p)return j.p===pid()?'ok':'taken';
+      if(!lbCanWrite())return'ok';
       const w=await fetch(u,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({p:pid(),t:{'.sv':'timestamp'}})});
       if(w.ok)return'ok';
       const j2=await fetch(u,{cache:'no-store'}).then(x=>x.json()).catch(()=>null);return j2&&j2.p&&j2.p!==pid()?'taken':'ok'}catch(e){return'ok'}}
@@ -788,7 +792,7 @@ const META=(()=>{
       ap:pts(),an:ACH.filter(a=>M.ach[a.id]).length,sk:S.streak|0,bsk:S.bestStreak|0,wins:S.wins|0,
       show:showList().map(id=>[id,starOf(CURM[id])]),bd:badgeIds(),g,feed:PF.feed.slice(0,8),born:M.born|0}}
   let pfLast=0,pfSig='';
-  async function profPush(){if(!navigator.onLine)return;const wk=M.wk.id;if(!wk)return;const p=myProf(),sig=JSON.stringify(p);
+  async function profPush(){if(!navigator.onLine||!lbCanWrite())return;const wk=M.wk.id;if(!wk)return;const p=myProf(),sig=JSON.stringify(p);
     if(sig===pfSig||Date.now()-pfLast<60e3)return;pfLast=Date.now();
     try{const r=await fetch(`${LBU()}/lb/${wk}/prof/${pid()}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:myName()||'神秘玩家',s:0,ti:title().slice(0,8),t:{'.sv':'timestamp'},p})});if(r.ok)pfSig=sig}catch(e){}}
   /* 電腦對手也有一張固定的名片 */
