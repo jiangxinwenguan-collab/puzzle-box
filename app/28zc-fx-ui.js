@@ -49,6 +49,7 @@ i canvas.f3{display:block;margin:0 auto;filter:drop-shadow(0 2px 2px #0006)}
 #fbx{position:fixed;inset:0;z-index:85;display:none;flex-direction:column;align-items:center;justify-content:center;background:#0b0e1cf2;color:var(--k-ink)}#fbx.on{display:flex}#fbx canvas{width:min(100vw,460px);height:min(118vw,543px,72dvh);object-fit:contain}
 #fbx h3{margin:0 0 4px;font-size:24px}#fbx p{margin:0;color:var(--k-dim);font-size:13.5px;text-align:center;padding:0 24px;line-height:1.5}#fbx button{margin-top:16px;min-width:180px;min-height:48px;border-radius:14px;background:var(--k-gold);color:var(--k-goldink);font-weight:800;font-size:16px}
 #fbx .tx{opacity:0;transform:translateY(8px);transition:.35s;text-align:center}#fbx.end .tx{opacity:1;transform:none}
+.ri img.rp{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);border-radius:50%;object-fit:cover}
 </style>`);
   /* 乾淨介面的樣式會自己搬到最後面，這份要再排到它後面 */
   {const f=()=>setTimeout(()=>document.body.appendChild($('filmui')),0);document.readyState==='complete'?f():(f(),addEventListener('load',f))}
@@ -80,6 +81,9 @@ i canvas.f3{display:block;margin:0 auto;filter:drop-shadow(0 2px 2px #0006)}
     root.querySelectorAll('.mlb>div>b').forEach((b,i)=>{if(i<3&&!b.classList.contains('md'))medal(b,[2,1,0][i])});
     root.querySelectorAll('.mboxr button[data-box]').forEach(b=>{if(b.classList.contains('bx'))return;const s=document.createElement('span');while(b.firstChild)s.appendChild(b.firstChild);const c=cvs(54,54,2);b.append(c,s);b.classList.add('bx');ready(box(b.dataset.box.slice(0,3),1),x=>x.draw(c.getContext('2d'),0,0,0,108,108))})}
   const watch=id=>{const el=$(id);if(!el)return;let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;deco(el)})}).observe(el,{childList:true,subtree:true});deco(el)};
+  /* ---------- 首頁「最近玩過」的小圓圖也用遊戲預覽圖 ---------- */
+  {const h0=home;const sw=()=>$('recent').querySelectorAll('[data-go]').forEach(b=>{const v=b.querySelector('svg.gi'),g=v&&GAMES.find(x=>x.id===b.dataset.go);if(g)v.outerHTML=`<img class="po rp" alt="" decoding="async" src="${LUX.poster(g)}">`});
+    home=function(){const r=h0.apply(this,arguments);sw();return r};sw()}
   /* ---------- 選關：遊戲大圖、立體關卡鈕 ---------- */
   {const L0=levels;let nd=0;levels=function(g){const r=L0.apply(this,arguments);const ic=$('lvic');
       ic.innerHTML=`<img alt="" src="${LUX.poster(g)}">`;ic.classList.add('ph');
