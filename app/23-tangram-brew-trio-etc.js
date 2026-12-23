@@ -64,10 +64,10 @@ const tangram={id:'tangram',wing:'observatory',name:'七巧星座',color:'#ff8fa
       P.forEach(p=>{if(p.at&&Qof(p).some(([x,y,q])=>keys.has(tgKey(x+p.at[0],y+p.at[1],q))))p.at=null});
       const p=P.find(p=>!p.at&&TGK[p.id]===TGK[s.id])||P.find(p=>TGK[p.id]===TGK[s.id]&&!pcs.some((z,i)=>used.has(i)&&p.at&&same(p,z)));if(!p)return false;
       p.id=s.id;p.rot=s.rot;p.flip=s.flip;p.at=[s.ox,s.oy];return true}
-    draw();
+    const sil3=[...sil].map(k=>k.split(',').map(Number)),gd3=n<12?pcs.map(p=>tgXf(TGT[p.id],p.rot,p.flip).map(([x,y,q])=>[x+p.ox,y+p.oy,q])):[];const X3=TOYG.tangram(el,svg,()=>({P,Qof,sil:sil3,guide:gd3,Z,BW,TY,SW,SH,TH:rows*SH,slot,drag,sel,won}));draw();
     return{undo(){if(won||!hist.length)return;hist.pop().forEach((z,i)=>Object.assign(P[i],z));mv++;beep(380);draw()},
       hint(){if(won)return;hist.push(P.map(z=>({...z})));if(!solveOne()){hist.pop();return}hints++;beep(660,.12);check()},
-      gift(){if(won)return'';hist.push(P.map(z=>({...z})));const ok=solveOne();check();return ok?'星靈幫你放好一片':''}};
+      gift(){if(won)return'';hist.push(P.map(z=>({...z})));const ok=solveOne();check();return ok?'星靈幫你放好一片':''},destroy(){X3&&X3.destroy()}};
   }};
 
 /* ========== 煉金室共用：材料圖示 ========== */
@@ -162,39 +162,53 @@ const brew={id:'brew',wing:'alchemy',name:'魔藥合成鍋',color:'#7ae582',
       if(!B.some(v=>!v)){const tr=B.findIndex((v,i)=>v&&v.g===undefined&&!used.has(i)&&!want.some(w=>w.c===v.c&&w.l>v.l));if(tr>=0){snap();B[tr]=null;check();return true}}
       for(const w of want){const gi=B.findIndex(v=>v&&v.g===w.c);if(gi>=0&&nearEmpty(gi)>=0&&energy>0)return spawn(gi)}
       return false}
-    draw();
+    const X3=TOYG.brew(el,svg,()=>({CW,CH,TOP,B,ORD,shown,drag,findNeed,energy,budget,done}));draw();
     return{undo(){if(won||!hist.length)return;const h=hist.pop();h.B.forEach((v,i)=>B[i]=v);({energy,done,coins,nextO}=h);shown=h.shown;moves++;beep(380);draw()},
       hint(){if(won)return;if(auto())hints++},
-      gift(){if(won)return'';energy+=10;draw();return'補充 10 點能量'}};
+      gift(){if(won)return'';energy+=10;draw();return'補充 10 點能量'},destroy(){X3&&X3.destroy()}};
   }};
 
 /* ========== 三消收集槽（Tile Match 類原創版）========== */
-function trGen(n){const r=rng(n*6007+19),L=n<8?2:n<30?3:n<80?4:n<160?5:6,K=Math.min(12,(n<8?5:n<30?7:n<80?9:11)),maxOpen=n<10?2:3;
-  const want=Math.min(105,18+Math.floor(n/3)*3);let T=[];
-  for(let l=0;l<L;l++){const off=l%2,pos=[];for(let y=0;y<(off?7:8);y++)for(let x=0;x<(off?6:7);x++)pos.push([x*2+off,y*2+off]);
-    shuffle(r,pos).forEach(([x,y])=>{if(T.length>=want)return;const sup=l===0||T.some(t=>t.l===l-1&&Math.abs(t.x-x)<2&&Math.abs(t.y-y)<2);if(sup&&r()<(l===0?.75:.6))T.push({x,y,l})})}
-  T=T.slice(0,T.length-T.length%3);
-  const cov=t=>T.some(u=>!u.gone&&u.l>t.l&&Math.abs(u.x-t.x)<2&&Math.abs(u.y-t.y)<2);
-  const order=[];for(let k=0;k<T.length;k++){const ex=T.filter(t=>!t.gone&&!cov(t));const t=pick(r,ex);t.gone=1;order.push(t)}T.forEach(t=>delete t.gone);
-  const open=[];let left=T.length;
-  for(const t of order){const need=open.reduce((s,g)=>s+3-g.n,0);let g;
-    if((open.length<maxOpen&&left-need>=3&&(r()<.55||!open.length)))open.push(g={k:Math.floor(r()*K),n:0});else g=pick(r,open);
-    t.k=g.k;g.n++;left--;if(g.n===3)open.splice(open.indexOf(g),1)}
-  return{T,L,K}}
+/* 盤面＝左右對稱的「牌柱」：每個位置疊好幾張，拿走上面那張，底下還有下一張；
+   上面一組牌柱再半格錯位壓住下面一組。兩側另有只能從最上面拿的長牌堆。
+   解法先排好（依序拿一定過關、收集槽最多 6 張），再照這個順序發花色。 */
+function trCfg(n){const at=P=>{let i=1;while(i<P.length-1&&n>P[i][0])i++;const [a,u]=P[i-1],[b,v]=P[i];return Math.round(u+(v-u)*Math.min(1,(n-a)/(b-a)))};
+  return{B:n<40?2:3,D:3,spots:at([[0,8],[9,16],[29,22],[59,25],[149,29],[299,33],[499,35]]),K:at([[0,5],[9,9],[29,10],[99,11],[199,12],[499,12]]),
+    pile:at([[0,3],[9,5],[59,7],[299,8],[499,9]]),open:n<3?2:3,p:at([[0,20],[9,45],[29,65],[149,85],[499,95]])/100}}
+function trGen(n){const C=trCfg(n),r=rng(n*6007+19),{B,D,K}=C;let T=[],left=C.spots;
+  for(let b=0;b<B&&left>0;b++){const off=b%2,half=[];for(let y=0;y<6-off;y++)for(let x=0;x<Math.ceil((7-off)/2);x++)half.push([x*2+off,y*2+off]);
+    let rest=0;for(let j=b;j<B;j++)rest+=B+1-j;let q=Math.ceil(left*(B+1-b)/rest);
+    for(const [x,y] of shuffle(r,half)){if(q<=0)break;const xs=x===6?[x]:[x,12-x];
+      if(b&&!T.some(t=>t.b===b-1&&Math.abs(t.x-x)<2&&Math.abs(t.y-y)<2))continue;
+      xs.forEach(X=>{for(let d=0;d<D;d++)T.push({x:X,y,b,d,l:b*D+d});q--;left--})}}
+  const np=[C.pile,C.pile];for(let k=0;(T.length+np[0]+np[1])%3;k++)np[k%2]--;
+  np.forEach((m,q)=>{for(let d=0;d<m;d++)T.push({q,d,l:d})});
+  T.forEach(t=>{t.up=[];T.forEach((u,j)=>{if(t.q===undefined?u.q===undefined&&u.l>t.l&&Math.abs(u.x-t.x)<2&&Math.abs(u.y-t.y)<2:u.q===t.q&&u.d===t.d+1)t.up.push(j)})});
+  const gone=[],order=[];for(let k=0;k<T.length;k++){const i=pick(r,T.map((t,i)=>i).filter(i=>!gone[i]&&T[i].up.every(j=>gone[j])));gone[i]=1;order.push(i)}
+  const open=[];let rem=T.length,held=0;
+  for(const i of order){let g;const need=open.reduce((s,g)=>s+3-g.n,0);
+    if(open.length<C.open&&rem-need>=3&&held<6&&(!open.length||r()<C.p)){const used=open.map(o=>o.k);let k;do k=Math.floor(r()*K);while(used.includes(k));open.push(g={k,n:0})}
+    else g=held>=6?pick(r,open.filter(o=>o.n===2)):pick(r,open);
+    T[i].k=g.k;g.n++;held++;rem--;if(g.n===3){held-=3;open.splice(open.indexOf(g),1)}}
+  return{T,B,D,K,order}}
 const trio={id:'trio',wing:'alchemy',name:'三消收集槽',color:'#ffd166',
-  desc:'桌上疊了好幾層材料牌，只有上面沒被壓住的牌能點。點一張牌，它會飛進下方的 7 格收集槽，槽裡湊齊 3 張一樣的就會消掉。把桌上的牌全部消光就過關；收集槽 7 格塞滿還沒湊成三張就失敗。',
+  desc:'桌上的材料牌一層壓一層，拿走上面那張，底下還有下一張；只有沒被壓住的亮牌能點，左下和右下兩疊只能拿最上面那張。點一張牌，它會飛進下方的 7 格收集槽，槽裡湊齊 3 張一樣的就會消掉。把桌上的牌全部消光就過關；收集槽 7 格塞滿還沒湊成三張就失敗。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#2a2040"/><rect x="14" y="14" width="22" height="24" rx="5" fill="#f6ecd2" stroke="#7a5a2a" stroke-width="2"/><rect x="26" y="22" width="22" height="24" rx="5" fill="#f6ecd2" stroke="#7a5a2a" stroke-width="2"/><rect x="40" y="14" width="22" height="24" rx="5" fill="#d8ccb0" stroke="#7a5a2a" stroke-width="2"/><g transform="translate(37 34)">'+'<path d="M0 -8L2.4 -2.7L8 -2.4L3.8 1.6L5 7.5L0 4.5L-5 7.5L-3.8 1.6L-8 -2.4L-2.4 -2.7Z" fill="#ffd166"/></g><rect x="12" y="52" width="52" height="12" rx="4" fill="#4a3a1a"/>',
   start(n,el,ui){
-    const {T}=trGen(n),TS=52,HS=26,OX=18,OY=14,TRY=505,SL=7;let tray=[],won=false,hints=0,hist=[],mv=0,undos=0;
+    const {T,B,D,order}=trGen(n),TS=52,HS=26,HY=32,LH=7,BH=8,OX=19,OY=6+(D-1)*LH+(B-1)*BH,PY=OY+10*HY+TS+24,PF=13,TRY=PY+TS+20,SL=7;
+    /* 每張牌在盤面上的左上角 */const at=t=>t.q===undefined?[OX+t.x*HS,OY+t.y*HY-t.d*LH-t.b*BH]:[t.q?400-12-(TS-2)-t.d*PF:12+t.d*PF,PY-t.d*2];
+    const zs=T.slice().sort((a,b)=>a.l-b.l||(a.y||0)-(b.y||0));let tray=[],won=false,hints=0,hist=[],mv=0,undos=0;
     T.forEach((t,i)=>{t.i=i;t.st=0});
     let s=`<rect x="0" y="0" width="400" height="${TRY-12}" rx="16" fill="#3a2a1a"/><rect x="6" y="6" width="388" height="${TRY-24}" rx="12" fill="#5a3e22"/><rect x="0" y="${TRY-4}" width="400" height="72" rx="16" fill="#2a1a10" stroke="#ffd98a77" stroke-width="2"/>`;
     for(let k=0;k<SL;k++)s+=`<rect x="${8+k*55.5}" y="${TRY+4}" width="52" height="56" rx="10" fill="#00000055" stroke="#ffffff18"/>`;
-    s+=`<g id="tl">${T.slice().sort((a,b)=>a.l-b.l).map(t=>`<g id="t${t.i}" data-t="${t.i}" style="transition:transform .22s cubic-bezier(.3,1.3,.5,1),opacity .2s"><rect x="1" y="4" width="${TS-2}" height="${TS}" rx="9" fill="#00000066"/><rect class="tf" x="0" y="0" width="${TS-2}" height="${TS}" rx="9" fill="#f6ecd2" stroke="#8a6a3a" stroke-width="2"/><rect x="4" y="4" width="${TS-10}" height="8" rx="4" fill="#fff" opacity=".5"/><g transform="translate(${TS/2-1} ${TS/2+2})">${algIcon(t.k,.95)}</g><rect class="sh" x="0" y="0" width="${TS-2}" height="${TS}" rx="9" fill="#1a1008" opacity="0" style="pointer-events:none"/></g>`).join('')}</g>`;
+    s+=`<g id="tl">${zs.map(t=>`<g id="t${t.i}" data-t="${t.i}" style="transition:transform .22s cubic-bezier(.3,1.3,.5,1),opacity .2s"><rect x="1" y="4" width="${TS-2}" height="${TS}" rx="9" fill="#00000066"/><rect class="tf" x="0" y="0" width="${TS-2}" height="${TS}" rx="9" fill="#f6ecd2" stroke="#8a6a3a" stroke-width="2"/><rect x="4" y="4" width="${TS-10}" height="8" rx="4" fill="#fff" opacity=".5"/><g transform="translate(${TS/2-1} ${TS/2+2})">${algIcon(t.k,.95)}</g><rect class="sh" x="0" y="0" width="${TS-2}" height="${TS}" rx="9" fill="#1a1008" opacity="0" style="pointer-events:none"/></g>`).join('')}</g>`;
     el.innerHTML=`<svg class="board" viewBox="-4 -4 408 ${TRY+80}" preserveAspectRatio="xMidYMid meet">${s}</svg>`;
     const svg=el.firstChild,q$=x=>svg.querySelector(x);
-    const cov=t=>T.some(u=>u.st===0&&u.l>t.l&&Math.abs(u.x-t.x)<2&&Math.abs(u.y-t.y)<2);
-    function lay(){T.forEach(t=>{const g=q$('#t'+t.i);if(t.st===0){g.style.transform=`translate(${OX+t.x*HS}px,${OY+t.y*HS-t.l*3}px)`;g.style.opacity=1;g.querySelector('.sh').setAttribute('opacity',cov(t)?.55:0)}
-        else if(t.st===1){const k=tray.indexOf(t);g.style.transform=`translate(${9+k*55.5}px,${TRY+6}px) scale(.98)`;g.querySelector('.sh').setAttribute('opacity',0);svg.querySelector('#tl').appendChild(g)}
+    const cov=t=>t.up.some(j=>T[j].st===0);
+    /* 這張如果是牌柱（或長牌堆）最上面那張，回傳還剩幾張 */
+    const left=t=>{if(t.st!==0)return 0;const col=T.filter(u=>u.st===0&&u.q===t.q&&u.b===t.b&&u.x===t.x&&u.y===t.y);return col.every(u=>u.d<=t.d)?col.length:0};
+    function lay(){T.forEach(t=>{const g=q$('#t'+t.i);if(t.st===0){const [x,y]=at(t);g.style.transform=`translate(${x}px,${y}px)`;g.style.opacity=1;g.querySelector('.sh').setAttribute('opacity',cov(t)?.55:0)}
+        else if(t.st===1){const k=tray.indexOf(t);g.style.transform=`translate(${9+k*55.5}px,${TRY+6}px) scale(.98)`;g.querySelector('.sh').setAttribute('opacity',0);q$('#tl').appendChild(g)}
         else{g.style.opacity=0;g.style.pointerEvents='none'}});
       ui.moves(mv);ui.tip(n===0?'點沒被壓住的牌，收集槽湊滿 3 張一樣的就消掉':`桌上還有 ${T.filter(t=>t.st===0).length} 張・槽 ${tray.length} / ${SL}`)}
     const snap=()=>hist.push({st:T.map(t=>t.st),tray:tray.map(t=>t.i)});
@@ -204,16 +218,17 @@ const trio={id:'trio',wing:'alchemy',name:'三消收集槽',color:'#ffd166',
         if(T.every(z=>z.st===2)&&!won){won=true;setTimeout(()=>{winFx();ui.win(hints<2&&undos<3?3:2,`清空 ${T.length} 張材料牌`)},420)}}
       else if(tray.length>=SL){won=true;setTimeout(()=>ui.lose('收集槽滿了','7 格都塞滿了，試試先湊成三張再拿新的'),300)}}
     svg.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('[data-t]');if(!g)return;e.preventDefault();const t=T[+g.dataset.t];if(t.st===0){if(cov(t)){beep(160,.06);return}take(t)}});
-    lay();
+    const X3=TOYG.trio(el,svg,()=>({T,tray,TRY,at,cov,left,won}));lay();
+    /* 玩家目前還照著排好的解法走，提示就給下一步 */const onPath=()=>{const k=T.filter(t=>t.st!==0).length;return order.slice(0,k).every(i=>T[i].st!==0)?T[order[k]]:null};
     const best=()=>{const ex=T.filter(t=>t.st===0&&!cov(t)),cnt={};tray.forEach(t=>cnt[t.k]=(cnt[t.k]||0)+1);
       let c=ex.filter(t=>cnt[t.k]===2);if(c.length)return c[0];
       const ec={};ex.forEach(t=>ec[t.k]=(ec[t.k]||0)+1);c=ex.filter(t=>cnt[t.k]===1&&ec[t.k]>=2);if(c.length)return c[0];
       if(tray.length<=SL-3){c=ex.filter(t=>(ec[t.k]||0)>=3);if(c.length)return c[0]}c=ex.filter(t=>cnt[t.k]);if(c.length&&tray.length<SL-1)return c[0];
-      const fr=ex.slice().sort((a,b)=>{const cv=t=>T.filter(u=>u.st===0&&u.l<t.l&&Math.abs(u.x-t.x)<2&&Math.abs(u.y-t.y)<2).length;return cv(b)-cv(a)});return tray.length<SL-2?fr[0]:null};
-    return{undo(){if(won||!hist.length)return;const h=hist.pop();T.forEach((t,i)=>{t.st=h.st[i];const g=q$('#t'+i);g.style.pointerEvents='';g.style.transition='transform .22s cubic-bezier(.3,1.3,.5,1),opacity .2s'});tray=h.tray.map(i=>T[i]);mv++;undos++;beep(380);lay()},
-      hint(){if(won)return;const t=best();if(!t)return;hints++;take(t)},
+      const fr=ex.slice().sort((a,b)=>{const cv=t=>T.filter(u=>u.st===0&&u.up.includes(t.i)).length;return cv(b)-cv(a)});return tray.length<SL-2?fr[0]:null};
+    return{undo(){if(won||!hist.length)return;const h=hist.pop();T.forEach((t,i)=>{t.st=h.st[i];const g=q$('#t'+i);g.style.pointerEvents='';g.style.transition='transform .22s cubic-bezier(.3,1.3,.5,1),opacity .2s'});zs.forEach(t=>q$('#tl').appendChild(q$('#t'+t.i)));tray=h.tray.map(i=>T[i]);mv++;undos++;beep(380);lay()},
+      hint(){if(won)return;const t=onPath()||best();if(!t){ui.tip('現在沒有安全的牌，先悔一步看看');return}hints++;take(t)},
       gift(){if(won)return'';const k=(tray[0]||T.find(t=>t.st===0)||{}).k;if(k===undefined)return'';const all=[...tray.filter(t=>t.k===k),...T.filter(t=>t.st===0&&t.k===k).sort((a,b)=>b.l-a.l)].slice(0,3);if(all.length<3)return'';
-        snap();all.forEach(t=>{if(t.st===1)tray.splice(tray.indexOf(t),1);t.st=2});lay();if(T.every(z=>z.st===2)&&!won){won=true;winFx();ui.win(3,'清空全部材料牌')}return'煉金術變走一組三張牌'}};
+        snap();all.forEach(t=>{if(t.st===1)tray.splice(tray.indexOf(t),1);t.st=2});lay();if(T.every(z=>z.st===2)&&!won){won=true;winFx();ui.win(3,'清空全部材料牌')}return'煉金術變走一組三張牌'},destroy(){X3&&X3.destroy()}};
   }};
 
 /* ========== 藥櫃三同歸位（Goods Sort 類原創版）========== */
@@ -255,10 +270,10 @@ const shelf={id:'shelf',wing:'alchemy',name:'藥櫃三同歸位',color:'#d6b26e'
     function check(){draw();if(won)return;if(shWin(s)){won=true;winFx();JOY.pop('藥櫃清空！','#d6b26e');ui.win(hints===0?3:2,`移動 ${mv} 次`);return}
       if(!s.some(L=>L[0].includes(-1))){won=true;ui.lose('藥櫃塞滿了','每一格都滿了又湊不出三件，再試一次吧！')}}
     function move(a,ia,b,ib){if(s[a][0][ia]<0||s[b][0][ib]>=0||a===b&&ia===ib)return false;if(plan&&plan.length&&plan[0][1]===a&&plan[0][2]===ia&&plan[0][3]===b&&plan[0][4]===ib)plan.shift();else plan=null;hist.push(shClone(s));const v=s[a][0][ia];s[b][0][ib]=v;s[a][0][ia]=-1;mv++;
-      const c=shFix(s,b);shFix(s,a);beep(c?990:520,.06);if(c){const now=performance.now();combo=now-lastClr<4000?combo+1:1;lastClr=now;JOY.sparkAt(svg,X(b)+SW/2,Y(b)+80,ALGC[v%12],combo);if(combo>=3)JOY.pop(`連續收納 ×${combo}`,'#d6b26e')}
+      const c=shFix(s,b);shFix(s,a);last3={id:++id3,v,a,ia,b,ib,c,dr:dr3};dr3=0;beep(c?990:520,.06);if(c){const now=performance.now();combo=now-lastClr<4000?combo+1:1;lastClr=now;JOY.sparkAt(svg,X(b)+SW/2,Y(b)+80,ALGC[v%12],combo);if(combo>=3)JOY.pop(`連續收納 ×${combo}`,'#d6b26e')}
       sel=null;check();return true}
     /* 拖移：手指移動超過 6px 就把材料拿起來跟著手指走，放開才決定落點 */
-    let drag=null;
+    let drag=null,last3=null,id3=0,dr3=0;
     const node=(j,k)=>q$(`[data-s="${j},${k}"]`);
     function endDrag(){const d=drag;drag=null;if(d&&d.g)d.g.remove();if(d&&d.on&&d.src)d.src.style.opacity='';q$('#dc').setAttribute('opacity',0)}
     /* 手指在哪一櫃、最靠近哪個空位；放不進去回傳 null */
@@ -272,17 +287,17 @@ const shelf={id:'shelf',wing:'alchemy',name:'藥櫃三同歸位',color:'#d6b26e'
     svg.addEventListener('pointermove',e=>{const d=drag;if(!d||e.pointerId!==d.id)return;
       if(!d.on){if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<6)return;d.on=true;sel=null;d.src.style.opacity='0';
         d.g=document.createElementNS('http://www.w3.org/2000/svg','g');d.g.innerHTML=`<ellipse cy="26" rx="15" ry="4" fill="#0005"/>${algIcon(s[d.j][0][d.k],1.3)}`;q$('#dg').appendChild(d.g)}
-      const v=svgPt(svg,e),to=dropAt(v,d),dc=q$('#dc');d.g.style.transform=`translate(${v.x+d.ox}px,${v.y+d.oy}px)`;
+      const v=svgPt(svg,e),to=dropAt(v,d),dc=q$('#dc');d.px=v.x+d.ox;d.py=v.y+d.oy;d.to=to;d.g.style.transform=`translate(${v.x+d.ox}px,${v.y+d.oy}px)`;
       if(to&&to[0]!==d.j){dc.setAttribute('x',X(to[0]));dc.setAttribute('y',Y(to[0]));dc.setAttribute('opacity',1)}else dc.setAttribute('opacity',0)});
     svg.addEventListener('pointerup',e=>{const d=drag;if(!d||e.pointerId!==d.id)return;endDrag();if(won)return;
       if(!d.on){sel=sel&&sel[0]===d.j&&sel[1]===d.k?null:[d.j,d.k];beep(600,.04);draw();return}
-      const to=dropAt(svgPt(svg,e),d);if(to&&move(d.j,d.k,to[0],to[1]))return;beep(180,.06);draw();flyBack(d)});
+      const to=dropAt(svgPt(svg,e),d);dr3=1;if(to&&move(d.j,d.k,to[0],to[1]))return;dr3=0;beep(180,.06);draw();flyBack(d)});
     svg.addEventListener('pointercancel',e=>{const d=drag;if(!d||e.pointerId!==d.id)return;endDrag();draw();if(d.on)flyBack(d)});
     const solve1=()=>{if(!plan||!plan.length)plan=shSolve(s,40000);if(plan&&plan.length)return plan[0];const m=shMoves(s);return m[0]||null};
-    draw();
+    const X3=TOYG.shelf(el,svg,()=>({s,X,Y,SX,SW,SH,drag,sel,last:last3}));draw();
     return{undo(){if(won||!hist.length)return;s=hist.pop();plan=null;sel=null;mv++;beep(380);draw()},
       hint(){if(won)return;const m=solve1();if(!m)return;hints++;move(m[1],m[2],m[3],m[4])},
-      gift(){if(won)return'';let k=0;for(;k<3&&!won;k++){const m=solve1();if(!m)break;move(m[1],m[2],m[3],m[4])}return k?`倉庫精靈幫你搬了 ${k} 次`:''}};
+      gift(){if(won)return'';let k=0;for(;k<3&&!won;k++){const m=solve1();if(!m)break;move(m[1],m[2],m[3],m[4])}return k?`倉庫精靈幫你搬了 ${k} 次`:''},destroy(){X3&&X3.destroy()}};
   }};
 
 /* ========== 調色漸層（I Love Hue 類原創版）========== */
@@ -316,16 +331,16 @@ const hue={id:'hue',wing:'alchemy',name:'調色漸層',color:'#ff8fd0',
     let drag=null;
     svg.addEventListener('pointerdown',e=>{if(won)return;const i=at(e);if(i<0)return;e.preventDefault();if(fix[i]){beep(180,.05);return}drag={i,sx:e.clientX,sy:e.clientY};try{svg.setPointerCapture(e.pointerId)}catch(_){}
       const g=q$('#h'+perm[i]);g.parentNode.appendChild(g);g.style.transition='none'});
-    svg.addEventListener('pointermove',e=>{if(!drag)return;const v=svgPt(svg,e),[x,y]=pos(drag.i);const o=svg.getScreenCTM();void o;const p0=new DOMPoint(drag.sx,drag.sy).matrixTransform(svg.getScreenCTM().inverse());
+    svg.addEventListener('pointermove',e=>{if(!drag)return;const v=svgPt(svg,e),[x,y]=pos(drag.i);const o=svg.getScreenCTM();void o;const p0=new DOMPoint(drag.sx,drag.sy).matrixTransform(svg.getScreenCTM().inverse());drag.dx=v.x-p0.x;drag.dy=v.y-p0.y;
       q$('#h'+perm[drag.i]).style.transform=`translate(${x+v.x-p0.x}px,${y+v.y-p0.y}px) scale(1.06)`});
     svg.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;q$('#h'+perm[d.i]).style.transition='transform .2s ease';if(won)return;const j=at(e);
       if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<8){if(sel>=0&&sel!==d.i){swap(sel,d.i);return}sel=sel===d.i?-1:d.i;lay();return}
       if(j>=0&&!fix[j])swap(d.i,j);else lay()});
     svg.addEventListener('pointercancel',()=>{drag=null;lay()});
-    lay();
+    const X3=TOYG.hue(el,svg,()=>({W,H,TW,TH,col,fix,perm,sel,drag,won}));lay();
     const fix1=()=>{const i=perm.findIndex((k,i)=>k!==i);if(i<0)return false;swap(i,perm.indexOf(i));return true};
     return{undo(){if(won||!hist.length)return;perm=hist.pop();mv++;beep(380);lay()},
       hint(){if(won)return;hints++;fix1()},
-      gift(){if(won)return'';let k=0;for(;k<3&&!won;k++)if(!fix1())break;return k?`調色精靈幫你歸位 ${k} 塊`:''}};
+      gift(){if(won)return'';let k=0;for(;k<3&&!won;k++)if(!fix1())break;return k?`調色精靈幫你歸位 ${k} 塊`:''},destroy(){X3&&X3.destroy()}};
   }};
 
