@@ -12,5 +12,5 @@
   for(const[a,b,o]of[[.045,-.125,.020],[-.075,-.245,.026],[-.195,-.385,.030]])c.O.push(part(skirt(g,{y0:hy+a,y1:hy+b-.0,off:o,off0:o,hem:m?[.232+o,.205+o]:[.235+o,.212+o],pw:1,nu:181,nv:12,fold:th=>folds(th,12,a*30),am:.010,leg:1}),Object.assign({},FQ)));
   beads(c,[[.060,.30,.0052,'#f4efe4'],[.052,.22,.0046,'#f4efe4'],[.044,.030,.0050,'#f4efe4']],{off:.022});
   hose(c,'#e8cdb8',{fat:-.003,a1:.96});
-  c.O.head=g=>{const k=new Kit();k.c.add(Z.tube(Array.from({length:37},(_,i)=>onH(-180+i*10,33,.030)[1]),.0095,{n:90}),B);const[mt,p]=onH(60,36,.040);k.at(mt,p,q=>{q.g.add(Z.ball([0,0,.002],[.013,.013,.006],14),SV);q.c.add(Z.mv(Z.puff([[0,0],[.018,.05],[.024,.12],[.012,.18],[-.004,.20],[-.014,.14],[-.012,.06]],.004,[0,.1]),Z.mm(Z.rz(-8),Z.rx(-8)),[0,.004,-.003]),S)});return k};
+  c.O.head=g=>{const k=new Kit();k.c.add(Z.tube(Array.from({length:37},(_,i)=>onH(-180+i*10,33,.030)[1]),.0095,{n:90}),B);const[mt,p]=onH(60,36,.040);k.at(mt,p,q=>{q.g.add(Z.ball([0,0,.002],[.013,.013,.006],14),SV);q.c.add(Z.mv(Z.puff([[0,0],[.026,.05],[.034,.12],[.018,.18],[-.006,.205],[-.022,.14],[-.018,.06]],.004,[0,.1]),Z.mm(Z.rz(-8),Z.ry(-40)),[0,.004,-.003]),S)});return k};
   return c.O}})

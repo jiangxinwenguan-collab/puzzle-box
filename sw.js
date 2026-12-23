@@ -1,7 +1,7 @@
 const C='puzzlebox-v116';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"79cf33e0f644",
+/*FILES*/const FILES={"index.html":"582203bfa3b2",
  "net.js":"7835b76a26e1",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
@@ -113,14 +113,14 @@ const C='puzzlebox-v116';
  "cos/27-terno.js":"462010133de3",
  "cos/29-sari.js":"4c519b2a5aee",
  "cos/30-deel.js":"0b009e0714b7",
- "cos/32-safavid.js":"e049b029322e",
+ "cos/32-safavid.js":"c83fd7ff1c0c",
  "cos/33-habesha.js":"a2e528683e9a",
  "cos/37-highland.js":"f22a02eef597",
  "cos/39-flamenco.js":"eb6bb0c700a9",
- "cos/40-dirndl.js":"baeb9c5444ab",
- "cos/41-greek.js":"90a19e14ebd8",
+ "cos/40-dirndl.js":"3947185e1ce8",
+ "cos/41-greek.js":"53090ff51295",
  "cos/43-poblana.js":"9b9161ab8b47",
- "cos/44-flapper.js":"bd7fa02ae087"};/*FILES_END*/
+ "cos/44-flapper.js":"360037e94981"};/*FILES_END*/
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12);
 const sum=async buf=>hex(await crypto.subtle.digest('SHA-256',buf));
 async function oldCopy(f,v){
