@@ -260,4 +260,14 @@ window.COS_DYE={
 257:['海神・赤潮','B=b83c4c B2=4c1028 AQ=ffb09c N1=5c1830 CO=f0d078','海神・深紫','B=5c3cac B2=20104c AQ=c8a8ff N1=2c1c5c CO=7ce0d8','波'],
 258:['花磚・藍白','GN=3464a8 G2=1c3868 PK=a8d0f0 Y=e4ecf4 B=2c4c8c','花磚・夕紅','GN=c05c3c G2=7c2c1c PK=ffd0a0 B=2c7c74','花'],
 259:['岩壁・亮黃','OR=f4d040 MT=e8506c PU=2c7cc8','岩壁・紫夜','OR=8c5ce0 MT=f0a83c PU=34b0a0 GY=343048','條'],
-260:['章魚・藍莓','R=6c8ce8 R2=4460b8 PK=f8b0d8','章魚・抹茶','R=8cc478 R2=5c9850 PK=ffc0b0','波']};
+260:['章魚・藍莓','R=6c8ce8 R2=4460b8 PK=f8b0d8','章魚・抹茶','R=8cc478 R2=5c9850 PK=ffc0b0','波'],
+261:['撲克女王・寶藍','R=2c58c8 R2=0c1c5c W2=d8dce8','撲克女王・紫金','R=8c3cc0 R2=341058 K=241c3c','菱'],
+262:['都鐸・墨綠','R=1c6c4c R2=08301c FU=c89c70 F2=6c4424','都鐸・深藍','R=2c3c8c R2=0c1440 BR=d0d4e0 G2=8c94ac','葉'],
+263:['極樂鳥・藍紫','GN=5c4cd0 G2=241c6c Y=f0a0e0 OR=b04cc8 R=3c2c8c BR=1c1444','極樂鳥・雪羽','GN=8cc8d8 G2=3c6c84 Y=ffffff OR=c8e0f0 R=7ca4c8 BR=3c5c84 BL=f0b8c8','雲'],
+264:['龐克・螢光綠','R=3ca84c R2=145c24 PK=c8f040','龐克・電光藍','R=2c6cd8 R2=0c2c6c PK=40e0f0','條'],
+265:['燈籠・翡翠','R=1c8468 R2=083c34 N1=143c5c OR=ffd070 PK=c8f0a8','燈籠・夜紫','R=7c3cb0 R2=2c0c4c N1=141c4c OR=f8a0d0 PK=a8c8ff','雲'],
+266:['科托・玫紅','B=d84878 B2=7c1840 Y=fff0c0 R=2c8c8c','科托・翠綠','B=2c9464 B2=0c4c34 Y=ffc048 R=c83c6c','花'],
+267:['潛水員・青銅','CU=6c9c84 C3=34584c GO=c8b078 C1=a8a494','潛水員・深藍','C1=4c6484 C2=2c3c58 R=e0a83c','波'],
+268:['雪人・藍圍巾','R=3c7cd8 R2=1c448c GN=e8b83c','雪人・綠圍巾','R=3c9c5c R2=1c5c34 K=5c3c2c GN=d83c44','雪'],
+269:['天燈・粉櫻','R=e8588c OR=ff9cb8 Y=ffe0e4 N1=6c3c6c N2=341c3c','天燈・青空','R=2c7cc0 OR=5cb8dc Y=d0f0e8 N1=34546c N2=142838','星'],
+270:['花嫁・白彼岸','R=e8e4f0 R2=8c84a8 PK=ffffff FI=c8a0ff','花嫁・藍彼岸','R=3c7ce8 R2=142c7c PK=a8d8ff FI=a0ffd8','月']};
