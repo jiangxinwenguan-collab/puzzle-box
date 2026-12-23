@@ -26,9 +26,9 @@ const busjam={id:'bus',name:'排隊上車',color:'#8ac926',desc:'點乘客讓他
     const MYS=new Set();if(n>=10){const rm=rng(n*83+1);for(let i=W;i<W*H;i++)if(cell[i]===1&&rm()<Math.min(.6,.3+(n-10)*.006))MYS.add(i)}
     let streak=0,boost=0;const FAST=n>=30;
     el.innerHTML=`<svg class="board" viewBox="0 0 400 ${vh}" preserveAspectRatio="xMidYMid meet"></svg>`;
-    const svg=el.firstChild,cx=i=>x0+i%W*Z+Z/2,cy=i=>y0+Math.floor(i/W)*Z+Z/2;
+    const svg=el.firstChild,cx=i=>x0+i%W*Z+Z/2,cy=i=>y0+Math.floor(i/W)*Z+Z/2;let op3=null;const X3=TOYG.bus(el,svg,()=>({W,H,cell,Q,boxes,col:G.col,BUF,MYS,x0,y0,buf:Q.buf.length,can:i=>buCan(W,H,cell,op3||buOpen(W,H,cell),i)}));
     function draw(){
-      const o=buOpen(W,H,cell);let s='';
+      const o=op3=buOpen(W,H,cell);let s='';
       const b=Q.A[0];
       if(b!==undefined){const c=JC[boxes[b]];s+=`<rect x="30" y="18" width="250" height="86" rx="18" fill="#000" opacity=".3"/><rect x="28" y="14" width="250" height="86" rx="18" fill="${c}" stroke="${shade(c,-.55)}" stroke-width="3"/><rect x="36" y="17" width="234" height="8" rx="4" fill="#fff" opacity=".35"/><rect x="28" y="78" width="250" height="22" fill="#0002"/><rect x="262" y="30" width="12" height="40" rx="5" fill="#bfe6ff" opacity=".85"/><circle cx="272" cy="86" r="5" fill="#fff6b0"/><g transform="translate(250 89)"><circle r="12" fill="#fff" opacity=".85"/>${glySvg(c,1.1)}</g><circle cx="76" cy="102" r="13" fill="#15151a"/><circle cx="76" cy="102" r="5.5" fill="#aebccc"/><circle cx="230" cy="102" r="13" fill="#15151a"/><circle cx="230" cy="102" r="5.5" fill="#aebccc"/>`;
         for(let k=0;k<3;k++){const wx=48+k*72;s+=`<rect x="${wx}" y="28" width="62" height="46" rx="10" fill="#0a1322" opacity=".6"/>`;if(k<Q.fill[b])s+=person(wx+31,56,c,0.85)}}
@@ -104,8 +104,8 @@ const hexsort={id:'hexa',name:'六角疊色',color:'#ff9fd2',desc:'點下方一�
       for(let k=n0;k<s.length;k++){const yy=y-(k-n0)*dy;o+=`<polygon transform="translate(${x} ${(yy+3).toFixed(1)})" points="${HS}" fill="${shade(HXC[s[k]],-.45)}"/><polygon transform="translate(${x} ${yy.toFixed(1)})" points="${HS}" fill="${HXC[s[k]]}" stroke="${shade(HXC[s[k]],-.6)}" stroke-width="2"/>`;if(k===s.length-1)o+=`<polygon transform="translate(${x} ${yy.toFixed(1)}) scale(.72)" points="${HS}" fill="url(#gGloss)" opacity=".9"/>`}
       if(s.length){let run=0;for(let k=s.length-1;k>=0&&s[k]===s[s.length-1];k--)run++;const ty=(y-(s.length-1-n0)*dy+2).toFixed(1);o+=`<g transform="translate(${(x-Zs*.24).toFixed(1)} ${ty})"><circle r="${Zs*.3}" fill="#fff" opacity=".7"/>${glySvg(HXC[s[s.length-1]],Zs/30)}</g><text x="${(x+Zs*.28).toFixed(1)}" y="${ty}" text-anchor="middle" dominant-baseline="middle" font-size="${Zs*0.5}" font-weight="800" fill="#0a1322">${run}</text>`}
       return o};
-    let animating=false;
-    function draw(vs,vt){
+    let animating=false,VS=null,VT=null;const X3=TOYG.hexa(el,svg,()=>({ST:VS||st,TR:VT||tray,P,Zs,FZ,TX,trayY,vx,vw,sel:VS?-1:sel,hamOn}));
+    function draw(vs,vt){VS=vs||null;VT=vt||null;
       const ST=vs||st,TR=vt||tray;let s='';
       s+='<defs><linearGradient id="hxRb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6f61"/><stop offset=".25" stop-color="#ffd166"/><stop offset=".5" stop-color="#8ac926"/><stop offset=".75" stop-color="#4cc9f0"/><stop offset="1" stop-color="#b388ff"/></linearGradient></defs>';
       cells.forEach((_,i)=>{const [x,y]=P[i];if(FZ.has(i)){s+=`<polygon transform="translate(${x} ${y})" points="${HX}" fill="#9fd8ff" stroke="#e0f4ff" stroke-width="3" opacity=".85"/><text x="${x}" y="${y+2}" text-anchor="middle" dominant-baseline="middle" font-size="${Zs*0.7}" fill="#fff">❄</text>`;return}if(ST[i]===null){s+=`<polygon transform="translate(${x} ${y})" points="${HX}" fill="#0a1322" opacity=".6"/>`;return}
@@ -138,12 +138,12 @@ const hexsort={id:'hexa',name:'六角疊色',color:'#ff9fd2',desc:'點下方一�
     function hxAnim(vs,preTray,LG,fin){
       if(!LG.length||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){fin();return}
       animating=true;const NS='http://www.w3.org/2000/svg',wait=ms=>new Promise(r=>setTimeout(r,ms));
-      const fly=(a,b,col,m)=>{const g=document.createElementNS(NS,'g');g.innerHTML=Array.from({length:Math.min(m,6)},(_,q)=>`<polygon points="${HS}" transform="translate(0 ${-q*3})" fill="${col}" stroke="${shade(col,-.6)}" stroke-width="2"/>`).join('');svg.appendChild(g);
+      const fly=(a,b,col,m)=>{if(X3){X3.fly(P[a],P[b],col,m,vs[a].length,vs[b].length);return}const g=document.createElementNS(NS,'g');g.innerHTML=Array.from({length:Math.min(m,6)},(_,q)=>`<polygon points="${HS}" transform="translate(0 ${-q*3})" fill="${col}" stroke="${shade(col,-.6)}" stroke-width="2"/>`).join('');svg.appendChild(g);
         const A=g.animate([{transform:`translate(${P[a][0]}px,${P[a][1]-6}px) scale(1)`},{transform:`translate(${(P[a][0]+P[b][0])/2}px,${(P[a][1]+P[b][1])/2-Zs*.7}px) scale(1.12)`,offset:.5},{transform:`translate(${P[b][0]}px,${P[b][1]-6}px) scale(1)`}],{duration:300,easing:'ease-in-out',fill:'forwards'});A.onfinish=()=>g.remove()};
       (async()=>{try{draw(vs,preTray);await wait(180);
         for(const e of LG){const col=HXC[e.t];
           if(e.k==='m'){vs[e.a].splice(vs[e.a].length-e.n,e.n);draw(vs,preTray);fly(e.a,e.b,col,e.n);await wait(300);for(let q=0;q<e.n;q++)vs[e.b].push(e.t);draw(vs,preTray);beep(520+e.n*30,0.05);await wait(90)}
-          else{const [x,y]=P[e.a];const gp=document.createElementNS(NS,'g');gp.innerHTML=`<polygon points="${HS}" fill="${col}" stroke="#fff" stroke-width="4"/>`;svg.appendChild(gp);
+          else{const [x,y]=P[e.a];if(X3)X3.pop(x,y,col,e.n,vs[e.a].length);const gp=document.createElementNS(NS,'g');gp.innerHTML=`<polygon points="${HS}" fill="${col}" stroke="#fff" stroke-width="4"/>`;svg.appendChild(gp);
             gp.animate([{transform:`translate(${x}px,${y-6}px) scale(1)`,opacity:1},{transform:`translate(${x}px,${y-10}px) scale(1.35)`,opacity:.9,offset:.4},{transform:`translate(${x}px,${y-18}px) scale(.1)`,opacity:0}],{duration:420,easing:'ease-out',fill:'forwards'}).onfinish=()=>gp.remove();
             vs[e.a].splice(vs[e.a].length-e.n,e.n);draw(vs,preTray);JOY.sparkAt(svg,x,y,col,2);beep(880,0.12);await wait(380)}}
       }catch(err){}fin()})()
@@ -161,7 +161,7 @@ const hexsort={id:'hexa',name:'六角疊色',color:'#ff9fd2',desc:'點下方一�
         tray.forEach((t,k)=>{if(!t)return;st.forEach((x,i)=>{if(!x||x.length)return;const c=st.map(y=>y&&y.slice());c[i]=t.slice();const g=hxSettle(c,i,NB);
           const top=t[t.length-1],adj=NB[i].filter(j=>st[j]&&st[j].length&&st[j][st[j].length-1]===top).length,sc=g*100+adj*10+(c[i].length?0:5);
           if(!best||sc>best[0])best=[sc,i,k]})});
-        if(!best)return;hints++;place(best[1],best[2])}};
+        if(!best)return;hints++;place(best[1],best[2])},destroy(){X3&&X3.destroy()}};
   }};
 
 /* 35 魔物合成堡：Roguelike 合成守城。召喚魔物擺在城牆後，同種同階拖在一起合成進化；擋住一波波入侵的冒險者，每兩波選一個魔王祝福；水晶永久強化魔物 */
@@ -330,14 +330,14 @@ const mmk={id:'mmk',cat:'act',name:'魔物合成堡',color:'#ff7a5c',desc:'你�
         if(m._new&&b<.18){const k=b/.18,e=k*k*(3-2*k),g=m._mg||{x:x,y:y-26},col=MKX.MC[m.fz?5:m.t],r=R*(1+.18*Math.sin(k*Math.PI));
           MKX.goo(c,g.x+(x-g.x)*e,g.y+(y-g.y)*e,R*.86,x,y,r,g.t!==undefined?MKX.MC[g.t]:col);continue}
         const u=m._new?b-.18:b,q=u<.9?Math.cos(u*24)*Math.exp(-u*5.5)*(m._new?.34:.22):0,s=m._new?Math.min(1.12,.7+u*5)-Math.max(0,Math.min(.12,(u-.09)*.8)):Math.min(1,b*6);
-        c.save();c.translate(x,y);if(s!==1)c.scale(s,s);mkMon(c,m.t,m.lv,0,0,tm+i*.37,m.stun>0?0:m.a,{fz:m.fz,q,hot:m._new?1-u*4:0});c.restore();
+        c.save();c.translate(x,y-4);if(s!==1)c.scale(s,s);mkMon(c,m.t,m.lv,0,0,tm+i*.37,m.stun>0?0:m.a,{fz:m.fz,q,hot:m._new?1-u*4:0});c.restore();
         if(m.stun>0){c.save();c.globalAlpha=.5;D.rr(c,x-34,y-23,68,46,11,'#2a1030');c.restore();D.ln(c,x-26,y-16,x+26,y+16,3,'#ff4d6d');D.ln(c,x+26,y-16,x-26,y+16,3,'#ff4d6d');D.tx(c,`封印 ${Math.ceil(m.stun)}`,x,y,12,'#fff')}
-        MKX.pips(c,x,y+20,m.lv)}};
+        MKX.pips(c,x,y+22,m.lv)}};
     /* 拖著走：速度越快拉得越長；靠近能合成的對象會牽出黏液 */
     let dv={x:0,y:0,q:0};const drawDrag=(c,tm)=>{const m=drag&&G.cells[drag.i];if(!m){dv.on=0;return}const px=A.ptr.x,py=A.ptr.y-10;if(!dv.on)dv={x:px,y:py,q:-.12,v:0,on:1};
       const sp=Math.hypot(px-dv.x,py-dv.y);dv.x+=(px-dv.x)*.45;dv.y+=(py-dv.y)*.45;dv.v+=((-Math.min(.2,sp*.012))-dv.q)*.25-dv.v*.2;dv.q+=dv.v;const R=12+m.lv*1.7;
       let bi=-1,bd=82;G.cells.forEach((o,i)=>{if(i===drag.i||!same(m,o))return;const [a,b]=mkCell(i),d=Math.hypot(a-dv.x,b-dv.y);if(d<bd){bd=d;bi=i}});
-      if(bi>=0){const [a,b]=mkCell(bi),k=1-bd/82;MKX.goo(c,dv.x,dv.y+3,R*.82,a,b+3,R*(.8+k*.12),MKX.MC[m.fz?5:m.t],.5+k*.35);const o=G.cells[bi];mkMon(c,o.t,o.lv,a,b,tm,0,{fz:o.fz,q:-.1*k});MKX.pips(c,a,b+20,o.lv)}
+      if(bi>=0){const [a,b]=mkCell(bi),k=1-bd/82;MKX.goo(c,dv.x,dv.y+3,R*.82,a,b+3,R*(.8+k*.12),MKX.MC[m.fz?5:m.t],.5+k*.35);const o=G.cells[bi];mkMon(c,o.t,o.lv,a,b-4,tm,0,{fz:o.fz,q:-.1*k});MKX.pips(c,a,b+22,o.lv)}
       mkMon(c,m.t,m.lv,dv.x,dv.y,tm,0,{fz:m.fz,q:dv.q})};
     /* 事件 → 精緻特效；回傳 true 表示舊的粒子不用再放 */
     const fxEv=v=>{const say=(z,c)=>v.s&&PX.txt(v.x,v.y-(v.k==='die'?16:v.k==='coin'||v.k==='txt'?0:30),v.s,c||v.c,z),i=cellAt(v.x,v.y),m=i>=0?G.cells[i]:null;
@@ -364,7 +364,7 @@ const mmk={id:'mmk',cat:'act',name:'魔物合成堡',color:'#ff7a5c',desc:'你�
         if(inR(x,y,BS)){if(G.summon()>=0)beep(620,.07);else beep(200,.06)}
         else if(inR(x,y,BR)){if(G.rageGo())beep(110,.4,'sawtooth',.08)}
       },
-      update(dt){G.step(dt);if(X){BAKE.work(5);X.update(dt,G)}flash=Math.max(0,flash-dt);shake=Math.max(0,shake-dt);if(banner&&(banner.l-=dt)<=0)banner=null;if(met>0)met-=dt;
+      update(dt){G.step(dt);if(X){MKX.work();X.update(dt,G)}flash=Math.max(0,flash-dt);shake=Math.max(0,shake-dt);if(banner&&(banner.l-=dt)<=0)banner=null;if(met>0)met-=dt;
         for(const v of G.ev){
           if(X&&fxEv(v))continue;
           if(v.k==='die'){PX.burst(v.x,v.y,'#ff9f80',8,120,2.5);PX.txt(v.x,v.y-16,v.s,'#c9b8ff',13)}
