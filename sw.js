@@ -1,7 +1,7 @@
 const C='puzzlebox-v118';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"be76d733d9b8",
+/*FILES*/const FILES={"index.html":"0bd5ae2c2104",
  "net.js":"7835b76a26e1",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
@@ -265,7 +265,7 @@ const C='puzzlebox-v118';
  "cos/43-poblana.js":"9b9161ab8b47",
  "cos/44-flapper.js":"360037e94981",
  "cos/45-chu-robe.js":"914932906f61",
- "cos/46-yuan-gugu.js":"7436de715883",
+ "cos/46-yuan-gugu.js":"d090878efad3",
  "cos/47-ming-yesa.js":"c325b92ed5f5",
  "cos/48-qipao.js":"ef4f5274e6f2",
  "cos/49-hakka-lanshan.js":"2331463d31e2",
@@ -283,7 +283,7 @@ const C='puzzlebox-v118';
  "cos/61-mesopotamia.js":"d8952e8f1864",
  "cos/62-roman-stola.js":"208290b3d59f",
  "cos/63-boubou.js":"a486195d41f3",
- "cos/64-mudcloth.js":"783f9509a317",
+ "cos/64-mudcloth.js":"6ea6b7976a9f",
  "cos/65-cotehardie.js":"ef7ad0d38620",
  "cos/66-florence.js":"05ebb8eff32d",
  "cos/67-elizabethan.js":"6cb1ec6b712e",
@@ -292,7 +292,7 @@ const C='puzzlebox-v118';
  "cos/70-hungary.js":"6e6a85ef367f",
  "cos/71-andes.js":"33715563e7df",
  "cos/72-panama.js":"8965d0e0e201",
- "cos/73-gaucho.js":"67a5d8896f41",
+ "cos/73-gaucho.js":"398ecbd5cacb",
  "cos/74-holoku.js":"8c14f20e532e"};/*FILES_END*/
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12);
 const sum=async buf=>hex(await crypto.subtle.digest('SHA-256',buf));
