@@ -1,0 +1,105 @@
+/* ===== 動漫立體人偶（一）：資料解壓、數學、畫圖引擎 =====
+   模型資料在 29zy1（頭部改自 pixiv Inc. 的 VRM 範例，VRM Public License 1.0；身體衣鞋為 MakeHuman，CC0，說明見 LICENSES-avatar.md）。
+   做法：WebGL2 即時算出一張圖（一層硬陰影＋深色描邊），再貼到各遊戲的 2D 畫布。 */
+(()=>{
+/* ---------- 解壓（zlib／deflate） ---------- */
+function inflate(s,size){let p=2,bit=0,nb=0,o=0;const out=new Uint8Array(size);
+  const bits=n=>{while(nb<n){bit|=s[p++]<<nb;nb+=8}const v=bit&((1<<n)-1);bit>>>=n;nb-=n;return v};
+  const tree=L=>{const cnt=new Uint16Array(16),off=new Uint16Array(16),sym=new Uint16Array(L.length);for(const l of L)cnt[l]++;cnt[0]=0;for(let i=1;i<16;i++)off[i]=off[i-1]+cnt[i-1];L.forEach((l,i)=>{if(l)sym[off[l]++]=i});
+    /* 9 位元查表，比較長的碼再逐位元找 */
+    const fast=new Uint16Array(512);let code=0,k=0;for(let l=1;l<=9;l++){for(let i=0;i<cnt[l];i++,k++,code++){let r=0;for(let b=0;b<l;b++)if(code>>b&1)r|=1<<(l-1-b);for(;r<512;r+=1<<l)fast[r]=l<<12|sym[k]}code<<=1}return{cnt,sym,fast}};
+  const read=t=>{while(nb<9&&p<s.length){bit|=s[p++]<<nb;nb+=8}const f=t.fast[bit&511];if(f){const l=f>>12;bit>>>=l;nb-=l;return f&4095}
+    let code=0,first=0,ix=0;for(let l=1;l<16;l++){code|=bits(1);const c=t.cnt[l];if(code-c<first)return t.sym[ix+code-first];ix+=c;first+=c;first<<=1;code<<=1}throw Error('inflate')};
+  const LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LX=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],DX=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13],CO=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+  let fin;do{fin=bits(1);const ty=bits(2);let lt,dt;
+    if(ty===0){p-=nb>>3;bit=nb=0;const n=s[p]|s[p+1]<<8;p+=4;out.set(s.subarray(p,p+n),o);p+=n;o+=n;continue}
+    if(ty===1){const l=new Array(288);for(let i=0;i<288;i++)l[i]=i<144?8:i<256?9:i<280?7:8;lt=tree(l);dt=tree(new Array(30).fill(5))}
+    else{const hl=bits(5)+257,hd=bits(5)+1,hc=bits(4)+4,cl=new Array(19).fill(0);for(let i=0;i<hc;i++)cl[CO[i]]=bits(3);const ct=tree(cl),L=[];while(L.length<hl+hd){const c=read(ct);if(c<16)L.push(c);else{const v=c===16?L[L.length-1]:0;let n=c===16?3+bits(2):c===17?3+bits(3):11+bits(7);while(n--)L.push(v)}}lt=tree(L.slice(0,hl));dt=tree(L.slice(hl))}
+    for(;;){const c=read(lt);if(c<256)out[o++]=c;else if(c===256)break;else{const n=LB[c-257]+bits(LX[c-257]),q=read(dt),d=DB[q]+bits(DX[q]);for(let i=0;i<n;i++,o++)out[o]=out[o-d]}}}while(!fin);return out}
+let RAW=null;const ARR={};
+/* 取出一組數字：[位置, 筆數, 欄數, 位元組, 單位, 起點, 是否差分] */
+function arr(n){if(ARR[n])return ARR[n];const H=window.AVD3.H;if(!RAW){const s=atob(window.AVD3.B),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);RAW=inflate(u,H.size);window.AVD3.B=''}
+  const d=H.arr[n];if(!d)return null;const[p,N,C,by,q,off]=d,f=q!==1||off,o=f?new Float32Array(N*C):by===1?new Uint8Array(N*C):new Uint16Array(N*C);
+  for(let c=0;c<C;c++){let v=0;for(let i=0;i<N;i++){if(by===1)v=(v+RAW[p+c*N+i])&255;else{const z=RAW[p+c*N+i]|RAW[p+C*N+c*N+i]<<8;v=v+(z&1?-((z+1)>>1):z>>1);v&=65535}
+      o[i*C+c]=f?((v>32767?v-65536:v)*q+off):v}}
+  return ARR[n]=o}
+/* ---------- 向量 ---------- */
+const V={add:(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len:a=>Math.hypot(a[0],a[1],a[2]),mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],
+  nz:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]},cr:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],mix:(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]};
+/* 3x3 矩陣（一列一列放） */
+const M={I:[1,0,0,0,1,0,0,0,1],mm:(a,b)=>{const o=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)o.push(a[i*3]*b[j]+a[i*3+1]*b[3+j]+a[i*3+2]*b[6+j]);return o},mv:(m,v)=>[m[0]*v[0]+m[1]*v[1]+m[2]*v[2],m[3]*v[0]+m[4]*v[1]+m[5]*v[2],m[6]*v[0]+m[7]*v[1]+m[8]*v[2]],T:m=>[m[0],m[3],m[6],m[1],m[4],m[7],m[2],m[5],m[8]],
+  rot:(ax,a)=>{const[x,y,z]=V.nz(ax),c=Math.cos(a),s=Math.sin(a),t=1-c;return[t*x*x+c,t*x*y-s*z,t*x*z+s*y,t*x*y+s*z,t*y*y+c,t*y*z-s*x,t*x*z-s*y,t*y*z+s*x,t*z*z+c]},
+  /* 兩個軸決定的座標框：第一軸照給的，第二軸修成垂直 */
+  fr:(u,h)=>{u=V.nz(u);h=V.nz(V.add(h,u,-V.dot(h,u)));const w=V.cr(u,h);return[u[0],h[0],w[0],u[1],h[1],w[1],u[2],h[2],w[2]]},
+  aim:(a,b)=>{a=V.nz(a);b=V.nz(b);const c=V.cr(a,b),l=V.len(c);return l<1e-6?M.I:M.rot(c,Math.atan2(l,V.dot(a,b)))}};
+const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+/* 平滑法線：同位置的點合併計算 */
+function normals(p,f,weld){const n=p.length/3,N=new Float32Array(p.length);let W=weld;if(!W){W=new Uint32Array(n);const m=new Map();for(let i=0;i<n;i++){const k=Math.round(p[i*3]*2e4)+'|'+Math.round(p[i*3+1]*2e4)+'|'+Math.round(p[i*3+2]*2e4);let j=m.get(k);if(j===undefined){j=i;m.set(k,i)}W[i]=j}}
+  for(let t=0;t<f.length;t+=3){const a=f[t]*3,b=f[t+1]*3,c=f[t+2]*3,x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2],u=p[c]-p[a],v=p[c+1]-p[a+1],w=p[c+2]-p[a+2],q=y*w-z*v,r=z*u-x*w,s=x*v-y*u;for(let k=0;k<3;k++){const i=W[f[t+k]]*3;N[i]+=q;N[i+1]+=r;N[i+2]+=s}}
+  for(let i=0;i<n;i++){const j=W[i];if(j!==i)continue;const l=Math.hypot(N[i*3],N[i*3+1],N[i*3+2])||1;N[i*3]/=l;N[i*3+1]/=l;N[i*3+2]/=l}
+  for(let i=0;i<n;i++){const j=W[i];if(j!==i){N[i*3]=N[j*3];N[i*3+1]=N[j*3+1];N[i*3+2]=N[j*3+2]}}N.W=W;return N}
+const quads=q=>{const o=new Uint32Array(q.length/4*6);let k=0;for(let i=0;i<q.length;i+=4){const[a,b,c,d]=[q[i],q[i+1],q[i+2],q[i+3]];o[k++]=a;o[k++]=b;o[k++]=c;if(d!==c){o[k++]=a;o[k++]=c;o[k++]=d}}return o.subarray(0,k)};
+const hex=h=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255];
+/* ---------- WebGL ---------- */
+const VS=`#version 300 es
+layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec2 uv;layout(location=3)in vec4 col;layout(location=4)in float rg;layout(location=5)in vec3 bi;layout(location=6)in vec3 bw;
+uniform mat4 V,L;uniform vec4 B[87];uniform vec4 uC[8];uniform vec2 px;uniform float out_,bias;out vec3 N,P,R0;out vec2 U;out vec4 C,S;flat out float G;
+vec3 pt(int b,vec4 q){return vec3(dot(B[b],q),dot(B[b+1],q),dot(B[b+2],q));}
+void main(){vec3 q=vec3(0),m=vec3(0);for(int i=0;i<3;i++){float w=bw[i];if(w>0.){int b=int(bi[i]+.5)*3;q+=w*pt(b,vec4(p,1.));m+=w*pt(b,vec4(n,0.));}}
+ m=normalize(m);N=m;U=uv;C=uC[int(rg+.5)]*col;G=rg;P=q;R0=p;S=L*vec4(q+m*.0012,1.);gl_Position=V*vec4(q,1.);
+ if(out_>0.){vec2 d=(V*vec4(m,0.)).xy/px;gl_Position.xy+=normalize(d+1e-6)*px*out_*2.;gl_Position.z+=.0012;}gl_Position.z-=bias;}`;
+const FS=`#version 300 es
+precision highp float;in vec3 N,P,R0;in vec2 U;in vec4 C,S;flat in float G;out vec4 o;uniform sampler2D T,D;uniform vec3 ld,vd,shade,olc;uniform float out_,tex,flat_,thr,spec,recv,white;uniform vec4 pt;uniform vec3 pc;
+float h1(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
+vec3 pat(vec3 c){float k=pt.x;vec2 q=vec2(R0.x*(R0.z<0.?-1.:1.),R0.y);float m=0.;
+ if(k<1.5)m=step(.5,fract(q.y*16.));else if(k<2.5)m=step(.55,fract(q.x*20.+.25));else if(k<3.5){vec2 g=q*17.;g.x+=.5*mod(floor(g.y),2.);m=step(length(fract(g)-.5),.24);}
+ else if(k<4.5){vec2 g=step(.62,fract(q*11.));m=(g.x+g.y)*.5;}
+ else if(k<5.5){vec2 g=q*11.;g.x+=.5*mod(floor(g.y),2.);g=fract(g)-.5;float a=atan(g.x,g.y);m=step(length(g),.17+.12*cos(a*5.));}
+ else if(k<6.5){vec2 g=q*11.;g.x+=.5*mod(floor(g.y),2.);g=(fract(g)-vec2(.5,.45))*3.2;float a=g.x*g.x+g.y*g.y-.55;m=step(a*a*a-g.x*g.x*g.y*g.y*g.y,0.);}
+ else if(k<7.5){float a=sin(q.x*37.+sin(q.y*29.)*1.6)+sin(q.y*41.+sin(q.x*23.)*1.9);if(a<-.75)return c*.66;m=step(.6,a);}
+ else if(k<8.5)m=smoothstep(pt.z,pt.w,q.y);else if(k<9.5){vec2 g=fract(q*vec2(9.,7.))-.5;m=step(abs(g.x+(g.y>0.?.12:-.12)-g.y*.5),.09)*step(abs(g.y),.38);}
+ else if(k<10.5){vec2 g=q*10.;g.x+=.5*mod(floor(g.y),2.);g=fract(g)-.5;float r=length(g),a=atan(g.x,g.y);if(r<.08)return vec3(1.,.88,.4);m=step(r,.20+.09*cos(a*5.));}
+ else if(k<11.5)m=step(.6,fract((q.x+q.y)*12.));else m=step(0.,R0.x);
+ return mix(c,pc,m);}
+void main(){vec4 c=C;if(tex>.5)c=texture(T,U)*C;if(c.a<.02)discard;if(white>.5){o=vec4(1.);return;}
+ if(pt.x>.5&&(abs(G-pt.y)<.1||(pt.y<.5&&abs(G-5.)<.1)))c.rgb=pat(c.rgb);
+ if(out_>0.){o=vec4(c.rgb*olc,1.);return;}if(flat_>.5){o=c;return;}
+ vec3 n=normalize(N);if(!gl_FrontFacing)n=-n;float l=dot(n,ld)*.5+.5,s=0.;vec3 q=S.xyz/S.w*.5+.5;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++)s+=step(q.z-.0022,texture(D,q.xy+vec2(i,j)/SM.).r);s=mix(1.,s/9.,recv);
+ float a=smoothstep(thr-.012,thr+.012,l)*smoothstep(.4,.6,s);vec3 r=mix(c.rgb*shade,c.rgb,a);
+ if(spec>0.){float h=dot(n,normalize(ld+vd));r=mix(r,min(c.rgb*1.35+.10,1.),smoothstep(spec,spec+.012,h)*a*.75);}o=vec4(r,1.);}`;
+const SM=2048;let gl=null,PR,smT,smF,bad=0,lost=0;
+function boot(){if(gl)return!lost;if(bad)return false;const c=document.createElement('canvas');
+  try{gl=c.getContext('webgl2',{antialias:true,alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true});if(!gl)throw 0;
+    const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS.replace('SM.',SM+'.')]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}
+    gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const k=gl.getActiveUniform(p,i).name.replace('[0]','');u[k]=gl.getUniformLocation(p,k)}PR={p,u};
+    smT=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,smT);gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,SM,SM,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
+    smF=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,smF);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,smT,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    /* 手機把畫圖資源收回去時：全部丟掉，下次要畫再重建 */
+    c.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null;reset.forEach(f=>f())});return true}
+  catch(e){bad=1;gl=null;try{console.warn('AV3',e)}catch(_){}return false}}
+const reset=[];
+/* 建一塊模型：p 位置 n 法線 uv 貼圖 c 顏色 r 區塊 bi/bw 骨頭（沒有就整塊跟著 bone） f 三角形 */
+function mesh(m,o){const vao=gl.createVertexArray(),bufs=[];gl.bindVertexArray(vao);const at=(i,d,k,ty,nm)=>{if(!d)return;const b=gl.createBuffer();bufs.push(b);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,k,ty||gl.FLOAT,!!nm,0,0)};
+  at(0,m.p,3);at(1,m.n,3);at(2,m.uv,2);at(3,m.c,4,gl.UNSIGNED_BYTE,1);at(4,m.r,1,gl.UNSIGNED_BYTE);at(5,m.bi,3,gl.UNSIGNED_BYTE);at(6,m.bw,3,gl.UNSIGNED_BYTE,1);
+  const e=gl.createBuffer();bufs.push(e);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,e);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,m.f,gl.STATIC_DRAW);gl.bindVertexArray(null);
+  return{vao,bufs,n:m.f.length,sh:m.f.BYTES_PER_ELEMENT===2,at:m,o:Object.assign({},o)}}
+function texOf(cv){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cv);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);return t}
+const free=g=>{if(!gl||!g)return;g.bufs.forEach(b=>gl.deleteBuffer(b));gl.deleteVertexArray(g.vao);if(g.tex)gl.deleteTexture(g.tex)};
+function ortho(dir,c,hw,hh,d){const z=V.nz(dir),x=V.nz(V.cr([0,1,0],z)),y=V.cr(z,x);return new Float32Array([x[0]/hw,y[0]/hh,-z[0]/d,0,x[1]/hw,y[1]/hh,-z[1]/d,0,x[2]/hw,y[2]/hh,-z[2]/d,0,-V.dot(x,c)/hw,-V.dot(y,c)/hh,V.dot(z,c)/d,1])}
+/* 畫一張：parts=[{g:模型,...覆寫設定}]，B=骨頭矩陣，cam={ang,pitch,c 中心,hh 半高,w,h,ss,lw 線寬,sr 陰影範圍,sc 陰影中心} */
+function draw(parts,B,cam){const s=cam.ss||2,W=Math.round(cam.w*s),H=Math.round(cam.h*s),c=gl.canvas,u=PR.u;if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+  const a=cam.ang*Math.PI/180,p=(cam.pitch||0)*Math.PI/180,vd=[Math.sin(a)*Math.cos(p),Math.sin(p),Math.cos(a)*Math.cos(p)],la=a-.55,ld=V.nz([Math.sin(la)*.8,.62,Math.cos(la)*.8]),VM=ortho(vd,cam.c,cam.hh*cam.w/cam.h,cam.hh,3),L=ortho(ld,cam.sc||cam.c,cam.sr,cam.sr,3);
+  gl.useProgram(PR.p);gl.uniformMatrix4fv(u.L,false,L);gl.uniform4fv(u.B,B);gl.uniform3fv(u.ld,ld);gl.uniform3fv(u.vd,vd);gl.uniform2f(u.px,1/W,1/H);gl.uniform1i(u.T,0);gl.uniform1i(u.D,1);gl.uniform1f(u.white,cam.white?1:0);
+  const wh=new Float32Array(32).fill(1),go=q=>{const g=q.g;gl.bindVertexArray(g.vao);if(!g.at.uv)gl.vertexAttrib2f(2,0,0);if(!g.at.c)gl.vertexAttrib4f(3,1,1,1,1);if(!g.at.r)gl.vertexAttrib1f(4,0);if(!g.at.bi){gl.vertexAttrib3f(5,g.o.bone||0,0,0);gl.vertexAttrib3f(6,1,0,0)}gl.drawElements(gl.TRIANGLES,g.n,g.sh?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,0)};
+  const O=(q,k,d)=>q[k]!==undefined?q[k]:q.g.o[k]!==undefined?q.g.o[k]:d;
+  gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.depthMask(true);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);gl.bindFramebuffer(gl.FRAMEBUFFER,smF);gl.viewport(0,0,SM,SM);gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(u.V,false,L);gl.uniform1f(u.out_,0);gl.uniform1f(u.bias,0);gl.uniform1f(u.tex,0);gl.uniform1f(u.flat_,1);gl.uniform4f(u.pt,0,0,0,0);gl.uniform4fv(u.uC,wh);
+  if(!cam.white)for(const q of parts)if(!O(q,'nocast'))go(q);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,smT);gl.activeTexture(gl.TEXTURE0);gl.uniformMatrix4fv(u.V,false,VM);
+  const set=q=>{const t=q.g.tex;if(t)gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1f(u.tex,t?1:0);gl.uniform4fv(u.uC,q.col||wh);gl.uniform3fv(u.shade,O(q,'shade',[.68,.64,.78]));gl.uniform1f(u.flat_,O(q,'flat')?1:0);gl.uniform1f(u.thr,O(q,'thr',.46));gl.uniform1f(u.spec,O(q,'spec',0));gl.uniform1f(u.recv,O(q,'recv',1));gl.uniform3fv(u.olc,O(q,'olc',[.28,.26,.32]));gl.uniform1f(u.bias,O(q,'bias',0));const pt=O(q,'pt');gl.uniform4fv(u.pt,pt||[0,0,0,0]);if(pt)gl.uniform3fv(u.pc,q.pc)};
+  for(const q of parts)if(!O(q,'blend')){set(q);gl.uniform1f(u.out_,0);go(q)}
+  if(cam.lw){gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT);for(const q of parts)if(!O(q,'noline')){set(q);gl.uniform1f(u.out_,cam.lw*s*O(q,'lw',1));go(q)}gl.disable(gl.CULL_FACE);gl.uniform1f(u.out_,0)}
+  gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);for(const q of parts)if(O(q,'blend')){set(q);go(q)}gl.depthMask(true);gl.disable(gl.BLEND);gl.bindVertexArray(null);
+  const k=document.createElement('canvas');k.width=cam.w;k.height=cam.h;const x=k.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,cam.w,cam.h);return k}
+window.AV3_={arr,V,M,ss,normals,quads,hex,boot,mesh,texOf,free,draw,reset,get gl(){return gl}};
+})();
