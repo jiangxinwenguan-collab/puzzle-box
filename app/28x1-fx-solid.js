@@ -90,4 +90,4 @@ void main(){vec2 p=vec2((v.x*.5+.5)*400.,(.5-v.y*.5)*H);vec3 c=scn(p);c=c/(1.+c*
         c.globalAlpha=g0*p.a;if(p.k==='flash')BAKE.glow(c,p.x,p.y,p.r*(1.3-u*.3),p.c,u);else{BAKE.glow(c,p.x,p.y,p.r*2.4*(.5+u*.5),p.c,Math.min(1,u*2))}}
       c.globalAlpha=g0;c.globalCompositeOperation=o0}}}
   let OK=null;const on=()=>OK===null?(OK=BAKE.ok()):OK;
-  return{LIB,strip,need,scene,shadow,add,fx,on,lt,warm:ms=>BAKE.work(ms||6)}})();
+  return{LIB,strip,need,scene,shadow,add,fx,on,lt,warm:ms=>MKX.work(ms||6)}})();
