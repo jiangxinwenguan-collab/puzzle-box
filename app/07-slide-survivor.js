@@ -1,73 +1,132 @@
-/* 9 水上滑道（v32：3D 螺旋高塔滑道，從塔頂一路往下滑）
+/* 9 水上滑道（v32：3D 高塔滑道，從塔頂一路往下滑；v119：不再是同一座螺旋塔，每關賽道都是一段一段畫出來的自由曲線）
    對照原作 aquapark.io：從高塔滑下、扭曲旋轉、陡降加速平段減速、側撞把對手擠出滑道、飛出滑道落到下層抄捷徑、掉在地上出局。
-   強化：空中可操控方向（慣性＋重力）、落點預測圈、中央終點泳池可以直接跳進去、扭轉水道、飛躍跳台、斷橋。 */
+   強化：空中可操控方向（慣性＋重力）、落點預測圈、中央終點泳池可以直接跳進去、扭轉水道、飛躍跳台、斷軌、大碗公、大迴圈。 */
 const SLR=2.3,SLPH=1.42,SLPOOL=11.5,SLG=16,SLGA=15;
+/* 大碗公：碗面是旋轉曲面，半徑 SLB.R、中間的洞半徑 SLB.h；高度＝洞口高度＋slBowlH(離中心距離) */
+const SLB={R:12.6,h:2.1,in:10.4,out:2.5,D:5.2},slBowlH=r=>SLB.D*Math.pow(Math.max(0,r-SLB.h)/(SLB.R-SLB.h),1.7);
+/* v119 賽道：像畫筆一樣一段一段往前畫（直衝、S 彎、髮夾彎、駝峰、塗鴉曲線、一圈螺旋、斷軌、大碗公、大迴圈…），
+   每畫一段就檢查有沒有撞到前面畫過的滑道，撞到就換一段；彎道半徑照預估速度放大，不會過彎就被甩飛。最後整條平移，讓終點落在泳池。 */
+function slTrack(n,seed,strict){
+  const r=rng(seed),nE=AE(n),goal=Math.min(n<60?860:1180,440+nE*6.5),gk=1.45+Math.min(.75,nE*.009),RM=74,A=[],bowls=[],segs=[],pick=a=>a[Math.floor(r()*a.length)];
+  let zi=0;
+  const st0={x:0,y:0,z:0,yaw:r()*6.283,pit:-.12,v:9},cp=s=>({...s});
+  const push=(L,s,o)=>L.push({x:s.x,y:s.y,z:s.z,yaw:s.yaw,pit:s.pit,v:s.v,ft:0,gap:0,kick:0,tw:0,zi,...o});
+  const vstep=(s,a)=>{s.v=Math.max(6,Math.min(34,Math.sqrt(Math.max(36,s.v*s.v+2*(-14*Math.sin(s.pit)-.0062*s.v*s.v-.25+(a||0))))))};
+  const go=(s)=>{const c=Math.cos(s.pit);s.x+=Math.cos(s.yaw)*c;s.z+=Math.sin(s.yaw)*c;s.y+=Math.sin(s.pit)};
+  /* 一般路段：f(i,L,s)→[轉彎率, 目標坡度]；q＝坡度每公尺最多變多少 */
+  const run=(s,L,f,o={},q=.045)=>{const out=[];for(let i=0;i<L;i++){const [w,p]=f(i,L,s);s.yaw+=w;s.pit+=Math.max(-q,Math.min(q,p-s.pit));go(s);vstep(s,o.push);push(out,s,o.pt)}return out};
+  const rad=v=>Math.max(8.5,v*v/(SLG*gk)),ez=(i,L,e=7)=>Math.min(1,(i+1)/e,(L-i)/e);
+  const slp=s=>s.v<14?-.34:s.v<19?-.23:s.v>26?-.05:-.15;
+  const turn=(s,a,p)=>{const R=rad(s.v+1),L=Math.max(12,Math.round(Math.abs(a)*R+7)),k=a/(L-6);return run(s,L,(i,l)=>[k*ez(i,l),p])};
+  /* 彎道多半往場地中間彎，才不會一直撞牆折返 */
+  const inw=(s,b)=>{const c=Math.sign(Math.cos(s.yaw)*-s.z+Math.sin(s.yaw)*s.x)||1;return r()<b?c:-c};
+  const T={
+    chute(s){const p=-(.42+r()*.2+Math.min(.12,nE*.002)),L=24+Math.floor(r()*16);return[...run(s,L,()=>[0,p],{pt:{lb:1}},.06),...run(s,12,()=>[0,-.06],{pt:{lb:1}})]},
+    hair(s){return turn(s,inw(s,.6)*(2.5+r()*.8),slp(s))},
+    bend(s){return turn(s,inw(s,.8)*(.8+r()*1),slp(s))},
+    ess(s){let d=pick([-1,1]);const out=[],c=3+Math.floor(r()*3),a=.9+r()*.5;for(let k=0;k<c;k++){out.push(...turn(s,d*a*(k?1.7:1),slp(s)));d=-d}return out},
+    camel(s){const c=2+Math.floor(r()*2),W=26,w=pick([0,0,.012,-.012]);return run(s,c*W,(i)=>[w,-.12-.36*Math.cos(i/W*6.283)],{pt:{lb:2}},.075)},
+    doodle(s){const L=64+Math.floor(r()*36),a=r()*6.3,b=r()*6.3,f1=.05+r()*.03,f2=.1+r()*.05,g=.09+r()*.04;return run(s,L,(i,l,q)=>[(Math.sin(i*f1+a)*.75+Math.sin(i*f2+b)*.5)/rad(q.v)*ez(i,l),slp(q)-.05+.2*Math.sin(i*g+b)])},
+    helix(s){return turn(s,pick([-1,1])*(5.6+r()*1.2),-.17)},
+    tunnel(s){let d=pick([-1,1]);const R=rad(s.v+2)*1.15;return run(s,40,(i,l)=>[(i<20?d:-d)/R*Math.sin((i%20)/20*Math.PI),-.15],{pt:{ft:1}})},
+    climb(s){return[...run(s,20,()=>[0,-.4],{},.06),...run(s,32,(i)=>[0,i<26?.24:-.05],{push:12,pt:{ft:2}})]},
+    drop(s){return[...run(s,22,(i)=>[0,i<17?-1.02:-.5],{pt:{ft:3}},.11),...run(s,16,()=>[0,-.04],{},.075)]},
+    funnel(s){return run(s,46,()=>[0,-.14],{pt:{ft:4}})},
+    rapid(s){return run(s,30,()=>[0,-.17],{pt:{ft:5}})},
+    twist(s){return run(s,42,()=>[0,-.15],{pt:{tw:1}})},
+    /* 斷軌：衝上翹起的尾端飛出去，空中那段就是拋物線，下面再接另一截滑道 */
+    gap(s){const out=run(s,16,()=>[0,-.34],{},.06);out.push(...run(s,9,(i)=>[0,i<2?0:.2],{},.07));out[out.length-1].kick=2;s.v=Math.max(13,s.v);const G=Math.round(Math.min(20,8+Math.min(5,nE*.05)+s.v*.22+r()*3));let vx=s.v*Math.cos(s.pit),vy=s.v*Math.sin(s.pit);
+      for(let i=0;i<G;i++){const l=Math.hypot(vx,vy),dt=1/l;s.pit=Math.atan2(vy,vx);go(s);vy-=SLG*dt;push(out,s,{gap:1,ft:8})}
+      s.pit=Math.min(-.12,s.pit+.24);s.v*=.9;out.push(...run(s,20,(i)=>[0,i<6?s.pit:-.1],{},.05));return out},
+    /* 大迴圈：直直翻一圈，往旁邊錯開一個滑道寬 */
+    loop(s){const out=[...run(s,18,()=>[0,-.42],{},.06),...run(s,10,()=>[0,0],{},.06)];s.pit=0;const R=6.6,L=Math.round(6.283*R),d=pick([-1,1]),x0=s.x,y0=s.y,z0=s.z,cx=Math.cos(s.yaw),cz=Math.sin(s.yaw);
+      for(let i=1;i<=L;i++){const a=i/L*6.283,sh=d*5.6*(i/L-Math.sin(a)/6.283),f=R*Math.sin(a);push(out,{...s,x:x0+cx*f-cz*sh,y:y0+R*(1-Math.cos(a)),z:z0+cz*f+cx*sh},{ft:7,lp:a})}
+      s.x=x0-cz*d*5.6;s.z=z0+cx*d*5.6;s.v=16;out.push(...run(s,14,()=>[0,-.12]));return out},
+    /* 大碗公：切進碗邊，越轉越裡面，從中間的洞掉到下面的滑道 */
+    bowl(s,b){const out=run(s,16,(i)=>[0,-.1]);const d=pick([-1,1]),nx=-Math.sin(s.yaw)*d,nz=Math.cos(s.yaw)*d,C=[s.x+nx*SLB.in,s.z+nz*SLB.in],th0=Math.atan2(-nz,-nx),tn=(1.6+r()*.7)*6.283,yb=s.y-slBowlH(SLB.in);
+      const B={x:C[0],z:C[1],y:yb,d,ex:Math.cos(s.yaw),ez:Math.sin(s.yaw),px:s.x,pz:s.z};let th=0;
+      while(th<tn){const q=th/tn,ro=SLB.in+(SLB.out-SLB.in)*Math.pow(q,.85);th+=1/Math.hypot(ro,(SLB.in-SLB.out)/tn);const a=th0+d*th;push(out,{x:C[0]+Math.cos(a)*ro,y:yb+slBowlH(ro),z:C[1]+Math.sin(a)*ro,yaw:a+d*Math.PI/2,pit:0,v:11},{ft:6,ro,th:a,bw:B})}
+      const e=out[out.length-1];e.kick=3;const ya=e.yaw+(r()-.5)*1.6,Y=yb-7,back=5,x1=C[0]-Math.cos(ya)*back,z1=C[1]-Math.sin(ya)*back;for(let i=1;i<=4;i++){const u=i/5;push(out,{x:e.x+(x1-e.x)*u,y:e.y+(Y+1-e.y)*u,z:e.z+(z1-e.z)*u,yaw:ya,pit:-.2,v:9},{gap:1,ft:8})}
+      Object.assign(s,{x:x1,y:Y+1,z:z1,yaw:ya,pit:-.2,v:9});out.push(...run(s,24,()=>[0,-.24]));b.push(B);return out}
+  };
+  /* 撞到前面的滑道、碗或起點高塔嗎？ */
+  const bad=(L,nb)=>{const n0=A.length,tx=-3*Math.cos(st0.yaw),tz=-3*Math.sin(st0.yaw);
+    for(let i=0;i<L.length;i+=2){const p=L[i];if(Math.hypot(p.x,p.z)>RM)return true;if(n0+i>16&&Math.hypot(p.x-tx,p.z-tz)<6.6)return true;
+      for(let j=0;j<n0-(i<16?16-i:0);j+=2){const q=A[j];if(Math.abs(p.x-q.x)<6&&Math.abs(p.z-q.z)<6&&Math.abs(p.y-q.y)<7&&Math.hypot(p.x-q.x,p.z-q.z)<6)return true}
+      for(let j=0;j<i-24;j+=2){const q=L[j];if(p.ft===7&&q.ft===7||p.ft===6||q.ft===6&&p.y<q.y-4)continue;if(Math.abs(p.y-q.y)<7&&Math.hypot(p.x-q.x,p.z-q.z)<(p.ft===7||q.ft===7?4.8:5.4))return true}
+      for(const b of bowls)if(p.y>b.y-4.6&&p.y<b.y+12&&Math.hypot(p.x-b.x,p.z-b.z)<SLB.R+3)return true}
+    for(const b of nb){if(Math.hypot(b.x,b.z)>RM-8||Math.hypot(b.x-tx,b.z-tz)<SLB.R+4)return true;for(let j=0;j<n0-4;j+=2){const q=A[j];if(q.y>b.y-6&&q.y<b.y+12&&Math.hypot(q.x-b.x,q.z-b.z)<SLB.R+3)return true}}
+    return false};
+  const SP=[['gap',0],['bowl',0],['tunnel',1],['loop',2],['climb',3],['rapid',5],['drop',6],['twist',9],['funnel',12]].filter(f=>n>=f[1]).map(f=>f[0]),CN=['chute','chute','bend','ess','camel','doodle','ess','camel','doodle','hair'];
+  /* 這一關的招牌設施：每關換順序，斷軌或大碗公至少一個 */
+  const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  let fe=sh(SP),nf=Math.min(6,2+Math.floor(nE/9));fe=[...fe.slice(0,nf)];if(!fe.includes('gap')&&!fe.includes('bowl'))fe[0]=pick(['gap','bowl']);if(n%3===0&&!fe.includes('bowl'))fe.unshift('bowl');const must=fe.includes('bowl')?'bowl':'gap';
+  while(fe.length<nf+Math.floor(goal/330))fe.push(pick(SP));
+  let s=cp(st0),last='',hist=[],back=0,cn=1,hel=0;push(A,s);A.push(...run(s,14,()=>[0,-.25]));
+  const add=(k)=>{const q=cp(s),nb=[],keepZ=zi;zi=segs.length+1;const L=T[k](q,nb);if(bad(L,nb)){zi=keepZ;return false}hist.push([A.length,s,bowls.length,last,cn,fe.slice(),hel]);A.push(...L);bowls.push(...nb);s=q;segs.push(k);last=k;return true};
+  while(A.length<goal){let ok=false;
+    if(cn<=0&&fe.length)for(let t=0;t<fe.length*5&&!ok;t++){const k=fe[t%fe.length];if(k===last)continue;if(add(k)){fe.splice(t%fe.length,1);cn=1+Math.floor(r()*2);ok=true}}
+    if(!ok)for(let t=0;t<48&&!ok;t++){let k=t<32?pick(CN):pick(['bend','bend','bend','hair','chute']);if(k===last||t<32&&segs.length>1&&k===segs[segs.length-2]||k==='chute'&&s.v>23||k==='camel'&&s.v<9)continue;if(t<32&&!hel&&r()<.04)k='helix';ok=add(k);if(ok){cn--;if(k==='helix')hel=1}}
+    if(!ok){if(++back>14||!hist.length)return null;const b=Math.min(hist.length,1+Math.floor(r()*3)+(back>7?2:0));let h;for(let i=0;i<b;i++){h=hist.pop();segs.pop()}A.length=h[0];s=h[1];bowls.length=h[2];last=h[3];cn=h[4];fe=h[5];hel=h[6]}}
+  if(strict&&(!segs.includes(must)||segs.filter(k=>k==='hair').length>segs.length*.22||segs.filter(k=>k==='ess'||k==='camel'||k==='chute'||k==='doodle').length<segs.length*.22))return null;
+  /* 收尾：放平滑進泳池，池子上空要淨空 */
+  for(let t=0;t<60;t++){const q=cp(s),L=[];zi=segs.length+1;if(t>3)L.push(...turn(q,(r()-.5)*Math.min(6,1.5+t*.1),t>30?-.3:-.14));L.push(...run(q,26,()=>[0,-.05]));if(bad(L,[]))continue;const ox=q.x+Math.cos(q.yaw)*3,oz=q.z+Math.sin(q.yaw)*3;let ok=true;const all=[...A,...L];
+    for(let j=0;j<all.length-18&&ok;j++){const p=all[j];if(p.y<q.y+9&&Math.hypot(p.x-ox,p.z-oz)<SLPOOL+5)ok=false;if(p.y<q.y-.2)ok=false}for(const b of bowls)if(b.y<q.y+9&&Math.hypot(b.x-ox,b.z-oz)<SLPOOL+SLB.R+2||b.y-8<q.y)ok=false;
+    if(!ok)continue;const dy=2.2-q.y;for(const p of all){p.x-=ox;p.z-=oz;p.y+=dy}for(const b of bowls){b.x-=ox;b.z-=oz;b.px-=ox;b.pz-=oz;b.y+=dy}return{A:all,bowls,segs}}
+  return null}
 function slGen(n){
-  const nE=AE(n),r=rng(n*97+4),V=S3.V;
-  const laps=Math.min(n<60?5.5:6.8,2.3+nE*.055),Rs=34+Math.min(n<60?8:10,nE*.13),Re=18,Th=laps*Math.PI*2;
-  const k1=1.5+r()*1.4,p1=r()*6.3,k2=3+r()*2.4,p2=r()*6.3,A1=3+Math.min(n<60?4:5,nE*.07),A2=1+Math.min(n<60?2.5:3.2,nE*.05);
-  const raw=[];
-  for(let th=0;th<=Th;th+=.003){const f=th/Th,fd=Math.min(1,th/1.5)*Math.min(1,(Th-th)/1.5),rad=Math.max(16.5,Rs+(Re-Rs)*f+(A1*Math.sin(k1*th+p1)+A2*Math.sin(k2*th+p2))*fd);raw.push([Math.cos(th)*rad,Math.sin(th)*rad])}
-  /* 最後一段轉進中央泳池 */
-  {let [x,z]=raw[raw.length-1];const [x0,z0]=raw[raw.length-2];let hx=x-x0,hz=z-z0;const hl=Math.hypot(hx,hz);hx/=hl;hz/=hl;
-    for(let k=0;k<400&&Math.hypot(x,z)>3;k++){const tl=Math.hypot(x,z),tx=-x/tl,tz=-z/tl,cr=hx*tz-hz*tx,dt=hx*tx+hz*tz;let a=Math.atan2(cr,dt);a=Math.max(-.07,Math.min(.07,a));const c=Math.cos(a),s=Math.sin(a);[hx,hz]=[hx*c-hz*s,hx*s+hz*c];x+=hx*.5;z+=hz*.5;raw.push([x,z])}}
-  /* 每 1 公尺取一點 */
-  const Q=[raw[0]];let acc=0;
-  for(let i=1;i<raw.length;i++){let a=raw[i-1];const b=raw[i];let L=Math.hypot(b[0]-a[0],b[1]-a[1]);while(acc+L>=1){const t=(1-acc)/L;a=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];Q.push(a);L=Math.hypot(b[0]-a[0],b[1]-a[1]);acc=0}acc+=L}
-  const N=Q.length;
-  /* 坡度分段：陡降（加速）、一般、平緩（減速） */
-  const slope=new Float32Array(N),zone=new Uint8Array(N),ZT=[];
-  for(let s=0,zi=0;s<N;zi++){const L=s===0?30:22+Math.floor(r()*35),t=s===0?1:(r()<.36?1:r()<.5?0:2),v=t===1?.27+Math.min(.12,n*.003)+r()*.05:t===2?.035:.13;
-    for(let i=s;i<Math.min(N,s+L);i++){slope[i]=v;zone[i]=zi}ZT.push(t);s+=L}
-  for(let i=Math.max(0,N-45);i<N;i++)slope[i]=.05;
-  /* v34 真實水上設施：隧道滑道、上坡水上雲霄（噴射水柱推上坡）、垂直落體、龍捲漏斗、激流波浪 */
-  const FT=new Uint8Array(N),FEAT=[];/* 1 隧道 2 上坡 3 落體 4 漏斗 5 激流 */
-  {const pool=[[1,2,38],[5,8,30],[2,6,34],[3,12,16],[4,16,46]].filter(f=>n>=f[1]),cnt=Math.min(pool.length,n<2?0:n<8?1:n<25?2:3),fr=rng(n*131+17);
-    const order=pool.map(f=>[fr(),f]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,cnt);
-    for(const [k,,L] of order){const ext=k===2?16:0;for(let tries=0;tries<60;tries++){const s0=60+Math.floor(fr()*(N-150-L-ext));let ok=true;for(let i=s0-ext-22;i<s0+L+22;i++)if(i<0||i>=N||FT[i])ok=false;if(!ok)continue;
-      for(let i=s0;i<s0+L;i++)FT[i]=k;if(k===2){for(let i=s0-ext;i<s0;i++)slope[i]=.34;for(let i=s0;i<s0+L;i++)slope[i]=-.2}if(k===3)for(let i=s0;i<s0+L;i++)slope[i]=1.05;if(k===5)for(let i=s0;i<s0+L;i++)slope[i]=.2;FEAT.push([k,s0,L]);break}}}
-  const sl=new Float32Array(N);for(let i=0;i<N;i++){let a=0,c=0;for(let k=-6;k<=6;k++){const j=i+k;if(j>=0&&j<N){a+=slope[j];c++}}sl[i]=a/c}
-  const Y=new Float32Array(N);Y[N-1]=2.2;for(let i=N-2;i>=0;i--)Y[i]=Y[i+1]+sl[i];
-  const P=Q.map((p,i)=>[p[0],Y[i],p[1]]),T=[],S=[],U=[],K=new Float32Array(N),SL=new Float32Array(N);
-  for(let i=0;i<N;i++){T[i]=V.nrm(V.sub(P[Math.min(i+1,N-1)],P[Math.max(i-1,0)]));S[i]=V.nrm([-T[i][2],0,T[i][0]]);U[i]=V.cross(S[i],T[i]);SL[i]=Math.hypot(1,sl[i])}
-  for(let i=1;i<N-1;i++)K[i]=-V.dot(V.sub(T[i+1],T[i-1]),S[i])/2;
-  {const k2=K.slice();for(let i=2;i<N-2;i++)K[i]=(k2[i-2]+k2[i-1]+k2[i]+k2[i+1]+k2[i+2])/5}
-  /* 傾斜：彎道自動內傾＋扭轉水道（第 2 章起） */
-  const B=new Float32Array(N),tw=new Uint8Array(N);
-  for(let i=0;i<N;i++)B[i]=Math.max(-.55,Math.min(.55,Math.atan(17*17*K[i]/SLG)*.55));
-  if(n>=10){const cnt=Math.min(n<60?4:6,1+Math.floor((nE-10)/12));for(let q=0;q<cnt;q++){const s0=60+Math.floor(r()*(N-160)),L=40;for(let i=s0;i<s0+L&&i<N;i++){const e=Math.sin((i-s0)/L*Math.PI);B[i]+=.8*e*Math.sin((i-s0)/L*Math.PI*3);tw[i]=1}}}
-  for(const [k,s0,L] of FEAT)if(k===4)for(let i=s0;i<s0+L;i++){const e=Math.sin((i-s0)/L*Math.PI);B[i]=1.05*e*Math.sin((i-s0)/L*Math.PI*4)}else if(k===3||k===1)for(let i=s0;i<s0+L;i++)B[i]*=.3;
-  {const b2=B.slice();for(let i=3;i<N-3;i++){let a=0;for(let k=-3;k<=3;k++)a+=b2[i+k];B[i]=a/7}}
-  const PH=new Float32Array(N).fill(SLPH);for(let i=0;i<N;i++)PH[i]=FT[i]===1?Math.PI:FT[i]===4?1.95:SLPH;
+  const nE=AE(n),V=S3.V,r=rng(n*97+4);let tr=null,tries=0;for(;tries<200&&!tr;tries++)tr=slTrack(n,n*7919+tries*104729+11,tries<28);
+  const {A,bowls,segs}=tr,N=A.length,pull=k=>Uint8Array.from(A,p=>p[k]||0),FT=pull('ft'),gap=pull('gap'),kick=pull('kick'),tw=pull('tw'),zone=pull('zi'),lab=pull('lb'),VE=Float32Array.from(A,p=>p.v);
+  const P=A.map(p=>[p.x,p.y,p.z]),Y=Float32Array.from(P,p=>p[1]),T=[],S=[],U=[],K=new Float32Array(N),KV=new Float32Array(N),SL=new Float32Array(N).fill(1),TI=new Array(N);
+  for(let i=0;i<N;i++){const a=i&&(gap[i-1]!==gap[i])?i:Math.max(0,i-1),b=i<N-1&&gap[i+1]!==gap[i]?i:Math.min(N-1,i+1);T[i]=V.nrm(V.sub(P[a===b?Math.min(N-1,i+1):b],P[a===b?i:a]));
+    const h=[-Math.sin(A[i].yaw),0,Math.cos(A[i].yaw)];U[i]=V.nrm(V.cross(h,T[i]));S[i]=V.cross(T[i],U[i])}
+  const smooth=(a,w)=>{const c=a.slice();for(let i=w;i<N-w;i++){let q=0;for(let k=-w;k<=w;k++)q+=c[i+k];a[i]=q/(2*w+1)}};
+  for(let i=1;i<N-1;i++){if(gap[i-1]||gap[i]||gap[i+1])continue;const d=V.sub(T[i+1],T[i-1]);K[i]=-V.dot(d,S[i])/2;KV[i]=V.dot(d,U[i])/2}
+  smooth(K,2);smooth(KV,2);
+  /* 傾斜：照這一段的預估速度內傾；扭轉水道、龍捲漏斗另外左右翻 */
+  const B=new Float32Array(N);for(let i=0;i<N;i++)B[i]=FT[i]===7||FT[i]===6||gap[i]?0:Math.max(-1.05,Math.min(1.05,Math.atan(VE[i]*VE[i]*K[i]/SLG)*.82));
+  for(const [m,f,a] of [[tw,3,.8],[FT,4,1.05]])for(let i=0;i<N;i++){const on=j=>m===tw?tw[j]:FT[j]===4;if(!on(i)||on(i-1))continue;let e=i;while(e<N&&on(e))e++;for(let k=i;k<e;k++){const q=(k-i)/(e-i)*Math.PI;B[k]=a*Math.sin(q)*Math.sin(q*f)}i=e}
+  smooth(B,4);
+  const PH=new Float32Array(N);for(let i=0;i<N;i++)PH[i]=FT[i]===1?Math.PI:FT[i]===4?1.95:FT[i]===7?1.7:SLPH+Math.min(.3,Math.abs(B[i])*.35);
+  {const c=PH.slice();for(let i=4;i<N-4;i++){let q=0,ok=1;for(let k=-4;k<=4;k++){q+=c[i+k];if(FT[i+k]===1)ok=0}if(ok)PH[i]=q/9}}
+  /* 碗裡：兩邊方向貼著碗面 */
+  for(let i=0;i<N;i++)if(FT[i]===6){const a=A[i],e=.05,sl=(slBowlH(a.ro+e)-slBowlH(a.ro-e))/(2*e),c=Math.cos(a.th),q=Math.sin(a.th);U[i]=V.nrm([-c*sl,1,-q*sl]);S[i]=V.nrm(V.mul([c,sl,q],-a.bw.d));T[i]=V.cross(U[i],S[i])}
   const Sb=[],Ub=[];for(let i=0;i<N;i++){const c=Math.cos(B[i]),s=Math.sin(B[i]);Sb[i]=V.add(V.mul(S[i],c),V.mul(U[i],s));Ub[i]=V.sub(V.mul(U[i],c),V.mul(S[i],s))}
-  /* 斷橋（第 4 章起）、飛躍跳台（第 3 章起）、加速墊、逆流減速墊 */
-  const gap=new Uint8Array(N),kick=new Uint8Array(N),pad=new Int8Array(N);
-  const busy=i=>{for(let k=i-14;k<i+14;k++)if(k>=0&&k<N&&(gap[k]||kick[k]||pad[k]||tw[k]||FT[k]))return true;return false};
-  if(n>=30){const cnt=n>=45?2:1;for(let q=0,tries=0;q<cnt&&tries<80;tries++){const i=80+Math.floor(r()*(N-200));if(busy(i)||sl[i]<.12)continue;const g=5+Math.floor(nE/25);kick[i-1]=2;for(let k=i;k<i+g;k++)gap[k]=1;q++}}
-  if(n>=20){const cnt=Math.min(7,1+Math.floor((nE-20)/15));for(let q=0,tries=0;q<cnt&&tries<80;tries++){const i=60+Math.floor(r()*(N-140));if(busy(i))continue;kick[i]=1;q++}}
-  for(let i=40;i<N-40;i+=70+Math.floor(r()*45))if(!busy(i))pad[i]=1;
-  if(n>=4)for(let i=95;i<N-40;i+=110+Math.floor(r()*70))if(!busy(i))pad[i]=r()<.5?-2:2;
+  /* 起飛點要落到哪裡：斷軌接下一截、碗底的洞接下面的滑道 */
+  const KT=new Map(),KV0=new Map();for(let i=0;i<N;i++)if(kick[i]){let j=i+1;while(j<N-2&&gap[j])j++;KT.set(i,Math.min(N-2,j+(kick[i]===3?5:3)));KV0.set(i,VE[i])}
+  const land=i=>{for(let k=Math.max(0,i-3);k<Math.min(N,i+45);k++)if(gap[k]){let j=k;while(j<N-2&&gap[j])j++;return j+3}return i};
+  /* 飛躍跳台、加速墊、逆流墊：只放在直一點、前面沒有設施的地方 */
+  const pad=new Int8Array(N),calm=(i,a,b,k)=>{for(let q=i-a;q<=i+b;q++)if(q<0||q>=N||gap[q]||kick[q]||pad[q]||tw[q]||FT[q]||Math.abs(K[q])>k)return false;return true};
+  if(n>=10){const c=Math.min(5,1+Math.floor((nE-10)/18));for(let q=0,t=0;q<c&&t<160;t++){const i=50+Math.floor(r()*(N-130));if(!calm(i,12,34,.045))continue;kick[i]=1;q++}}
+  for(let i=36;i<N-40;i++)if(calm(i,16,26,.05)){pad[i]=1;i+=55+Math.floor(r()*40)}
+  if(n>=4)for(let i=90;i<N-40;i++)if(calm(i,16,14,.09)){pad[i]=r()<.5?-2:2;i+=100+Math.floor(r()*70)}
   /* 空間格子：找落點 */
   const grid=new Map(),gk=(x,z)=>(Math.floor(x/5)+500)*4096+(Math.floor(z/5)+500);
-  for(let i=0;i<N;i++){const k=gk(P[i][0],P[i][2]);let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(i)}
+  for(let i=0;i<N;i++){if(FT[i]===6)continue;const k=gk(P[i][0],P[i][2]);let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(i)}
   const near=(x,z,f)=>{const cx=Math.floor(x/5),cz=Math.floor(z/5);for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const a=grid.get((cx+dx+500)*4096+(cz+dz+500));if(a)for(const i of a)if(f(i))return true}return false};
-  /* 捷徑標記：從內側邊緣飛出去，下面一圈的滑道就在附近 */
+  for(const b of bowls){b.i0=A.findIndex(p=>p.bw===b);b.i1=b.i0;while(A[b.i1+1]&&A[b.i1+1].bw===b)b.i1++}
+  const RO=Float32Array.from(A,p=>p.ro||0),TH=Float32Array.from(A,p=>p.th||0),BW=A.map(p=>p.bw||null);
+  /* 捷徑標記：從邊緣飛出去，算得到下面有滑道（或泳池）接得住 */
   const mark=new Map();
-  for(let i=30;i<N-60;i+=3){if(gap[i]||kick[i]||FT[i]===1||FT[i]===3)continue;const sg=V.dot(S[i],[-P[i][0],0,-P[i][2]])>0?1:-1,L=V.add(V.add(P[i],V.mul(Sb[i],sg*SLR)),V.mul(Ub[i],SLR));let best=-1;
-    if(Math.hypot(L[0],L[2])<SLPOOL+9&&N-i>45)best=N;
-    else{for(let j=i+60;j<N;j+=2){const d=V.sub(P[j],L);if(d[1]>-6||d[1]<-34)continue;const h=Math.hypot(d[0],d[2]),fw=V.dot(d,T[i]);if(h<15&&h>2&&fw>-3&&fw<22&&FT[j]!==1)best=j}}
-    if(best>i+70){let ok=true;for(let k=i-12;k<i;k++)if(mark.has(k))ok=false;if(ok)mark.set(i,{sg,j:best})}}
-  /* 落點判定：滑道、泳池、地面 */
-  function hit(p,v){
+  for(let i=30;i<N-60;i+=3){if(gap[i]||kick[i]||FT[i])continue;let hitM=null;for(const sg of [1,-1]){const L=V.add(V.add(P[i],V.mul(Sb[i],sg*SLR)),V.mul(Ub[i],SLR)),v0=V.add(V.mul(T[i],Math.max(12,VE[i])*.9),V.mul(Sb[i],sg*4)),ok=(p,dh)=>{const dy=L[1]-p[1];if(dy<6||dy>dh)return false;const tf=(v0[1]+Math.sqrt(v0[1]*v0[1]+2*SLG*dy))/SLG;return Math.hypot((p[0]-L[0])/tf-v0[0],(p[2]-L[2])/tf-v0[2])<7.5};
+      if(i>N*.66&&N-i>45&&ok([0,0,0],70)){hitM={sg,j:N};break}
+      for(let j=Math.min(N-20,i+Math.max(90,Math.round(N*.24)));j>i+60;j-=2)if(FT[j]===0&&!gap[j]&&ok(P[j],36)){if(!hitM||j>hitM.j)hitM={sg,j};break}}
+    if(hitM){let ok=true;for(let k=i-14;k<i;k++)if(mark.has(k))ok=false;if(ok)mark.set(i,hitM)}}
+  /* 落點判定：滑道、大碗公、泳池、地面 */
+  function hit(p,v,hole){
     if(Math.hypot(p[0],p[2])<SLPOOL&&p[1]<.5)return{pool:1};
     if(p[1]<.05)return{ground:1};
+    if(!hole)for(const b of bowls){const d=Math.hypot(p[0]-b.x,p[2]-b.z);if(d>SLB.R||d<SLB.h)continue;const up=p[1]-b.y-slBowlH(d);if(up<-.6||up>1.6||v&&v[1]>0)continue;let q=b.i0,e=1e9;for(let i=b.i0;i<b.i1;i++){const h=Math.hypot(P[i][0]-p[0],P[i][2]-p[2]);if(h<e){e=h;q=i}}return{i:q,phi:Math.max(-.9,Math.min(.9,(RO[q]-d)*b.d/SLR))}}
     let res=null;
-    near(p[0],p[2],i=>{if(gap[i]||i>=N-1)return false;const d=V.sub(p,P[i]);if(Math.abs(V.dot(d,T[i]))>.8)return false;const lat=V.dot(d,Sb[i]);if(Math.abs(lat)>SLR*.98)return false;
+    near(p[0],p[2],i=>{if(gap[i]||i>=N-1||FT[i]===7)return false;const d=V.sub(p,P[i]);if(Math.abs(V.dot(d,T[i]))>.8)return false;const lat=V.dot(d,Sb[i]);if(Math.abs(lat)>SLR*.98)return false;
       const ph=Math.asin(lat/SLR),sf=SLR*(1-Math.cos(ph)),up=V.dot(d,Ub[i]);if(up<sf-.6||up>sf+1.6)return false;if(v&&V.dot(v,Ub[i])>0)return false;res={i:i+Math.max(0,Math.min(.99,V.dot(d,T[i]))),phi:ph};return true});
     return res}
-  return{N,P,T,S,Sb,Ub,K,B,SL,Y,zone,ZT,tw,gap,kick,pad,mark,hit,near,laps,FT,FEAT,PH};
+  /* 看全景用：整座滑道的中心和大小 */
+  const lo=[1e9,1e9],hi=[-1e9,-1e9];let top=0;for(const p of P){lo[0]=Math.min(lo[0],p[0]);hi[0]=Math.max(hi[0],p[0]);lo[1]=Math.min(lo[1],p[2]);hi[1]=Math.max(hi[1],p[2]);top=Math.max(top,p[1])}
+  const view={x:(lo[0]+hi[0])/2,z:(lo[1]+hi[1])/2,r:Math.max(hi[0]-lo[0],hi[1]-lo[1])/2,top};
+  return{N,P,T,S,U,Sb,Ub,K,KV,B,SL,Y,zone,tw,gap,kick,pad,mark,hit,near,FT,PH,VE,KT,KV0,land,bowls,RO,TH,BW,lab,segs,view,tries};
 }
-const SLC=['#ff7aa8','#ffc93c','#4fd18b','#a77bff','#ff9a3c','#4cc9f0'];
+const SLC=['#ff7aa8','#ffc93c','#2bc4c4','#a77bff','#ff9a3c','#4cc9f0'];
 /* 3D 模型工具 */
 function slMeshBuilder(){
   const P=[],Nn=[],C=[],V=S3.V,rgb=S3.rgb;
@@ -80,7 +139,7 @@ function slMeshBuilder(){
   const cone=(x,y,z,r0,r1,h,col,seg=10)=>{for(let k=0;k<seg;k++){const a=k/seg*6.283,b=(k+1)/seg*6.283,sl=(r0-r1)/h;
     const p=(ang,rr,yy)=>[x+Math.cos(ang)*rr,yy,z+Math.sin(ang)*rr],na=V.nrm([Math.cos(a),sl,Math.sin(a)]),nb=V.nrm([Math.cos(b),sl,Math.sin(b)]);
     quad(p(a,r0,y),p(b,r0,y),p(b,r1,y+h),p(a,r1,y+h),col,na,nb)}};
-  const sphere=(x,y,z,rx,ry,rz,col,seg=10)=>{for(let i=0;i<seg/2;i++)for(let k=0;k<seg;k++){const f=(a,b)=>{const t=a/(seg/2)*Math.PI,u=b/seg*6.283;return[Math.sin(t)*Math.cos(u),Math.cos(t),Math.sin(t)*Math.sin(u)]};
+  const sphere=(x,y,z,rx,ry,rz,col,seg=10)=>{for(let i=0;i<seg/2;i++)for(let k=0;k<seg;k++){const f=(a,b)=>{const t=a/(seg/2)*Math.PI,u=b/seg*Math.PI*2;return[Math.sin(t)*Math.cos(u),Math.cos(t),Math.sin(t)*Math.sin(u)]};
     const q=[f(i,k),f(i,k+1),f(i+1,k+1),f(i+1,k)].map(d=>[[x+d[0]*rx,y+d[1]*ry,z+d[2]*rz],d]);const k3=rgb(col);[[0,1,2],[0,2,3]].forEach(t=>t.forEach(j=>{P.push(...q[j][0]);Nn.push(...q[j][1]);C.push(...k3)}))}};
   const torus=(x,y,z,R,r,col,su=16,sv=8)=>{const k3=rgb(col);for(let i=0;i<su;i++)for(let j=0;j<sv;j++){const f=(a,b)=>{const u=a/su*6.283,v=b/sv*6.283,c=[Math.cos(u),0,Math.sin(u)],n=[c[0]*Math.cos(v),Math.sin(v),c[2]*Math.cos(v)];return[[x+c[0]*R+n[0]*r,y+n[1]*r,z+c[2]*R+n[2]*r],n]};
     const q=[f(i,j),f(i+1,j),f(i+1,j+1),f(i,j+1)];[[0,1,2],[0,2,3]].forEach(t=>t.forEach(m=>{P.push(...q[m][0]);Nn.push(...q[m][1]);C.push(...k3)}))}};
@@ -91,23 +150,27 @@ function slUpload(gl,m){const n=m.P.length/3,buf=new Float32Array(n*9);for(let i
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);return{b,n}}
 function slWorld(G,n){
   const m=slMeshBuilder(),V=S3.V,{N,P,T,Sb,Ub,zone,gap,kick,pad,mark}=G,NS=12;
-  const at=(s,ph,rr=SLR)=>{const i=Math.max(0,Math.min(N-2,Math.floor(s))),f=Math.max(0,Math.min(1,s-i)),L=(a,b)=>V.add(V.mul(a[i],1-f),V.mul(a[i+1],f)),p=L(P),sb=L(Sb),ub=L(Ub),c=V.add(p,V.mul(ub,SLR));
+  const at=(s,ph,rr=SLR)=>{const i=Math.max(0,Math.min(N-2,Math.floor(s))),f=Math.max(0,Math.min(1,s-i)),bw=G.BW[i];
+    if(bw){const g=G.BW[i+1]?f:0,th=G.TH[i]+(g?G.TH[i+1]-G.TH[i]:0)*g,ro=Math.max(SLB.h+.1,Math.min(SLB.R-.3,G.RO[i]+(g?G.RO[i+1]-G.RO[i]:0)*g-bw.d*ph*SLR)),sl=(slBowlH(ro+.05)-slBowlH(ro-.05))*10,c=Math.cos(th),q=Math.sin(th),nn=V.nrm([-c*sl,1,-q*sl]),sb=V.nrm(V.mul([c,sl,q],-bw.d)),cs=Math.cos(ph),sn=Math.sin(ph);
+      /* 騎乘姿勢用 sb·cosφ＋ub·sinφ 當側向，所以把基底轉回去，結果才會貼著碗面 */
+      return{p:V.add([bw.x+c*ro,bw.y+slBowlH(ro),bw.z+q*ro],V.mul(nn,SLR-rr)),n:nn,sb:V.sub(V.mul(sb,cs),V.mul(nn,sn)),ub:V.add(V.mul(nn,cs),V.mul(sb,sn)),t:V.cross(nn,sb)}}
+    const L=(a,b)=>V.add(V.mul(a[i],1-f),V.mul(a[i+1],f)),p=L(P),sb=L(Sb),ub=L(Ub),c=V.add(p,V.mul(ub,SLR));
     return{p:V.add(c,V.add(V.mul(sb,Math.sin(ph)*rr),V.mul(ub,-Math.cos(ph)*rr))),n:V.nrm(V.add(V.mul(sb,-Math.sin(ph)),V.mul(ub,Math.cos(ph)))),sb,ub,t:L(T)}};
   /* 滑道本體：內側水面、兩邊彩色管壁、外殼、白色邊緣 */
-  const FC=G.FT,LIT=['#ff5fa2','#ffd166','#4cc9f0','#7cff9b','#b388ff'];
-  for(let i=0;i<N-1;i++){if(gap[i])continue;const ft=FC[i],ph=G.PH[i],ns=ph>2.5?24:ph>1.6?16:NS,zc=ft===4?'#ff9a3c':ft===2?'#4f7bff':SLC[zone[i]%SLC.length],band=(i>>1)%2;
-    for(let k=0;k<ns;k++){const a=-ph+2*ph*k/ns,b=-ph+2*ph*(k+1)/ns,A0=at(i,a),A1=at(i+1,a),B0=at(i,b),B1=at(i+1,b),mid=Math.abs((a+b)/2);
+  const FC=G.FT,ftB=i=>FC[i]===6||FC[i+1]===6,LIT=['#ff5fa2','#ffd166','#4cc9f0','#7cff9b','#b388ff'];
+  for(let i=0;i<N-1;i++){if(gap[i]||gap[i+1]||ftB(i))continue;const ft=FC[i],ph=G.PH[i],ns=ph>2.5?24:ph>1.6?16:NS,zc=ft===4?'#ff9a3c':ft===2?'#4f7bff':ft===7?(i%4<2?'#ff4f8b':'#ffc93c'):SLC[zone[i]%SLC.length],band=(i>>1)%2,pr=(ft===1)===(FC[i+1]===1)?G.PH[i+1]/ph:1;/* 下一格的牆高不同時，邊緣要順順接過去 */
+    for(let k=0;k<ns;k++){const a=-ph+2*ph*k/ns,b=-ph+2*ph*(k+1)/ns,A0=at(i,a),A1=at(i+1,a*pr),B0=at(i,b),B1=at(i+1,b*pr),mid=Math.abs((a+b)/2);
       const col=ft===1?(mid<.75?(band?'#2f8fd0':'#3a9fe0'):i%6===0?LIT[(i/6|0)%5]:(mid>2.3?'#16214a':'#1e2d63')):mid<.75?(band?'#46c8f6':'#5ad3fb'):mid<1.05?(band?'#8fe3ff':'#a8ebff'):(band?zc:shade(zc,.12));
       m.quad(A0.p,A1.p,B1.p,B0.p,col,A0.n,B0.n);
-      const O=(s,ph)=>at(s,ph,SLR+.22);const oa0=O(i,a),ob0=O(i,b);m.quad(oa0.p,O(i+1,a).p,O(i+1,b).p,ob0.p,shade(zc,-.18),V.mul(A0.n,-1),V.mul(B0.n,-1))}
-    if(ph<3)for(const e of [-ph,ph]){const a=at(i,e),b=at(i+1,e),c=at(i+1,e,SLR+.22),d=at(i,e,SLR+.22);m.quad(a.p,b.p,c.p,d.p,'#ffffff',a.ub);const lift=V.mul(a.ub,.06);m.quad(V.add(a.p,lift),V.add(b.p,lift),V.add(c.p,lift),V.add(d.p,lift),'#ffffff',a.ub)}}
+      const O=(s,ph)=>at(s,ph,SLR+.22);const oa0=O(i,a),ob0=O(i,b);m.quad(oa0.p,O(i+1,a*pr).p,O(i+1,b*pr).p,ob0.p,shade(zc,-.18),V.mul(A0.n,-1),V.mul(B0.n,-1))}
+    if(ph<3)for(const e of [-ph,ph]){const a=at(i,e),b=at(i+1,e*pr),c=at(i+1,e*pr,SLR+.22),d=at(i,e,SLR+.22);m.quad(a.p,b.p,c.p,d.p,'#ffffff',a.ub);const lift=V.mul(a.ub,.06);m.quad(V.add(a.p,lift),V.add(b.p,lift),V.add(c.p,lift),V.add(d.p,lift),'#ffffff',a.ub)}}
   /* 加速墊（黃色箭頭）、逆流墊（紅白條紋，在半邊）、跳台、捷徑旗 */
   const flat=(s0,s1,p0,p1,col,lift=.04)=>{const a=at(s0,p0),b=at(s1,p0),c=at(s1,p1),d=at(s0,p1);m.quad(V.add(a.p,V.mul(a.n,lift)),V.add(b.p,V.mul(b.n,lift)),V.add(c.p,V.mul(c.n,lift)),V.add(d.p,V.mul(d.n,lift)),col,a.n)};
   for(let i=0;i<N;i++){
     if(pad[i]===1)for(let q=0;q<3;q++){const s=i+q*1.3;flat(s,s+.55,-.5,-.05,'#ffd166',.05);flat(s+.55,s+1.1,-.05,-.5,'#ffb703',.05);flat(s,s+.55,.05,.5,'#ffd166',.05);flat(s+.55,s+1.1,.5,.05,'#ffb703',.05)}
     if(Math.abs(pad[i])===2){const sg=Math.sign(pad[i]);for(let q=0;q<4;q++)flat(i+q*.8,i+q*.8+.8,sg*.1,sg*1.05,q%2?'#ffffff':'#ff4d5e',.05)}
     if(kick[i]){const a0=at(i-2.5,-.75),a1=at(i,-.75),b0=at(i-2.5,.75),b1=at(i,.75),h=kick[i]===2?.9:.7;
-      const up=(o,k)=>V.add(o.p,V.mul(o.n,k));m.quad(up(a0,.05),up(a1,h),up(b1,h),up(b0,.05),'#ffd166',a1.n);m.quad(up(a1,.05),up(a1,h),up(b1,h),up(b1,.05),'#c98a24',a1.t);
+      const up=(o,k)=>V.add(o.p,V.mul(o.n,k));if(kick[i]===3)continue;m.quad(up(a0,.05),up(a1,h),up(b1,h),up(b0,.05),'#ffd166',a1.n);m.quad(up(a1,.05),up(a1,h),up(b1,h),up(b1,.05),'#c98a24',a1.t);
       for(let q=0;q<3;q++){const s=i-2.2+q*.7;flat(s,s+.35,-.6,.6,'#ff9a3c',.08+(h-.05)*((s+2.5-i)/2.5))}}
     const mk=mark.get(i);if(mk){const l=at(i,mk.sg*SLPH,SLR+.1),bp=V.add(l.p,V.mul(l.ub,.15)),out=V.nrm([l.sb[0]*mk.sg,0,l.sb[2]*mk.sg]),gold=mk.j>=N?'#7ff0ff':'#ffd166';
       m.box(bp[0],bp[1]+.6,bp[2],.06,.6,.06,'#ffffff');const top=[bp[0],bp[1]+1.25,bp[2]];m.tri(V.add(top,V.mul(l.t,-.55)),V.add(top,V.mul(l.t,.55)),V.add(top,V.mul(out,1.2)),[0,1,0],gold);
@@ -116,8 +179,16 @@ function slWorld(G,n){
     if(ft===2&&i%3===0){flat(i,i+.5,-.35,.35,'#e8fbff',.06);flat(i+.5,i+1.2,-.12,.12,'#9be7ff',.07)}
     if(ft===5&&i%5===0){const a=at(i,-1.1),b=at(i,1.1),c=at(i+1.2,1.1),d=at(i+1.2,-1.1),mid0=at(i+.6,-1.1),mid1=at(i+.6,1.1),h=.35;
       m.quad(a.p,V.add(mid0.p,V.mul(mid0.n,h)),V.add(mid1.p,V.mul(mid1.n,h)),b.p,'#e8fbff',a.n);m.quad(V.add(mid0.p,V.mul(mid0.n,h)),d.p,c.p,V.add(mid1.p,V.mul(mid1.n,h)),'#bdefff',a.n)}}
+  /* 大碗公：碗面、碗外殼、白邊、支柱；滑道切進來的地方留一個開口 */
+  for(const b of G.bowls){const NR=20,NA=56,f=(k,q,o)=>{const a=q/NA*6.283,ro=SLB.h+(SLB.R-SLB.h)*k/NR,sl=(slBowlH(ro+.05)-slBowlH(ro-.05))*10,nn=V.nrm([-Math.cos(a)*sl,1,-Math.sin(a)*sl]),p=[b.x+Math.cos(a)*ro,b.y+slBowlH(ro),b.z+Math.sin(a)*ro];return{p:o?V.sub(p,V.mul(nn,.25)):p,n:o?V.mul(nn,-1):nn}};
+    const open=(k,q)=>{const p=f(k+.5,q+.5).p,dx=p[0]-b.px,dz=p[2]-b.pz,al=dx*b.ex+dz*b.ez,la=Math.abs(-dx*b.ez+dz*b.ex),ro=SLB.h+(SLB.R-SLB.h)*(k+.5)/NR;return al<.5&&al>-9&&la<2.5&&ro>SLB.in-.4};
+    for(let q=0;q<NA;q++){for(let k=0;k<NR;k++){if(open(k,q))continue;const A=f(k,q),B=f(k+1,q),C=f(k+1,q+1),D=f(k,q+1),wet=k<NR-3,sw=((q+k*2)>>2)%2;
+        m.quad(A.p,B.p,C.p,D.p,wet?(sw?'#46c8f6':'#5ad3fb'):((q>>2)%2?'#ff7aa8':'#ffffff'),A.n,B.n);const a=f(k,q,1),e=f(k+1,q,1),c=f(k+1,q+1,1),d=f(k,q+1,1);m.quad(a.p,e.p,c.p,d.p,(q>>2)%2?'#e8578c':'#ff9a3c',a.n,e.n)}
+      if(!open(NR-1,q)){const A=f(NR,q),B=f(NR,q+1),a=f(NR,q,1),c=f(NR,q+1,1),up=[0,.12,0];m.quad(V.add(A.p,up),V.add(B.p,up),V.add(c.p,up),V.add(a.p,up),'#ffffff',[0,1,0]);m.quad(A.p,B.p,V.add(B.p,up),V.add(A.p,up),'#ffffff',A.n)}}
+    m.torus(b.x,b.y+.02,b.z,SLB.h,.16,'#ffd166',24,6);
+    for(let q=0;q<8;q++){const a=q/8*6.283+.2,x=b.x+Math.cos(a)*(SLB.R-.8),z=b.z+Math.sin(a)*(SLB.R-.8),h=b.y+slBowlH(SLB.R-.8)-.4;if(Math.hypot(x,z)<SLPOOL+2||G.near(x,z,j=>P[j][1]<h&&Math.hypot(P[j][0]-x,P[j][2]-z)<3.4))continue;m.box(x,h/2,z,.3,h/2,.3,'#e9eef5')}}
   /* 支柱：下面沒有別的滑道才立 */
-  for(let i=4;i<N-6;i+=7){if(gap[i])continue;const b=V.sub(P[i],V.mul(Ub[i],.3)),x=b[0],z=b[2];if(Math.hypot(x,z)<SLPOOL+2)continue;
+  for(let i=4;i<N-6;i+=7){if(gap[i]||FC[i]===6||FC[i]===7||G.bowls.some(b=>P[i][1]>b.y&&Math.hypot(P[i][0]-b.x,P[i][2]-b.z)<SLB.R+1))continue;const b=V.sub(P[i],V.mul(Ub[i],.3)),x=b[0],z=b[2];if(Math.hypot(x,z)<SLPOOL+2)continue;
     if(G.near(x,z,j=>P[j][1]<b[1]-1.5&&Math.hypot(P[j][0]-x,P[j][2]-z)<3.6))continue;
     m.box(x,b[1]/2,z,.22,b[1]/2,.22,'#e9eef5');if(b[1]>8)for(let yy=6;yy<b[1]-1;yy+=9)m.box(x,yy,z,.36,.1,.36,'#b8c6da')}
   /* 起點高塔 */
@@ -146,7 +217,7 @@ function slRiderMesh(){const t=slMeshBuilder(),h=slMeshBuilder();
   h.box(0,1.215,-.05,.27,.025,.22,'#2a2a3a');[1,-1].forEach(k=>h.sphere(k*.1,1.215,-.25,.065,.045,.02,'#5fd8ff',6));
   const g=slMeshBuilder();g.torus(0,0,0,1,.12,'#ffffff',24,4);return{t,h,g}}
 
-const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'3D 高塔滑水道：從塔頂一路往下滑，螺旋、扭轉、陡降會加速，平緩段會減速。左右拖動控制位置，速度太快過彎會被甩出滑道。飛出去後一樣能拖動控制方向（有慣性也會被重力往下拉）：落在下面那一圈滑道就是抄捷徑，掉進中央泳池直接抵達終點，掉在地上就摔落。金色小旗是可以跳的捷徑點。從側面撞對手能把他擠出滑道。前三名過關。',
+const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'3D 高塔滑水道：從塔頂一路往下滑，每關賽道都不一樣：直衝、S 彎、髮夾彎、駝峰、斷軌飛越、大碗公、大迴圈、隧道…。陡的地方會加速，平的地方會減速。左右拖動控制位置，速度太快過彎會被甩出滑道。飛出去後一樣能拖動控制方向（有慣性也會被重力往下拉）：落在下面那層滑道就是抄捷徑，掉進中央泳池直接抵達終點，掉在地上就摔落。金色小旗是可以跳的捷徑點。從側面撞對手能把他擠出滑道。前三名過關。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><path d="M30 10C60 24 16 44 46 66" fill="none" stroke="#4cc9f0" stroke-width="14" stroke-linecap="round"/><circle cx="38" cy="38" r="5" fill="#ffd166"/>',
   start(n,el,ui){
     const G=slGen(n),{N,P,T,S,Sb,Ub,K,SL,gap,kick,pad,mark,hit}=G,{M,V}=S3;
@@ -162,7 +233,8 @@ const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'3D �
     const TR=[['小弱',n<10?1.2:1.12,5,1.6,.8],['中等',1,11,3.2,1],['強敵',.9-Math.min(.06,n*.001),19,5,1.5]],BTt=n<10?[0,0,0,1,1]:n<20?[0,0,1,1,2]:n<40?[0,1,1,2,2]:[1,1,2,2,2],BN=['咕嚕','阿肥','焰焰','金金','小藍'],BC=['#ff6f61','#8ac926','#b388ff','#ffd166','#4cc9f0'];
     const DIF=(()=>{const v=+localStorage.getItem('puzzlebox.slidediff');return v>=0&&v<=2&&localStorage.getItem('puzzlebox.slidediff')!==null?v:1})(),DN=['簡單','普通','困難'];
     const mk=(o)=>Object.assign({s:1,phi:0,phv:0,v:4,air:null,dead:0,fin:0,lastS:1,pd:-1,kk:-1,plan:null,lane:0,boost:0,inv:0,spin:0},o);
-    TR.forEach(x=>x[1]*=(1+Math.max(0,.16-n*.0032))*[1.12,1,.95][DIF]);const me=mk({me:1,nm:'你',col:'#ff9fd2',tier:1,cd:1,phi:0});
+    /* 新賽道可抄的近路比螺旋塔少，後面關卡的對手改成滑得更快來補難度 */
+    TR.forEach(x=>x[1]*=(1+Math.max(0,.16-n*.0032))*(1-Math.max(0,Math.min(.17,.05+(n-50)*.0008))*(n>=50?1:0))*[1.12,1,.95][DIF]);const me=mk({me:1,nm:'你',col:'#ff9fd2',tier:1,cd:1,phi:0});
     const bots=BTt.map((t,i)=>mk({nm:TR[t][0]+'・'+BN[i],col:BC[i],tier:t,cd:TR[t][1],kp:TR[t][2],kd:TR[t][3],wt:TR[t][4],phi:[-.9,.9,-.9,0,.9][i],s:[4,4,1.5,1.5,1.5][i],lane:[-.5,-.25,.25,.5,0][i]}));
     const all=[me,...bots];me.s=4;dbtn.textContent=`難度：${DN[DIF]} ↻`;dbtn.onclick=()=>{localStorage.setItem('puzzlebox.slidediff',String((DIF+1)%3));play(slide,n)};
     /* 對手個性：穩健（從不抄捷徑）、看心情、愛冒險；至少一個穩健 */{const pr=rng(n*71+5),ps=bots.map(()=>pr()<.34?0:pr()<.55?1:2);ps[Math.floor(pr()*5)]=0;bots.forEach((b,i)=>{b.pers=ps[i]})}
@@ -175,10 +247,10 @@ const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'3D �
       if(R.plan&&!R.me){const A=R.air,tg=R.plan.j>=N?[0,0,0]:V.add(P[R.plan.j],V.mul(Ub[R.plan.j],.4)),dy=A.p[1]-tg[1],tf=(A.v[1]+Math.sqrt(Math.max(0,A.v[1]*A.v[1]+2*SLG*Math.max(.1,dy))))/SLG,miss=br()<[.4,.15,.05][R.tier]?1.35:1;
         const want=[(tg[0]-A.p[0])/tf*miss,(tg[2]-A.p[2])/tf*miss],dv=[want[0]-A.v[0],want[1]-A.v[2]],l=Math.hypot(...dv),k=Math.min(1,12/(l||1));A.v[0]+=dv[0]*k;A.v[2]+=dv[1]*k;R.plan.go=1}
       if(R.me){beep(660,0.15,'sine',0.05);if(!extra)toast('飛出滑道！拖動控制方向','#fff',19)}}
-    function land(R,h){const from=R.air.from;R.air=null;R.s=h.i;R.phi=Math.max(-SLPH+.05,Math.min(SLPH-.05,h.phi));R.phv=0;R.v=Math.max(5,R.v*.85);R.lastS=R.s;R.plan=null;
+    function land(R,h){const from=R.air.from;R.air=null;R.s=h.i;R.phi=Math.max(-SLPH+.05,Math.min(SLPH-.05,h.phi));R.phv=0;R.pi=Math.floor(h.i);R.kk=-1;R.v=Math.max(5,R.v*.85);R.lastS=R.s;R.plan=null;
       if(R.me){const gain=Math.round(R.s-from);beep(520,0.1,'sine',0.05);const b=wrap.getBoundingClientRect();FX.burst(b.left+W/2,b.top+H*.62,'#9be7ff',14);
         if(gain>40){shortN++;toast(`抄捷徑！+${gain} 公尺`,'#ffd166',26);beep(1175,0.15,'sine',0.06,.08)}else if(gain<-5)toast(`掉回後面了 ${gain} 公尺`,'#ff9f40',20);else toast('落回滑道','#9be7ff',18)}}
-    function die(R){R.air=null;if(R.me){hearts--;beep(150,0.4,'sine',0.07);const b=wrap.getBoundingClientRect();FX.burst(b.left+W/2,b.top+H*.6,'#ff6f61',18);
+    function die(R){R.air=null;R.kk=-1;if(R.me){hearts--;beep(150,0.4,'sine',0.07);const b=wrap.getBoundingClientRect();FX.burst(b.left+W/2,b.top+H*.6,'#ff6f61',18);
         if(hearts<=0){R.dead=1;endT=1.2;JOY.pop('摔落地面！','#ff6f61','沒有命了');return}R.dead=2;respawnT=1.8;JOY.pop('摔落地面！','#ff6f61',`剩 ${hearts} 條命，從剛剛的滑道重來`)}
       else{R.dead=1;if(Math.abs(R.s-me.s)<120)toast(`${R.nm} 摔落出局`,'#ff8fa3',17)}}
     function finish(R,how){R.fin=++finCnt;R.air=null;
@@ -191,25 +263,34 @@ const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'3D �
       let i=gfrom(R);
       if(R.s>=N-1.6){R.v=Math.min(R.v,7);launch(R,[0,2,0]);return}
       if(gap[i]){launch(R,[0,0,0]);return}
-      if(kick[i]&&R.kk!==i&&Math.abs(R.phi)<.9){R.kk=i;let j=i+1;if(kick[i]===2){while(j<N-2&&gap[j])j++;j=Math.min(N-2,j+3)}else j=Math.min(N-2,i+Math.round(R.v*.8));
-        const p0=at(R.s,R.phi).p,dh=Math.hypot(P[j][0]-p0[0],P[j][2]-p0[2]),tf=dh/R.v,tu=kick[i]===2&&R.v<15?dh/15:tf*1.15,vy=(P[j][1]+.2-p0[1]+.5*SLG*tu*tu)/tu;R.air={p:V.add(p0,V.mul(Ub[i],.3)),v:[(P[j][0]-p0[0])/tf,vy,(P[j][2]-p0[2])/tf],t:0,from:R.s};R.spin=0;if(R.me){toast(kick[i]===2?'斷橋飛越！':'飛躍跳台！','#9be7ff',24);beep(784,0.1,'sine',0.05)}return}
+      /* 速度快時一格畫面會跨過好幾公尺，所以往回看有沒有跨過起飛點 */
+      let ki=-1;for(let k=Math.max(0,Math.min(i,(R.pi===undefined?i:R.pi)+1));k<=i;k++)if(kick[k]&&R.kk!==k&&(kick[k]>1||Math.abs(R.phi)<.9)){ki=k;break}R.pi=i;
+      if(ki>=0){i=ki;R.kk=i;R.s=Math.max(i,Math.min(R.s,i+.99));
+        if(kick[i]===3){const j=G.KT.get(i),p0=at(R.s,R.phi).p,q=V.add(P[j],V.mul(Ub[j],.2)),tu=Math.sqrt(2*Math.max(1,p0[1]-q[1])/SLG);R.air={p:p0,v:[(q[0]-p0[0])/tu,0,(q[2]-p0[2])/tu],t:0,from:R.s,hole:1};R.v=11;R.phi=0;R.phv=0;R.spin=0;if(R.me){toast('從碗底掉下去！','#9be7ff',24);beep(392,0.25,'sine',0.05)}return}
+        let j;if(kick[i]===2)j=G.KT.get(i);else j=Math.min(N-2,i+Math.round(R.v*.8));
+        const p0=at(R.s,R.phi).p,dh=Math.hypot(P[j][0]-p0[0],P[j][2]-p0[2]),vm=(G.KV0.get(i)||0)*(n<30?.3:.55),tu=kick[i]===2?dh/Math.max(R.v,vm,9):dh/R.v*1.15,tf=kick[i]===2?(R.v<vm?dh/R.v:tu):dh/R.v,vy=(P[j][1]+.2-p0[1]+.5*SLG*tu*tu)/tu;R.air={p:V.add(p0,V.mul(Ub[i],.3)),v:[(P[j][0]-p0[0])/tf,vy,(P[j][2]-p0[2])/tf],t:0,from:R.s};R.spin=0;if(R.me){toast(kick[i]===2?'斷軌飛越！':'飛躍跳台！','#9be7ff',24);beep(784,0.1,'sine',0.05)}return}
       if(pad[i]&&R.pd!==i){const pp=pad[i];if(pp===1&&Math.abs(R.phi)<.6){R.pd=i;R.v=Math.min(36,R.v+8);R.boost=1.2;if(R.me){toast('加速！','#ffd166',22);beep(1175,0.12,'sine',0.05)}}
         else if(Math.abs(pp)===2&&R.phi*Math.sign(pp)>.05){R.pd=i;R.v*=.58;if(R.me){toast('逆流減速！','#ff4d5e',20);beep(160,0.2,'square',0.05)}}}
-      const ft=G.FT[i];if(R.me&&ft!==R.lf){R.lf=ft;const FN=['','進入隧道！','上坡水上雲霄：噴射水柱推你上坡','垂直落體！','龍捲漏斗：沿著高牆左右甩','激流波浪段：小心被彈飛'];if(ft){toast(FN[ft],ft===3?'#ff9fd2':'#9be7ff',ft===2||ft>=4?18:24);beep(880,0.1,'sine',0.05)}}
+      const ft=G.FT[i];if(R.me&&ft!==R.lf){R.lf=ft;const FN=['','進入隧道！','上坡水上雲霄：噴射水柱推你上坡','垂直落體！','龍捲漏斗：沿著高牆左右甩','激流波浪段：小心被彈飛','大碗公！往裡面拖會比較快掉下去','大迴圈！'];if(ft&&FN[ft]){toast(FN[ft],ft===3||ft===7?'#ff9fd2':'#9be7ff',ft===2||ft>=4&&ft<7?18:24);beep(880,0.1,'sine',0.05)}}
+      if(R.me){const lb=G.lab[i];if(lb&&lb!==R.lb)toast(lb===1?'直衝滑道！':'駝峰波浪！','#9be7ff',22);R.lb=lb}
       if(ft===2)R.v+=24*dt;
+      if(ft===7&&R.v<15.5)R.v=Math.min(15.5,R.v+60*dt);
+      /* 大碗公：靠裡面的圈比較短，會比較快轉到洞口；太快會被甩向碗邊 */
+      if(ft===6){const b=G.BW[i],ro=Math.max(SLB.h+.4,Math.min(SLB.R-.5,G.RO[i]-b.d*R.phi*SLR)),sl=(slBowlH(ro+.05)-slBowlH(ro-.05))*10;R.phv+=((-b.d*(R.v*R.v/ro-SLGA*sl)*.12-R.phi*3)/SLR+(ctl||0))*dt;R.phv*=Math.exp(-2.2*dt);R.phi=Math.max(-1,Math.min(1,R.phi+R.phv*dt));if(ro>SLB.R-.6||ro<SLB.h+.5)R.phv*=.5;
+        R.v+=(1.2-.0062*R.cd*R.v*R.v)*dt;R.v=Math.max(9,Math.min(20,R.v));R.s+=R.v*dt*Math.max(.7,Math.min(1.5,G.RO[i]/ro));R.lastS=R.s;R.boost=Math.max(0,R.boost-dt);if(R.inv>0)R.inv-=dt;return}
       if(ft===5&&i%5===0&&R.bp!==i&&R.v>12){R.bp=i;launch(R,V.mul(Ub[i],2.5+R.v*.08));return}
       const sb=Sb[i],ub=Ub[i],c=Math.cos(R.phi),s=Math.sin(R.phi);
-      const aphi=(-SLGA*(c*sb[1]+s*ub[1])+R.v*R.v*K[i]*(c*V.dot(S[i],sb)+s*V.dot(S[i],ub)))/SLR;
+      const aphi=(-SLGA*(c*sb[1]+s*ub[1])+R.v*R.v*K[i]*(c*V.dot(S[i],sb)+s*V.dot(S[i],ub))-Math.max(-7,R.v*R.v*G.KV[i])*(c*V.dot(G.U[i],sb)+s*V.dot(G.U[i],ub)))/SLR;
       R.phv+=aphi*dt;if(ctl)R.phv+=ctl*dt;R.phv*=Math.exp(-1.3*dt);R.phi+=R.phv*dt;
       R.v+=(-14*T[i][1]-.0062*R.cd*R.v*R.v*(i>N-40?3:1)-.25)*dt;R.v=Math.max(3,R.v);R.boost=Math.max(0,R.boost-dt);
       R.s+=R.v*dt/SL[i];R.lastS=R.s;
       if(R.inv>0){R.phi=Math.max(-1.2,Math.min(1.2,R.phi));R.inv-=dt}
-      if(ft===1){if(Math.abs(R.phi)>2.75){R.phi=Math.sign(R.phi)*2.75;R.phv*=-.4}}else if(Math.abs(R.phi)>G.PH[i])launch(R);}
+      if(ft===7)R.phi=Math.max(-1.1,Math.min(1.1,R.phi));if(ft===1){if(Math.abs(R.phi)>2.75){R.phi=Math.sign(R.phi)*2.75;R.phv*=-.4}}else if(Math.abs(R.phi)>G.PH[i])launch(R);}
     function fly(R,dt,acc){const A=R.air;A.t+=dt;if(acc){A.v[0]+=acc[0]*dt;A.v[2]+=acc[2]*dt}A.v[1]-=SLG*dt;A.v=V.mul(A.v,Math.exp(-.05*dt));if(A.slow){const q=Math.exp(-.35*dt);A.v[0]*=q;A.v[2]*=q}A.p=V.add(A.p,V.mul(A.v,dt));R.spin+=dt;
-      if(A.t>.12){const h=hit(A.p,A.v);if(h){if(h.pool)finish(R,'jump');else if(h.ground)die(R);else land(R,h)}}
+      if(A.t>.12){const h=hit(A.p,A.v,A.hole);if(h){if(h.pool)finish(R,'jump');else if(h.ground)die(R);else land(R,h)}}
       if(R.air&&(A.t>9||A.p[1]<-2))die(R)}
     /* 預測落點（不再操控的話） */
-    function predict(){const A=me.air,q=A.slow?Math.exp(-.35*.05):1;let p=A.p.slice(),v=A.v.slice();for(let k=0;k<150;k++){v[1]-=SLG*.05;v[0]*=q;v[2]*=q;p=V.add(p,V.mul(v,.05));if(k>1){const h=hit(p,v);if(h)return{p,h}}}return null}
+    function predict(){const A=me.air,q=A.slow?Math.exp(-.35*.05):1;let p=A.p.slice(),v=A.v.slice();for(let k=0;k<150;k++){v[1]-=SLG*.05;v[0]*=q;v[2]*=q;p=V.add(p,V.mul(v,.05));if(k>1){const h=hit(p,v,A.hole);if(h)return{p,h}}}return null}
     /* 機器人 */
     const br=rng(n*53+11);
     function botStep(R,dt){
@@ -230,14 +311,19 @@ const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'3D �
         if(me.me){beep(260,0.12,'square',0.05);if(pw>1.6){toast(`撞！${b.nm}`,'#ff9fd2',18);b.knock=1}else if(b.tier===2)toast(`${b.nm}太重了，加速時再撞`,'#ff8fa3',16)}}
       else{if(ds>0){me.v=Math.max(3,me.v-2.5);b.v+=2.5;toast('從後面撞只會幫他加速','#ffcf8a',15)}else{me.v+=2.5;b.v=Math.max(3,b.v-2.5)}beep(300,0.08)}}}
     /* 鏡頭 */
-    let eye=[95,P[0][1],0],look=[0,P[0][1]*.4,0],upv=[0,1,0],VP=M.id(),fov=1.05;
+    let eye=[G.view.x+95,P[0][1],G.view.z],look=[0,P[0][1]*.4,0],upv=[0,1,0],VP=M.id(),fov=1.5;
     function camera(dt){let e,l,u=[0,1,0];
-      if(t<2.4&&!me.dead){const a=Math.atan2(P[0][2],P[0][0])-.9+t*.25,top=P[0][1];e=[Math.cos(a)*95,top*.85+18,Math.sin(a)*95];l=[0,top*.42,0]}
+      if(t<2.4&&!me.dead){const w=G.view,a=Math.atan2(P[0][2]-w.z,P[0][0]-w.x)-1.9+t*.25,d=Math.min(150,Math.max(w.r*1.9,w.top*.9)+10);e=[w.x+Math.cos(a)*d,w.top*.8+16,w.z+Math.sin(a)*d];l=[w.x,w.top*.44,w.z]}
       else if(me.air&&me.air.t>0||me.dead){const A=me.air||{p:me.deadP||eye,v:[0,0,0]},h0=V.nrm([A.v[0]||1e-3,0,A.v[2]||1e-3]);camD=camD?V.nrm(V.add(camD,V.mul(V.sub(h0,camD),Math.min(1,dt*2)))):h0;const hv=camD;e=V.add(V.sub(A.p,V.mul(hv,8)),[0,4.5,0]);l=V.add(A.p,V.add(V.mul(hv,4),[0,-2.2,0]))}
+      else if(G.FT[gfrom(me)]===7){/* 大迴圈改從側後方看，才看得出整個人翻了一圈 */let i=gfrom(me),j=i;while(G.FT[i-1]===7)i--;while(G.FT[j+1]===7)j++;const a=at(me.s,0).p,c=V.mul(V.add(P[i],P[j]),.5),h=V.nrm([T[i][0],0,T[i][2]]),sd=V.dot(V.sub(P[j],P[i]),S[i])>0?-1:1;e=V.add(V.add(c,V.mul(h,-12)),V.add(V.mul(S[i],sd*11),[0,8.5,0]));l=V.add(V.mul(V.add(c,[0,6,0]),.55),V.mul(a,.45))}
+      else if(G.FT[gfrom(me)]===6){const i=gfrom(me),a=at(me.s,me.phi),b=G.BW[i],c=[b.x-a.p[0],0,b.z-a.p[2]];e=V.add(V.sub(a.p,V.mul(a.t,7.5)),V.add([0,6.4,0],V.mul(c,-.12)));l=V.add(a.p,V.add(V.mul(a.t,5),V.add(V.mul(c,.35),[0,-1.5,0])))}
       else if(G.FT[gfrom(me)]===1){const i=gfrom(me),a=at(me.s,0);e=V.add(V.sub(a.p,V.mul(T[i],5)),V.mul(Ub[i],SLR*1.2));l=V.add(a.p,V.add(V.mul(T[i],7),V.mul(Ub[i],.7)));u=Ub[i]}
-      else{const i=gfrom(me),a=at(me.s,me.phi*.4);e=V.add(V.sub(a.p,V.mul(T[i],9)),V.add([0,5.6,0],V.mul(Ub[i],.6)));l=V.add(a.p,V.add(V.mul(T[i],9),[0,-2.6,0]));u=V.nrm(V.add([0,1,0],V.mul(Sb[i],-Math.sin(G.B[i])*.5)))}
+      else{const i=gfrom(me),a=at(me.s,me.phi*.4);e=V.add(V.sub(a.p,V.mul(T[i],9)),V.add([0,5.6,0],V.mul(Ub[i],.6)));l=V.add(a.p,V.add(V.mul(T[i],9),[0,-2.6,0]));
+        /* 急彎時鏡頭沿著滑道跟在後面，不然會跑到牆外被擋住 */
+        let ok=i>10&&i<N-10;for(let k=i-9;ok&&k<=i+9;k++)if(gap[k]||G.FT[k]===6||G.FT[k]===7)ok=false;if(ok){const w=Math.min(1,Math.abs(K[i])*14),b=at(me.s-8.5,me.phi*.2),f=at(me.s+8.5,0);e=V.add(V.mul(e,1-w),V.mul(V.add(b.p,V.add([0,6.2,0],V.mul(Ub[i],.5))),w));l=V.add(V.mul(l,1-w*.7),V.mul(V.add(f.p,[0,-1.2,0]),w*.7))}
+        u=V.nrm(V.add([0,1,0],V.mul(Sb[i],-Math.sin(G.B[i])*.5)))}
       if(!me.air)camD=null;const k=t<2.4?1:Math.min(1,dt*(t<3.4?2.2:me.air?2.6:5.5));eye=V.add(eye,V.mul(V.sub(e,eye),k));look=V.add(look,V.mul(V.sub(l,look),Math.min(1,dt*(me.air?4.5:7))));upv=V.nrm(V.add(upv,V.mul(V.sub(u,upv),k)));
-      fov+=((me.boost>0||me.v>24?1.22:1.05)-fov)*Math.min(1,dt*3);
+      fov+=((t<2.4?1.5:me.boost>0||me.v>24?1.22:1.05)-fov)*Math.min(1,dt*3);
       const f=V.nrm(V.sub(look,eye)),s=V.nrm(V.cross(f,upv)),uu=V.cross(s,f),Vm=M.id();
       Vm[0]=s[0];Vm[4]=s[1];Vm[8]=s[2];Vm[1]=uu[0];Vm[5]=uu[1];Vm[9]=uu[2];Vm[2]=-f[0];Vm[6]=-f[1];Vm[10]=-f[2];Vm[12]=-V.dot(s,eye);Vm[13]=-V.dot(uu,eye);Vm[14]=V.dot(f,eye);
       VP=M.mul(M.P(fov,W/H,.3,700),Vm);return{s,f}}
@@ -284,7 +370,7 @@ const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'3D �
     function update(dt){t+=dt;
         if(t>3){
           const ctl=steer;steer=0;
-          if(me.dead===2){respawnT-=dt;if(respawnT<=0){me.dead=0;me.s=Math.max(1,me.lastS-6);me.phi=0;me.phv=0;me.v=6;me.inv=2;toast('重新出發！','#9be7ff',22)}}
+          if(me.dead===2){respawnT-=dt;if(respawnT<=0){me.dead=0;me.s=Math.max(1,G.land(Math.max(1,Math.floor(me.lastS-6))));me.pi=undefined;me.phi=0;me.phv=0;me.v=6;me.inv=2;toast('重新出發！','#9be7ff',22)}}
           else if(me.dead===1){endT-=dt;if(endT<=0&&!done){done=true;ui.lose('摔落地面','飛出去之前看一下落點圈：黃色是捷徑、紅色是地面。')}}
           else if(!me.fin){if(me.air){const r=camS,hv=V.nrm([r[0],0,r[2]]);fly(me,dt,null);if(me.air){me.air.v[0]+=hv[0]*ctl*.05;me.air.v[2]+=hv[2]*ctl*.05}}else{me.phi+=ctl*.0105;if(ctl)me.phv+=(ctl*.0105/dt-me.phv)*.18;ride(me,dt,0)}}
           for(const b of bots)if(!b.dead&&!b.fin)botStep(b,dt);
