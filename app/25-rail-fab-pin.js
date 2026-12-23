@@ -305,7 +305,7 @@ function pnGen(n){const r=rng(n*5113+41);
 const pin={id:'pin',wing:'clockwork',name:'拔銷落珠',color:'#ff5a8a',
   desc:'點一下黃銅銷子就會把它拔出來，上面擋住的珠子會掉下去。要讓足夠的彩色珠掉進最下面的杯子才過關。灰色珠直接掉下去不算，要先讓彩色珠砸在它身上把它染色。黑色炸彈一碰到珠子就會點燃，炸掉旁邊的珠子；在杯子附近爆炸會把杯子炸破。外側有側門的格子，可以先拔側門把炸彈倒出去。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1a1428"/><path d="M14 12V40M62 12V40M38 12V40" stroke="#6a5a8a" stroke-width="4"/><circle cx="21" cy="30" r="4" fill="#ff5a8a"/><circle cx="29" cy="30" r="4" fill="#ff5a8a"/><circle cx="25" cy="23" r="4" fill="#ff5a8a"/><circle cx="46" cy="30" r="4" fill="#a8b0bc"/><circle cx="54" cy="30" r="4" fill="#a8b0bc"/><rect x="12" y="36" width="30" height="5" rx="2.5" fill="#ffd27a" stroke="#6a3a08" stroke-width="1.5"/><circle cx="12" cy="38.5" r="4.5" fill="none" stroke="#ffd27a" stroke-width="2.5"/><path d="M26 50H50V64H26Z" fill="none" stroke="#e8f0ff" stroke-width="3"/>',
-  start(n,el,ui){
+  start(n,el,ui){const X9={};
     const L=pnGen(n),r=rng(n*77+5),{k,rowsN,w,types,col}=L,R=8,BR=12,WR=4;
     const segs=[],pins=[],balls=[];let ended=false,hints=0,settle=0,hold=0,lost=0,booms=[],quake=0,pulls=0,tgt=0,lastAct=0,hl=-1;
     const S=(x1,y1,x2,y2)=>segs.push([x1,y1,x2,y2]);
@@ -368,7 +368,7 @@ const pin={id:'pin',wing:'clockwork',name:'拔銷落珠',color:'#ff5a8a',
         if(!ended&&alive()<tgt&&settle>.4){ended=true;A.end(ui,false,0,`剩下的珠子不夠 ${tgt} 顆了`,'珠子不夠')}
         if(!ended&&settle>1.2&&pulls&&!balls.some(b=>b.fuse)&&!pins.some((p,i)=>!p.pulled)&&c<tgt){ended=true;A.end(ui,false,0,`杯子裡只有 ${c} 顆彩珠`,'差一點')}
         ui.tip(n===0?'點黃銅銷子把它拔掉':`杯子 ${c} / ${tgt}・灰珠要先碰彩珠才算`)},
-      draw(c){const q=quake?(Math.random()-.5)*quake*24:0;c.save();c.translate(q,q*.6);D.rr(c,0,0,400,640,0,'#171226');
+      draw(c){if(GX9.on()){GX9.pin(c,A,{x:X9,qk:quake,segs,pins,balls,booms,hl,cc:inCup(),tgt,col});return}const q=quake?(Math.random()-.5)*quake*24:0;c.save();c.translate(q,q*.6);D.rr(c,0,0,400,640,0,'#171226');
         /* 杯子 */
         c.fillStyle='#ffffff10';c.fillRect(126,540,148,82);
         const cc=inCup();c.fillStyle=col+'33';c.fillRect(126,622-Math.min(82,cc/tgt*82),148,Math.min(82,cc/tgt*82));

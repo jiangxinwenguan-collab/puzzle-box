@@ -18,7 +18,7 @@ function pxGen(n){const B=n<10?10:n<30?12:n<70?14:n<140?16:n<220?18:20,K=n<10?2:
 const pixshot={id:'pixshot',wing:'alchemy',cat:'act',name:'晶彈射色',color:'#ff6f91',
   desc:'上面是一幅晶石像素畫，四周繞著一條輸送帶。點下方隊伍最前面的晶靈，它會跳上輸送帶繞一圈，經過時自動朝「正前方第一顆、而且同顏色」的晶石發射，頭上的數字是剩下的彈藥。繞完一圈還有彈藥的晶靈會停到候補格，點它可以再出發。把整幅畫打光就過關；候補格 5 格都滿了還有晶靈回來就失敗。輸送帶上最多同時 5 隻。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1a1030"/><rect x="14" y="14" width="48" height="48" rx="6" fill="none" stroke="#4a3a6a" stroke-width="6"/><g><rect x="26" y="24" width="8" height="8" fill="#ff6f91"/><rect x="34" y="24" width="8" height="8" fill="#ff6f91"/><rect x="42" y="24" width="8" height="8" fill="#ffd166"/><rect x="26" y="32" width="8" height="8" fill="#4cc9f0"/><rect x="34" y="32" width="8" height="8" fill="#ff6f91"/><rect x="42" y="32" width="8" height="8" fill="#ffd166"/><rect x="34" y="40" width="8" height="8" fill="#4cc9f0"/></g><circle cx="38" cy="60" r="7" fill="#ff6f91" stroke="#fff" stroke-width="2"/><path d="M38 52V46" stroke="#fff" stroke-width="2.5"/>',
-  start(n,el,ui){
+  start(n,el,ui){const X9={};
     const G=pxGen(n),{B}=G,pix=G.pix.slice(),cols=G.cols.map(c=>c.slice()),BW=240,cs=BW/B,bx=200-BW/2,by=84,M=24,x0=bx-M,y0=by-M,x1=bx+BW+M,y1=by+BW+M,SIDE=x1-x0,PER=SIDE*4,V=250,CAP=5,NS=5;
     const belt=[],slots=new Array(NS).fill(null),shots=[],pend=new Set(),total=pix.filter(v=>v>=0).length;let left=total,maxSlot=0,hints=0,ended=false,flash=0,hl=null,launched=0;
     const posOf=d=>{d=Math.max(0,d);if(d<SIDE)return[x0+d,y1,0];d-=SIDE;if(d<SIDE)return[x1,y1-d,1];d-=SIDE;if(d<SIDE)return[x1-d,y0,2];d-=SIDE;return[x0,y0+Math.min(SIDE,d),3]};
@@ -39,7 +39,7 @@ const pixshot={id:'pixshot',wing:'alchemy',cat:'act',name:'晶彈射色',color:'
             if(left<=0&&!ended){ended=true;JOY.pop('像素畫打光了！','#ff6f91');A.end(ui,true,maxSlot<=2&&hints<3?3:2,`出動 ${launched} 次晶靈`)}}
           else{b.x+=dx/dd*st;b.y+=dy/dd*st}}
         ui.tip(n===0?'點最下面的晶靈出發，牠會打掉同顏色的晶石':`剩 ${left} / ${total} 顆晶石`)},
-      draw(c){const g=c.createLinearGradient(0,0,0,640);g.addColorStop(0,'#1d1440');g.addColorStop(1,'#0c0a1e');c.fillStyle=g;c.fillRect(0,-200,400,900);
+      draw(c){if(GX9.on()){GX9.pix(c,A,{x:X9,B,bx,by,cs,x0,y0,SIDE,pix,PXC,V,pos:posOf,pend,belt,shots,slots,SX,SY,cols,CX,hl});return}const g=c.createLinearGradient(0,0,0,640);g.addColorStop(0,'#1d1440');g.addColorStop(1,'#0c0a1e');c.fillStyle=g;c.fillRect(0,-200,400,900);
         c.lineWidth=30;c.strokeStyle='#2a2050';c.lineJoin='round';c.strokeRect(x0,y0,SIDE,SIDE);c.lineWidth=2;c.setLineDash([10,12]);c.lineDashOffset=-(A.t*V)%22;c.strokeStyle='#ffd98a55';c.strokeRect(x0,y0,SIDE,SIDE);c.setLineDash([]);
         c.fillStyle='#0b0820';c.fillRect(bx-4,by-4,BW+8,BW+8);
         for(let i=0;i<B*B;i++){const v=pix[i];if(v<0)continue;const x=bx+(i%B)*cs,y=by+((i/B)|0)*cs;c.fillStyle=pend.has(i)?'#fff':PXC[v];c.fillRect(x+.5,y+.5,cs-1,cs-1);c.fillStyle='#ffffff44';c.fillRect(x+.5,y+.5,cs-1,Math.max(1.5,cs*.18));c.fillStyle='#00000030';c.fillRect(x+.5,y+cs*.78,cs-1,cs*.2)}
@@ -69,7 +69,7 @@ const SDP=[[[0,0],[1,0],[2,0],[3,0]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0
 const sand={id:'sand',wing:'alchemy',cat:'act',name:'色砂流',color:'#ffd166',
   desc:'彩色方塊一落地就會散成沙子往下流。同一種顏色的沙只要從左邊牆壁一路連到右邊牆壁，整片就會消掉。左右拖動移動方塊、點一下旋轉、往下快速一滑直接落下。消除到目標次數就過關，沙子堆到最上面就失敗。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1a1030"/><path d="M12 64V48Q22 40 32 46T52 44T64 40V64Z" fill="#ffd166"/><path d="M12 64V56Q26 52 38 56T64 54V64Z" fill="#4cc9f0"/><g fill="#ff6f91"><rect x="30" y="14" width="8" height="8"/><rect x="38" y="14" width="8" height="8"/><rect x="38" y="22" width="8" height="8"/><rect x="46" y="22" width="8" height="8"/></g><g fill="#ff6f91"><circle cx="34" cy="38" r="1.5"/><circle cx="40" cy="34" r="1.5"/><circle cx="44" cy="40" r="1.5"/></g>',
-  start(n,el,ui){
+  start(n,el,ui){const X9={};
     const GW=60,GH=96,GS=5,CL=6,FX0=50,FY0=118,K=n<10?3:n<60?4:5,GOAL=Math.min(18,3+Math.floor(n/15)),SPD=14+Math.min(30,n*.12),r=rng(n*1213+7);
     const col=new Uint8Array(GW*GH),shd=new Uint8Array(GW*GH),fl=new Uint8Array(GW*GH);let clears=0,ended=false,flashT=0,ckT=0,maxFill=0,gone=0,pc=null,nxt=null;
     const RGB=SDC.map(h=>{const v=parseInt(h.slice(1),16),b=[v>>16,v>>8&255,v&255];return[0,1,2,3].map(s=>b.map(c=>Math.max(0,Math.min(255,Math.round(c*(.78+s*.09))))))});
@@ -93,7 +93,7 @@ const sand={id:'sand',wing:'alchemy',cat:'act',name:'色砂流',color:'#ffd166',
         if(!flashT&&(ckT-=dt)<=0){ckT=.12;if(findClear()){flashT=.35;beep(660,.08)}}
         let top=GH;for(let i=0;i<GW*GH;i++)if(col[i]){top=(i/GW)|0;break}maxFill=Math.max(maxFill,(GH-top)/GH);
         ui.tip(n===0?'左右拖動移動、點一下旋轉；同色沙從左牆連到右牆就消除':`消除 ${clears} / ${GOAL}`)},
-      draw(c){const g=c.createLinearGradient(0,0,0,640);g.addColorStop(0,'#2a1a3a');g.addColorStop(1,'#120a1e');c.fillStyle=g;c.fillRect(0,-200,400,900);
+      draw(c){if(GX9.on()){let gy=0;if(pc){gy=Math.floor(pc.py);while(!coll(pc.cells,pc.px,gy+1))gy++}GX9.sand(c,A,{x:X9,GW,GH,GS,CL,FX0,FY0,col,shd,fl,SDC,pc:pc&&{cells:pc.cells,c:pc.c,px:pc.px,py:Math.floor(pc.py)},gy,nxt,clears,GOAL});return}const g=c.createLinearGradient(0,0,0,640);g.addColorStop(0,'#2a1a3a');g.addColorStop(1,'#120a1e');c.fillStyle=g;c.fillRect(0,-200,400,900);
         c.fillStyle='#4a2e1a';c.beginPath();c.roundRect(FX0-10,FY0-10,GW*GS+20,GH*GS+20,14);c.fill();c.fillStyle='#0d0818';c.fillRect(FX0,FY0,GW*GS,GH*GS);
         c.strokeStyle='#ff6f6155';c.setLineDash([6,6]);c.beginPath();c.moveTo(FX0,FY0+12);c.lineTo(FX0+GW*GS,FY0+12);c.stroke();c.setLineDash([]);
         const d=img.data;for(let i=0;i<GW*GH;i++){const v=col[i],o=i*4;if(!v){d[o+3]=0;continue}const rgb=fl[i]&&(A.t*12|0)%2?[255,255,255]:RGB[v-1][shd[i]];d[o]=rgb[0];d[o+1]=rgb[1];d[o+2]=rgb[2];d[o+3]=255}

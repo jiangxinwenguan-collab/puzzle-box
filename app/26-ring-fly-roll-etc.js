@@ -47,9 +47,9 @@ const ring={id:'ring',wing:'clockwork',name:'轉盤歸位',color:'#b388ff',
     svg.addEventListener('pointermove',e=>{if(!drag)return;const p=svgPt(svg,e),[cx,cy]=cs[drag.ri],a=Math.atan2(p.y-cy,p.x-cx);let da=a-drag.a;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;drag.a=a;drag.acc+=da;
       const st=2*Math.PI/M;while(drag.acc>st*.6){drag.acc-=st;turn(drag.ri,1,true)}while(drag.acc<-st*.6){drag.acc+=st;turn(drag.ri,-1,true)}});
     const up=()=>{drag=null};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
-    draw();
+    draw();const X3=GX6.ring(el,svg,()=>({nodes,rings,cs,R,M,col,tcol,tok,kAng,won,drag:drag?drag.ri:-1}));
     const back=()=>{const t=stack[stack.length-1];if(!t)return false;turn(t[0],-t[1],false);return true};
-    return{
+    return{destroy(){X3&&X3.destroy()},
       undo(){if(won||!moves)return;back();moves--;draw()},
       hint(){if(won)return;hints++;let k=0;while(k<2&&!won&&back())k++;JOY.pop('倒轉兩格','#b388ff')},
       gift(){if(won)return'';let k=0;while(k<6&&!won&&back())k++;return`自動轉回 ${k} 格`},
@@ -213,9 +213,9 @@ const roll={id:'roll',wing:'clockwork',name:'滾珠鋪路',color:'#ffd27a',
       let pickE=E[0];if(Math.hypot(dx,dy)>12){const d=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);pickE=E.find(q=>q[0]===d)||null;if(!pickE)return}
       slide(d0.j,pickE[1],true)};
     svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',()=>dn=null);
-    draw();
+    draw();const X3=GX6.track(el,svg,()=>{const q=gB.querySelector('circle'),tr=roTrace(N,T);return{N,T,path:tr?tr.path:[],ball:q?[+q.getAttribute('cx'),+q.getAttribute('cy')]:null}});
     const back=()=>{const t=stack[stack.length-1];if(!t)return false;slide(t[1],t[0],false);return true};
-    return{
+    return{destroy(){X3&&X3.destroy()},
       undo(){if(won||!umoves.length)return;const [j,e]=umoves.pop();if(T[e]&&!T[j]){T[j]=T[e];T[e]=null;const t=stack[stack.length-1];if(t&&t[0]===j&&t[1]===e)stack.pop();else stack.push([e,j]);beep(380);draw()}},
       hint(){if(won)return;hints++;let k=0;while(k<2&&!won&&back())k++;},
       gift(){if(won)return'';let k=0;while(k<5&&!won&&back())k++;return`自動推好 ${k} 塊`},
@@ -351,7 +351,7 @@ GAMES.push(bot);GAMES.push(rail);GAMES.push(fab);GAMES.push(pin);GAMES.push(ring
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);GAMES.push(brawl);window.__BRX={brLoad,brSave,brLvCost,BRF,BRSTAR,brSlots,brPow,BRMAP,brFoes};
 home();
 function toastR(t){let d=$('toastr');if(!d){d=document.createElement('div');d.id='toastr';d.style.cssText='position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:80;padding:10px 16px;border-radius:999px;background:#172640;color:#e8f0ff;box-shadow:0 4px 16px #0008;font-size:14px';document.body.appendChild(d)}d.textContent=t;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>d.style.display='none',2500)}
-const APP_VER='v116';
+const APP_VER='v117';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;

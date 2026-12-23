@@ -251,8 +251,8 @@ const archery={id:'archery',cat:'act',name:'射箭對決',color:'#8ac926',desc:'
           c.drawImage(im,x-50,top,100,700-top)};
         cliff(P.x,P.y);cliff(Q.x,Q.y);
         const man=(t,col,face,ang,pull)=>{const x=t.x,y=t.y;
-          FIG(c,x,y+21,60,face>0?'ME':LK.archerR,{pose:pull>0?'cast':'idle',face,flash:col==='#ffffff',hold:0});
-          c.save();c.translate(x+face*5,y-14);c.rotate(ang);c.beginPath();c.arc(0,0,17,-1.25,1.25);c.lineWidth=4;c.strokeStyle='#8a5a3a';c.stroke();const sx=Math.cos(1.25)*17;D.ln(c,sx,-Math.sin(1.25)*17,-pull,0,1.2,'#fff');D.ln(c,sx,Math.sin(1.25)*17,-pull,0,1.2,'#fff');
+          FIG(c,x,y+21,60,face>0?'ME':LK.archerR,{pose:face>0?(pull>0?'bow2':'bow'):pull>0?'cast':'idle',face,flash:col==='#ffffff',hold:0});
+          c.save();if(face>0)c.translate(x+17,y-22);else c.translate(x-5,y-14);c.rotate(ang);c.beginPath();c.arc(0,0,17,-1.25,1.25);c.lineWidth=4;c.strokeStyle='#8a5a3a';c.stroke();const sx=Math.cos(1.25)*17;D.ln(c,sx,-Math.sin(1.25)*17,-pull,0,1.2,'#fff');D.ln(c,sx,Math.sin(1.25)*17,-pull,0,1.2,'#fff');
           if(pull>0){D.ln(c,-pull,0,20,0,2,'#c9a26a');SP.poly(c,[[24,0],[18,-3],[18,3]],'#e8f1ff')}c.restore()};
         let pa=-.35,pp=0;if(turn==='me'&&!ar&&A.ptr.down){const dx=A.ptr.x-A.ptr.sx,dy=A.ptr.y-A.ptr.sy;if(hyp(dx,dy)>10){pa=Math.atan2(-dy,-dx);pp=Math.min(hyp(dx,dy),160)/160*10}}
         const mn=(t,col,f,a,p,sd)=>{c.save();c.translate(rec[sd],0);if(flw===sd&&flT>0){c.translate((Math.random()-.5)*5,0);man(t,col,f,a,p);c.globalAlpha=Math.min(1,flT*8);c.globalCompositeOperation='lighter';man(t,'#ffffff',f,a,p);}else man(t,col,f,a,p);c.restore();

@@ -18,10 +18,18 @@ const wr = (f, s) => fs.writeFileSync(path.join(ROOT, f), s);
 const h = buf => crypto.createHash('sha256').update(buf).digest('hex').slice(0, 12);
 /* 除了 app/*.js 之外也要離線快取的檔案（index.html 一定要第一個） */
 const STATIC = ['index.html', 'net.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+/* 首頁預覽圖：poster/<遊戲id>.webp，清單寫進 app/19a-posters.js */
+const POSTER_JS = 'app/19a-posters.js';
+const posters = () => fs.existsSync(path.join(ROOT, 'poster')) ? fs.readdirSync(path.join(ROOT, 'poster')).filter(f => f.endsWith('.webp')).sort() : [];
 const LOADER_OPEN = '<script id="apploader">', MAIN_OPEN = '<script>\n';
 
 function appFiles() {
   return fs.readdirSync(path.join(ROOT, 'app')).filter(f => f.endsWith('.js')).sort().map(f => 'app/' + f);
+}
+
+/* 整套華服：cos/編號-名字.js，遊戲裡穿到、看到才下載（sw.js 照樣先存好，離線也能用） */
+function cosFiles() {
+  return fs.readdirSync(path.join(ROOT, 'cos')).filter(f => /^\d+-.*\.js$/.test(f)).sort().map(f => [parseInt(f, 10), 'cos/' + f]);
 }
 
 function loaderScript(list) {
@@ -29,6 +37,7 @@ function loaderScript(list) {
   return `${LOADER_OPEN}
 /* APP_FILES：由 node tools/build.js 自動產生，不要手改 */
 const APP_FILES=${JSON.stringify(list)};
+window.COS_FILES=${JSON.stringify(Object.fromEntries(cosFiles().map(([n, f]) => [n, [f, h(rd(f))]])))};
 (()=>{const s0=document.currentScript;
 const get=([f,v])=>fetch(f+'?h='+v).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.text()});
 const fail=e=>{console.error(e);const d=document.createElement('div');d.style.cssText='position:fixed;inset:auto 16px 40px;z-index:99999;padding:14px;border-radius:14px;background:#172640;color:#e8f0ff;font:16px/1.5 -apple-system,sans-serif;text-align:center';d.innerHTML='遊戲檔案沒有載入完整。<br>請連上網路後重新開啟。<br><button style="margin-top:8px;padding:8px 18px;border:0;border-radius:999px;background:#2f6fe0;color:#fff;font:inherit" onclick="location.reload()">重新載入</button>';document.body.appendChild(d)};
@@ -40,6 +49,12 @@ Promise.all(APP_FILES.filter(x=>x[0]!=='net.js').map(get)).then(parts=>{
 }
 
 function build(check) {
+  const pics = posters().map(f => [f, h(rd('poster/' + f))]);
+  const pj = rd(POSTER_JS).toString().replace(/\/\*POSTERS\*\/[\s\S]*?\/\*POSTERS_END\*\//, '/*POSTERS*/const POSTERS=' + JSON.stringify(Object.fromEntries(pics.map(([f, v]) => [f.slice(0, -5), v]))) + ';/*POSTERS_END*/');
+  if (pj !== rd(POSTER_JS).toString()) {
+    if (check) { console.error('預覽圖清單不是最新的：請執行 node tools/build.js 後再提交'); process.exit(1); }
+    wr(POSTER_JS, pj);
+  }
   const list = appFiles().map(f => [f, h(rd(f))]);
   list.push(['net.js', h(rd('net.js'))]);
   let html = rd('index.html').toString();
@@ -49,6 +64,8 @@ function build(check) {
   const files = {};
   for (const f of STATIC) files[f] = f === 'index.html' ? h(Buffer.from(html)) : h(rd(f));
   for (const [f, v] of list) if (f.startsWith('app/')) files[f] = v;
+  for (const [f, v] of pics) files['poster/' + f] = v;
+  for (const [, f] of cosFiles()) files[f] = h(rd(f));
   let sw = rd('sw.js').toString();
   sw = sw.replace(/\/\*FILES\*\/[\s\S]*?\/\*FILES_END\*\//, '/*FILES*/const FILES=' + JSON.stringify(files, null, 0).replace(/,"/g, ',\n "') + ';/*FILES_END*/');
   if (check) {
@@ -64,7 +81,8 @@ function bundle(out) {
   let html = rd('index.html').toString();
   const a = html.indexOf(LOADER_OPEN), b = html.indexOf('</script>', a) + 9;
   const code = appFiles().map(f => rd(f).toString()).join('');
-  html = html.slice(0, a) + MAIN_OPEN + code + '</script>\n<script src="net.js"></script>' + html.slice(b);
+  const cos = 'window.COS_FILES=' + JSON.stringify(Object.fromEntries(cosFiles().map(([n, f]) => [n, { src: rd(f).toString() }]))).replace(/<\//g, '<\\/') + ';\n';
+  html = html.slice(0, a) + MAIN_OPEN + cos + code + '</script>\n<script src="net.js"></script>' + html.slice(b);
   fs.writeFileSync(out, html);
   console.log('已輸出單檔', out);
 }

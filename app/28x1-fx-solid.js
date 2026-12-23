@@ -32,7 +32,7 @@ vec3 env(vec3 d){${o.flat?`float u=d.z;vec3 c=mix(GC,SK,S(-.2,1.,u));c+=LC*.9*S(
   c+=LC*2.1*S(.80,.90,dot(d,vec3(-.4767,.6992,.5328)));c+=RC*1.1*S(.90,.955,dot(d,vec3(.8885,.2345,.3943)));
   c+=SK*.6*S(.10,.02,abs(d.y+.30))*step(0.,d.z);return c;`}}
 void main(){
-  vec2 u=v*${(o.ext||1.1).toFixed(3)}${o.cy?`+vec2(0.,${o.cy.toFixed(3)})`:''};float ti=${(o.tilt||0).toFixed(3)};vec3 rd=vec3(0.,-sin(ti),-cos(ti)),up=vec3(0.,cos(ti),-sin(ti));vec3 ro=vec3(u.x,0.,0.)+up*u.y-rd*3.2;
+  vec2 u=v*${(o.ext||1.1).toFixed(3)}${o.ax?`*vec2(${o.ax.toFixed(4)},1.)`:''}${o.cy?`+vec2(0.,${o.cy.toFixed(3)})`:''};float ti=${(o.tilt||0).toFixed(3)};vec3 rd=vec3(0.,-sin(ti),-cos(ti)),up=vec3(0.,cos(ti),-sin(ti));vec3 ro=vec3(u.x,0.,0.)+up*u.y-rd*3.2;
   float d=0.,id=0.,cov=9.;bool hit=false;
   for(int i=0;i<${o.steps||96};i++){vec2 h=map(ro+rd*d);if(h.x<.0022){hit=true;id=h.y;break;}cov=min(cov,h.x);d+=h.x*${(o.k||.85).toFixed(2)};if(d>6.4)break;}
   if(!hit){gl_FragColor=vec4(0.);return;}
@@ -65,6 +65,8 @@ void main(){
     if(!s){const L0=lt(o.light),C=BAKE.rgb(o.C||'#ffffff'),C2=BAKE.rgb(o.C2||o.C||'#ffffff'),f=src(map,mat,o);
       s=BAKE.strip(n,px,(i,w)=>BAKE.run('sd|'+key,f,w,w,Object.assign({C,C2,t:i/n*Math.PI*2,A:0,L:1},L0,o.u?o.u(i,n):null)));AT.set(id,s)}
     return s}
+  /* 一整張正面取景的立體場景（w×h，畫質倍率 q）；沒碰到東西的地方是透明 */
+  function pic(key,map,mat,w,h,o,q){const W=Math.round(w*q),H=Math.round(h*q),ax=w/h,s=BAKE.run('pc|'+key+ax.toFixed(3),src(map,mat,Object.assign({ax,ext:1},o)),W,H,Object.assign({C:[1,1,1],C2:[1,1,1],t:0,A:0,L:1},lt(o.light),o.u||{}));if(!s)return null;const c=BAKE.can(W,H);c.getContext('2d').drawImage(s,0,0);return c}
   const need=s=>{if(s.done<s.n&&!s.q){s.q=1;BAKE.QJ.push(s)}return s};
   /* 整張場景：直接寫一段 vec3 scn(vec2 p)，p 是遊戲座標（400×H），一次算好存起來 */
   const SCC2=new Map();
@@ -90,4 +92,4 @@ void main(){vec2 p=vec2((v.x*.5+.5)*400.,(.5-v.y*.5)*H);vec3 c=scn(p);c=c/(1.+c*
         c.globalAlpha=g0*p.a;if(p.k==='flash')BAKE.glow(c,p.x,p.y,p.r*(1.3-u*.3),p.c,u);else{BAKE.glow(c,p.x,p.y,p.r*2.4*(.5+u*.5),p.c,Math.min(1,u*2))}}
       c.globalAlpha=g0;c.globalCompositeOperation=o0}}}
   let OK=null;const on=()=>OK===null?(OK=BAKE.ok()):OK;
-  return{LIB,strip,need,scene,shadow,add,fx,on,lt,warm:ms=>MKX.work(ms||6)}})();
+  return{LIB,strip,need,scene,pic,shadow,add,fx,on,lt,warm:ms=>MKX.work(ms||6)}})();
