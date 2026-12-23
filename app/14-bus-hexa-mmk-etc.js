@@ -364,7 +364,7 @@ const mmk={id:'mmk',cat:'act',name:'魔物合成堡',color:'#ff7a5c',desc:'你�
         if(inR(x,y,BS)){if(G.summon()>=0)beep(620,.07);else beep(200,.06)}
         else if(inR(x,y,BR)){if(G.rageGo())beep(110,.4,'sawtooth',.08)}
       },
-      update(dt){G.step(dt);if(X){BAKE.work(5);X.update(dt,G)}flash=Math.max(0,flash-dt);shake=Math.max(0,shake-dt);if(banner&&(banner.l-=dt)<=0)banner=null;if(met>0)met-=dt;
+      update(dt){G.step(dt);if(X){MKX.work();X.update(dt,G)}flash=Math.max(0,flash-dt);shake=Math.max(0,shake-dt);if(banner&&(banner.l-=dt)<=0)banner=null;if(met>0)met-=dt;
         for(const v of G.ev){
           if(X&&fxEv(v))continue;
           if(v.k==='die'){PX.burst(v.x,v.y,'#ff9f80',8,120,2.5);PX.txt(v.x,v.y-16,v.s,'#c9b8ff',13)}
