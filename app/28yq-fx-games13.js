@@ -303,4 +303,4 @@ vec3 scn(vec2 p){float pl=floor(p.y/58.);float g=wood(vec2(p.x*.012+pl*3.7,p.y*.
       sh(c,x+d.w*cs/2+5,y+d.h*cs/2+12,d.w*cs*.6,d.h*cs*.6,.45);c.globalAlpha=.94;bDrawItem(c,d,x,y,d.w*cs,d.h*cs,{lv:drag.it?drag.it.lv:1});c.globalAlpha=1;if(drag.from==='bag'&&phase==='shop'&&!(A.ptr.y>oy-24&&A.ptr.y<oy+GH*cs+24&&A.ptr.x>ox-24&&A.ptr.x<ox+GW*cs+24))txt(c,`放開賣掉 +${sellV(drag.it)} 金`,200,oy-24,15,'#ffe27a')}
     fx.forEach(f=>{if(!f.t)return;c.globalAlpha=Math.min(1,f.l*2.5);txt(c,f.t,f.x,f.y-(.9-f.l)*40,f.z*(1+Math.max(0,f.l-.75)*2.4),f.c);c.globalAlpha=1})}
 
-  return{on,brawl,portrait,jin,serp,bmon,bhero,bitem,bregion,bagd}})();
+  return{on,shead,brawl,portrait,jin,serp,bmon,bhero,bitem,bregion,bagd}})();
