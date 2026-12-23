@@ -1,7 +1,7 @@
 /* 11 彈球爆破 */
 const blast={id:'blast',cat:'act',name:'彈球爆破',color:'#ff9fd2',desc:'左右拖動砲台，會自動往上射擊。球上的數字打到 0 會裂成兩顆小球，全部打爆就過關；被球砸到會扣一條命。第 4 關起，清完場會出現頭目巨球，打爆後裂成三顆更快的球。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><circle cx="30" cy="28" r="13" fill="#ff9fd2"/><text x="30" y="32" font-size="11" font-weight="700" text-anchor="middle" fill="#2a0f14">24</text><circle cx="54" cy="40" r="7" fill="#ffd166"/><rect x="30" y="56" width="18" height="9" rx="3" fill="#4cc9f0"/><path d="M39 52V44" stroke="#ffd166" stroke-width="3" stroke-dasharray="3 3"/>',
-  start(n,el,ui){const nE=AE(n);
+  start(n,el,ui){const XA={};const nE=AE(n);
     /* v24 工坊升級＋隕石種類（之字、治療、三裂） */const pk=k=>PK('blast',k);const LM=3+pk('lives');
     const r=rng(n*331+6);let cx=200,B=[],S=[],cd=0,lives=LM,inv=0,queue=[],laser=0,HT=[];
     const cnt=Math.min(12,1+Math.floor(nE/8)),base=6+nE*1.6;
@@ -43,7 +43,7 @@ const blast={id:'blast',cat:'act',name:'彈球爆破',color:'#ff9fd2',desc:'左�
         if(lives<=0)A.end(ui,false,0,'貼著球底下移動比較安全','砲台壞了');
         else if(!B.length&&!queue.length){if(!bossSp){bossSp=1;const h=Math.round(base*5);B.push({x:200,y:-40,vx:80,vy:0,size:5,hp:h,mhp:h,c:'#8c1a3a',boss:1,ty:''});JOY.pop('頭目巨球！','#ff4d6d','最後一顆，撐住！');beep(110,0.5,'sawtooth',0.06)}else A.end(ui,true,lives,`剩 ${lives} 條命`)}
       },
-      draw(c){
+      draw(c){if(GX10.on()){GX10.blast(c,A,{x:XA,B,S,HT,PW,laser,frz,spread,cx,inv,lives,LM,rad});return}
         D.rr(c,0,0,400,640,0,'#0f1a2b');
         S.forEach(s=>{if(laser>0){D.rr(c,s.x-5,s.y-14,10,22,5,'#ff4d6d88');D.rr(c,s.x-2.5,s.y-12,5,18,2.5,'#fff')}else{D.rr(c,s.x-3,s.y-10,6,16,3,'#ffd16666');D.rr(c,s.x-1.5,s.y-8,3,12,1.5,'#fff3b0')}});
         HT.forEach(h=>{SP.glow(c,h.x,h.y,20,'#ff9fd2',.6);SP.heart(c,h.x,h.y,12,'#ff6f61')});if(laser>0)D.tx(c,`雷射 ${Math.ceil(laser)} 秒`,378,22,15,'#ff9fd2','right');

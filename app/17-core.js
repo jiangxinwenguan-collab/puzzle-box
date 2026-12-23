@@ -331,7 +331,7 @@ const AMC={crowd:{leaf:4,mote:8},draft:{mote:10,ember:4},gears:{ember:6,mote:6},
 let AP=[];
 function ambient(c,dt){
   if(amId!==CURID){amId=CURID;AP=[];amT=0}const cfg=AMC[CURID]||{mote:10};amT+=dt;
-  c.save();c.globalAlpha=.32+.12*Math.sin(amT*.6);c.drawImage(rays(),0,0,400,640);c.restore();
+  c.save();c.globalAlpha=.32+.12*Math.sin(amT*.6);c.drawImage(rays(),0,AMY,400,640-AMY);c.restore();
   for(const k in cfg){const n=cfg[k];if(n<1){if(Math.random()<n*dt)AP.push(Object.assign(KIND[k](),{k}));continue}
     let have=0;for(const p of AP)if(p.k===k)have++;if(have<n&&Math.random()<dt*4)AP.push(Object.assign(KIND[k](),{k}))}
   c.save();

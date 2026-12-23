@@ -7,6 +7,7 @@ function setPause(v){PAUSED=!!v;const z=document.getElementById('pz');if(z)z.cla
 const QG={q:1,ema:16.7,n:0,cd:0,last:0,tick(ts,refit){const d=ts-this.last;this.last=ts;if(d>200||d<=0){this.n=0;return}this.ema+=(d-this.ema)*.08;if(this.cd>0){this.cd--;return}if(++this.n>24&&this.ema>25&&this.q>.55){this.q=Math.max(.55,this.q*(this.ema>45?.55:.8));this.cd=40;this.n=0;this.ema=16.7;refit()}},
   dpr(){const b=Math.min(2,window.devicePixelRatio||1);return Math.max(Math.min(b,1),b*this.q)}};
 function arenaH(el){const r=el.getBoundingClientRect();if(!r.width||!r.height)return 640;const sc=Math.min(r.width/400,r.height/640);let e=Math.max(0,Math.min(288,r.height/sc-641));return 640+(e<8?0:e)}
+/* 光束從畫面真正的上緣開始（畫布比 640 高時上面多一截） */let AMY=0;
 function arena(el,h){
   el.innerHTML='<canvas class="cv"></canvas>';PARTS=[];
   const cv=el.firstChild,ctx=cv.getContext('2d'),W=400,H=640;let sc=1,raf=0,last=0,alive=true;
@@ -21,7 +22,7 @@ function arena(el,h){
   cv.addEventListener('pointermove',e=>{const [x,y]=P(e);const px=A.ptr.x,py=A.ptr.y;A.ptr.x=x;A.ptr.y=y;A.ptr.down&&h.move&&h.move(x,y,x-px,y-py)});
   const u=e=>{if(!A.ptr.down)return;A.ptr.down=false;const [x,y]=P(e);h.up&&h.up(x,y,x-A.ptr.sx,y-A.ptr.sy)};
   cv.addEventListener('pointerup',u);cv.addEventListener('pointercancel',u);
-  const tick=ts=>{if(!alive)return;if(!A.done&&!PAUSED)QG.tick(ts,fit);const dt=Math.min(0.04,(ts-(last||ts))/1000);last=ts;if(!A.done&&!PAUSED){A.t+=dt;h.update(dt)}else if((A.idle=(A.idle||0)+dt)>1.2&&OVON()){raf=requestAnimationFrame(tick);return}show();PX.step(ctx,dt);raf=requestAnimationFrame(tick)};
+  const tick=ts=>{if(!alive)return;if(!A.done&&!PAUSED)QG.tick(ts,fit);const dt=Math.min(0.04,(ts-(last||ts))/1000);last=ts;if(!A.done&&!PAUSED){A.t+=dt;h.update(dt)}else if((A.idle=(A.idle||0)+dt)>1.2&&OVON()){raf=requestAnimationFrame(tick);return}show();AMY=h.tall?0:-ext;PX.step(ctx,dt);AMY=0;raf=requestAnimationFrame(tick)};
   raf=requestAnimationFrame(tick);
   A.end=(ui,ok,stars,text,title)=>{if(A.done)return;A.done=true;if(ok){[660,880,1175].forEach((f,k)=>beep(f,0.18,'sine',0.07,k*0.09));ui.win(stars,text)}else ui.lose(title||'失敗了',text)};
   return A;

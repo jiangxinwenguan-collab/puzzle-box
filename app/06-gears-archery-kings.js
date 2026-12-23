@@ -200,7 +200,7 @@ function gearAt(c,x,y,T,col,kind,a,s){const b=gearSprite(T,col,kind);c.save();c.
 /* 7 射箭對決 */
 const archery={id:'archery',cat:'act',name:'射箭對決',color:'#8ac926',desc:'開打前挑武器（弓：射得遠、矛：傷害高但飛不遠、飛斧：旋轉著飛，容易打中）和一件防具（頭盔：擋一次爆頭；盔甲：多 1 格血）。輪流出手，往後拉瞄準、放開射出，射中頭部傷害加倍，先把對手血量打光就贏。注意風向和中間的木牆。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><path d="M18 20Q34 38 18 56" fill="none" stroke="#8ac926" stroke-width="4"/><path d="M18 38H58" stroke="#dfeaf7" stroke-width="3"/><path d="M58 38L50 33V43Z" fill="#dfeaf7"/>',
-  start(n,el,ui){const nE=AE(n);
+  start(n,el,ui){const XA={};const nE=AE(n);
     const r=rng(n*503+2),grav=500,wind=n<6?0:(r()-0.5)*(40+nE*3);
     /* 對照原作 Archery Clash!：回合對射、爆頭、弓／矛／斧多種武器、頭盔與盔甲；強化：可射碎的木牆掩體 */
     const WP={'弓':{sp:720,g:500,b:1,h:2,tol:9},'矛':{sp:560,g:560,b:2,h:3,tol:9},'斧':{sp:640,g:620,b:1,h:2,tol:15}};
@@ -236,7 +236,7 @@ const archery={id:'archery',cat:'act',name:'射箭對決',color:'#8ac926',desc:'
           if(WALL&&WALL.hp>0&&Math.random()<.5)vy-=120;ar={x:Q.x,y:Q.y-20,vx,vy,who:'foe',g:G2,tol:WP[Q.w].tol,w:Q.w};turn='wait'}
         if(turn==='wait'&&!ar){turn='me';deal()}
       },
-      draw(c){
+      draw(c){if(GX10.on()){let pa=-.35,pp=0;if(turn==='me'&&!ar&&A.ptr.down){const dx=A.ptr.x-A.ptr.sx,dy=A.ptr.y-A.ptr.sy;if(hyp(dx,dy)>10){pa=Math.atan2(-dy,-dx);pp=Math.min(hyp(dx,dy),160)/160*10}}GX10.archery(c,A,{x:XA,P,Q,WALL,apple,ar,turn,wind,WP,sim,pa,pp,shk,vig,rec,flw,flT,stk,pmax,qmax,qmax0,msg,fire,magA,spl,pw,pg,fig:(x,y,h,me,pull,fl)=>FIG(c,x,y,h,me?'ME':LK.archerR,{pose:me&&P.w==='弓'?(pull>0?'bow2':'bow'):pull>0?'cast':'idle',face:me?1:-1,flash:!!fl,hold:0})});return}
         c.save();if(shk>0)c.translate((Math.random()-.5)*14*shk,(Math.random()-.5)*14*shk);
         scene(c,'archery');
         const cliff=(x,top)=>{const ck='clf'+Math.round(top);const im=spr(ck,100,700-top,(q)=>{const X=50,T=0,r=srnd(Math.round(top)+7);
@@ -288,7 +288,7 @@ const archery={id:'archery',cat:'act',name:'射箭對決',color:'#8ac926',desc:'
 /* 8 王者之路 */
 const kings={id:'kings',cat:'act',name:'王者之路',color:'#ff6f61',desc:'先選職業：戰士血厚、盜賊會爆擊、法師必殺充得快還能冰凍怪物。怪物出招前會亮起左或右的警示，往反方向滑開閃避；牠喘氣的時候點螢幕攻擊。集滿能量按「必殺」。每打倒一隻怪物挑一件戰利品，打倒這關所有怪物就過關。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><circle cx="38" cy="36" r="18" fill="#7a3d8c"/><circle cx="31" cy="32" r="4" fill="#ffd166"/><circle cx="45" cy="32" r="4" fill="#ffd166"/><path d="M14 60L30 46" stroke="#dfeaf7" stroke-width="5" stroke-linecap="round"/>',
-  start(n,el,ui){const nE=AE(n);
+  start(n,el,ui){const XA={};const nE=AE(n);
     const count=Math.min(8,1+Math.floor(nE/10)),mods=[];/* v24 工坊升級＋怪物招式 */const pk=k=>PK('kings',k);const MT={feint:'假動作：出招方向可能臨時換邊',double:'連擊：打完會馬上再來一下',rage:'暴怒：半血以下出招更快'};
     let ds=0,k=0,hp=10+pk('hp')*2,en=0,st='idle',tm=1.2,side=0,dodge=0,flash=0,shake=0,txt='';
     /* 對照原作 Path of Kings（原 Way of Kings）：閃避＋攻擊＋技能、戰士／盜賊／法師流派、打怪掉裝備 */
@@ -323,7 +323,7 @@ const kings={id:'kings',cat:'act',name:'王者之路',color:'#ff6f61',desc:'先�
           if((dodge!==-side||dodge===0)&&pk('guard')&&Math.random()<.12*pk('guard')){txt='格擋！';beep(900,0.06)}else if(dodge!==-side||dodge===0){hp-=2;shake=0.3;txt='被打中了';ds=0;combo=0;beep(120,0.2,'sine',0.07)}else{txt='閃開了！';en=Math.min(1,en+(0.2+.05*pk('charge')+(cls&&cls.k==='盜賊'?.1:0))*enB);if(++ds%3===0){en=1;JOY.pop(`完美閃避 ×${ds}`,'#ff6f61','必殺技直接充滿')}}st='idle';tm=Math.max(0.7,1.4-nE*0.01);if(m.ty==='double'&&!m.dbl){m.dbl=1;st='wind';side=Math.random()<0.5?-1:1;dodge=0;tm=m.wind*.8;txt='連擊！'}else m.dbl=0;
           if(hp<=0)A.end(ui,false,0,`打到第 ${k+1} 隻怪物`,'你倒下了')}
       },
-      draw(c){
+      draw(c){if(GX10.on()){GX10.kings(c,A,{x:XA,m:mods[Math.min(k,mods.length-1)],i:Math.min(k+1,mods.length),n:mods.length,st,tm,side,flash,shake,frz,cls,ph,hp,mhp,en,txt,MT,L:ph==='class'?CLS:loot,fig:(x,y,h)=>FIG(c,x,y,h,'ME',{pose:flash>0?'atk':frz>0?'cast':st==='wind'?'guard':'idle',face:1,key:'kh',hold:cls?(cls.k==='法師'?3:cls.k==='盜賊'?0:4):14})});return}
         const m=mods[Math.min(k,mods.length-1)],sx=shake?(Math.random()-0.5)*12:0;
         scene(c,'kings');
         c.save();c.translate(sx,0);
