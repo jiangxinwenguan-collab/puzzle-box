@@ -1,0 +1,35 @@
+/* ===== 7 深海珊瑚｜原創・傳說：珍珠鱗片上身、海浪大裙、珊瑚枝冠 ===== */
+({n:'深海珊瑚',leg:1,ds:.4,st:.6,out:12,sh:'leat',shc:'#ffd9d2',base:{er:0},tie:'#ff8f80',build(g){const c=tl(g),{ny,hy,m,H,J,O,BI}=c,D1='#0b3558',D2='#137291',D3='#35b6b8',D4='#a6efe2',F='#f6fffb',CO='#ff7d6c',PK='#ffc9c2',PE='#fff6ee';O.wear=[];
+  const bub=(T,w,h,n,sd_)=>{const r=rnd(sd_);for(let i=0;i<n;i++){const q=r()**2*15+3;T.at(r()*w,r()*h,0,1,t=>{t.line(circ(q),2.4,'rgba(230,255,250,.75)',{h:.7,s:1});t.fill(circ(q*.25,-q*.35,-q*.35),'#ffffff',{s:1})})}};
+  /* 刺繡珊瑚枝 */
+  const cor=(t,l,n,w,col)=>{t.gold(P(`M0 0Q${l*.10} ${-l*.5} 0 ${-l}`),w,col);t.goldF(circ(w*.9,0,-l),PE,1);if(n)for(const s of[-1,1]){t.at(0,-l*.55,s*42,1,q=>cor(q,l*.55,n-1,w*.75,col));t.at(0,-l,s*28,1,q=>cor(q,l*.62,n-1,w*.8,col))}};
+  /* 浪：一道一道捲浪花 */
+  const wave=(T,w,y,s,a,b)=>{const p=new Path2D();for(let x=0;x<=w+s;x+=s){x?0:p.moveTo(0,y);p.bezierCurveTo(x+s*.30,y-s*.10,x+s*.45,y-s*.52,x+s*.82,y-s*.42);p.bezierCurveTo(x+s*.60,y-s*.34,x+s*.66,y-s*.02,x+s,y)}if(b){const q=new Path2D(p);q.lineTo(w+s,y+s*1.6);q.lineTo(0,y+s*1.6);q.closePath();T.fill(q,b,{h:.5,s:1})}T.gold(p,s*.035,a);for(let x=0;x<w;x+=s)T.at(x+s*.72,y-s*.26,0,1,t=>t.gold(curl(s*.13,1.2),s*.022,a))};
+  /* 鱗片抹胸 */
+  {const T=new Tex(2048,768,D2,1);scales(T,2048,768,74,(i,j)=>mixc(mixc(D4,PK,(Math.sin(i*1.7+j)*.5+.5)*.5),D2,cl(j/20)),GL);for(const s of[-1,1])T.at(1024+s*250,560,s*20,1,t=>cor(t,170,2,9,CO));T.rect(0,0,2048,46,PE);for(let x=20;x<2048;x+=40)T.at(x,24,0,1,t=>t.goldF(circ(14),'#ffffff',2));
+   const topY=th=>ny-.150+.022*Math.cos(th*2*D)*(Math.abs(th)<90?1:.4)-(Math.abs(th)<26?.020*Math.cos(th/26*Math.PI/2):0)-(Math.abs(th)>90?.02:0);O.push(part(bodice(g,topY,()=>hy+.05,.0085,{nu:121}),tx(T,1,.006)))}
+  /* 內裙：珍珠粉細褶 */
+  skirtT(c,{H:1024,col:PE,sheen:1,grad:[[0,'#e8fffa'],[.55,PE],[1,'#ffb9ae']],y0:hy+.10,y1:-.845,off:.007,hem:[.40,.38],pw:1.0,nu:361,nv:30,fold:th=>knife(th,48),am:.013,fp:.6,lin:'#ffd2ca',paint:(T,w,h)=>{bub(T,w,h,90,4);wave(T,w,h-60,128,GL,'rgba(255,125,108,.55)')}});
+  /* 外裙：深海到浪花的漸層，後襬拖地 */
+  skirtT(c,{W:3072,H:2048,col:D1,sheen:1,grad:[[0,D3],[.22,D2],[.52,D1],[.72,D2],[.86,D3],[1,D4]],y0:hy+.115,y1:-.85,a0:32,a1:328,off:.017,hem:[.55,.50],bell:.05,pw:.84,nu:261,nv:60,train:.52,trp:1.3,leg:.5,fold:th=>folds(th,12,2),am:.040,fp:.8,lin:PK,paint:(T,w,h)=>{const k=T.c,r=rnd(9);k.save();k.globalCompositeOperation='screen';for(let i=0;i<26;i++){const x=r()*w,q=60+r()*170,gr=k.createLinearGradient(0,0,0,1500);gr.addColorStop(0,'rgba(160,255,240,.30)');gr.addColorStop(1,'rgba(160,255,240,0)');k.fillStyle=gr;k.beginPath();k.moveTo(x,0);k.lineTo(x+q*.4,0);k.lineTo(x+q*1.6,1500);k.lineTo(x-q*.6,1500);k.fill()}k.restore();bub(T,w,1500,260,3);
+    for(let i=0;i<9;i++)T.at(i*w/9+170,1500-(i%2)*110,(i%3-1)*8,1,t=>{cor(t,i%2?330:250,3,13,i%3?CO:'#ffb39a');t.at(0,20,0,1.2,q=>flower(q,56,[PK,'#ffe9e2',PE],{n:8,layers:3}))});
+    wave(T,w,1640,256,GL,'rgba(20,120,150,.85)');wave(T,w,1770,192,GL,'rgba(80,205,200,.9)');wave(T,w,1890,154,GL,F);T.gold(P(`M0 2026H${w}`),18,GL);for(const x of[16,w-16])T.gold(P(`M${x} 0V2048`),24,GL);for(let y=40;y<2048;y+=62)for(const x of[64,w-64])T.at(x,y,0,1,t=>t.goldF(circ(17),PE,3))}});
+  {const q=O[O.length-1];O.push(edge(q,rowIx(261,60,59),.011,PE,{nv:9}))}
+  /* 腰上兩層浪花荷葉 */
+  for(const[y1,hx,cA,cB,o_]of[[hy-.20,.455,D3,D4,.030],[hy-.085,.345,D4,F,.042]]){skirtT(c,{W:2048,H:512,col:cA,sheen:1,grad:[[0,cA],[1,cB]],y0:hy+.115,y1,a0:26,a1:334,off:o_,hem:[hx,hx*.94],pw:.85,bell:.02,nu:221,nv:20,dip:th=>.16*Math.sin(th*D*10)+.35*Math.max(0,-Math.cos(th*D)),fold:th=>folds(th,17,3),am:.030,fp:.9,leg:.3,lin:PK,paint:(T,w,h)=>{bub(T,w,h,40,5);wave(T,w,h-70,102,GL,'rgba(255,255,255,.55)');T.gold(P(`M0 ${h-10}H${w}`),14,GL)}})}
+  /* 腰帶、扇貝扣 */
+  const GB=goldBand();sash(c,hy+.108,.036,GB,{off:.040,h:.005,uv:(u,v)=>[u*2%1.0001,v]});
+  {const K=new Kit(),p=H.pos(0,hy+.075,.052);K.at(M.I,p,q=>{shell(q,.058,PK,GL);q.gem([0,-.002,.014],.013,PE,GL);for(const[x,l]of[[-.032,.12],[-.012,.19],[.012,.19],[.032,.12]]){for(let i=0;i<l/.012;i++)q.bead([x,-.014-i*.012,.004],i%4===3?.0055:.0040,i%4===3?CO:PE);q.g.add(Z.mv(flat([[0,.010],[.006,0],[0,-.014],[-.006,0]],.003),M.I,[x,-.02-l,.004]),GL)}});O.push(...K.out(BI.hip,{hipx:1}))}
+  /* 扇貝高領 */
+  {const T=new Tex(2048,512,PK,1);T.grad([[0,F],[.5,D4],[1,D2]]);for(let i=0;i<=22;i++)T.gold(P(`M${i*93} 0V512`),i%2?6:10,GL);for(let i=0;i<22;i++)T.at(i*93+46,120,0,1,t=>t.goldF(circ(15),PE,3));T.gold(P('M0 9H2048'),14,GL);const t=tx(T,1,.005,{lin:rgb1(PK)});O.push(part(sheet(111,14,(u,v)=>{const th=mix(72,288,u),a=th*D,co=Math.cos(a),sc=1-.13*Math.abs(Math.cos(u*11*Math.PI))**3*v,h=.225*(.50+.50*Math.max(0,-co))*v*sc,r=(m?.074:.063)+.155*v**1.2*sc;return{p:[Math.sin(a)*r*1.08,ny-.028+h,J.neck[2]-.012+co*r*.92],w:[BI.chest,BI.neck,BI.chest,255,0,0],o:[0,ny+.20,.08],uv:[u,1-v]}},{inv:1}),t))}
+  O.push(part(stand(g,{h:.030,r:1.17,y:-.012,dip:.016,fl:-.04}),GB));
+  beads(c,[[.056,.050,.0052,PE],[.080,.085,.0062,[PE,PE,CO]],[.100,.120,.0050,PE]],{off:.008,pend:[.150,.014,'#5fe0e0']});
+  /* 浪花大袖 */
+  sleeveT(c,{W:1024,H:1536,col:D3,sheen:1,grad:[[0,D2],[.35,D3],[.75,D4],[1,PK]],raw:1,t0:.34,t1:1,r:t=>mix(m?.066:.050,.074,ss(.4,1,t)),dp:.50,shape:t=>ss(.38,1.02,t)**1.25,wob:.016,wn:12,lin:PK,paint:(T,w,h)=>{bub(T,w,1200,90,6);T.at(600,1160,8,1,t=>cor(t,300,3,12,CO));T.at(860,860,-10,1,t=>cor(t,180,2,9,'#ffb39a'));wave(T,w,1330,170,GL,'rgba(255,255,255,.5)');wave(T,w,1450,128,GL,CO);for(const x of[w-14])T.gold(P(`M${x} 0V${h}`),18,GL);for(let y=30;y<h;y+=54)T.at(w-54,y,0,1,t=>t.goldF(circ(14),PE,3))}});
+  for(const s of[1,-1])O.push(part(sleeve(g,s,{raw:1,t0:.315,t1:.365,r:t=>(m?.069:.053)+.004*Math.sin((t-.315)/.05*Math.PI),nu:7,nv:33}),{fab:[1,0,1,0],col1:GL}));
+  /* 肩上珊瑚 */
+  for(const s of[1,-1]){const K=new Kit(),U=J[s>0?'uaL':'uaR'];K.at(M.I,[U[0]*1.0,U[1]+.040,U[2]-.005],q=>{for(const[x,z,dx,dz,l,cc]of[[.0,.0,.35,.0,.062,CO],[.018,.028,.55,.45,.046,'#ff9c8a'],[.012,-.032,.45,-.5,.050,'#ff9c8a'],[-.026,.004,-.1,.1,.044,PK]])coral(q,[s*x,0,z],V.nz([s*dx,1,dz]),l,.0075,2,cc);for(let i=0;i<9;i++){const a=i*40*D;q.bead([Math.sin(a)*.046,-.004-.012*Math.abs(Math.sin(a)),Math.cos(a)*.046],.0075,PE)}q.at(Z.mm(Z.ry(s*50),Z.rx(-25)),[s*.028,-.012,.040],z=>shell(z,.040,D4,GL))});onSh(c,s,K)}
+  O.head=g=>{const K=new Kit();for(let i=-4;i<=4;i++){const[mt,p]=onH(i*15,38,.030);K.at(Z.mm(mt,Z.rx(20)),p,q=>coral(q,[0,0,0],V.nz([i*.10,1,0]),.040-.004*Math.abs(i),.0062,2-(Math.abs(i)>2?1:0),i%2?'#ff9c8a':CO))}
+    for(let i=0;i<=22;i++){const[,p]=onH(-77+i*7,33,.032);K.bead(p,i%3?.0062:.0085,PE)}const[mt,p]=onH(0,36,.040);K.at(Z.mm(mt,Z.rx(12)),p,q=>{shell(q,.034,PK,GL);q.gem([0,.004,.010],.008,'#5fe0e0',GL)});
+    for(const s of[-1,1]){const[mt,p]=onH(s*76,20,.036);K.at(M.I,p,q=>{for(const[x,n]of[[-.010,9],[.004,12],[.018,8]]){for(let i=0;i<n;i++)q.bead([s*.006,-.010-i*.012,x],.0044,i%4===3?CO:PE);q.g.add(Z.ball([s*.006,-.016-n*.012,x],[.005,.009,.004],8),GL)}});const[m2,p2]=onH(s*80,24,.040);K.at(m2,p2,q=>shell(q,.026,D4,GL))}return K};
+  return O}})
