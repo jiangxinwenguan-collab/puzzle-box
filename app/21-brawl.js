@@ -413,7 +413,7 @@ const brawl={id:'brawl',cat:'act',endless:true,name:'怪咖擂台',color:'#ff7a3
     s.team=s.team.slice(0,slots);if(!s.team.length)s.team=[Object.keys(s.own)[0]];brSave(s);
     pg.innerHTML=`<div><b>${f+1}</b><small>目前樓層</small></div><div class="sv"><b>🪙 ${s.coin}</b><small>金幣</small></div><div><b>🎟 ${s.tk}</b><small>轉盤券</small></div>`;
     go.textContent=boss?`挑戰頭目（第 ${f+1} 層）`:`上擂台（第 ${f+1} 層）`;go.onclick=run;
-    const por=(k,big)=>`<img class="brpo" src="${brPortrait(k)}" alt="" ${big?'style="width:64px;height:84px"':''}>`;
+    const por=(k,big)=>`<img class="brpo" src="${brPor3(k)}" alt="" ${big?'style="width:64px;height:84px"':''}>`;
     const d=BRMAP[s.sel],o=s.own[s.sel],need=BRSTAR[o.st]||0,cost=brLvCost(o.lv),inT=s.team.indexOf(s.sel);
     const skl=(x,lab)=>`<div class="brsk"><span>${x.ic||'✨'}</span><div><b>${lab}${x.n}</b><small>${brSkDesc(x)}</small></div></div>`;
     box.innerHTML=
@@ -426,7 +426,7 @@ const brawl={id:'brawl',cat:'act',endless:true,name:'怪咖擂台',color:'#ff7a3
         <div class="dxu"><div><b>等級 Lv ${o.lv}</b><small>生命 ${brStats(d,o.lv,o.st).hp}、攻擊 ${Math.round(brStats(d,o.lv,o.st).atk)}；每級 +10%</small></div><button data-up="1" ${s.coin<cost?'disabled':''}>🪙 ${cost}</button></div>
         <div class="dxu"><div><b>升星 ${o.st}/5</b><small>${o.st>=5?'已經滿星':`碎片 ${o.sh}/${need}，每顆星 +15% 生命與攻擊`}</small></div><button data-star="1" ${o.st>=5||o.sh<need?'disabled':''}>${o.st>=5?'已滿':'升星'}</button></div>
         <div class="dxu"><div><b>${inT>=0?`在隊伍第 ${inT+1} 位`:'還沒上場'}</b><small>點這裡${inT>=0?'移出隊伍':'加入隊伍（滿了會換掉最後一位）'}</small></div><button data-team="1">${inT>=0?'移出':'上場'}</button></div></section>`+
-      `<section class="chap"><h3><div><span>鬥士名冊</span>${Object.keys(s.own).length} / ${BRF.length}</div></h3><div class="brros">${BRF.map(x=>{const ow=s.own[x.k];return`<button data-k="${x.k}" ${ow?'':'disabled'} class="${s.sel===x.k?'on':''}" style="--hc:${BRR[x.r][1]}">${ow?por(x.k):`<img class="brpo sil" src="${brPortrait(x.k,1)}" alt="">`}<small>${ow?x.n:'？？？'}</small>${ow?`<i>Lv${ow.lv}・${ow.st}★</i>`:''}</button>`}).join('')}</div></section>`+
+      `<section class="chap"><h3><div><span>鬥士名冊</span>${Object.keys(s.own).length} / ${BRF.length}</div></h3><div class="brros">${BRF.map(x=>{const ow=s.own[x.k];return`<button data-k="${x.k}" ${ow?'':'disabled'} class="${s.sel===x.k?'on':''}" style="--hc:${BRR[x.r][1]}">${ow?por(x.k):`<img class="brpo sil" src="${brPor3(x.k,1)}" alt="">`}<small>${ow?x.n:'？？？'}</small>${ow?`<i>Lv${ow.lv}・${ow.st}★</i>`:''}</button>`}).join('')}</div></section>`+
       `<section class="chap"><h3><div><span>小撇步</span></div></h3><p class="dxp">鬥士自己移動、撞牆照角度反彈，你只管兩個鍵。近戰鬥士的「攻擊」要在兩人快碰到時按，按太早會揮空、要等冷卻。遠攻會朝對手丟，但對手在跑可能閃過。技能鍵輪流放三招和大招，看下一招是什麼再決定什麼時候按。對手頭上跳「！」時，如果你下一招剛好是盾或閃避，按下去就是完美格擋。地上道具 3 秒沒點會被對手撿走。右下「自動」會幫你按，但不會完美格擋。</p></section>`;
     box.onclick=e=>{const t=e.target.closest('button');if(!t||t.disabled)return;const s2=brLoad();
       if(t.dataset.k){s2.sel=t.dataset.k;brSave(s2);beep(660,.06);me.lobby(pg,go,box,run);return}
@@ -629,6 +629,7 @@ const brawl={id:'brawl',cat:'act',endless:true,name:'怪咖擂台',color:'#ff7a3
           else{u.hp-=atkOf(z.src)*.35*dt*(1-(u.d.p.fire||0));u.fT=(u.fT||0)+dt;if(u.fT>.5){u.fT=0;PX.txt(u.x,u.y-60,'燙！','#ff9f40',13)}if(u.hp<=0)die(u)}}
         for(const s of [0,1])T[s].forEach((u,j)=>{if(j!==act[s]&&!u.ko)u.hp=Math.min(u.mhp,u.hp+u.mhp*.03*dt)})},
       draw(c){if((bpT-=1)<=0){bpT=60;calcBP()}const H=HH(),K=KZ(),A0=AR();c.save();if(shk>0){c.translate((Math.random()-.5)*shk,(Math.random()-.5)*shk);shk=Math.max(0,shk-.6)}
+        if(GX13.on()){GX13.brawl(c,{H,K,A0,ar,night,ZN,FALL,BM,PK,MIN,U,PR,SW,BEAM,BOLT,boss,f,timeL,T,act,nextSk,seq,foeOf,DST,reach,RAD,spd,auto,swapCd,t:A.t,BP,skCd});return}
         brRing(c,ar,H,A0);if(night){c.fillStyle='#0a0830aa';c.fillRect(0,0,400,H-180)}
         for(const z of ZN){const al=Math.min(1,z.t);c.globalAlpha=al*.85;if(z.k==='water'){c.fillStyle='#7ad8ff88';c.beginPath();c.ellipse(z.x,z.y,z.w/2,z.w/3,0,0,7);c.fill();c.fillStyle='#ffffffaa';c.fillRect(z.x-z.w/5,z.y-3,8,2);c.fillRect(z.x+z.w/8,z.y+4,5,2)}
           else{c.fillStyle='#ff6a2a55';c.beginPath();c.ellipse(z.x,z.y,z.w/2,z.w/3,0,0,7);c.fill();for(let k=0;k<6;k++){const a=k*1.05,fx=z.x+Math.cos(a)*z.w*.28,fy=z.y+Math.sin(a)*z.w*.18,fh=9+Math.sin(A.t*12+k*2)*4;c.fillStyle=k%2?'#ffb040':'#ff5a2a';c.beginPath();c.moveTo(fx-5,fy);c.quadraticCurveTo(fx,fy-fh*1.6,fx+5,fy);c.fill()}}c.globalAlpha=1}
@@ -799,6 +800,7 @@ const BRPC={};
 function brPortrait(k,sil){const key=k+(sil?'s':'');if(BRPC[key])return BRPC[key];const cv=document.createElement('canvas');cv.width=96;cv.height=120;const c=cv.getContext('2d');c.translate(8,8);c.scale(4,4);
   c.setTransform(1,0,0,1,0,0);const sp=brSprite(BRMAP[k].lk,'idle',0,!!sil);c.imageSmoothingEnabled=false;c.drawImage(sp,14,19,100,125,0,0,96,120);if(sil){c.globalCompositeOperation='source-in';c.fillStyle='#2a3450';c.fillRect(0,0,96,120)}
   return BRPC[key]=cv.toDataURL()}
+function brPor3(k){const u=brPortrait(k);return GX13.on()?GX13.portrait(k,u):u}
 function brSpin(mode,done){const s=brLoad();if(mode===1){if(s.tk<1)return;s.tk--}else{if(s.coin<200)return;s.coin-=200}s.spins++;
   const q=Math.random();let res;if(q<.06)res={coin:150+s.fl*12};else{const rr=q<.09?3:q<.2?2:q<.48?1:0;const pool=BRF.filter(x=>x.r===rr);res={k:pick(Math.random,pool).k}}
   let msg;if(res.coin){s.coin+=res.coin;msg=`金幣袋！🪙 ${res.coin}`}else{const o=s.own[res.k];if(o){o.sh++;msg=`重複了：${BRMAP[res.k].n} 升星碎片 +1`}else{s.own[res.k]={lv:Math.max(1,Math.floor(s.fl*.6)),st:1,sh:0};s.sel=res.k;if(s.team.length<brSlots(s.fl))s.team.push(res.k);msg=`新鬥士：${BRR[BRMAP[res.k].r][0]}・${BRMAP[res.k].n}！`}}
@@ -812,6 +814,6 @@ function brSpin(mode,done){const s=brLoad();if(mode===1){if(s.tk<1)return;s.tk--
   let tick=0;const ti=setInterval(()=>{beep(600+(tick++%4)*80,.03,'square',.03)},110);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.transition='transform 2.4s cubic-bezier(.15,.7,.2,1)';g.style.transform=`rotate(${deg}deg)`}));
   setTimeout(()=>{clearInterval(ti);[660,880,1175].forEach((f,k)=>beep(f,.15,'sine',.07,k*.09));const r=ov.querySelector('.brres');
-    r.innerHTML=`${res.k?`<img class="brpo" src="${brPortrait(res.k)}" alt="" style="width:96px;height:120px">`:'<div style="font-size:64px">💰</div>'}<b>${msg}</b>${res.k?`<small>${BRMAP[res.k].q}</small>`:''}<button>好耶</button>`;r.classList.add('on');
+    r.innerHTML=`${res.k?`<img class="brpo" src="${brPor3(res.k)}" alt="" style="width:96px;height:120px">`:'<div style="font-size:64px">💰</div>'}<b>${msg}</b>${res.k?`<small>${BRMAP[res.k].q}</small>`:''}<button>好耶</button>`;r.classList.add('on');
     r.querySelector('button').onclick=()=>{ov.remove();done()}},2600)}
 

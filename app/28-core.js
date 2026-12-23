@@ -169,7 +169,7 @@ SP.blob=function(c,x,y,r,col,o){o=o||{};if(r<3.5||!isHex(col))return blob0(c,x,y
 /* ---------- 擂台級人物：共用怪咖擂台的像素角色（4 倍放大、描邊光影、細節） ---------- */
 /* FIG(c,x 腳底,y 腳底,高度,look,{pose,face,ph,flash,key}) look 同擂台：sk 膚 hr 髮 hs 髮型 tp 上衣 bt 褲 acc 手持 ex[] */
 const FIGC=new Map();
-function FIG(c,x,y,h,L,o){o=o||{};if(typeof brSprite!=='function')return;const pose=o.pose||'idle',ph=o.ph!=null?o.ph:((performance.now()/180+x*.1)|0)%2;
+function FIG(c,x,y,h,L,o){o=o||{};if(typeof brSprite!=='function')return;if(SOLID.on()&&L&&L.sk&&TOY12.draw(c,L,x,y,h,o.face<0?-1:1,o.pose||'idle',o.ph,{flash:o.flash,shadow:o.noShadow?0:1}))return;const pose=o.pose||'idle',ph=o.ph!=null?o.ph:((performance.now()/180+x*.1)|0)%2;
   let sp=brSprite(L,pose,ph,o.flash),s=h/24/4;const f=o.face<0?-1:1;
   /* 小尺寸先縮好快取，避免每格都從大圖縮小 */
   if(h<=48){const hq=Math.round(h),k2=sp.__id||(sp.__id=Math.random().toString(36).slice(2)),ck=k2+'|'+hq;let sm=FIGC.get(ck);

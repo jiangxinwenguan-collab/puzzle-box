@@ -258,7 +258,7 @@ function botGen(n){
 const bot={id:'bot',wing:'clockwork',name:'發條人偶',color:'#ffb84a',
   desc:'把指令排進發條人偶的程式槽，按「上發條」它就照順序做：前進、跳（往上一階或往下跳）、左轉、右轉、點燈。把所有藍色燈座點亮就過關。後面的關卡有「副程式 P1、P2」：主程式裡放一顆 ① 就會跑一次 P1 裡的全部指令，用來重複同樣的動作，程式槽不夠就得靠它。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#2a1a0a"/><path d="M38 18L62 30L38 42L14 30Z" fill="#4cc9f0" stroke="#0a1322" stroke-width="2"/><path d="M14 30V40L38 52V42Z" fill="#1a5a7a"/><path d="M62 30V40L38 52V42Z" fill="#134a66"/><rect x="31" y="14" width="14" height="16" rx="5" fill="#ffd27a" stroke="#6a3a08" stroke-width="2"/><circle cx="35" cy="21" r="1.8" fill="#2a1a0a"/><circle cx="41" cy="21" r="1.8" fill="#2a1a0a"/><path d="M45 18h6M48 15v6" stroke="#c98a2a" stroke-width="3" stroke-linecap="round"/><rect x="14" y="56" width="12" height="9" rx="3" fill="#5a7ab8"/><rect x="29" y="56" width="12" height="9" rx="3" fill="#d98a1a"/><rect x="44" y="56" width="12" height="9" rx="3" fill="#4cc9f0"/>',
-  start(n,el,ui){
+  start(n,el,ui){let bmp=0;
     const G=botGen(n)||botGen(n+1000),{T,start,sol,slots}=G,key=(x,y)=>x+','+y;
     const TW=60,TH=30,HH=15;const P=(x,y,h)=>[(x-y)*TW/2,(x+y)*TH/2-h*HH];
     let prog={M:[],P1:[],P2:[]},sel='M',running=false,won=false,hints=0,runs=0,timer=0,hist=[],lit=new Map(),bs={...start};
@@ -285,7 +285,7 @@ const bot={id:'bot',wing:'clockwork',name:'發條人偶',color:'#ffb84a',
       ${back?`<rect x="-4" y="-33" width="8" height="3" rx="1.5" fill="#c98a2a"/>`:`<circle cx="${-3+ex}" cy="-31" r="2" fill="#2a1a0a"/><circle cx="${3+ex}" cy="-31" r="2" fill="#2a1a0a"/><path d="M${-2+ex} -27q2 1.5 4 0" stroke="#2a1a0a" stroke-width="1.3" fill="none"/>`}
       <g class="cwkey"><path d="M${-f[0]*13} -16h${-f[0]*7}M${-f[0]*20} -21v10" stroke="#c98a2a" stroke-width="3.5" stroke-linecap="round"/></g>
       <rect x="-7" y="-16" width="14" height="4" rx="2" fill="#6a3a08" opacity=".35"/>`};
-    const place=(st,bump)=>{const t=T.get(key(st.x,st.y)),[sx,sy]=P(st.x,st.y,t.h);$b.setAttribute('transform',`translate(${sx} ${sy})`);$b.innerHTML=botSvg(st.d);if(bump){$b.classList.remove('cwbump');void $b.getBBox();$b.firstChild&&$b.classList.add('cwbump')}};
+    const place=(st,bump)=>{if(bump)bmp++;const t=T.get(key(st.x,st.y)),[sx,sy]=P(st.x,st.y,t.h);$b.setAttribute('transform',`translate(${sx} ${sy})`);$b.innerHTML=botSvg(st.d);if(bump){$b.classList.remove('cwbump');void $b.getBBox();$b.firstChild&&$b.classList.add('cwbump')}};
     const paintLit=()=>tiles.forEach(t=>{if(!t.L)return;const id=t.k.replace(',','_').replace(/-/g,'m'),on=lit.get(t.k);svg.querySelector('#bt'+id).setAttribute('fill',on?'#ffd23a':'#2f86b8');
       svg.querySelector('#bl'+id).innerHTML=on?'<ellipse rx="14" ry="7" fill="#fff6b0" opacity=".55"/><ellipse rx="10" ry="5" fill="#fff" stroke="#ffb800" stroke-width="2"/><circle cy="-3" r="3.5" fill="#fff"/>':'<ellipse rx="11" ry="5.5" fill="#0a3a5a" stroke="#9fe6ff" stroke-width="2"/><circle cy="-2" r="3" fill="#9fe6ff"/>'});
     const NM={M:'主程式',P1:'P1',P2:'P2'},GL={F:'⬆',J:'⤒',L:'↶',R:'↷',S:'✦','1':'①','2':'②'},CL={'1':'p1','2':'p2',S:'lt'};
@@ -312,9 +312,9 @@ const bot={id:'bot',wing:'clockwork',name:'發條人偶',color:'#ffb84a',
         else if(!a.ok)beep(160,.07);else beep(a.c==='J'?720:520,.03);
         timer=setTimeout(step,a.c==='L'||a.c==='R'?170:260)};step()}
     goB.onclick=run;
-    place(bs);paintLit();drawProg();
+    const X11=GX11.bot(el,svg,()=>({tiles,P,T,lit,bs,running,won,bump:bmp}));place(bs);paintLit();drawProg();
     const fillHint=()=>{for(const k of['M','P1','P2']){const S=sol[k];for(let i=0;i<S.length;i++)if(prog[k][i]!==S[i]){prog[k]=prog[k].slice(0,i).concat([S[i]]);sel=k;return true}if(prog[k].length>S.length){prog[k]=S.slice();return true}}return false};
-    return{destroy(){clearTimeout(timer)},
+    return{destroy(){clearTimeout(timer);X11&&X11.destroy()},
       undo(){if(running||!hist.length)return;prog=JSON.parse(hist.pop());beep(380);drawProg()},
       hint(){if(running||won)return;hist.push(JSON.stringify(prog));if(fillHint()){hints++;beep(660,.12);drawProg();JOY.pop('提示放進一格','#ffd27a')}else{hist.pop();JOY.pop('程式已經對了，按上發條','#7ae582')}},
       gift(){if(running||won)return'';hist.push(JSON.stringify(prog));let k=0;while(k<3&&fillHint())k++;drawProg();return k?`幫你排好 ${k} 個指令`:''},

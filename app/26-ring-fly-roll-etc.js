@@ -86,7 +86,7 @@ function flGen(n){
 const fly={id:'fly',wing:'clockwork',name:'立體飛塊',color:'#9bf6ff',
   desc:'一堆小方塊疊成一個立體零件，每塊都畫著箭頭。點一下方塊，它就會往箭頭的方向飛走；如果那個方向前面還有別的方塊擋著，就會撞一下飛不出去。手指在空白處拖曳可以 360 度轉動零件，從不同角度找出可以先飛的方塊，全部飛光就過關。箭頭變成圓點，代表它是往你的方向飛。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#16243a"/><path d="M24 30L38 22L52 30L38 38Z" fill="#c4f4ff" stroke="#16243a" stroke-width="2"/><path d="M24 30V46L38 54V38Z" fill="#7ac8e0" stroke="#16243a" stroke-width="2"/><path d="M52 30V46L38 54V38Z" fill="#5aa8c8" stroke="#16243a" stroke-width="2"/><path d="M33 30h10l-3-3M43 30l-3 3" stroke="#16243a" stroke-width="2" fill="none"/><path d="M58 18l6-4M60 22l6 0" stroke="#ffd23a" stroke-width="2.5" stroke-linecap="round"/>',
-  start(n,el,ui){
+  start(n,el,ui){const XA={};
     const G=flGen(n)||flGen(n+500),{X,Y,Z,cells,order}=G;const key=(x,y,z)=>x+','+y+','+z;
     const occ=new Map();cells.forEach(c=>occ.set(key(c.x,c.y,c.z),c));
     let yaw=.65,pitch=.5,miss=0,hints=0,ended=false,flying=[],bump=null,hl=null,taps=0;const total=cells.length;
@@ -117,7 +117,7 @@ const fly={id:'fly',wing:'clockwork',name:'立體飛塊',color:'#9bf6ff',
       update(dt){CY=A.H/2+10;flying.forEach(f=>f.t+=dt);flying=flying.filter(f=>f.t<.75);if(bump){bump.t+=dt;if(bump.t>.25)bump=null}
         if(!drag&&A.t<1.2)yaw+=dt*.35;
         ui.moves(taps);ui.tip(n===0?'點方塊讓它沿箭頭飛走；拖曳空白處轉動':`剩 ${occ.size} 塊・撞到 ${miss} 次`)},
-      draw(c){D.rr(c,0,0,400,640,0,'#101a2c');build();
+      draw(c){build();if(GX11.on()){GX11.fly(c,A,{x:XA,polys,proj,rotP,DR:FLD,SC,R:Math.hypot(X,Y,Z)/2,hl,bump,left:occ.size,total});PX.step(c,1/60);return}D.rr(c,0,0,400,640,0,'#101a2c');
         const L=[.4,.75,.5];const ln=Math.hypot(...L);
         polys.forEach(P=>{const [nx,ny,nz]=rotP(...P.nm);const li=.55+.45*Math.max(0,(nx*L[0]+ny*L[1]+nz*L[2])/ln);c.globalAlpha=P.al;
           c.beginPath();P.pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();
@@ -240,13 +240,13 @@ const mtSegX=(a,b,c,d)=>{const o=(p,q,r)=>Math.sign((q[0]-p[0])*(r[1]-p[1])-(q[1
 const metro={id:'metro',wing:'clockwork',cat:'act',name:'地鐵線規劃',color:'#4cd6d6',
   desc:'城市裡會一直冒出新車站，乘客頭上的形狀就是他要去的那種站。從車站按住拖到別的車站就能拉出一條路線，列車會自動來回載客，也會在共用車站轉乘。從路線的頭尾車站再拖出去可以延長，往回拖一站可以縮短；點下方已選取的路線鈕會清除那條線。每週可以領一項獎勵。任何車站擠太多人太久就輸了，載滿目標人數過關。過河要用隧道。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1a2430"/><path d="M8 44Q38 36 68 46V54Q38 44 8 52Z" fill="#2a5a8a"/><path d="M18 20L38 34L58 22" stroke="#ff5a5a" stroke-width="5" fill="none" stroke-linejoin="round"/><path d="M38 34V58" stroke="#ffd23a" stroke-width="5"/><circle cx="18" cy="20" r="6" fill="#fff" stroke="#1a2430" stroke-width="3"/><path d="M38 27L45 39H31Z" fill="#fff" stroke="#1a2430" stroke-width="3" stroke-linejoin="round"/><rect x="52" y="16" width="12" height="12" fill="#fff" stroke="#1a2430" stroke-width="3"/><circle cx="38" cy="58" r="5" fill="#fff" stroke="#1a2430" stroke-width="3"/>',
-  start(n,el,ui){
+  start(n,el,ui){const XA={};
     const r=rng(n*6151+23),GOAL=Math.min(260,30+Math.floor(n*1.1)),WEEK=38;
     const shapesAll=[0,1,2].concat(n>=12?[3]:[]).concat(n>=35?[4]:[]).concat(n>=70?[5]:[]);
     const st=[],lines=[],trains=[];let H=640,delivered=0,ended=false,t=0,week=0,nextSt=0,nextP=1.5,choosing=null,maxOver=0,hints=0,sel=-1,drag=null,msgT=0,msg='';
     let maxLines=n<25?3:2,tunnels=n>=10?2:0,river=null;
     const SPD=62,CAP0=6;let cap=CAP0,spare=0;
-    if(n>=10){const y0=180+r()*220,amp=20+r()*25,ph=r()*6;river=[];for(let x=-10;x<=410;x+=20)river.push([x,y0+Math.sin(x/70+ph)*amp])}
+    if(n>=10){const y0=180+r()*220,amp=20+r()*25,ph=r()*6;river=[];river.k=[y0,amp,ph];for(let x=-10;x<=410;x+=20)river.push([x,y0+Math.sin(x/70+ph)*amp])}
     const onRiver=(x,y)=>river&&river.some((p,i)=>i&&Math.abs(y-(river[i-1][1]+p[1])/2)<26&&x>=river[i-1][0]&&x<=p[0]);
     const crosses=(a,b)=>river?river.some((p,i)=>i&&mtSegX([a.x,a.y],[b.x,b.y],river[i-1],p)):false;
     const tunUsed=()=>{let k=0;lines.forEach(L=>{for(let i=1;i<L.s.length;i++)if(crosses(st[L.s[i-1]],st[L.s[i]]))k++;if(L.loop&&L.s.length>2&&crosses(st[L.s[L.s.length-1]],st[L.s[0]]))k++});return k};
@@ -293,7 +293,7 @@ const metro={id:'metro',wing:'clockwork',cat:'act',name:'地鐵線規劃',color:
         st.forEach(s=>{if(s.q.length>s.cap){s.over+=dt;if(s.over>16&&!ended){ended=true;JOY.pop('車站擠爆了！','#ff6f61');A.end(ui,false,0,`載了 ${delivered} 位乘客，目標 ${GOAL}`,'車站擠爆了')}}else s.over=Math.max(0,s.over-dt*.6);maxOver=Math.max(maxOver,s.over/16)});
         if(!ended&&delivered>=GOAL){ended=true;JOY.pop('通勤順暢！','#4cd6d6');A.end(ui,true,maxOver<.6&&!hints?3:2,`第 ${week+1} 週載滿 ${delivered} 位乘客`)}
         ui.tip(n===0?'從車站按住拖到另一個車站拉路線':`載客 ${delivered} / ${GOAL}`)},
-      draw(c){D.rr(c,0,0,400,640,0,'#18202a');c.fillStyle='#1e2834';c.fillRect(0,0,400,H);
+      draw(c){if(GX11.on()){GX11.metro(c,A,{x:XA,n,st,lines,trains,river,sel,drag,crosses,trPos,maxLines,MTC,t,hints,delivered,GOAL,week,WEEK,tun:tunnels-tunUsed(),msg,msgT,choosing});PX.step(c,1/60);return}D.rr(c,0,0,400,640,0,'#18202a');c.fillStyle='#1e2834';c.fillRect(0,0,400,H);
         c.strokeStyle='#ffffff08';c.lineWidth=1;for(let x=0;x<400;x+=40){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}for(let y=0;y<H;y+=40){c.beginPath();c.moveTo(0,y);c.lineTo(400,y);c.stroke()}
         if(river){c.beginPath();river.forEach((p,i)=>i?c.lineTo(p[0],p[1]-22):c.moveTo(p[0],p[1]-22));for(let i=river.length-1;i>=0;i--)c.lineTo(river[i][0],river[i][1]+22);c.closePath();c.fillStyle='#24507a';c.fill();
           c.strokeStyle='#3a6a9a';c.lineWidth=2;c.beginPath();river.forEach((p,i)=>i?c.lineTo(p[0],p[1]+Math.sin(i+t*2)*3):c.moveTo(p[0],p[1]));c.stroke()}
@@ -351,7 +351,7 @@ GAMES.push(bot);GAMES.push(rail);GAMES.push(fab);GAMES.push(pin);GAMES.push(ring
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);GAMES.push(brawl);window.__BRX={brLoad,brSave,brLvCost,BRF,BRSTAR,brSlots,brPow,BRMAP,brFoes};
 home();
 function toastR(t){let d=$('toastr');if(!d){d=document.createElement('div');d.id='toastr';d.style.cssText='position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:80;padding:10px 16px;border-radius:999px;background:#172640;color:#e8f0ff;box-shadow:0 4px 16px #0008;font-size:14px';document.body.appendChild(d)}d.textContent=t;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>d.style.display='none',2500)}
-const APP_VER='v117';
+const APP_VER='v118';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;

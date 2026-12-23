@@ -91,7 +91,7 @@ function rlGen(n){
 const rail={id:'rail',wing:'clockwork',name:'蒸氣調度場',color:'#ff9a2a',
   desc:'用手指從起點站拖到終點站畫出鐵軌，按「發車」後每座起點站會一班一班發出火車，要讓每台車開進同顏色的終點站。同一格畫兩條共用一端的軌道就成了「道岔」，每過一台車會自動切換方向（點一下可先切換）。兩台車同時從同一個方向開進同一格會合成一台，顏色相加：紅＋黃＝橘、黃＋藍＝綠、紅＋藍＝紫。後面還有染色格和分岔器。翻車沒關係，改一下軌道再發車。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#3a2a1a"/><path d="M14 52H34Q46 52 46 40V20" fill="none" stroke="#2a1608" stroke-width="10" stroke-linecap="round"/><path d="M14 52H34Q46 52 46 40V20" fill="none" stroke="#c9a46a" stroke-width="3" stroke-dasharray="2 4"/><rect x="8" y="44" width="16" height="16" rx="4" fill="#ff5a5a" stroke="#fff" stroke-width="2"/><circle cx="46" cy="16" r="9" fill="none" stroke="#ff5a5a" stroke-width="4"/><rect x="36" y="30" width="18" height="12" rx="4" fill="#ff5a5a" stroke="#2a1608" stroke-width="2"/><rect x="48" y="24" width="4" height="7" fill="#2a1608"/>',
-  start(n,el,ui){
+  start(n,el,ui){const VW={tr:[],ac:[],cr:null};
     const G=rlGen(n)||rlGen(n+777),{N,cells,sol}=G,Z=64;
     let tracks=new Array(N*N).fill(null),act=new Array(N*N).fill(0),hist=[],running=false,won=false,hints=0,erase=false,crashes=0,anim=0;
     const cx=i=>i%N*Z+Z/2,cy=i=>Math.floor(i/N)*Z+Z/2,EX=[[0,-.5],[.5,0],[0,.5],[-.5,0]];
@@ -99,7 +99,7 @@ const rail={id:'rail',wing:'clockwork',name:'蒸氣調度場',color:'#ff9a2a',
     const trPath=(i,q)=>{const [x1,y1]=ep(i,q[0]),[x2,y2]=ep(i,q[1]);return(q[0]+2)%4===q[1]?`M${x1} ${y1}L${x2} ${y2}`:`M${x1} ${y1}Q${cx(i)} ${cy(i)} ${x2} ${y2}`};
     let bg='';for(let i=0;i<N*N;i++){const x=i%N*Z,y=Math.floor(i/N)*Z;bg+=`<rect x="${x+1}" y="${y+1}" width="${Z-2}" height="${Z-2}" rx="6" fill="${(i%N+Math.floor(i/N))%2?'#4a3622':'#523c26'}"/>`}
     const dots=(L,x,y,r0=5)=>L.map((c,k)=>{const per=Math.min(L.length,4),row=Math.floor(k/4),col=k%4;return`<circle cx="${x+(col-(Math.min(per,L.length-row*4)-1)/2)*r0*2.3}" cy="${y+row*r0*2.3}" r="${r0}" fill="${RLC[c]}" stroke="#1a0e04" stroke-width="1.5"/>`}).join('');
-    const fixedSvg=(need,left)=>cells.map((c,i)=>{if(!c)return'';const x=i%N*Z,y=Math.floor(i/N)*Z;
+    const fixedSvg=(need,left)=>(VW.need=need,VW.left=left,cells).map((c,i)=>{if(!c)return'';const x=i%N*Z,y=Math.floor(i/N)*Z;
       if(c.k==='rock')return`<g transform="translate(${x+Z/2} ${y+Z/2})"><path d="M-20 12L-14 -10L2 -18L18 -6L20 14Z" fill="#7a6a5a" stroke="#2a1e14" stroke-width="3" stroke-linejoin="round"/><path d="M-10 -6L2 -12L10 -4" stroke="#ffffff40" stroke-width="3" fill="none"/></g>`;
       if(c.k==='src'){const L=left?left[i]:c.tr,[ax,ay]=ep(i,c.ex);return`<rect x="${x+5}" y="${y+5}" width="${Z-10}" height="${Z-10}" rx="10" fill="#2a1a0a" stroke="${RLC[c.tr[0]]}" stroke-width="4"/><path d="M${ax} ${ay}L${(ax+cx(i))/2+(EX[c.ex][1]?8:0)} ${(ay+cy(i))/2+(EX[c.ex][0]?8:0)}L${(ax+cx(i))/2-(EX[c.ex][1]?8:0)} ${(ay+cy(i))/2-(EX[c.ex][0]?8:0)}Z" fill="${RLC[c.tr[0]]}"/>${dots(L,cx(i),cy(i)-(L.length>4?5:0))}`}
       if(c.k==='goal'){const L=need?need[i]:c.need;return`<circle cx="${cx(i)}" cy="${cy(i)}" r="${Z/2-6}" fill="#1a0e04" stroke="${RLC[c.need[0]]||'#7ae582'}" stroke-width="4" stroke-dasharray="${L.length?'':'4 3'}"/>${L.length?dots(L,cx(i),cy(i)-(L.length>4?5:0)):`<path d="M${cx(i)-10} ${cy(i)}l7 7l13-14" stroke="#7ae582" stroke-width="5" fill="none" stroke-linecap="round"/>`}`}
@@ -110,12 +110,12 @@ const rail={id:'rail',wing:'clockwork',name:'蒸氣調度場',color:'#ff9a2a',
       <div class="nxpad"><button id="rlgo" class="on">🚂 發車</button><button id="rler">🧽 擦掉</button></div></div>`;
     const svg=el.querySelector('svg'),gT=svg.querySelector('#rlt'),gF=svg.querySelector('#rlf'),gC=svg.querySelector('#rlc'),gX=svg.querySelector('#rlx'),goB=el.querySelector('#rlgo'),erB=el.querySelector('#rler');
     const isSw=i=>{const T=tracks[i];return T&&T.length===2&&new Set([...T[0],...T[1]]).size===3};
-    function drawT(A){const ac=A||act;let s='';tracks.forEach((T,i)=>{if(!T)return;const sw=isSw(i);
+    function drawT(A){const ac=A||act;VW.ac=ac;let s='';tracks.forEach((T,i)=>{if(!T)return;const sw=isSw(i);
         T.forEach((q,k)=>{const on=!sw||ac[i]===k,d=trPath(i,q);s+=`<path d="${d}" stroke="#1e1006" stroke-width="16" fill="none" opacity="${on?1:.55}"/><path d="${d}" stroke="#8a6a44" stroke-width="12" fill="none" stroke-dasharray="3 6" opacity="${on?1:.5}"/><path d="${d}" stroke="${on?'#e8d2a8':'#8a7a62'}" stroke-width="3" fill="none" opacity="${on?1:.6}"/>`});
         if(sw){const sh=T[0].find(v=>T[1].includes(v)),[x,y]=ep(i,sh);s+=`<circle cx="${(x+cx(i))/2}" cy="${(y+cy(i))/2}" r="5" fill="#ffd27a" stroke="#2a1608" stroke-width="2"/>`}});gT.innerHTML=s}
-    function drawAll(){drawT();gF.innerHTML=fixedSvg();gC.innerHTML='';ui.moves(hist.length);
+    function drawAll(){VW.tr=[];drawT();gF.innerHTML=fixedSvg();gC.innerHTML='';ui.moves(hist.length);
       ui.tip(n===0?'從起點站拖到同色的終點站畫出鐵軌，再按發車':crashes?`翻車 ${crashes} 次・修好軌道再發車`:'畫好軌道後按「發車」')}
-    const loco=(x,y,col,ang)=>`<g transform="translate(${x} ${y}) rotate(${ang})"><rect x="-17" y="-12" width="34" height="24" rx="7" fill="${RLC[col]}" stroke="#1a0e04" stroke-width="2.5"/><rect x="-11" y="-8" width="12" height="16" rx="3" fill="#ffffff50"/><rect x="6" y="-6" width="9" height="12" rx="2" fill="#1a0e04"/><circle cx="15" cy="0" r="3" fill="#fff6c8"/></g>`;
+    const loco=(x,y,col,ang)=>(VW.tr.push({x,y,c:col,a:ang}),`<g transform="translate(${x} ${y}) rotate(${ang})"><rect x="-17" y="-12" width="34" height="24" rx="7" fill="${RLC[col]}" stroke="#1a0e04" stroke-width="2.5"/><rect x="-11" y="-8" width="12" height="16" rx="3" fill="#ffffff50"/><rect x="6" y="-6" width="9" height="12" rx="2" fill="#1a0e04"/><circle cx="15" cy="0" r="3" fill="#fff6c8"/></g>`);
     const cellAt=e=>{const v=svgPt(svg,e),x=Math.floor(v.x/Z),y=Math.floor(v.y/Z);return x<0||y<0||x>=N||y>=N?-1:y*N+x};
     const editable=i=>i>=0&&!cells[i];
     const adj=(i,j)=>{const dx=j%N-i%N,dy=Math.floor(j/N)-Math.floor(i/N);return Math.abs(dx)+Math.abs(dy)===1?(dx===1?1:dx===-1?3:dy===1?2:0):-1};
@@ -139,20 +139,20 @@ const rail={id:'rail',wing:'clockwork',name:'蒸氣調度場',color:'#ff9a2a',
       const tick=now=>{if(!running)return;const f=frames[k],nx=frames[k+1];
         if(!nx){running=false;goB.textContent='🚂 再發一次';
           if(res.ok){won=true;winFx();JOY.pop('全部準點到站！','#7ae582');ui.win(hints===0&&crashes<=2?3:2,`送達 ${res.del} 台火車`)}
-          else if(res.crash){crashes++;const c=res.crash.c;beep(140,.3,'sawtooth',.06);JOY.pop('翻車了！','#ff6f61',res.crash.why);gX.innerHTML=`<g transform="translate(${cx(c)} ${cy(c)})"><circle r="26" fill="#ff9a2a" opacity=".55"/><path d="M0 -24L6 -8L22 -10L10 2L18 18L0 8L-18 18L-10 2L-22 -10L-6 -8Z" fill="#ffd23a" stroke="#ff3a1a" stroke-width="3"/></g>`;setTimeout(()=>{gX.innerHTML='';if(!running&&!won)stopRun()},1400)}
+          else if(res.crash){crashes++;const c=res.crash.c;VW.cr=[cx(c),cy(c)];beep(140,.3,'sawtooth',.06);JOY.pop('翻車了！','#ff6f61',res.crash.why);gX.innerHTML=`<g transform="translate(${cx(c)} ${cy(c)})"><circle r="26" fill="#ff9a2a" opacity=".55"/><path d="M0 -24L6 -8L22 -10L10 2L18 18L0 8L-18 18L-10 2L-22 -10L-6 -8Z" fill="#ffd23a" stroke="#ff3a1a" stroke-width="3"/></g>`;setTimeout(()=>{gX.innerHTML='';VW.cr=null;if(!running&&!won)stopRun()},1400)}
           else{JOY.pop('火車繞不完','#ff9f43','檢查有沒有繞圈的軌道');setTimeout(()=>{if(!running&&!won)stopRun()},900)}
           return}
         let p=Math.min(1,(now-t0)/DUR);drawT(f.act);gF.innerHTML=fixedSvg(f.need,f.left);
-        let s='';nx.moves.forEach(m=>{const a=[cx(m.from),cy(m.from)],b=ep(m.from,m.ex),c2=[b[0]+(b[0]-a[0]),b[1]+(b[1]-a[1])];const pp=p<.5?[a[0]+(b[0]-a[0])*p*2,a[1]+(b[1]-a[1])*p*2]:[b[0]+(c2[0]-b[0])*(p*2-1),b[1]+(c2[1]-b[1])*(p*2-1)];
+        let s='';VW.tr=[];nx.moves.forEach(m=>{const a=[cx(m.from),cy(m.from)],b=ep(m.from,m.ex),c2=[b[0]+(b[0]-a[0]),b[1]+(b[1]-a[1])];const pp=p<.5?[a[0]+(b[0]-a[0])*p*2,a[1]+(b[1]-a[1])*p*2]:[b[0]+(c2[0]-b[0])*(p*2-1),b[1]+(c2[1]-b[1])*(p*2-1)];
           const q=f.trains.find(t=>t.id===m.id);s+=loco(pp[0],pp[1],q?q.col:m.col,ang(m.ex))});
         if(k===0)f.trains.forEach(q=>{if(!nx.moves.some(m=>m.id===q.id))s+=loco(cx(q.c),cy(q.c),q.col,0)});
         gC.innerHTML=s;
         if(p>=1){k++;t0=now;const g=frames[k];if(g&&g.moves.some(m=>m.arr!==undefined))beep(990,.08,'sine',.05);if(g&&g.trains.some(t=>t.mg)){beep(700,.1);JOY.pop('合體！','#ffd27a')}}
         anim=requestAnimationFrame(tick)};anim=requestAnimationFrame(tick)}
-    goB.onclick=go;drawAll();
+    const X10=GX10.rail(el,svg,()=>({N,cells,tracks,isSw,...VW}),RLC);goB.onclick=go;drawAll();
     const fix=()=>{for(let i=0;i<N*N;i++){if(cells[i])continue;const a=JSON.stringify(tracks[i]||null),b=JSON.stringify(sol[i]||null);if(a!==b){tracks[i]=sol[i]?JSON.parse(b):null;act[i]=G.solAct[i];return true}}
       for(let i=0;i<N*N;i++)if(isSw(i)&&act[i]!==G.solAct[i]){act[i]=G.solAct[i];return true}return false};
-    return{destroy(){cancelAnimationFrame(anim);running=false},
+    return{destroy(){X10&&X10.destroy();cancelAnimationFrame(anim);running=false},
       undo(){if(running||!hist.length)return;[tracks,act]=JSON.parse(hist.pop());beep(380);drawAll()},
       hint(){if(running||won)return;hist.push(JSON.stringify([tracks,act]));if(fix()){hints++;beep(660,.12);drawAll()}else{hist.pop();JOY.pop('軌道都對了，按發車','#7ae582')}},
       gift(){if(running||won)return'';hist.push(JSON.stringify([tracks,act]));let k=0;while(k<3&&fix())k++;drawAll();return k?`幫你鋪好 ${k} 格鐵軌`:''},
@@ -197,7 +197,7 @@ function fbRecipe(n,r){
 const fab={id:'fab',wing:'clockwork',cat:'act',name:'齒輪輸送線',color:'#ffd23a',
   desc:'左邊的採集機會一直吐出原料零件，用輸送帶把零件送進收貨站，交滿訂單上的數量就過關。訂單要的零件不一樣時，要在路上放加工機：切割機把零件切成左右兩半（左半往前、右半從右側出去）、旋轉機轉 90 度、刷漆機上色、組合機把兩半拼起來。選好工具點格子放下，按住拖曳可以一次鋪一長條輸送帶或決定機器方向；點已放好的機器會轉方向。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#2a2418"/><path d="M12 30H52V50" fill="none" stroke="#4a4a5a" stroke-width="12"/><path d="M14 30H50V48" fill="none" stroke="#ffd27a" stroke-width="2" stroke-dasharray="4 5"/><circle cx="22" cy="30" r="7" fill="#a8b0bc" stroke="#1a1a24" stroke-width="2"/><path d="M44 30L44 23A7 7 0 0 1 51 30Z" fill="#ff5a5a" stroke="#1a1a24" stroke-width="2"/><path d="M44 30L44 37A7 7 0 0 1 37 30Z" fill="#ff5a5a" stroke="#1a1a24" stroke-width="2"/><rect x="42" y="50" width="20" height="14" rx="4" fill="#d98a1a" stroke="#1a1a24" stroke-width="2"/>',
-  start(n,el,ui){
+  start(n,el,ui){const XA={};
     const r=rng(n*9343+17),RC=fbRecipe(n,r),COLS=7,ROWS=n<8?7:9,Z=52,OX=(400-COLS*Z)/2,OY=n<8?110:66,NEED=Math.min(30,6+Math.floor(n/8)*2);
     const grid=new Array(COLS*ROWS).fill(null);const id=(x,y)=>y*COLS+x;const DX=[0,1,0,-1],DY=[-1,0,1,0];
     /* 收貨站 2x2 在右側中間，採集機在左邊 */
@@ -237,7 +237,7 @@ const fab={id:'fab',wing:'clockwork',cat:'act',name:'齒輪輸送線',color:'#ff
       update(dt){if(ended)return;step(dt);spark=Math.max(0,spark-dt);
         if(dlv>=NEED){ended=true;JOY.pop('訂單完成！','#ffd23a');setTimeout(()=>A.end(ui,true,hints?2:3,`交付 ${dlv} 個零件`),500)}
         ui.tip(n===0?'選「輸送帶」，從採集機旁邊拖到收貨站':`訂單 ${Math.min(dlv,NEED)} / ${NEED}`)},
-      draw(c){D.rr(c,0,0,400,640,0,'#1a140c');const H=A.H;
+      draw(c){if(GX10.on()){GX10.fab(c,A,{x:XA,COLS,ROWS,Z,OX,OY,grid,hx,hy,DX,DY,RC,TOOLS,tool,pcol,PY,PW,NEED,dlv,spark});return}D.rr(c,0,0,400,640,0,'#1a140c');const H=A.H;
         /* 訂單卡 */
         D.rr(c,12,OY-56,376,48,12,'#2a2014');c.strokeStyle='#ffd27a66';c.lineWidth=1.5;c.strokeRect(12.5,OY-55.5,375,47);
         D.tx(c,'訂單',40,OY-32,14,'#ffd27a');fbDraw(c,82,OY-32,17,RC.tgt);D.tx(c,`× ${NEED}`,118,OY-32,15,'#fff','left');

@@ -452,7 +452,7 @@ const hole={id:'hole',cat:'act',name:'黑洞吞吞',color:'#b388ff',desc:'城市
       if(k&&!k.disabled){s2.sk=+k.dataset.k;hSave(s2);beep(760,0.08);re()}
       else if(u&&!u.disabled){const key=u.dataset.u,lv=s2.up[key]|0,c=hCost(lv);if(s2.coin>=c&&lv<3){s2.coin-=c;s2.up[key]=lv+1;hSave(s2);[660,880].forEach((f,q)=>beep(f,0.1,'sine',0.06,q*0.07));re()}}};
   },
-  start(n0,el,ui){
+  start(n0,el,ui){const XA={};
     const hv=hLoad();hv.runs++;hSave(hv);const league=MODES.S.k==='league'&&MODES.S.g&&MODES.S.g.id==='hole';const n=league?Math.min(59,hv.lg*5):n0,MODE=league||n0<2?'c':n0%4===2?'bat':n0%4===3?'solo':'c',HU=k=>hv.up[k]|0,skI=HSK[hv.sk]&&HSK[hv.sk][2](hv)?hv.sk:0;let skCd=0,dashT=0;
     const r=rng(n*157+5),O=[],WW=960,WH=1280,T=MODE==='solo'?120:90;
     const add=o=>{o.a=1;o.tilt=0;o.vx=o.vx||0;o.vy=o.vy||0;o.hold=0;O.push(o);return o};
@@ -555,6 +555,7 @@ const hole={id:'hole',cat:'act',name:'黑洞吞吞',color:'#b388ff',desc:'城市
           else A.end(ui,false,0,`你第 ${pos} 名。${tbl}`,big.r>=goalR?`${big.nm}先長到目標了`:'時間到，有人比你大')}
       },
       draw(c){
+        if(GX12.on()){GX12.hole(c,A,{x:XA,cam,H,O,WW,WH,GND,me,C:CITY,goalR,left,MODE,eatA,tot,goalP,mag,sk:HSK[skI],skCd,skM:skMax(),T});return}
         const z=cam.z;D.rr(c,0,0,400,640,0,'#0c1628');c.save();c.translate(200-cam.x*z,330-cam.y*z);c.scale(z,z);
         c.drawImage(GND,0,0,WW,WH);
         c.lineWidth=8;c.strokeStyle='#b388ff55';c.strokeRect(0,0,WW,WH);
