@@ -6,31 +6,33 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const mix=(a,b,t)=>{const A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16);const f=(s)=>Math.round(((A>>s)&255)*(1-t)+((B>>s)&255)*t);return'#'+(16777216+(f(16)<<16)+(f(8)<<8)+f(0)).toString(16).slice(1)};
 /* ---------- 色盤 ---------- */
 const SKIN=['#ffe6d2','#fcd8bc','#f6caa6','#f2c09a','#eab38a','#e0a67c','#d4986a','#c88a5c','#b8784c','#a6683e','#925a34','#7c4a2a','#663c22','#4e2e1a','#b8e6a8','#a6d8f4','#cdb8f4','#f6bcd8','#d8dce8','#ffd890'];
-const HAIR=['#1e1a22','#2e2018','#3e2616','#5a3a1e','#7a4a24','#9a6234','#8a3a1e','#c8642a','#e08a48','#d8a84a','#f0d080','#f8ecc0','#e8e4dc','#9a9aa4','#f4f4f8','#d02a3a','#ff7aa8','#ffb8d0','#8a4ad0','#c0a0f0','#3a6ad8','#7ac8ff','#2ab8a8','#9ae8c8','#4aa83a','#ff9a2a','RAINBOW','GALAXY'];
-const EYEC=['#3a2414','#6a4020','#2a5ad0','#4aa0e0','#3a9a4a','#7ac04a','#8a6a2a','#8a8a9a','#8a3ad0','#d02a4a','#ff9a2a','#1e1a22','#2ab8a8','#e8b020'];
+const HAIR=['#1e1a22','#2e2018','#3e2616','#5a3a1e','#7a4a24','#9a6234','#8a3a1e','#c8642a','#e08a48','#d8a84a','#f0d080','#f8ecc0','#e8e4dc','#9a9aa4','#f4f4f8','#d02a3a','#ff7aa8','#ffb8d0','#8a4ad0','#c0a0f0','#3a6ad8','#7ac8ff','#2ab8a8','#9ae8c8','#4aa83a','#ff9a2a','RAINBOW','GALAXY','#426292','#bc4868','#40a494','#f0b03c','#ced0de','#3c5678','#c4784c','#705c86','#963c2c'];
+const EYEC=['#3a2414','#6a4020','#2a5ad0','#4aa0e0','#3a9a4a','#7ac04a','#8a6a2a','#8a8a9a','#8a3ad0','#d02a4a','#ff9a2a','#1e1a22','#2ab8a8','#e8b020','#b0681e','#c4862a','#885494','#5c7840'];
 const CLO=['#f4f4f4','#d0d2dc','#9a9aa8','#4a4a58','#1e1e28','#c1121f','#ff4d6d','#ff8fab','#ffc2d4','#ff7a2a','#ffb703','#ffe066','#8ac926','#2a9d4a','#1b5e3a','#4cc9f0','#3a86ff','#1d3a8a','#14213d','#7b2cbf','#c77dff','#e6c8ff','#8a5a2e','#c8a070','#eadcc0','#5a3a1e','#2ec4b6','#a8ece4','#ffd6a5','#b5838d'];
 const LIPC=['#d0606a','#ff4d6d','#c1121f','#ff8fab','#b5838d','#8a3ad0','#e07a4a','#5a1a24'];
 /* ---------- 部位定義 ---------- */
 const FS=[['蛋形',[5,8,9,9,10,10,10,10,10,10,10,10,9,9,8,7,6,3]],['圓臉',[5,8,9,10,10,10,10,10,10,10,10,10,10,9,9,8,7,4]],['方臉',[6,9,10,10,10,10,10,10,10,10,10,10,10,10,9,9,8,6]],['心形',[6,9,10,10,10,10,10,10,10,9,9,8,8,7,6,5,4,2]],
-  ['長臉',[5,7,8,8,9,9,9,9,9,9,9,9,9,8,8,7,6,3]],['肉肉臉',[5,8,9,10,10,11,11,11,11,11,11,11,11,11,10,9,8,5]],['菱形',[4,7,8,9,10,10,11,11,10,10,10,9,9,8,7,6,5,2]],['梨形',[4,7,8,9,9,9,10,10,10,10,11,11,11,10,10,9,7,4]]];
+  ['長臉',[5,7,8,8,9,9,9,9,9,9,9,9,9,8,8,7,6,3]],['肉肉臉',[5,8,9,10,10,11,11,11,11,11,11,11,11,11,10,9,8,5]],['菱形',[4,7,8,9,10,10,11,11,10,10,10,9,9,8,7,6,5,2]],['梨形',[4,7,8,9,9,9,10,10,10,10,11,11,11,10,10,9,7,4]],...['熱血臉','銳利臉','誇張臉','冷酷臉','圓潤臉','粗獷臉'].map(n=>[n,[5,8,9,9,10,10,10,10,10,10,10,10,9,9,8,7,6,3]])];
+/* v117 動漫立體人偶：身形，還有 6 款畫風的五官與髮型（接在舊款後面，全部一開始就能用） */
+const GD=['男生','女生'],N3=(...n)=>n.map(x=>[x,[]]);
 const EA=['一般','尖耳','大耳','小耳'];
 const EY=[['圓眼',['.kk.','kppk','kiik','.kk.']],['大眼',['kkkk','kppk','kiik','kiik']],['豆豆眼',['....','.kk.','.kk.','....']],['杏仁眼',['....','.kkk','kpik','.kk.'],1],
   ['細長眼',['....','kkkk','kppk','....']],['瞇瞇笑',['....','.kk.','k..k','....']],['開心閉眼',['....','k..k','.kk.','....']],['睏睏眼',['....','ssss','kkkk','kppk']],
   ['驚訝眼',['.kk.','kwpk','kwwk','.kk.']],['貓眼',['k...','kkkk','kpik','.kk.'],1],['銳利眼',['....','kkkk','.kpk','..k.'],1],['長睫毛',['l.l.','kkkk','kppk','kiik'],1],
   ['星星眼',['.yy.','yyyy','.yy.','y..y'],0,'obs6'],['愛心眼',['....','r..r','rrrr','.rr.'],0,'alc1_0'],['眨眼',['.kk.','kppk','kiik','.kk.'],0,0,1],['漩渦眼',['kkkk','k..k','k.kk','kkk.']],
-  ['下垂眼',['....','.kkk','kpik','kk..'],1],['閃亮大眼',['kkkk','kpwk','kiik','kiwk']],['半月眼',['....','kkkk','kiik','....']],['認真眼',['kkkk','kkkk','kppk','....']],['白眼',['.kk.','kwwk','kwwk','.kk.']],['叉叉眼',['k..k','.kk.','.kk.','k..k']]];
+  ['下垂眼',['....','.kkk','kpik','kk..'],1],['閃亮大眼',['kkkk','kpwk','kiik','kiwk']],['半月眼',['....','kkkk','kiik','....']],['認真眼',['kkkk','kkkk','kppk','....']],['白眼',['.kk.','kwwk','kwwk','.kk.']],['叉叉眼',['k..k','.kk.','.kk.','k..k']],...N3('熱血眼','元氣眼','銳利細眼','沉靜眼','誇張圓眼','活潑圓眼','冷酷鳳眼','高傲鳳眼','親切眼','水潤眼','野性眼','豪氣眼')];
 const BR=[['自然',['.bb.','b..b']],['平直',['....','bbbb']],['粗眉',['bbbb','bbbb']],['細眉',['....','.bbb']],['生氣',['bb..','..bb'],1],['擔心',['..bb','bb..'],1],['挑眉',['bbbb','....'],0,1],
-  ['短眉',['....','.bb.']],['麻呂眉',['.bb.','.bb.']],['一字眉',['....','bbbb'],0,2],['濃彎眉',['.bbb','bb.b'],1],['無眉',[]],['彎月',['.bbb','b...'],1]];
+  ['短眉',['....','.bb.']],['麻呂眉',['.bb.','.bb.']],['一字眉',['....','bbbb'],0,2],['濃彎眉',['.bbb','bb.b'],1],['無眉',[]],['彎月',['.bbb','b...'],1],...N3('熱血眉','元氣眉','壓低眉','淡細眉','誇張粗眉','高挑眉','冷峻眉','細挑眉','溫和眉','柔和眉','濃密眉','帥氣眉')];
 const NS=[['無',[]],['小點',['....','..s.']],['鈕扣',['.hh.','.ss.']],['圓鼻',['.hh.','shhs','.ss.']],['尖鼻',['..h.','..h.','.ss.']],['寬鼻',['.hh.','shhs','sdds']],['鷹勾鼻',['..h.','..hs','.ss.']],
-  ['鼻孔',['....','d..d']],['線條',['..s.','..s.','.ss.']],['小豬鼻',['.ss.','sdds','.ss.']],['紅鼻子',['.rr.','rrrr','.rr.']],['朝天鼻',['....','.hh.','sdds']]];
+  ['鼻孔',['....','d..d']],['線條',['..s.','..s.','.ss.']],['小豬鼻',['.ss.','sdds','.ss.']],['紅鼻子',['.rr.','rrrr','.rr.']],['朝天鼻',['....','.hh.','sdds']],...N3('俐落短鼻','長鼻梁','粗線鼻','活潑鼻','高挺鼻','小圓鼻','大鼻頭')];
 const MO=[['微笑',['k....k','.kkkk.']],['大笑',['kkkkkk','mttttm','.mggm.']],['抿嘴',['......','.kkkk.']],['壞笑',['.....k','kkkkk.']],['O 嘴',['..kk..','.kmmk.','..kk..']],['嘟嘴',['..ll..','.llll.','..ll..']],
   ['吐舌',['kkkkkk','..gg..','..gg..']],['小虎牙',['kkkkkk','.t..t.']],['不開心',['.kkkk.','k....k']],['露齒笑',['kkkkkk','tttttt','.kkkk.']],['貓嘴',['k.kk.k','.k..k.']],['口紅微笑',['l....l','.llll.']],
-  ['哈哈',['kkkkkk','kmmmmk','.kggk.']],['波浪',['k.k.k.','.k.k.k']],['小嘴',['......','..kk..']],['驚訝',['..kk..','.kmmk.','.kmmk.','..kk..']],['鯊魚齒',['kkkkkk','tktktk'],'alc4_4'],['酷酷',['......','..kkkk']]];
+  ['哈哈',['kkkkkk','kmmmmk','.kggk.']],['波浪',['k.k.k.','.k.k.k']],['小嘴',['......','..kk..']],['驚訝',['..kk..','.kmmk.','.kmmk.','..kk..']],['鯊魚齒',['kkkkkk','tktktk'],'alc4_4'],['酷酷',['......','..kkkk']],...N3('熱血笑','元氣笑','冷靜','淺淺笑','大咧嘴','開懷大笑','冷淡','自信笑','開朗笑','狂野笑')];
 const FH=['無','鬍渣','八字鬍','翹鬍子','山羊鬍','落腮鬍','長鬍子','下巴鬍','小撮鬍','絡腮短鬍','鬢角','八字＋山羊'];
 const MK=[['無'],['雀斑'],['痣'],['疤痕'],['OK 繃'],['星星貼','obs1_7'],['淚痣'],['戰紋'],['貓鬍鬚'],['愛心貼'],['黑眼圈'],['彩虹彩繪'],['閃亮亮'],['花瓣']];
 const BL=['無','淡淡','紅通通','曬傷'];
-const HF=['光頭','平頭','短髮','旁分','齊瀏海','中分','刺蝟頭','捲髮','爆炸頭','龐克','油頭','亂髮','斜瀏海','公主切','波浪瀏海','呆毛','飛機頭','空氣瀏海','單邊剃'];
-const HB=['無','耳下','鮑伯','及肩','長直髮','超長髮','大波浪','馬尾','高馬尾','雙馬尾','包包頭','雙丸子','麻花辮','側馬尾','低雙辮','蓬鬆短髮'];
+const HF=['光頭','平頭','短髮','旁分','齊瀏海','中分','刺蝟頭','捲髮','爆炸頭','龐克','油頭','亂髮','斜瀏海','公主切','波浪瀏海','呆毛','飛機頭','空氣瀏海','單邊剃','熱血瀏海','元氣瀏海','自然中分','長髮中分','上翹大束','活潑瀏海','冷酷斜瀏海','俐落斜分','圓弧瀏海','圓圓齊瀏海','狂野後梳','野性旁分'];
+const HB=['無','耳下','鮑伯','及肩','長直髮','超長髮','大波浪','馬尾','高馬尾','雙馬尾','包包頭','雙丸子','麻花辮','側馬尾','低雙辮','蓬鬆短髮','亂翹短髮','清爽短髮','大刺髮','層次短髮','圓蓬短髮','狂野後翹','元氣高馬尾','俐落長直髮','捲捲雙馬尾','俐落鮑伯','圓鮑伯','野性長髮'];
 const HS=['無','漸層','髮尾','挑染','條紋','陰陽','內層'];
 const HT=[['無'],['棒球帽'],['反戴帽'],['毛帽'],['漁夫帽'],['牛仔帽'],['紳士帽'],['皇冠','san11'],['小皇冠'],['巫師帽','obs7'],['女巫帽','alc2'],['廚師帽'],['騎士盔','san1_0'],['耳機'],['兔耳'],['貓耳'],['蝴蝶結'],['花冠'],
   ['髮帶'],['光環','obs11'],['惡魔角','san2_9'],['派對帽'],['貝雷帽'],['草帽'],['海盜帽'],['聖誕帽'],['維京盔','san1_4'],['忍者頭帶'],['安全帽'],['飛行帽'],['狐狸耳'],['恐龍帽','san2_6'],['學士帽'],['帽兜'],['頭巾'],['偵探帽'],['警帽'],['熊耳'],['鹿角'],['小丑帽','san4_6'],['精靈帽'],['蘑菇帽'],['天線'],['蛋殼'],['草莓帽'],['魔法髮飾'],['熊熊頭套']];
@@ -67,17 +69,32 @@ const heart=(cx,cy,c,t)=>{px(cx-1,cy,c,t);px(cx+1,cy,c,t);rc(cx-1,cy+1,3,1,c,t);
 const OUTC='#1e1620';
 
 /* ---------- 預設與隨機 ---------- */
-const DEF={fs:0,ea:0,sk:3,ey:1,ec:0,br:0,bc:-1,ns:2,mo:0,lp:0,mk:0,bl:1,fh:0,fc:-1,hf:2,hb:1,hc:2,h2:10,hs:0,ht:0,htc:15,gl:0,glc:4,er:0,nk:0,nkc:5,tp:0,tc1:15,tc2:0,pt:0,bt:0,bc1:17,bc2:0,bp:0,sh:0,sc1:5,sc2:0,bk:0,bkc:5,hd:0,bd:0,po:0};
-const SLOTS={fs:FS,ea:EA,sk:SKIN,ey:EY,ec:EYEC,br:BR,bc:HAIR,ns:NS,mo:MO,lp:LIPC,mk:MK,bl:BL,fh:FH,fc:HAIR,hf:HF,hb:HB,hc:HAIR,h2:HAIR,hs:HS,ht:HT,htc:CLO,gl:GL,glc:CLO,er:ER,nk:NK,nkc:CLO,tp:TP,tc1:CLO,tc2:CLO,pt:PT,bt:BT,bc1:CLO,bc2:CLO,bp:PT,sh:SH,sc1:CLO,sc2:CLO,bk:BK,bkc:CLO,hd:HD,bd:BD,po:ACT};
+const DEF={fs:0,ea:0,sk:3,ey:1,ec:0,br:0,bc:-1,ns:2,mo:0,lp:0,mk:0,bl:1,fh:0,fc:-1,hf:2,hb:1,hc:2,h2:10,hs:0,ht:0,htc:15,gl:0,glc:4,er:0,nk:0,nkc:5,tp:0,tc1:15,tc2:0,pt:0,bt:0,bc1:17,bc2:0,bp:0,sh:0,sc1:5,sc2:0,bk:0,bkc:5,hd:0,bd:0,po:0,gd:0};
+const SLOTS={fs:FS,ea:EA,sk:SKIN,ey:EY,ec:EYEC,br:BR,bc:HAIR,ns:NS,mo:MO,lp:LIPC,mk:MK,bl:BL,fh:FH,fc:HAIR,hf:HF,hb:HB,hc:HAIR,h2:HAIR,hs:HS,ht:HT,htc:CLO,gl:GL,glc:CLO,er:ER,nk:NK,nkc:CLO,tp:TP,tc1:CLO,tc2:CLO,pt:PT,bt:BT,bc1:CLO,bc2:CLO,bp:PT,sh:SH,sc1:CLO,sc2:CLO,bk:BK,bkc:CLO,hd:HD,bd:BD,po:ACT,gd:GD};
+/* 拉桿：0～100，50 是原本的樣子。身材：四種體型各有一組起點，舊存檔用自己體型的那組；臉：以選到的款式為準再微調 */
+const TUNE={body:[['整體',[['wh','高矮','矮','高'],['ww','胖瘦','瘦','胖'],['wd','頭大小','小','大'],['wn','脖子粗細','細','粗'],['wj','脖子長短','短','長']]],['上半身',[['ws','肩寬','窄','寬'],['wb','胸圍','小','大'],['wa','腰圍','細','粗'],['wy','肚子','平','凸']]],['手',[['wr','上臂','細','粗'],['we','前臂','細','粗'],['wm','手臂長','短','長'],['wk','手掌','小','大']]],['下半身',[['wp','臀圍','小','大'],['wu','臀部','平','翹'],['wl','大腿','細','粗'],['wc','小腿','細','粗'],['wg','腿長','短','長'],['wf','腳掌','小','大']]]],
+  face:[['臉',[['fw','臉寬','窄','寬'],['fl','臉長','短','長'],['fo','額頭','低','高'],['fk','臉頰','凹','鼓'],['fj','下顎','窄','寬'],['fn','下巴形狀','尖','方'],['fz','下巴長','短','長']]],['耳朵',[['rz','大小','小','大'],['ro','外張','貼','開']]]],
+  skull:[['頭型',[['qr','整顆頭','圓','長'],['qw','頭寬','窄','寬'],['qh','頭頂高低','低','高'],['qt','頭頂寬窄','尖','寬'],['qb','後腦','扁','飽']]]],
+  eyes:[['眼睛',[['ez','大小','小','大'],['eo','張開','瞇','圓'],['eg','寬度','窄','寬'],['ep','間距','近','遠'],['eu','高低','低','高'],['et','眼尾','垂','翹'],['ei','瞳孔','小','大']]]],
+  brow:[['眉毛',[['by','高低','低','高'],['ba','角度','垂','揚'],['bw','粗細','細','粗'],['bn','長短','短','長'],['bg','間距','近','遠']]]],
+  nose:[['鼻子',[['ni','大小','小','大'],['nw','寬度','窄','寬'],['nz','高挺','塌','挺'],['ny','長短','短','長']]]],
+  mouth:[['嘴巴',[['mw','寬度','小','大'],['my','高低','低','高'],['mt','嘴唇','薄','厚'],['mc','嘴角','垂','揚']]]]};
+const FACEC=['skull','face','eyes','brow','nose','mouth'],tk=c=>TUNE[c].flatMap(g=>g[1].map(q=>q[0])),SHP=tk('body').map(k=>[k]),FTK=FACEC.flatMap(tk),BDP=[{},{ww:22,ws:40},{ww:56,ws:82,wb:78,wa:46,wr:84,we:78,wl:70,wc:68,wn:70},{ww:86,wp:58}];
+const bdp=b=>{const o={};SHP.forEach(([k])=>o[k]=(BDP[b]||{})[k]??50);return o},isBd=(a,b)=>{const o=bdp(b);return SHP.every(([k])=>a[k]===o[k])};
 const lockOf=(k,v)=>{if(k==='hc'||k==='h2'||k==='bc'||k==='fc')return LOCKHC[v]||'';const L=SLOTS[k]&&SLOTS[k][v];if(!Array.isArray(L))return'';if(k==='ey')return L[3]||'';if(k==='mo')return L[2]||'';return typeof L[1]==='string'?L[1]:''};
-const norm=a=>{const o=Object.assign({},DEF);if(a&&typeof a==='object')for(const k in DEF){const v=a[k];if(Number.isInteger(v)&&v>=(k==='bc'||k==='fc'?-1:0)&&v<SLOTS[k].length)o[k]=v}return o};
+const norm=a=>{const o=Object.assign({},DEF);if(a&&typeof a==='object')for(const k in DEF){const v=a[k];if(Number.isInteger(v)&&v>=(k==='bc'||k==='fc'?-1:0)&&v<SLOTS[k].length)o[k]=v}
+  {const d=bdp(o.bd);for(const k in d){const v=a&&typeof a==='object'?a[k]:null;o[k]=Number.isInteger(v)&&v>=0&&v<=100?v:d[k]}for(const k of FTK){const v=a&&typeof a==='object'?a[k]:null;o[k]=Number.isInteger(v)&&v>=0&&v<=100?v:50}}
+  /* 舊存檔沒有身形：穿裙子洋裝、留長髮的先當女生，之後隨時能改 */
+  if(a&&typeof a==='object'&&!Number.isInteger(a.gd))o.gd=[13,14,30,34,40].includes(o.tp)||[6,7,8,15,19,20,23].includes(o.bt)||[4,5,6,9,11,14].includes(o.hb)?1:0;return o};
 function srand(seed){let s=0;for(const ch of String(seed))s=Math.imul(s^ch.charCodeAt(0),16777619)>>>0;s=s||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+/* 隨機微調：多半落在中間，偶爾誇張 */
+const rjit=(r,w=1)=>Math.max(0,Math.min(100,Math.round(50+(r()+r()-1)*50*w)));
 function rand(seed,free){const r=seed===undefined?Math.random:srand(seed),pick=(k,w)=>{const n=SLOTS[k].length;for(let i=0;i<20;i++){const v=w?w(r):Math.floor(r()*n);if(!free||isOpen(k,v))return v}return free?(k==='bc'||k==='fc'?-1:DEF[k]):0};
   const a={};for(const k in DEF)a[k]=pick(k);
   a.sk=pick('sk',r=>Math.floor(r()*(r()<.9?14:20)));a.hc=pick('hc',r=>Math.floor(r()*(r()<.65?12:26)));a.bc=-1;a.fc=-1;
   a.fh=r()<.75?0:a.fh;a.mk=r()<.6?0:a.mk;a.ht=r()<.45?0:a.ht;a.gl=r()<.6?0:a.gl;a.er=r()<.6?0:a.er;a.nk=r()<.6?0:a.nk;a.bk=r()<.65?0:a.bk;a.hd=r()<.6?0:a.hd;a.po=r()<.5?0:a.po;a.hs=r()<.7?0:a.hs;a.pt=r()<.5?0:a.pt;a.bp=r()<.7?0:a.bp;
   a.ey=r()<.5?pick('ey',r=>[0,1,3,11,17][Math.floor(r()*5)]):a.ey;a.mo=r()<.5?pick('mo',r=>[0,1,9,14][Math.floor(r()*4)]):a.mo;a.bl=r()<.6?1:a.bl;
-  if([6,9,15].includes(a.ey))a.ey=0;return norm(a)}
+  if([6,9,15].includes(a.ey))a.ey=0;{const d=bdp(a.bd);for(const k in d)a[k]=Math.max(0,Math.min(100,Math.round(d[k]+(r()-.5)*30)));for(const k of FTK)a[k]=rjit(r)}return norm(a)}
 /* 收藏解鎖：跟星軌計畫的奇物連動 */
 const owned=id=>{if(!id)return true;try{return(window.META&&META.M.cu&&META.M.cu[id]|0)>0}catch(e){return false}};
 const curOf=id=>{try{return META.CUR.find(c=>c.id===id)}catch(e){return null}};
@@ -86,25 +103,31 @@ const UK='puzzlebox.avul';let UL={};try{UL=JSON.parse(localStorage.getItem(UK))|
 const svUL=()=>{try{localStorage.setItem(UK,JSON.stringify(UL))}catch(e){}};
 const PALK={tc1:'clo',tc2:'clo',bc1:'clo',bc2:'clo',sc1:'clo',sc2:'clo',htc:'clo',glc:'clo',nkc:'clo',bkc:'clo',hc:'hair',h2:'hair',bc:'hair',fc:'hair',ec:'eye',lp:'lip',sk:'skin'};
 const uid=(k,v)=>(PALK[k]||k)+':'+v;
+const isSt=v=>{const p=window.AV3&&AV3.PRE[v];return!!(p&&ED&&['gd','fs','ey','br','ns','mo','hf','hb'].every(k=>ED[k]===p.a[k]))};
 const rng_=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
 const BASE=new Set([].concat(
   [0,1,2].map(v=>'fs:'+v),rng_(0,13).map(v=>'skin:'+v),['ea:0'],rng_(0,3).map(v=>'bd:'+v),
   [0,1,2,5].map(v=>'ey:'+v),[0,1,2,4,11].map(v=>'eye:'+v),[0,1,3,7].map(v=>'br:'+v),[0,1,2].map(v=>'ns:'+v),[0,2,14].map(v=>'mo:'+v),['lip:0','mk:0','bl:0','bl:1','fh:0'],
   [0,2,3,4].map(v=>'hf:'+v),[0,1,2,4].map(v=>'hb:'+v),[0,1,2,3,4,5,9,10].map(v=>'hair:'+v),['hs:0','ht:0','gl:0','er:0','nk:0','tp:0','tp:3','pt:0','bt:0','bt:3','bt:6','bp:0','sh:0','sh:1','bk:0','hd:0'],
-  [0,2,4,5,6,10,12,15,16,17,19].map(v=>'clo:'+v),rng_(0,9).map(v=>'po:'+v)));
+  [0,2,4,5,6,10,12,15,16,17,19].map(v=>'clo:'+v),rng_(0,9).map(v=>'po:'+v),
+  ['gd:0','gd:1'],rng_(8,13).map(v=>'fs:'+v),rng_(22,33).map(v=>'ey:'+v),rng_(13,24).map(v=>'br:'+v),rng_(12,18).map(v=>'ns:'+v),rng_(18,27).map(v=>'mo:'+v),rng_(19,30).map(v=>'hf:'+v),rng_(16,27).map(v=>'hb:'+v),rng_(28,36).map(v=>'hair:'+v),rng_(14,17).map(v=>'eye:'+v)));
+/* 長相（臉、五官、頭髮、膚色、體型）全部免費；衣服配件照原本的方式開放。BASE 不動，衣服的等級順序才不會跑掉 */
+const LOOKS=new Set(['fs','ea','skin','bd','gd','ey','eye','br','ns','mo','lip','mk','bl','fh','hf','hb','hair','hs']);
 const FNM={ny:'新年星光祭',val:'情人星語節',kid:'童趣遊樂節',hal:'萬聖夜行祭',xm:'聖誕星燈節',cny:'新春團圓祭',lan:'元宵燈謎節',dw:'端午龍舟祭',qx:'七夕鵲橋節',mid:'中秋賞月節',ann:'週年慶'};
 const FEST={'ht:25':'xm','ht:38':'xm','nk:4':'xm','ht:21':'ny','mk:12':'ny','hd:12':'ny','gl:8':'val','mk:9':'val','er:6':'val','ht:14':'kid','hd:9':'kid','hd:2':'kid','ht:15':'hal','bk:7':'hal','mk:8':'hal',
   'tp:33':'cny','nk:9':'cny','hb:11':'lan','hb:10':'lan','ht:18':'dw','nk:10':'dw','er:5':'qx','ht:17':'qx','er:9':'mid','bk:8':'mid','ht:30':'mid','tp:42':'ann'};
-const PASSP=['tp:34','ht:46','gl:7','hd:20','sh:19','tp:40','ht:41','bk:15','hs:5','ht:37','tp:35','ht:44','gl:15','hd:16','bt:15','tp:36','ht:43','bk:10','hf:8','ht:45','tp:14','ht:42','sh:11','tp:21','bk:6'],PTIERS=[8,16,24,32,40];
+const PASSP=['tp:34','ht:46','gl:7','hd:20','sh:19','tp:40','ht:41','bk:15','tp:37','ht:37','tp:35','ht:44','gl:15','hd:16','bt:15','tp:36','ht:43','bk:10','tp:39','ht:45','tp:14','ht:42','sh:11','tp:21','bk:6'],PTIERS=[8,16,24,32,40];
+/* 通行證原本的 hf:8、hs:5 是頭髮，長相免費後變成空獎勵，換成兩件上衣。等級順序照舊，原本靠等級拿到這兩件的人照樣有效 */
+const PASS0=['hf:8','hs:5'],PASS1=['tp:37','tp:39'];
 let LVM=null;
 function lvMap(){if(LVM)return LVM;LVM={};const keys=['tp','ht','hf','hb','clo','ey','bt','mo','sh','gl','hair','br','hd','nk','er','bk','mk','pt','fh','ns','hs','eye','bp','fs','lip','skin','ea'];
   const src={clo:CLO,hair:HAIR,eye:EYEC,lip:LIPC,skin:SKIN},bk={};
-  keys.forEach(k=>{const L=src[k]||SLOTS[k];bk[k]=[];L.forEach((_,v)=>{const id=k+':'+v,sk=src[k]?({clo:'tc1',hair:'hc',eye:'ec',lip:'lp',skin:'sk'})[k]:k;if(BASE.has(id)||FEST[id]||PASSP.includes(id)||lockOf(sk,v))return;bk[k].push(id)})});
+  keys.forEach(k=>{const L=src[k]||SLOTS[k];bk[k]=[];L.forEach((_,v)=>{const id=k+':'+v,sk=src[k]?({clo:'tc1',hair:'hc',eye:'ec',lip:'lp',skin:'sk'})[k]:k;if(BASE.has(id)||FEST[id]||(PASSP.includes(id)&&!PASS1.includes(id))||PASS0.includes(id)||lockOf(sk,v))return;bk[k].push(id)})});
   let i=0,more=true;while(more){more=false;for(const k of keys){const id=bk[k].shift();if(id){LVM[id]=2+Math.floor(i/2.5);i++;more=true}}}
   return LVM}
 const curLv=()=>{try{return META.lvl().L|0}catch(e){return 1}};
-function rule(k,v){if(v<0)return null;const id=uid(k,v);if(BASE.has(id))return null;const c=lockOf(k,v);if(c)return{t:'c',id:c};if(FEST[id])return{t:'f',f:FEST[id]};const pi=PASSP.indexOf(id);if(pi>=0)return{t:'p',i:pi};return{t:'l',L:lvMap()[id]||999}}
-function isOpen(k,v){const r=rule(k,v);if(!r)return true;if(UL[uid(k,v)])return true;if(r.t==='c')return owned(r.id);if(r.t==='l')return curLv()>=r.L;return false}
+function rule(k,v){if(v<0||LOOKS.has(PALK[k]||k))return null;const id=uid(k,v);if(BASE.has(id))return null;const c=lockOf(k,v);if(c)return{t:'c',id:c};if(FEST[id])return{t:'f',f:FEST[id]};const pi=PASSP.indexOf(id);if(pi>=0)return{t:'p',i:pi};return{t:'l',L:lvMap()[id]||999}}
+function isOpen(k,v){if(k==='_st')return true;const r=rule(k,v);if(!r)return true;if(UL[uid(k,v)])return true;if(r.t==='c')return owned(r.id);if(r.t==='l')return curLv()>=r.L;return PASS1.includes(uid(k,v))&&curLv()>=(lvMap()[uid(k,v)]||999)}
 function offer(s){const n=PASSP.length;return PTIERS.map((t,j)=>({id:PASSP[(s*5+j)%n],t}))}
 /* 節慶代幣、通行證階數到了就永久解鎖 */
 function syncUL(){let ch=0;try{const M=META.M;
@@ -116,7 +139,7 @@ function ruleText(k,v){const r=rule(k,v);if(!r)return'';if(r.t==='c')return lock
   if(r.t==='f')return`${FNM[r.f]}限定：節慶期間玩遊戲集到 10 個節慶代幣就解鎖`;
   let s=0,t=0;try{s=META.M.sz.s|0;t=Math.floor((META.M.sz.pt|0)/120)}catch(e){}const o=offer(s).find(x=>x.id===uid(k,v));
   return o?`本季星軌通行證第 ${o.t} 階解鎖（目前第 ${t} 階）`:'之後季節的星軌通行證獎勵，換季時會輪到'}
-function tag(k,v){const r=rule(k,v);if(!r||isOpen(k,v))return r&&r.t==='c'?'✦':'';if(r.t==='l')return'Lv'+r.L;if(r.t==='c')return'🔒';if(r.t==='f')return({xm:'🎄',ny:'🎉',val:'💝',kid:'🎈',hal:'🎃',cny:'🧧',lan:'🏮',dw:'🐉',qx:'🎋',mid:'🥮',ann:'🎂'})[r.f]||'🎊';return'🎫'}
+function tag(k,v){if(k==='_st')return'';const r=rule(k,v);if(!r||isOpen(k,v))return r&&r.t==='c'?'✦':'';if(r.t==='l')return'Lv'+r.L;if(r.t==='c')return'🔒';if(r.t==='f')return({xm:'🎄',ny:'🎉',val:'💝',kid:'🎈',hal:'🎃',cny:'🧧',lan:'🏮',dw:'🐉',qx:'🎋',mid:'🥮',ann:'🎂'})[r.f]||'🎊';return'🎫'}
 function openCount(){let a=0,b=0;for(const k in SLOTS){if(PALK[k]&&!['tc1','hc','ec','lp','sk'].includes(k))continue;SLOTS[k].forEach((_,v)=>{b++;if(isOpen(k,v))a++})}return[a,b]}
 
 
@@ -565,12 +588,20 @@ function compose(a,pose,ph,ang){const F=tex(a,pose,ph),Bk=ang?tex(a,pose,ph,1):n
   /* 眼睛反光點跟著移動，被轉到看不見就不畫 */
   const HL=[];F.HL.forEach(([x,y])=>{const X=(x+OX)*K,Y=(y+OY)*K,i=Y*BW+X;if(i<0||i>=N)return;const m=map[i];if(m<0||m>=BW||tg[Y*BW+m]!=='eye')return;HL.push([m/K-OX,y])});
   return{px:out,HL}}
+/* v117 動漫立體人偶（29zy1～29zy5）：能用 WebGL2 就用，不行才退回舊的平面畫法 */
+const on3=()=>{try{return!!(window.AV3&&AV3.ok())}catch(e){return false}};
+const OLDN={fs:8,ey:22,br:13,ns:12,mo:18,hf:19,hb:16};const old2=a=>{const o=Object.assign({},a);for(const k in OLDN)if(o[k]>=OLDN[k])o[k]=DEF[k];return o};
+function lookT(a){
+  const hcol=HAIR[a.hc],hc=hcol[0]==='#'?hcol:hcol==='RAINBOW'?'#ff6a8a':'#3a2a7a';
+  return{sk:SKIN[a.sk],hc,h2:HAIR[a.h2][0]==='#'?HAIR[a.h2]:'#ff7aa8',hsp:hcol[0]==='#'?'':hcol,CLO,eyec:EYEC[a.ec],lip:LIPC[a.lp],
+    bcol:a.bc<0?shade(hc,-.3):(HAIR[a.bc][0]==='#'?HAIR[a.bc]:hc),fcol:a.fc<0?hc:(HAIR[a.fc][0]==='#'?HAIR[a.fc]:hc),HT,GL,ER,NK,BK,HD};
+}
+/* 近拍：頭像、縮圖、捏角色預覽都直接用那個大小畫，才清楚 */
+function shot(a,view,w,h,o){a=norm(a);o=o||{};let pose=o.pose||'idle';if(pose==='act')pose='act:'+a.po;if(pose==='act:0')pose='idle';if(!on3())return null;return AV3.render(a,lookT(a),{pose,ph:o.ph|0,ang:o.ang|0,view,w,h,z:o.z})}
 function sprite(a,pose,ph,flash,ang){a=norm(a);pose=pose||'idle';if(pose==='act')pose='act:'+a.po;if(pose==='act:0')pose='idle';ph=ph|0;ang=((Math.round((ang||0)/15)*15)%360+360)%360;const key=JSON.stringify(a)+pose+ph+(flash?1:0)+'@'+ang;let cv=SPC.get(key);if(cv)return cv;
   /* v96 日系動畫插畫風（app/29x～29zz）：回傳 384x512 畫布（邏輯 192x256 的 2 倍） */
-  const hcol=HAIR[a.hc],hc=hcol[0]==='#'?hcol:hcol==='RAINBOW'?'#ff6a8a':'#3a2a7a';
-  const T={sk:SKIN[a.sk],hc,h2:HAIR[a.h2][0]==='#'?HAIR[a.h2]:'#ff7aa8',hsp:hcol[0]==='#'?'':hcol,CLO,eyec:EYEC[a.ec],lip:LIPC[a.lp],
-    bcol:a.bc<0?shade(hc,-.3):(HAIR[a.bc][0]==='#'?HAIR[a.bc]:hc),fcol:a.fc<0?hc:(HAIR[a.fc][0]==='#'?HAIR[a.fc]:hc),HT,GL,ER,NK,BK,HD};
-  cv=window.AVART.sprite(a,pose,ph,ang,flash,T);
+  const T=lookT(a);
+  cv=on3()&&AV3.sprite(a,pose,ph,ang,flash,T)||window.AVART.sprite(old2(a),pose.startsWith('bow')?(pose==='bow2'?'cast':'idle'):pose,ph,ang,flash,T);
   if(SPC.size>160)SPC.delete(SPC.keys().next().value);SPC.set(key,cv);return cv}
 
 /* ---------- 存檔 ---------- */
@@ -594,7 +625,7 @@ function fig(c,x,y,h,o,a){o=o||{};a=wearable(a||mine());if(o.hold!=null)a=Object
   if(!o.noShadow&&window.SP&&SP.shadow)SP.shadow(c,x,y,h*.3,h*.07,.35);
   const f=o.face<0?-1:1;c.save();c.translate(x,y);c.scale(f*s,s);c.drawImage(sp,-ax,-ay);c.restore()}
 const HEADC=new Map();
-function head(a,size,pose){a=norm(a||mine());const k=JSON.stringify(a)+size+(pose||'');let cv=HEADC.get(k);if(cv)return cv;const sp=sprite(a,pose||'idle',0);
+function head(a,size,pose){a=norm(a||mine());const k=JSON.stringify(a)+size+(pose||'');let cv=HEADC.get(k);if(cv)return cv;cv=shot(a,'head',size,size,{pose:pose||'idle'});if(cv){if(HEADC.size>300)HEADC.clear();HEADC.set(k,cv);return cv}const sp=sprite(a,pose||'idle',0);
   cv=document.createElement('canvas');cv.width=cv.height=size;const q=cv.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(sp,124,112,136,136,0,0,size,size);if(HEADC.size>300)HEADC.clear();HEADC.set(k,cv);return cv}
 function headURL(a,size){const c=head(a,size);return c.__u||(c.__u=c.toDataURL())}
 function headDraw(c,x,y,r,a){const im=head(wearable(a||mine()),96);c.save();c.beginPath();c.arc(x,y,r,0,7);c.fillStyle='#2a1f5a';c.fill();c.clip();c.drawImage(im,x-r*1.1,y-r*1.05,r*2.2,r*2.2);c.restore();c.save();c.lineWidth=Math.max(1.5,r*.14);c.strokeStyle='#ffd98a';c.beginPath();c.arc(x,y,r,0,7);c.stroke();c.restore()}
@@ -605,7 +636,10 @@ window.FIG=function(c,x,y,h,L,o){if(L==='ME'||(L&&L.av))return fig(c,x,y,h,o,L&&
 
 /* ---------- 介面：捏角色 ---------- */
 const CATS=[
-  ['face','臉型','🙂',[['fs','臉型',FS,'h'],['sk','膚色',SKIN,'c'],['ea','耳朵',EA,'h'],['bd','體型',BD,'b']]],
+  ['style','畫風','⭐',[['_st','一鍵套用（之後每個部位都能再換）',[],'h']]],
+  ['body','身材','🧍',[['gd','身形',GD,'w'],['bd','體型（先選一個，再到「微調」用拉桿調）',BD,'w']]],
+  ['skull','頭型','🗣️',[]],
+  ['face','臉型','🙂',[['fs','臉型',FS,'h'],['sk','膚色',SKIN,'c'],['ea','耳朵',EA,'h']]],
   ['eyes','眼睛','👁️',[['ey','眼型',EY,'e'],['ec','瞳色',EYEC,'c']]],
   ['brow','眉毛','〰️',[['br','眉型',BR,'e'],['bc','眉色',HAIR,'c',1]]],
   ['nose','鼻子','👃',[['ns','鼻型',NS,'e']]],
@@ -654,6 +688,14 @@ const css=`
 .avsw button.on{box-shadow:0 0 0 3px #fff,0 0 0 5px #ffd166}
 .avsw button.lk:after{content:'🔒';position:absolute;right:-5px;bottom:-5px;font-size:12px}
 .avsw button.fl{background:conic-gradient(#888,#bbb,#888)!important;font-size:10px;color:#fff;font-weight:900}
+.avsh{display:grid;gap:2px}.avsl{display:grid;grid-template-columns:58px 18px 1fr 18px 36px;align-items:center;gap:6px;min-height:42px;font-size:13px}.avsl b{font-weight:700}.avsl i{font-style:normal;font-size:11px;opacity:.7;text-align:center}.avsl input{width:100%;height:38px;margin:0;accent-color:var(--k-gold,#ffd166);touch-action:pan-y}.avsl button{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;background:var(--k-card2,#ffffff18);color:inherit;font-size:15px}.avsl button:disabled{opacity:.22}
+.avseg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--k-card,#ffffff12);margin:2px 0 8px}.avseg button{flex:1;min-height:38px;border-radius:11px;color:inherit;font-weight:800;font-size:14px;opacity:.7}.avseg button.on{background:var(--k-card2,#ffffff2a);opacity:1}
+.avtb{display:flex;gap:8px;margin:0 0 6px}.avtb button{flex:1;min-height:40px;border-radius:999px;background:var(--k-card2,#ffffff18);color:inherit;font-weight:700;font-size:13px}
+#avzm{position:absolute;left:10px;bottom:10px;z-index:2;min-height:34px;padding:0 12px;border-radius:999px;background:var(--k-card2,#ffffff18);color:inherit;font-weight:700;font-size:12px}#avzm[hidden],#avpin[hidden],#avtip[hidden]{display:none}
+#avpin{position:absolute;right:10px;bottom:10px;z-index:2;min-height:34px;padding:0 12px;border-radius:999px;background:var(--k-card2,#ffffff18);color:inherit;font-weight:700;font-size:12px}#avpin.on{background:#f4f4fa;color:#1a1c2e}
+#avov .avpv.pin{height:clamp(230px,40vh,350px);touch-action:none}#avov .avpv.pin canvas{animation:none;height:100%}#avov .avpv.pin .avpz button[data-p]{display:none}#avov .avpv.pin .avrot{right:auto;left:50%;bottom:16px;transform:translateX(-50%);white-space:nowrap}
+#avdots{position:absolute;inset:0;z-index:1;pointer-events:none}#avdots i{position:absolute;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:#ffffff30;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #1a1c2ecc;transition:transform .12s}#avdots i.on{background:var(--k-gold,#ffd166);transform:scale(1.45)}#avdots.drag i:not(.on){opacity:.25}
+#avtip{position:absolute;z-index:3;transform:translate(-50%,-100%);padding:5px 10px;border-radius:10px;background:#1a1c2ef2;color:#fff;font-size:12.5px;font-weight:700;white-space:nowrap;pointer-events:none}
 .avgr{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .avgr button{position:relative;display:flex;flex-direction:column;align-items:center;padding:4px 2px 5px;border-radius:14px;background:#ffffff12;box-shadow:0 0 0 1.5px #ffffff22 inset;color:#efe6ff;font-size:10.5px;font-weight:700;line-height:1.15;min-height:0}
 .avgr button canvas{width:100%;aspect-ratio:1;border-radius:10px;background:radial-gradient(70% 70% at 50% 40%,#5a3ab8,#2a1f6a)}
@@ -673,56 +715,94 @@ const css=`
 `;
 document.head.insertAdjacentHTML('beforeend',`<style id="avcss">${css}</style>`);
 document.body.insertAdjacentHTML('beforeend',`<div id="avov"><div class="avh"><h2>捏角色</h2><button id="avrnd">🎲 隨機</button><button id="avundo">↶</button><button id="avx">✕</button></div>
-<div class="avpv"><div class="avpz"><button data-p="act" class="on">招牌</button><button data-p="idle">站</button><button data-p="walk">走</button><button data-p="wave">揮手</button><button data-p="cheer">歡呼</button><button data-p="atk">出拳</button><button id="avturn">↻ 轉身</button></div><div class="avrot">↔ 左右拖曳轉身</div><div class="avnm" id="avnm"></div><canvas id="avcv" width="384" height="512"></canvas><div id="avmsg"></div></div>
+<div class="avpv"><div class="avpz"><button data-p="act" class="on">招牌</button><button data-p="idle">站</button><button data-p="walk">走</button><button data-p="wave">揮手</button><button data-p="cheer">歡呼</button><button data-p="atk">出拳</button><button id="avturn">↻ 轉身</button></div><button id="avzm" hidden></button><div class="avrot"></div><button id="avpin" hidden></button><div id="avdots"></div><div id="avtip" hidden></div><div class="avnm" id="avnm"></div><canvas id="avcv" width="384" height="512"></canvas><div id="avmsg"></div></div>
 <div id="avtabs"></div><div id="avbody"></div>
 <div id="avfoot"><button id="avname">✏️ 改暱稱</button><button id="avok" class="go">完成</button></div></div>`);
 const $=id=>document.getElementById(id);
-let ED=null,HIST=[],CAT='face',POSE='act',ptm=0,THQ=[],thTm=0,thSeq=0,ANG=0;
+let ED=null,HIST=[],CAT='style',POSE='act',ptm=0,THQ=[],thTm=0,thSeq=0,ANG=0;
 function msg(t){const m=$('avmsg');m.textContent=t;m.style.display='block';clearTimeout(msg.t);msg.t=setTimeout(()=>m.style.display='none',2600)}
 function lockInfo(id){const c=curOf(id);if(!c)return'收藏奇物解鎖';const need=[3,8,16,30][c.r]||3,have=Math.min(need,(META.M.fr&&META.M.fr[id])|0);return`收藏「${c.e} ${c.n}」解鎖（碎片 ${have} / ${need}，在星軌計畫的收藏頁組合）`}
-function drawPv(){const cv=$('avcv'),q=cv.getContext('2d');q.clearRect(0,0,384,512);const ph=((performance.now()/(POSE==='act'?420:220))|0)%2;q.drawImage(sprite(ED,POSE,POSE==='walk'||POSE==='act'?ph:0,0,ANG),32,62,320,427,0,0,384,512)}
-function loopPv(){if(!$('avov').classList.contains('on'))return;if(POSE==='walk'||POSE==='act'){const f=((performance.now()/(POSE==='act'?420:220))|0)%2;if(f!==loopPv.f){loopPv.f=f;drawPv()}}ptm=requestAnimationFrame(loopPv)}
+/* 調臉、頭髮、帽子眼鏡時鏡頭拉近；按姿勢或「全身」就拉遠 */
+let ZOOM=1,PIN=1,BZ=0,GRAB=null;const NEARC=[...FACEC,'mark','beard','hairf','hairb','hairs','hat','glass','ear'],canPin=()=>on3()&&!!TUNE[CAT],pinOn=()=>PIN&&ZOOM&&canPin(),
+  /* 現在用哪個鏡頭：null 是原本的全身姿勢 */
+  cam=()=>!ZOOM||!on3()?null:NEARC.includes(CAT)?(PIN&&['eyes','brow','nose','mouth'].includes(CAT)?'face':'near'):CAT==='body'&&PIN?['up','low','pv'][BZ]:null,near=()=>!!cam();
+function drawPv(){const v=cam(),zm=$('avzm'),pn=$('avpin'),pv=zm.parentNode,on=pinOn();zm.hidden=!on3()||!(NEARC.includes(CAT)||CAT==='body'&&PIN);zm.textContent=CAT==='body'?(v?['🔍 上半身','🔍 下半身','🧍 全身'][BZ]:'🔍 近看'):v?'🧍 全身':'🔍 看臉';
+  pn.hidden=!canPin();pn.textContent=on?'✋ 用手捏：開':'✋ 用手捏：關';pn.classList.toggle('on',!!on);pv.classList.toggle('pin',!!on);pv.querySelector('.avrot').textContent=on?'':'↔ 左右拖曳轉身';pv.querySelector('.avrot').style.bottom=canPin()?'52px':'';
+  if(v){const cv=$('avcv'),k=v+JSON.stringify(ED)+ANG;let im=PVC.get(k);if(!im){im=shot(ED,v,912,600,{pose:'idle',ang:ANG});if(PVC.size>30)PVC.delete(PVC.keys().next().value);PVC.set(k,im)}if(cv.width!==912){cv.width=912;cv.height=600}const q=cv.getContext('2d');q.clearRect(0,0,912,600);q.drawImage(im,0,0);dots();return}
+  dots();
+  const cv=$('avcv'),q=cv.getContext('2d');const ph=((performance.now()/(POSE==='act'?420:220))|0)%2,f=POSE==='walk'||POSE==='act'||POSE==='wave'?ph:0,k=JSON.stringify(ED)+POSE+f+'@'+ANG;let im=PVC.get(k);if(!im){im=shot(ED,'pv',576,768,{pose:POSE,ph:f,ang:ANG});if(im){if(PVC.size>30)PVC.delete(PVC.keys().next().value);PVC.set(k,im)}}
+  if(cv.width!==576&&im){cv.width=576;cv.height=768}q.clearRect(0,0,cv.width,cv.height);if(im)q.drawImage(im,0,0);else q.drawImage(sprite(ED,POSE,f,0,ANG),32,62,320,427,0,0,cv.width,cv.height)}
+const PVC=new Map();
+/* 用手捏：圓點貼在部位上，按住圓點拖就改那個部位；沒按到圓點就是轉身 */
+let DOT=[];const TN={};for(const c in TUNE)for(const g of TUNE[c])for(const q of g[1])TN[q[0]]=q;
+const ank=c=>{const cv=$('avcv'),W=cv.offsetWidth,H=cv.offsetHeight,x0=cv.offsetLeft,y0=cv.offsetTop,a=norm(ED);return AV3.anchors(a,lookT(a),c,{pose:'idle',ang:ANG,view:cam(),w:912,h:600}).map(d=>Object.assign(d,{x:x0+d.x*W,y:y0+d.y*H}))};
+function dots(){const bx=$('avdots');DOT=pinOn()?ank(CAT):[];const w=bx.offsetWidth;DOT=DOT.filter(d=>d.x>8&&d.x<w-8);while(bx.children.length>DOT.length)bx.lastChild.remove();while(bx.children.length<DOT.length)bx.appendChild(document.createElement('i'));DOT.forEach((d,i)=>{const e=bx.children[i];e.style.left=d.x+'px';e.style.top=d.y+'px';e.classList.toggle('on',!!GRAB&&GRAB.id===d.id)});bx.classList.toggle('drag',!!GRAB);if(GRAB)tip()}
+function tip(){const t=$('avtip'),d=DOT.find(q=>q.id===GRAB.id)||GRAB.d,w=$('avdots').offsetWidth;t.hidden=false;t.textContent=GRAB.mv&&GRAB.d.ax.length<2?`${GRAB.id} ${ED[GRAB.d.ax[0][0]]}`:GRAB.id+(GRAB.mv?'　'+GRAB.d.ax.filter(([k])=>GRAB.d.ax.length<2||ED[k]!==GRAB.v[k]).map(([k])=>`${TN[k][1]} ${ED[k]}`).join('・'):'');const hw=t.offsetWidth/2+6;t.style.left=Math.max(hw,Math.min(w-hw,d.x))+'px';t.style.top=Math.max(34,d.y-18)+'px'}
+/* 手拖的時候，下面的拉桿一起動 */
+function syncT(k){const e=$('avbody').querySelector(`[data-s="${k}"]`),b=$('avbody').querySelector(`[data-r="${k}"]`);if(e)e.value=ED[k];if(b)b.disabled=ED[k]===dfl(k)}
+function loopPv(){if(!$('avov').classList.contains('on'))return;if(!near()&&(POSE==='walk'||POSE==='act'||POSE==='wave')){const f=((performance.now()/(POSE==='act'?420:220))|0)%2;if(f!==loopPv.f){loopPv.f=f;drawPv()}}ptm=requestAnimationFrame(loopPv)}
 function nm(){let s={};try{s=JSON.parse(localStorage.getItem('puzzlebox.net'))||{}}catch(e){}return String(s.nm||'').replace(/[\u0000-\u001f<>]/g,'').slice(0,8)}
 function crop(kind,v,k){/* 縮圖：依部位裁頭部或全身 */
-  const a=Object.assign({},ED,{[k]:v});if(['hf','hb','hs','hc','h2'].includes(k))a.ht=0;if(['ey','br','ns','mo','mk','bl','fh','ec','bc','lp','fc'].includes(k)&&[12,29,31,33].includes(a.ht))a.ht=0;
-  const pose=k==='po'?'act:'+v:k==='hd'?'wave':'idle',sp=sprite(a,pose,0),cv=document.createElement('canvas');cv.width=cv.height=96;const q=cv.getContext('2d');q.imageSmoothingQuality='high';
+  const a=k==='_st'?Object.assign({},ED,AV3.PRE[v].a,Object.fromEntries(FTK.map(q=>[q,50])),{ht:0,gl:0}):Object.assign({},ED,{[k]:v},k==='bd'?bdp(v):{});if(['hf','hb','hs','hc','h2'].includes(k))a.ht=0;if(['ey','br','ns','mo','mk','bl','fh','ec','bc','lp','fc'].includes(k)&&[12,29,31,33].includes(a.ht))a.ht=0;
+  const pose=k==='po'?'act:'+v:k==='hd'?'wave':'idle',s3=shot(a,{h:'head',e:'face',b:'top',l:'leg',f:'foot',w:'full',p:'pv'}[kind]||'full',144,144,{pose,ang:k==='hb'?-140:0});if(s3)return s3;const sp=sprite(a,pose,0),cv=document.createElement('canvas');cv.width=cv.height=96;const q=cv.getContext('2d');q.imageSmoothingQuality='high';
   const R=({h:[52,52,88,88],e:[74,82,44,44],b:[42,100,108,76],l:[58,146,76,96],f:[66,212,60,32],w:[0,52,192,196]}[kind]||[0,0,192,256]).map(v=>v*2);
   const sw=R[2],sh=R[3],sc=Math.min(96/sw,96/sh);q.drawImage(sp,R[0],R[1],sw,sh,(96-sw*sc)/2,(96-sh*sc)/2,sw*sc,sh*sc);return cv}
-function pump(){clearTimeout(thTm);const seq=thSeq;const t0=performance.now();while(THQ.length&&performance.now()-t0<14){const j=THQ.shift();if(j.seq!==seq)continue;const cv=crop(j.kind,j.v,j.k),dst=j.el;if(dst.isConnected){const x=dst.getContext('2d');x.clearRect(0,0,96,96);x.drawImage(cv,0,0)}}if(THQ.length)thTm=setTimeout(pump,0)}
+function pump(){clearTimeout(thTm);const seq=thSeq;const t0=performance.now();while(THQ.length&&performance.now()-t0<14){const j=THQ.shift();if(j.seq!==seq)continue;const cv=crop(j.kind,j.v,j.k),dst=j.el;if(dst.isConnected){const x=dst.getContext('2d');x.clearRect(0,0,144,144);x.drawImage(cv,0,0,144,144)}}if(THQ.length)thTm=setTimeout(pump,0)}
 function tabs(){$('avtabs').innerHTML=CATS.map(([id,n,ic])=>`<button data-c="${id}" class="${id===CAT?'on':''}"><i>${ic}</i>${n}</button>`).join('');
-  $('avtabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{CAT=b.dataset.c;tabs();panel();$('avbody').scrollTop=0})}
-function panel(){const cat=CATS.find(c=>c[0]===CAT),B2=$('avbody');thSeq++;THQ=[];let h='';
+  $('avtabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{CAT=b.dataset.c;ZOOM=1;const sl=$('avtabs').scrollLeft;tabs();$('avtabs').scrollLeft=sl;{const e=$('avtabs').querySelector('.on');if(e)e.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}panel();drawPv();$('avbody').scrollTop=0})}
+/* 每頁上方切換：款式／微調 */
+let TMODE=0;const dfl=k=>k in bdp(0)?bdp(ED.bd)[k]:50,hist=()=>{HIST.push(Object.assign({},ED));if(HIST.length>40)HIST.shift()},hasT=()=>!!TUNE[CAT]&&on3(),segH=()=>hasT()&&CATS.find(c=>c[0]===CAT)[3].length?`<div class="avseg"><button data-m="0" class="${TMODE?'':'on'}">款式</button><button data-m="1" class="${TMODE?'on':''}">微調</button></div>`:'',segB=()=>$('avbody').querySelectorAll('.avseg button').forEach(b=>b.onclick=()=>{TMODE=+b.dataset.m;panel();$('avbody').scrollTop=0});
+function tune(){const B2=$('avbody'),ks=tk(CAT);thSeq++;THQ=[];
+  B2.innerHTML=segH()+`<div class="avtb"><button id="avtr">🎲 隨機微調</button><button id="avt0">↺ 這頁還原</button></div>`+TUNE[CAT].map(([t,L])=>`${TUNE[CAT].length>1?`<h4>${t}</h4>`:''}<div class="avsh">${L.map(([k,n,lo,hi])=>`<div class="avsl"><b>${n}</b><i>${lo}</i><input type="range" min="0" max="100" value="${ED[k]}" data-s="${k}" aria-label="${n}"><i>${hi}</i><button data-r="${k}" aria-label="還原${n}" ${ED[k]===dfl(k)?'disabled':''}>↺</button></div>`).join('')}</div>`).join('');segB();
+  let raf=0,held=0;const draw=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;drawPv()})},mark=k=>{B2.querySelector(`[data-r="${k}"]`).disabled=ED[k]===dfl(k)};
+  B2.querySelectorAll('.avsl input').forEach(e=>{const k=e.dataset.s;e.oninput=()=>{if(!held){held=1;hist()}const v=+e.value;ED=Object.assign({},ED,{[k]:Math.abs(v-dfl(k))<3?dfl(k):v});mark(k);draw()};e.onchange=()=>{held=0;e.value=ED[k]}});
+  B2.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const k=b.dataset.r;hist();ED=Object.assign({},ED,{[k]:dfl(k)});B2.querySelector(`[data-s="${k}"]`).value=ED[k];mark(k);draw()});
+  const all=f=>{hist();const o={};for(const k of ks)o[k]=f(k);ED=Object.assign({},ED,o);for(const k of ks){B2.querySelector(`[data-s="${k}"]`).value=ED[k];mark(k)}draw()};
+  $('avtr').onclick=()=>all(()=>rjit(Math.random,CAT==='body'?.8:1));$('avt0').onclick=()=>all(dfl)}
+function panel(){if(hasT()&&(TMODE||!CATS.find(c=>c[0]===CAT)[3].length))return tune();const cat=CATS.find(c=>c[0]===CAT),B2=$('avbody');thSeq++;THQ=[];let h='';
   let lkN=0,lkO=0;cat[3].forEach(([k,label,L,kind,fol])=>{
     if(kind==='c'){h+=`<h4>${label}</h4><div class="avsw" data-k="${k}">${fol?`<button class="fl ${ED[k]===-1?'on':''}" data-v="-1">同髮</button>`:''}${L.map((c,i)=>{const lk=!isOpen(k,i);const bg=c==='RAINBOW'?'conic-gradient(#ff4d6d,#ffe066,#5ee07a,#4cc9f0,#c77dff,#ff4d6d)':c==='GALAXY'?'radial-gradient(#7a3ad0,#2a1a6a)':c;return`<button style="background:${bg}" class="${ED[k]===i?'on':''} ${lk?'lk':''}" data-v="${i}" aria-label="${label} ${i+1}"></button>`}).join('')}</div>`}
     else{const names=L.map(x=>Array.isArray(x)?x[0]:x);names.forEach((n,i)=>{lkN++;if(isOpen(k,i))lkO++});
-      h+=`<h4>${label}<small>${names.length} 種</small></h4><div class="avgr" data-k="${k}" data-kind="${kind}">${names.map((n,i)=>{const lk=!isOpen(k,i),tg=tag(k,i);return`<button class="${ED[k]===i?'on':''} ${lk?'lk':''}" data-v="${i}"><canvas width="96" height="96"></canvas>${esc(n)}${tg?`<span class="lkb">${tg}</span>`:''}</button>`}).join('')}</div>`}});
-  {const[a,b]=openCount();h=`<p class="avul">Lv ${curLv()}・全部款式已解鎖 <b>${a}</b> / ${b}　這一頁 ${lkO} / ${lkN}<br><small>灰色款式會慢慢開放：升等級（Lv）、星軌通行證（🎫）、節慶活動（🎄🎃…）、收藏奇物（🔒）。點一下可以看條件。</small></p>`+h}
-  B2.innerHTML=h;
+      h+=`<h4>${label}<small>${names.length} 種</small></h4><div class="avgr" data-k="${k}" data-kind="${kind}">${names.map((n,i)=>{const lk=!isOpen(k,i),tg=tag(k,i);return`<button class="${(k==='_st'?isSt(i):k==='bd'?ED.bd===i&&(!on3()||isBd(ED,i)):ED[k]===i)?'on':''} ${lk?'lk':''}" data-v="${i}"><canvas width="144" height="144"></canvas>${esc(n)}${tg?`<span class="lkb">${tg}</span>`:''}</button>`}).join('')}</div>`}});
+  if(cat[3].every(q=>LOOKS.has(PALK[q[0]]||q[0])||q[0]==='_st'))h=`<p class="avul">這一頁全部免費，隨時可以換。</p>`+h;else{const[a,b]=openCount();h=`<p class="avul">Lv ${curLv()}・全部款式已解鎖 <b>${a}</b> / ${b}　這一頁 ${lkO} / ${lkN}<br><small>灰色款式會慢慢開放：升等級（Lv）、星軌通行證（🎫）、節慶活動（🎄🎃…）、收藏奇物（🔒）。點一下可以看條件。</small></p>`+h}
+  B2.innerHTML=segH()+h;segB();
   B2.querySelectorAll('.avgr').forEach(g=>{const k=g.dataset.k,kind=g.dataset.kind;g.querySelectorAll('button').forEach(b=>{const v=+b.dataset.v;THQ.push({seq:thSeq,kind,v,k,el:b.querySelector('canvas')});b.onclick=()=>pick(k,v)})});
   B2.querySelectorAll('.avsw').forEach(g=>{const k=g.dataset.k;g.querySelectorAll('button').forEach(b=>b.onclick=()=>pick(k,+b.dataset.v))});
   pump()}
+function rethumb(){thSeq++;THQ=[];$('avbody').querySelectorAll('.avgr').forEach(g=>{const kk=g.dataset.k,kind=g.dataset.kind;g.querySelectorAll('button').forEach(b=>THQ.push({seq:thSeq,kind,v:+b.dataset.v,k:kk,el:b.querySelector('canvas')}))});pump()}
 function pick(k,v){if(!isOpen(k,v)){msg(ruleText(k,v));try{beep(220,.08)}catch(e){}return}
-  if(ED[k]===v)return;HIST.push(Object.assign({},ED));if(HIST.length>40)HIST.shift();ED=Object.assign({},ED,{[k]:v});
+  if(k==='_st'){HIST.push(Object.assign({},ED));if(HIST.length>40)HIST.shift();ED=Object.assign({},ED,AV3.PRE[v].a);for(const q of FTK)ED[q]=50;for(const q in AV3.PRE[v].a)if(!isOpen(q,ED[q]))ED[q]=HIST[HIST.length-1][q];try{beep(900,.05,'sine',.05)}catch(e){}drawPv();panel();return}
+  if(ED[k]===v&&!(k==='bd'&&!isBd(ED,v)))return;HIST.push(Object.assign({},ED));if(HIST.length>40)HIST.shift();ED=Object.assign({},ED,{[k]:v},k==='bd'?bdp(v):{});if(k==='bd'){drawPv();const t=$('avbody').scrollTop;panel();$('avbody').scrollTop=t;return}
   if(k==='tp'&&[13,14,20,21].includes(v)){}if(k==='po'){POSE='act';document.querySelectorAll('#avov .avpz button[data-p]').forEach(x=>x.classList.toggle('on',x.dataset.p==='act'))}
   try{beep(700+Math.random()*200,.04,'sine',.04)}catch(e){}drawPv();
   const cat=CATS.find(c=>c[0]===CAT);const kinds=cat[3].map(x=>x[3]);
   /* 只有顏色或同一格改變：更新選取框與縮圖 */
   $('avbody').querySelectorAll(`[data-k="${k}"] button`).forEach(b=>b.classList.toggle('on',+b.dataset.v===v));
-  thSeq++;THQ=[];$('avbody').querySelectorAll('.avgr').forEach(g=>{const kk=g.dataset.k,kind=g.dataset.kind;g.querySelectorAll('button').forEach(b=>THQ.push({seq:thSeq,kind,v:+b.dataset.v,k:kk,el:b.querySelector('canvas')}))});pump()}
-function open(){syncUL();try{UL._seen=openCount()[0];svUL()}catch(e){}document.querySelectorAll('#mnmchip .avnew,.L .bar .av .avnew').forEach(x=>x.remove());ED=Object.assign({},wearable(mine()));delete ED._auto;HIST=[];$('avov').classList.add('on');$('avnm').innerHTML=`${esc(nm()||'玩家')}<small>全合輯共用形象</small>`;tabs();panel();drawPv();cancelAnimationFrame(ptm);loopPv()}
+  rethumb()}
+function open(){syncUL();if(on3())CATS[0][3][0][2]=AV3.PRE.map(p=>p.n);else if(CATS[0][0]==='style'){CATS.shift();CATS.splice(CATS.findIndex(c=>c[0]==='skull'),1);CAT='face'}try{UL._seen=openCount()[0];svUL()}catch(e){}document.querySelectorAll('#mnmchip .avnew,.L .bar .av .avnew').forEach(x=>x.remove());ED=Object.assign({},wearable(mine()));delete ED._auto;HIST=[];$('avov').classList.add('on');$('avnm').innerHTML=`${esc(nm()||'玩家')}<small>全合輯共用形象</small>`;tabs();panel();drawPv();cancelAnimationFrame(ptm);loopPv()}
 function close(){$('avov').classList.remove('on');try{refresh()}catch(e){}cancelAnimationFrame(ptm);THQ=[]}
-$('avx').onclick=close;
+$('avx').onclick=close;$('avzm').onclick=()=>{if(CAT==='body'&&ZOOM)BZ=(BZ+1)%3;else ZOOM=ZOOM?0:1;drawPv()};$('avpin').onclick=()=>{if(pinOn())PIN=0;else{PIN=1;ZOOM=1}drawPv()};
 $('avok').onclick=()=>{save(ED);close();try{beep(784,.1);beep(1046,.14,'sine',.06,.1)}catch(e){}try{if(window.FX&&FX.confetti)FX.confetti(['#ffd166','#c77dff','#4cc9f0'])}catch(e){}};
 $('avrnd').onclick=()=>{HIST.push(Object.assign({},ED));ED=rand(undefined,1);drawPv();panel()};
 $('avundo').onclick=()=>{if(!HIST.length)return;ED=HIST.pop();drawPv();panel()};
 $('avname').onclick=()=>{try{META.askName(false)}catch(e){}};
 /* v95 預覽可以轉身：左右拖曳任意角度、按「轉身」每次轉 45 度、點兩下回正面 */
 {const pv=document.querySelector('#avov .avpv');let x0=null,a0=0;const setA=v=>{const q=((Math.round(v/15)*15)%360+360)%360;if(q!==ANG){ANG=q;drawPv()}};
-  pv.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;x0=e.clientX;a0=ANG});
-  pv.addEventListener('pointermove',e=>{if(x0==null)return;setA(a0+(e.clientX-x0)*1.4)});
-  const up=()=>{x0=null};pv.addEventListener('pointerup',up);pv.addEventListener('pointercancel',up);pv.addEventListener('pointerleave',up);
+  let pid=null,sx=0,sy=0,raf=0,far=0;const loc=e=>{const r=pv.getBoundingClientRect();return[e.clientX-r.left-pv.clientLeft,e.clientY-r.top-pv.clientTop]},hit=(L,x,y,R)=>{let b=null,m=R;for(const d of L){const q=Math.hypot(d.x-x,d.y-y);if(q<m){m=q;b=d}}return b};
+  pv.addEventListener('pointerdown',e=>{if(e.target.closest('button')||pid!==null)return;pid=e.pointerId;sx=e.clientX;sy=e.clientY;far=0;try{pv.setPointerCapture(pid)}catch(_){}
+    if(pinOn()){const[x,y]=loc(e),d=hit(DOT,x,y,24);if(d){GRAB={id:d.id,d,v:Object.fromEntries(d.ax.map(([k])=>[k,ED[k]])),mv:0};dots();return}}
+    x0=e.clientX;a0=ANG});
+  pv.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const dx=e.clientX-sx,dy=e.clientY-sy;far=Math.max(far,Math.hypot(dx,dy));
+    if(GRAB){/* 每個方向先拖過 6px 才算，手指抖一下不會改到；拖約 140px 從頭到尾 */
+      const o={};for(const[k,ux,uy]of GRAB.d.ax){const t=dx*ux+dy*uy,m=Math.max(0,Math.abs(t)-6)*Math.sign(t),v=Math.max(0,Math.min(100,Math.round(GRAB.v[k]+m*.72)));o[k]=m&&Math.abs(v-dfl(k))<3?dfl(k):v}
+      if(Object.keys(o).every(k=>o[k]===ED[k]))return;if(!GRAB.mv){GRAB.mv=1;hist()}ED=Object.assign({},ED,o);for(const k in o)syncT(k);if(!raf)raf=requestAnimationFrame(()=>{raf=0;drawPv()});return}
+    if(x0==null||far<6)return;setA(a0+(e.clientX-x0)*(pinOn()?.8:1.4))});
+  const up=e=>{if(e.pointerId!==pid)return;pid=null;x0=null;if(GRAB){const g=GRAB;GRAB=null;dots();clearTimeout(up.t);if(g.mv){$('avtip').hidden=true;if(!TMODE)rethumb()}else up.t=setTimeout(()=>{if(!GRAB)$('avtip').hidden=true},1200);return}
+    /* 輕點臉上別的部位：直接跳到那一頁 */
+    if(e.type==='pointerup'&&far<6&&pinOn()&&CAT!=='body'){const[x,y]=loc(e),d=hit(ank('part'),x,y,46);if(d&&d.id!==CAT){const b=$('avtabs').querySelector(`[data-c="${d.id}"]`);if(b)b.click()}}};
+  pv.addEventListener('pointerup',up);pv.addEventListener('pointercancel',up);
   pv.addEventListener('dblclick',()=>setA(0));$('avturn').onclick=()=>{let n=0;const go=()=>{setA(ANG+15);if(++n<3)setTimeout(go,60)};go()}}
-document.querySelectorAll('#avov .avpz button[data-p]').forEach(b=>b.onclick=()=>{POSE=b.dataset.p;document.querySelectorAll('#avov .avpz button[data-p]').forEach(x=>x.classList.toggle('on',x===b));drawPv()});
+document.querySelectorAll('#avov .avpz button[data-p]').forEach(b=>b.onclick=()=>{POSE=b.dataset.p;ZOOM=0;document.querySelectorAll('#avov .avpz button[data-p]').forEach(x=>x.classList.toggle('on',x===b));drawPv()});
 /* 改完暱稱後更新預覽上的名字 */
 new MutationObserver(()=>{if($('avov').classList.contains('on'))$('avnm').innerHTML=`${esc(nm()||'玩家')}<small>全合輯共用形象</small>`}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
 
@@ -731,8 +811,8 @@ function refresh(){syncUL();const ch=$('mnmchip');if(ch){if(!ch.__av){ch.__av=1;
     {const n=openCount()[0];if(UL._seen==null){UL._seen=n;svUL()}if(n>UL._seen&&!ch.querySelector('.avnew')){const b=document.createElement('i');b.className='avnew';b.textContent='新';ch.appendChild(b)}}
     const a=wearable(mine());let cv=ch.querySelector('canvas');if(!cv){cv=document.createElement('canvas');cv.width=cv.height=44;ch.insertBefore(cv,ch.firstChild)}
     const q=cv.getContext('2d');q.clearRect(0,0,44,44);q.drawImage(head(a,44),0,0);if(ch.lastChild.nodeType===3)ch.lastChild.textContent=ch.lastChild.textContent.replace(/^👤\s*/,'')}
-  {const av=document.querySelector('.L .bar .av');if(av){if(!av.__p){av.__p=1;av.classList.add('avp');av.parentNode.classList.add('avg');av.removeAttribute('aria-hidden');av.setAttribute('role','button');av.setAttribute('aria-label','捏角色');const lb=document.createElement('span');lb.className='lvb';[...av.childNodes].forEach(n=>lb.appendChild(n));const cv=document.createElement('canvas');cv.width=cv.height=136;const pen=document.createElement('i');pen.className='avpen';pen.textContent='✎';av.append(cv,lb,pen);av.onclick=e=>{e.stopPropagation();open()}}const n=openCount()[0],nb=av.querySelector('.avnew');if(n>(UL._seen||0)){if(!nb){const b=document.createElement('i');b.className='avnew';b.textContent='新';av.appendChild(b)}}else if(nb)nb.remove();const q=av.querySelector('canvas').getContext('2d'),a=wearable(mine());q.clearRect(0,0,136,136);q.imageSmoothingQuality='high';q.drawImage(sprite(a,'idle',0),92,96,200,200,0,0,136,136)}}
-  const hub=$('mhub');if(hub){let im=$('avhubfig');if(!im){im=document.createElement('canvas');im.id='avhubfig';im.width=168;im.height=276;im.title='捏角色';im.onclick=e=>{e.stopPropagation();open()};const hd=hub.querySelector('.hd'),dz=hd&&hd.querySelector('.dz');if(dz)hd.insertBefore(im,dz);else hub.appendChild(im)}if(!hub.querySelector('.avtap')){const t=document.createElement('span');t.className='avtap';t.textContent='捏角色';t.onclick=e=>{e.stopPropagation();open()};hub.querySelector('.hd').appendChild(t)}const q=im.getContext('2d');q.clearRect(0,0,168,276);q.imageSmoothingQuality='high';q.drawImage(sprite(wearable(mine()),wearable(mine()).po?'act':'wave',0),56,48,272,446,0,0,168,276)}}
+  {const av=document.querySelector('.L .bar .av');if(av){if(!av.__p){av.__p=1;av.classList.add('avp');av.parentNode.classList.add('avg');av.removeAttribute('aria-hidden');av.setAttribute('role','button');av.setAttribute('aria-label','捏角色');const lb=document.createElement('span');lb.className='lvb';[...av.childNodes].forEach(n=>lb.appendChild(n));const cv=document.createElement('canvas');cv.width=cv.height=136;const pen=document.createElement('i');pen.className='avpen';pen.textContent='✎';av.append(cv,lb,pen);av.onclick=e=>{e.stopPropagation();open()}}const n=openCount()[0],nb=av.querySelector('.avnew');if(n>(UL._seen||0)){if(!nb){const b=document.createElement('i');b.className='avnew';b.textContent='新';av.appendChild(b)}}else if(nb)nb.remove();const q=av.querySelector('canvas').getContext('2d'),a=wearable(mine());q.clearRect(0,0,136,136);q.imageSmoothingQuality='high';{const im=shot(a,'bust',136,136,{z:.86});if(im)q.drawImage(im,0,0);else q.drawImage(sprite(a,'idle',0),92,96,200,200,0,0,136,136)}}}
+  const hub=$('mhub');if(hub){let im=$('avhubfig');if(!im){im=document.createElement('canvas');im.id='avhubfig';im.width=168;im.height=276;im.title='捏角色';im.onclick=e=>{e.stopPropagation();open()};const hd=hub.querySelector('.hd'),dz=hd&&hd.querySelector('.dz');if(dz)hd.insertBefore(im,dz);else hub.appendChild(im)}if(!hub.querySelector('.avtap')){const t=document.createElement('span');t.className='avtap';t.textContent='捏角色';t.onclick=e=>{e.stopPropagation();open()};hub.querySelector('.hd').appendChild(t)}const q=im.getContext('2d');q.clearRect(0,0,168,276);q.imageSmoothingQuality='high';{const a=wearable(mine()),ps=a.po?'act':'wave',im=shot(a,'pv',168,276,{pose:ps});if(im)q.drawImage(im,0,0);else q.drawImage(sprite(a,ps,0),56,48,272,446,0,0,168,276)}}}
 const fixChip=()=>{const ch=$('mnmchip');if(ch&&ch.firstChild&&ch.firstChild.nodeType===3)ch.firstChild.textContent=ch.firstChild.textContent.replace(/^👤\s*/,'');refresh()};
 const rafOnce=f=>{let p=0;return()=>{if(p||$('play').classList.contains('on'))return;p=requestAnimationFrame(()=>{p=0;f()})}};
 new MutationObserver(rafOnce(()=>{const ch=$('mnmchip');if(ch&&(!ch.querySelector('canvas')||/👤/.test(ch.textContent)))fixChip();if($('mhub')&&!$('avhubfig'))refresh()})).observe(document.body,{childList:true,subtree:true,characterData:true});
