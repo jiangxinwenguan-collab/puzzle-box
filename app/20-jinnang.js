@@ -363,7 +363,7 @@ const jinnang={id:'jinnang',cat:'act',name:'錦囊護駕',color:'#e0a63a',chap:K
           const shs=rw.sh.map(([id,a])=>`${KG[KGI[id]].n}碎片 ×${a}`).join('、');
           if(G.win)A.end(ui,true,G.stars(),`車駕剩 ${Math.ceil(G.hp)} / ${G.mhp}・擊退 ${G.kills} 名敵兵・金錢 +${rw.gold}・${shs}`);
           else A.end(ui,false,0,`撐到第 ${G.wave} / ${G.W} 波・金錢 +${rw.gold}・${shs}。出戰前可以升級專武或換武將`,'小主公被圍住了')}},
-      draw(c){const tm=A.t;c.save();if(shake>0)c.translate((Math.random()-.5)*7*shake,(Math.random()-.5)*7*shake);
+      draw(c){const tm=A.t;if(GX13.on()){GX13.jin(c,A,{G,n,sv,tm,shake,hurtT,drag,banner,dlg,knR,cR,pkR,goR,carR,owned});return}c.save();if(shake>0)c.translate((Math.random()-.5)*7*shake,(Math.random()-.5)*7*shake);
         D.rr(c,0,0,400,640,0,'#1c2a2e');
         if(G.wx===1){c.strokeStyle='#bcd6ff33';c.lineWidth=1;c.beginPath();for(let i=0;i<40;i++){const rx=(i*97+tm*60)%420-10,ry=(i*53+tm*420)%660-10;c.moveTo(rx,ry);c.lineTo(rx-3,ry+12)}c.stroke()}
         if(G.wx===4){c.fillStyle='#05081488';c.fillRect(0,0,400,640)}
