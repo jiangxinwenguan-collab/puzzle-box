@@ -127,5 +127,5 @@ void main(){vec2 q=vec2(v.x*.5+.5,.5-v.y*.5)*N;vec2 e=q-.5,i=floor(e),f=fract(e)
     /* 寶石盤 */{const x=8,y=A.H-122,w=384,h=60;sh(c,200,y+h*.6,210,h*.75,.7);const q=c.createLinearGradient(0,y,0,y+h);q.addColorStop(0,'#c88a44');q.addColorStop(.5,'#8a5424');q.addColorStop(1,'#4a2810');c.fillStyle=q;c.beginPath();c.roundRect(x,y,w,h,14);c.fill();c.strokeStyle='#ffd890';c.lineWidth=1.4;c.stroke();const q2=c.createLinearGradient(0,y,0,y+h);q2.addColorStop(0,'#14061e');q2.addColorStop(1,'#38185a');c.fillStyle=q2;c.beginPath();c.roundRect(x+7,y+6,w-14,h-12,10);c.fill();for(let k=0;k<C;k++){const [a,b,z]=pal(k),r=Math.min(22,z*.47);sh(c,a+1.5,b+4,r*1.1,r,.7);spr(T.rune(k),c,0,a,b,r);const f=Math.sin(S.t*1.3+k*1.1);if(f>.9)add(c,()=>flare(c,a-r*.3,b-r*.35,r*.9,'#fff',(f-.9)*8))}}
     S.fx.draw(c,S.dt)}
   const on=()=>SOLID.on();
-  return{on,box,run(id,c,K,A,g,kk){const S=stage(c,A,K);V[id](c,S,K,g,kk);S.fx.draw(c,S.dt)},
+  return{on,box,stage,layer,say,FR,run(id,c,K,A,g,kk){const S=stage(c,A,K);V[id](c,S,K,g,kk);S.fx.draw(c,S.dt)},
     tool(id,c,k,x,y){if(id==='hexcell'){return spr(T.hex(k?2:1),c,0,x,y,17)}return false}}})();
