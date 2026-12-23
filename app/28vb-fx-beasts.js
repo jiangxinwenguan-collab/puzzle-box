@@ -214,4 +214,4 @@ void main(){
     c=c*(1.-fa)+fc;al=al*(1.-fa)+fa;c+=fc*.25*al;}`:''}
   c=c/(1.+c*.22)*1.16;float g=dot(c,vec3(.3,.59,.11));c=mix(vec3(g),c,1.12);gl_FragColor=vec4(clamp(c,0.,1.)*1.,clamp(al,0.,1.));}`};
   const AT={},FR=12;
-  return{FR,M,get(k,col,lv,px,atk){lv=Math.max(1,Math.min(5,lv|0));const id=[k,col,lv,atk?1:0].join();return AT[id]||(AT[id]=BAKE.strip(atk?1:FR,px||168,(i,s)=>BAKE.run('beast'+k,SRC(k),s,s,{C:BAKE.rgb(col),t:atk?1.2:i/FR*Math.PI*2,A:atk?1:0,L:lv})))}}})();
+  return{FR,M,LIB,get(k,col,lv,px,atk){lv=Math.max(1,Math.min(5,lv|0));const id=[k,col,lv,atk?1:0].join();return AT[id]||(AT[id]=BAKE.strip(atk?1:FR,px||168,(i,s)=>BAKE.run('beast'+k,SRC(k),s,s,{C:BAKE.rgb(col),t:atk?1.2:i/FR*Math.PI*2,A:atk?1:0,L:lv})))}}})();
