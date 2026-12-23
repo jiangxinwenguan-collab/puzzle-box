@@ -25,4 +25,4 @@ void main(){vec2 u=vec2(v.x*.5+.5,.5-v.y*.5);vec4 c=texture2D(TX,u);if(c.a<.02){
   const one=(key,n,f,o)=>{let v=M.get(key);if(!v){if(M.size>150)M.delete(M.keys().next().value);v=bake(n,f,o);M.set(key,v)}return v};
   /* 會動的：一輪 F 格，一格一格慢慢烤，還沒烤好就用最近的一格；最多留 K 種 */
   const AN=new Map();function anim(key,n,F,f,o,K){let a=AN.get(key);if(a){AN.delete(key);AN.set(key,a);return a}a={L:[],n,F,bk:0,get(i){i=((i|0)%F+F)%F;if(a.L[i])return a.L[i];const now=performance.now();if(!a.L.length||now-a.bk>45){a.bk=now;a.L[i]=bake(n,(c)=>f(c,n,i/F),o);return a.L[i]}for(let k=1;k<F;k++){const q=a.L[(i-k+F)%F];if(q)return q}return a.L[0]}};AN.set(key,a);while(AN.size>(K||6))AN.delete(AN.keys().next().value);return a}
-  return{bake,one,anim}})();
+  return{bake,one,anim,mute:null}})();
