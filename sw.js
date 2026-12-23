@@ -1,7 +1,7 @@
 const C='puzzlebox-v114';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"672ffe8524c5",
+/*FILES*/const FILES={"index.html":"0d24ddb7c224",
  "net.js":"3884d40dd3c5",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
@@ -29,7 +29,7 @@ const C='puzzlebox-v114';
  "app/20-jinnang.js":"e8890c04f022",
  "app/21-brawl.js":"16664ab5a222",
  "app/22-crown-nono-arrow-etc.js":"510af2770dcc",
- "app/23-tangram-brew-trio-etc.js":"d6173bc85023",
+ "app/23-tangram-brew-trio-etc.js":"3af107193caf",
  "app/24-pixshot-sand-bubble-etc.js":"c962f5b16614",
  "app/25-rail-fab-pin.js":"c2e5de8b3a7b",
  "app/26-ring-fly-roll-etc.js":"c7a7e30f583d",
@@ -49,7 +49,7 @@ const C='puzzlebox-v114';
  "app/26o-new43-action2.js":"3a565110e38b",
  "app/26p-new43-action3.js":"953af69ccba5",
  "app/27-core.js":"50619ecc4b13",
- "app/28-core.js":"7fa508db66ba",
+ "app/28-core.js":"e7c043669745",
  "app/28t-fx-bake.js":"c7847c855a3d",
  "app/28u-fx-gems.js":"cbe3ad48392e",
  "app/28v-fx-monsters.js":"cdd42756ed07",
@@ -69,7 +69,7 @@ const C='puzzlebox-v114';
  "app/28y4-fx-toys2.js":"525db7ec4493",
  "app/28y5-fx-toygames2.js":"0d058d86b49f",
  "app/28y6-fx-toys3.js":"7eca8eff3667",
- "app/28y7-fx-toygames3.js":"038fd1205ce9",
+ "app/28y7-fx-toygames3.js":"0b10210b9c3b",
  "app/28z-avatar-acts.js":"3bac3ef545eb",
  "app/29-core.js":"849f38ca91e2",
  "app/29x-avatar-art.js":"94a7e782a9ab",
