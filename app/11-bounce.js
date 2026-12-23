@@ -194,7 +194,7 @@ const bounce={id:'bounce',cat:'act',name:'萬球打磚塊',color:'#2ec4b6',desc:
       else if(s2.p>=D.price){s2.p-=D.price;s2.own[D.k]=1;s2.sel=D.k;bkSave(s2);[660,880,1175].forEach((f,q)=>beep(f,0.12,'sine',0.06,q*0.08));JOY.pop('解鎖：'+D.n,'#ffd98a',D.tag);re()}
       else{beep(220,0.12,'sawtooth',0.04);JOY.pop(`還差 ${D.price-s2.p} 積分`,'#ff9f80','過關就能賺積分')}};
   },
-  start(n,el,ui){const nE=AE(n);
+  start(n,el,ui){const XA={};const nE=AE(n);
     const sv=bkLoad(),own=BALLS.filter(q=>sv.own[q.k]);let BD=BALL[sv.sel];
     const r=rng(n*263+1),PW=25,PH=15,BW=21,BHt=11,COLS=16,Y0=42,TOPW=38,AH=arenaH(el),ROWS=35+Math.floor((AH-640)/PH),LY=Y0+ROWS*PH,GY=AH-36,XR=Math.floor((ROWS-35)/4);
     const IRON=n>=10,PT=n>=20?[{x:60,y:300},{x:340,y:200}]:null,REGEN=n>=30;
@@ -301,7 +301,7 @@ const bounce={id:'bounce',cat:'act',name:'萬球打磚塊',color:'#2ec4b6',desc:
           if(!toFire&&balls.length&&balls.every(b=>b.home)){balls=[];endTurn();break}}
       },
       draw(c){
-        D_bg(c);
+        if(GX10.on())GX10.bounce(c,A,{x:XA,G,Y0,PH,PW,COLS,BW,BHt,LY,GY,sy,PT,bolts,balls,bCol,lx,home:phase!=='aim'});else{D_bg(c);
         c.save();c.translate(0,sy);
         for(let rr=0;rr<G.length;rr++){const row=G[rr];if(!row)continue;const Y=Y0+rr*PH+2;if(Y>LY+20)break;for(let cc=0;cc<COLS;cc++){const o=row[cc];if(!o)continue;const X=cc*PW+2;
           if(o.it){const cx=X+10,cy=Y+5,p=1+Math.sin(A.t*5+o.id)*.08;c.save();c.translate(cx,cy);c.scale(p,p);
@@ -319,7 +319,7 @@ const bounce={id:'bounce',cat:'act',name:'萬球打磚塊',color:'#2ec4b6',desc:
         c.save();c.globalAlpha=.55+.3*Math.sin(A.t*4);D.ln(c,0,LY+1,400,LY+1,2,'#ff6f61');c.restore();
         if(PT){[['#4cc9f0',0],['#ff9f40',1]].forEach(([col,k])=>{SP.glow(c,PT[k].x,PT[k].y,22,col,.5);c.lineWidth=3;c.strokeStyle=col;c.beginPath();c.arc(PT[k].x,PT[k].y,11+Math.sin(A.t*5+k)*2,0,7);c.stroke()})}
         bolts.forEach(q=>{c.save();c.globalAlpha=Math.min(1,q.l*5);D.ln(c,q.x,q.y,q.tx,q.ty,5,q.c);D.ln(c,q.x,q.y,q.tx,q.ty,1.6,'#fff');c.restore()});
-        const drawB=(Q,x,y,a,s)=>{s=s||1;if(Q.r*s<2.6){const col=(Q.art&&Q.art.c)||(Q.k==='bb'?'#ffd447':Q.k==='steel'?'#d8e0ea':'#ffffff');if(Q.glow||Q.k==='neutron'){c.fillStyle=col+'50';c.beginPath();c.arc(x,y,Q.r*3.2,0,7);c.fill()}c.fillStyle=Q.k==='neutron'?'#e8f0ff':col;c.beginPath();c.arc(x,y,Q.r*s,0,7);c.fill();return}const S=bSpr(Q),sz=(Q.Rm*2+4)*s;if(Q.tail){c.save();c.globalAlpha=.35;D.ln(c,x,y,x-Math.cos(Math.atan2(BV[1],BV[0]))*Q.r*4,y-Math.sin(Math.atan2(BV[1],BV[0]))*Q.r*4,Q.r*1.4,Q.art.c2||'#9be7ff');c.restore()}c.save();c.translate(x,y);c.rotate(a);c.drawImage(S,-sz/2,-sz/2,sz,sz);c.restore()};let BV=[0,-1];
+        }const drawB=(Q,x,y,a,s)=>{s=s||1;if(Q.r*s<2.6){const col=(Q.art&&Q.art.c)||(Q.k==='bb'?'#ffd447':Q.k==='steel'?'#d8e0ea':'#ffffff');if(Q.glow||Q.k==='neutron'){c.fillStyle=col+'50';c.beginPath();c.arc(x,y,Q.r*3.2,0,7);c.fill()}c.fillStyle=Q.k==='neutron'?'#e8f0ff':col;c.beginPath();c.arc(x,y,Q.r*s,0,7);c.fill();return}const S=bSpr(Q),sz=(Q.Rm*2+4)*s;if(Q.tail){c.save();c.globalAlpha=.35;D.ln(c,x,y,x-Math.cos(Math.atan2(BV[1],BV[0]))*Q.r*4,y-Math.sin(Math.atan2(BV[1],BV[0]))*Q.r*4,Q.r*1.4,Q.art.c2||'#9be7ff');c.restore()}c.save();c.translate(x,y);c.rotate(a);c.drawImage(S,-sz/2,-sz/2,sz,sz);c.restore()};let BV=[0,-1];
         balls.forEach(b=>{if(!b.home){BV=[b.vx,b.vy];drawB(b.D,b.x,b.y,b.a,b.s)}});
         /* 發射台與瞄準線 */
         if(phase==='aim'){

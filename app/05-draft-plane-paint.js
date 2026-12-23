@@ -3,7 +3,7 @@ const UNITS=[{k:'劍士',c:'劍',hp:12,at:3,f:'#4cc9f0'},{k:'斧手',c:'斧',hp:
 const BEATS={'劍':'斧','斧':'槍','槍':'劍'};
 const draft={id:'draft',cat:'act',name:'選卡對決',color:'#ffd166',desc:'雙方各有 3 條命，打好幾回合。每回合從三張卡挑一張加進隊伍（第一回合挑兩張），然後自動對戰，輸的一方扣 1 命，先掉光的輸。劍剋斧、斧剋槍、槍剋劍；弓手和法師在後排也能出手；法術卡每場開打時發動；同職業再選一次會升星。落後的一方會多抽一次。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><rect x="14" y="18" width="14" height="20" rx="3" fill="#4cc9f0"/><rect x="31" y="18" width="14" height="20" rx="3" fill="#ffd166"/><rect x="48" y="18" width="14" height="20" rx="3" fill="#ff6f61"/><path d="M22 58L38 44M54 58L38 44" stroke="#dfeaf7" stroke-width="4" stroke-linecap="round"/>',
-  start(n,el,ui){
+  start(n,el,ui){const XA={};
     /* 對照原作 Draft Showdown：雙方各有生命、多回合、每回合三選一、落後補抽、法術卡、後期強卡 */
     const CAP=5,SIC={'療':'藥水','火':'炸彈','風':'速'},SPELLS=[{k:'治療術',c:'療',spell:1,f:'#7ee0c3',d:'開打全隊回 40% 血'},{k:'火球術',c:'火',spell:1,f:'#ff9f5a',d:'開打轟敵前排'},{k:'疾風術',c:'風',spell:1,f:'#9be7ff',d:'全隊出手 +30%'}];
     const PERS=[{k:'猛攻型',fav:['劍','斧'],d:'愛用劍斧'},{k:'遠程型',fav:['弓','法'],d:'愛用弓手和法師'},{k:'鐵壁型',fav:['盾','槍'],d:'愛用盾衛和槍兵'},{k:'術士型',fav:['法','療','火'],d:'愛用法術'}];
@@ -53,7 +53,7 @@ const draft={id:'draft',cat:'act',name:'選卡對決',color:'#ffd166',desc:'雙�
         const fw=!front(foe),fl=!front(team);
         if(fw||fl){phase='result';resT=1.6;if(fw&&!fl){elives--;res='這回合你贏了！';beep(880);PX.burst(200,110,'#ffd166',30,220,4)}else{lives--;res=fw&&fl?'同歸於盡，你扣 1 命':'這回合輸了，扣 1 命';beep(220)}}
       },
-      draw(c){
+      draw(c){if(GX11.on()){GX11.draft(c,A,{x:XA,lives,elives,round,phase,choice,mine,emine,foe,team,picks,sel,res,per,GEAR,BEATS});return}
         D.rr(c,0,0,400,640,0,'#13213a');
         const hearts=(v,x,y,col)=>{for(let i=0;i<3;i++)SP.heart(c,x+i*22,y,9,i<v?col:'#3a4560')};
         const row=(tm,y,lab)=>{D.tx(c,lab,12,y-22,13,'#e8d5b5','left');tm.forEach((u,i)=>{const x=10+i*77,dead=!u.spell&&u.hp<=0,bob=phase==='fight'&&!dead?Math.sin(A.t*6+i)*2:0;c.save();if(dead)c.globalAlpha=.35;
@@ -83,8 +83,8 @@ const draft={id:'draft',cat:'act',name:'選卡對決',color:'#ffd166',desc:'雙�
 /* 4 紙飛機 */
 const plane={id:'plane',cat:'act',name:'紙飛機',color:'#2ec4b6',desc:'往後拉再放開，用彈弓把飛機彈出去。按住螢幕機頭上揚、放開往下俯衝；引擎會自動噴射到油料用完。穿過光圈加速、沿路撿金幣，飛到目標距離就過關。金幣可以在「機庫」永久升級彈弓、機翼、引擎、油箱，越飛越遠。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><path d="M14 46L60 24L34 50L30 60Z" fill="#dfeaf7"/><path d="M14 46L60 24L32 44Z" fill="#fff"/><circle cx="56" cy="48" r="7" fill="none" stroke="#ffd166" stroke-width="3"/>',
-  start(n,el,ui){
-    const nE=AE(n),r=rng(n*211+9),goal=100+nE*6,wind=n<15?0:(r()-0.5)*Math.min(nE/2,45);
+  start(n,el,ui){const XA={};
+    const nE=AE(n),r=rng(n*211+9),goal=Math.round(100+nE*6),wind=n<15?0:(r()-0.5)*Math.min(nE/2,45);
     let ph='aim',x=0,y=430,vx=0,vy=0,a=0,s=0,best=0,trail=[];
     /* 對照原作 Flight Master／Epic Plane Evolution：彈弓發射、引擎油料、撿金幣、機庫永久升級（彈弓、機翼、引擎、油箱） */
     const PK2='puzzlebox.plane',HG=[['sling','彈弓','發射更有力'],['wing','機翼','掉得更慢、更會滑翔'],['engine','引擎','噴射推力更強'],['tank','油箱','噴射更久']];
@@ -122,6 +122,7 @@ const plane={id:'plane',cat:'act',name:'紙飛機',color:'#2ec4b6',desc:'往後�
       },
       draw(c){
         const cam=Math.max(0,x-120);
+        if(GX11.on()){GX11.plane(c,A,{ph,x,a,y,cam,UPD,STM,rings,birds,coins,trail,goal,best,fuel,fmax,gold:sv.c+got,bank:sv.c,wind,sonic,rocket,shop,HG,LV,cost,_:XA});return}
         scene(c,'plane');
         STM.forEach(q=>{const sx=q.x-cam;if(sx<-90||sx>490)return;[[-36,6,30],[-10,-8,36],[22,0,32],[44,10,24]].forEach(([dx,dy,r0])=>D.ci(c,sx+dx,q.y+dy,r0,'#4a4f6a'));[[-24,-14,22],[8,-20,24]].forEach(([dx,dy,r0])=>D.ci(c,sx+dx,q.y+dy,r0,'#6a7090'));if(Math.sin(A.t*7+q.x)>.92){c.strokeStyle='#fff6a0';c.lineWidth=3;c.beginPath();c.moveTo(sx,q.y+30);c.lineTo(sx-8,q.y+52);c.lineTo(sx+4,q.y+52);c.lineTo(sx-6,q.y+78);c.stroke()}});
         UPD.forEach(u=>{const sx=u.x-cam;if(sx<-60||sx>460)return;c.save();c.globalAlpha=.22;const g=c.createLinearGradient(sx-45,0,sx+45,0);g.addColorStop(0,'#7dffcf00');g.addColorStop(.5,'#7dffcf');g.addColorStop(1,'#7dffcf00');c.fillStyle=g;c.fillRect(sx-45,0,90,640);c.globalAlpha=.6;c.strokeStyle='#d8fff0';c.lineWidth=2;for(let k=0;k<6;k++){const yy=((k*110-A.t*160)%660+660)%660;c.beginPath();c.ellipse(sx,yy,30,8,0,0,7);c.stroke()}c.restore()});
@@ -159,7 +160,7 @@ const plane={id:'plane',cat:'act',name:'紙飛機',color:'#2ec4b6',desc:'往後�
 /* 5 塗色大戰 */
 const paint={id:'paint',cat:'act',name:'塗色大戰',color:'#4cc9f0',desc:'開打前從卡池挑 6 張組成牌組，手上隨時有 4 張輪替。點卡再點下半部派兵或蓋建築：士兵往上走把格子塗成藍色、碰到紅兵互相抵消；砲塔會一直往前噴漆，加倍門讓穿過的兵變兩倍；冰凍和潑漆是法術。時間到藍色多就贏，差不多時進入延長賽。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><rect x="12" y="12" width="52" height="24" rx="3" fill="#ff6f61"/><rect x="12" y="38" width="52" height="26" rx="3" fill="#4cc9f0"/><rect x="34" y="28" width="8" height="18" fill="#4cc9f0"/>',
-  start(n,el,ui){const nE=AE(n);
+  start(n,el,ui){const XA={};const nE=AE(n);
     /* 對照原作 Color Clash!!：出戰帶 6 張牌（單位＋建築＋法術）、能量、手牌輪替、延長賽；強化：牌組存檔、對手招牌戰術 */
     const C=10,R=14,cs=40,T=40,cards=[{k:'衝鋒',cost:2,sp:150,hp:1,f:'#4cc9f0',ic:'劍',d:'跑最快|塗一直線'},{k:'坦克',cost:4,sp:70,hp:3,f:'#2ec4b6',ic:'盾',d:'3 條命|擋得住'},{k:'炸彈',cost:5,sp:100,hp:1,bomb:1,f:'#b388ff',ic:'炸彈',d:'撞到就炸|3×3'}];
     /* v21 企劃①：染缸大史萊姆（第 2 章起）走到中線自爆染 5×5 */
@@ -238,7 +239,7 @@ const paint={id:'paint',cat:'act',name:'塗色大戰',color:'#4cc9f0',desc:'開�
           if(!ot&&Math.abs(B-Rr)<=C*R*.04){ot=1;left=15;JOY.pop('延長賽！','#ffd166','差距太小，再打 15 秒，能量回復加倍');return}
           B>Rr?A.end(ui,true,lvStars(B/(B+Rr),0.62,0.55),`藍 ${B} 格 對 紅 ${Rr} 格`):A.end(ui,false,0,`藍 ${B} 格 對 紅 ${Rr} 格`,'紅隊贏了')}
       },
-      draw(c){lay();const H=A.H,k=LY.k;
+      draw(c){lay();if(GX11.on()){GX11.paint(c,A,{x:XA,LY,phase,cards,deck,deckR,goR,cardR,C,Rw:R,cs,MID,g,left,ot,en,sty,hand,queue,sel,flash,FZ,TOT,bld,me,foe,buck,msg,coach,played,t0:A.t0});return}const H=A.H,k=LY.k;
         D.rr(c,0,0,400,H,0,'#13213a');
         const pill=(t,x,y,z,col,bg)=>{c.font=`700 ${z}px -apple-system,"PingFang TC",system-ui,sans-serif`;const w=c.measureText(t).width+z*1.6;c.fillStyle=bg||'#0a1222d0';c.beginPath();c.roundRect(x-w/2,y-z*.95,w,z*1.9,z);c.fill();D.tx(c,t,x,y+1,z,col)};
         if(phase==='deck'){const r0=deckR(0);

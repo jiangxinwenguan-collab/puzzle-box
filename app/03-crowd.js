@@ -7,6 +7,7 @@ function setPause(v){PAUSED=!!v;const z=document.getElementById('pz');if(z)z.cla
 const QG={q:1,ema:16.7,n:0,cd:0,last:0,tick(ts,refit){const d=ts-this.last;this.last=ts;if(d>200||d<=0){this.n=0;return}this.ema+=(d-this.ema)*.08;if(this.cd>0){this.cd--;return}if(++this.n>24&&this.ema>25&&this.q>.55){this.q=Math.max(.55,this.q*(this.ema>45?.55:.8));this.cd=40;this.n=0;this.ema=16.7;refit()}},
   dpr(){const b=Math.min(2,window.devicePixelRatio||1);return Math.max(Math.min(b,1),b*this.q)}};
 function arenaH(el){const r=el.getBoundingClientRect();if(!r.width||!r.height)return 640;const sc=Math.min(r.width/400,r.height/640);let e=Math.max(0,Math.min(288,r.height/sc-641));return 640+(e<8?0:e)}
+/* 光束從畫面真正的上緣開始（畫布比 640 高時上面多一截） */let AMY=0;
 function arena(el,h){
   el.innerHTML='<canvas class="cv"></canvas>';PARTS=[];
   const cv=el.firstChild,ctx=cv.getContext('2d'),W=400,H=640;let sc=1,raf=0,last=0,alive=true;
@@ -21,7 +22,7 @@ function arena(el,h){
   cv.addEventListener('pointermove',e=>{const [x,y]=P(e);const px=A.ptr.x,py=A.ptr.y;A.ptr.x=x;A.ptr.y=y;A.ptr.down&&h.move&&h.move(x,y,x-px,y-py)});
   const u=e=>{if(!A.ptr.down)return;A.ptr.down=false;const [x,y]=P(e);h.up&&h.up(x,y,x-A.ptr.sx,y-A.ptr.sy)};
   cv.addEventListener('pointerup',u);cv.addEventListener('pointercancel',u);
-  const tick=ts=>{if(!alive)return;if(!A.done&&!PAUSED)QG.tick(ts,fit);const dt=Math.min(0.04,(ts-(last||ts))/1000);last=ts;if(!A.done&&!PAUSED){A.t+=dt;h.update(dt)}else if((A.idle=(A.idle||0)+dt)>1.2&&OVON()){raf=requestAnimationFrame(tick);return}show();PX.step(ctx,dt);raf=requestAnimationFrame(tick)};
+  const tick=ts=>{if(!alive)return;if(!A.done&&!PAUSED)QG.tick(ts,fit);const dt=Math.min(0.04,(ts-(last||ts))/1000);last=ts;if(!A.done&&!PAUSED){A.t+=dt;h.update(dt)}else if((A.idle=(A.idle||0)+dt)>1.2&&OVON()){raf=requestAnimationFrame(tick);return}show();AMY=h.tall?0:-ext;PX.step(ctx,dt);AMY=0;raf=requestAnimationFrame(tick)};
   raf=requestAnimationFrame(tick);
   A.end=(ui,ok,stars,text,title)=>{if(A.done)return;A.done=true;if(ok){[660,880,1175].forEach((f,k)=>beep(f,0.18,'sine',0.07,k*0.09));ui.win(stars,text)}else ui.lose(title||'失敗了',text)};
   return A;
@@ -305,7 +306,7 @@ function crPrep(s,n,go){bCss();crCss();let tab='can';const I=crInfo(n);
   draw();d.querySelector('#crgo').onclick=()=>d._close();return d}
 const crowd={id:'crowd',cat:'act',name:'人潮大砲',color:'#4cc9f0',desc:'按住螢幕發射小人，左右滑動瞄準（手指放哪都行，不用蓋住砲台），穿過「×2」「+5」門變多，衝垮敵方基地。出戰前可以換砲台、兵種、冠軍和大招，打贏開寶箱拿卡片升級。關卡有多座基地的攻城戰、守城戰、限時掠奪和頭目戰；路上有牆、彈跳柱、旋轉刀片、加速墊和各種特殊門。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><rect x="26" y="12" width="24" height="10" rx="3" fill="#ff6f61"/><rect x="14" y="34" width="22" height="9" rx="3" fill="#8ac926"/><text x="25" y="41.5" font-size="8" font-weight="700" text-anchor="middle" fill="#132">×2</text><g fill="#4cc9f0"><circle cx="40" cy="28" r="2.5"/><circle cx="46" cy="32" r="2.5"/><circle cx="30" cy="48" r="2.5"/><circle cx="36" cy="52" r="2.5"/></g><rect x="30" y="56" width="16" height="9" rx="3" fill="#4cc9f0"/>',
-  start(n,el,ui){
+  start(n,el,ui){const XA={};
     const pk=k=>PK('crowd',k),s=crLoad(),nE=AE(n),TY=crType(n),NS=crNS(n),R=Math.random;
     let CAN,MOB,CH,ULT,lvC,lvM,lvH,lvUl,chM,ulM,mHp,mDmg,mSp;
     const cfg=()=>{CAN=crCard('can',s.sel.can);MOB=crCard('mob',s.sel.mob);CH=crCard('ch',s.sel.ch);ULT=crCard('ult',s.sel.ult);
@@ -498,7 +499,7 @@ const crowd={id:'crowd',cat:'act',name:'人潮大砲',color:'#4cc9f0',desc:'按�
       down(x,y){if(hyp(x-368,y-560)<30){noFire=true;if(useUlt()){}else beep(200,.05);return}noFire=false;ax=x;ac0=cx},
       up(){noFire=false},
       update:upd,
-      draw(c){c.save();if(shake>0)c.translate((Math.random()-.5)*8*shake,(Math.random()-.5)*8*shake);
+      draw(c){if(GX12.on()){GX12.crowd(c,A,{x:XA,n,TY,U,E,G,O,P,MK,BS,VT,base,champ,ultOn,LZ,cx,shake,stage,NS,clock,DT,LT,CAN,MOB,noFire,phase,hp,CHN:CH.n,chg,ult,ULT,banner,chH:24*chM,BN:CRB[Math.floor(n/10)%CRB.length].n});return}c.save();if(shake>0)c.translate((Math.random()-.5)*8*shake,(Math.random()-.5)*8*shake);
         D.rr(c,0,0,400,640,0,'#13213a');c.fillStyle='#06101c38';c.fillRect(0,-300,400,940);
         const fl=Math.sin(A.t*5),col=base?base.col:'#9a3f55';
         /* 上方：基地／傳送門／金庫／頭目城 */

@@ -1,7 +1,7 @@
 /* 14 卡片輸送帶 */
 const conveyor={id:'conveyor',cat:'act',name:'卡片輸送帶',color:'#ffd166',desc:'點每一疊最上面的卡片送出。顏色和目前的箱子一樣就裝箱，不一樣會先放到暫存區；暫存區滿了就塞住輸了。沒有時間限制，慢慢想。後面會出現冰凍卡（再送出幾張才會融化）、問號神秘卡（送出才知道顏色）、上鎖的卡堆（送出帶鑰匙的卡才打開）。裝完所有箱子就過關。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><rect x="24" y="12" width="28" height="18" rx="3" fill="#f8961e"/><rect x="14" y="36" width="48" height="6" rx="3" fill="#3e5575"/><g><rect x="14" y="48" width="12" height="16" rx="2" fill="#4cc9f0"/><rect x="32" y="48" width="12" height="16" rx="2" fill="#ff6f61"/><rect x="50" y="48" width="12" height="16" rx="2" fill="#4cc9f0"/></g>',
-  start(n,el,ui){const nE=AE(n);
+  start(n,el,ui){const XA={};const nE=AE(n);
     const r=rng(n*719+3),K=Math.min(3+Math.floor(n/8),8),NB=Math.min(5+Math.floor(n/3),24+lvI(n,0,12)),COLS=n<10?4:5;let DK=n<20?6:5,chain=0;
     const boxes=[];for(let i=0;i<NB;i++)boxes.push(Math.floor(r()*K));
     const order=[],rem=boxes.map(()=>3);let dock=0;const sim=[];
@@ -39,7 +39,7 @@ const conveyor={id:'conveyor',cat:'act',name:'卡片輸送帶',color:'#ffd166',d
         if(cur>=NB)A.end(ui,true,lvStars(DK-dk.length,DK-1,2),`裝完 ${NB} 箱`);else if(dk.length>DK)A.end(ui,false,0,`裝了 ${cur} / ${NB} 箱`,'暫存區塞滿了');
       },
       update(){},
-      draw(c){
+      draw(c){if(GX10.on()){GX10.conveyor(c,A,{x:XA,cur,NB,boxes,fill,need,dk,DK,cols,COLS,MYS,ICE,KEY,isW,ab,LOCK,CC});return}
         D.rr(c,0,0,400,640,0,'#13213a');
         const sym=(k,x,y,s)=>{c.save();c.fillStyle='#ffffffd0';c.beginPath();c.arc(x,y,s*1.2,0,7);c.fill();c.restore();D.glyph(c,x,y,CC(k),s*1.5)};
         const card=(x,y,w,h,k,dim)=>{D.rr(c,x,y,w,h,8,CC(k));c.lineWidth=2;c.strokeStyle='#ffffff88';c.beginPath();c.roundRect(x+3,y+3,w-6,h-6,6);c.stroke();if(!dim&&h>24)sym(k,x+w/2,y+Math.min(h/2,22),Math.min(9,h/4))};
@@ -63,7 +63,7 @@ const conveyor={id:'conveyor',cat:'act',name:'卡片輸送帶',color:'#ffd166',d
 /* 15 六角合併塔防 */
 const hexdef={id:'hexdef',cat:'act',name:'六角塔防',color:'#b388ff',desc:'按「買塔」隨機得到一座砲塔：直射塔（單體）、炸彈塔（範圍爆炸）、火箭塔（一路穿透）。把兩座同種同級的拖在一起合成更強的。每打完一波挑一個技能強化全隊。擋住每一波沿路下來的怪物疊疊樂。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><path d="M26 22L34 17L42 22V32L34 37L26 32Z" fill="#b388ff"/><path d="M42 40L50 35L58 40V50L50 55L42 50Z" fill="#b388ff"/><text x="34" y="29" font-size="9" font-weight="700" text-anchor="middle" fill="#2a0f14">2</text><circle cx="20" cy="52" r="6" fill="#ff6f61"/>',
-  start(n,el,ui){const nE=AE(n);
+  start(n,el,ui){const XA={};const nE=AE(n);
     const path=[[60,-20],[60,140],[340,140],[340,300],[60,300],[60,460],[340,460],[340,520]];
     const seg=[];let tot=0;for(let i=1;i<path.length;i++){const l=hyp(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);seg.push(l);tot+=l}
     const at=d=>{for(let i=0;i<seg.length;i++){if(d<=seg[i]){const t=d/seg[i];return[path[i][0]+(path[i+1][0]-path[i][0])*t,path[i][1]+(path[i+1][1]-path[i][1])*t]}d-=seg[i]}return path[path.length-1]};
@@ -104,7 +104,7 @@ const hexdef={id:'hexdef',cat:'act',name:'六角塔防',color:'#b388ff',desc:'�
         if(lives<=0)A.end(ui,false,0,`撐到第 ${wave} / ${waves} 波`,'防線被突破');
         else if(wave>=waves&&toSpawn<=0&&!E.length)A.end(ui,true,lvStars(lives,9,5),`剩 ${lives} 條命`);
       },
-      draw(c){
+      draw(c){if(GX10.on()){GX10.hexdef(c,A,{x:XA,n,S,E,at,drag,shots,wave,waves,lives,coins,price,pickS});return}
         D.rr(c,0,0,400,640,0,'#0f1a2b');
         c.lineJoin='round';c.lineCap='round';const road=(w,col)=>{c.beginPath();path.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.lineWidth=w;c.strokeStyle=col;c.stroke()};
         road(46,'#5a4a3a');road(38,'#a07a52');road(28,'#b88c5e');c.save();c.setLineDash([3,14]);road(22,'#8a6a46');c.restore();

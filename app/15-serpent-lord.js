@@ -235,7 +235,7 @@ const serpent={id:'serpent',cat:'act',endless:true,name:'星蛇大亂鬥',color:
         if(!done&&left<=0){done=1;const rk=[...S].filter(s=>s.alive).sort((a,b)=>b.len-a.len);finish(rk[0]===me,'時間到')}
       },
       draw(c){
-        const z=cam.z;D.rr(c,0,0,400,640,0,'#0b1020');c.save();c.translate(200-cam.x*z,330-cam.y*z);c.scale(z,z);
+        if(GX13.on()){boostBtn=!!TS.bo;GX13.serp(c,{S,F,PZ,cam,me,tal,rage,boostBtn,left,gold,C3,ar,rad,eatT,TS,t:A.t,WW,WH});return}const z=cam.z;D.rr(c,0,0,400,640,0,'#0b1020');c.save();c.translate(200-cam.x*z,330-cam.y*z);c.scale(z,z);
         c.fillStyle=pattern(c,'serpbg',90,78,(x,w,h)=>{x.fillStyle='#101830';x.fillRect(0,0,w,h);x.strokeStyle='#1f2c4f';x.lineWidth=2;const hx=(cx,cy)=>{x.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3+Math.PI/6;x.lineTo(cx+Math.cos(a)*24,cy+Math.sin(a)*24)}x.closePath();x.stroke()};hx(22,26);hx(67,65);hx(67,-13);x.fillStyle='#ffffff10';x.beginPath();x.arc(22,26,8,0,7);x.fill()});
         c.fillRect(0,0,WW,WH);c.lineWidth=10;c.strokeStyle='#ff5a6e88';c.strokeRect(0,0,WW,WH);
         const vx0=cam.x-220/z,vx1=cam.x+220/z,vy0=cam.y-350/z,vy1=cam.y+330/z;
@@ -271,7 +271,7 @@ const lord={id:'lord',cat:'act',name:'領主遠征',color:'#ffb703',
   chap:LCH.map(c=>c.nm),
   desc:'出征前用金幣升級領地建築。行軍時左右拖動帶著部隊穿過數字門：藍色的「+」「×」會加兵，紅色的「−」「÷」會減兵，要算算哪邊比較划算。撞上敵軍會互相消耗，閃開鋸片和滾木，最後兵力比守軍多就攻下城堡，每 5 關還有巨人守將。攻下後剩下的士兵爬終點階梯，爬越高金幣越多。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#3d6b34"/><rect x="24" y="8" width="28" height="60" fill="#c9a46a"/><rect x="12" y="16" width="24" height="12" rx="3" fill="#1f5fc0"/><text x="24" y="25.5" font-size="9" font-weight="900" text-anchor="middle" fill="#fff">×2</text><rect x="40" y="16" width="24" height="12" rx="3" fill="#b3122a"/><text x="52" y="25.5" font-size="9" font-weight="900" text-anchor="middle" fill="#fff">−5</text><g fill="#4c8cf0" stroke="#14101c" stroke-width="1"><circle cx="30" cy="48" r="3.5"/><circle cx="38" cy="46" r="3.5"/><circle cx="46" cy="48" r="3.5"/><circle cx="34" cy="55" r="3.5"/><circle cx="42" cy="55" r="3.5"/></g><path d="M38 34l-3 6h6z" fill="#ffd166"/>',
-  start(n,el,ui){
+  start(n,el,ui){const XA={};
     const S=lLoad(),lv=lordGen(n),ch=Math.min(5,Math.floor(n/10)),T=LCH[ch];
     /* v21 企劃①：兵種轉化門（第 2 章起）：聖殿門＝騎兵戰力 ×1.5，弓箭門＝下一隊敵軍先被射掉一半 */
     let archers=0;if(n>=10){const gs=lv.S.filter(s=>s.t==='gate');[[1,'聖殿'],[3,'弓箭']].forEach(([k,nm])=>{const g=gs[k];if(!g)return;const bad=lGood(g.o[0])?1:0;g.o[bad]=[nm,'']})}
@@ -329,6 +329,7 @@ const lord={id:'lord',cat:'act',name:'領主遠征',color:'#ffb703',
         for(const u of U){const [ox,oy]=off(u.i);const tx=ax+ox,ty=AY+oy;u.x+=(tx-u.x)*Math.min(1,dt*(9-u.i*.08));u.y+=(ty-u.y)*Math.min(1,dt*(9-u.i*.08))}
       },
       draw(c){
+        if(GX12.on()){GX12.lord(c,A,{x:XA,ph,ch,d,AY,ax,U,lv,cnt,fight,sy,TH:T,owned,G,flash,coins,horn,msg,msgT,Rf:R,S,st:stats(),n,GI,title:title(),bR:bRects,goR,cost:lCost,LB:LBLD});return}
         if(ph==='prep'){drawPrep(c);return}
         const t=A.t;
         c.fillStyle=pattern(c,'lg'+ch,120,120,(x,w,h)=>{const r=srnd(ch*7+3);x.fillStyle=T.g;x.fillRect(0,0,w,h);for(let i=0;i<40;i++){x.fillStyle=shade(T.g,(r()-.5)*.25);x.beginPath();x.ellipse(r()*w,r()*h,4+r()*10,2+r()*5,r()*3,0,7);x.fill()}x.lineWidth=1.2;for(let i=0;i<70;i++){const px=r()*w,py=r()*h;x.strokeStyle=shade(T.g,r()<.5?.2:-.25);x.beginPath();x.moveTo(px,py);x.lineTo(px+(r()-.5)*3,py-4);x.stroke()}});

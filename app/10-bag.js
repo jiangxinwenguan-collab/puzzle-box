@@ -200,6 +200,7 @@ const bag={id:'bag',cat:'act',name:'背包戰鬥',color:'#f8961e',chap:BCHAP,des
         if(P.hp<=0){if(S.revive&&!P.rev){P.rev=1;P.hp=P.mhp*S.revive;JOY.pop('鳳凰重生！','#ff9a3c','帶著一半生命站起來');PX.burst(100,L().gy-40,'#ff9a3c',40,260,5)}else{phase='done';return A.end(ui,false,0,`撐到第 ${wave+1} / ${waves} 波・${foe.m.n}`,`${H.n}倒下了`)}}
         if(foe.hp<=0){if(has('split')&&!foe.split){foe.split=1;foe.hp=foe.mhp*.35;foe.burn=0;foe.poi=0;say(`${foe.m.n} 分裂出分身！`,'#a77bff');return}PX.burst(300,L().gy-40,foe.m.c[0],40,260,5);waveEnd()}},
       draw(c){const l=L(),W=400,t=A.t;
+        if(GX13.on()){GX13.bagd(c,{A,l,ri,placed,offer,P,H,S,foe,phase,nf:!foe&&phase==='shop'?preview():null,wave,waves,isBoss,projs,fx,log,gold,drag,expN,EXPC,GW,GH,OX,REG,sv,has,cellAt,fits,sellV});return}
         D.rr(c,0,0,400,640,0,'#13213a');
         /* 戰鬥場景 */c.save();c.beginPath();c.rect(0,0,W,l.TOP);c.clip();bRegionBG(c,ri,W,l.TOP);
         const wpn=placed.filter(i=>i.E&&i.E.dmg>0).sort((a,b)=>b.E.dmg-a.E.dmg)[0];
