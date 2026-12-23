@@ -27,6 +27,8 @@ function poseOf_(pose,ph){const P={l:IDLE,r:IDLE,L:[0,0,0],R:[0,0,0],dy:0,ln:0,t
   if(pose==='wave')P.r=[ph?118:122,ph?140:168];
   if(pose==='cheer'||pose==='cast'){P.l=[128,172];P.r=[128,172];if(pose==='cheer'){P.m=1}}
   if(pose==='atk'){P.r=[86,88,0,.75,.75,1];P.l=[28,-125,8,.1,.75,1];P.ln=5;P.L=[6,0,0];P.R=[5,0,0];P.b=4}
+  /* 拿弓：前手往前伸握弓，拉弓時後手拉到胸前 */
+  if(pose==='bow'||pose==='bow2'){P.r=[58,64,0,.25,.25,1];if(pose==='bow2'){P.l=[34,-100,9,.15,.6,1];P.ln=-2;P.b=4}P.L=[6,0,0];P.R=[5,0,0]}
   if(pose==='guard'){P.l=[22,-140,10,.6,.7,1];P.r=[22,-140,10,.6,.7,1];P.dy=4;P.L=[5,0,1];P.R=[5,0,1];P.b=4}
   if(pose==='hurt'){P.l=[48,70];P.r=[48,70];P.ln=-7;P.L=[4,0,1];P.R=[4,0,1];P.dy=4;P.e=21;P.m=15;P.b=5}
   return P}
@@ -101,12 +103,12 @@ function faceOf(a,X,T){const k=pick(a,['gd','fs','ey','ns','mo','lp','mk','bl','
 function hairOf(a,T){const k=pick(a,['hf','hb','hs'])+T.hc+(a.hs?T.h2:'')+T.hsp+(T.cov||'');let v=hit(HC,k);if(v)return v;v=(A.hair.build(a,T)||[]).map(q=>A.mesh(q.m,Object.assign({},q.o,{bone:HM})));HC.set(k,v);lim(HC,30);return v}
 const mirror=B=>{const M2=new A.acc.Bag();for(const[g0,c]of B.o){const p=g0.p.map((v,i)=>i%3?v:-v);M2.add({p,f:g0.f,hard:g0.hard},c)}return M2};
 /* 小腿外面套一層：靴筒、襪子（腳踝到 y1 的皮膚往外撐） */
-function legShell(g,y1,off,over){const k='leg'+g+y1.toFixed(3)+off+over;let m=hit(GC,k);if(m)return m;const p=arr('sk_p'+g),q=arr('sk_f'),an=H.j[g].ftL[1],F=[];for(let i=0;i<q.length;i+=4){let ok=1;for(let j=0;j<4;j++){const y=p[q[i+j]*3+1];if(y>y1||y<an-.040)ok=0}if(ok)F.push(q[i],q[i+1],q[i+2],q[i+3])}
+function legShell(g,y1,off,over,sock){const k='leg'+g+y1.toFixed(3)+off+over+(sock?1:0);let m=hit(GC,k);if(m)return m;const p=arr('sk_p'+g),q=arr('sk_f'),an=H.j[g].ftL[1],F=[];for(let i=0;i<q.length;i+=4){let ok=1;for(let j=0;j<4;j++){const y=p[q[i+j]*3+1];if(y>y1||y<an+(sock?.010:-.040))ok=0}if(ok)F.push(q[i],q[i+1],q[i+2],q[i+3])}
   const f=A.quads(F),N=skinMesh['n'+g]||(skinMesh['n'+g]=A.soften(A.normals(p,A.quads(q)),A.quads(q),6)),P=p.slice();EC=new Map();
   /* 上緣的點全部拉到同一個高度，筒口才會平整；下緣收進鞋子裡 */
   for(let i=0;i<F.length;i+=4)for(let j=0;j<4;j++){const a=F[i+j],b=F[i+(j+1)%4];if(a===b)continue;const k=Math.min(a,b)*65536+Math.max(a,b);EC.set(k,(EC.get(k)||0)+1)}
   const top=new Set();for(const[k,n]of EC)if(n===1)for(const v of[Math.floor(k/65536),k%65536])if(p[v*3+1]>y1-.07)top.add(v);
-  for(const v of new Set(f)){const y=p[v*3+1],t=top.has(v)?1:0,o=off*(.25+.75*ss(an-.02,an+.045,y))*(1+.25*t);for(let c=0;c<3;c++)P[v*3+c]+=N[v*3+c]*o;if(t)P[v*3+1]=y1}
+  for(const v of new Set(f)){const y=p[v*3+1],t=top.has(v)?1:0,lo=Math.min(off,.003),o=(lo+(off-lo)*ss(an-.012,an+.05,y))*(1+.25*t);for(let c=0;c<3;c++)P[v*3+c]+=N[v*3+c]*o;if(t)P[v*3+1]=y1}
   m=A.mesh({p:P,n:N,bi:arr('sk_i'),bw:arr('sk_w'),f},{});GC.set(k,m);return m}
 /* 衣服表面有多深（項鍊、肩帶才能貼在衣服上） */
 function surf(g,ms,id){const k=g+id;let S=surf[k];if(S)return S;const T=new Map(),W=.022,q=(x,y,s)=>Math.round(x/W)+'|'+Math.round(y/W)+'|'+s;let back=0,hb=0;const J=H.j[g],yc=J.chest[1]+(J.neck[1]-J.chest[1])*.45;
@@ -132,6 +134,8 @@ function person(a,pose,ph,T){if(a.tp===35||a.tp===36)a=Object.assign({},a,{bt:4,
   const pa=(p,r,y0,y1,c,base)=>p?{pt:[p,r,y0,y1],pc:hex(c===base?(lumOf(base)>.5?'#6a6a7a':'#d8d8e4'):c)}:{};
   const deco=(k,id,x,y)=>{const u=CL.decal(k,id,x,y,T.sk);return u?{kd:CL.kd(J),kt:u}:{}};
   const m0=garment(tn,g,t);if(!one){const q=garment(bn,g,wear[1][1]);parts.push(Object.assign({bias:skirt?.0035:0,clip:b.y!==undefined?b.y:-9,g:q,col:bn==='t_halt'?cols([v4(b1),W,W,W,W,W,W,W]):BC},pa(a.bp||b.pt||0,bn==='t_halt'?0:4,-.4,.1,b2,b1),deco('b',a.bt,b1,b2)));if(a.bt===4||a.bt===21){const q=parts[parts.length-1];if(q.kd){q.kd=q.kd.slice();q.kd[3]=2;q.sc3=hex(b2===b1?'#f8f8fa':b2)}}}
+  /* 蓬裙的內層：同一件裙子往下移一點，永遠跟外層同寬 */
+  if(!one&&(a.bt===15||a.bt===23)){const q=parts[parts.length-1].g,k=a.bt===15?[[-.034,A.acc.shapes.sd(b1,.35)],[-.066,A.acc.shapes.sd(b1,.6)]]:[[-.034,b2===b1?A.acc.shapes.sd(b1,.5):b2]];k.forEach(([l,c],i)=>parts.push({g:q,lift:l,wide:-.03-.03*i,bias:-.004-.004*i,col:cols(Array(8).fill(v4(c)))}))}
   parts.push(Object.assign({g:m0,col:TC,bias:skirt?.0022:.0075,clip:t.y!==undefined?t.y:-9},pa(a.tp===23&&!a.pt?10:a.pt,0,.25,.55,c2,c1),deco('t',a.tp,c1,c2)));
   let y0;if(sh){const q=garment('s_'+sh,g,LONGB.has(b.g)&&b.y===undefined&&!one||t.g==='over'||t.g==='kimo'?{nk:1}:{});parts.push({g:q,col:SC});y0=q.y0}const sk=skinMesh(g,wear),F=faceOf(a,X,T);if(y0===undefined)y0=sk.y0;
   const SK=cols([v4(T.sk),W,W,W,W,W,W,W]),so={shade:F.sh,olc:[.38,.22,.2],thr:.40};parts.push(Object.assign({g:sk,col:SK},so));F.forEach((q,i)=>parts.push(i===F.length-1?Object.assign({g:q,col:SK},so):{g:q}));
@@ -141,10 +145,10 @@ function person(a,pose,ph,T){if(a.tp===35||a.tp===36)a=Object.assign({},a,{bt:4,
     /* 褲管寬的蓋住靴筒，貼身的塞進靴子 */
     const long=!one&&LONGB.has(b.g)&&b.y===undefined,leg=!(t.g==='over'||t.g==='kimo'||long&&(b.g==='slac'||a.bt===22));
     put('s'+[a.sh,g,s1,s2,y0,leg],()=>{const B=CL.shoeBits(a,g,J,T.CLO,y0,leg);return B.out(BI.ftL).concat(mirror(B).out(BI.ftR)).map(q=>A.mesh(q.m,q.o))});
-const sd_=CL.SD[a.sh];if(leg&&sd_){const an=J.ftL[1],tight=long&&!one;if(!(tight&&sd_.leg[1]<.01))parts.push({g:legShell(g,an+(J.llL[1]-an)*sd_.leg[0],sd_.leg[1]+(tight?.013:0),tight),col:cols([v4(['#f4f4f6',s1,s2][sd_.leg[2]]),W,W,W,W,W,W,W]),bias:.001})}}
+const sd_=CL.SD[a.sh];if(leg&&sd_){const an=J.ftL[1],tight=long&&!one;if(!(tight&&sd_.leg[1]<.01))parts.push({g:legShell(g,an+(J.llL[1]-an)*sd_.leg[0],sd_.leg[1]+(tight?.013:0),tight,sd_.leg[2]===0),col:cols([v4(['#f4f4f6',s1,s2][sd_.leg[2]]),W,W,W,W,W,W,W]),bias:.001})}}
   T.cov=a.ht?A.acc.COV[a.ht]:undefined;accOf(a,T,g,F,sk,m0).forEach(q=>parts.push(q.o.blend?{g:q}:{g:q}));
   hairOf(a,T).forEach(q=>parts.push(q.o.tie?{g:q,col:cols([v4(T.h2&&a.hs===0&&T.h2!=='#ff7aa8'?T.h2:'#ffc84a'),W,W,W,W,W,W,W])}:{g:q}));
-  const SH_=A.shape(a),S=skel(g,SH_,P,-y0+(CL.UP[a.sh]||0));if(!one)parts.forEach(q=>{if(q.g===m0)q.lift=.030*S.lift});{const w=Math.max(0,SH_.leg-1)*.62+Math.max(0,SH_.X[0])*.10,w2=Math.max(0,SH_.arm-1)*.30;parts.forEach(q=>{if(q.g.o.hipx)q.wide=a.tp===26?w2:w})}S.U=A.shapeU(SH_);return{parts,sk:S,P}}
+  let SH_=A.shape(a);if(/flar/.test(b0.g)&&SH_.leg>1)SH_=Object.assign({},SH_,{out:SH_.out+(SH_.leg-1)*26});const S=skel(g,SH_,P,-y0+(CL.UP[a.sh]||0));if(!one)parts.forEach(q=>{if(q.g===m0)q.lift=.030*S.lift});{const w=Math.max(0,SH_.leg-1)*.62+Math.max(0,SH_.X[0])*.10,w2=Math.max(0,SH_.arm-1)*.30;parts.forEach(q=>{if(q.g.o.hipx)q.wide=a.tp===26?w2:a.bt===20?w*1.5+Math.max(0,SH_.X[0])*.16:w})}S.U=A.shapeU(SH_);return{parts,sk:S,P}}
 /* 鏡頭：full 全身（跟舊圖同尺寸比例，腳底在 480/512）；其餘是近拍 */
 const VIEW={full:{hh:256/215,y:224/215},pv:{y:1.05,hh:1.13},head:{b:[0,1.468,-.005],hh:.205},face:{b:[0,1.425,.02],hh:.115},top:{j:'chest',d:[0,.02,0],hh:.40},leg:{y:.50,hh:.56},foot:{y:.11,hh:.20},bust:{b:[0,1.42,0],hh:.30}};
 function render(a,T,o){if(!A.boot())return null;const w=o.w||384,h=o.h||512,Q=person(a,o.pose||'idle',o.ph|0,T),v=VIEW[o.view||'full'],S=Q.sk;let c;if(v.b)c=S.head(v.b);else if(v.j)c=V.add(S.pt(v.j,H.j[a.gd?'f':'m'][v.j]),v.d);else c=[0,v.y,0];/* 高個子把手舉到最高會超出畫面：整張稍微縮小，腳還是踩在同一個位置 */

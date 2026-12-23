@@ -588,7 +588,7 @@ function shot(a,view,w,h,o){a=norm(a);o=o||{};let pose=o.pose||'idle';if(pose===
 function sprite(a,pose,ph,flash,ang){a=norm(a);pose=pose||'idle';if(pose==='act')pose='act:'+a.po;if(pose==='act:0')pose='idle';ph=ph|0;ang=((Math.round((ang||0)/15)*15)%360+360)%360;const key=JSON.stringify(a)+pose+ph+(flash?1:0)+'@'+ang;let cv=SPC.get(key);if(cv)return cv;
   /* v96 日系動畫插畫風（app/29x～29zz）：回傳 384x512 畫布（邏輯 192x256 的 2 倍） */
   const T=lookT(a);
-  cv=on3()&&AV3.sprite(a,pose,ph,ang,flash,T)||window.AVART.sprite(old2(a),pose,ph,ang,flash,T);
+  cv=on3()&&AV3.sprite(a,pose,ph,ang,flash,T)||window.AVART.sprite(old2(a),pose.startsWith('bow')?(pose==='bow2'?'cast':'idle'):pose,ph,ang,flash,T);
   if(SPC.size>160)SPC.delete(SPC.keys().next().value);SPC.set(key,cv);return cv}
 
 /* ---------- 存檔 ---------- */

@@ -130,9 +130,7 @@ function extra(a,g,J,S,C){const B=new Bag(),L=new Bag(),R=new Bag(),Hp=new Bag()
   case 42:for(const s of[-1,1]){const q=s>0?L:R;q.add(Z.ball([s*(sh*1.04),J.uaL[1]+.012,J.uaL[2]],[.066,.022,.062],14),G);for(let i=0;i<7;i++){const an=(-60+i*20)*D;q.add(Z.line([s*(sh*1.04+.056*Math.cos(an)),J.uaL[1]+.006,J.uaL[2]+.054*Math.sin(an)],[s*(sh*1.04+.066*Math.cos(an)),J.uaL[1]-.046,J.uaL[2]+.060*Math.sin(an)],.0045),G)}}break}
   /* 裙子多一層紗、褲子的吊帶、小丑褲口 */
   const b=a.bt,b1=C[a.bc1],b2=C[a.bc2],one=[13,14,15,20,21,25,34,38,40].includes(t),hy=hip[1],hr=g==='m'?.165:.158;
-  if(!one){if(b===15){frill(Hp,J,hy-.10,hy-.280,hr*1.05,hr*1.46,13,.05,sd(b1,.35));frill(Hp,J,hy-.10,hy-.315,hr*1.0,hr*1.38,11,.06,sd(b1,.6))}
-    if(b===23)frill(Hp,J,hy-.10,hy-.262,hr*1.05,hr*1.42,15,.05,b2===b1?sd(b1,.5):b2);
-    if(b===20)frill(Hp,J,hy-.49,hy-.70,hr*.93,hr*1.42,9,.07,b2===b1?sd(b1,.25):b2,.015);
+  if(!one){if(b===20)frill(Hp,J,hy-.49,hy-.70,hr*.93,hr*1.42,9,.07,b2===b1?sd(b1,.25):b2,.015);
     if(b===11){for(const s of[-1,1]){const P=[],N=9;for(let i=0;i<=N;i++){const y=hy+.09+(ny-.0-hy-.09)*i/N,x=s*sh*(.46+.08*i/N);P.push([x,y,(S(x,y,1)??.05)+.009])}for(let i=N;i>=0;i--){const y=hy+.09+(ny-.0-hy-.09)*i/N,x=s*sh*(.46+.08*i/N)*(i<N*.5?.4+.6*i/(N*.5):1);P.push([x,y,(S(x,y,-1)??-.05)-.009])}B.add(Z.tube(P,.014,{n:46,sq:.3}),sd(b1,-.25)).add(Z.box([P[0][0],P[0][1]+.02,P[0][2]+.004],[.030,.026,.006]),G)}}}
   return[[B,'chest'],[L,'clL'],[R,'clR'],[Hp,'hip',skt&&[16,22,37,41].includes(t)?.012:0]]}
 const cloakFront=(B,J,S,sh,y1,c)=>{for(const s of[-1,1])B.add(Z.grid(13,18,(u,v)=>{const a=(20+u*78)*D,t=v**1.5,y=J.clL[1]+.045-(J.clL[1]+.045-y1)*t-.02*Math.sin(a)*(1-t),w=sh*(1.12+.42*t**.8)*(.50+.50*Math.sqrt(Math.min(1,t/.13))),dep=.075+.075*t;return[s*Math.sin(a)*w,y,-.01+Math.cos(a)*(dep+.045*Math.min(1,t*4))]}),c)};
