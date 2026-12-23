@@ -1,0 +1,15 @@
+/* ===== 97 西裝制服｜動漫角色，普通 ===== 滾邊西裝外套、背心、領帶、格紋裙（男款格紋褲）。格紋與徽章自創。 */
+({n:'西裝制服',st:.9,ds:.8,out:4,sh:'leat',shc:'#2a1c1a',base:{er:0},build(g){const c=tl(g),{ny,hy,m,H,J,O,BI}=c,N='#2c3a5a',C='#e2cda0',R='#9c2c3c',P1='#8a8494',P2='#5c5668',W='#fbfaf6';
+  const plaid=(T,w,h)=>{for(let x=0;x<w;x+=170){T.c.globalAlpha=.55;T.c.fillStyle=P2;T.c.fillRect(x,0,64,h);T.c.globalAlpha=1;T.line(P(`M${x+118} 0V${h}`),6,R);T.line(P(`M${x+134} 0V${h}`),4,W)}for(let y=0;y<h;y+=170){T.c.globalAlpha=.55;T.c.fillStyle=P2;T.c.fillRect(0,y,w,64);T.c.globalAlpha=1;T.line(P(`M0 ${y+118}H${w}`),6,R);T.line(P(`M0 ${y+134}H${w}`),4,W)}};
+  if(m){pants(c,{shape:'b_legg',col:P2});legT(c,{W:1024,H:1536,col:P1,sheen:.15,r:t=>.014+.012*Math.sin(Math.PI*t),t1:.955,paint:plaid})}else{pants(c,{shape:'b_legg',col:'#262230'});skirtT(c,{W:3072,H:768,col:P1,sheen:.15,a0:0,a1:360,y0:hy+.13,y1:-.38,off:.012,hem:[.265,.245],pw:.8,nu:241,nv:26,leg:.75,fold:th=>knife(th,18),am:.013,lin:P2,paint:plaid})}
+  top(c,{id:'blaz',col:C,sheen:.15,hem:hy+.0,yoke:N,paint:(T,side)=>side(0,t=>{t.fill(P(`M-.060 ${ny+.06}V${ny-.02}L0 ${ny-.17}L.060 ${ny-.02}V${ny+.06}Z`),W,{h:.35});for(const s of[-1,1])t.line(P(`M${s*.060} ${ny-.01}L0 ${ny-.17}`),.007,R);for(let y=hy;y<ny-.05;y+=.011)t.line(P(`M-.12 ${y}H.12`),.0014,'#c8b080',{h:.6})})});
+  {const n=121,T=new Tex(3072,1024,N,.2);for(const x of[10,3062])T.line(P(`M${x} 0V1024`),14,C);O.push(part(bodice(g,th=>{const a=Math.min(th,360-th);return ny-.018-.01*ss(60,20,a)},()=>hy+.12,v=>.017+.006*v,{a0:22,a1:338,nu:n,nv:26}),tx(T,.3,.004,{lin:rgb1(R)})))}
+  {const n=121,v=14;skirtT(c,{W:3072,H:384,col:N,sheen:.2,a0:15,a1:345,y0:hy+.15,y1:hy-.075,off:.024,hem:m?[.232,.195]:[.238,.210],pw:.8,nu:n,nv:v,leg:.9,fold:()=>0,am:0,lin:R,paint:(T,w,h)=>{T.line(P(`M10 0V${h-10}H${w-10}V0`),14,C);for(const x of[420,w-420]){T.rect(x-150,90,300,62,'#24304c',{h:.65});T.line(P(`M${x-150} 90h300`),8,C)}}})}
+  lapel(c,plain(.3,{col1:N}),{y1:ny-.23,x0:.072,x1:.026,w:.052,off:.024,edge:C,er:.0022});
+  sleeveT(c,{W:768,H:512,col:N,sheen:.2,t1:.93,r:t=>(m?.076:.062)-.008*t,wob:.004,lin:N,paint:(T,w,h)=>T.line(P(`M${w-60} 0V${h}`),10,C)});armB(c,.92,.965,m?.058:.050,plain(.2,{col1:W}));
+  O.push(part(stand(g,{h:.044,r:1.18,gap:6,y:-.034}),plain(.2,{col1:W})));
+  {const T=new Tex(256,1024,R,.6);for(let y=-200;y<1024;y+=110){T.line(P(`M0 ${y+120}L256 ${y}`),22,N);T.line(P(`M0 ${y+146}L256 ${y+26}`),6,C)}const q=[0,.3,.6,1].map(t=>H.at(0,mix(ny-.062,ny-.215,t),.022+.004*t));O.push(part(ribbon(q,t=>mix(.022,.040,t),[0,0,1],p=>H.near(...p),{n:30,nv:5,uv:(u,v)=>[v,u]}),tx(T,.6,.004)));const k=new Kit();k.c.add(Z.ball(H.at(0,ny-.052,.028),[.015,.014,.011],12),R);
+   k.at(M.I,H.at(.082,ny-.155,.034),q=>{q.g.add(Z.puff([[-.017,.018],[.017,.018],[.017,-.004],[0,-.022],[-.017,-.004]],.005),GL);q.c.add(Z.mv(flat(Z.star(.010,.4,4),.003),M.I,[0,.001,.005]),R)});O.push(...k.out(BI.chest))}
+  buttons(c,[[.012,hy+.17],[.012,hy+.11]],.010,'#e8c060',{metal:1,off:.032});
+  O.head=g=>{const k=new Kit(),[mt,p]=onH(-46,44,.018);k.at(mt,p,q=>{for(const y of[-.006,.006])q.g.add(Z.line([-.022,y,0],[.022,y+.004,0],.0030),y>0?R:GL)});return hats([],k)};
+  return O}})

@@ -4,7 +4,7 @@
    怎麼拿 h：d 衣箱抽（重複換布料，布料可指定兌換）｜p 季節通行證（稀有第 25 階、史詩第 45 階，每季輪一套）
             f:節日 當次節慶代幣（普通 10、稀有 20、史詩 40、傳說 80）｜c:件數 收藏奇物達到件數。p／f／c 是限定，不進衣箱，也不能用布料換。 */
 {
-const SER=['極致華麗','中國歷代','日本','韓國','東南亞','南亞與草原','西亞','非洲','歐洲','美洲與大洋洲','台灣','職業工種'];
+const SER=['極致華麗','中國歷代','日本','韓國','東南亞','南亞與草原','西亞','非洲','歐洲','美洲與大洋洲','台灣','職業工種','動漫角色'];
 /* [名稱, 稀有度, 系列, 怎麼拿, 介紹, 光效(種類,色,色)] */
 const DATA=[null,
 ['織金花月',2,1,'d','中國・明代：立領對襟襖配馬面裙，裙上兩道織金橫襴'],
@@ -97,7 +97,18 @@ const DATA=[null,
 ['雪羽足尖',2,11,'d','芭蕾舞者：羽毛圓盤舞裙與水晶頭冠'],
 ['午夜戲法',2,11,'d','魔術師：燕尾服、星空披風與高禮帽'],
 ['霧巷追蹤',1,11,'d','偵探：風衣、格紋圍巾與呢帽'],
-['極速彎道',1,11,'d','賽車手：拼色賽車服與護目鏡']];
+['極速彎道',1,11,'d','賽車手：拼色賽車服與護目鏡'],
+/* 91～ 動漫角色：都是原創的角色類型，不是哪一部作品的人物 */
+['星願魔法少女',3,12,'d','魔法少女：三層星裙、大蝴蝶結與星杖',['star','#ffe27a','#ff9ad0']],
+['轉生勇者',2,12,'d','異世界勇者：銀白輕甲、紅披風、聖劍與圓盾'],
+['魔王降臨',3,12,'d','魔王：犄角冠、骨爪高領與火焰大披風',['ember','#ff5a3a','#b04af0']],
+['影忍',1,12,'d','忍者：面巾、長圍巾、鎖鏈內衣與短刀'],
+['退魔劍士',2,12,'p','退魔劍士：夜空流星長羽織、寬袴與長刀'],
+['水手服春日',0,12,'d','校園：水手領上衣、過膝百褶裙與書包'],
+['西裝制服',0,12,'d','校園：滾邊西裝外套、背心、領帶與格紋'],
+['機甲駕駛員',2,12,'d','機甲駕駛：硬殼護甲、發光管線與頭冠耳機'],
+['偶像舞台甲',2,12,'d','偶像：亮片短外套、層裙與單肩披風'],
+['九尾狐主',3,12,'d','九尾狐：狐耳、九條大尾、三層長衣與狐火',['ember','#7ad8ff','#ffd27a']]];
 const RN=['普通','稀有','史詩','傳說'],RC=['#b8c4d6','#6fc3ff','#c99aff','#ffc84a'],ODDS=[60,30,8.5,1.5],P3=30,P1=100,COST=120,DUP=[1,3,10,30],PRICE=[15,40,120,400],FT=[10,20,40,80],PT=[0,25,45,0];
 const FN={cny:'新春團圓祭',qx:'七夕鵲橋節',xm:'聖誕星燈節'};
 const L=DATA.map((d,id)=>d&&{id,n:d[0],r:d[1],s:d[2],h:d[3],t:d[4],fx:d[5]});
@@ -112,7 +123,7 @@ function roll(rnd){const c=st();c.n++;c.p3++;c.p1++;let x=rnd()*100,r=0;for(cons
   const p=pool(r),o=p[Math.floor(rnd()*p.length)],dup=own(o.id);if(dup)c.cl+=DUP[r];else c.own[o.id]=1;return{id:o.id,r,dup,cl:dup?DUP[r]:0}}
 const ready=()=>[0,1,2,3].every(r=>pool(r).length);
 function draw(k,rnd){const M=META.M;if(!ready()||M.dust<COST*k)return null;M.dust-=COST*k;const out=[];for(let i=0;i<k;i++)out.push(roll(rnd||Math.random));META._sv();return out}
-const price=o=>o.h==='y'?DYE[o.r+1]:PRICE[o.r],can=id=>{const o=L[id];return has(id)&&!own(id)&&(o.h==='d'||o.h==='y'&&own(o.b))};
+const price=o=>o.b&&own(o.b)||o.h==='y'?DYE[o.r+1]:PRICE[o.r],can=id=>{const o=L[id];return has(id)&&!own(id)&&(o.h==='d'||o.h==='y'&&own(o.b))};
 function buy(id){const o=L[id],c=st();if(!can(id)||c.cl<price(o))return false;c.cl-=price(o);c.own[id]=1;META._sv();return true}
 /* 通行證：這一季輪到哪一套 */
 const passOf=(r,s)=>{const p=all().filter(o=>o.h==='p'&&o.r===r);return p.length?p[((s|0)%p.length+p.length)%p.length]:null};
@@ -121,7 +132,7 @@ function sync(){const M=META.M,c=st(),got=[];const give=o=>{if(o&&!c.own[o.id]){
   if(M.sz&&M.sz.s!=null){const t=Math.floor((M.sz.pt|0)/120);for(const r of[1,2])if(t>=PT[r])give(passOf(r,M.sz.s))}
   const n=META.CUR.filter(q=>(M.cu[q.id]|0)>0).length;for(const o of all()){const[k,v]=o.h.split(':');if(k==='c'&&n>=+v)give(o);if(k==='f'&&M.fs&&M.fs.id&&String(M.fs.id).replace(/\d+$/,'')===v&&(M.fs.t|0)>=FT[o.r])give(o)}
   if(got.length)META._sv();return got}
-function how(id){const o=L[id],[k,v]=o.h.split(':'),M=META.M;if(k==='d')return`衣箱抽取，或用 ${PRICE[o.r]} 布料指定兌換`;
+function how(id){const o=L[id],[k,v]=o.h.split(':'),M=META.M;if(k==='d')return`衣箱抽取，或用 ${price(o)} 布料${o.b&&own(o.b)?'染':'指定兌換'}`;
   if(k==='y')return own(o.b)?`有原款，用 ${price(o)} 布料就能染`:`先拿到原款「${L[o.b].n}」，再用 ${price(o)} 布料染`;
   if(k==='c')return`收藏 ${v} 件奇物就送（目前 ${META.CUR.filter(q=>(M.cu[q.id]|0)>0).length} 件）`;
   if(k==='f'){const on=M.fs&&String(M.fs.id||'').replace(/\d+$/,'')===v;return`${FN[v]}限定：當次節慶集到 ${FT[o.r]} 個節慶代幣${on?`（目前 ${M.fs.t|0} 個）`:''}`}
