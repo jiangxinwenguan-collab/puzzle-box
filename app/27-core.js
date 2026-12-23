@@ -465,11 +465,8 @@ const META=(()=>{
   const BOTS=['觀星貓','銅齒輪','月光藥師','沙盤騎士','流星郵差','琉璃狐','發條鴞','極光旅人','夜航員','泡泡博士','星砂小鬼','黃銅鷹'];
   function bots(gid){const W=wkInfo(),f=Math.min(1,(Date.now()-W.start)/(7*DAY)*1.15),base=gid==='all'?2600:260;
     return BOTS.slice(0,10).map((n,i)=>{const h=hsh(W.id+gid+n),t=base*(.15+((h%1000)/1000)*.35+i*.11);return{id:'bot'+i,n,s:Math.round(t*Math.pow(f,.85+(h%7)/20)),bot:1,ti:'電腦對手'}})}
-  /* 暱稱本來就不能重複，榜上同名只留一筆：自己優先，其次分數最高（沒取名的預設名稱不合併） */
-  function oneName(L){const seen=new Set();return L.slice().sort((a,b)=>(b.me?1:0)-(a.me?1:0)||b.s-a.s).filter(x=>{if(x.n==='神秘玩家'||x.n==='玩家')return true;const k=nameKey(x.n);if(seen.has(k))return false;seen.add(k);return true})}
   function board(gid,online,per){const cur=M.wk.id===wkInfo().id;const sc=per==='mo'?(M.mo&&M.mo.id===moId()?M.mo.all|0:0):per==='tot'?Math.max(M.tot==null?0:M.tot,M.life|0):!cur?0:gid==='all'?(M.wk.all|0):(M.wk.g[gid]|0);const mine={id:pid(),n:myName()||'你',s:sc,me:1,ti:title()};
     let L=online?online.slice():[];if(!L.some(x=>x.me))L.push(mine);else L.forEach(x=>{if(x.me)x.s=Math.max(x.s,mine.s)});
-    L=oneName(L);
     if(L.length<8)L=L.concat(per==='tot'||per==='mo'?[]:bots(gid));return L.sort((a,b)=>b.s-a.s)}
 
   /* ---------- 介面：首頁面板 ---------- */
