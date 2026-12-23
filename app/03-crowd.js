@@ -543,7 +543,7 @@ const crowd={id:'crowd',cat:'act',name:'人潮大砲',color:'#4cc9f0',desc:'按�
         /* 小兵 */
         const many=U.length>60,lk=window.LK||{};
         U.forEach((u,i)=>{const ph=((A.t*9+i)|0)%2;
-          if(u.big){SP.glow(c,u.x,u.y,18,'#ffd98a',.5);FIG(c,u.x,u.y+12,30,'ME',{pose:'walk',ph:((A.t*8)|0)%2});return}
+          if(u.big){SP.glow(c,u.x,u.y,18,'#ffd98a',.5);FIG(c,u.x,u.y+12,30,'ME',{pose:'walk',ph:((A.t*8)|0)%2,cy:A.t*1.6});return}
           if(MOB.id==='jelly'){SP.blob(c,u.x,u.y,u.mini?4:6,u.fire?'#ff8a3c':'#5ee07a',{kind:'slime'})}
           else if(MOB.id==='box'){FIG(c,u.x,u.y+8,19,CRU[i%3],{pose:'walk',ph,noShadow:many});D.rr(c,u.x-6,u.y-9,12,11,2,'#c8a070');D.ci(c,u.x-2,u.y-5,1.2,'#2a1a10');D.ci(c,u.x+2,u.y-5,1.2,'#2a1a10')}
           else if(MOB.id==='ninja')FIG(c,u.x,u.y+8,18,lk.rogue||CRU[0],{pose:'walk',ph,noShadow:many});
@@ -568,9 +568,9 @@ const crowd={id:'crowd',cat:'act',name:'人潮大砲',color:'#4cc9f0',desc:'按�
         /* 冠軍 */
         if(champ){const ch=champ;SP.shadow(c,ch.x,ch.y+20,20,5,.4);
           if(ch.ty==='jump'){const jh=Math.sin(Math.max(0,ch.jt)/.9*Math.PI)*24;SP.glow(c,ch.x,ch.y-jh,40,'#ffd166',.6);SP.blob(c,ch.x,ch.y-jh,22,'#ffd166',{kind:'hero',up:1})}
-          else if(ch.ty==='wall'){FIG(c,ch.x,ch.y+18,40,lk.guard||'ME',{pose:'walk',ph:((A.t*5)|0)%2});D.rr(c,ch.x-44,ch.y-30,88,12,5,'#c9d6e8');D.rr(c,ch.x-40,ch.y-28,80,4,2,'#ffffff')}
-          else if(ch.ty==='clone'){SP.glow(c,ch.x,ch.y,34,'#b388ff',.6);FIG(c,ch.x,ch.y+16,36,lk.mage||'ME',{pose:'walk',ph:((A.t*10)|0)%2})}
-          else{FIG(c,ch.x,ch.y+16,36,lk.warrior||'ME',{pose:'walk',ph:((A.t*5)|0)%2});D.rr(c,ch.x+6,ch.y-14,8,18,3,'#3a3a44');if(ch.tr)D.ln(c,ch.x+10,ch.y-14,ch.tr.x,ch.tr.y,2,'#ffd166')}
+          else if(ch.ty==='wall'){FIG(c,ch.x,ch.y+18,40,lk.guard||'ME',{pose:'walk',ph:((A.t*5)|0)%2,cy:A.t*1});D.rr(c,ch.x-44,ch.y-30,88,12,5,'#c9d6e8');D.rr(c,ch.x-40,ch.y-28,80,4,2,'#ffffff')}
+          else if(ch.ty==='clone'){SP.glow(c,ch.x,ch.y,34,'#b388ff',.6);FIG(c,ch.x,ch.y+16,36,lk.mage||'ME',{pose:'walk',ph:((A.t*10)|0)%2,cy:A.t*2})}
+          else{FIG(c,ch.x,ch.y+16,36,lk.warrior||'ME',{pose:'walk',ph:((A.t*5)|0)%2,cy:A.t*1});D.rr(c,ch.x+6,ch.y-14,8,18,3,'#3a3a44');if(ch.tr)D.ln(c,ch.x+10,ch.y-14,ch.tr.x,ch.tr.y,2,'#ffd166')}
           D.bar(c,ch.x-18,ch.y-36,36,4,ch.hp/(24*chM),'#5ee07a')}
         /* 大招效果 */
         if(ultOn&&ultOn.id==='ufo'){const u=ultOn;c.save();c.globalAlpha=.25;c.fillStyle='#9be7ff';c.beginPath();c.moveTo(u.x-12,u.y-130);c.lineTo(u.x+12,u.y-130);c.lineTo(u.x+40,u.y+200);c.lineTo(u.x-40,u.y+200);c.fill();c.restore();
