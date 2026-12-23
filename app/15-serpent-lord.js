@@ -235,7 +235,7 @@ const serpent={id:'serpent',cat:'act',endless:true,name:'星蛇大亂鬥',color:
         if(!done&&left<=0){done=1;const rk=[...S].filter(s=>s.alive).sort((a,b)=>b.len-a.len);finish(rk[0]===me,'時間到')}
       },
       draw(c){
-        const z=cam.z;D.rr(c,0,0,400,640,0,'#0b1020');c.save();c.translate(200-cam.x*z,330-cam.y*z);c.scale(z,z);
+        if(GX13.on()){boostBtn=!!TS.bo;GX13.serp(c,{S,F,PZ,cam,me,tal,rage,boostBtn,left,gold,C3,ar,rad,eatT,TS,t:A.t,WW,WH});return}const z=cam.z;D.rr(c,0,0,400,640,0,'#0b1020');c.save();c.translate(200-cam.x*z,330-cam.y*z);c.scale(z,z);
         c.fillStyle=pattern(c,'serpbg',90,78,(x,w,h)=>{x.fillStyle='#101830';x.fillRect(0,0,w,h);x.strokeStyle='#1f2c4f';x.lineWidth=2;const hx=(cx,cy)=>{x.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3+Math.PI/6;x.lineTo(cx+Math.cos(a)*24,cy+Math.sin(a)*24)}x.closePath();x.stroke()};hx(22,26);hx(67,65);hx(67,-13);x.fillStyle='#ffffff10';x.beginPath();x.arc(22,26,8,0,7);x.fill()});
         c.fillRect(0,0,WW,WH);c.lineWidth=10;c.strokeStyle='#ff5a6e88';c.strokeRect(0,0,WW,WH);
         const vx0=cam.x-220/z,vx1=cam.x+220/z,vy0=cam.y-350/z,vy1=cam.y+330/z;

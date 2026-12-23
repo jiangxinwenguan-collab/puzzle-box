@@ -81,9 +81,9 @@ function bIconDraw(x,it){const s=it.s,c1=it.c,c2=it.c2;x.lineJoin='round';x.line
   case'flail':R(29,36,6,26,LG('#8a5a3a',29,0,35,0),2);for(let k=0;k<4;k++)E(32-k*3,32-k*5,3,2.2,'#9aa4b4',0,1.4);for(let k=0;k<8;k++){const a=k*Math.PI/4;P([[22+Math.cos(a-.3)*9,14+Math.sin(a-.3)*9],[22+Math.cos(a)*15,14+Math.sin(a)*15],[22+Math.cos(a+.3)*9,14+Math.sin(a+.3)*9]],'#d8e2f0',1.4)}C(22,14,10,RG(c1,22,14,10));if(it.shock)L([[40,4],[36,12],[44,14],[38,22]],c2,2.4);break;
   default:C(32,32,18,c1)}
 }
-const bIconSpr=it=>spr('bgi|'+it.id,64,64,x=>bIconDraw(x,it));
+const bIconSpr=it=>SOLID.on()?RLF.one('bgi|'+it.id,176,c=>{c.scale(2.75,2.75);bIconDraw(c,it)},{r:.06,rf:.042}).im:spr('bgi|'+it.id,64,64,x=>bIconDraw(x,it));
 /* 畫在格子裡：直的道具直放，橫的轉 90 度 */
-function bDrawItem(c,it,x,y,w,h,o){o=o||{};const R=it.R,rc=['#000','#8a96a8','#4cc9f0','#b388ff','#ffb347','#ff5aa8'][R];
+function bDrawItem(c,it,x,y,w,h,o){if(SOLID.on())return GX13.bitem(c,it,x,y,w,h,o||{});o=o||{};const R=it.R,rc=['#000','#8a96a8','#4cc9f0','#b388ff','#ffb347','#ff5aa8'][R];
   c.save();c.beginPath();c.roundRect(x+3,y+3,w-6,h-6,9);const g=c.createLinearGradient(x,y,x,y+h);g.addColorStop(0,shade(it.c,-.25)+'ee');g.addColorStop(1,shade(it.c,-.6)+'ee');c.fillStyle=g;c.fill();c.lineWidth=R>=4?3:2;c.strokeStyle=rc;c.stroke();
   c.clip();c.fillStyle='#ffffff18';c.fillRect(x,y,w,h*.35);c.restore();
   if(o.glow)SP.glow(c,x+w/2,y+h/2,Math.max(w,h)*.7,o.glow,.45);
@@ -94,7 +94,7 @@ function bDrawItem(c,it,x,y,w,h,o){o=o||{};const R=it.R,rc=['#000','#8a96a8','#4
   if(o.sil){c.save();c.globalAlpha=.75;c.fillStyle='#000';c.beginPath();c.roundRect(x+3,y+3,w-6,h-6,9);c.fill();c.restore();D.tx(c,'封印',x+w/2,y+h/2,12,'#a77bff')}
 }
 /* 英雄（面向右）：x,y 腳底，s 比例 */
-function bHero(c,h,x,y,s,t,o){o=o||{};const [cA,cB,cC]=h.col,sk=h.skin;c.save();c.translate(x,y);c.scale(s,s);c.lineJoin='round';c.lineCap='round';
+function bHero(c,h,x,y,s,t,o){if(SOLID.on())return GX13.bhero(c,h,x,y,s,t,o||{});o=o||{};const [cA,cB,cC]=h.col,sk=h.skin;c.save();c.translate(x,y);c.scale(s,s);c.lineJoin='round';c.lineCap='round';
   const bob=Math.sin(t*3)*1.2,lunge=o.lunge||0;SP.shadow(c,0,0,22,5,.4);c.translate(lunge,0);
   const ol=(lw)=>{c.lineWidth=lw||2.2;c.strokeStyle=BO;c.stroke()};
   const G=(f,a,b,cc,d)=>{const g=c.createLinearGradient(a,b,cc,d);g.addColorStop(0,shade(f,.3));g.addColorStop(1,shade(f,-.35));return g};
@@ -135,7 +135,7 @@ function bHero(c,h,x,y,s,t,o){o=o||{};const [cA,cB,cC]=h.col,sk=h.skin;c.save();
   if(o.hurt){c.globalAlpha=Math.min(.6,o.hurt*3);c.fillStyle='#ff3c3c';c.beginPath();c.arc(0,hy,16,0,7);c.fill();c.globalAlpha=1}
   c.restore()}
 /* 魔物（面向左）：m 資料、x,y 腳底、s 比例 */
-function bMon(c,m,x,y,s,t,o){o=o||{};const [c0,c1,c2]=m.c,op=m.o||{},big=op.big?1.35:op.small?.8:1;c.save();c.translate(x,y);const k=s*big;c.scale(k,k);c.lineJoin='round';c.lineCap='round';
+function bMon(c,m,x,y,s,t,o){if(SOLID.on()&&!bMon.raw)return GX13.bmon(c,m,x,y,s,t,o||{});o=o||{};const [c0,c1,c2]=m.c,op=m.o||{},big=op.big?1.35:op.small?.8:1;c.save();c.translate(x,y);const k=s*big;c.scale(k,k);c.lineJoin='round';c.lineCap='round';
   const ol=(lw)=>{c.lineWidth=lw||2.4;c.strokeStyle=BO;c.stroke()};
   const RG=(f,cx,cy,r)=>{const g=c.createRadialGradient(cx-r*.35,cy-r*.4,r*.1,cx,cy,r);g.addColorStop(0,shade(f,.4));g.addColorStop(.6,f);g.addColorStop(1,shade(f,-.45));return g};
   const LG=(f,a,b,cc,d)=>{const g=c.createLinearGradient(a,b,cc,d);g.addColorStop(0,shade(f,.3));g.addColorStop(1,shade(f,-.4));return g};
@@ -264,7 +264,7 @@ function bMon(c,m,x,y,s,t,o){o=o||{};const [c0,c1,c2]=m.c,op=m.o||{},big=op.big?
   if(o.frozen){c.globalAlpha=.45;c.fillStyle='#bfefff';c.beginPath();c.roundRect(-32,-90,64,92,12);c.fill();c.globalAlpha=1}
   c.restore()}
 /* 區域背景（快取）＋飄落物 */
-function bRegionBG(c,ri,W,H){const R=BREG[ri];const b=spr('bgreg|'+ri+'|'+H,W,H,x=>{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,R.sky[0]);g.addColorStop(1,R.sky[1]);x.fillStyle=g;x.fillRect(0,0,W,H);const r=srnd(ri*97+3),gy=H-46;
+function bRegionBG(c,ri,W,H){if(SOLID.on()&&GX13.bregion(c,ri,W,H))return;const R=BREG[ri];const b=spr('bgreg|'+ri+'|'+H,W,H,x=>{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,R.sky[0]);g.addColorStop(1,R.sky[1]);x.fillStyle=g;x.fillRect(0,0,W,H);const r=srnd(ri*97+3),gy=H-46;
   const sil=(col,base,amp,step,fn)=>{x.fillStyle=col;x.beginPath();x.moveTo(0,H);for(let i=0;i<=W;i+=step)fn?fn(i):x.lineTo(i,base-amp*r());x.lineTo(W,H);x.closePath();x.fill()};
   if(ri===0){for(let i=0;i<40;i++){x.fillStyle='#d8ffb0'+(['22','33','18'][i%3]);x.beginPath();x.arc(r()*W,r()*gy,1+r()*2,0,7);x.fill()}
     for(let L=0;L<2;L++){x.fillStyle=L?'#12261a':'#1a3424';for(let i=0;i<9;i++){const tx=i*50+r()*30-10,th=60+r()*60;x.fillRect(tx,gy-th+10,8+L*4,th);x.beginPath();x.arc(tx+5,gy-th+6,22+r()*14,0,7);x.fill()}}
