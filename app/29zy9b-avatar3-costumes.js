@@ -3,9 +3,11 @@
 (()=>{
 const A=window.AV3_,{V,M,ss}=A,L=A.lux,{Tex,P,circ,poly,curl,flower,leaf,leafP,cloud,acanth,starP,hull,sheet,folds,knife,skirt,band,bodice,sleeve,mantle,ribbon,one,SK,rnd,mixc,mix,cl}=L,Z=A.acc.shapes,{Bag}=A.acc,{sd,onH}=Z,D=Math.PI/180,TAU=Math.PI*2;
 const G='#eab64a',GL='#ffd97a',SV='#d8dee9',W_=1600;
-/* 上身印花：前後各 .64 公尺寬、.75 高；座標用公尺，y 往上 */
-const HW=.32,TH=.75;
-function torso(g,base,sheen,fn){const J=window.AVD3.H.j[g],top=J.neck[1]+.06,T=new Tex(2048,1200,base,sheen),px=1024/(2*HW),py=1200/TH;const side=(b,f)=>T.at(b?1536:512,top*py,0,[b?-px:px,-py],f);fn(T,side,J);return{T,kd:[.25/HW,top,1/TH,1]}}
+/* 上身印花：前後各 1 公尺寬、.75 高；座標用公尺，y 往上 */
+const HW=.50,TH=.75;
+function torso(g,base,sheen,fn){const J=window.AVD3.H.j[g],top=J.neck[1]+.06,T=new Tex(3072,1200,base,sheen),px=1536/(2*HW),py=1200/TH;const side=(b,f)=>T.at(b?2304:768,top*py,0,[b?-px:px,-py],f);fn(T,side,J);return{T,kd:[.25/HW,top,1/TH,1]}}
+/* 外面有大袖時，底衣的袖子從手肘截掉，袖口才乾淨 */
+const armX=m=>m?.36:.31,armCut=(tb,m)=>{for(const c of[768,2304])for(const s of[-1,1])tb.T.at(c,0,0,1,t=>t.cut((d=>(d.rect(s>0?armX(m)*1536:-768,0,768-armX(m)*1536,1200),d))(new Path2D())))};
 /* 沿中心線左右各畫一次 */
 const two=(T,fn)=>{fn(T,1);T.at(0,0,0,[-1,1],t=>fn(t,-1))};
 /* 公尺座標裡的金線花樣：先縮小再畫像素尺寸的紋樣 */
@@ -36,12 +38,12 @@ const both=fn=>[fn(1),fn(-1)];
 const CS=[null];
 /* ===== 1 織金花月｜明制立領襖＋馬面裙（中國・明代） =====
    依據：馬面裙前後裙門平整、兩側打褶、兩片交疊；膝與裙腳各一道織金橫襴。上衣立領、對襟金屬扣、琵琶袖。 */
-CS.push({n:'織金花月',sh:'leat',shc:'#7a2036',base:{hd:0},build(g){const O=[],J=window.AVD3.H.j[g],ny=J.neck[1],hy=J.hip[1],bot=hy-.86+.0,m=g==='m';
+CS.push({n:'織金花月',leg:1,ds:.4,st:.6,sh:'leat',shc:'#7a2036',base:{hd:0},build(g){const O=[],J=window.AVD3.H.j[g],ny=J.neck[1],hy=J.hip[1],bot=hy-.86+.0,m=g==='m';
   const R1='#a8283e',R2='#7c1830';
   const roseT=(T,x,y,s,r)=>T.at(x,y,r,s,t=>{for(const[a,l]of[[60,120],[110,100],[200,110],[250,120],[320,90]])t.at(0,0,a,1,q=>q.at(0,-46,0,1,z=>leaf(z,l*.62,20,'#2f6b57')));flower(t,58,['#f6b8bc','#f7d3cf','#fff0e4'],{n:9})});
   const cl_=(T,w,h,sc)=>{/* 暗紋：同色如意雲 */const r=rnd(5);for(let y=0;y<h;y+=150*sc)for(let x=(y/(150*sc)%2)*110*sc;x<w+100;x+=220*sc)T.at(x,y,0,sc,t=>{t.fill(L.cloudP(1),'rgba(255,190,170,.10)',{h:.44,s:1});t.line(L.cloudP(1),4,'rgba(255,200,180,.22)',{h:.5,s:1})})};
-  const tb=torso(g,R1,.55,(T,side)=>{T.grad([[0,'#b83248'],[1,R1]]);cl_(T,2048,1200,.62);T.weave();for(const b of[0,1])side(b,t=>{for(const[x,y,s,r]of b?[[0,ny-.20,1.35,0],[-.15,ny-.36,.8,40],[.15,ny-.36,.8,-40],[0,ny-.46,.7,180]]:[[-.092,ny-.125,.78,35],[.092,ny-.125,.78,-35]])roseT(t,x,y,S_*s,r);if(!b){t.gold(P(`M0 ${ny}L0 ${hy-.3}`),.006,G)}})});
-  O.wear=[['t_long',{fat:()=>.006,fk:'Tcs1'},{T:tb,sat:.5}]];
+  const tb=torso(g,R1,.55,(T,side)=>{T.grad([[0,'#b83248'],[1,R1]]);cl_(T,3072,1200,.62);T.weave();for(const b of[0,1])side(b,t=>{for(const[x,y,s,r]of b?[[0,ny-.20,1.35,0],[-.15,ny-.36,.8,40],[.15,ny-.36,.8,-40],[0,ny-.46,.7,180]]:[[-.092,ny-.125,.78,35],[.092,ny-.125,.78,-35]])roseT(t,x,y,S_*s,r);if(!b){t.gold(P(`M0 ${ny}L0 ${hy-.3}`),.006,G)}})});
+  armCut(tb,m);O.wear=[['t_long',{fat:()=>.006,fk:'Tcs1',arm:1,keep:(x,y,z)=>Math.abs(x)>armX(m)-.02},{T:tb,sat:.5}]];
   /* 下襬（兩側開衩） */
   const pt=new Tex(2048,512,R1,.55);pt.grad([[0,R1],[1,R2]]);cl_(pt,2048,512,1);pt.weave();for(const x of[380,1024,1668])roseT(pt,x,215,[1.75,1.05],x<1024?20:x>1024?-20:0);pt.rect(0,430,2048,82,'#23202c');pt.gold(P('M0 430H2048'),8,G);for(let x=40;x<2048;x+=128)pt.at(x,474,90,1,t=>{t.gold(curl(22,1.2,40),5,G);t.at(0,60,180,1,q=>q.gold(curl(22,1.2,40,-1),5,G))});const PT=tx(pt,.5,.004,{lin:rgb1('#f3d9c8'),hipx:1});
   for(const c of[0,180])O.push(part(skirt(g,{y0:hy+.13,y1:hy-.20,a0:c-88,a1:c+88,off:.030,off0:.010,hem:m?[.262,.232]:[.245,.222],pw:.8,nu:91,nv:18,fold:(th)=>folds(th,7,c),am:.010,leg:.3}),PT));
@@ -63,7 +65,7 @@ CS.push({n:'織金花月',sh:'leat',shc:'#7a2036',base:{hd:0},build(g){const O=[
 
 /* ===== 2 千鶴流金｜振袖（日本） =====
    依據：左襟在上（右襟在上是往生者穿法）；大振袖袖長約 114 公分；胸腹寬帶＋帶締＋帶揚，背後結帶；花樣從下襬往上斜著長。家紋不放，避免冒用。 */
-CS.push({n:'流水秋菊',sh:'snea',shc:'#fbf6ec',zori:['#d8485c',G],base:{},build(g){const O=[],J=window.AVD3.H.j[g],ny=J.neck[1],hy=J.hip[1],m=g==='m',H=hull(g);
+CS.push({n:'流水秋菊',leg:1,st:.35,ds:.15,out:6,sh:'snea',shc:'#fbf6ec',zori:['#d8485c',G],base:{},build(g){const O=[],J=window.AVD3.H.j[g],ny=J.neck[1],hy=J.hip[1],m=g==='m',H=hull(g);
   const K1='#1d2a5c',K2='#5a3aa0',K3='#e58fb0';const W='#fbf4e6',cols=[['#e8455c','#f7a0a0','#ffe6da'],['#fff6e8','#ffe2b8','#f9b45c'],['#f2a030','#ffd070','#fff2c8'],['#c88ae0','#ecc8f6','#ffffff']];
   const kiku=(T,x,y,s,i)=>T.at(x,y,i*17,s,t=>flower(t,60,cols[i%4],{n:16,layers:4,notch:.02,lw:.022}));
   const maple=(T,x,y,s,r,c)=>T.at(x,y,r,s,t=>{for(const[a,l]of[[0,60],[42,52],[-42,52],[88,40],[-88,40]])t.at(0,0,a,1,q=>q.fill(leafP(l,11),c,{h:.6,s:.5}).line(leafP(l,11),2,GL,{m:1,h:.8}));t.gold(P('M0 0L0 34'),2.5,G)});
@@ -71,8 +73,8 @@ CS.push({n:'流水秋菊',sh:'snea',shc:'#fbf6ec',zori:['#d8485c',G],base:{},bui
   const flow=(T,x0,y0,x1,y1,b,n,c,w=5)=>{for(let i=0;i<n;i++){const o=i*w*3.2,q=P(`M${x0} ${y0+o}C${mix(x0,x1,.3)} ${y0+b+o} ${mix(x0,x1,.6)} ${y1-b+o*1.3} ${x1} ${y1+o}`);i%3===1?T.gold(q,w*.8,G):T.line(q,w,c,{h:.62,s:.9})}};
   const haze=(T,x,y,s,c)=>T.at(x,y,0,s,t=>{t.fill(P('M-200 0C-200 -34 -120 -34 -110 -20C-90 -60 10 -60 20 -24C60 -44 150 -40 160 -10C210 -10 210 26 160 26H-150C-190 26 -200 14 -200 0Z'),c,{h:.5,s:.8});t.gold(P('M-200 0C-200 -34 -120 -34 -110 -20C-90 -60 10 -60 20 -24C60 -44 150 -40 160 -10C210 -10 210 26 160 26H-150C-190 26 -200 14 -200 0Z'),4,G)});
   const dust=(T,w,h,n,sd_)=>{const r=rnd(sd_);for(let i=0;i<n;i++){const q=r()*3+1.5;T.at(r()*w,r()*h,r()*90,1,t=>t.fill(P(`M${-q} ${-q}H${q}V${q}H${-q}Z`),GL,{m:1,h:.7}))}};
-  const tb=torso(g,K1,.6,(T,side)=>{T.grad([[0,'#17214e'],[1,'#24357a']]);T.weave();dust(T,2048,1200,220,9);for(const b of[0,1])side(b,t=>{const f=b?-1:1;kiku(t,.115*f,ny-.115,S_*.62,0);kiku(t,.060*f,ny-.065,S_*.36,1);maple(t,.135*f,ny-.20,S_*.6,160,'#e8553c');kiku(t,-.13*f,ny-.17,S_*.4,2)})});
-  tb.T.at(512,tb.kd[1]*1600,0,[1600,-1600],t=>t.cut(P(`M-.075 ${ny+.08}L-.066 ${ny-.02}L0 ${ny-.105}L.066 ${ny-.02}L.075 ${ny+.08}Z`)));O.wear=[['t_long',{fat:()=>.004,fk:'Tcs2',keep:(x,y,z)=>z>-.02&&y>ny-.19&&Math.abs(x)<.10},{T:tb,sat:.6}]];
+  const tb=torso(g,K1,.6,(T,side)=>{T.grad([[0,'#17214e'],[1,'#24357a']]);T.weave();dust(T,3072,1200,320,9);for(const b of[0,1])side(b,t=>{const f=b?-1:1;kiku(t,.115*f,ny-.115,S_*.62,0);kiku(t,.060*f,ny-.065,S_*.36,1);maple(t,.135*f,ny-.20,S_*.6,160,'#e8553c');kiku(t,-.13*f,ny-.17,S_*.4,2)})});
+  armCut(tb,m);tb.T.at(768,tb.kd[1]*1600,0,[1536,-1600],t=>t.cut(P(`M-.075 ${ny+.08}L-.066 ${ny-.02}L0 ${ny-.105}L.066 ${ny-.02}L.075 ${ny+.08}Z`)));O.wear=[['t_long',{fat:()=>.004,fk:'Tcs2',arm:1,keep:(x,y,z)=>Math.abs(x)>armX(m)-.02||z>-.02&&y>ny-.19&&Math.abs(x)<.10},{T:tb,sat:.6}]];
   /* 襟：先畫下面（右襟），再畫上面（左襟）；裡面露一道白半襟 */
   const eri=new Tex(1024,128,K1,.6);eri.grad([[0,'#1a2656'],[1,'#22336f']]);dust(eri,1024,128,60,4);const ER=tx(eri,.6,.003);const pth=s=>[[180,ny+.004],[140,ny+.004],[100,ny-.004],[66,ny-.030],[36,ny-.082],[12,ny-.150],[-10,ny-.215]].map(q=>[q[0]*s,q[1]]);
   const up=(q,d)=>q.map(([a,y],i)=>[a,y+d]),jb=s=>[[180,ny+.018],[140,ny+.018],[100,ny+.012],[66,ny-.006],[38,ny-.040],[16,ny-.085],[-6,ny-.140]].map(q=>[q[0]*s,q[1]]);
@@ -98,8 +100,8 @@ CS.push({n:'流水秋菊',sh:'snea',shc:'#fbf6ec',zori:['#d8485c',G],base:{},bui
   O.head=g=>{const K=new Kit();hairFlower(K,46,40,.046,cols[0]);hairFlower(K,64,20,.030,cols[1]);hairFlower(K,28,58,.028,cols[2]);const[mm_,p]=onH(66,2,.034);K.at(mm_,p,k=>{for(let c=0;c<3;c++)for(let i=0;i<6;i++)k.c.add(Z.mv(Z.puff([[0,-.007],[.006,0],[0,.009],[-.006,0]],.003),M.I,[(c-1)*.013,-.008-i*.015,.004]),[cols[0][1],'#fff4e8',cols[0][0]][(i+c)%3])});return K};return O}});
 /* ===== 3 八刃寬袍｜Agbada 三件式（奈及利亞・約魯巴） =====
    依據：寬大外袍＋內袍 buba＋長褲 sokoto，配 fila 便帽；布是窄條織布拼成（直條紋）；胸前口袋與領口滿繡，紋樣取「八刀」aska takwas 與大渦卷。珠繡王袍、珠簾王冠屬王室，不做。 */
-CS.push({n:'八刃寬袍',sh:'leat',shc:'#3a2418',base:{},build(g){const O=[],J=window.AVD3.H.j[g],ny=J.neck[1],hy=J.hip[1],m=g==='m',B1='#1f3f94',B2='#16306e',SI='#f4e6b8';
-  O.wear=[['t_long',{fat:()=>.0005,fk:'Tcs3'},{c:'#f2ead6',sat:.4}],['b_slac',{leg:1,fat:()=>.006,fk:'Bcs3'},{c:'#f2ead6',sat:.4}]];
+CS.push({n:'八刃寬袍',out:16,sh:'leat',shc:'#3a2418',base:{},build(g){const O=[],J=window.AVD3.H.j[g],ny=J.neck[1],hy=J.hip[1],m=g==='m',B1='#1f3f94',B2='#16306e',SI='#f4e6b8';
+  O.wear=[['t_long',{fat:()=>.0005,fk:'Tcs3'},{c:'#2750ae',sat:.6}],['b_slac',{leg:1,fat:()=>.006,fk:'Bcs3'},{c:'#1d3a86',sat:.6}]];
   const strips=(T,w,h,sw)=>{for(let x=0,i=0;x<w;x+=sw,i++){T.rect(x,0,sw,h,i%2?B1:'#234aa8',{h:.40,s:.7});T.rect(x+sw*.44,0,sw*.12,h,'#0e1f50',{h:.46});if(i%2)T.rect(x+sw*.47,0,sw*.06,h,'#e8c660',{m:1,h:.6});else{T.rect(x+sw*.20,0,sw*.05,h,'#5f86e0');T.rect(x+sw*.75,0,sw*.05,h,'#5f86e0')}T.line(P(`M${x} 0V${h}`),2,'#0c1a44',{h:.2})}};
   /* 平面投影的大片繡花：0..1024 正面、1024..2048 背面；寬 1.1 公尺、高 1.25 */
   const PW=1.40,PH=1.215,top=ny+.02,T=new Tex(4096,2400,B1,.7);strips(T,4096,2400,128);T.weave();const px=2048/PW,py=2400/PH;
@@ -119,7 +121,7 @@ CS.push({n:'八刃寬袍',sh:'leat',shc:'#3a2418',base:{},build(g){const O=[],J=
   for(const q of O)if(q.o.pp!==undefined){const p=q.m.p,uv=q.m.uv,b=q.o.pp;for(let i=0;i<p.length/3;i++){const th=(b?180-uv[i*2]:uv[i*2])*D,xx=p[i*3]*(Math.abs(th)<.02?1:th/Math.sin(th));uv[i*2]=b?.75-xx/PW*.5:.25+xx/PW*.5;uv[i*2+1]=(top-p[i*3+1])/PH}}
   /* 寬到膝蓋的大袖 */
   const st=new Tex(1024,2048,B1,.7);strips(st,1024,2048,96);st.weave();for(const x of[930,985])st.gold(P(`M${x} 0V2048`),10,S1);for(let y=30;y<2048;y+=64)st.at(957,y,90,1,t=>t.goldF(P('M-16 20L0 -18L16 20Z'),S1,2));st.at(560,900,0,[1.3,1],t=>{spiral(t,120,3);t.gold(circ(142),8,S1);for(let i=0;i<20;i++)t.at(0,0,i*18,1,q=>q.goldF(P('M-13 -150L0 -182L13 -150Z'),S1,2.5))});
-  const ST=tx(st,.7,.0045,{lin:rgb1('#2a4ea8')}),Dp=m?.60:.55;for(const s of[1,-1])O.push(part(sleeve(g,s,{t0:.20,t1:.98,r:t=>mix(m?.092:.080,.080,t),dp:t=>Dp*ss(.18,.46,t),D:Dp,nv:60,nu:61,wob:.018,wn:13,lat:1.1}),ST));
+  const ST=tx(st,.7,.0045,{lin:rgb1('#2a4ea8')}),Dp=m?.60:.55;for(const s of[1,-1])O.push(part(sleeve(g,s,{raw:1,t0:.0,t1:.98,r:t=>mix(m?.092:.080,.080,t)*mix(.52,1,ss(0,.32,t)),dp:t=>Dp*ss(.18,.46,t),D:Dp,nv:60,nu:61,wob:.018,wn:13,lat:1.1}),ST));
   O.cov=[7,15,.012];
   O.head=g=>{const t=new Tex(1024,512,B1,.7);strips(t,1024,512,64);for(const y of[330,470])t.gold(P(`M0 ${y}H1024`),10,S1);for(let x=32;x<1024;x+=64)t.at(x,400,0,1,q=>q.goldF(starP(26,.45,4),S1,2));
     /* fila：軟帽，往一邊倒 */
@@ -134,7 +136,7 @@ CS.push({n:'金絲緋影',sh:'leat',shc:'#b88a34',base:{},build(g){const O=[],J=
   const buta=(T,x,y,s,r,c)=>T.at(x,y,r,s,t=>{t.fill(butaP,c||'#b22a44',{h:.55,s:.6});t.gold(butaP,6,S1);t.at(0,16,0,1,q=>flower(q,24,['#e8838c','#ffe0c8'],{n:6,layers:2}));t.gold(P('M0 -14C-8 -30 8 -40 22 -52'),3.5,S1);for(const[a,b]of[[-52,30],[-50,-2],[-30,-36],[46,26],[46,-4]])t.goldF(circ(4.5,a,b),S1,1);t.gold(P('M0 66V86M0 78C-18 78 -24 92 -34 94M0 78C18 78 24 92 34 94'),4,S1)});
   const field=(T,w,h,dx,dy,s,sy=1)=>{for(let y=dy*.5,i=0;y<h;y+=dy,i++)for(let x=(i%2)*dx/2;x<w+dx/2;x+=dx){buta(T,x,y,[s,s*sy],0);T.at(x+dx/2,y,0,[s*.5,s*.5*sy],t=>flower(t,30,['#d8a040','#ffe6a8'],{n:6,layers:2}))}};
   const vine=(T,x0,y0,len,s,vert)=>T.at(x0,y0,vert?90:0,s,t=>{const p=new Path2D(),n=Math.ceil(len/s/120);p.moveTo(0,0);for(let i=0;i<n;i++)p.quadraticCurveTo(i*120+60,i%2?46:-46,(i+1)*120,0);t.gold(p,6,S1);for(let i=0;i<n;i++){const d=i%2?1:-1;t.at(i*120+60,d*-6,d>0?0:180,1,q=>{flower(q,25,['#b22a44','#f0a0a0'],{n:6,layers:2});q.at(34,14,120,1,z=>leaf(z,34,10,'#2f7a5a'));q.at(-34,14,-120,1,z=>leaf(z,34,10,'#2f7a5a'))})}});
-  const tb=torso(g,IV,.7,(T,side)=>{T.grad([[0,'#ead9b6'],[1,'#dfcca4']]);T.weave();field(T,2048,1200,140,150,.62);for(const b of[0,1])side(b,t=>{if(!b){for(const s of[-1,1]){t.rect(s*.026-.024,hy-.3,.048,1.2,'#f6e2b4',{s:.8});vine(t,s*.030,ny-.70,.75,S_*.62,1);t.gold(P(`M${s*.054} ${ny+.1}V${hy-.3}`),.004,S1)}t.gold(P(`M0 ${ny+.1}V${hy-.3}`),.004,'#b98a30')}else{t.at(0,ny-.13,0,[S_*1.4,-S_*1.4],q=>{for(const s of[-1,1])q.at(s*56,10,0,[s,1],z=>acanth(z,.95,S1));buta(q,0,0,1.1,0)})}})});
+  const tb=torso(g,IV,.7,(T,side)=>{T.grad([[0,'#ead9b6'],[1,'#dfcca4']]);T.weave();field(T,3072,1200,140,150,.62);for(const b of[0,1])side(b,t=>{if(!b){for(const s of[-1,1]){t.rect(s*.026-.024,hy-.3,.048,1.2,'#f6e2b4',{s:.8});vine(t,s*.030,ny-.70,.75,S_*.62,1);t.gold(P(`M${s*.054} ${ny+.1}V${hy-.3}`),.004,S1)}t.gold(P(`M0 ${ny+.1}V${hy-.3}`),.004,'#b98a30')}else{t.at(0,ny-.13,0,[S_*1.4,-S_*1.4],q=>{for(const s of[-1,1])q.at(s*56,10,0,[s,1],z=>acanth(z,.95,S1));buta(q,0,0,1.1,0)})}})});
   O.wear=[['t_long',{fat:()=>.007,fk:'Tcs4'},{T:tb,sat:.7}],['b_legg',{leg:1,fat:(y)=>.004+(y<-.45?.007*Math.max(0,Math.sin(y*170)):0),fk:'Bcs4'},{c:'#f0e4cc',sat:.5}]];
   /* 長衣下襬：前面開、兩側開衩 */
   const k=new Tex(2048,1024,IV,.7);k.grad([[0,'#dfcca4'],[1,'#e8d7b2']]);k.weave();field(k,2048,780,256,180,1.22,.82);k.rect(0,800,2048,224,'#8c1630',{s:.7});for(const y of[800,826,1000])k.gold(P(`M0 ${y}H2048`),9,S1);for(let x=85;x<2048;x+=171)buta(k,x,915,[1.35,.92],0,'#c23a50');for(const x of[0,2048]){k.rect(x-70,0,140,1024,'#f6e2b4',{s:.8});vine(k,x?1996:52,0,1024,.95,1);k.gold(P(`M${x?1948:100} 0V1024`),8,S1)}
@@ -165,7 +167,7 @@ const poly2=p=>p;
 /* 鏤刻金帶（腰帶、頸環） */
 const goldBand=()=>{const t=new Tex(1024,128,'#e0a93e',.6);t.m.fillStyle='rgb(255,90,150)';t.m.fillRect(0,0,1024,128);for(const y of[8,120])t.gold(P(`M0 ${y}H1024`),9,GL);for(let i=0;i<8;i++){const x=i*128+64;t.goldF(circ(22,x,64),GL,4);t.fill(circ(13,x,64),i%2?'#6aa8ff':'#eef4ff',{h:.9,s:1});for(const s of[-1,1])t.at(x,64,0,[s,1],q=>{q.gold(curl(17,1.3,0),4,GL);q.at(44,0,0,1,z=>z.gold(curl(15,1.25,0),4.5,GL))})}return tx(t,1,.006)};
 /* ===== 5 星穹天衣｜原創・極致華麗 ===== */
-CS.push({n:'星穹天衣',sh:'leat',shc:'#c8cff0',base:{er:0},tie:'#eab64a',build(g){const O=[],J=window.AVD3.H.j[g],ny=J.neck[1],hy=J.hip[1],m=g==='m',H=hull(g),N1='#141a48',N2='#3a2a86',N3='#8a5ad0',N4='#f0a8d8',PL='#eef0ff';
+CS.push({n:'星穹天衣',leg:1,ds:.4,st:.6,out:12,sh:'leat',shc:'#c8cff0',base:{er:0},tie:'#eab64a',build(g){const O=[],J=window.AVD3.H.j[g],ny=J.neck[1],hy=J.hip[1],m=g==='m',H=hull(g),N1='#141a48',N2='#3a2a86',N3='#8a5ad0',N4='#f0a8d8',PL='#eef0ff';
   const dust=(T,w,h,n,sd_)=>{const r=rnd(sd_);for(let i=0;i<n;i++){const q=r()**3*4+1,c=['#ffffff','#ffe9b0','#bcd4ff'][i%3];T.at(r()*w,r()*h,0,1,t=>q>3?t.fill(starP(q*2.6,.24,4),c,{h:.6,s:1}):t.fill(circ(q),c,{h:.5,s:1}))}};
   /* 星座：金線連星 */
   const constel=(T,x,y,s,q,r=0)=>T.at(x,y,r,s,t=>{t.gold(P('M'+q.map(v=>v.join(' ')).join('L')),2.6,GL);q.forEach((v,i)=>t.at(v[0],v[1],0,1,z=>{z.goldF(starP(i%3?11:19,.34,4),GL,1.5)}))});
@@ -180,7 +182,7 @@ CS.push({n:'星穹天衣',sh:'leat',shc:'#c8cff0',base:{er:0},tie:'#eab64a',buil
   {const f=new Tex(2048,512,N2,.9);f.grad([[0,N4],[.5,N3],[1,N1]]);dust(f,2048,512,240,8);for(let i=0;i<=16;i++)f.at(i*128,520,0,1,t=>{t.goldF(leafP(i%2?380:500,i%2?9:15),GL,2);t.at(0,i%2?-400:-500,0,1,q=>q.goldF(starP(i%2?16:26,.32,4),GL,2))});f.gold(P('M0 8'+Array.from({length:16},(_,i)=>`Q${i*128+64} ${90} ${(i+1)*128} 8`).join('')),7,GL);
    const col=(o)=>sheet(97,14,(u,v)=>{const th=mix(68,292,u),a=th*D,c=Math.cos(a),sc=1-.16*Math.abs(Math.sin(u*16*Math.PI))*v,h=.215*(.55+.45*Math.max(0,-c))*v*sc,r=(m?.074:.063)+.150*v**1.25*sc;return{p:[Math.sin(a)*r*1.05,ny-.028+h,J.neck[2]-.012+c*r*.92+o],w:[A.body.BI.chest,A.body.BI.neck,A.body.BI.chest,255,0,0],o:[0,ny+.20,.08],uv:[u,1-v]}},{inv:1});const t=tx(f,.9,.005,{lin:rgb1('#6a50c0')});O.push(part(col(0),t))}
   /* 頸環＋胸前項鍊 */
-  const GB=goldBand();O.push(part(stand(g,{h:.036,r:1.06,y:-.012,dip:.016,fl:-.04,uv:0}),GB));
+  const GB=goldBand();O.push(part(stand(g,{h:.036,r:1.17,y:-.012,dip:.016,fl:-.04,uv:0}),GB));
   {const K=new Kit();for(const[w,d,n]of[[.060,.070,22],[.095,.110,30]])strand(t=>H.at(t*w,ny-.026-d*(1-t*t)**.7,.006),.0082,(p,i)=>i%5===3?K.gem(p,.0062,['#7ab8ff','#ffffff','#c79aff'][i%3],GL):K.bead(p,.0036,'#fff8ea'));const p=H.at(0,ny-.118,.010);K.gem(p,.013,'#6aa8ff',GL);K.g.add(Z.mv(flat(Z.star(.030,.30,8),.004),M.I,[p[0],p[1],p[2]-.004]),GL);O.push(...K.out(A.body.BI.chest))}
   /* 內裙：珍珠白細褶 */
   const w=new Tex(2048,1024,PL,.9);w.grad([[0,'#e4e8ff'],[.7,'#f3f0ff'],[1,'#f6d4ee']]);dust(w,2048,1024,120,2);for(let i=0;i<40;i++)w.at(i*51.2+25,1024,0,1,t=>{t.goldF(leafP(i%2?250:150,7),GL,1.5);t.at(0,i%2?-276:-174,0,1,q=>q.goldF(starP(15,.32,4),GL,1.5))});w.gold(P('M0 1006H2048'),12,GL);O.push(part(skirt(g,{y0:hy+.10,y1:-.845,off:.007,hem:[.40,.40],pw:.95,nu:361,nv:30,fold:th=>knife(th,54),am:.013,fp:.6,uv:(u,v)=>[u*2%1.0001,v]}),tx(w,.9,.0035,{lin:rgb1('#c8c4ec'),hipx:1})));
@@ -212,7 +214,7 @@ CS.push({n:'星穹天衣',sh:'leat',shc:'#c8cff0',base:{er:0},tie:'#eab64a',buil
     return K};
   return O}});
 /* ===== 6 曜日聖裝｜原創・極致華麗 ===== */
-CS.push({n:'曜日聖裝',sh:'boot',shc:'#f1ead8',base:{},build(g){const O=[],J=window.AVD3.H.j[g],ny=J.neck[1],hy=J.hip[1],m=g==='m',H=hull(g),WH='#e4dccd',CR='#a3152e',BI=A.body.BI;
+CS.push({n:'曜日聖裝',out:5,sh:'boot',shc:'#f1ead8',base:{},build(g){const O=[],J=window.AVD3.H.j[g],ny=J.neck[1],hy=J.hip[1],m=g==='m',H=hull(g),WH='#e4dccd',CR='#a3152e',BI=A.body.BI;
   const sunM=(t,R,n=16)=>{for(let i=0;i<n;i++)t.at(0,0,i*360/n,1,q=>q.at(0,-R*.95,0,1,z=>z.goldF(i%2?P(`M${-R*.10} 0C${R*.16} ${-R*.18} ${-R*.18} ${-R*.36} 0 ${-R*.62}C${R*.02} ${-R*.36} ${R*.24} ${-R*.2} ${R*.12} 0Z`):P(`M${-R*.15} 0L0 ${-R*.9}L${R*.15} 0Z`),GL,R*.02)));t.goldF(circ(R*.92),G,R*.04);t.gold(circ(R*.70),R*.05,GL);t.fill(circ(R*.52),CR,{h:.6,s:1});for(let i=0;i<8;i++)t.at(0,0,i*45,1,q=>q.goldF(leafP(R*.48,R*.09),GL,R*.015));t.goldF(circ(R*.15),GL,R*.02)};
   const tb=torso(g,WH,.8,(T,side)=>{T.grad([[0,'#ece5d8'],[1,'#dcd3c2']]);T.weave();for(const b of[0,1])side(b,t=>{for(const s of[-1,1])t.at(0,0,0,[s,1],q=>{if(!b){q.fill(P(`M0 ${ny+.05}L.042 ${ny+.05}L.052 ${ny-.2}L.034 ${hy-.2}L0 ${hy-.2}Z`),CR,{s:1});q.gold(P(`M.044 ${ny+.05}L.054 ${ny-.2}L.036 ${hy-.2}`),.006,GL);q.gold(P(`M.056 ${ny+.05}L.067 ${ny-.2}L.049 ${hy-.2}`),.0025,GL);q.at(.108,ny-.16,-25,[S_,-S_],z=>acanth(z,1.15,G));q.at(.098,ny-.33,200,[S_,-S_],z=>acanth(z,.85,G))}else{q.at(.085,ny-.13,0,[S_,-S_],z=>acanth(z,1.25,G));q.at(.070,ny-.36,180,[S_,-S_],z=>acanth(z,1.0,G));q.gold(P(`M.150 ${ny}C.12 ${ny-.2} .11 ${ny-.3} .13 ${hy-.2}`),.005,GL)}});if(b)t.at(0,ny-.22,0,[S_,-S_],q=>sunM(q,56));else for(let i=0;i<6;i++)t.at(0,ny-.08-i*.075,0,[S_,-S_],q=>q.goldF(starP(15,.42,4),GL,1.5))})});
   O.wear=[['t_long',{fat:()=>.008,fk:'Tcs6'},{T:tb,sat:.8}],['b_legg',{leg:1,fat:()=>.003,fk:'Bcs6'},{c:'#2b2438',sat:.9}]];
@@ -252,15 +254,18 @@ const CC=new Map();A.reset.push(()=>CC.clear());
 function get(id,g){const k=id+g;let v=CC.get(k);if(v){CC.delete(k);CC.set(k,v);return v}const C=CS[id],O=C.build(g),BI=A.body.BI;v={C,parts:[],wear:O.wear||[],cov:O.cov,hair:O.hair,ho:O.ho};const mk=q=>{const o=Object.assign({bias:0},q.o),t=o.tex;delete o.tex;if(o.col1)tint(q.m,o.col1);const e=A.mesh(q.m,o);if(t){e.tex=t;e.keep=1}return e};O.forEach(q=>v.parts.push(mk(q)));if(O.head){const K=O.head(g);(Array.isArray(K)?K:K.out(A.body.HM)).forEach(q=>v.parts.push(mk(q)))}
   for(const w of v.wear)if(w[2]&&w[2].T){const[a,b]=w[2].T.T.up();w[2].kt=a;w[2].mt=b;w[2].kd=w[2].T.kd;delete w[2].T}
   CC.set(k,v);while(CC.size>3){const o=CC.keys().next().value,q=CC.get(o);q.parts.forEach(p=>{if(p.tex)p.keep=0;if(p.o.mt)A.gl.deleteTexture(p.o.mt);A.free(p)});q.wear.forEach(w=>{if(w[2]&&w[2].kt){A.gl.deleteTexture(w[2].kt);A.gl.deleteTexture(w[2].mt)}});CC.delete(o)}return v}
-function person(a,pose,ph,T){if(!CS[a.cs])return null;const B=A.body,g=a.gd?'f':'m',K=get(a.cs,g),C=K.C,J=window.AVD3.H.j[g],CL=A.cloth;a=Object.assign({},a,{ht:0,bk:0,nk:0},C.base,K.hair);T=Object.assign({},T);if(K.cov)T.cov=K.cov;else T.cov=undefined;const P_=B.poseOf(pose,ph,a.hd),parts=[],w4=B.v4('#ffffff'),ones=h=>B.cols(Array(8).fill(B.v4(h)));
+function person(a,pose,ph,T){if(!CS[a.cs])return null;const B=A.body,g=a.gd?'f':'m',K=get(a.cs,g),C=K.C,J=window.AVD3.H.j[g],CL=A.cloth;a=Object.assign({},a,{ht:0,bk:0,nk:0},C.base,K.hair);T=Object.assign({},T);if(K.cov)T.cov=K.cov;else T.cov=undefined;const P_=Object.assign({},B.poseOf(pose,ph,a.hd)),parts=[],w4=B.v4('#ffffff'),ones=h=>B.cols(Array(8).fill(B.v4(h)));
+  /* 長裙：步伐收小；窄裙連站姿也收 */
+  if(C.st)P_.st=C.st;if(C.ds)for(const k of['L','R'])if(P_[k])P_[k]=[P_[k][0]*C.ds,P_[k][1]*C.ds,0];
   const wear=K.wear.map(([n,o])=>[n,o]);let y0;const sh=C.sh,wl=wear.slice();if(sh)wl.push(['s_'+sh,{nk:1}]);
   K.wear.forEach(([n,o,s],i)=>{const q=B.garment(n,g,o);parts.push(s.kt?{g:q,col:ones('#ffffff'),kd:s.kd,kt:s.kt,mt:s.mt,fab:[3,s.sat||.5,0,s.bump||.004],bias:s.bias||0}:{g:q,col:ones(s.c),fab:[1,s.sat||.4,0,0],bias:s.bias||0})});
   if(sh){const q=B.garment('s_'+sh,g,{nk:1});parts.push({g:q,col:ones(C.shc),fab:[1,1.1,0,0]});y0=q.y0}
   if(C.zori)y0-=.030;
+  if(C.leg)wl.push(['b_slac',{}]);/* 裙子蓋住的腿不畫 */
   const sk=B.skinMesh(g,wl),F=B.faceOf(a,{e:P_.e,b:P_.b,m:P_.m},T);if(y0===undefined)y0=sk.y0;const SKc=B.cols([B.v4(T.sk),w4,w4,w4,w4,w4,w4,w4]),so={shade:F.sh,olc:[.38,.22,.2],thr:.40};parts.push(Object.assign({g:sk,col:SKc},so));F.forEach((q,i)=>parts.push(i===F.length-1?Object.assign({g:q,col:SKc},so):{g:q}));
   B.hairOf(a,T).forEach(q=>parts.push(q.o.tie?{g:q,col:ones(C.tie||'#ffc84a')}:{g:q}));B.accOf(a,T,g,F,sk,K.wear[0]?B.garment(K.wear[0][0],g,K.wear[0][1]):B.garment('t_halt',g,{})).forEach(q=>parts.push({g:q}));
-  const SH=A.shape(a),w=Math.max(0,SH.leg-1)*.62+Math.max(0,SH.X[0])*.10;for(const q of K.parts)parts.push(q.o.hipx?{g:q,wide:w}:{g:q});
+  let SH=A.shape(a);if(C.out)SH=Object.assign({},SH,{out:SH.out+C.out});const w=Math.max(0,SH.leg-1)*.62+Math.max(0,SH.X[0])*.10;for(const q of K.parts)parts.push(q.o.hipx?{g:q,wide:w}:{g:q});
   if(C.zori){if(!K.zo){const k=new Kit(),Fx=J.ftL,cx=(Fx[0]+J.toL[0])/2+.004,b=y0+.037,zf=m2(g,.205,.188),zb=m2(g,-.064,-.026),w=m2(g,.050,.043);k.c.add(Z.mv(Z.ext(Array.from({length:32},(_,i)=>{const t=i/32*TAU,c=Math.cos(t),s=Math.sin(t);return[s*w*(1+.10*c),((zf-zb)/2+.004)*Math.sign(c)*Math.abs(c)**.8]}),.028),Z.rx(-90),[cx,b-.014,(zf+zb)/2]),C.zori[1]);k.c.add(Z.tube([[cx-w*.96,b+.006,(zf+zb)/2],[cx-w*.55,b+.046,zf-.105],[cx,b+.050,zf-.070],[cx+w*.55,b+.046,zf-.105],[cx+w*.96,b+.006,(zf+zb)/2]],.0075,{n:26}),C.zori[0]);const l=k.out(B.BI.ftL),r_=k.out(B.BI.ftR).map(q=>{for(let i=0;i<q.m.p.length;i+=3){q.m.p[i]*=-1;q.m.n[i]*=-1}for(let i=0;i<q.m.f.length;i+=3){const t=q.m.f[i];q.m.f[i]=q.m.f[i+1];q.m.f[i+1]=t}return q});K.zo=[...l,...r_].map(q=>A.mesh(q.m,q.o))}K.zo.forEach(q=>parts.push({g:q}))}
-  const S=B.skel(g,SH,P_,-y0+(C.up||0));S.U=A.shapeU(SH);return{parts,sk:S,P:P_}}
+  const S=B.skel(g,SH,P_,-y0+(C.up||0));S.U=A.shapeU(SH);return{parts,sk:S,P:P_,U1:SH.Q?SH.Q[1]+SH.H[1]*.6:0}}
 A.costume.person=person;
 })();
