@@ -298,11 +298,13 @@ function dailyEnd(d,me,smp,gr,ui){
    資料庫規則限制格式與大小、只能往上改成績；沒設定網址時整個排行榜自動隱藏。 */
 const LBURL='https://puzzle-box-rank-default-rtdb.asia-southeast1.firebasedatabase.app';
 const lbUrl=()=>{try{const x=localStorage.getItem('puzzlebox.lburl');if(x&&/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.firebasedatabase\.app\/?$/.test(x))return x.replace(/\/$/,'')}catch(e){}return LBURL};
+/* 只有正式網站上的真人玩家能寫正式排行榜，自動測試不寫（同 app/27-core.js 的 lbCanWrite） */
+const lbCanWrite=()=>lbUrl()!==LBURL||(!navigator.webdriver&&/^(puzzle\.jiangxinlab\.com|jiangxinwenguan-collab\.github\.io)$/.test(location.hostname));
 const pid=()=>{const s=nLoad();if(!/^[a-z0-9]{12}$/.test(s.pid||'')){s.pid=Array.from({length:12},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random()*36)]).join('');nSave(s)}return s.pid};
 const LB={cache:{},busy:{}};
 /* 防作弊第 1 層（資料庫規則也會擋）：90 秒內不可能超過 LBMAX 節；同一人一分鐘最多上傳一次；一定要附走位影子 */
 const LBMAX=400;
-async function lbReport(d,id,btn){const u=lbUrl();if(!u||id===pid())return;const s=nLoad();s.rep=s.rep||{};if(s.rep[d+'/'+id]){btn.textContent='已檢舉';return}
+async function lbReport(d,id,btn){const u=lbUrl();if(!u||!lbCanWrite()||id===pid())return;const s=nLoad();s.rep=s.rep||{};if(s.rep[d+'/'+id]){btn.textContent='已檢舉';return}
   if(!confirm('檢舉這筆成績？3 個人檢舉就會先隱藏，等管理員確認。'))return;
   try{const r=await fetch(`${u}/rep/${d}/${id}/${pid()}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:'true'});
     if(r.ok||r.status===401){s.rep[d+'/'+id]=1;const ks=Object.keys(s.rep);while(ks.length>200)delete s.rep[ks.shift()];nSave(s);btn.textContent='已檢舉';btn.disabled=true;delete LB.cache[d]}}catch(e){btn.textContent='失敗'}}
@@ -314,7 +316,7 @@ async function lbFetch(d,force){const u=lbUrl();if(!u)return null;const c=LB.cac
     const nRep=id=>rep&&rep[id]&&typeof rep[id]==='object'?Object.keys(rep[id]).length:0;
     const list=Object.entries(j).filter(([k,v])=>v&&typeof v.s==='number'&&v.s<=LBMAX&&!(ban&&ban[k])&&nRep(k)<3).map(([k,v])=>({id:k,n:cleanName(v.n)||'玩家',s:v.s|0,k:v.k|0,g:typeof v.g==='string'?v.g:''})).sort((a,b)=>b.s-a.s);
     LB.cache[d]={at:Date.now(),list};return list}catch(e){return c?c.list:null}finally{LB.busy[d]=null}})();return LB.busy[d]}
-async function lbPost(d,e){const u=lbUrl();if(!u||d!==today()||!(e.s>0&&e.s<=LBMAX)||!e.g||e.g.length<40)return false;
+async function lbPost(d,e){const u=lbUrl();if(!u||!lbCanWrite()||d!==today()||!(e.s>0&&e.s<=LBMAX)||!e.g||e.g.length<40)return false;
   try{const r=await fetch(`${u}/serp/${d}/${pid()}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:cleanName(e.n)||'神秘玩家',s:e.s|0,k:e.k|0,g:e.g||'',t:{'.sv':'timestamp'}})});
     if(r.ok){delete LB.cache[d];return true}}catch(e){}return false}
 function lbHtml(list,d){if(!lbUrl())return'';const me=pid();
