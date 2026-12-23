@@ -28,13 +28,22 @@ const MOUTH=[{m:{MTH_Fun:.62}},{m:{MTH_Joy:.85,MTH_Fun:.6}},{m:{}},{m:{MTH_Fun:.
 const MA=['MTH_E','MTH_A','MTH_O','MTH_Joy'];
 /* ---------- 變形 ---------- */
 const EY=.004;  /* 資料的高度已減去 1.44 */
-function shaper(F){const fr0=-.03;return p=>{const n=p.length/3,o=new Float32Array(p.length);for(let i=0;i<n;i++){let x=p[i*3],y=p[i*3+1],z=p[i*3+2];const x0=x,y0=y,z0=z,fr=ss(fr0,.03,z),sx=x<0?-1:1,ax=Math.abs(x);
-    const dx=ax-.0425,w=(1-ss(.026,.045,Math.abs(dx)))*(1-ss(.018,.040,Math.abs(y-EY)))*fr;y+=(y-EY)*(F.eh-1)*w;x+=sx*dx*(F.ew-1)*w;y+=F.et*dx*w;
-    const d=Math.max(-.008-y,0);x*=1+F.jaw*ss(0,.045,d)*(1-.55*ss(.055,.085,d));y-=d*(F.long-1);x*=1+F.chinw*ss(.055,.08,d)*Math.exp(-((x0/.04)**2));
+function shaper(F){const fr0=-.03;return p=>{const n=p.length/3,o=new Float32Array(p.length);for(let i=0;i<n;i++){let x=p[i*3],y=p[i*3+1],z=p[i*3+2];const x0=x,y0=y,z0=z,fr=ss(fr0,.03,z),sx=x<0?-1:1,ax=Math.abs(x),Q=F.q;
+    {const e=F.e0,dx=ax-.0425,w=(1-ss(.026,.045,Math.abs(dx)))*(1-ss(.018,.040,Math.abs(y-EY)))*fr;y+=(y-EY)*(e[0]-1)*w;x+=sx*dx*(e[1]-1)*w;y+=e[2]*dx*w}
+    if(Q.any&&fr>0){/* 拉桿：分成很多小步慢慢推，拉到底皮膚也不會自己折起來 */
+      const e=F.e0,N=8,h=fr/N,lh=Math.log(F.eh/e[0])*h,lw=Math.log(F.ew/e[1])*h,lt=(F.et-e[2])*h,ih=.018*Math.max(1,e[0]),ck=(Q.fk<0?.10:.12)*Q.fk*ss(-.05,.0,z0)/fr*h,ni=(Q.ni<0?.42:.62)*Q.ni*h,nw=(Q.nw<0?.48:.80)*Q.nw*h,mx=(Q.mw<0?.60:.50)*Q.mw*h;
+      z+=Q.ni*.0060*Math.exp(-((x0/.014)**2)-(((y0+.024)/.018)**2))*fr;
+      let u=Math.abs(x);for(let k=0;k<N;k++){const dx=u-.0425-Q.ep*.0098*k/N,dy=y-EY-Q.eu*.0110*k/N;let vx=0,vy=0;
+        const w=(1-ss(.026,.042,Math.abs(dx)))*(1-ss(ih,ih+.024,Math.abs(dy)));if(w>0){vx+=(dx*lw+Q.ep*.0098*h)*w;vy+=(dy*lh+dx*lt+Q.eu*.0110*h)*w}
+        const wn=Math.exp(-((u/.021)**2)-(((y+.030)/(y<-.030?.0125:.027))**2));vx+=u*(ni+nw)*wn;vy+=((y+.026)*ni*.8-Q.ny*.0110*h)*wn;
+        const wm=Math.exp(-((u/.044)**4)-(((y+.048)/.018)**2));vx+=u*mx*wm;vy+=.0105*Math.tanh((Q.my*.0085+Q.mc*.0115*(Math.min(1.3,(u/.026)**2)-.25))/.0105)*wm*h;
+        vx+=u*ck*Math.exp(-(((y+.034)/.030)**2))*ss(.02,.06,u);u+=vx;y+=vy}
+      x=sx*u}
+    const d=Math.max(-.008-y,0);x*=1+F.jaw*ss(0,.045,d)*(1-.55*ss(.055,.085,d));y-=d*(F.long-1)+F.q.fz*(F.q.fz<0?.012:.016)*ss(.040,.080,d)*Math.exp(-((x0/.045)**2));x*=1+F.chinw*ss(.055,.08,d)*Math.exp(-((x0/.04)**2));
     z+=F.nose*Math.exp(-((x0/.012)**2)-(((y0+.027)/.016)**2))*fr;z+=F.bridge*Math.exp(-((x0/.010)**2))*ss(-.03,-.01,y0)*(1-ss(0,.035,y0))*fr;z-=F.muz*Math.exp(-((x0/.040)**2)-(((y0+.048)/.020)**2))*fr;z+=F.chinz*Math.exp(-((x0/.03)**2)-(((y0+.078)/.012)**2))*fr;
     z+=F.nvol*Math.exp(-((x0/F.nw)**2)-(((y0+.020)/.014)**2))*fr;
     if(F.k){const q=Math.exp(-((x0/.045)**2)-(((y0+.048)/.016)**2))*fr;y+=x0*F.k*q}
-    const e=ss(.079,.092,ax)*(1-ss(0,.03,z0))*(1-ss(.05,.07,y0));if(e>0){x+=(sx*.082-x)*(1-F.ear)*e;y+=-y*(1-F.ear)*e;if(F.elf){const t=ss(.006,.030,y0)*e;x+=sx*.030*t;y+=.026*t;z-=.018*t}}
+    const e=ss(.079,.092,ax)*(1-ss(0,.03,z0))*(1-ss(.05,.07,y0));if(e>0){x+=sx*F.q.ro*.017*e;x+=(sx*.082-x)*(1-F.ear)*e;y+=-y*(1-F.ear)*e;if(F.elf){const t=ss(.006,.030,y0)*e;x+=sx*.030*t;y+=.026*t;z-=.018*t}}
     x*=F.wide;o[i*3]=x;o[i*3+1]=y+1.44;o[i*3+2]=z}return o}}
 /* 切細：每個三角形切四塊並順著弧度鼓起，側臉輪廓才圓滑（切法只跟面有關，算一次就好） */
 const SUB={};function subdiv(k,p,n,uv,f){let S=SUB[k];const nv=p.length/3;if(!S){const m=new Map(),E=[],nf=new Uint32Array(f.length*4);const mid=(a,b)=>{const q=a<b?a*65536+b:b*65536+a;let i=m.get(q);if(i===undefined){i=nv+E.length/2;m.set(q,i);E.push(Math.min(a,b),Math.max(a,b))}return i};
@@ -84,19 +93,25 @@ function morph(k,w){const p=arr(k+'_p').slice();for(const m in w){const i=arr(`$
 function params(a,X,T){X=X||{};const g=a.gd,fs=FACES[a.fs]||FACES[0],E=Object.assign({},E0,EYES[X.e!=null?X.e:a.ey]||EYES[0]),b=X.b!=null?X.b:a.br,B=BROWS[b],N=NOSES[a.ns]||NOSES[0],mo=MOUTH[X.m!=null?X.m:a.mo]||MOUTH[0];
   const sk=h2(T.sk),lum=(sk[0]+sk[1]+sk[2])/765,F=Object.assign({},E,{jaw:fs[0]-(g?.06:0),long:fs[1]-(g?.03:0),chinw:fs[2]*(g?.4:1),wide:fs[3]*(g?.985:1),muz:.006,chinz:.003,art:N[0],nose:N[1],bridge:N[2]+(g?0:.001),nvol:N[3],nw:N[4],ear:[g?.84:.86,.92,1.12,.62][a.ea]||.86,elf:a.ea===1,sk,sh:g?[.90,.70,.70]:[.86,.67,.65],line:lum<.45?[40,16,18]:g?[112,40,46]:[74,28,32],
     k:mo.k||0,mo,d:mo.d,B,bl:a.bl,mk:a.mk,fh:a.fh,fc:h2(T.fcol),bc:h2(T.bcol),ec:h2(T.eyec),lp:a.lp,lip:h2(T.lip),lk:Math.min(1.5,(mo.w||1)*.3+.75),neck:g?(a.fs===13?1.10:1.06):(a.fs===13?1.26:1.20)});
+  /* 拉桿：50 是這款臉原本的樣子，往兩邊調 */
+  F.e0=[F.eh,F.ew,F.et];const Q=F.q={any:0};for(const k of FK){Q[k]=Math.max(-1,Math.min(1,((a[k]===undefined?50:a[k])-50)/50));if(Q[k])Q.any=1}
+  if(Q.any){const c=(v,a,b)=>Math.max(a,Math.min(b,v)),z=1+Q.ez*(Q.ez<0?.24:.26);F.eh=c(F.eh*z*(1+Q.eo*(Q.eo<0?.36:.34)),.40,1.85);F.ew=c(F.ew*(1+(z-1)*.62)*(1+Q.eg*(Q.eg<0?.20:.22)),.70,1.42);F.et+=Q.et*.42;F.ir=c(F.ir*(1+(z-1)*.5)*(1+Q.ei*(Q.ei<0?.42:.36)),.32,1.36);
+    F.jaw+=Q.fj*(Q.fj<0?.17:.27);F.jaw=c(F.jaw,-.28,.50);F.long+=Q.fl*(Q.fl<0?.20:.26);F.chinw+=Q.fn*(Q.fn<0?.40:.75);F.nose+=Q.nz*(Q.nz<0?.006:.013);F.bridge+=Q.nz*(Q.nz<0?.005:.008);F.ear*=1+Q.rz*(Q.rz<0?.40:.45);
+    if(B)F.B=[B[0]*(1+Q.bw*(Q.bw<0?.62:1.3)),B[1]+Q.by*.0105,B[2]+Q.ba*.034,...[3,4,5].map(i=>B[i])]}
   F.mw=Object.assign({},E.m,mo.m||{},B&&B[3]||{});if(!mo.t&&!mo.fang)F.mw.HA_Hide=mo.m&&(mo.m.MTH_Joy>.6)?0:1;if(mo.fang){F.mw.HA_Fung1=1}if(E.hide)F.mw.EYE_Close=1;return F}
+const FK=['fl','fj','fn','fz','fk','ez','eo','eg','ep','eu','et','ei','by','ba','bw','bn','bg','ni','nw','nz','ny','mw','my','mt','mc','rz','ro'];
 const loopP=(p,L)=>L.map(i=>[p[i*3],p[i*3+1],p[i*3+2]]);
 function build(a,X,T){const F=params(a,X,T),g=shaper(F),out=[],add=(m,o)=>out.push({m,o:Object.assign({bone:4},o)});
   /* 臉皮 */
   {let p=g(morph('fa',F.mw));const f=arr('fa_f'),n=normals(p,f,A.weldF);A.weldF=n.W;const m=n.length/3;
     /* 嘴邊的法線修平，嘴角才不會有髒陰影 */
     for(let i=0;i<m;i++){const x=p[i*3],y=p[i*3+1],z=p[i*3+2],q=Math.exp(-((x/.05)**4)-(((y-1.392)/.026)**4))*ss(.03,.05,z);if(q>.01){let a=n[i*3]*(1-q)+x*9*q,b=n[i*3+1]*(1-q)+.02*q,c=n[i*3+2]*(1-q)+.9*q;const l=Math.hypot(a,b,c);n[i*3]=a/l;n[i*3+1]=b/l;n[i*3+2]=c/l}}
-    add(subdiv('fa',p,n,arr('fa_u'),f),{shade:F.sh,olc:[.38,.22,.2],thr:.40,nose:.024,tx:faceTex(F)});
+    add(subdiv('fa',p,n,arr('fa_u'),f),{shade:F.sh,olc:[.38,.22,.2],thr:.40,nose:.024,tx:()=>faceTex(F)});
     const LN=F.line,mw=(.0011+.0007*(F.mo.w||1))*(a.gd?.9:1);
     for(const L of window.AVD3.H.loops){let P=loopP(p,L),cx=0,cy=0;P.forEach(q=>{cx+=q[0]/P.length});let i0=0;P.forEach((q,i)=>{if(q[0]<P[i0][0])i0=i});P=P.slice(i0).concat(P.slice(0,i0));let j=0;P.forEach((q,i)=>{if(q[0]>P[j][0])j=i});let U=P.slice(0,j+1),D=P.slice(j).concat([P[0]]).reverse();const av=Q=>Q.reduce((s,q)=>s+q[1],0)/Q.length;if(av(U)<av(D))[U,D]=[D,U];
       const bell=t=>Math.sin(Math.PI*t);let y0=9,y1=-9;P.forEach(q=>{y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])});
       if(Math.abs(cx)<.01){if(F.d)continue;const op=y1-y0>.004,LU=dense(U,40),LD=dense(D,40);
-        if(a.lp>0||F.mo.lip){const c=F.lip;if(op){add(ribbon(LU,t=>.0052*bell(t)**.6,c,.0006,t=>.0022*bell(t)),FLAT);add(ribbon(LD,t=>.0062*bell(t)**.6,c,.0006,t=>-.0026*bell(t)),FLAT)}else{add(ribbon(LU,t=>(.0044+(Math.abs(t-.5)<.08?-.0008:0))*bell(t)**.7,c,.0006,t=>.0018*bell(t)),FLAT);add(ribbon(LU,t=>.0054*bell(t)**.7,c.map(v=>Math.min(255,v*1.08+6)),.0005,t=>-.0024*bell(t)),FLAT)}}
+        const lt=1+F.q.mt*(F.q.mt<0?.7:.8);if(a.lp>0||F.mo.lip||F.q.mt>.05){const c=a.lp>0||F.mo.lip?F.lip:F.sk.map((v,i)=>v*.72+[206,96,98][i]*.28);if(op){add(ribbon(LU,t=>.0052*lt*bell(t)**.6,c,.0006,t=>.0022*lt*bell(t)),FLAT);add(ribbon(LD,t=>.0062*lt*bell(t)**.6,c,.0006,t=>-.0026*lt*bell(t)),FLAT)}else{add(ribbon(LU,t=>(.0044+(Math.abs(t-.5)<.08?-.0008:0))*lt*bell(t)**.7,c,.0006,t=>.0018*lt*bell(t)),FLAT);add(ribbon(LU,t=>.0054*lt*bell(t)**.7,c.map(v=>Math.min(255,v*1.08+6)),.0005,t=>-.0024*lt*bell(t)),FLAT)}}
         add(ribbon(LU,t=>mw*(.55+.55*bell(t)),LN,.0010),FLAT);if(op)add(ribbon(LD,t=>mw*(.75-.35*bell(t)),LN,.0010),FLAT);
         if(F.mo.t===2&&op){const Z=[];for(let i=0;i<=16;i++){const t=i/16,q=Math.round(t*39),u=LU[q],d=LD[q];Z.push(V.add(V.mix(u,d,i%2?.75:.25),[0,0,.0012]))}add(ribbon(Z,()=>.0011,LN,0),FLAT)}
         if(F.mo.t===1&&op){const Z=[];for(let i=3;i<=36;i++)Z.push(V.add(V.mix(LU[i],LD[i],.55),[0,0,.0008]));add(ribbon(Z,()=>.0006,[190,186,200],0),FLAT)}
@@ -106,14 +121,14 @@ function build(a,X,T){const F=params(a,X,T),g=shaper(F),out=[],add=(m,o)=>out.pu
   if(!F.d)add({p:g(morph('mo',F.mw)),n:new Float32Array(arr('mo_p').length).fill(.57),uv:arr('mo_u'),f:arr('mo_f')},Object.assign({tx:mouthTex(F.mo.t)},FLAT));
   if(!F.hide){
     {const p=g(morph('wh',F.mw)),n=p.length/3,c=new Uint8Array(n*4),top=1.444+.011*F.eh;for(let i=0;i<n;i++){const t=ss(top-.004,top+.001,p[i*3+1]);c[i*4]=c[i*4+1]=255-51*t;c[i*4+2]=255-26*t;c[i*4+3]=255}add({p,n:new Float32Array(p.length).fill(.57),c,f:arr('wh_f')},FLAT)}
-    {const p=g(morph('ir',F.mw)),n=p.length/3,uv=new Float32Array(n*2),s=[[0,0,0],[0,0,0]],U=arr('ir_u');for(let i=0;i<n;i++){const q=s[p[i*3]>0?1:0];q[0]+=U[i*2];q[1]+=U[i*2+1];q[2]++}const rx=F.ir*.104,ry=F.ir*F.ia*.236,spc=F.sp?1.12:1;for(let i=0;i<n;i++){const q=s[p[i*3]>0?1:0];uv[i*2]=.5+(U[i*2]-q[0]/q[2])/rx*(104/256)/spc;uv[i*2+1]=.5+(U[i*2+1]-q[1]/q[2])/(F.sp?F.ir*.236:ry)*(104/256)/spc;p[i*3+2]+=.0003}add({p,n:new Float32Array(p.length).fill(.57),uv,f:arr('ir_f')},Object.assign({tx:irisTex(F.ec,F),blend:1},FLAT))}
+    {const p=g(morph('ir',F.mw)),n=p.length/3,uv=new Float32Array(n*2),s=[[0,0,0],[0,0,0]],U=arr('ir_u');for(let i=0;i<n;i++){const q=s[p[i*3]>0?1:0];q[0]+=U[i*2];q[1]+=U[i*2+1];q[2]++}const rx=F.ir*.104,ry=F.ir*F.ia*.236,spc=F.sp?1.12:1;for(let i=0;i<n;i++){const q=s[p[i*3]>0?1:0];uv[i*2]=.5+(U[i*2]-q[0]/q[2])/rx*(104/256)/spc;uv[i*2+1]=.5+(U[i*2+1]-q[1]/q[2])/(F.sp?F.ir*.236:ry)*(104/256)/spc;p[i*3+2]+=.0003}add({p,n:new Float32Array(p.length).fill(.57),uv,f:arr('ir_f')},Object.assign({tx:()=>irisTex(F.ec,F),blend:1},FLAT))}
     {const w=morph('la',F.mw),n=w.length/3,p=g(w);/* 睫毛加粗：往上長 */if(F.la!==1){const b=arr('la_p');for(let i=0;i<n;i++){const up=ss(.004,.022,b[i*3+1]);p[i*3+1]+=(F.la-1)*.0028*up;if(F.lash)p[i*3]+=(p[i*3]<0?-1:1)*.004*up*ss(.05,.066,Math.abs(b[i*3]))}}for(let i=0;i<n;i++)p[i*3+2]+=.0006;const c=new Uint8Array(n*4);for(let i=0;i<n;i++)c.set([26,16,24,255],i*4);add({p,n:new Float32Array(p.length).fill(.57),c,f:arr('la_f')},FLAT)}}
   /* 豆豆眼、叉叉眼：眼皮蓋起來，直接畫在上面 */
   if(F.hide)for(const s of[-1,1]){const at=(a,b)=>{const q=g(new Float32Array([s*(.0425+a),EY-.004+b,.0605-Math.abs(a)*.25]));return[q[0],q[1],q[2]+.004]};
     if(F.sp==='x')for(const k of[-1,1])add(ribbon([at(-.010,-.010*k),at(0,0),at(.010,.010*k)],()=>.0034,[42,26,32],.001),FLAT);else{const P=[];for(let i=0;i<=16;i++)P.push(at(0,-.0105+.021*i/16));add(ribbon(P,t=>.0155*Math.sqrt(Math.max(0,1-(2*t-1)**2))+1e-5,[42,26,32],.0005),FLAT);const Q=[];for(let i=0;i<=8;i++)Q.push(at(-.002*s,.003+.005*i/8));add(ribbon(Q,t=>.005*Math.sqrt(Math.max(0,1-(2*t-1)**2))+1e-5,[255,255,255],.0015),FLAT)}}
   /* 眉毛 */
   if(F.B){const B=F.B,w=morph('br',F.mw),n=w.length/3,c=new Uint8Array(n*4);for(const s of[-1,1]){const I=[];for(let i=0;i<n;i++)if((w[i*3]<0?-1:1)===s)I.push(i);let x0=9,x1=-9;I.forEach(i=>{const x=Math.abs(w[i*3]);x0=Math.min(x0,x);x1=Math.max(x1,x)});
-        const mid=fit(I.map(i=>Math.abs(w[i*3])),I.map(i=>w[i*3+1]));for(const i of I){const x=Math.abs(w[i*3]),m=mid(x),t=(x-x0)/(x1-x0);let y=m+(w[i*3+1]-m)*B[0]*(1.15-.5*t)+B[1]+B[2]*(t-.4);if(B[4]===1&&s>0)y+=.008*Math.sin(Math.PI*Math.min(1,t*1.1));w[i*3+1]=y;w[i*3+2]+=.0012;if(B[5])w[i*3]=s*((x0+x1)/2+(x-(x0+x1)/2)*B[5]);if(B[4]===2)w[i*3]=s*(x0*.05+(x-x0)*(x1-x0*.05)/(x1-x0))}}
+        const mid=fit(I.map(i=>Math.abs(w[i*3])),I.map(i=>w[i*3+1]));for(const i of I){const x=Math.abs(w[i*3]),m=mid(x),t=(x-x0)/(x1-x0);let y=m+(w[i*3+1]-m)*B[0]*(1.15-.5*t)+B[1]+B[2]*(t-.4);if(B[4]===1&&s>0)y+=.008*Math.sin(Math.PI*Math.min(1,t*1.1));w[i*3+1]=y;w[i*3+2]+=.0012;if(F.q.bn||F.q.bg)w[i*3]=s*((x0+x1)/2+(x-(x0+x1)/2)*(1+F.q.bn*(F.q.bn<0?.55:.40))+F.q.bg*.0100);if(B[5])w[i*3]=s*((x0+x1)/2+(x-(x0+x1)/2)*B[5]);if(B[4]===2)w[i*3]=s*(x0*.05+(x-x0)*(x1-x0*.05)/(x1-x0))}}
     const p=g(w);for(let i=0;i<n;i++)c.set([F.bc[0],F.bc[1],F.bc[2],255],i*4);add({p,n:new Float32Array(p.length).fill(.57),c,f:arr('br_f')},Object.assign({bias:.001},FLAT))}
   /* 脖子（跟著頭） */
   {const p=g(arr('ne_p')),n=p.length/3;for(let i=0;i<n;i++){const k=1+(F.neck-1)*(1-ss(1.345,1.40,p[i*3+1]));p[i*3]*=k;p[i*3+2]=-.022+(p[i*3+2]+.022)*k}const N=normals(p,arr('ne_f'));let ym=9;for(let i=0;i<n;i++)ym=Math.min(ym,p[i*3+1]);let w=0,z0=9,z1=-9;for(let i=0;i<n;i++)if(p[i*3+1]<ym+.0098){w=Math.max(w,Math.abs(p[i*3]));z0=Math.min(z0,p[i*3+2]);z1=Math.max(z1,p[i*3+2])}
@@ -124,5 +139,5 @@ function build(a,X,T){const F=params(a,X,T),g=shaper(F),out=[],add=(m,o)=>out.pu
 /* 三次曲線擬合（眉毛中線） */
 function fit(X,Y){const N=4,A_=Array.from({length:N},()=>new Array(N+1).fill(0)),m=X.reduce((a,b)=>a+b,0)/X.length;for(let k=0;k<X.length;k++){const x=(X[k]-m)*50,q=[1,x,x*x,x*x*x];for(let i=0;i<N;i++){for(let j=0;j<N;j++)A_[i][j]+=q[i]*q[j];A_[i][N]+=q[i]*Y[k]}}
   for(let i=0;i<N;i++){let p=i;for(let r=i+1;r<N;r++)if(Math.abs(A_[r][i])>Math.abs(A_[p][i]))p=r;[A_[i],A_[p]]=[A_[p],A_[i]];for(let r=0;r<N;r++)if(r!==i){const k=A_[r][i]/(A_[i][i]||1e-9);for(let c=i;c<=N;c++)A_[r][c]-=k*A_[i][c]}}const c=A_.map((r,i)=>r[N]/(r[i]||1e-9));return x=>{x=(x-m)*50;return c[0]+x*(c[1]+x*(c[2]+x*c[3]))}}
-A.face={build,params,EYES,BROWS,NOSES,MOUTH,FACES};
+A.face={FK,build,params,EYES,BROWS,NOSES,MOUTH,FACES};
 })();
