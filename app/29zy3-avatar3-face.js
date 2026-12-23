@@ -118,6 +118,8 @@ function build(a,X,T){const F=params(a,X,T),g=shaper(F),out=[],add=(m,o)=>out.pu
   /* 脖子（跟著頭） */
   {const p=g(arr('ne_p')),n=p.length/3;for(let i=0;i<n;i++){const k=1+(F.neck-1)*(1-ss(1.345,1.40,p[i*3+1]));p[i*3]*=k;p[i*3+2]=-.022+(p[i*3+2]+.022)*k}const N=normals(p,arr('ne_f'));let ym=9;for(let i=0;i<n;i++)ym=Math.min(ym,p[i*3+1]);let w=0,z0=9,z1=-9;for(let i=0;i<n;i++)if(p[i*3+1]<ym+.0098){w=Math.max(w,Math.abs(p[i*3]));z0=Math.min(z0,p[i*3+2]);z1=Math.max(z1,p[i*3+2])}
     out.neck={ym,w,z0,z1};const c=new Uint8Array(n*4);for(let i=0;i<n;i++)c.set([...F.sk,255],i*4);add({p,n:N,c,f:arr('ne_f')},{shade:F.sh,olc:[.38,.22,.2],thr:.40})}
+  /* 給眼鏡、耳環用的位置 */
+  {const e=g(new Float32Array([.0425,EY-.004,.0605]));out.eye=[e[0],e[1],e[2]];const b=arr('fa_p');let k=0,y=9;for(let i=0;i<b.length;i+=3)if(b[i]>.088&&b[i+2]>-.07&&b[i+2]<-.01&&b[i+1]<y){y=b[i+1];k=i}const q=g(b.slice(k,k+3));out.ear=[q[0],q[1]+.006,q[2]]}
   out.F=F;return out}
 /* 三次曲線擬合（眉毛中線） */
 function fit(X,Y){const N=4,A_=Array.from({length:N},()=>new Array(N+1).fill(0)),m=X.reduce((a,b)=>a+b,0)/X.length;for(let k=0;k<X.length;k++){const x=(X[k]-m)*50,q=[1,x,x*x,x*x*x];for(let i=0;i<N;i++){for(let j=0;j<N;j++)A_[i][j]+=q[i]*q[j];A_[i][N]+=q[i]*Y[k]}}

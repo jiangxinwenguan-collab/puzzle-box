@@ -12,7 +12,8 @@ function lock(P,w,o={}){const h=o.h??.35,n=o.n||16,root=o.root??.55,bg=o.bulge??
   const f=[];for(let i=0;i<n-1;i++)for(let j=0;j<m;j++){const a=i*m+j,b=i*m+(j+1)%m;f.push(a,b,b+m,a,b+m,a+m)}for(let j=1;j<m-1;j++)f.push(0,j+1,j);return{p,f,t:t_,g:o.g||0}}
 /* 髮底：頭皮外一層，el(az)＝髮際線仰角 */
 function cap(el,off=.008){const na=60,ne=18,p=new Float32Array(na*ne*3),f=[],t=new Float32Array(na*ne);for(let i=0;i<na;i++){const az=360*i/na-180,e=el(az);for(let j=0;j<ne;j++){p.set(sp(az,e+(90-e)*j/(ne-1),off),(i*ne+j)*3);t[i*ne+j]=.3}}for(let i=0;i<na;i++)for(let j=0;j<ne-1;j++){const a=i*ne+j,b=((i+1)%na)*ne+j;f.push(a,b,b+1,a,b+1,a+1)}return{p,f,t,g:9}}
-const CAP=(b=-22,f=40,w=0)=>cap(a=>f+(b-f)*ss(8,86,Math.abs(a))-w*Math.cos(Math.min(90,Math.abs(a)*2.4)*D));
+/* 髮際線：額頭弧形，太陽穴往上收一點，耳前留鬢角 */
+const CAP=(b=-22,f=40,w=0)=>cap(a=>(q=>f-(f-14)*ss(14,58,q)+(b-14)*ss(57,67,q))(Math.abs(a))-w*Math.cos(Math.min(90,Math.abs(a)*2.4)*D));
 /* 圓環（髮圈）、圓球（丸子頭） */
 function torus(c,ax,R,r,k=.011){ax=V.nz(ax);const a=V.nz(V.cr(ax,Math.abs(ax[1])>.9?[1,0,0]:[0,1,0])),b=V.cr(ax,a),N=24,M_=8,p=new Float32Array(N*M_*3),f=[];for(let i=0;i<N;i++)for(let j=0;j<M_;j++){const t=2*Math.PI*i/N,u=2*Math.PI*j/M_,q=R+r*Math.cos(u);for(let k2=0;k2<3;k2++)p[(i*M_+j)*3+k2]=c[k2]+(a[k2]*Math.cos(t)+b[k2]*Math.sin(t))*q+ax[k2]*k*Math.sin(u);const z=i*M_+j,e=((i+1)%N)*M_+j,g=((i+1)%N)*M_+(j+1)%M_,s=i*M_+(j+1)%M_;f.push(z,e,g,z,g,s)}return{p,f,tie:1}}
 /* 辮子：三股交錯的胖葉子 */
@@ -114,6 +115,8 @@ const BK=[
 const LONG=new Set([2,3,4,5,6,23,25,26,27]),PULL=new Set([7,8,10,12,22]);
 /* ---------- 上色：髮色、挑染（漸層、髮尾、挑染、條紋、陰陽、內層）、彩虹、銀河 ---------- */
 function build(a,T){let hf=a.hf,hb=a.hb;if(hf===0&&!hb)return null;if(hf===0)hf=10;const f=FR[hf]||FR[2],L=[],fw=[];const c=f.c||(PULL.has(hb)?[-28,34]:LONG.has(hb)?[-26,40]:[-22,40]);L.push(CAP(c[0],c[1],c[2]||0));const n0=L.length;f.f(L);const n1=L.length;(BK[hb]||BK[0])(L,f);
+  /* 戴帽子：帽緣以上的頭髮壓平，才不會穿出來 */
+  if(T.cov)for(const l of L){const[m,d,mx]=T.cov,p=l.p;for(let i=0;i<p.length;i+=3){const x=p[i]-C0[0],y=p[i+1]-C0[1],z=p[i+2]-C0[2],h=Math.hypot(x,z),el=Math.atan2(y,h)/D-m-d*z/(h||1);if(el<-9)continue;const r=Math.hypot(x/(RD[0]+mx),y/(RD[1]+mx),z/(RD[2]+mx)),lim=1+Math.max(0,-el)*.018;if(r>lim){const k=lim/r;p[i]=C0[0]+x*k;p[i+1]=C0[1]+y*k;p[i+2]=C0[2]+z*k}}}
   const ties=L.filter(l=>l.tie),H=L.filter(l=>!l.tie);let nv=0,nf=0;H.forEach(l=>{nv+=l.p.length/3;nf+=l.f.length});const p=new Float32Array(nv*3),n=new Float32Array(nv*3),col=new Uint8Array(nv*4),F=new Uint32Array(nf);let o=0,q=0,y0=9,y1=-9;
   const h2=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),C=h2(T.hc),C2=h2(T.h2),mx=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);H.forEach(l=>{for(let i=1;i<l.p.length;i+=3){y0=Math.min(y0,l.p[i]);y1=Math.max(y1,l.p[i])}});
   const RB=['#ff4d6d','#ff9a2a','#ffd84a','#5ed07a','#4cb9f0','#7b6cf0','#c77dff'].map(h2);

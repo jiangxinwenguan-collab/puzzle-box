@@ -1,6 +1,6 @@
 /* ===== 動漫立體人偶（四）：身體、衣褲鞋、骨架姿勢，組起來畫成一張圖（window.AV3） ===== */
 (()=>{
-const A=window.AV3_,{arr,V,M,ss,hex}=A,H=window.AVD3.H,RB=H.rb,BI={};RB.forEach((b,i)=>BI[b]=i);const D=Math.PI/180,HM=29;
+const A=window.AV3_,{arr,V,M,ss,hex}=A,H=window.AVD3.H,RB=H.rb,BI={};RB.forEach((b,i)=>BI[b]=i);const D=Math.PI/180,HM=29,HI=30;
 /* ---------- 衣服對照（編號同舊紙娃娃）：g 用哪件模型、ns 去掉袖子、s2 袖子用副色、y 只留這個高度以上（褲長）、one 連身 ---------- */
 const TP=[{g:'tee'},{g:'tee'},{g:'tee',ns:1},{g:'long'},{g:'long'},{g:'long'},{g:'shirt'},{g:'shirt'},{g:'suit'},{g:'jack'},{g:'jack',s2:1},{g:'tee',s2:1},{g:'tee'},{g:'halt'},{g:'ruff'},{g:'over'},{g:'jack'},{g:'shirt'},{g:'long'},{g:'long'},{g:'kimo'},{g:'kimo'},{g:'jack'},{g:'shirt'},{g:'jack',ns:1},{g:'over'},{g:'long'},{g:'ruff',top:1},
   {g:'jack'},{g:'suit'},{g:'crop',ns:1},{g:'jack'},{g:'long',s2:1},{g:'shirt'},{g:'halt'},{g:'long'},{g:'long'},{g:'jack'},{g:'over'},{g:'jack',s2:1},{g:'ruff'},{g:'suit'},{g:'suit'}];
@@ -17,7 +17,10 @@ const REST={};function rest(g){if(REST[g])return REST[g];const J=H.j[g],R={J};fo
 /* 2D 動作表 → 立體：手的角度從正下方算、往外為正；第三個數字越大手越在身體前面 */
 function armDir(q,s){const z=q[2]||0,d=(a,f)=>nz([s*Math.sin(a*D),-Math.cos(a*D),f]);const fr=z>=8?.62+(z-8)*.05:z>0?.3:0;return{u:d(q[0],q[3]!==undefined?q[3]:z>=8?.42:Math.abs(q[1]-q[0])>70?.16:.05),f:d(q[1],q[4]!==undefined?q[4]:fr||(Math.abs(q[1]-q[0])>70?.30:.22)),c:q[5]}}
 const IDLE=[7,2,0,-.06,.2];
-function poseOf(pose,ph){const P={l:IDLE,r:IDLE,L:[0,0,0],R:[0,0,0],dy:0,ln:0,tl:0};
+/* 手上拿東西時垂著的手改成彎起來拿 */
+const HOLD=[12,38,9,.10,.95,1];
+function poseOf(pose,ph,hd){const P=poseOf_(pose,ph);if(hd){if(P.r===IDLE||pose==='walk')P.r=HOLD;else{P.r=P.r.slice();while(P.r.length<5)P.r.push(undefined);P.r[5]=1}P.hd=hd}return P}
+function poseOf_(pose,ph){const P={l:IDLE,r:IDLE,L:[0,0,0],R:[0,0,0],dy:0,ln:0,tl:0};
   if(pose&&pose.startsWith('act:')){const T=window.AVACT||[],row=T[+pose.slice(4)|0]||T[0]||[0,0,{}],F=(ph&&row[3])||row[2]||{};for(const k in F)P[k]=F[k];if(F.r&&F.r[0]===13&&F.r[1]===3)P.r=IDLE;if(F.l&&F.l[0]===13&&F.l[1]===3)P.l=IDLE;return P}
   if(pose==='walk'){const s=ph?1:-1;P.wk=s;P.l=[8,4,0,-.42*s,.02-.35*s+.25];P.r=[8,4,0,.42*s,.02+.35*s+.25];P.dy=1.5}
   if(pose==='wave')P.r=[ph?118:122,ph?140:168];
@@ -28,14 +31,18 @@ function poseOf(pose,ph){const P={l:IDLE,r:IDLE,L:[0,0,0],R:[0,0,0],dy:0,ln:0,tl
   return P}
 /* 體型：軀幹、手、腿的粗細 [胸, 腰臀, 手臂, 腿] */
 const BD=[[1,1,1,1],[.93,.90,.86,.90],[1.12,1.06,1.22,1.12],[1.08,1.22,1.16,1.18]];
-function skel(g,bd,P,floor){const R=rest(g),J=R.J,bs=BD[bd]||BD[0],O=new Float32Array(90*4),G={};
+const pose_atk=P=>P.r[0]===86&&P.hd!==1&&P.hd!==8;
+function skel(g,bd,P,floor){const R=rest(g),J=R.J,bs=BD[bd]||BD[0],O=new Float32Array(96*4),G={};
   /* set：把骨頭 b 放好。r 整體旋轉、at 關節位置、sc 沿 ax 以外兩個方向的粗細 */
   const set=(b,r,at,sc,ax)=>{let m=r;if(sc&&sc!==1){const q=1-sc,a=ax,S=[sc+q*a[0]*a[0],q*a[0]*a[1],q*a[0]*a[2],q*a[1]*a[0],sc+q*a[1]*a[1],q*a[1]*a[2],q*a[2]*a[0],q*a[2]*a[1],sc+q*a[2]*a[2]];m=M.mm(r,S)}const t=V.sub(at,M.mv(m,J[b]));G[b]={m,t,r};const i=BI[b]*12;for(let k=0;k<3;k++)O.set([m[k*3],m[k*3+1],m[k*3+2],t[k]],i+k*4)};
   const pt=(b,p)=>V.add(M.mv(G[b].m,p),G[b].t),up=[0,1,0],rz=a=>M.rot([0,0,1],-a*D),dy=-(P.dy||0)*.0098;
   const ln=P.ln||0;set('hip',M.mm(rz(ln*.25),M.rot(up,(P.wk||0)*5*D)),V.add(J.hip,[-ln*.002,dy+floor,0]),bs[1],up);set('spine',M.mm(rz(ln*.65),M.I),pt('hip',J.spine),(bs[0]+bs[1])/2,up);const cR=M.mm(rz(ln),M.rot(up,-(P.wk||0)*6*D));set('chest',cR,pt('spine',J.chest),bs[0],up);
+  /* 手舉多高（0 垂下～1 舉過頭），肩膀、上身、衣服下襬都跟著動 */
+  const RS={};for(const s of['L','R']){const q=armDir(s==='L'?P.r:P.l,1);RS[s]=ss(50,160,Math.acos(Math.max(-1,Math.min(1,-q.u[1])))/D)}
+  G.lift=(RS.L+RS.R)*.5;
   const tl=P.tl||0;set('neck',rz(ln*.8+tl*.45),pt('chest',J.neck));set('head',rz(ln*.6+tl),pt('neck',J.head));
   for(const s of['L','R']){const Q=R[s],k=Q.k,q=armDir(k>0?P.r:P.l,k),u=M.mv(cR,q.u),f=M.mv(cR,q.f),raise=Math.acos(Math.max(-1,Math.min(1,-q.u[1])))/D;
-    set('cl'+s,M.mm(cR,M.rot([0,0,1],k*(-5+Math.max(0,raise-55)*.26)*D)),pt('chest',J['cl'+s]));
+    set('cl'+s,M.mm(cR,M.rot([0,0,1],k*(-5+RS[s]*30)*D)),V.add(pt('chest',J['cl'+s]),M.mv(cR,[k*.010*RS[s],.066*RS[s],0])));
     /* 手肘彎曲軸：上臂轉向前臂；幾乎打直時用身體前方當參考，手肘就不會反折 */
     let h=cr(u,f);const h0=cr(u,M.mv(cR,raise>150?[0,0,1]:[-k*.15,0,1]));h=nz(V.add(h,nz(h0),Math.max(.02,.35-V.len(h))));
     const cl=G['cl'+s].r,R0=M.mm(M.aim(M.mv(cl,Q.u),u),cl),Ru=face2(Q.u,Q.h,u,h),tw=(Ra,Rb,ax)=>{const v=cr(ax,Math.abs(ax[1])>.9?[1,0,0]:[0,1,0]),w=M.mv(Rb,M.mv(M.T(Ra),v));const a=V.add(v,ax,-V.dot(v,ax)),b=V.add(w,ax,-V.dot(w,ax));return Math.atan2(V.dot(cr(a,b),ax),V.dot(a,b))};
@@ -51,31 +58,50 @@ function skel(g,bd,P,floor){const R=rest(g),J=R.J,bs=BD[bd]||BD[0],O=new Float32
     let d=V.sub(An,Hp),l=V.len(d);const mxl=(Q.a1+Q.a2)*.9995;if(l>mxl){d=V.mul(d,mxl/l);l=mxl}const e=nz(d),x=(Q.a1*Q.a1-Q.a2*Q.a2+l*l)/(2*l),y=Math.sqrt(Math.max(0,Q.a1*Q.a1-x*x)),n=nz(V.add(kd,e,-V.dot(kd,e))),Kn=V.add(V.add(Hp,e,x),n,y),t1=nz(V.sub(Kn,Hp)),t2=nz(V.sub(V.add(Hp,d),Kn));
     const ax=nz(cr(n,e)),a0=nz(cr([k*.06,0,1],Q.t));set('ul'+s,face2(Q.t,a0,t1,nz(V.add(ax,t1,-V.dot(ax,t1)))),Hp,bs[3],Q.t);set('ll'+s,face2(Q.q,nz(V.add(a0,Q.q,-V.dot(a0,Q.q))),t2,nz(V.add(ax,t2,-V.dot(ax,t2)))),pt('ul'+s,J['ll'+s]),bs[3],Q.q);
     if(g_[1]<-9)pit=Math.min(48,-g_[1]*1.4);const yaw=Math.atan2(kd[0],kd[2])*.75;set('ft'+s,M.mm(M.rot(up,yaw),M.rot([1,0,0],pit*D)),pt('ll'+s,J['ft'+s]))}
+  /* 手上的東西：放在拳頭中間，保持直立，跟著身體傾斜一點 */
+  if(P.hd){const Q=R.L,q=G.haL,n0=cr(Q.w,Q.ca),lf=V.len(V.sub(J.f1L,J.haL)),at=V.add(M.mv(q.m,V.add(V.add(J.haL,Q.w,lf*1.02),n0,-.030)),q.t),m=M.mm(rz(ln*.8+(pose_atk(P)?38:0)),pose_atk(P)?M.rot([1,0,0],20*D):M.I),i=HI*12;for(let k=0;k<3;k++)O.set([m[k*3],m[k*3+1],m[k*3+2],at[k]],i+k*4)}
   /* 頭的模型座標 → 身體座標 */
   {const S=g==='m'?1.02:1.0,hj=J.head,q=G.head,b=[0,hj[1]-(g==='m'?.022:.026)-1.375*S,hj[2]+.022*S],t=V.add(M.mv(q.m,b),q.t),i=HM*12;for(let k=0;k<3;k++)O.set([q.m[k*3]*S,q.m[k*3+1]*S,q.m[k*3+2]*S,t[k]],i+k*4)}
-  return{B:O,pt,G,head:p=>[0,1,2].map(k=>{const i=HM*12+k*4;return O[i]*p[0]+O[i+1]*p[1]+O[i+2]*p[2]+O[i+3]})}}
+  return{B:O,pt,G,lift:G.lift,head:p=>[0,1,2].map(k=>{const i=HM*12+k*4;return O[i]*p[0]+O[i+1]*p[1]+O[i+2]*p[2]+O[i+3]})}}
 /* ---------- 模型快取 ---------- */
 const GC=new Map();A.reset.push(()=>{GC.clear();FC.clear();HC.clear()});
 const lim=(m,n)=>{while(m.size>n){const k=m.keys().next().value;const v=m.get(k);m.delete(k);(Array.isArray(v)?v:[v]).forEach(q=>A.free(q&&q.g||q))}};
 const hit=(m,k)=>{const v=m.get(k);if(v!==undefined){m.delete(k);m.set(k,v)}return v};
 /* 一件衣服：drop 不要的區塊、y 以下剪掉 */
 function garment(n,g,o){const k=n+g+(o.ns||'')+'|'+(o.y||'')+(o.top||'')+(o.bot||'')+(o.nk||'');let m=hit(GC,k);if(m)return m;const p=arr(`${n}_p${g}`),r=arr(n+'_r'),q=arr(n+'_f'),out=[];for(let i=0;i<q.length;i+=4){const a=q[i];if(o.ns&&r[a]===5)continue;if(o.top&&r[a]>0)continue;if(o.nk&&r[a]===2)continue;const y=(p[q[i]*3+1]+p[q[i+1]*3+1]+p[q[i+2]*3+1]+p[q[i+3]*3+1])/4;if(o.y!==undefined&&y<o.y-.05)continue;if(o.bot&&y>.13)continue;out.push(q[i],q[i+1],q[i+2],q[i+3])}
-  const f=A.quads(out),N=A.normals(p,f);m=A.mesh({p,n:N,r,bi:arr(n+'_i'),bw:arr(n+'_w'),f},{});let y0=9;for(const i of f)y0=Math.min(y0,p[i*3+1]);m.y0=y0;GC.set(k,m);lim(GC,60);return m}
+  const f=A.quads(out),N=A.soften(A.normals(p,f),f,2);let bi=arr(n+'_i'),bw=arr(n+'_w');
+  /* 無袖：袖口不要跟著上臂跑，舉手才不會翹起來 */
+  if(o.ns){bi=bi.slice();for(let i=0;i<bi.length;i++)if(/^(ua|ub|la)/.test(RB[bi[i]]))bi[i]=BI['cl'+RB[bi[i]].slice(-1)]}
+  m=A.mesh({p,n:N,r,bi,bw,f},{});let y0=9;for(const i of f)y0=Math.min(y0,p[i*3+1]);m.y0=y0;m.id=k;GC.set(k,m);lim(GC,60);return m}
 function skinMesh(g,list){const k='sk'+g+list.map(x=>x[0]+(x[1].ns||'')+(x[1].y||'')+(x[1].top||'')+(x[1].bot||'')).join();let m=hit(GC,k);if(m)return m;const p=arr('sk_p'+g),q=arr('sk_f'),bi=arr('sk_i'),n=p.length/3,del=new Uint8Array(n),armB=new Set(['ua','ub','la','lb'].flatMap(b=>[BI[b+'L'],BI[b+'R']]));
   for(const[nm,o]of list){const d=arr(nm+'_d');for(let i=0;i<n;i++)if(d[i>>3]>>(7-(i&7))&1){if(o.ns&&armB.has(bi[i*3]))continue;if(o.y!==undefined&&p[i*3+1]<o.y+.01)continue;if(o.top&&p[i*3+1]<.16)continue;if(o.bot&&p[i*3+1]>.10)continue;del[i]=1}}
+  /* 長袖：前臂的皮膚藏起來，手腕轉動時才不會穿出袖子 */
+  {const o=list[0][1],r=arr(list[0][0]+'_r'),gp=arr(`${list[0][0]}_p${g}`),J=H.j[g];let far=0;if(!o.ns)for(let i=0;i<r.length;i++)far=Math.max(far,Math.abs(gp[i*3]));if(far>J.lbL[0]+.02)for(const s of['L','R']){const u=nz(V.sub(J['ha'+s],J['la'+s])),ids=new Set([BI['la'+s],BI['lb'+s]]);for(let i=0;i<n;i++)if(ids.has(bi[i*3])){const d=V.dot(V.sub([p[i*3],p[i*3+1],p[i*3+2]],J['ha'+s]),u);if(d<-.012)del[i]=1}}}
   const F=[];for(let i=0;i<q.length;i+=4)if(!(del[q[i]]&&del[q[i+1]]&&del[q[i+2]]&&del[q[i+3]]))F.push(q[i],q[i+1],q[i+2],q[i+3]);
-  const full=A.quads(q),N=skinMesh['n'+g]||(skinMesh['n'+g]=A.normals(p,full));m=A.mesh({p,n:N,bi,bw:arr('sk_w'),f:A.quads(F)},{});let y0=9;for(let i=1;i<p.length;i+=3)y0=Math.min(y0,p[i]);m.y0=y0;GC.set(k,m);lim(GC,60);return m}
+  const full=A.quads(q),N=skinMesh['n'+g]||(skinMesh['n'+g]=A.soften(A.normals(p,full),full,6));m=A.mesh({p,n:N,bi,bw:arr('sk_w'),f:A.quads(F)},{});let y0=9;for(let i=1;i<p.length;i+=3)y0=Math.min(y0,p[i]);m.y0=y0;GC.set(k,m);lim(GC,60);return m}
 /* 脖子：從下巴底下接到領口的一根柱子，上端跟頭、下端跟胸 */
 function tube(g,nk,sk){const J=H.j[g],S=g==='m'?1.02:1,ty=y=>(y-1.375)*S+J.head[1]-(g==='m'?.022:.026),tz=z=>(z+.022)*S+J.head[2],a=[0,ty(nk.ym)+.012,(tz(nk.z0)+tz(nk.z1))/2],b=V.add(J.neck,[0,-.055,-.005]),r0=[nk.w*1.012*S,(nk.z1-nk.z0)/2*1.012*S],r1=g==='m'?[.066,.062]:[.056,.054],N=28,K=10,p=[],f=[],bi=[],bw=[];
   for(let j=0;j<K;j++){const t=j/(K-1),c=V.mix(a,b,t),k=t**2.2,rx=r0[0]+(r1[0]-r0[0])*k,rz=r0[1]+(r1[1]-r0[1])*k,w=t<.35?[255,0,0]:t<.7?[Math.round(255*(.7-t)/.35),255-Math.round(255*(.7-t)/.35),0]:[0,Math.round(255*(1-t)/.3),255-Math.round(255*(1-t)/.3)];for(let i=0;i<N;i++){const q=2*Math.PI*i/N;p.push(c[0]+rx*Math.sin(q),c[1],c[2]+rz*Math.cos(q));bi.push(4,3,2);bw.push(...w);if(j<K-1){const x=j*N+i,y=j*N+(i+1)%N;f.push(x,x+N,y,y,x+N,y+N)}}}
   const P=new Float32Array(p),F=new Uint16Array(f);return A.mesh({p:P,n:A.normals(P,F),bi:new Uint8Array(bi),bw:new Uint8Array(bw),f:F},{})}
 const FC=new Map(),HC=new Map();
 const pick=(a,k)=>k.map(x=>a[x]).join();
-function faceOf(a,X,T){const k=pick(a,['gd','fs','ey','ns','mo','lp','mk','bl','fh','ea'])+[a.br,X.e,X.b,X.m,T.sk,T.bcol,T.fcol,T.eyec];let v=hit(FC,k);if(v)return v;const L=A.face.build(a,X,T);v=L.map(q=>{const o=Object.assign({},q.o,{bone:HM}),tx=o.tx;delete o.tx;const g=A.mesh(q.m,o);if(tx)g.tex=A.texOf(tx);return g});v.push(tube(a.gd?'f':'m',L.neck));v.sh=L.F.sh;FC.set(k,v);lim(FC,24);return v}
-function hairOf(a,T){const k=pick(a,['hf','hb','hs'])+T.hc+(a.hs?T.h2:'')+T.hsp;let v=hit(HC,k);if(v)return v;v=(A.hair.build(a,T)||[]).map(q=>A.mesh(q.m,Object.assign({},q.o,{bone:HM})));HC.set(k,v);lim(HC,30);return v}
+function faceOf(a,X,T){const k=pick(a,['gd','fs','ey','ns','mo','lp','mk','bl','fh','ea'])+[a.br,X.e,X.b,X.m,T.sk,T.bcol,T.fcol,T.eyec];let v=hit(FC,k);if(v)return v;const L=A.face.build(a,X,T);v=L.map(q=>{const o=Object.assign({},q.o,{bone:HM}),tx=o.tx;delete o.tx;const g=A.mesh(q.m,o);if(tx)g.tex=A.texOf(tx);return g});v.push(tube(a.gd?'f':'m',L.neck));v.sh=L.F.sh;v.eye=L.eye;v.ear=L.ear;FC.set(k,v);lim(FC,24);return v}
+function hairOf(a,T){const k=pick(a,['hf','hb','hs'])+T.hc+(a.hs?T.h2:'')+T.hsp+(T.cov||'');let v=hit(HC,k);if(v)return v;v=(A.hair.build(a,T)||[]).map(q=>A.mesh(q.m,Object.assign({},q.o,{bone:HM})));HC.set(k,v);lim(HC,30);return v}
+/* 衣服表面有多深（項鍊、肩帶才能貼在衣服上） */
+function surf(g,ms,id){const k=g+id;let S=surf[k];if(S)return S;const T=new Map(),W=.022,q=(x,y,s)=>Math.round(x/W)+'|'+Math.round(y/W)+'|'+s;let back=0,hb=0;const J=H.j[g],yc=J.chest[1]+(J.neck[1]-J.chest[1])*.45;
+  for(const m of ms){const p=m.at.p,F=m.at.f,n=m.at.n;const seen=new Uint8Array(p.length/3);for(const v of F)seen[v]=1;for(let i=0;i<seen.length;i++)if(seen[i]){const x=p[i*3],y=p[i*3+1],z=p[i*3+2];if(y<-.1||Math.abs(x)>.3)continue;if(Math.abs(x)<.1&&Math.abs(y-yc)<.10)back=Math.min(back,z);if(Math.abs(x)<.04&&Math.abs(y-J.hip[1]-.03)<.03)hb=Math.min(hb,z);const s=n[i*3+2]>=-.15?1:-1;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const h=q(x+a*W,y+b*W,s),o=T.get(h);if(o===undefined||z*s>o*s)T.set(h,z)}}}
+  S=(x,y,s)=>{const v=T.get(q(x,y,s));return v===undefined?null:v};S.back=back;S.hip=hb;S.r=g==='m'?.068:.057;const L=surf.L||(surf.L=[]);L.push(k);if(L.length>24)delete surf[L.shift()];return surf[k]=S}
+const AC=new Map();A.reset.push(()=>AC.clear());
+function accOf(a,T,g,F,sk,top){const C=T.CLO,R=[],put=(k,fn)=>{let v=hit(AC,k);if(!v){v=fn().map(q=>A.mesh(q.m,q.o));AC.set(k,v);lim(AC,60)}R.push(...v)},c=(v,d)=>v===undefined||v===d?null:C[v],A_=A.acc,J=H.j[g],S=()=>surf(g,[sk,top],top.id);
+  if(a.ht)put('t'+a.ht+c(a.htc,15),()=>A_.hat(a.ht,c(a.htc,15)));
+  if(a.gl)put('g'+a.gl+c(a.glc,4)+F.eye.map(v=>v.toFixed(3)),()=>A_.glasses(a.gl,c(a.glc,4),F.eye));
+  if(a.er)put('e'+a.er+F.ear.map(v=>v.toFixed(3)),()=>A_.earring(a.er,F.ear));
+  if(a.nk)put('n'+a.nk+c(a.nkc,5)+g+top.id,()=>A_.neck(a.nk,c(a.nkc,5),S(),J));
+  if(a.bk)put('b'+a.bk+c(a.bkc,5)+g+top.id+([7].includes(a.bk)?T.hc:''),()=>A_.back(a.bk,c(a.bkc,5),S(),J,T.hc));
+  if(a.hd)put('h'+a.hd,()=>A_.hand(a.hd));return R}
 /* ---------- 組一個人 ---------- */
 const v4=(h,k=1)=>[...hex(h).map(v=>Math.min(1,v*k)),1],lumOf=h=>{const c=hex(h);return c[0]*.3+c[1]*.59+c[2]*.11},cols=L=>new Float32Array(L.flat());
-function person(a,pose,ph,T){const g=a.gd?'f':'m',P=poseOf(pose,ph),X={e:P.e,b:P.b,m:P.m},parts=[],wear=[],c1=T.CLO[a.tc1],c2=T.CLO[a.tc2],b1=T.CLO[a.bc1],b2=T.CLO[a.bc2],s1=T.CLO[a.sc1],s2=T.CLO[a.sc2];
+function person(a,pose,ph,T){const g=a.gd?'f':'m',P=poseOf(pose,ph,a.hd),X={e:P.e,b:P.b,m:P.m},parts=[],wear=[],c1=T.CLO[a.tc1],c2=T.CLO[a.tc2],b1=T.CLO[a.bc1],b2=T.CLO[a.bc2],s1=T.CLO[a.sc1],s2=T.CLO[a.sc2];
   const b=BT[a.bt]||BT[0],t0=TP[a.tp]||TP[0],skirt=/flar|penc|halt/.test(b.g),t=skirt&&(!ONE[t0.g]||t0.top)&&t0.g!=='crop'?Object.assign({y:b.g==='flar'?.075:.06},t0):t0,sh=SH[a.sh]||'',one=ONE[t.g]&&!t.top,tn='t_'+t.g,bn=b.g==='halt'?'t_halt':'b_'+b.g,W=v4('#ffffff');
   wear.push([tn,t]);if(!one)wear.push([bn,b.g==='halt'?Object.assign({bot:1},b):b]);if(sh)wear.push(['s_'+sh,{}]);
   const inner=lumOf(c1)>.86?c2===c1?'#c8d4ee':c2:c2,trim=t.g==='suit'?(lumOf(c1)<.4?'#c23a4a':'#2a3560'):t.g==='jack'?null:c2;
@@ -85,8 +111,9 @@ function person(a,pose,ph,T){const g=a.gd?'f':'m',P=poseOf(pose,ph),X={e:P.e,b:P
   parts.push(Object.assign({g:m0,col:TC,bias:.0022,clip:t.y!==undefined?t.y:-9},pa(a.tp===23&&!a.pt?10:a.pt,0,.25,.55,c2,c1)));
   let y0;if(sh){const q=garment('s_'+sh,g,LONGB.has(b.g)&&b.y===undefined&&!one||t.g==='over'||t.g==='kimo'?{nk:1}:{});parts.push({g:q,col:SC});y0=q.y0}const sk=skinMesh(g,wear),F=faceOf(a,X,T);if(y0===undefined)y0=sk.y0;
   const SK=cols([v4(T.sk),W,W,W,W,W,W,W]),so={shade:F.sh,olc:[.38,.22,.2],thr:.40};parts.push(Object.assign({g:sk,col:SK},so));F.forEach((q,i)=>parts.push(i===F.length-1?Object.assign({g:q,col:SK},so):{g:q}));
+  T.cov=a.ht?A.acc.COV[a.ht]:undefined;accOf(a,T,g,F,sk,m0).forEach(q=>parts.push(q.o.blend?{g:q}:{g:q}));
   hairOf(a,T).forEach(q=>parts.push(q.o.tie?{g:q,col:cols([v4(T.h2&&a.hs===0&&T.h2!=='#ff7aa8'?T.h2:'#ffc84a'),W,W,W,W,W,W,W])}:{g:q}));
-  return{parts,sk:skel(g,a.bd,P,-y0),P}}
+  const S=skel(g,a.bd,P,-y0);if(!one)parts.forEach(q=>{if(q.g===m0)q.lift=.030*S.lift});return{parts,sk:S,P}}
 /* 鏡頭：full 全身（跟舊圖同尺寸比例，腳底在 480/512）；其餘是近拍 */
 const VIEW={full:{hh:256/215,y:224/215},pv:{y:1.05,hh:1.13},head:{b:[0,1.468,-.005],hh:.205},face:{b:[0,1.425,.02],hh:.115},top:{j:'chest',d:[0,.02,0],hh:.40},leg:{y:.50,hh:.56},foot:{y:.11,hh:.20},bust:{b:[0,1.42,0],hh:.30}};
 function render(a,T,o){if(!A.boot())return null;const w=o.w||384,h=o.h||512,Q=person(a,o.pose||'idle',o.ph|0,T),v=VIEW[o.view||'full'],S=Q.sk;let c;if(v.b)c=S.head(v.b);else if(v.j)c=V.add(S.pt(v.j,H.j[a.gd?'f':'m'][v.j]),v.d);else c=[0,v.y,0];const hh=v.hh*(o.z||1),near=!!v.b,pm=h/2/hh;
