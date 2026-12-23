@@ -230,4 +230,14 @@ window.COS_DYE={
 227:['酒紅緣','A1=a02c3c A2=5c1420','皇家藍緣','K=2c3450 K2=141a30 A1=e8e4f0 A2=2c4c9c','雲'],
 228:['火山灰','KH=8c8c94 K2=54545c GN=3c4450 OR=e8483c N1=6c2c2c','雨林','KH=9cac6c K2=5c6c3c GN=7c5c3c OR=f0c040 N1=2c4c3c','葉'],
 229:['灰狼斑','FU=8c94a8 G=9c3c44 G2=5c1c28 R=3c6cb0','三花','FU=3c3438 G=e0a848 G2=a06c1c BR=6c3c34 R=4c9c8c','月'],
-230:['薄荷糖','PK=6cd4b8 P2=2c9c84 MT=f8b0cc R=2c8c74 LV=a0c8f8','汽水藍','PK=7cb8f8 P2=3c74c8 MT=ffd078 R=f07838 CH=4c5ca8','星']};
+230:['薄荷糖','PK=6cd4b8 P2=2c9c84 MT=f8b0cc R=2c8c74 LV=a0c8f8','汽水藍','PK=7cb8f8 P2=3c74c8 MT=ffd078 R=f07838 CH=4c5ca8','星'],
+231:['香檳','A1=b89878 A2=7c5c48 N1=d8bca0 C2=f8e0b0','煙灰','A1=4c4454 A2=1c1824 N1=8c7c94 C2=c8b8d8','星'],
+232:['千代紫','R=6c4ca8 R2=3c2468 P1=d8c0f0 N1=9c3c5c MT=e8c070','素雪青','R=2c6c8c R2=143c54 P1=b8dce8 N1=2c2c3c MT=e8a8a0','菱'],
+233:['青瓷','W=c4dccc W2=9cbcac B=3c7c6c B2=1c4c44 K=2c3430','黑陶','W=34343c W2=24242c B=8c3c34 B2=5c201c K=c8c0b0','雲'],
+234:['湖綠','A1=4ca894 A2=1c6458 N1=7c3c6c GN=e07c5c','紫羅','A1=9c74c8 A2=5c3890 N1=1c5c6c PK=f0d0f8','花'],
+235:['銀藍','A1=5c9ce8 A2=2c4ca0 N1=1c2458 MT=f0c0e0 R=f0a03c','翡翠亮片','A1=3cc09c A2=14705c N1=5c2468 MT=f8d870 R=e84c8c','花'],
+236:['紫金','R=6c3ca0 R2=38185c N1=1c4c4c','午夜白','R=f4ecdc R2=c8b894 N1=8c2030 Y=f8e8b0','星'],
+237:['灰格','BR=8c9098 B2=4c5058 R=c8a03c GN=6c3c44 N1=3c3c44','海軍格','BR=4c6488 B2=243450 R=e8c868 GN=7c5c3c N1=5c2c34','條'],
+238:['黑金錦','R=2c2830 R2=141218 GN=8c2430 G2=54121c TQ=e8a840','孔雀錦','R=1c6c80 R2=0c3444 GN=6c3c80 G2=401c50 TQ=f0b04c','花'],
+239:['晚霞','R=f07c4c Y=f8b8a0 B=7c5cb0 GN=e8506c SK=f8d8c0','北極光','R=2c7c9c Y=8ce0c8 B=3c3c80 GN=6c8cd8 SK=c8f0e8','雲'],
+240:['鐵鏽紅','SA=b87c5c S2=6c3c2c GN=5c4444 G2=342428 LM=ff9c3c R=3c5c6c','雪原','SA=d8dce0 S2=8c949c GN=6c7c88 G2=3c4854 LM=5ce0f8 R=c84c3c','雪']};
