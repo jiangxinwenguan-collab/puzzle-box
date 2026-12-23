@@ -35,7 +35,8 @@ const FX=(()=>{
       const a=Math.min(1,p.life/p.max*1.6);c.globalAlpha=a;
       if(p.k==='ring'){const t=1-p.life/p.max;c.beginPath();c.arc(p.x,p.y,6+t*p.r,0,7);c.lineWidth=3*(1-t)+0.5;c.strokeStyle=p.col;c.stroke();continue}
       p.vy+=p.g;p.vx*=p.dr;p.vy*=p.dr;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;
-      if(p.k==='conf'){c.save();c.translate(p.x,p.y);c.rotate(p.rot);c.scale(1,Math.cos(p.rot*2));c.fillStyle=p.col;c.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);c.restore()}
+      if(p.k==='conf'){c.save();c.translate(p.x,p.y);c.rotate(p.rot);c.scale(1,Math.cos(p.rot*2));c.fillStyle=p.col;c.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);/* 彩紙翻面時一面亮一面暗 */const q=Math.sin(p.rot*2+.6);c.globalAlpha=a*Math.abs(q)*.45;c.fillStyle=q>0?'#fff':'#0a0c20';c.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);c.restore()}
+      else if(p.k==='star'&&FUI.on()&&FUI.star(0).done>=18){const s=FUI.star(0),z=p.s*1.7;c.save();c.translate(p.x,p.y);c.rotate(p.rot*.4);s.draw(c,((Math.floor(p.rot*5)%18)+18)%18,-z,-z,z*2,z*2);c.restore()}
       else if(p.k==='star'){c.save();c.translate(p.x,p.y);c.rotate(p.rot);c.fillStyle=p.col;c.beginPath();for(let i=0;i<10;i++){const r=i%2?p.s*.45:p.s,an=i*Math.PI/5;c.lineTo(Math.sin(an)*r,-Math.cos(an)*r)}c.fill();c.restore()}
       else{const rr=p.s*(p.life/p.max);c.fillStyle=p.col;c.globalAlpha=a*.3;c.beginPath();c.arc(p.x,p.y,rr*2.2,0,7);c.fill();c.globalAlpha=a;c.beginPath();c.arc(p.x,p.y,rr,0,7);c.fill()}
     }
