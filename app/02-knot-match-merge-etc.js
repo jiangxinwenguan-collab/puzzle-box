@@ -248,7 +248,7 @@ const merge={id:'merge',name:'數字合併',color:'#f8961e',desc:'往上下左�
       return nb.some((v,i)=>v!==src[i])?nb:null;
     }
     el.innerHTML=`<div class="g48" style="grid-template-columns:repeat(${S},minmax(0,1fr));grid-template-rows:repeat(${S},minmax(0,1fr))">${'<i></i>'.repeat(S*S)}</div>`;
-    const grid=el.firstChild,cs=[...grid.children];const X3=TOYG.merge(el,()=>({b,rune,crack,S,target}),grid,cs);
+    const grid=el.firstChild,cs=[...grid.children];
     const tint=v=>{const k=Math.log2(v);return['','#ffe9b8','#ffd166','#f8961e','#ff6f61','#ff4d6d','#ff9fd2','#b388ff','#4cc9f0','#2ec4b6','#8ac926','#ffffff'][Math.min(k,11)]};
     function draw(newI){
       cs.forEach((c,i)=>{const v=b[i];c.className=(v===-1?'rock':v?'t'+(i===newI?' pop2':''):'')+(i===rune?' rune':'');c.style.background=v>0?tint(v):'';c.textContent=v>0?v:'';c.style.fontSize=v>=1000?'0.7em':v>=100?'0.85em':''});
@@ -257,7 +257,7 @@ const merge={id:'merge',name:'數字合併',color:'#f8961e',desc:'往上下左�
     function go(d){
       if(over)return;const nb=slide(d,b);if(!nb){beep(160,0.05,'sine',0.04);return}
       const cnt=v=>v.filter(x=>x>0).length,mg=cnt(b)-cnt(nb);
-      const mpos=lastM.slice();X3&&X3.slide(lines(d),b,nb);hist.push(b);hist[hist.length-1].sc=score;b=nb;moves++;mpos.forEach(i=>score+=b[i]);
+      const mpos=lastM.slice();hist.push(b);hist[hist.length-1].sc=score;b=nb;moves++;mpos.forEach(i=>score+=b[i]);
       if(n>=10)mpos.forEach(i=>{const x=i%S,y=Math.floor(i/S);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=S||Y>=S)return;const j=Y*S+X;if(b[j]!==-1)return;crack[j]=(crack[j]||0)+1;
         if(crack[j]>=2){b[j]=0;delete crack[j];JOY.sparkEl(cs[j],'#c9a7ff',2);JOY.pop('暗物質震碎了！','#c9a7ff','多出一格空間')}else JOY.sparkEl(cs[j],'#c9a7ff',0)})});
       if(RUNE&&rune>=0&&b[rune]>0){b[rune]*=2;JOY.sparkEl(cs[rune],'#ffd166',1);beep(990,0.1,'sine',0.05);if(moves<40)JOY.pop('符文翻倍！','#ffd166',`變成 ${b[rune]}`);rune=-2}
@@ -279,7 +279,7 @@ const merge={id:'merge',name:'數字合併',color:'#f8961e',desc:'往上下左�
     draw();
     return{undo(){if(over||!hist.length)return;b=hist.pop();if(b.sc!=null)score=b.sc;moves++;beep(380);draw()},
       gift(){if(over)return'';const lo=Math.min(...b.filter(v=>v>0));if(b.filter(v=>v>0).length<3)return'';b=b.map(v=>v===lo?0:v);if(!b.some(v=>v>0))spawn();draw();return`大掃除：清掉所有 ${lo}`},
-      destroy(){X3&&X3.destroy();document.removeEventListener('keydown',key);el.style.touchAction=''}};
+      destroy(){document.removeEventListener('keydown',key);el.style.touchAction=''}};
   }};
 
 /* ========== 遊戲：停車場脫困 ========== */
@@ -349,7 +349,7 @@ const parking={id:'park',name:'停車場脫困',color:'#ff6f61',desc:'車子只�
       if(n>=30){const c=cars.map((c,i)=>i&&i!==gold?i:-1).filter(i=>i>0);if(c.length)ghost=pick(rp,c)}}
     const N=6,cols=['#ff6f61','#4cc9f0','#ffd166','#8ac926','#b388ff','#ff9fd2','#2ec4b6','#f8961e','#f1f1f1','#5d7fbf'];
     el.innerHTML=`<svg class="board" viewBox="-6 -6 640 612" preserveAspectRatio="xMidYMid meet"><rect x="0" y="0" width="600" height="600" rx="18" fill="#0a1322"/>${[...Array(36)].map((_,i)=>`<rect class="tile" x="${i%6*100+5}" y="${Math.floor(i/6)*100+5}" width="90" height="90" rx="12"/>`).join('')}<path d="M604 210H628V290H604" fill="none" stroke="#ffcf8a" stroke-width="8" stroke-linecap="round"/><g class="cars">${cars.map((c,i)=>`<g data-i="${i}"${i===gold?' class="gold"':i===ghost?' class="ghost"':''}><rect rx="18" fill="${i===gold?'#f5c542':i===ghost?'#c9d6ff':i?cols[1+(i%9)]:cols[0]}"/></g>`).join('')}</g>${gold>0?`<path d="M604 ${cars[gold].y*100+20}H628V${cars[gold].y*100+80}H604" fill="none" stroke="#f5c542" stroke-width="8" stroke-linecap="round" class="ggate"/>`:''}</svg>`;
-    const svg=el.firstChild,gs=[...svg.querySelectorAll('.cars g')];const X3=TOYG.park(el,svg,()=>({cars,gs,gold,ghost,drag,won}));
+    const svg=el.firstChild,gs=[...svg.querySelectorAll('.cars g')];
     function place(i,pos){const c=cars[i],x=c.h?pos:c.x,y=c.h?c.y:pos,r=gs[i].firstChild;
       r.setAttribute('x',x*100+8);r.setAttribute('y',y*100+8);r.setAttribute('width',(c.h?c.len:1)*100-16);r.setAttribute('height',(c.h?1:c.len)*100-16)}
     const draw=()=>{cars.forEach((c,i)=>place(i,c.h?c.x:c.y));ui.moves(moves)};
@@ -391,7 +391,7 @@ const parking={id:'park',name:'停車場脫困',color:'#ff6f61',desc:'車子只�
         const i=blk.length?blk[0]:1+Math.floor(Math.random()*(cars.length-1));
         if(i===gold)gold=-1;else if(gold>i)gold--;if(i===ghost)ghost=-1;else if(ghost>i)ghost--;
         cars.splice(i,1);gs[i].style.transition='opacity .4s';gs[i].style.opacity=0;const g=gs.splice(i,1)[0];setTimeout(()=>g.remove(),450);gs.forEach((e,k)=>e.dataset.i=k);hist=[];draw();
-        return'拖吊車拖走一台擋路的車'},destroy(){X3&&X3.destroy()}};
+        return'拖吊車拖走一台擋路的車'}};
   }};
 
 /* ========== 遊戲：一筆畫 ========== */

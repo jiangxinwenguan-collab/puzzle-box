@@ -273,7 +273,7 @@ const blocks={id:'blocks',name:'方塊填滿',color:'#4cc9f0',desc:'把下方的
     const refill=()=>{tray=[0,1,2].map(()=>{const s=Math.floor(r()*maxShape);return{s,col:COLORS[s%10]}});if(n>2&&Math.random()<(n<60?0.1:lvU(n,.09,.04)))tray[Math.floor(Math.random()*3)]=BOMB()};
     /* 對照原作 Block Blast：三塊一組、Combo（一次多行）與 Streak（連續消除）計分、最高分 */
     let streak=0,score=0;const BK='puzzlebox.blockbest';let best=0;try{best=(JSON.parse(localStorage.getItem(BK))||{})[n]||0}catch(e){}
-    refill();let X3=null;
+    refill();
     el.innerHTML=`<div class="bk"><div class="grid8">${'<i></i>'.repeat(N*N)}</div><div class="tray"><div data-k="0"></div><div data-k="1"></div><div data-k="2"></div></div></div>`;
     const grid=el.querySelector('.grid8'),cellsEl=[...grid.children],trayEl=el.querySelector('.tray');
     const fits=(sh,gx,gy)=>sh.c.every(([x,y])=>{const X=gx+x,Y=gy+y;return X>=0&&Y>=0&&X<N&&Y<N&&!B[Y*N+X]});
@@ -289,7 +289,7 @@ const blocks={id:'blocks',name:'方塊填滿',color:'#4cc9f0',desc:'把下方的
       });
       ui.moves(used);ui.tip(`已消除 ${lines} / ${goal} 行・分數 ${score}`+(best?`（最高 ${best}）`:'')+(ROT&&used<2?'・點一下形狀可以旋轉':''));
     }
-    let drag=null;X3=TOYG.blocks(el,()=>({B,tray,ice,drag,N,rot:ROT,fit:p=>anyFit(shp(p)),shp}),grid,trayEl);
+    let drag=null;
     function geom(){const rc=grid.getBoundingClientRect();const cs=(rc.width-12-3*(N-1))/N;return{rc,cs}}
     function pos(e){
       const {rc,cs}=geom(),sh=shp(drag.p),w=sh.w*cs+(sh.w-1)*3,h=sh.h*cs+(sh.h-1)*3;if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>8)drag.mv=1;
@@ -309,7 +309,7 @@ const blocks={id:'blocks',name:'方塊填滿',color:'#4cc9f0',desc:'把下方的
       const de=document.createElement('div');de.className='drag';
       de.style.gridTemplateColumns=`repeat(${sh.w},${cs}px)`;de.style.gridTemplateRows=`repeat(${sh.h},${cs}px)`;
       de.innerHTML=sh.c.map(([x,y])=>`<i style="grid-column:${x+1};grid-row:${y+1};background:${p.col}"></i>`).join('');
-      document.body.appendChild(de);if(X3)de.style.opacity=0;
+      document.body.appendChild(de);
       drag={k,p,el:de,sx:e.clientX,sy:e.clientY};d.firstChild&&(d.firstChild.style.visibility='hidden');
       try{trayEl.setPointerCapture(e.pointerId)}catch(_){}
       pos(e);e.preventDefault();
@@ -356,7 +356,7 @@ const blocks={id:'blocks',name:'方塊填滿',color:'#4cc9f0',desc:'把下方的
     draw();
     return{undo(){if(over||!hist.length)return;const h=hist.pop();B=h.B;tray=h.tray;lines=h.lines;used=h.used;ice=h.ice||ice;score=h.score||0;streak=h.streak||0;beep(380);draw()},
       gift(){if(over)return'';const k=tray.findIndex(v=>!v);tray[k<0?0:k]=BOMB();draw();return'炸彈方塊：放下去炸掉 3×3'},
-      _B:()=>({B,tray,N,shp}),destroy(){X3&&X3.destroy();document.removeEventListener('pointerup',docUp);document.removeEventListener('pointercancel',docUp);drag&&drag.el.remove()}};
+      destroy(){document.removeEventListener('pointerup',docUp);document.removeEventListener('pointercancel',docUp);drag&&drag.el.remove()}};
   }};
 
 /* ========== 遊戲：倒水分色 ========== */
