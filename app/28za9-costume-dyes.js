@@ -240,4 +240,14 @@ window.COS_DYE={
 237:['灰格','BR=8c9098 B2=4c5058 R=c8a03c GN=6c3c44 N1=3c3c44','海軍格','BR=4c6488 B2=243450 R=e8c868 GN=7c5c3c N1=5c2c34','條'],
 238:['黑金錦','R=2c2830 R2=141218 GN=8c2430 G2=54121c TQ=e8a840','孔雀錦','R=1c6c80 R2=0c3444 GN=6c3c80 G2=401c50 TQ=f0b04c','花'],
 239:['晚霞','R=f07c4c Y=f8b8a0 B=7c5cb0 GN=e8506c SK=f8d8c0','北極光','R=2c7c9c Y=8ce0c8 B=3c3c80 GN=6c8cd8 SK=c8f0e8','雲'],
-240:['鐵鏽紅','SA=b87c5c S2=6c3c2c GN=5c4444 G2=342428 LM=ff9c3c R=3c5c6c','雪原','SA=d8dce0 S2=8c949c GN=6c7c88 G2=3c4854 LM=5ce0f8 R=c84c3c','雪']};
+240:['鐵鏽紅','SA=b87c5c S2=6c3c2c GN=5c4444 G2=342428 LM=ff9c3c R=3c5c6c','雪原','SA=d8dce0 S2=8c949c GN=6c7c88 G2=3c4854 LM=5ce0f8 R=c84c3c','雪'],
+241:['血月之夜','N1=6c1c34 N2=2c0814 S=f0c8b8 LV=d87c84 MO=ffb890 GO=f0a868','極光月相','N1=145c5c N2=06282c S=c8f0e4 LV=6cd0c0 MO=f4ffd8 GO=c8e888','星'],
+242:['可可薑餅屋','GB=6c4028 G2=3c2014 R=f87c9c GN=8cd8d0 PK=ffd0dc CH=2c1810','抹茶薑餅屋','GB=8cac60 G2=5c7c3c R=e86c5c GN=f0b850 PK=f0f4d0 CH=3c5428','心'],
+243:['白獅冬王','R=3c6cac R2=142c54 GO=d8dce8 G2=8c94a8 FU=e4e8f0 F2=ffffff F3=a8b0c4 N1=6c2c4c','黑獅夜王','R=3c2c54 R2=180c28 GO=c89c58 G2=7c5830 FU=4c4458 F2=7c7088 F3=241c30 N1=8c2434','菱'],
+244:['農樂・翠綠','N1=246c50 R=f07c3c B=8c4cb0','農樂・紫夜','N1=4c2c6c R=e85c94 B=2c9ca8','雲'],
+245:['步人重鎧・黑漆','S=4c4c58 S2=2c2c38 R=2c5c8c R2=142c4c L=3c2c28','步人重鎧・朱漆','S=b04c3c S2=742c24 R=2c6c5c R2=143c34 L=3c2418','雲'],
+246:['智利牧人・赭紅','N1=7c2c28 R=2c5c8c GR=6c5444','智利牧人・綠野','N1=2c5440 R=d87830 GR=3c4450','花'],
+247:['粉雪飛坡','B=f078a8 N1=5c3c7c OR=ffc84c MT=ffd0e0 PK=ffe4a8','極夜飛坡','B=5c4cd0 N1=14141c OR=54e0a0 MT=b888f8 PK=4c8cf0','雪'],
+248:['蒼焰騎士','R=3cb8ff R2=0c3c8c CP=0c2044 FI=a8f0ff GO=8ca0b8','白骨騎士','K=c8c0b0 S=ece4d4 R=a84cff R2=4c1484 CP=2c1444 FI=e0a8ff GO=8c7c5c','菱'],
+249:['立陶宛・藍莓','G=34508c G2=1c305c R=8c3470 LV=2c8c8c','立陶宛・秋收','G=9c5428 G2=643414 R=2c5c48 LV=b83c34','葉'],
+250:['採茶・靛藍花','R=345cac PK=a8d0f0 N1=4c3464','採茶・新綠','R=4c9c6c PK=fff0b0 N1=8c4434','花']};
