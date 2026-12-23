@@ -459,7 +459,7 @@ const drip={id:'drip',cat:'act',endless:true,name:'彈珠瀑布',color:'#ffb84d'
       else if(u&&!u.disabled){const d=DUP.find(x=>x[0]===u.dataset.u),lv=s2.up[d[0]]|0,c=dCost(d,lv);
         if(s2.coin>=c&&lv<d[3]){s2.coin-=c;s2.up[d[0]]=lv+1;dSave(s2);[660,880].forEach((f,k)=>beep(f,0.1,'sine',0.06,k*0.07));this.lobby(pg,go,box,run)}}};
   },
-  start(n,el,ui){
+  start(n,el,ui){const XA={};
     const S=dLoad(),U=S.up,hi=DHERO[S.hero]&&S.best>=DHERO[S.hero][3]?S.hero:0,HC=DHERO[hi][1];
     const st={dmg:1+(U.dmg|0),cap:30+6*(U.cap|0),regen:9,pour:12,wallMax:Math.round(100*(1+0.15*(U.wall|0))*(hi===3?1.5:1)),
       pierce:0,boom:hi===1?0.12:0,crit:hi===2?0.15:0,slow:0,thorns:hi===3?1:0,cupW:64,cupSp:1,gold:1+0.15*(U.gold|0)};
@@ -563,7 +563,7 @@ const drip={id:'drip',cat:'act',endless:true,name:'彈珠瀑布',color:'#ffb84d'
         if(wall<=0){wall=0;const nb=bank();
           A.end(ui,false,0,`撐到第 ${wave} 波、擊倒 ${kills} 隻怪物，帶回 ${coins} 金幣。回大廳可以買永久升級。`,nb?`新紀錄！第 ${wave} 波`:'城牆被攻破了')}
       },
-      draw(c){
+      draw(c){if(GX11.on()){GX11.drip(c,A,{x:XA,rows,WY,phase,st,wall,ammo,M,B,P,T,px,cw,HC,fever,wave,coins,boss,ban,cards,cardR,rar,lvOf,cT,shake});return}
         D.rr(c,0,0,400,640,0,'#121a30');
         c.save();if(shake)c.translate((Math.random()-0.5)*6*shake,(Math.random()-0.5)*6*shake);
         // 下方戰場地面
