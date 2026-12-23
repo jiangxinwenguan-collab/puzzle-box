@@ -1,0 +1,11 @@
+/* ===== 23 墨笠書生｜道袍＋黑笠（韓國・朝鮮），稀有 =====
+   依據：V 領、寬袖、長到小腿，胸口繫細繩帶垂流蘇，喜慶時穿淡青色；背後中線開衩、另有一片布蓋住。頭戴寬簷黑笠。繡淡墨竹。 */
+({n:'墨笠書生',leg:1,st:.6,ds:.5,out:8,sh:'snea',shc:'#efe9dc',base:{},build(g){const c=tl(g),{ny,hy,m,H}=c,B='#b9d4e2',B2='#93b8cc',W='#fbf8ef',N='#3a4a5c',GR='#5d7a70';
+  const bamboo=(t,l,k)=>{for(const[x,h,w]of k?[[-34,1,9],[12,.8,7]]:[[0,1,8]]){for(let i=0;i<5;i++)t.line(P(`M${x+i*3} ${-l*h*i/5-4}L${x+(i+1)*3} ${-l*h*(i+1)/5+4}`),w,GR,{h:.6});for(const[y,r]of[[.45,62],[.55,-50],[.72,40],[.82,-66],[.98,18],[.98,-24],[.60,96]])t.at(x+y*15,-l*h*y,r,1,q=>q.fill(leafP(l*.24,l*.035),GR,{h:.62}))}};
+  top(c,{id:'dopo',col:B,v:.125,arm:1,grad:[[0,'#c6dde9'],[1,B]]});cross(c,[[W,.034,.018],[B2,.044,-.004],[W,.015,.012]],{deep:.23});
+  skirtT(c,{H:1280,col:B,grad:[[0,B],[1,B2]],y0:hy+.22,y1:-.815,off:.018,hem:m?[.34,.30]:[.32,.29],pw:.85,fold:th=>folds(th,8,6),am:.022,lin:'#dcebf2',paint:(T,w,h)=>{for(const[x,l]of[[260,520],[760,420],[1290,560],[1780,440]])T.at(x,h-60,0,1,t=>bamboo(t,l,1));T.line(P(`M${w*.42} 0V${h}`),8,N);T.line(P(`M0 ${h-14}H${w}`),14,W)}});
+  sleeveT(c,{H:1280,col:B,grad:[[0,'#c6dde9'],[1,B2]],r:[m?.082:.068,.078],dp:.46,at:.26,full:.60,wob:.012,lin:'#dcebf2',paint:(T,w,h)=>{T.at(640,h-120,0,[1.2,1],t=>bamboo(t,520,1));T.line(P(`M${w-12} 0V${h}`),20,W)}});
+  {const y=ny-.27,k=new Kit(),p=H.pos(0,y,.046);sash(c,y,.013,'#7a3a5a',{off:.034,h:.006});k.c.add(Z.ball([p[0]-.03,p[1],p[2]],[.012,.010,.008],12),'#7a3a5a');for(const[x,l]of[[-.040,.44],[-.022,.50]]){k.c.add(Z.tube([[-.03,y,p[2]],[x,y-l*.5,p[2]+.055],[x,y-l,p[2]+.085]],.0042,{n:24}),'#7a3a5a');tassel(k,[x,y-l,p[2]+.085],.085,'#9c4a72',.009)}c.O.push(...k.out(c.BI.spine))}
+  c.O.cov=[7,15,.012];c.O.head=g=>{const k=new Kit();for(const s of[-1,1])for(let i=0;i<17;i++){const t=i/16,x=s*mix(.115,.0,t**1.4),y=1.49-.175*Math.sin(t*Math.PI/2);k.j.add(Z.ball([x,y,.035+.055*t],i%4===2?.0066:.0042,8),i%4===2?'#c8823a':'#2e2a30')}
+    const br=hat(g,[[1.0,.034],[1.6,.026],[2.25,.022],[2.30,.018],[1.6,.016],[1.0,.018]],'#211f26',{hard:1,sheen:1,tilt:-5});return hats([hat(g,[[.02,.180],[.70,.178],[.76,.172],[.90,.09],[1.03,.028]],'#211f26',{hard:1,sheen:1,tilt:-5}),br,hat(g,[[.935,.066],[.985,.056],[1.03,.034]],'#7a3a5a',{hard:1,tilt:-5})],k)};
+  return c.O}})

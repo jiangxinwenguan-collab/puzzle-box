@@ -1,7 +1,7 @@
 const C='puzzlebox-v116';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"e0af63346cb2",
+/*FILES*/const FILES={"index.html":"79cf33e0f644",
  "net.js":"7835b76a26e1",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
@@ -102,9 +102,25 @@ const C='puzzlebox-v116';
  "cos/06-sun-raiment.js":"2a222205986f",
  "cos/13-tang-ruqun.js":"de0bc014560a",
  "cos/14-beizi.js":"afa222163315",
+ "cos/15-quju.js":"6a532b48ac73",
+ "cos/16-wei-jin.js":"feaf849de4fe",
+ "cos/18-yukata.js":"da6bc6efb1ac",
+ "cos/19-haori-hakama.js":"8182cda8aee3",
  "cos/21-hanbok.js":"2f8aa9de32c1",
+ "cos/23-seonbi.js":"7d7c0f7e5c91",
+ "cos/25-thai-silk.js":"574f13aa7d1e",
+ "cos/26-ngu-than.js":"37cb1be35b33",
+ "cos/27-terno.js":"462010133de3",
+ "cos/29-sari.js":"4c519b2a5aee",
  "cos/30-deel.js":"0b009e0714b7",
- "cos/37-highland.js":"f22a02eef597"};/*FILES_END*/
+ "cos/32-safavid.js":"e049b029322e",
+ "cos/33-habesha.js":"a2e528683e9a",
+ "cos/37-highland.js":"f22a02eef597",
+ "cos/39-flamenco.js":"eb6bb0c700a9",
+ "cos/40-dirndl.js":"baeb9c5444ab",
+ "cos/41-greek.js":"90a19e14ebd8",
+ "cos/43-poblana.js":"9b9161ab8b47",
+ "cos/44-flapper.js":"bd7fa02ae087"};/*FILES_END*/
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12);
 const sum=async buf=>hex(await crypto.subtle.digest('SHA-256',buf));
 async function oldCopy(f,v){
