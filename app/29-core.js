@@ -725,7 +725,7 @@ let ZOOM=1,PIN=1,BZ=0,GRAB=null;const NEARC=[...FACEC,'mark','beard','hairf','ha
   /* 現在用哪個鏡頭：null 是原本的全身姿勢 */
   cam=()=>!ZOOM||!on3()?null:NEARC.includes(CAT)?(PIN&&['eyes','brow','nose','mouth'].includes(CAT)?'face':'near'):CAT==='body'&&PIN?['up','low','pv'][BZ]:null,near=()=>!!cam();
 function drawPv(){const v=cam(),zm=$('avzm'),pn=$('avpin'),pv=zm.parentNode,on=pinOn();zm.hidden=!on3()||!(NEARC.includes(CAT)||CAT==='body'&&PIN);zm.textContent=CAT==='body'?(v?['🔍 上半身','🔍 下半身','🧍 全身'][BZ]:'🔍 近看'):v?'🧍 全身':'🔍 看臉';
-  pn.hidden=!canPin();pn.textContent=on?'✋ 用手捏：開':'✋ 用手捏：關';pn.classList.toggle('on',!!on);pv.classList.toggle('pin',!!on);pv.querySelector('.avrot').textContent=on?'':'↔ 左右拖曳轉身';
+  pn.hidden=!canPin();pn.textContent=on?'✋ 用手捏：開':'✋ 用手捏：關';pn.classList.toggle('on',!!on);pv.classList.toggle('pin',!!on);pv.querySelector('.avrot').textContent=on?'':'↔ 左右拖曳轉身';pv.querySelector('.avrot').style.bottom=canPin()?'52px':'';
   if(v){const cv=$('avcv'),k=v+JSON.stringify(ED)+ANG;let im=PVC.get(k);if(!im){im=shot(ED,v,912,600,{pose:'idle',ang:ANG});if(PVC.size>30)PVC.delete(PVC.keys().next().value);PVC.set(k,im)}if(cv.width!==912){cv.width=912;cv.height=600}const q=cv.getContext('2d');q.clearRect(0,0,912,600);q.drawImage(im,0,0);dots();return}
   dots();
   const cv=$('avcv'),q=cv.getContext('2d');const ph=((performance.now()/(POSE==='act'?420:220))|0)%2,f=POSE==='walk'||POSE==='act'||POSE==='wave'?ph:0,k=JSON.stringify(ED)+POSE+f+'@'+ANG;let im=PVC.get(k);if(!im){im=shot(ED,'pv',576,768,{pose:POSE,ph:f,ang:ANG});if(im){if(PVC.size>30)PVC.delete(PVC.keys().next().value);PVC.set(k,im)}}
