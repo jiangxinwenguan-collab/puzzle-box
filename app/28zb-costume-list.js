@@ -101,7 +101,10 @@ const DATA=[null,
 const RN=['普通','稀有','史詩','傳說'],RC=['#b8c4d6','#6fc3ff','#c99aff','#ffc84a'],ODDS=[60,30,8.5,1.5],P3=30,P1=100,COST=120,DUP=[1,3,10,30],PRICE=[15,40,120,400],FT=[10,20,40,80],PT=[0,25,45,0];
 const FN={cny:'新春團圓祭',qx:'七夕鵲橋節',xm:'聖誕星燈節'};
 const L=DATA.map((d,id)=>d&&{id,n:d[0],r:d[1],s:d[2],h:d[3],t:d[4],fx:d[5]});
-const has=id=>!!(L[id]&&(window.COS_FILES||{})[id]),all=()=>L.filter(o=>o&&has(o.id)),pool=r=>all().filter(o=>o.h==='d'&&o.r===r);
+/* 換色款：編號＝原款＋1000（換色）／＋2000（換色加暗花，普通和稀有升一級）。原款在衣箱裡的，換色款也在衣箱裡；其他一律有原款就能用布料染 */
+const DYE=[0,8,20,60,200];for(const[b,d]of Object.entries(window.COS_DYE||{})){const o=L[b];if(!o)continue;for(const k of[1,2]){const id=+b+k*1000,r=k===2&&o.r<2?o.r+1:o.r;L[id]={id,n:o.n+'・'+d[k*2-2],r,s:o.s,h:k===1&&o.h==='d'?'d':'y',t:o.t,fx:o.fx,b:+b}}}
+const kin=id=>[id%1000,id%1000+1000,id%1000+2000].filter(has);
+const has=id=>!!(L[id]&&(window.COS_FILES||{})[id%1000]),all=()=>L.filter(o=>o&&has(o.id)),pool=r=>all().filter(o=>o.h==='d'&&o.r===r);
 const st=()=>{const M=META.M;if(!M.cb||typeof M.cb!=='object')M.cb={};const c=M.cb;if(!c.own)c.own={};for(const k of['cl','p3','p1','n'])c[k]=c[k]|0;return c};
 const own=id=>!id||!!st().own[id];
 /* 一抽：先看保底，再看機率；同稀有度裡每一套機會一樣 */
@@ -109,7 +112,8 @@ function roll(rnd){const c=st();c.n++;c.p3++;c.p1++;let x=rnd()*100,r=0;for(cons
   const p=pool(r),o=p[Math.floor(rnd()*p.length)],dup=own(o.id);if(dup)c.cl+=DUP[r];else c.own[o.id]=1;return{id:o.id,r,dup,cl:dup?DUP[r]:0}}
 const ready=()=>[0,1,2,3].every(r=>pool(r).length);
 function draw(k,rnd){const M=META.M;if(!ready()||M.dust<COST*k)return null;M.dust-=COST*k;const out=[];for(let i=0;i<k;i++)out.push(roll(rnd||Math.random));META._sv();return out}
-function buy(id){const o=L[id],c=st();if(!has(id)||o.h!=='d'||own(id)||c.cl<PRICE[o.r])return false;c.cl-=PRICE[o.r];c.own[id]=1;META._sv();return true}
+const price=o=>o.h==='y'?DYE[o.r+1]:PRICE[o.r],can=id=>{const o=L[id];return has(id)&&!own(id)&&(o.h==='d'||o.h==='y'&&own(o.b))};
+function buy(id){const o=L[id],c=st();if(!can(id)||c.cl<price(o))return false;c.cl-=price(o);c.own[id]=1;META._sv();return true}
 /* 通行證：這一季輪到哪一套 */
 const passOf=(r,s)=>{const p=all().filter(o=>o.h==='p'&&o.r===r);return p.length?p[((s|0)%p.length+p.length)%p.length]:null};
 /* 限定款：條件到了就送，永久保留 */
@@ -118,10 +122,11 @@ function sync(){const M=META.M,c=st(),got=[];const give=o=>{if(o&&!c.own[o.id]){
   const n=META.CUR.filter(q=>(M.cu[q.id]|0)>0).length;for(const o of all()){const[k,v]=o.h.split(':');if(k==='c'&&n>=+v)give(o);if(k==='f'&&M.fs&&M.fs.id&&String(M.fs.id).replace(/\d+$/,'')===v&&(M.fs.t|0)>=FT[o.r])give(o)}
   if(got.length)META._sv();return got}
 function how(id){const o=L[id],[k,v]=o.h.split(':'),M=META.M;if(k==='d')return`衣箱抽取，或用 ${PRICE[o.r]} 布料指定兌換`;
+  if(k==='y')return own(o.b)?`有原款，用 ${price(o)} 布料就能染`:`先拿到原款「${L[o.b].n}」，再用 ${price(o)} 布料染`;
   if(k==='c')return`收藏 ${v} 件奇物就送（目前 ${META.CUR.filter(q=>(M.cu[q.id]|0)>0).length} 件）`;
   if(k==='f'){const on=M.fs&&String(M.fs.id||'').replace(/\d+$/,'')===v;return`${FN[v]}限定：當次節慶集到 ${FT[o.r]} 個節慶代幣${on?`（目前 ${M.fs.t|0} 個）`:''}`}
   const now=passOf(o.r,M.sz&&M.sz.s);return now&&now.id===id?`本季星軌通行證第 ${PT[o.r]} 階（目前第 ${Math.min(50,Math.floor((M.sz.pt|0)/120))} 階）`:`星軌通行證第 ${PT[o.r]} 階獎勵，之後的季節會輪到`}
-window.COSD={L,SER,RN,RC,ODDS,P3,P1,COST,DUP,PRICE,has,all,pool,st,own,roll,draw,buy,sync,how,ready,passOf};
+window.COSD={kin,price,can,L,SER,RN,RC,ODDS,P3,P1,COST,DUP,PRICE,has,all,pool,st,own,roll,draw,buy,sync,how,ready,passOf};
 /* 傳說款的動態光效：畫在人物上面一層。x,y＝腳底中心，h＝人物高 */
 window.COSFX=(c,x,y,h,id,t)=>{const o=L[id];if(!o||!o.fx)return;const[k,a,b]=o.fx,n=h<110?7:18,f=v=>v-Math.floor(v);c.save();c.translate(x,y);
   for(let i=0;i<n;i++){const s1=f(Math.sin(i*12.99)*43758.5),s2=f(Math.sin(i*78.23)*24634.6),sp=.10+.12*s2,p=f(t*sp+s1),up=k==='ember'||k==='bubble'||k==='gold';let X=(s2-.5)*.95+Math.sin(t*1.3+i*2)*.03,Y=up?p*1.12:1.12-p*1.12,A=Math.min(1,p*5,(1-p)*4),r=h*(.008+.010*s1);
