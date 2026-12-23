@@ -1,6 +1,6 @@
 /* ===== 動漫立體人偶（四）：身體、衣褲鞋、骨架姿勢，組起來畫成一張圖（window.AV3） ===== */
 (()=>{
-const A=window.AV3_,{arr,V,M,ss,hex}=A,H=window.AVD3.H,RB=H.rb,BI={};RB.forEach((b,i)=>BI[b]=i);const D=Math.PI/180,HM=29,HI=30;
+const A=window.AV3_,{arr,V,M,ss,hex}=A,H=window.AVD3.H,RB=H.rb,BI={};RB.forEach((b,i)=>BI[b]=i);const D=Math.PI/180,HM=29,HI=30,HEADW=.78,NECKW=.9;
 /* ---------- 衣服對照（編號同舊紙娃娃）：g 用哪件模型、ns 去掉袖子、s2 袖子用副色、y 只留這個高度以上（褲長）、one 連身 ---------- */
 const TP=[{g:'tee'},{g:'tee'},{g:'tee',ns:1},{g:'long'},{g:'long'},{g:'long'},{g:'shirt'},{g:'shirt'},{g:'suit'},{g:'jack'},{g:'jack',s2:1},{g:'tee',s2:1},{g:'tee'},{g:'halt'},{g:'ruff'},{g:'over'},{g:'jack'},{g:'shirt'},{g:'long'},{g:'long'},{g:'kimo'},{g:'kimo'},{g:'jack'},{g:'shirt'},{g:'jack',ns:1},{g:'over'},{g:'long'},{g:'ruff',top:1},
   {g:'jack'},{g:'suit'},{g:'crop',ns:1},{g:'jack'},{g:'long',s2:1},{g:'shirt'},{g:'halt'},{g:'long'},{g:'long'},{g:'jack'},{g:'over'},{g:'jack',s2:1},{g:'ruff'},{g:'suit'},{g:'suit'}];
@@ -47,7 +47,7 @@ function skel(g,SH,P,floor){const R=rest(g,SH),J=R.J,Jw=R.Jw,AG=SH.arm,LG=SH.leg
   const aD=(q,k)=>{const o=SH.out*(1-ss(35,80,Math.abs(q[0])));if(o||SH.fwd){q=q.slice();q[0]+=o;q[1]+=o*(Math.abs(q[1]-q[0])>70?.4:1)}const r=armDir(q,k);if(SH.fwd&&(q[2]||0)>=8)r.f=nz(V.add(r.f,[0,0,1],SH.fwd*3.2));return r};
   const RS={};for(const s of['L','R']){const q=aD(s==='L'?P.r:P.l,1);RS[s]=ss(50,160,Math.acos(Math.max(-1,Math.min(1,-q.u[1])))/D)}
   G.lift=(RS.L+RS.R)*.5;
-  const tl=P.tl||0;set('neck',rz(ln*.8+tl*.45),pt('chest',J.neck),SH.nk,up,1+SH.nl/(J.head[1]-J.neck[1]));set('head',rz(ln*.6+tl),pt('neck',J.head));
+  const tl=P.tl||0;set('neck',rz(ln*.8+tl*.45),pt('chest',J.neck),SH.nk*NECKW,up,1+SH.nl/(J.head[1]-J.neck[1]));set('head',rz(ln*.6+tl),pt('neck',J.head));
   for(const s of['L','R']){const Q=R[s],k=Q.k,q=aD(k>0?P.r:P.l,k),u=M.mv(cR,q.u),f=M.mv(cR,q.f),raise=Math.acos(Math.max(-1,Math.min(1,-q.u[1])))/D;
     set('cl'+s,M.mm(cR,M.rot([0,0,1],k*(-5+RS[s]*30)*D)),V.add(pt('chest',Jw['cl'+s]),M.mv(cR,[k*(.010*RS[s]+AL[3]),(g==='m'?.078:.066)*RS[s],0])));
     /* 手肘彎曲軸：上臂轉向前臂；幾乎打直時用身體前方當參考，手肘就不會反折 */
@@ -75,6 +75,8 @@ function skel(g,SH,P,floor){const R=rest(g,SH),J=R.J,Jw=R.Jw,AG=SH.arm,LG=SH.leg
   {const S=g==='m'?1.02:1.0,hj=J.head,q=G.head,b=[0,hj[1]-(g==='m'?.022:.026)-1.375*S,hj[2]+.022*S],t=V.add(M.mv(q.m,b),q.t),i=HM*12;for(let k=0;k<3;k++)O.set([q.m[k*3]*S,q.m[k*3+1]*S,q.m[k*3+2]*S,t[k]],i+k*4)}
   /* 高矮：整個人放大縮小，頭只跟一點點，才會有頭身比的差別 */
   if(K!==1||SH.hd!==1){const hr=Math.pow(K,.35)*SH.hd,a=pt('head',J.head);for(let b=0;b<36;b++){const h=b===HM||b===BI.head,r=h?hr:K;for(let k=0;k<3;k++){const i=b*12+k*4;for(let c=0;c<3;c++)O[i+c]*=r;O[i+3]=h?K*a[k]+hr*(O[i+3]-a[k]):O[i+3]*K}}}
+  /* 頭的寬度收窄（原本的模型正面看起來扁）：只壓左右，臉、頭髮、帽子、耳環、捏臉圓點都跟著走 */
+  for(const b of[HM,BI.head])for(let k=0;k<3;k++)O[b*12+k*4]*=HEADW;
   return{B:O,K,pt:(b,p)=>V.mul(pt(b,(WB.test(b)&&Jw[b]&&p===J[b]?Jw[b]:p)),K),G,lift:G.lift,head:p=>[0,1,2].map(k=>{const i=HM*12+k*4;return O[i]*p[0]+O[i+1]*p[1]+O[i+2]*p[2]+O[i+3]})}}
 /* ---------- 模型快取 ---------- */
 const GC=new Map();A.reset.push(()=>{GC.clear();FC.clear();HC.clear()});

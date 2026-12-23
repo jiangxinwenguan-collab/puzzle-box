@@ -671,7 +671,7 @@ const css=`
 #avov .avh button,#avov .avpz button{min-height:36px;padding:0 12px;border-radius:999px;background:#ffffff18;box-shadow:0 0 0 1.5px #ffd98a77 inset;color:#ffe9b8;font-weight:800;font-size:13px}
 #avov .avpv{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:10px;height:clamp(170px,30vh,250px);margin:0 12px;border-radius:22px;background:radial-gradient(60% 60% at 50% 70%,#6a4ad0,#2a1f6a 70%);box-shadow:0 0 0 2px #ffd98a,0 0 0 4px #7a4a0e;overflow:hidden}
 #avov .avpv:before{content:'';position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(#3a2a8a,#241a5a);border-top:2px solid #ffd98a55}
-#avov .avpv canvas{position:relative;height:96%;width:auto;image-rendering:auto}
+#avov .avpv canvas{position:relative;flex:none;height:96%;width:auto;image-rendering:auto}
 #avov .avpz{position:absolute;left:8px;top:8px;display:flex;gap:5px;flex-wrap:wrap;z-index:2}
 #avov .avpz button{min-height:28px;padding:0 9px;font-size:11.5px}
 #avov .avpz button.on{background:#ffd166;color:#3a2a00}
