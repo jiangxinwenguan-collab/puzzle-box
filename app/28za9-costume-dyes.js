@@ -300,4 +300,14 @@ window.COS_DYE={
 297:['圓裙・湖綠','R=1c8c8c R2=0c4448 GN=b83c6c','圓裙・紫金','R=7c3ca8 R2=3c1458 GN=c8842c B=1c7c5c','花'],
 298:['雨衣・粉紅','Y=ff9cc0 Y2=d8608c B=8c5cd0','雨衣・湖水綠','Y=5cd0b8 Y2=2c9480 B=e87c3c','波'],
 299:['聖代・抹茶','PK=b8d878 MT=6ca858 WF=d8b880 CH=4c5c20','聖代・芋香','PK=c8a0e8 MT=f0c8d8 CH=5c3c8c Y=ffe0b8','心'],
-300:['日食・冰冕','GO=c8e8ff OR=5cb0f0 R=2c4cb0 G2=5c7c9c W=f4fcff','日食・翠冕','GO=d8f078 OR=5cd890 R=1c7c5c G2=6c8c3c W=f8ffe0','星']};
+300:['日食・冰冕','GO=c8e8ff OR=5cb0f0 R=2c4cb0 G2=5c7c9c W=f4fcff','日食・翠冕','GO=d8f078 OR=5cd890 R=1c7c5c G2=6c8c3c W=f8ffe0','星'],
+301:['像素・黃昏','SK_=ff9c7c N=7c2c5c N2=3c1038 GN=c89c34 G2=8c5c28','像素・冰原','SK_=b0d8f8 N=2c6ca0 N2=143c64 GN=e8f4ff G2=8cbce0 OR=5cb0e8','心'],
+302:['傭兵・紅白','Y=f4ece0 K=b82c34 R=2c5c9c','傭兵・青紫','Y=4cc0b0 K=4c2c74 R=f0a030','菱'],
+303:['婚轎・紫紅','GN=a82c68 G2=540c34 R=2c8c6c','婚轎・象牙','GN=e8dcc0 G2=c0a878 R=b83c4c CR=fff4e4','花'],
+304:['蕾絲・銀藍','OR=5c8cd0 Y=dce8fc R=2c4c94 BL=f0b0c0 B2=d07890','蕾絲・玫瑰','OR=e0608c Y=ffd0d8 R=8c2450 BL=b8d8b0 B2=6ca474','葉'],
+305:['南瓜・白月','OR=ece4d0 O2=a89c80 PU=3c5c94 P2=1c2c5c Y=8cecff','南瓜・毒綠','OR=8cc43c O2=4c7c1c PU=4c2c64 P2=28143c GN=a05cc0 G2=542c7c','星'],
+306:['翹袖・藕紫','R=8c5ca8 R2=4c2c68 LV=d8a8d0','翹袖・青碧','R=2c8478 R2=0c4840 LV=a8d8b8 GN=b8542c','雲'],
+307:['守門・黑豹','N=30303c N2=14141c R=e8b830 IC=b0b0c4','守門・綠林','N=1c7c4c N2=0c3c28 R=f08c2c IC=b8ecb0','條'],
+308:['木乃伊・暗夜','LI=8c84a0 L2=4c4460 PU=7c1c3c B=6c3cb0 TQ=c84c8c','木乃伊・青玉','LI=dcece0 L2=88a894 PU=1c6c5c B=1c7c5c TQ=7cd8a0','月'],
+309:['立體書・黃昏城','N=b8547c N2=5c2050 R=e88c3c','立體書・森林城','N=2c7460 N2=103c34 R=c88c34 GN=8cb84c','星'],
+310:['錫兵・藍衣','R=2c5cb8 R2=14306c N=b82c38 BL=e8b040','錫兵・綠衣','R=2c8454 R2=10482c N=7c2c54 BL=d85048','星']};
