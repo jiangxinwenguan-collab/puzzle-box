@@ -12,7 +12,7 @@ function lock(P,w,o={}){const h=o.h??.35,n=o.n||16,root=o.root??.55,bg=o.bulge??
   const f=[];for(let i=0;i<n-1;i++)for(let j=0;j<m;j++){const a=i*m+j,b=i*m+(j+1)%m;f.push(a,b,b+m,a,b+m,a+m)}for(let j=1;j<m-1;j++)f.push(0,j+1,j);return{p,f,t:t_,g:o.g||0}}
 /* 髮底：頭皮外一層，el(az)＝髮際線仰角 */
 function cap(el,off=.008){const na=60,ne=18,p=new Float32Array(na*ne*3),f=[],t=new Float32Array(na*ne);for(let i=0;i<na;i++){const az=360*i/na-180,e=el(az);for(let j=0;j<ne;j++){p.set(sp(az,e+(90-e)*j/(ne-1),off),(i*ne+j)*3);t[i*ne+j]=.3}}for(let i=0;i<na;i++)for(let j=0;j<ne-1;j++){const a=i*ne+j,b=((i+1)%na)*ne+j;f.push(a,b,b+1,a,b+1,a+1)}return{p,f,t,g:9}}
-const CAP=(b=-22,f=40,w=0)=>cap(a=>f+(b-f)*ss(36,80,Math.abs(a))-w*Math.cos(Math.min(90,Math.abs(a)*2.4)*D));
+const CAP=(b=-22,f=40,w=0)=>cap(a=>f+(b-f)*ss(8,86,Math.abs(a))-w*Math.cos(Math.min(90,Math.abs(a)*2.4)*D));
 /* 圓環（髮圈）、圓球（丸子頭） */
 function torus(c,ax,R,r,k=.011){ax=V.nz(ax);const a=V.nz(V.cr(ax,Math.abs(ax[1])>.9?[1,0,0]:[0,1,0])),b=V.cr(ax,a),N=24,M_=8,p=new Float32Array(N*M_*3),f=[];for(let i=0;i<N;i++)for(let j=0;j<M_;j++){const t=2*Math.PI*i/N,u=2*Math.PI*j/M_,q=R+r*Math.cos(u);for(let k2=0;k2<3;k2++)p[(i*M_+j)*3+k2]=c[k2]+(a[k2]*Math.cos(t)+b[k2]*Math.sin(t))*q+ax[k2]*k*Math.sin(u);const z=i*M_+j,e=((i+1)%N)*M_+j,g=((i+1)%N)*M_+(j+1)%M_,s=i*M_+(j+1)%M_;f.push(z,e,g,z,g,s)}return{p,f,tie:1}}
 /* 辮子：三股交錯的胖葉子 */

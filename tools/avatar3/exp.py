@@ -8,7 +8,7 @@ def put(name,a,typ,q=1,off=0,delta=1):
     if delta:r=np.diff(r,axis=0,prepend=np.zeros((1,r.shape[1]),np.int64))
     if typ=='i1':b=((r+2**7)%2**8).astype('u1').T.tobytes() if 0 else (r%256).astype('u1').T.tobytes()
     else:
-        u=(r%65536).astype(np.uint32);s=np.where(u>32767,u-65536+0,u).astype(np.int64);z=np.where(s>=0,s*2,-s*2-1).astype('<u2') # 鋸齒編碼，低位元組、高位元組分開放
+        u=(r%65536).astype(np.int64);s=np.where(u>32767,u-65536+0,u).astype(np.int64);z=np.where(s>=0,s*2,-s*2-1).astype('<u2') # 鋸齒編碼，低位元組、高位元組分開放
         u=z.T.astype('<u2').tobytes();b=u[0::2]+u[1::2]
     H['arr'][name]=[len(BLOB),r.shape[0],r.shape[1],1 if typ=='i1' else 2,q,off,delta];BLOB.extend(b)
 RB=['hip','spine','chest','neck','head']+[b+s for s in('L','R') for b in('cl','ua','ub','la','lb','ha','f1','f2','th','ul','ll','ft')]
@@ -82,7 +82,7 @@ garment('t_tee','male_casualsuit04',tshirt((231,657),(916,920)),(0,5),part='top'
 garment('t_long','male_casualsuit02',tshirt((1202,1863),(0,4)),(0,5),part='top')
 garment('t_shirt','male_casualsuit03',lambda k,c,p:4 if k in(1825,1829) else 1 if k in(0,105) else 5 if k in(632,641,650,659) else 0,(0,1,5),part='top')
 garment('t_jack','male_casualsuit05',lambda k,c,p:4 if k in(2823,2827) else 1 if k>=2413 else 5 if k in(384,1392) else 2 if k in(308,360,418,898,1320,1368,1426,1898) else 0,(0,1,2,5),part='top')
-garment('t_suit','male_elegantsuit01',lambda k,c,p:4 if k in(0,720) else (2 if k==1693 and abs(p[0])<.30-.05*0 and c.mean()<175 else 1) if k in(1693,2242,7822,7832,8035,8039) else 3 if 7400<k else 5 if k in(4879,4883,5857,5861) else 0,(0,1,2,3,5),part='top')
+garment('t_suit','male_elegantsuit01',lambda k,c,p:4 if k in(0,720) else (2 if k==1693 and abs(p[0])<.34-.05*max(0,p[1]-3.5) and (abs(p[0])<.2 or c.mean()<175) else 1) if k in(1693,2242,7822,7832,8035,8039) else 3 if 7400<k else 5 if k in(4879,4883,5857,5861) else 0,(0,1,2,3,5),part='top')
 garment('t_over','male_worksuit01',lambda k,c,p:1 if k==0 else 3 if k in(1439,3637,3995,4052,4109,1275) else 0,(0,1,3))
 garment('t_crop','female_sportsuit01',tshirt((147,517),(973,977)),(0,5),part='top')
 garment('t_kimo','mindfront_kimono',lambda k,c,p:1 if k in(0,236,1012) else 2 if k==2289 else 5 if k in(8,978) else 0,(0,1,2,5))
