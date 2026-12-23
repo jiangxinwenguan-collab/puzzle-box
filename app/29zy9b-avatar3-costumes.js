@@ -42,12 +42,12 @@ const sx_=J=>J.uaL[0]*.80;
 /* ---------- 各套：cos/編號-名字.js，用到才抓；檔案內容是一個物件 ({n,leg,...,build(g){...}})，可以直接用下面 KIT 的所有東西 ---------- */
 const CS=[null],KIT={A,V,M,ss,L,Tex,P,circ,poly,curl,flower,leaf,leafP,cloud,cloudP:L.cloudP,acanth,starP,hull,sheet,folds,knife,skirt,band,bodice,sleeve,mantle,ribbon,smooth2:L.smooth2,one,SK,rnd,mixc,mix,cl,Z,Bag,sd,onH,D,TAU,G,GL,SV,W_,HW,TH,torso,armX,armCut,two,S_,stand,Kit,flat,tassel,hairFlower,strand,torus,part,tx,plain,rgb1,tint,both,poly2,goldBand,sx_};
 const FL=window.COS_FILES||{},WAIT={},ON=[];
-const add=(id,src)=>{CS[id]=new Function(...Object.keys(KIT),'return '+src.replace(/\s+$/,'').replace(/^(?:\s*\/\*[\s\S]*?\*\/)+\s*/,'')+'\n//# sourceURL=cos'+id+'.js')(...Object.values(KIT))};
+const SRC={},DY=window.COS_DYE||{},add=(id,src,X)=>{if(!X)SRC[id]=src;const K=X?Object.assign({},KIT,X):KIT;CS[id]=new Function(...Object.keys(K),'return '+src.replace(/\s+$/,'').replace(/^(?:\s*\/\*[\s\S]*?\*\/)+\s*/,'')+'\n//# sourceURL=cos'+id+'.js')(...Object.values(K))};
 /* 有這套就回 true；還沒抓就開始抓，抓好通知畫面重畫。離線時由 sw.js 的快取供應 */
-function need(id){if(!id)return true;if(CS[id])return true;const f=FL[id];if(!f)return false;if(f.src){add(id,f.src);return true}
+function need(id){if(!id)return true;if(CS[id])return true;/* 編號 1000 以上＝原款換色：先要有原款的檔，再換色組一次 */if(id>1000){const b=id%1000,k=id/1000|0,d=DY[b];if(!d||!need(b))return false;add(id,...A.costume.dyed(SRC[b],d[k*2-1],k===2?d[4]:''));return true}const f=FL[id];if(!f)return false;if(f.src){add(id,f.src);return true}
   if(!WAIT[id])WAIT[id]=fetch(f[0]+'?h='+f[1]).then(r=>{if(!r.ok)throw Error(f[0]);return r.text()}).then(s=>{add(id,s);ON.forEach(q=>q(id))}).catch(e=>{setTimeout(()=>{delete WAIT[id]},4000);console.warn('cos',e)});return false}
-const load=id=>need(id)?Promise.resolve(true):(WAIT[id]||Promise.resolve()).then(()=>!!CS[id]);
-A.costume={CS,Kit,KIT,need,load,add,has:id=>!!FL[id],on:f=>ON.push(f)};
+const load=id=>need(id)?Promise.resolve(true):(WAIT[id%1000]||Promise.resolve()).then(()=>need(id));
+A.costume={CS,Kit,KIT,need,load,add,has:id=>!!FL[id%1000],on:f=>ON.push(f)};
 const m2=(g,a,b)=>g==='m'?a:b;
 /* ---------- 組一個穿整套華服的人 ---------- */
 const CC=new Map();A.reset.push(()=>CC.clear());

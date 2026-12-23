@@ -1,0 +1,17 @@
+/* ===== 207 啦啦彩球｜職業・運動啦啦隊，普通 ===== 背心上衣配長袖打底、過膝百褶裙、運動褲襪與彩球。隊徽自創（星）。 */
+({n:'啦啦彩球',st:1.1,ds:.9,out:6,sh:'snea',shc:'#fbfbff',base:{er:0},build(g){const c=tl(g),{ny,hy,m,H,J,O,BI}=c,R='#e03c4c',W='#fffdf8',Y='#ffcc3c',N1='#2c3c78';
+  const cc=q=>{let a=0;q.forEach((p,i)=>{const n=q[(i+1)%q.length];a+=p[0]*n[1]-n[0]*p[1]});return a>0?q:q.slice().reverse()},pf=(q,t)=>Z.puff(cc(q),t),ex=(q,t)=>Z.ext(cc(q),t);
+  pants(c,{shape:'b_legg',col:W});hose(c,(()=>{const T=new Tex(512,1024,W,.3);for(let i=0;i<12;i++)T.rect(i*43,170,5,854,'#e4e4ec',{h:.45});T.rect(0,40,512,40,R,{h:.55});T.rect(0,104,512,40,N1,{h:.55});return tx(T,.3,.006)})(),{a0:-.05,a1:.74,fat:.006,cuff:.05});
+  top(c,{id:'che',col:W,sheen:.4,hem:hy+.02});
+  /* 百褶裙：褶內換色 */
+  if(1){const T=new Tex(4096,1024,R,.5),n=24,z=4096/n;for(let i=0;i<n;i++){T.rect(i*z,0,z*.80,1024,R);T.rect(i*z+z*.80,0,z*.2,1024,W,{h:.46})}for(const[y,h,k]of[[830,36,W],[890,36,N1],[950,36,W]])T.rect(0,y,4096,h,k,{h:.54});O.push(part(skirt(g,{y0:hy+.12,y1:-.45,a0:0,a1:360,off:.016,hem:[.39,.37],pw:.68,nu:241,nv:24,leg:.85,fold:th=>knife(th,n),am:.024}),tx(T,.5,.004,{hipx:1,lin:rgb1(W)})))}
+  /* 背心：V 領、斜線、星 */
+  {const nu=121,nv=26,T=new Tex(4096,1536,R,.5);for(const s of[-1,1])for(const[o,w,k]of[[0,64,W],[96,64,N1],[190,40,W]]){T.fill(P(`M${2048+s*1024} ${200+o}L2048 ${900+o}V${900+o+w}L${2048+s*1024} ${200+o+w}Z`),k,{h:.55});T.fill(P(`M${2048+s*1024} ${200+o}L${2048+s*2048} ${900+o}V${900+o+w}L${2048+s*1024} ${200+o+w}Z`),k,{h:.55})}T.at(2048,560,0,1,t=>{t.fill(starP(210,.46,5),N1,{h:.6});t.fill(starP(180,.46,5),Y,{h:.66})});for(const x of[0,4096])T.at(x,560,0,1,t=>t.fill(starP(150,.46,5),Y,{h:.66}));T.rect(0,1440,4096,96,W,{h:.56});T.rect(0,1470,4096,30,N1,{h:.6});O.push(part(bodice(g,th=>{const f=Math.max(0,Math.cos(th*D));return ny-.034-.115*f**5},()=>hy+.09,v=>.020+.004*v,{nu,nv}),tx(T,.6,.006,{lin:rgb1(W)})));O.push(edge(O[O.length-1],rowIx(nu,nv,0),.0060,W,{nv:7,sheen:.4}));const yk=O.wear[1];}
+  for(const s of[1,-1])armB(c,.045,.085,m?.080:.068,N1,{side:s,sheen:.4});
+  sleeveT(c,{W:1024,H:512,col:W,sheen:.4,t1:.95,r:t=>(m?.070:.058)-.014*t,wob:.003,lin:W,paint:(T,w,h)=>{T.rect(w*.42,0,46,h,R,{h:.55});T.rect(w*.49,0,46,h,N1,{h:.55});T.rect(w*.93,0,w*.07,h,R,{h:.6})}});
+  /* 彩球 */
+  for(const s of[1,-1]){const k=new Kit(),h=s>0?J.haL:J.haR,ct=[h[0]+s*.030,h[1]-.100,h[2]+.030],r=rnd(5);k.c.add(Z.ball(ct,[.085,.085,.085],18),R);for(let i=0;i<190;i++){const y=1-(i+.5)/190*2,q=Math.sqrt(1-y*y),a=i*137.5*D,d=[Math.cos(a)*q,y,Math.sin(a)*q],L=.125+.035*r(),e=V.add(ct,d,L);e[1]-=.020*r();const u=V.nz(V.cr(d,[.3,.5,.8]));k.c.add(Z.tube([V.add(ct,d,.06),V.add(V.add(ct,d,L*.75),u,.010*(r()-.5)),V.add(e,u,.030*(r()-.5))],.0062,{n:6,k:5}),[R,W,R,Y,R,W][i%6])}O.push(...k.out(s>0?BI.haL:BI.haR))}
+  {const k=new Kit(),p=H.at(.080,ny-.115,.030);O.push(...k.out(BI.chest))}
+  /* 大髮帶蝴蝶結 */
+  O.head=g=>{const k=new Kit();for(let i=0;i<=26;i++)k.c.add(Z.ball(onH(mix(-104,104,i/26),58,.020)[1],[.0135,.0100,.0165],8),R);const[mt,p]=onH(-24,68,.052);k.at(Z.mm(mt,Z.rz(12)),p,q=>{for(const e of[-1,1]){q.c.add(pf([[0,.010],[e*.045,.050],[e*.092,.044],[e*.098,-.012],[e*.050,-.022],[0,-.010]],.030),R);q.c.add(Z.mv(pf([[e*.052,.036],[e*.080,.036],[e*.084,-.004],[e*.054,-.010]],.032),M.I,[0,0,.002]),W);q.c.add(Z.mv(pf([[-.013,0],[.013,0],[.026,-.120],[0,-.104],[-.026,-.120]],.007),Z.rz(e*26),[0,-.004,-.004]),e>0?R:N1)}q.c.add(Z.ball([0,0,.012],[.020,.020,.017],14),N1);q.c.add(Z.mv(ex(Z.star(.014,.46,5),.006),M.I,[0,0,.030]),Y)});return hats([],k)};
+  return O}})
