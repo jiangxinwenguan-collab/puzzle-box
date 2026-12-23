@@ -214,9 +214,9 @@ const light={id:'light',name:'折光',color:'#ffcf8a',desc:'點鏡子讓它轉�
     const svg=el.firstChild,q=s=>svg.querySelector(s);
     ui.tip(['點一下鏡子，它會轉向。讓光照到所有寶石就過關。','灰色的鏡子是固定的，不能轉。','','有些鏡子是用來混淆你的，不一定要用到。','黑色方塊會擋住光線。'][n]||'');
     function turn(i,dir){const c=cells[i];c.rot+=dir;q('#c'+i+' .r').style.transform=`rotate(${-45+90*c.rot}deg)`}
-    let was=new Set(),same=-1,spin=0;
+    let was=new Set(),same=-1,spin=0;const X3=LITE.mount(el,svg,L,cells,ori);
     function update(){
-      const {segs,lit}=lTrace(L,ori),p=segs.map(s=>'M'+s.map(v=>v.join(' ')).join('L')).join('');
+      const {segs,lit}=lTrace(L,ori),p=(X3&&X3.set(segs,lit),segs.map(s=>'M'+s.map(v=>v.join(' ')).join('L')).join(''));
       q('.glow').setAttribute('d',p);q('.core').setAttribute('d',p);
       cells.forEach((c,i)=>{if(c.t==='G')q('#c'+i).classList.toggle('lit',lit.has(i))});
       let k=0;lit.forEach(i=>{if(!was.has(i))JOY.sparkEl(q('#c'+i),'#ffcf8a',k++)});was=lit;
@@ -234,7 +234,7 @@ const light={id:'light',name:'折光',color:'#ffcf8a',desc:'點鏡子讓它轉�
       if(c.fixed){beep(140,0.06,'sine',0.05);return}
       turn(i,1);hist.push(i);moves++;beep(520+Math.random()*80);
       spin=i===same?spin+1:1;same=i;
-      if(spin===8&&!svg.classList.contains('rainbow')){svg.classList.add('rainbow');JOY.bonus('彩虹光');JOY.pop('鏡子轉暈了！','#b388ff','光線變成彩虹色')}
+      if(spin===8&&!svg.classList.contains('rainbow')){svg.classList.add('rainbow');X3&&X3.rainbow();JOY.bonus('彩虹光');JOY.pop('鏡子轉暈了！','#b388ff','光線變成彩虹色')}
       update();
     });
     update();
@@ -244,10 +244,10 @@ const light={id:'light',name:'折光',color:'#ffcf8a',desc:'點鏡子讓它轉�
         if(won)return;
         const i=cells.findIndex(c=>c.t==='M'&&c.path&&!c.fixed&&ori(c)!==c.sol);
         if(i<0)return;
-        hints++;turn(i,1);cells[i].fixed=true;q('#c'+i).classList.add('fixed','hint');beep(660,0.12);update();
+        hints++;turn(i,1);cells[i].fixed=cells[i].hint=true;q('#c'+i).classList.add('fixed','hint');beep(660,0.12);update();
       },
       gift(){if(won||anims)return'';const i=cells.findIndex(c=>c.t==='M'&&c.path&&!c.fixed&&ori(c)!==c.sol);if(i<0)return'';
-        turn(i,1);cells[i].fixed=true;q('#c'+i).classList.add('fixed','hint');update();return'魔法修好一面鏡子'}};
+        turn(i,1);cells[i].fixed=cells[i].hint=true;q('#c'+i).classList.add('fixed','hint');update();return'魔法修好一面鏡子'},destroy(){X3&&X3.destroy()}};
   }};
 
 /* ========== 遊戲：方塊填滿 ========== */
@@ -429,6 +429,7 @@ const water={id:'water',name:'倒水分色',color:'#ff9fd2',desc:'點一管再�
     const HID=new Set();if(n>=10){const rh=rng(n*61+5),p=n<60?Math.min(.75,.35+(n-10)*.01):lvU(n,.76,.95);t.forEach((x,i)=>x.forEach((_,s)=>{if(s<x.length-1&&rh()<p)HID.add(i+','+s)}))}
     let cork=n>=20?t.length:-1;if(cork>=0)t.push([]);
     el.innerHTML='<div class="tubes"></div>';const box=el.firstChild;
+    const X3=TUB.on();let dead=false,bk=null,T3=0,K3=1;/* 試管多的關卡自動縮小排好，不會被切掉 */const fit3=()=>{const W=el.clientWidth-8,H=el.clientHeight-8,m=t.length;if(W<50||H<50)return;let bk=0,bw=0;for(let q=5;q<9;q++){const w=q*54+(q-1)*15+16,rw=Math.ceil(m/q),h=rw*162+(rw-1)*40+50,k=Math.min(1,W/w,H/h);if(k>bk+.001){bk=k;bw=w}}K3=bk;const s=`width:${bw}px;max-width:none;flex:none;transform:scale(${bk.toFixed(4)})`;if(box._s!==s){box._s=s;box.style.width=bw+'px';box.style.maxWidth='none';box.style.flex='none';box.style.transform=`scale(${bk.toFixed(4)})`}};const fullT=new Map();if(X3){TUB.css();box.classList.add('x3');bk=TUB.back(el,box)}
     const isFull=x=>x.length===CAP&&x.every(c=>c===x[0]);let fullN=0,lastFull=-9,plan=null;
     function cheer(){const f=t.filter(isFull).length;if(f>fullN&&!won){t.forEach((x,i)=>{if(isFull(x))JOY.sparkEl(box.children[i],map(x[0]),2)});
         if(moves-lastFull<=3&&lastFull>0)JOY.pop('連續完成！','#ff9fd2');lastFull=moves;
@@ -437,17 +438,18 @@ const water={id:'water',name:'倒水分色',color:'#ff9fd2',desc:'點一管再�
       t.forEach((x,i)=>{if(x.length)HID.delete(i+','+(x.length-1))});
       box.style.setProperty('--th',t.length>12?'25px':t.length>9?'29px':'34px');
       box.innerHTML=t.map((x,i)=>`<button class="tube${i===sel?' sel':''}${i===cork?' cork':''}${x.length===CAP&&x.every(c=>c===x[0])?' full':''}" data-i="${i}" aria-label="試管 ${i+1}"><canvas></canvas></button>`).join('');
-      paintAll();ui.moves(moves);
+      if(X3)fit3();paintAll();ui.moves(moves);
     }
     let anims=0,pendWin=false;const vis=new Map(),Q=[];
     /* ===== 真實液體：玻璃試管固定不變形，液體用畫布畫，液面永遠對齊重力 ===== */
     const TW=54,TH=162,TUNIT=(()=>{const A=wArea(wPoly(TW,TH),0,1,-1e4);return A/4.6})();
     const TPOLY=wPoly(TW,TH);
     const hidC='#2b3652';
-    const segsOf=(x,i)=>{const o=[];x.forEach((c,s)=>{const col=HID.has(i+','+s)?hidC:map(c);if(o.length&&o[o.length-1].c===col)o[o.length-1].a++;else o.push({c:col,a:1})});return o};
-    function trunc(sg,V){const o=[];let r=V;for(const q of sg){if(r<=1e-4)break;const a=Math.min(q.a,r);o.push({c:q.c,a});r-=a}return o}
-    function addTop(sg,c,a){const o=sg.map(q=>({c:q.c,a:q.a}));if(a<=1e-4)return o;if(o.length&&o[o.length-1].c===c)o[o.length-1].a+=a;else o.push({c,a});return o}
-    function paint(cv,sg,psi,amp,ph){
+    const segsOf=(x,i)=>{const o=[];x.forEach((c,s)=>{const col=HID.has(i+','+s)?hidC:map(c);if(o.length&&o[o.length-1].c===col)o[o.length-1].a++;else o.push({c:col,a:1,h:col===hidC})});return o};
+    function trunc(sg,V){const o=[];let r=V;for(const q of sg){if(r<=1e-4)break;const a=Math.min(q.a,r);o.push({c:q.c,a,h:q.h});r-=a}return o}
+    function addTop(sg,c,a){const o=sg.map(q=>({c:q.c,a:q.a,h:q.h}));if(a<=1e-4)return o;if(o.length&&o[o.length-1].c===c)o[o.length-1].a+=a;else o.push({c,a});return o}
+    function paint(cv,sg,psi,amp,ph,i){
+      if(X3){const busy=vis.has(i)||Q.some(o=>o.i===i||o.j===i),f=!busy&&isFull(t[i]||[]);if(!f)fullT.delete(i);else if(!fullT.has(i))fullT.set(i,T3);TUB.paint(cv,sg,psi,amp,ph,{i,t:T3,sel:i===sel,cork:i===cork,full:f?Math.min(1,.02+(T3-fullT.get(i))*3):0},TPOLY,wArea,TUNIT,wv);return}
       const dpr=Math.min(2,window.devicePixelRatio||1);
       if(cv.width!==TW*dpr){cv.width=TW*dpr;cv.height=TH*dpr;cv.style.width=TW+'px';cv.style.height=TH+'px'}
       const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,TW,TH);
@@ -482,8 +484,10 @@ const water={id:'water',name:'倒水分色',color:'#ff9fd2',desc:'點一管再�
     function wv(x,A,ph){return A?A*Math.sin(x*.18+ph)+A*.4*Math.sin(x*.41-ph*1.7):0}
     function paintAll(){[...box.children].forEach((b,i)=>{const cv=b.querySelector('canvas');if(!cv)return;
       const v=vis.get(i);
-      if(v){paint(cv,v.sg,v.psi,v.amp,v.ph);b.style.transition='none';b.style.zIndex=v.z||'';b.style.transformOrigin='50% 0';if(v.tf)b.style.transform=v.tf}
-      else{const m=Q.find(o=>o.i===i||o.j===i);paint(cv,m?(m.i===i?m.sg1:m.sg2):segsOf(t[i],i),0,0,0)}})}
+      if(v){paint(cv,v.sg,v.psi,v.amp,v.ph,i);b.style.transition='none';b.style.zIndex=v.z||'';b.style.transformOrigin='50% 0';if(v.tf)b.style.transform=v.tf}
+      else{const m=Q.find(o=>o.i===i||o.j===i);paint(cv,m?(m.i===i?m.sg1:m.sg2):segsOf(t[i],i),0,0,0,i)}});if(bk)bk.sync()}
+    /* 沒在倒水時，氣泡和完成的光澤也要動：每格輪流重畫幾管 */
+    if(X3){let k=0,l0=0;const idle=n=>{if(dead||!box.isConnected)return;requestAnimationFrame(idle);T3+=Math.min(.05,(n-l0)/1000||0);l0=n;SOLID.warm(4);const c=box.children.length;for(let z=0;z<3&&z<c;z++){k=(k+1)%c;if(vis.has(k)&&anims)continue;const cv=box.children[k].querySelector('canvas'),m=Q.find(o=>o.i===k||o.j===k);if(cv)paint(cv,m?(m.i===k?m.sg1:m.sg2):segsOf(t[k],k),0,0,0,k)}if(!anims)fit3();bk.sync()};requestAnimationFrame(idle)}
     // 倒水動畫：可以同時多組進行。邏輯狀態一點完就更新，動畫只是畫面；碰到還在動畫中的試管就排隊
     function pump(){
       for(let q=0;q<Q.length;q++){
@@ -508,7 +512,7 @@ const water={id:'water',name:'倒水分色',color:'#ff9fd2',desc:'點一管再�
       const sel0=B1().classList.contains('sel');
       B1().classList.remove('sel');B1().style.transition='none';
       vis.set(i,{sg:sg1,psi:0,amp:0,ph:0,z:50});vis.set(j,{sg:sg2,psi:0,amp:0,ph:0});
-      const r1=B1().getBoundingClientRect(),r2=B2().getBoundingClientRect();
+      const rc=b=>{const r=b.getBoundingClientRect();return{left:r.left/K3,top:r.top/K3,width:r.width/K3}},r1=rc(B1()),r2=rc(B2());
       const ox=r1.left+r1.width/2,oy=r1.top+(sel0?16:0);
       const side=(r2.left+r2.width/2)>=ox?1:-1,lx=side*(TW/2-5),ly=3;
       const tx=r2.left+r2.width/2,ty=r2.top-34;
@@ -521,7 +525,7 @@ const water={id:'water',name:'倒水分色',color:'#ff9fd2',desc:'點一管再�
       const tP=210+110*amt,hold=60,ret=170,tot=tP+hold+ret;
       const ov=document.createElement('canvas');ov.width=innerWidth;ov.height=innerHeight;
       ov.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:60';document.body.appendChild(ov);
-      const og=ov.getContext('2d');
+      const og=ov.getContext('2d'),fx3=X3?SOLID.fx():null;if(X3){ov.width=innerWidth*2;ov.height=innerHeight*2;og.scale(2*K3,2*K3)}
       let t0=0,last=0,V=V0,phi=0,phv=0,thPrev=0,wPrev=0,rip=0,flowS=0;
       function frame(now){
         if(!t0){t0=now;last=now}
@@ -543,20 +547,22 @@ const water={id:'water',name:'倒水分色',color:'#ff9fd2',desc:'點一管再�
         v1.sg=trunc(sg1,V);v1.psi=r+phi;v1.amp=Math.min(1.6,Math.abs(phv)*1.2);v1.ph=tt*.012;v1.tf=tf;
         v2.sg=addTop(sg2,col,poured);v2.amp=rip;v2.ph=tt*.02;
         const b1=B1(),b2=B2();
-        if(b1){b1.classList.remove('sel');b1.style.transition='none';b1.style.zIndex=50;b1.style.transformOrigin='50% 0';b1.style.transform=tf;const c=b1.querySelector('canvas');if(c)paint(c,v1.sg,v1.psi,v1.amp,v1.ph)}
-        if(b2){const c=b2.querySelector('canvas');if(c)paint(c,v2.sg,0,v2.amp,v2.ph)}
+        if(b1){b1.classList.remove('sel');b1.style.transition='none';b1.style.zIndex=50;b1.style.transformOrigin='50% 0';b1.style.transform=tf;const c=b1.querySelector('canvas');if(c)paint(c,v1.sg,v1.psi,v1.amp,v1.ph,i)}
+        if(b2){const c=b2.querySelector('canvas');if(c)paint(c,v2.sg,0,v2.amp,v2.ph,j)}
         og.clearRect(0,0,ov.width,ov.height);
         if(flowS>.05&&tt<tP+60){
           const lipX=ox+Tx+rx,lipY=oy+Ty+ry;
           let sS=0;{let lo=-TH,hi=TH;const v=V2+poured;for(let k=0;k<20;k++){const mm=(lo+hi)/2;if(wArea(TPOLY,0,1,mm)/TUNIT>v)lo=mm;else hi=mm}sS=lo}
           const sy=r2.top+TH/2+sS,wd=2.5+Math.min(4.5,flowS*2);
+          if(X3)TUB.pour(og,lipX,lipY,tx,sy,wd,col,side,tt/1000,fx3,dt);else{
           og.fillStyle=col;og.globalAlpha=.92;
           og.beginPath();og.moveTo(lipX-wd/2,lipY);og.quadraticCurveTo(lipX-wd/2+side*4,(lipY+sy)/2,tx-wd/2,sy);og.lineTo(tx+wd/2,sy);og.quadraticCurveTo(lipX+wd/2+side*4,(lipY+sy)/2,lipX+wd/2,lipY);og.closePath();og.fill();
           og.globalAlpha=.5;og.fillStyle='#fff';og.fillRect(tx-wd/4,Math.min(lipY+6,sy-4),wd/4,Math.max(0,sy-lipY-12));
           og.globalAlpha=.8;og.fillStyle=col;
           for(let q=0;q<5;q++){const a=(tt*.01+q*1.3)%3,px=tx+(q%2?1:-1)*(3+a*5),py=sy-a*6+a*a*3;og.beginPath();og.arc(px,py,1.6,0,7);og.fill()}
-          og.globalAlpha=1;
+          og.globalAlpha=1}
         }
+        if(fx3)fx3.draw(og,dt);
         if(tt<tot)requestAnimationFrame(frame);else{ov.remove();endAnim(m)}
       }
       beep(300,.5,'sine',.04);
@@ -584,7 +590,7 @@ const water={id:'water',name:'倒水分色',color:'#ff9fd2',desc:'點一管再�
       let b=e.target.closest('.tube');
       // 試管被拿去倒水移開時，點它原本的位置也算點到那一管（用版面位置判斷，不受動畫位移影響）
       if(!b&&e.target===box||b&&b.style.transform){const px=e.clientX,py=e.clientY;
-        const hit=[...box.children].find(c=>{const P=c.offsetParent.getBoundingClientRect(),L=P.left+c.offsetLeft+c.offsetParent.clientLeft-c.offsetParent.scrollLeft,T=P.top+c.offsetTop+c.offsetParent.clientTop-c.offsetParent.scrollTop;return px>=L&&px<=L+c.offsetWidth&&py>=T&&py<=T+c.offsetHeight});if(hit)b=hit}
+        const hit=[...box.children].find(c=>{const P=c.offsetParent.getBoundingClientRect(),L=P.left+c.offsetLeft*K3+c.offsetParent.clientLeft-c.offsetParent.scrollLeft,T=P.top+c.offsetTop*K3+c.offsetParent.clientTop-c.offsetParent.scrollTop;return px>=L&&px<=L+c.offsetWidth*K3&&py>=T&&py<=T+c.offsetHeight*K3});if(hit)b=hit}
       if(!b||won||wDone(t))return;const i=+b.dataset.i;
       if(i===cork){beep(160,0.06,'sine',0.05);ui.tip('軟木塞封住了：先完成任何一管，瓶塞就會彈開。');return}
       if(sel<0){if(t[i].length){sel=i;beep(500)}}
@@ -601,6 +607,6 @@ const water={id:'water',name:'倒水分色',color:'#ff9fd2',desc:'點一管再�
       hint(){if(won||anims)return;const s=plan&&plan.k===JSON.stringify(t)&&plan.m.length?plan.m:wSolve(cork>=0?t.filter((_,i)=>i!==cork):t,30000);
         if(!s||!s.length){ui.tip('這樣已經解不開了，先按「復原」往回走幾步。');return}
         hints++;const mv=s[0];plan={m:s.slice(1),k:JSON.stringify(wApply(t,mv))};move(mv[0],mv[1],mv[2]);beep(660,0.12)},
-      gift(){if(won||anims)return'';if(cork>=0){t=[...t.slice(0,cork),[],...t.slice(cork)];hist=hist.map(h=>[...h.slice(0,cork),[],...h.slice(cork)]);cork++}else{t=[...t,[]];hist=hist.map(h=>[...h,[]])}sel=-1;draw();ui.tip('');return'多一根空試管'}};
+      gift(){if(won||anims)return'';if(cork>=0){t=[...t.slice(0,cork),[],...t.slice(cork)];hist=hist.map(h=>[...h.slice(0,cork),[],...h.slice(cork)]);cork++}else{t=[...t,[]];hist=hist.map(h=>[...h,[]])}sel=-1;draw();ui.tip('');return'多一根空試管'},destroy(){dead=true}};
   }};
 
