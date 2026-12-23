@@ -12,7 +12,8 @@ function arena(el,h){
   const cv=el.firstChild,ctx=cv.getContext('2d'),W=400,H=640;let sc=1,raf=0,last=0,alive=true;
   /* v31：畫面比 400x640 高時，多出來的高度補在上方（背景延伸），不再留下一條空白 */
   let ext=0;const fit=()=>{const r=el.getBoundingClientRect(),d=QG.dpr();sc=Math.max(0.1,Math.min(r.width/W,r.height/H));ext=arenaH(el)-H;cv.style.width=W*sc+'px';cv.style.height=(H+ext)*sc+'px';cv.width=Math.round(W*sc*d);cv.height=Math.round((H+ext)*sc*d);ctx.setTransform(sc*d,0,0,sc*d,0,h.tall?0:ext*sc*d)};
-  fit();const ro=new ResizeObserver(fit);ro.observe(el);
+  const show=()=>{const y0=h.tall?0:-ext;ctx.clearRect(0,y0,W,H+ext);if(ext){ctx.fillStyle='#0b1324';ctx.fillRect(0,y0,W,H+ext)}BGY=y0;BGH=H+ext;h.draw(ctx);BGY=0;BGH=640};
+  /* 大小變了畫布會被清空，馬上補畫一次，才不會閃一下黑 */fit();const ro=new ResizeObserver(()=>{fit();if(last&&alive)show()});ro.observe(el);
   const P=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/sc,(e.clientY-r.top)/sc-(h.tall?0:ext)]};
   const A={W,get H(){return h.tall?H+ext:H},ptr:{down:false,x:0,y:0,sx:0,sy:0},t:0,done:false,
     stop(){alive=false;cancelAnimationFrame(raf);ro.disconnect()}};
@@ -20,7 +21,7 @@ function arena(el,h){
   cv.addEventListener('pointermove',e=>{const [x,y]=P(e);const px=A.ptr.x,py=A.ptr.y;A.ptr.x=x;A.ptr.y=y;A.ptr.down&&h.move&&h.move(x,y,x-px,y-py)});
   const u=e=>{if(!A.ptr.down)return;A.ptr.down=false;const [x,y]=P(e);h.up&&h.up(x,y,x-A.ptr.sx,y-A.ptr.sy)};
   cv.addEventListener('pointerup',u);cv.addEventListener('pointercancel',u);
-  const tick=ts=>{if(!alive)return;if(!A.done&&!PAUSED)QG.tick(ts,fit);const dt=Math.min(0.04,(ts-(last||ts))/1000);last=ts;if(!A.done&&!PAUSED){A.t+=dt;h.update(dt)}else if((A.idle=(A.idle||0)+dt)>1.2&&OVON()){raf=requestAnimationFrame(tick);return}const y0=h.tall?0:-ext;ctx.clearRect(0,y0,W,H+ext);if(ext){ctx.fillStyle='#0b1324';ctx.fillRect(0,y0,W,H+ext)}BGY=y0;BGH=H+ext;h.draw(ctx);BGY=0;BGH=640;PX.step(ctx,dt);raf=requestAnimationFrame(tick)};
+  const tick=ts=>{if(!alive)return;if(!A.done&&!PAUSED)QG.tick(ts,fit);const dt=Math.min(0.04,(ts-(last||ts))/1000);last=ts;if(!A.done&&!PAUSED){A.t+=dt;h.update(dt)}else if((A.idle=(A.idle||0)+dt)>1.2&&OVON()){raf=requestAnimationFrame(tick);return}show();PX.step(ctx,dt);raf=requestAnimationFrame(tick)};
   raf=requestAnimationFrame(tick);
   A.end=(ui,ok,stars,text,title)=>{if(A.done)return;A.done=true;if(ok){[660,880,1175].forEach((f,k)=>beep(f,0.18,'sine',0.07,k*0.09));ui.win(stars,text)}else ui.lose(title||'失敗了',text)};
   return A;

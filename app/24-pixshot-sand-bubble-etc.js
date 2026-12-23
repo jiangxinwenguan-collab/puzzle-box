@@ -121,7 +121,7 @@ const bubble={id:'bubble',wing:'alchemy',cat:'act',name:'泡泡煉晶',color:'#4
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#0e1636"/><g stroke="#0a1322" stroke-width="2"><circle cx="20" cy="18" r="7" fill="#ff6f91"/><circle cx="34" cy="18" r="7" fill="#ff6f91"/><circle cx="48" cy="18" r="7" fill="#4cc9f0"/><circle cx="27" cy="30" r="7" fill="#ffd166"/><circle cx="41" cy="30" r="7" fill="#4cc9f0"/><circle cx="56" cy="18" r="0"/><circle cx="38" cy="58" r="7" fill="#4cc9f0"/></g><path d="M38 50L42 38" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/>',
   start(n,el,ui){
     const R=19,COLS=10,TOP=60,RH=R*1.732,DL=530,K=n<8?3:n<30?4:n<90?5:6,ROWS=Math.min(10,4+Math.floor(n/22)),MISS=n<20?7:n<80?6:5,r=rng(n*2711+3),SX=200,SY=590;
-    let par=0,grid=[],ended=false,shot=null,cur,nx,aim=null,miss=0,shots=0,falling=[],pops=[],bombNext=false,total=0;
+    let par=0,grid=[],ended=false,shot=null,cur,nx,ga=-Math.PI/2,aim=null,miss=0,shots=0,falling=[],pops=[],bombNext=false,total=0,ft3=0,kick=0;const X3=SOLID.on(),fx3=X3?SOLID.fx():null;
     const cols=rw=>(rw+par)%2?COLS-1:COLS,px=(rw,c)=>5+R+c*2*R+((rw+par)%2?R:0),py=rw=>TOP+R+rw*RH;
     for(let y=0;y<ROWS;y++){grid.push(new Array(COLS).fill(-1));for(let c=0;c<cols(y);c++){grid[y][c]=r()<.55&&c>0&&grid[y][c-1]>=0?grid[y][c-1]:Math.floor(r()*K);total++}}
     const present=()=>{const s=new Set();grid.forEach(rw=>rw.forEach(v=>{if(v>=0)s.add(v)}));return[...s]};
@@ -143,9 +143,9 @@ const bubble={id:'bubble',wing:'alchemy',cat:'act',name:'泡泡煉晶',color:'#4
       for(let a=0;a<grid.length;a++)if(grid[a].some(v=>v>=0)&&py(a)+R>DL){ended=true;A.end(ui,false,0,`還剩 ${grid.flat().filter(v=>v>=0).length} 顆晶球`,'晶球壓到紅線了');return}
       const p=present();if(cur&&!p.includes(cur.c)&&!cur.b)cur={c:rnd()};if(!p.includes(nx.c))nx={c:rnd()}}
     const ang=(x,y)=>{let a=Math.atan2(y-SY,x-SX);if(a>-.12)a=a>Math.PI/2?-Math.PI+.12:-.12;if(a<-Math.PI+.12)a=-Math.PI+.12;return a};
-    function fire(a){if(shot||ended)return;shots++;shot={x:SX,y:SY,vx:Math.cos(a)*950,vy:Math.sin(a)*950,c:cur.c,b:cur.b};cur=nx;nx=bombNext?{c:rnd(),b:1}:{c:rnd()};bombNext=false;beep(520,.05)}
+    function fire(a){if(shot||ended)return;shots++;shot={x:SX,y:SY,vx:Math.cos(a)*950,vy:Math.sin(a)*950,c:cur.c,b:cur.b};kick=1;if(fx3){fx3.add({k:'flash',x:SX+Math.cos(a)*40,y:SY+Math.sin(a)*40,r:40,c:BBC[cur.c],l:.22});fx3.spray(SX+Math.cos(a)*44,SY+Math.sin(a)*44,8,150,[BBC[cur.c],'#ffffff'],{})}cur=nx;nx=bombNext?{c:rnd(),b:1}:{c:rnd()};bombNext=false;beep(520,.05)}
     const trace=a=>{const pts=[[SX,SY]];let x=SX,y=SY,vx=Math.cos(a)*8,vy=Math.sin(a)*8;for(let k=0;k<120;k++){x+=vx;y+=vy;if(x<5+R||x>395-R){vx=-vx;x=Math.max(5+R,Math.min(395-R,x));pts.push([x,y])}if(y<TOP+R)break;let hit=false;for(let a2=0;a2<grid.length&&!hit;a2++)for(let b=0;b<grid[a2].length;b++)if(grid[a2][b]>=0&&Math.hypot(px(a2,b)-x,py(a2)-y)<R*1.7){hit=true;break}if(hit)break}pts.push([x,y]);return pts};
-    const ball=(c,x,y,v,rr=R,b)=>{const g=c.createRadialGradient(x-rr*.35,y-rr*.4,rr*.1,x,y,rr);g.addColorStop(0,'#fff');g.addColorStop(.25,BBC[v]);g.addColorStop(1,shade(BBC[v],-.45));c.fillStyle=g;c.beginPath();c.arc(x,y,rr-1,0,7);c.fill();
+    const ball=(c,x,y,v,rr=R,b)=>{if(X3&&BUB.ball(c,x,y,rr,v,BBC[v],b))return;const g=c.createRadialGradient(x-rr*.35,y-rr*.4,rr*.1,x,y,rr);g.addColorStop(0,'#fff');g.addColorStop(.25,BBC[v]);g.addColorStop(1,shade(BBC[v],-.45));c.fillStyle=g;c.beginPath();c.arc(x,y,rr-1,0,7);c.fill();
       if(b){c.strokeStyle='#fff';c.lineWidth=3;c.setLineDash([4,4]);c.beginPath();c.arc(x,y,rr+2,0,7);c.stroke();c.setLineDash([]);c.fillStyle='#1a1030';c.font=`900 ${rr}px system-ui`;c.textAlign='center';c.fillText('✸',x,y+rr*.35)}};
     const A=arena(el,{
       update(dt){if(ended&&!falling.length&&!pops.length)return;
@@ -154,20 +154,20 @@ const bubble={id:'bubble',wing:'alchemy',cat:'act',name:'泡泡煉晶',color:'#4
           let hit=shot.y<TOP+R;for(let a=0;a<grid.length&&!hit;a++)for(let b=0;b<grid[a].length;b++)if(grid[a][b]>=0&&Math.hypot(px(a,b)-shot.x,py(a)-shot.y)<R*1.75){hit=true;break}
           if(hit){const sp=snapAt(shot.x,shot.y);if(sp){grid[sp[0]][sp[1]]=shot.c;const b=shot.b;shot=null;resolve(sp[0],sp[1],b)}else shot=null}}}
         ui.tip(n===0?'拖動瞄準、放開發射；3 顆同色相連就消掉':`還有 ${grid.flat().filter(v=>v>=0).length} 顆・再 ${MISS-miss} 發沒消到天花板會下壓`)},
-      draw(c){const g=c.createLinearGradient(0,0,0,640);g.addColorStop(0,'#0f1c3a');g.addColorStop(1,'#0a0f22');c.fillStyle=g;c.fillRect(0,-200,400,900);
-        c.fillStyle='#2a3a6a';c.fillRect(0,TOP-14,400,14);c.fillStyle='#ffd98a55';c.fillRect(0,TOP-2,400,2);
+      draw(c){const t3=performance.now()/1000,dt3=Math.min(.05,t3-ft3);ft3=t3;kick*=.86;const bg3=X3&&BUB.bg(c,BGY,BGH);if(bg3)SOLID.warm(5);else{const g=c.createLinearGradient(0,0,0,640);g.addColorStop(0,'#0f1c3a');g.addColorStop(1,'#0a0f22');c.fillStyle=g;c.fillRect(0,-200,400,900);}
+        if(bg3){/* 黃銅壓板 */const g=c.createLinearGradient(0,TOP-20,0,TOP);g.addColorStop(0,'#5a3c14');g.addColorStop(.25,'#ffe2a0');g.addColorStop(.5,'#c8882e');g.addColorStop(1,'#4a2c0c');c.fillStyle='#00000070';c.fillRect(0,TOP,400,8);c.fillStyle=g;c.fillRect(0,TOP-20,400,20);for(let i=0;i<11;i++){const x=20+i*36;c.fillStyle='#3a2408';c.beginPath();c.arc(x,TOP-9.5,4,0,7);c.fill();c.fillStyle='#ffe9b0';c.beginPath();c.arc(x-.8,TOP-10.5,2.4,0,7);c.fill()}for(let i=0;i<3;i++){const x=80+i*120,q=c.createLinearGradient(x-9,0,x+9,0);q.addColorStop(0,'#3a3f5a');q.addColorStop(.35,'#c8d0ea');q.addColorStop(1,'#2a2e48');c.fillStyle=q;c.fillRect(x-9,BGY,18,TOP-20-BGY)}}else{c.fillStyle='#2a3a6a';c.fillRect(0,TOP-14,400,14);c.fillStyle='#ffd98a55';c.fillRect(0,TOP-2,400,2)}
         c.strokeStyle='#ff6f6188';c.lineWidth=2;c.setLineDash([8,6]);c.beginPath();c.moveTo(0,DL);c.lineTo(400,DL);c.stroke();c.setLineDash([]);
-        grid.forEach((rw,a)=>rw.forEach((v,b)=>{if(v>=0)ball(c,px(a,b),py(a),v)}));
-        pops.forEach(p=>{c.globalAlpha=1-p.t/.3;ball(c,p.x,p.y,p.c,R*(1+p.t*2));c.globalAlpha=1});falling.forEach(f=>ball(c,f.x,f.y,f.c,R*.9));
-        if(aim!==null&&!shot&&!ended){const pts=trace(aim);c.strokeStyle='#ffffffaa';c.lineWidth=3;c.setLineDash([3,9]);c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();c.setLineDash([])}
-        c.fillStyle='#2a1a4a';c.beginPath();c.arc(SX,SY+18,40,Math.PI,0);c.fill();if(cur&&!shot)ball(c,SX,SY,cur.c,R,cur.b);if(shot)ball(c,shot.x,shot.y,shot.c,R,shot.b);
-        if(nx){ball(c,SX+64,SY+12,nx.c,R*.7,nx.b);c.fillStyle='#ffd98a';c.font='700 11px system-ui';c.textAlign='center';c.fillText('下一顆',SX+64,SY+42)}},
+        if(bg3)grid.forEach((rw,a)=>rw.forEach((v,b)=>{if(v>=0)SOLID.shadow(c,px(a,b)+4,py(a)+8,R*1.12,R*1.05,.42)}));grid.forEach((rw,a)=>rw.forEach((v,b)=>{if(v>=0)ball(c,px(a,b),py(a),v)}));
+        pops.forEach(p=>{if(fx3){if(!p.f){p.f=1;fx3.add({k:'flash',x:p.x,y:p.y,r:R*2.4,c:BBC[p.c],l:.3});fx3.add({k:'ring',x:p.x,y:p.y,r:R*1.9,c:'#ffffff',l:.34,a:.8});fx3.spray(p.x,p.y,9,190,[BBC[p.c],'#ffffff'],{k:'drop',g:460,dr:1.6,r:2.4});fx3.add({k:'star',x:p.x,y:p.y,r:22,c:BBC[p.c],l:.36,rt:p.x})}const u=p.t/.12;if(u>=1)return;c.globalAlpha=1-u;ball(c,p.x,p.y,p.c,R*(1+u*.3));c.globalAlpha=1;return}c.globalAlpha=1-p.t/.3;ball(c,p.x,p.y,p.c,R*(1+p.t*2));c.globalAlpha=1});if(fx3)falling.forEach(f=>fx3.add({x:f.x,y:f.y,r:7,c:BBC[f.c],l:.24,a:.35}));falling.forEach(f=>ball(c,f.x,f.y,f.c,R*.9));
+        if(aim!==null&&!shot&&!ended){const pts=trace(aim);if(fx3)SOLID.add(c,()=>{let o=(t3*46)%15;for(let i=1;i<pts.length;i++){const [a,b]=pts[i-1],[e,f]=pts[i],L=Math.hypot(e-a,f-b);for(;o<L;o+=15)BAKE.glow(c,a+(e-a)*o/L,b+(f-b)*o/L,7,BBC[cur.c],.95);o-=L}const z=pts[pts.length-1];c.strokeStyle='#ffffffb0';c.lineWidth=1.6;c.beginPath();c.arc(z[0],z[1],R*.92,0,7);c.stroke()});else{c.strokeStyle='#ffffffaa';c.lineWidth=3;c.setLineDash([3,9]);c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();c.setLineDash([])}}
+        if(aim!==null)ga=aim;if(!(X3&&BUB.gun(c,SX,SY,ga,kick,BBC[cur?cur.c:0]))){c.fillStyle='#2a1a4a';c.beginPath();c.arc(SX,SY+18,40,Math.PI,0);c.fill()}if(cur&&!shot)ball(c,SX,SY,cur.c,R,cur.b);if(shot&&fx3)fx3.add({x:shot.x,y:shot.y,r:10,c:BBC[shot.c],l:.22,a:.6});if(shot)ball(c,shot.x,shot.y,shot.c,R,shot.b);
+        if(nx){ball(c,SX+64,SY+12,nx.c,R*.7,nx.b);c.fillStyle='#ffd98a';c.font='700 11px system-ui';c.textAlign='center';c.fillText('下一顆',SX+64,SY+42)}if(fx3)fx3.draw(c,dt3)},
       down(x,y){if(ended)return;if(Math.hypot(x-SX,y-SY)<R+6||Math.hypot(x-SX-64,y-SY-12)<R){const t=cur;cur=nx;nx=t;beep(600,.04);aim=null;return}aim=ang(x,y)},
       move(x,y){if(aim!==null)aim=ang(x,y)},
       up(x,y){if(aim===null)return;const a=ang(x,y);aim=null;fire(a)}});
     return{destroy(){A.stop()},
       gift(){if(ended)return'';cur={c:cur?cur.c:0,b:1};nx={c:nx.c,b:1};return'送你兩顆爆裂晶球'},
-      _B:()=>({fire,get busy(){return!!shot},get ended(){return ended}})};
+      _B:()=>({fire,get busy(){return!!shot},get ended(){return ended},get st(){return{grid,cur,px,py,trace,nb}}})};
   }};
 
 GAMES.push(crown);GAMES.push(nono);GAMES.push(arrow);GAMES.push(bridge);GAMES.push(lumen);GAMES.push(loop);GAMES.push(tangram);GAMES.push(brew);GAMES.push(trio);GAMES.push(shelf);GAMES.push(hue);GAMES.push(pixshot);GAMES.push(sand);GAMES.push(bubble);
