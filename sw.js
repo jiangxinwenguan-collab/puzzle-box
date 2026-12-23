@@ -1,14 +1,14 @@
-const C='puzzlebox-v112';
+const C='puzzlebox-v113';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"db2941b07bb8",
+/*FILES*/const FILES={"index.html":"12c5e9d9261e",
  "net.js":"3884d40dd3c5",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
  "icon-192.png":"ec261cefa90c",
  "icon-512.png":"beb2aeb4c3b8",
  "app/01-light-blocks-water.js":"5525de083edb",
- "app/02-knot-match-merge-etc.js":"61bebe6d1cbe",
+ "app/02-knot-match-merge-etc.js":"5b1d494ae77a",
  "app/03-crowd.js":"721e24bd4fe3",
  "app/04-hole.js":"8d0df5b2952a",
  "app/05-draft-plane-paint.js":"e29a79d7c6e1",
@@ -32,7 +32,7 @@ const C='puzzlebox-v112';
  "app/23-tangram-brew-trio-etc.js":"ee09f0f1a7ef",
  "app/24-pixshot-sand-bubble-etc.js":"c962f5b16614",
  "app/25-rail-fab-pin.js":"c2e5de8b3a7b",
- "app/26-ring-fly-roll-etc.js":"d88fab1d5584",
+ "app/26-ring-fly-roll-etc.js":"fad27aaf1df4",
  "app/26b-new43-kit.js":"75d303765258",
  "app/26c-new43-logic.js":"6f95c911c7af",
  "app/26d-new43-logic2.js":"5d4fdb999f8c",
@@ -54,8 +54,9 @@ const C='puzzlebox-v112';
  "app/28u-fx-gems.js":"cbe3ad48392e",
  "app/28v-fx-monsters.js":"cdd42756ed07",
  "app/28va-fx-slime.js":"7e7e1618d40f",
- "app/28vb-fx-beasts.js":"95ab2fc1b6cb",
- "app/28w-fx-mmk.js":"e1f5f04df01a",
+ "app/28vb-fx-beasts.js":"df77bfd9d77f",
+ "app/28vc-fx-heroes.js":"43f9d1bea0db",
+ "app/28w-fx-mmk.js":"7c5288d097d4",
  "app/28x1-fx-solid.js":"733d93b94a7c",
  "app/28x2-fx-sweets.js":"62686375182b",
  "app/28x3-fx-beasts.js":"b4f8cd4726c0",

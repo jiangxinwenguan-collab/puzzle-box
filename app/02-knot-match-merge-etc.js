@@ -201,14 +201,17 @@ const match3={id:'match',name:'寶石三連',color:'#b388ff',desc:'交換相鄰�
     /* 拖動換位：按住寶石會放大發亮、跟著手指走，拖過半格就直接交換；點一下也會亮起來（再點相鄰的換位） */
     const lift=(i,on)=>{const c=cs[i];if(!c)return;c.classList.toggle('grab',on);const v=c.firstElementChild;if(v&&!on)v.style.transform='';if(V&&!on)V.drag(-1)};
     const swipeTo=(i,dx,dy)=>Math.abs(dx)>Math.abs(dy)?(dx>0?(i%N<N-1?i+1:-1):(i%N>0?i-1:-1)):(dy>0?(i+N<N*N?i+N:-1):(i-N>=0?i-N:-1));
-    grid.addEventListener('pointerdown',e=>{if(busy||over)return;const i=cellAt(e);if(i<0)return;down={i,x:e.clientX,y:e.clientY,cw:grid.getBoundingClientRect().width/N};lift(i,true);beep(660,.03,'sine',.03);try{grid.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
-    grid.addEventListener('pointermove',e=>{if(!down||down.done)return;const dx=e.clientX-down.x,dy=e.clientY-down.y,cw=down.cw,v=cs[down.i]&&cs[down.i].firstElementChild;
+    /* 不讓手機把滑動當成捲動頁面，不然滑到一半會被系統取消 */
+    grid.style.touchAction='none';grid.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+    /* 寶石還在掉的時候就先按住也可以，停下來後繼續滑就會換 */
+    grid.addEventListener('pointerdown',e=>{if(over)return;const i=cellAt(e);if(i<0)return;down={i,x:e.clientX,y:e.clientY,cw:grid.getBoundingClientRect().width/N};if(!busy)lift(i,true);beep(660,.03,'sine',.03);try{grid.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+    grid.addEventListener('pointermove',e=>{if(!down||down.done||busy)return;const dx=e.clientX-down.x,dy=e.clientY-down.y,cw=down.cw,v=cs[down.i]&&cs[down.i].firstElementChild;
       const hx=Math.abs(dx)>Math.abs(dy),m=Math.min(cw*.5,Math.hypot(dx,dy));if(V)V.drag(down.i,hx?Math.sign(dx)*m:0,hx?0:Math.sign(dy)*m);if(v)v.style.transform=`translate(${hx?Math.sign(dx)*m:0}px,${hx?0:Math.sign(dy)*m}px) scale(1.18)`;
       if(Math.hypot(dx,dy)>cw*.45){const j=swipeTo(down.i,dx,dy);const i=down.i;down.done=1;lift(i,false);if(j>=0&&!busy&&!over){sel=-1;trySwap(i,j)}}});
     const endDrag=()=>{if(down){lift(down.i,false);down=null}};
     grid.addEventListener('pointercancel',endDrag);
     grid.addEventListener('pointerup',e=>{
-      if(!down)return;const {i,x,y,done}=down;endDrag();if(done)return;const dx=e.clientX-x,dy=e.clientY-y;
+      if(!down)return;const {i,x,y,done}=down;endDrag();if(done||busy||over)return;const dx=e.clientX-x,dy=e.clientY-y;
       if(Math.hypot(dx,dy)>18){const j=swipeTo(i,dx,dy);if(j>=0){sel=-1;trySwap(i,j)}return}
       if(sel<0){sel=i;draw();return}
       const a=sel,adj=(Math.abs(a-i)===1&&Math.floor(a/N)===Math.floor(i/N))||Math.abs(a-i)===N;
