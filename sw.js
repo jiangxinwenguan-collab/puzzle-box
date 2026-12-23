@@ -1,7 +1,7 @@
 const C='puzzlebox-v118';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"f3e86ce90de6",
+/*FILES*/const FILES={"index.html":"9601b684be3a",
  "net.js":"7835b76a26e1",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
@@ -301,10 +301,13 @@ const C='puzzlebox-v118';
  "cos/79-farmer.js":"8e02ec0b8cef",
  "cos/80-astronaut.js":"e6c3714176a7",
  "cos/81-blacksmith.js":"ea9a833d020b",
- "cos/82-storyteller.js":"9650b160dc42",
- "cos/83-escort.js":"2844abca7057",
- "cos/84-navigator.js":"c4477e830f53",
+ "cos/82-storyteller.js":"82313ad0fcf4",
+ "cos/83-escort.js":"5a59c354cab0",
+ "cos/84-navigator.js":"dcf76d8136ce",
+ "cos/85-pipa.js":"969731c2a8d0",
  "cos/86-pilot.js":"568dc42e55a9",
+ "cos/87-ballet.js":"1e273b22e8ae",
+ "cos/88-magician.js":"fb6421bef3a7",
  "cos/89-detective.js":"719da6617349",
  "cos/90-racer.js":"d1c4062c2cf2"};/*FILES_END*/
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12);

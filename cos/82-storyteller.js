@@ -5,7 +5,7 @@
   O.push(part(stand(g,{h:.046,r:1.20,gap:3,y:-.036}),plain(.2,{col1:W})));
   hose(c,W,{a1:.5,fat:.002,sheen:.1});
   /* 長衫 */
-  for(const[a,b]of[[-86,86],[94,266]])skirtT(c,{W:1536,H:1536,col:B,sheen:.15,grad:[[0,B],[1,B2]],a0:a,a1:b,y0:hy+.10,y1:-.755,off:.012,hem:m?[.275,.235]:[.27,.235],pw:.8,nu:101,nv:38,leg:.75,fold:th=>.6*folds(th,7,2),am:.014,lin:W,paint:(T,w,h)=>{T.line(P(`M14 0V${h}M${w-14} 0V${h}M0 ${h-14}H${w}`),10,B2,{h:.6})}});
+  for(const[a,b]of[[-91,91],[89,271]])skirtT(c,{W:1536,H:1536,col:B,sheen:.15,grad:[[0,B],[1,B2]],a0:a,a1:b,y0:hy+.10,y1:-.755,off:.012,hem:m?[.275,.235]:[.27,.235],pw:.8,nu:101,nv:38,leg:.75,fold:th=>.6*folds(th,7,2),am:.014,lin:W,paint:(T,w,h)=>{T.line(P(`M14 0V${h}M${w-14} 0V${h}M0 ${h-14}H${w}`),10,B2,{h:.6})}});
   /* 馬褂下襬 */
   {const n=161;skirtT(c,{W:3072,H:384,col:K,sheen:.3,a0:3,a1:357,y0:hy+.19,y1:hy-.02,off:.022,hem:m?[.220,.175]:[.225,.19],pw:.8,nu:n,nv:16,leg:.9,fold:th=>.3*folds(th,5,2),am:.008,lin:B,paint:(T,w,h)=>{rep(T,w,h-20,170,140,t=>ring(t,48));T.line(P(`M0 ${h-10}H${w}`),12,K2,{h:.7})}});const e=O[O.length-1];O.push(edge(e,rowIx(n,16,15),.0045,K2,{nv:7,sheen:.4}))}
   sleeveT(c,{W:1024,H:768,col:K,sheen:.3,t1:.84,r:[m?.080:.066,m?.074:.064],wob:.005,lin:B,paint:(T,w,h)=>{rep(T,w,h,190,150,t=>ring(t,48));T.rect(w-24,0,24,h,K2,{h:.7})}});sleeveT(c,{W:512,H:512,col:W,sheen:.1,raw:1,t0:.74,t1:.985,r:[.058,m?.066:.058],wob:.004,lin:W});
