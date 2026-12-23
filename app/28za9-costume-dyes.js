@@ -200,4 +200,14 @@ window.COS_DYE={
 197:['湛藍','R=2c5ca8 V1=142c5c GN=2c7c78','橄欖','R=6c7c34 V1=344018 GN=a86c2c','花'],
 198:['藕荷','A1=c09cb4 A2=8c6484 B=5c3c64','秋香','A1=c8a868 A2=94743c B=6c3c34','花'],
 199:['靛海','R=2c5ca8 Y=f0f4f0 TQ=e8a03c K=142440','石榴','R=8c1c4c Y=f8b8a0 TQ=5c3c7c K=301028','波'],
-200:['墨綠','N1=2c5c4c R=c89838 BR=5c3c2c','酒紅','N1=7c2838 R=2c3c5c BR=a86c3c','條']};
+200:['墨綠','N1=2c5c4c R=c89838 BR=5c3c2c','酒紅','N1=7c2838 R=2c3c5c BR=a86c3c','條'],
+201:['睡蓮','A1=a8d8c0 A2=4c9c84 A3=1c4c4c GN=5c84a8','罌粟','A1=f8b8a0 A2=d8503c A3=6c1c24 GN=7c8c4c','葉'],
+202:['紅寶宮','E1=d8344c E2=7c1428 E3=340814 LT=ffb0b8','藍寶宮','E1=2c6ce0 E2=143c8c E3=081c44 LT=a8d4ff','菱'],
+203:['粉彩屋','B=5c8ce0 R=f07c9c Y=f8e08c GN=6cc8a8 PK=c0a0e8','大地屋','B=5c4434 R=c8602c Y=e8b45c GN=7c8444 PK=e0a080','條'],
+204:['橙葵','Y=ff9c3c OR=e0582c GN=8c9c3c G2=4c5c24','白葵','Y=fff4d8 OR=f4d890 GN=6cb494 G2=2c6c5c','花'],
+205:['伯爵茶','PK=c8b8ec R=6c5cb8 MT=f8dca0','抹茶','PK=cce4a8 R=5c8c3c MT=f8c8c0','心'],
+206:['海藍','I2=b8d0e8 B=1c4c8c R=2c5c9c PK=a8c8f0','石榴','I2=f0b0a8 B=8c2c5c R=9c1c34 PK=f8d0b0','星'],
+207:['藍白','R=2c68d0 N1=1c2c5c Y=ffd84c','紫金','R=7c3cb8 N1=2c1c4c Y=ffcc3c','星'],
+208:['白衣','N1=e4e6ec N2=b0b8c8 R=2c3c6c','墨竹','N1=2c3c38 N2=141c1c R=1c5c4c','條'],
+209:['銀灰','K=70748c K2=484c60 GY=dcdce4 R=2c4c8c','酒紅','K=5c1c2c K2=340c18 GY=c8b098 R=2c4c3c','條'],
+210:['緋紅','A1=c84838 A2=6c1c24 OR=e8c878 R=2c6c6c','葡萄','A1=8c5cac A2=442c5c OR=f0b46c R=3c7c5c','雲']};
