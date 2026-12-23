@@ -9,4 +9,5 @@
 - 新增程式檔：在 app/ 放新檔（檔名排序決定執行順序），跑 build 即可。
 - 測試要單一檔案時：`node tools/build.js --bundle /tmp/one.html` 會輸出跟以前一樣的單檔版。
 - 合併仍是單檔 index.html 的舊分支：先在那個分支上跑 `node tools/build.js --split` 拆好，再合併。
+- 排行榜：只有正式網址上的真人瀏覽器會寫進正式榜（`lbCanWrite`）。測試要驗寫入時，用假資料庫網址（`puzzlebox.lburl`），不要對正式榜寫任何資料。
 - 存檔都在 localStorage（`puzzlebox.*`），拆檔不影響存檔。
