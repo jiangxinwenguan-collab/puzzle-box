@@ -671,18 +671,18 @@ const css=`
 #avov .avh button,#avov .avpz button{min-height:36px;padding:0 12px;border-radius:999px;background:#ffffff18;box-shadow:0 0 0 1.5px #ffd98a77 inset;color:#ffe9b8;font-weight:800;font-size:13px}
 #avov .avpv{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:10px;height:clamp(170px,30vh,250px);margin:0 12px;border-radius:22px;background:radial-gradient(60% 60% at 50% 70%,#6a4ad0,#2a1f6a 70%);box-shadow:0 0 0 2px #ffd98a,0 0 0 4px #7a4a0e;overflow:hidden}
 #avov .avpv:before{content:'';position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(#3a2a8a,#241a5a);border-top:2px solid #ffd98a55}
-#avov .avpv canvas{position:relative;height:96%;width:auto;image-rendering:auto}
+#avov .avpv canvas{position:relative;flex:none;height:96%;width:auto;image-rendering:auto}
 #avov .avpz{position:absolute;left:8px;top:8px;display:flex;gap:5px;flex-wrap:wrap;z-index:2}
 #avov .avpz button{min-height:28px;padding:0 9px;font-size:11.5px}
 #avov .avpz button.on{background:#ffd166;color:#3a2a00}
 #avov .avpv{touch-action:pan-y}#avov .avrot{position:absolute;right:10px;bottom:8px;z-index:2;font-size:11px;font-weight:700;color:#ffe9b8aa;pointer-events:none}
 #avov .avnm{position:absolute;right:10px;top:10px;z-index:2;font-weight:900;font-size:14px;color:#fff;text-shadow:0 2px 0 #0008;max-width:40%;text-align:right}
 #avov .avnm small{display:block;font-size:10.5px;color:#d8cfff;font-weight:700}
-#avtabs{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 6px;scrollbar-width:none;flex:none}
-#avtabs::-webkit-scrollbar{display:none}
-#avtabs button{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:54px;padding:5px 6px;border-radius:14px;background:#ffffff12;color:#d8cfff;font-size:11px;font-weight:800}
-#avtabs button i{font-style:normal;font-size:18px}
-#avtabs button.on{background:linear-gradient(180deg,#ffd98a,#e8a83a);color:#3a2400;box-shadow:0 3px 0 #7a4a0e}
+#avtabs{padding:8px 12px 4px;flex:none}
+#avtabs button{min-width:0;min-height:34px;padding:0 2px;border-radius:10px;background:#ffffff12;color:#d8cfff;font-weight:800;white-space:nowrap}
+.avg1{display:flex;gap:4px}#avtabs .avg1 button{flex:1;font-size:14px}
+.avg2{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:6px}#avtabs .avg2 button{font-size:12.5px}
+#avtabs button.on{background:linear-gradient(180deg,#ffd98a,#e8a83a);color:#3a2400}
 #avbody{flex:1;min-height:0;overflow-y:auto;padding:4px 12px 12px;-webkit-overflow-scrolling:touch}
 #avbody h4{margin:10px 2px 6px;font-size:12.5px;color:#ffd98a;display:flex;justify-content:space-between}
 #avbody h4 small{color:#b9acdf;font-weight:600}
@@ -757,8 +757,13 @@ function crop(kind,v,k){/* 縮圖：依部位裁頭部或全身 */
   const R=({h:[52,52,88,88],e:[74,82,44,44],b:[42,100,108,76],l:[58,146,76,96],f:[66,212,60,32],w:[0,52,192,196]}[kind]||[0,0,192,256]).map(v=>v*2);
   const sw=R[2],sh=R[3],sc=Math.min(96/sw,96/sh);q.drawImage(sp,R[0],R[1],sw,sh,(96-sw*sc)/2,(96-sh*sc)/2,sw*sc,sh*sc);return cv}
 function pump(){clearTimeout(thTm);const seq=thSeq;const t0=performance.now();while(THQ.length&&performance.now()-t0<14){const j=THQ.shift();if(j.seq!==seq)continue;if(j.k==='cs'&&j.v&&!AV3_.costume.need(j.v)){AV3_.costume.load(j.v).then(ok=>{if(ok&&j.seq===thSeq){THQ.push(j);clearTimeout(thTm);thTm=setTimeout(pump,0)}});continue}const cv=crop(j.kind,j.v,j.k),dst=j.el;if(dst.isConnected){const x=dst.getContext('2d');x.clearRect(0,0,dst.width,dst.height);x.drawImage(cv,0,0,dst.width,dst.height);if(j.k==='cs')coIO_.m.set(String(j.v),dst)}}if(THQ.length)thTm=setTimeout(pump,0)}
-function tabs(){$('avtabs').innerHTML=CATS.map(([id,n,ic])=>`<button data-c="${id}" class="${id===CAT?'on':''}"><i>${ic}</i>${n}</button>`).join('');
-  $('avtabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{CAT=b.dataset.c;ZOOM=1;TRY=0;info();const sl=$('avtabs').scrollLeft;tabs();$('avtabs').scrollLeft=sl;{const e=$('avtabs').querySelector('.on');if(e)e.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}panel();drawPv();$('avbody').scrollTop=0})}
+/* 分類收合：上排只放大類，下排只列目前大類的部位，都不用左右滑 */
+const GRPS=[['整體',['style','body']],['臉',['skull','face','eyes','brow','nose','mouth','mark','beard']],['頭髮',['hairf','hairb','hairs']],['穿搭',['cos','top','tpat','bot','shoe']],['配件',['hat','glass','ear','neck','back','hand']],['動作',['act']]],GLAST={};
+function go(id){CAT=id;ZOOM=1;TRY=0;info();tabs();panel();drawPv();$('avbody').scrollTop=0}
+function tabs(){const G=GRPS.map(([n,l])=>[n,l.map(id=>CATS.find(c=>c[0]===id)).filter(Boolean)]),g=G.findIndex(x=>x[1].some(c=>c[0]===CAT)),sub=G[g][1];GLAST[g]=CAT;
+  $('avtabs').innerHTML=`<div class="avg1">${G.map(([n],i)=>`<button data-g="${i}" class="${i===g?'on':''}">${n}</button>`).join('')}</div>`+(sub.length>1?`<div class="avg2">${sub.map(([id,n])=>`<button data-c="${id}" class="${id===CAT?'on':''}">${n}</button>`).join('')}</div>`:'');
+  $('avtabs').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const i=+b.dataset.g;if(i!==g)go(GLAST[i]||G[i][1][0][0])});
+  $('avtabs').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>go(b.dataset.c))}
 /* 每頁上方切換：款式／微調 */
 let TMODE=0;const dfl=k=>k in bdp(0)?bdp(ED.bd)[k]:50,hist=()=>{HIST.push(Object.assign({},ED));if(HIST.length>40)HIST.shift()},hasT=()=>!!TUNE[CAT]&&on3(),segH=()=>hasT()&&CATS.find(c=>c[0]===CAT)[3].length?`<div class="avseg"><button data-m="0" class="${TMODE?'':'on'}">款式</button><button data-m="1" class="${TMODE?'on':''}">微調</button></div>`:'',segB=()=>$('avbody').querySelectorAll('.avseg button').forEach(b=>b.onclick=()=>{TMODE=+b.dataset.m;panel();$('avbody').scrollTop=0});
 function tune(){const B2=$('avbody'),ks=tk(CAT);thSeq++;THQ=[];
@@ -832,7 +837,7 @@ $('avname').onclick=()=>{try{META.askName(false)}catch(e){}};
     if(x0==null||far<6)return;setA(a0+(e.clientX-x0)*(pinOn()?.8:1.4))});
   const up=e=>{if(e.pointerId!==pid)return;pid=null;x0=null;if(GRAB){const g=GRAB;GRAB=null;dots();clearTimeout(up.t);if(g.mv){$('avtip').hidden=true;if(!TMODE)rethumb()}else up.t=setTimeout(()=>{if(!GRAB)$('avtip').hidden=true},1200);return}
     /* 輕點臉上別的部位：直接跳到那一頁 */
-    if(e.type==='pointerup'&&far<6&&pinOn()&&CAT!=='body'){const[x,y]=loc(e),d=hit(ank('part'),x,y,46);if(d&&d.id!==CAT){const b=$('avtabs').querySelector(`[data-c="${d.id}"]`);if(b)b.click()}}};
+    if(e.type==='pointerup'&&far<6&&pinOn()&&CAT!=='body'){const[x,y]=loc(e),d=hit(ank('part'),x,y,46);if(d&&d.id!==CAT&&CATS.some(c=>c[0]===d.id))go(d.id)}};
   pv.addEventListener('pointerup',up);pv.addEventListener('pointercancel',up);
   pv.addEventListener('dblclick',()=>setA(0));$('avturn').onclick=()=>{let n=0;const go=()=>{setA(ANG+15);if(++n<3)setTimeout(go,60)};go()}}
 document.querySelectorAll('#avov .avpz button[data-p]').forEach(b=>b.onclick=()=>{POSE=b.dataset.p;ZOOM=0;document.querySelectorAll('#avov .avpz button[data-p]').forEach(x=>x.classList.toggle('on',x===b));drawPv()});

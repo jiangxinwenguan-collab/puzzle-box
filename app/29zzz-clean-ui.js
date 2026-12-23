@@ -167,7 +167,7 @@ html,body{background:var(--k-bg)!important}
 #avov .avpv{background:var(--k-card);box-shadow:none}#avov .avpv:before{display:none}
 #avov .avh button,#avov .avpz button,#avfoot button{background:var(--k-card2);box-shadow:none;color:var(--k-ink)}
 #avov .avpz button.on{background:var(--k-ink);color:var(--k-bg)}
-#avtabs button{background:none;color:var(--k-dim)}#avtabs button.on{background:var(--k-card2);color:var(--k-ink);box-shadow:none}
+#avtabs .avg1 button{background:none;color:var(--k-dim)}#avtabs .avg2 button{background:var(--k-card);color:var(--k-dim)}#avtabs .avg1 button.on,#avtabs .avg2 button.on{background:var(--k-card2);color:var(--k-ink);box-shadow:none}#avtabs .avg2 button.on{background:var(--k-ink);color:var(--k-bg)}
 .avgr button{background:var(--k-card);box-shadow:none}.avgr button canvas{background:var(--k-card2)}
 .avgr button.on{background:var(--k-card2);box-shadow:0 0 0 2px var(--k-gold) inset}
 #avfoot{background:var(--k-bg);box-shadow:none}#avfoot button.go{background:var(--k-gold);color:var(--k-goldink);box-shadow:none}
