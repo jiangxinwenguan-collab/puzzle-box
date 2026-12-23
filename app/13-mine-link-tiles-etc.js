@@ -33,7 +33,7 @@ const mines={id:'mine',name:'踩地雷',color:'#ff6f61',desc:'點格子挖開，
     let shield=n>=10?1:0;const CRY=new Set(),cryGot=new Set();
     let t='';for(let i=0;i<N;i++){const x=i%W*Z,y=Math.floor(i/W)*Z;t+=`<g id="m${i}" transform="translate(${x} ${y})"><rect x="4" y="4" width="92" height="92" rx="14"/><text x="50" y="54" text-anchor="middle" dominant-baseline="middle" font-size="56" font-weight="800"></text></g>`}
     el.innerHTML=`<div class="bk" style="gap:10px"><button class="mnf" style="min-height:42px;padding:0 22px;border-radius:999px;background:var(--ucard);box-shadow:0 0 0 1px #2c4570 inset;font-weight:700"></button><svg class="board" style="flex:1;min-height:0" viewBox="-6 -6 ${W*Z+12} ${H*Z+12}" preserveAspectRatio="xMidYMid meet">${t}</svg></div>`;
-    const svg=el.querySelector('svg'),fb=el.querySelector('.mnf');
+    const svg=el.querySelector('svg'),fb=el.querySelector('.mnf');const X3=TOYG.mine(el,svg,()=>({W,H,st,L,TRE,CRY}));
     fb.onclick=()=>{flagMode=!flagMode;beep(500,0.04);draw()};
     function draw(){
       let fl=0;
@@ -75,7 +75,7 @@ const mines={id:'mine',name:'踩地雷',color:'#ff6f61',desc:'點格子挖開，
     svg.addEventListener('pointerup',()=>{clearTimeout(timer);if(!longed&&cell>=0)tap(cell,false);cell=-1});
     svg.addEventListener('pointercancel',()=>{clearTimeout(timer);cell=-1});
     draw();
-    return{destroy(){clearTimeout(timer)},
+    return{destroy(){X3&&X3.destroy();clearTimeout(timer)},
       gift(){if(won||dead||!L)return'';const c=[...Array(N).keys()].filter(i=>L.mine[i]&&st[i]!==3&&L.NB[i].some(j=>st[j]===1)).slice(0,3);if(!c.length)return'';
         c.forEach(i=>st[i]=3);draw();return`探測器幫你插好 ${c.length} 支旗`},
       hint(){
@@ -183,7 +183,7 @@ const tiles={id:'tiles',name:'滑動拼圖',color:'#2ec4b6',desc:'點空格同�
     let t='';for(let i=0;i<N*N;i++)t+=`<rect x="${i%N*Z+3}" y="${Math.floor(i/N)*Z+3}" width="94" height="94" rx="14" fill="#0a1322"/>`;
     for(let v=1;v<N*N;v++)t+=`<g class="sbm tl" id="v${v}"><rect x="5" y="5" width="90" height="90" rx="14" fill="${TLC[Math.floor((v-1)/N)%5]}"/><text x="50" y="54" text-anchor="middle" dominant-baseline="middle" font-size="${N===5?44:50}" font-weight="800" fill="#0a1322">${v}</text></g>`;
     el.innerHTML=`<svg class="board" viewBox="-6 -6 ${N*Z+12} ${N*Z+12}" preserveAspectRatio="xMidYMid meet">${t}</svg>`;
-    const svg=el.firstChild;
+    const svg=el.firstChild,X3=TOYG.tiles(el,svg,()=>({b,N,locked}));
     function draw(){b.forEach((v,i)=>{if(v){const g=svg.querySelector('#v'+v);g.style.transform=`translate(${i%N*Z}px,${Math.floor(i/N)*Z}px)`;g.classList.toggle('on',v===i+1)}});
       ui.moves(moves);ui.tip(n===0?'點空格旁邊的方塊讓它滑動，排回 1 到 8。':'')}
     function slide(i){const e=b.indexOf(0),ex=e%N,ey=(e/N)|0,x=i%N,y=(i/N)|0;if(i===e||(x!==ex&&y!==ey))return false;
@@ -201,7 +201,7 @@ const tiles={id:'tiles',name:'滑動拼圖',color:'#2ec4b6',desc:'點空格同�
     draw();
     return{undo(){if(won||!hist.length)return;b=hist.pop();moves++;beep(380);after()},
       hint(){if(won)return;const j=tlSolve(b,N,N===3?60000:120000);if(j<0)return;hints++;slide.force=1;slide(j);slide.force=0;beep(660,0.12);after()},
-      gift(){if(won)return'';let k=0;for(;k<4;k++){const j=tlSolve(b,N,N===3?60000:120000);if(j<0)break;slide.force=1;slide(j);slide.force=0;after();if(won)break}return k?`小精靈幫你走了 ${k} 步`:''}};
+      gift(){if(won)return'';let k=0;for(;k<4;k++){const j=tlSolve(b,N,N===3?60000:120000);if(j<0)break;slide.force=1;slide(j);slide.force=0;after();if(won)break}return k?`小精靈幫你走了 ${k} 步`:''},destroy(){X3&&X3.destroy()}};
   }};
 
 /* ========== 螺絲分色／排隊上車 共用：箱子佇列 ========== */

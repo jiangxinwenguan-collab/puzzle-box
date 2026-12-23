@@ -251,13 +251,13 @@ const pipes={id:'pipe',name:'接水管',color:'#4cc9f0',desc:'點水管讓它轉
     const FISH=(src+1+Math.floor(rng(n*29+5)()*(N-1)))%N;let fishOk=false,best=1;
     t+=`<g class="fish" style="pointer-events:none;opacity:0;transition:opacity .4s,transform .5s cubic-bezier(.3,1.8,.5,1);transform:translate(${FISH%W*100+50}px,${Math.floor(FISH/W)*100+50}px) scale(.3)"><ellipse rx="22" ry="14" fill="#f8961e" stroke="#0a1322" stroke-width="3"/><path d="M18 0L34 -12V12Z" fill="#ff6f61" stroke="#0a1322" stroke-width="3" stroke-linejoin="round"/><circle cx="-10" cy="-3" r="4" fill="#0a1322"/><circle cx="-11" cy="-4.5" r="1.4" fill="#fff"/></g>`;
     el.innerHTML=`<svg class="board" viewBox="-6 -6 ${W*100+12} ${H*100+12}" preserveAspectRatio="xMidYMid meet">${t}</svg>`;
-    const svg=el.firstChild,q=s=>svg.querySelector(s);
+    const svg=el.firstChild,q=s=>svg.querySelector(s);let FL=null;const X3=TOYG.pipe(el,svg,()=>({W,H,m,rot,fix,src,moon,TURB,turbDone,FISH,fishOk,F:FL||(FL=flow())}));
     function flow1(s0,cur){const seen=new Set([s0]),st=[s0];let leak=false;
       while(st.length){const i=st.pop();for(let d=0;d<4;d++)if(cur[i]>>d&1){const j=step(i,d);if(j<0||!(cur[j]>>((d+2)%4)&1)){leak=true;continue}if(!seen.has(j)){seen.add(j);st.push(j)}}}
       return{seen,leak}}
     function flow(){const cur=m.map((v,i)=>rot4(v,rot[i])),a=flow1(src,cur);if(moon<0)return a;const b=flow1(moon,cur),seen=new Set([...a.seen,...b.seen]);
       const mix=[...b.seen].some(i=>a.seen.has(i));return{seen,leak:a.leak||b.leak||mix,sun:a.seen,moonS:b.seen,mix}}
-    function draw(){const F=flow(),{seen,leak}=F;
+    function draw(){const F=FL=flow(),{seen,leak}=F;
       if(TURB.size)[...TURB].forEach(i=>{if(seen.has(i)&&!turbDone.has(i)){turbDone.add(i);const fx=[];for(let d=0;d<4;d++){const j=step(i,d);if(j>=0&&!fix[j]&&rot4(m[j],rot[j])!==m[j]&&fx.length<2)fx.push(j)}
         fx.forEach(j=>{while(rot4(m[j],rot[j])!==m[j])rot[j]++;fix[j]=true});const t=q('#tb'+i);if(t)t.classList.add('on');if(moves)JOY.pop('水車渦輪轉起來！','#ffd98a',fx.length?`自動修好 ${fx.length} 根管子`:'');if(fx.length)return draw()}});
       for(let i=0;i<N;i++){const g=q('#p'+i);g.style.transform=`translate(${i%W*100+50}px,${Math.floor(i/W)*100+50}px) rotate(${rot[i]*90}deg)`;g.classList.toggle('wet',seen.has(i)&&!(F.moonS&&F.moonS.has(i)&&!F.sun.has(i)));g.classList.toggle('wet2',!!(F.moonS&&F.moonS.has(i)));g.classList.toggle('fx',fix[i])}
@@ -272,7 +272,7 @@ const pipes={id:'pipe',name:'接水管',color:'#4cc9f0',desc:'點水管讓它轉
       hint(){if(won)return;const i=[...Array(N).keys()].find(i=>!fix[i]&&rot4(m[i],rot[i])!==m[i]);if(i===undefined)return;
         while(rot4(m[i],rot[i])!==m[i])rot[i]++;fix[i]=true;hints++;beep(660,0.12);draw()},
       gift(){if(won)return'';const c=[...Array(N).keys()].filter(i=>!fix[i]&&rot4(m[i],rot[i])!==m[i]).slice(0,3);if(!c.length)return'';
-        c.forEach(i=>{while(rot4(m[i],rot[i])!==m[i])rot[i]++;fix[i]=true});draw();return`水管工修好 ${c.length} 根水管`}};
+        c.forEach(i=>{while(rot4(m[i],rot[i])!==m[i])rot[i]++;fix[i]=true});draw();return`水管工修好 ${c.length} 根水管`},destroy(){X3&&X3.destroy()}};
   }};
 
 /* ========== 遊戲：推箱子 ========== */
@@ -343,9 +343,10 @@ const sokoban={id:'box',name:'推箱子',color:'#f8961e',desc:'滑動或點旁�
     t+=bs.map((_,k)=>`<g class="sbm sbx" id="b${k}"><rect x="10" y="10" width="80" height="80" rx="12"/><path d="M24 24L76 76M76 24L24 76" stroke="#0003" stroke-width="7"/></g>`).join('');
     t+=`<g class="sbm" id="pl"><circle cx="50" cy="50" r="34" fill="#4cc9f0" stroke="#fff" stroke-width="4"/><circle cx="39" cy="44" r="6" fill="#0a1322"/><circle cx="61" cy="44" r="6" fill="#0a1322"/></g>`;
     el.innerHTML=`<svg class="board" viewBox="-6 -6 ${W*Z+12} ${H*Z+12}" preserveAspectRatio="xMidYMid meet">${t}</svg>${pulls?'<button class="mag" type="button"></button>':''}`;
-    const mag=el.querySelector('.mag');const magUI=()=>{if(!mag)return;mag.textContent=`🧲 磁力手套 ×${pulls}`;mag.classList.toggle('on',pullOn);mag.disabled=!pulls};
+    {/* 只留有牆有路的範圍，盤面才會置中、放到最大 */let a=W,b=0,c2=H,d=0;for(let i=0;i<N;i++)if(!g[i]||nearFloor(i)){const x=i%W,y=(i/W)|0;a=Math.min(a,x);b=Math.max(b,x);c2=Math.min(c2,y);d=Math.max(d,y)}el.firstChild.setAttribute('viewBox',`${a*Z-6} ${c2*Z-6} ${(b-a+1)*Z+12} ${(d-c2+1)*Z+12}`)}
+    const mag=el.querySelector('.mag');if(mag){/* 按鈕放在盤面上方，不跟盤面搶寬度 */el.firstChild.style.cssText='height:calc(100% - 50px);margin-top:50px';mag.style.cssText='position:absolute;top:8px;bottom:auto;right:auto;left:50%;transform:translateX(-50%)'}const magUI=()=>{if(!mag)return;mag.textContent=`🧲 磁力手套 ×${pulls}`;mag.classList.toggle('on',pullOn);mag.disabled=!pulls};
     if(mag){mag.addEventListener('pointerdown',e=>e.stopPropagation());mag.onclick=()=>{if(!pulls||won)return;pullOn=!pullOn;beep(pullOn?820:400,0.06);magUI();ui.tip(pullOn?'點一個緊貼著你的箱子，把它拉過來。':'')}}
-    const svg=el.firstChild,q=s=>svg.querySelector(s),pos=i=>`translate(${i%W*Z}px,${Math.floor(i/W)*Z}px)`;
+    const svg=el.firstChild,q=s=>svg.querySelector(s),pos=i=>`translate(${i%W*Z}px,${Math.floor(i/W)*Z}px)`;const X3=TOYG.box(el,svg,()=>({W,H,g,goals:GS,bs,p,COIN,PAD,pullOn}),nearFloor);
     function pull(di){const b=p+D[di],t2=p-D[di],k=bs.indexOf(b);if(k<0||g[t2]||bs.includes(t2))return false;bs[k]=p;p=t2;moves++;pushes++;pulls--;pullOn=false;beep(520,0.1,'sine',0.06);magUI();return true}
     function draw(){magUI();bs.forEach((b,k)=>{const e=q('#b'+k);e.style.transform=pos(b);e.classList.toggle('on',GS.has(b))});q('#pl').style.transform=pos(p);
       ui.moves(pushes);ui.tip(n===0?'把箱子推到圓圈上。右上角是推的次數。':`已走 ${moves} 步`)}
@@ -375,6 +376,6 @@ const sokoban={id:'box',name:'推箱子',color:'#f8961e',desc:'滑動或點旁�
       hint(){if(won)return;const s=sbSolve(g,W,goals,bs,p,60000);if(!s||!s.length){ui.tip('這樣已經推不完了，按「復原」或「重來」。');beep(160,0.2,'sine');return}
         const [b,di]=s[0],r=route(b-D[di]);if(!r)return;hints++;beep(660,0.12);act(()=>{r.forEach(step);step(di)})},
       gift(){if(won)return'';const k=bs.findIndex(b=>!GS.has(b)),G=goals.find(x=>!bs.includes(x)&&x!==p);if(k<0||G===undefined)return'';
-        act(()=>{bs[k]=G;moves++});return'魔法把一個箱子傳送到圓圈上'}};
+        act(()=>{bs[k]=G;moves++});return'魔法把一個箱子傳送到圓圈上'},destroy(){X3&&X3.destroy()}};
   }};
 

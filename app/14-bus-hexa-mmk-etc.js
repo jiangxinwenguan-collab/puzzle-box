@@ -104,8 +104,8 @@ const hexsort={id:'hexa',name:'六角疊色',color:'#ff9fd2',desc:'點下方一�
       for(let k=n0;k<s.length;k++){const yy=y-(k-n0)*dy;o+=`<polygon transform="translate(${x} ${(yy+3).toFixed(1)})" points="${HS}" fill="${shade(HXC[s[k]],-.45)}"/><polygon transform="translate(${x} ${yy.toFixed(1)})" points="${HS}" fill="${HXC[s[k]]}" stroke="${shade(HXC[s[k]],-.6)}" stroke-width="2"/>`;if(k===s.length-1)o+=`<polygon transform="translate(${x} ${yy.toFixed(1)}) scale(.72)" points="${HS}" fill="url(#gGloss)" opacity=".9"/>`}
       if(s.length){let run=0;for(let k=s.length-1;k>=0&&s[k]===s[s.length-1];k--)run++;const ty=(y-(s.length-1-n0)*dy+2).toFixed(1);o+=`<g transform="translate(${(x-Zs*.24).toFixed(1)} ${ty})"><circle r="${Zs*.3}" fill="#fff" opacity=".7"/>${glySvg(HXC[s[s.length-1]],Zs/30)}</g><text x="${(x+Zs*.28).toFixed(1)}" y="${ty}" text-anchor="middle" dominant-baseline="middle" font-size="${Zs*0.5}" font-weight="800" fill="#0a1322">${run}</text>`}
       return o};
-    let animating=false;
-    function draw(vs,vt){
+    let animating=false,VS=null,VT=null;const X3=TOYG.hexa(el,svg,()=>({ST:VS||st,TR:VT||tray,P,Zs,FZ,TX,trayY,vx,vw,sel:VS?-1:sel,hamOn}));
+    function draw(vs,vt){VS=vs||null;VT=vt||null;
       const ST=vs||st,TR=vt||tray;let s='';
       s+='<defs><linearGradient id="hxRb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6f61"/><stop offset=".25" stop-color="#ffd166"/><stop offset=".5" stop-color="#8ac926"/><stop offset=".75" stop-color="#4cc9f0"/><stop offset="1" stop-color="#b388ff"/></linearGradient></defs>';
       cells.forEach((_,i)=>{const [x,y]=P[i];if(FZ.has(i)){s+=`<polygon transform="translate(${x} ${y})" points="${HX}" fill="#9fd8ff" stroke="#e0f4ff" stroke-width="3" opacity=".85"/><text x="${x}" y="${y+2}" text-anchor="middle" dominant-baseline="middle" font-size="${Zs*0.7}" fill="#fff">❄</text>`;return}if(ST[i]===null){s+=`<polygon transform="translate(${x} ${y})" points="${HX}" fill="#0a1322" opacity=".6"/>`;return}
@@ -138,12 +138,12 @@ const hexsort={id:'hexa',name:'六角疊色',color:'#ff9fd2',desc:'點下方一�
     function hxAnim(vs,preTray,LG,fin){
       if(!LG.length||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){fin();return}
       animating=true;const NS='http://www.w3.org/2000/svg',wait=ms=>new Promise(r=>setTimeout(r,ms));
-      const fly=(a,b,col,m)=>{const g=document.createElementNS(NS,'g');g.innerHTML=Array.from({length:Math.min(m,6)},(_,q)=>`<polygon points="${HS}" transform="translate(0 ${-q*3})" fill="${col}" stroke="${shade(col,-.6)}" stroke-width="2"/>`).join('');svg.appendChild(g);
+      const fly=(a,b,col,m)=>{if(X3){X3.fly(P[a],P[b],col,m,vs[a].length,vs[b].length);return}const g=document.createElementNS(NS,'g');g.innerHTML=Array.from({length:Math.min(m,6)},(_,q)=>`<polygon points="${HS}" transform="translate(0 ${-q*3})" fill="${col}" stroke="${shade(col,-.6)}" stroke-width="2"/>`).join('');svg.appendChild(g);
         const A=g.animate([{transform:`translate(${P[a][0]}px,${P[a][1]-6}px) scale(1)`},{transform:`translate(${(P[a][0]+P[b][0])/2}px,${(P[a][1]+P[b][1])/2-Zs*.7}px) scale(1.12)`,offset:.5},{transform:`translate(${P[b][0]}px,${P[b][1]-6}px) scale(1)`}],{duration:300,easing:'ease-in-out',fill:'forwards'});A.onfinish=()=>g.remove()};
       (async()=>{try{draw(vs,preTray);await wait(180);
         for(const e of LG){const col=HXC[e.t];
           if(e.k==='m'){vs[e.a].splice(vs[e.a].length-e.n,e.n);draw(vs,preTray);fly(e.a,e.b,col,e.n);await wait(300);for(let q=0;q<e.n;q++)vs[e.b].push(e.t);draw(vs,preTray);beep(520+e.n*30,0.05);await wait(90)}
-          else{const [x,y]=P[e.a];const gp=document.createElementNS(NS,'g');gp.innerHTML=`<polygon points="${HS}" fill="${col}" stroke="#fff" stroke-width="4"/>`;svg.appendChild(gp);
+          else{const [x,y]=P[e.a];if(X3)X3.pop(x,y,col,e.n,vs[e.a].length);const gp=document.createElementNS(NS,'g');gp.innerHTML=`<polygon points="${HS}" fill="${col}" stroke="#fff" stroke-width="4"/>`;svg.appendChild(gp);
             gp.animate([{transform:`translate(${x}px,${y-6}px) scale(1)`,opacity:1},{transform:`translate(${x}px,${y-10}px) scale(1.35)`,opacity:.9,offset:.4},{transform:`translate(${x}px,${y-18}px) scale(.1)`,opacity:0}],{duration:420,easing:'ease-out',fill:'forwards'}).onfinish=()=>gp.remove();
             vs[e.a].splice(vs[e.a].length-e.n,e.n);draw(vs,preTray);JOY.sparkAt(svg,x,y,col,2);beep(880,0.12);await wait(380)}}
       }catch(err){}fin()})()
@@ -161,7 +161,7 @@ const hexsort={id:'hexa',name:'六角疊色',color:'#ff9fd2',desc:'點下方一�
         tray.forEach((t,k)=>{if(!t)return;st.forEach((x,i)=>{if(!x||x.length)return;const c=st.map(y=>y&&y.slice());c[i]=t.slice();const g=hxSettle(c,i,NB);
           const top=t[t.length-1],adj=NB[i].filter(j=>st[j]&&st[j].length&&st[j][st[j].length-1]===top).length,sc=g*100+adj*10+(c[i].length?0:5);
           if(!best||sc>best[0])best=[sc,i,k]})});
-        if(!best)return;hints++;place(best[1],best[2])}};
+        if(!best)return;hints++;place(best[1],best[2])},destroy(){X3&&X3.destroy()}};
   }};
 
 /* 35 魔物合成堡：Roguelike 合成守城。召喚魔物擺在城牆後，同種同階拖在一起合成進化；擋住一波波入侵的冒險者，每兩波選一個魔王祝福；水晶永久強化魔物 */
