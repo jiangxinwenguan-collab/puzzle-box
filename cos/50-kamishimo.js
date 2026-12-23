@@ -1,0 +1,17 @@
+/* ===== 50 霜紋裃影｜裃（日本・江戶武家），稀有 =====
+   依據：無袖肩衣與袴同一塊布，肩線硬挺往外張；整身染細小的「小紋」；裡面是素色小袖、白襯領；肩衣前襟收進袴腰。家紋不放真實家族的，改用自創六瓣霜花。 */
+({n:'霜紋裃影',leg:.6,st:.7,out:6,sh:'snea',shc:'#fbf8f0',zori:['#24303e','#c8b48a'],base:{er:0},build(g){const c=tl(g),{ny,hy,m,H,J,O,BI}=c,K='#3a5f7c',K2='#2b485f',I='#c9d3d6',W='#fbf8f0',S='#dfeaf0';
+  const frost=(t,r,k=S)=>{for(let i=0;i<6;i++)t.at(0,0,i*60,1,q=>{q.fill(leafP(r,r*.22),k,{h:.7});q.line(P(`M0 ${-r*.5}l${r*.2} ${-r*.22}M0 ${-r*.5}l${-r*.2} ${-r*.22}`),r*.07,k,{h:.7})})};
+  const komon=(T,w,h,s=26)=>{const d=new Path2D();let j=0;for(let y=s/2;y<h;y+=s*.6,j++)for(let x=(j%2)*s/2;x<w;x+=s){d.moveTo(x+s*.13,y);d.arc(x,y,s*.13,0,TAU)}T.fill(d,'#a9c4d4',{h:.5})};
+  top(c,{id:'kos',col:I,v:.115,arm:1,sheen:.6,paint:(T,side)=>rep(T,3072,1200,40,120,(t,i,j)=>t.line(P('M0 -40V40'),3,'#b4c1c6'))});cross(c,[[W,.034,.020],[I,.050,-.006]],{deep:.24,off:.016});
+  sleeveT(c,{H:1024,col:I,sheen:.6,r:[m?.080:.068,m?.080:.068],dp:.30,at:.26,full:.38,t0:.06,t1:.92,lin:W,paint:(T,w,h)=>{rep(T,w,h,40,120,(t,i,j)=>t.line(P('M0 -40V40'),3,'#b4c1c6'));for(const[x,y,r]of[[560,520,70],[760,760,100],[880,420,50]])T.at(x,y,0,1,t=>frost(t,r,'#7f9fb4'))}});
+  /* 袴 */
+  skirtT(c,{W:4096,H:1024,col:K,sheen:.6,grad:[[0,K],[1,K2]],y0:hy+.17,y1:-.825,off:.018,hem:m?[.36,.28]:[.34,.27],pw:.8,nu:361,fold:th=>{const a=((th+180)%360+360)%360-180;let v=0;for(const q of[0,13,27,-13,-27,172,-172])v-=Math.exp(-(((a-q)/2.2)**2))*1.4;return v+.25*folds(th,5,1)},am:.022,fp:.3,leg:.9,lin:K2,paint:(T,w,h)=>{komon(T,w,h);for(let i=0;i<9;i++)T.at((i+.5)*w/9,h-170-(i%2)*90,0,[1.6,1],t=>frost(t,i%2?100:74))}});
+  sash(c,hy+.170,.038,K2,{off:.030});for(const x of[-.024,.024])drop(c,x,hy+.16,hy-.12,.028,K2,{off:.044,out:.05,dx:x*.4});sash(c,hy+.170,.010,S,{off:.034,h:.004});
+  {const T=new Tex(1024,1024,K,.7);komon(T,1024,1024);O.push(part(bodice(g,th=>ny-.030,()=>hy+.165,.030,{a0:118,a1:242,nu:61,nv:24}),tx(T,.7,.003)))}
+  /* 肩衣：從前腰往上，肩膀往外撐成硬翼，再到後腰 */
+  {const T=new Tex(512,2048,K,.7);komon(T,512,2048);for(const x of[10,502])T.line(P(`M${x} 0V2048`),14,K2);T.at(250,560,0,1,t=>frost(t,64));T.at(256,1500,0,1,t=>frost(t,64));const Q=tx(T,.7,.003,{lin:rgb1('#a9c4d4')}),sx=J.uaL[0];for(const s of[1,-1]){const n=72,nv=11,F=[[.044,hy+.17,.034],[.060,hy+.30,.036],[.088,ny-.16,.036]].map(([x,y,o])=>H.at(x,y,o)),Bk=[[.080,ny-.16,.030],[.058,hy+.30,.030],[.044,hy+.17,.034]].map(([x,y,o])=>H.pos(180-Math.asin(x/H.f(180,y))/D,y,o)),C=smooth2([...F,[.108,ny-.045,.075],[.112,ny-.004,-.010],[.104,ny-.050,-.090],...Bk],n);
+     O.push(part(sheet(n,nv,(u,v,i)=>{const q=C[i],k=Math.sin(Math.PI*u)**2.2,wi=mix(.046,.075,ss(0,.3,Math.min(u,1-u)*2)),w0=wi,wo=wi+k*(m?.135:.125),x=q[0]+mix(-w0,wo,v),lift=k*(.022*Math.sin(v*2.2)-.010*v);return{p:[s*x,q[1]+lift-(1-k)*.0,q[2]-(1-k)*.5*Math.max(0,x-q[0])*Math.sign(q[2])*.5],w:one(BI.chest),o:[s*x*.4,q[1]-.12,0],uv:[v,u]}}),Object.assign({},Q)));const e=O[O.length-1];O.push(edge(e,Array.from({length:n},(_,i)=>i*nv+nv-1),.0042,K2,{nv:7}))}}
+  {const k=new Kit(),a=H.at(.075,hy+.17,.045);k.at(Z.rz(-38),a,q=>{for(const[y,r,cc]of[[0,.0075,'#e8d9b0'],[.06,.0068,'#c9b27a']])q.c.add(Z.tube([[0,y-.04,0],[0,y+.02,.002]],r,{n:8}),cc);q.g.add(Z.ball([0,.085,.002],[.009,.007,.007],10),SV)});O.push(...k.out(BI.hip,{hipx:1}))}
+  O.head=g=>{const k=new Kit();const[mt,p]=onH(180,52,.036);k.at(mt,p,q=>{q.c.add(Z.tube([[-.03,0,0],[.03,0,0]],.008,{n:8}),W);q.c.add(Z.tube([[-.03,.012,0],[.03,.012,0]],.006,{n:8}),K)});return k};
+  return O}})
