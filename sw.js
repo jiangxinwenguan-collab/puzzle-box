@@ -1,7 +1,7 @@
 const C='puzzlebox-v118';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"0bd5ae2c2104",
+/*FILES*/const FILES={"index.html":"f3e86ce90de6",
  "net.js":"7835b76a26e1",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
@@ -94,7 +94,7 @@ const C='puzzlebox-v118';
  "app/28ys-fx-games14.js":"d564bb856ca0",
  "app/28z-avatar-acts.js":"3bac3ef545eb",
  "app/28za-search.js":"e4839bbcb79b",
- "app/28zb-costume-list.js":"a55302bc73ee",
+ "app/28zb-costume-list.js":"df55a27b957a",
  "app/28zc-fx-ui.js":"04deac51e715",
  "app/29-core.js":"6a864e7504d1",
  "app/29x-avatar-art.js":"94a7e782a9ab",
@@ -112,7 +112,7 @@ const C='puzzlebox-v118';
  "app/29zy9-avatar3-pinch.js":"806114a138f8",
  "app/29zy9a-avatar3-luxe.js":"a9ea5381b742",
  "app/29zy9b-avatar3-costumes.js":"56b3d30fe002",
- "app/29zy9c-avatar3-tailor.js":"b5273dcd3531",
+ "app/29zy9c-avatar3-tailor.js":"cd38ff6e5035",
  "app/29zz-avatar-engine.js":"582dd916d2e3",
  "app/29zza-costume-ui.js":"e3c9349dfbd1",
  "app/29zzz-clean-ui.js":"ddfa14923f48",
@@ -293,7 +293,20 @@ const C='puzzlebox-v118';
  "cos/71-andes.js":"33715563e7df",
  "cos/72-panama.js":"8965d0e0e201",
  "cos/73-gaucho.js":"398ecbd5cacb",
- "cos/74-holoku.js":"8c14f20e532e"};/*FILES_END*/
+ "cos/74-holoku.js":"8c14f20e532e",
+ "cos/75-firefighter.js":"653757c43f81",
+ "cos/76-chef.js":"1050fff4885b",
+ "cos/77-medic.js":"5ea92c53bc02",
+ "cos/78-engineer.js":"b4077ecbe898",
+ "cos/79-farmer.js":"8e02ec0b8cef",
+ "cos/80-astronaut.js":"e6c3714176a7",
+ "cos/81-blacksmith.js":"ea9a833d020b",
+ "cos/82-storyteller.js":"9650b160dc42",
+ "cos/83-escort.js":"2844abca7057",
+ "cos/84-navigator.js":"c4477e830f53",
+ "cos/86-pilot.js":"568dc42e55a9",
+ "cos/89-detective.js":"719da6617349",
+ "cos/90-racer.js":"d1c4062c2cf2"};/*FILES_END*/
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12);
 const sum=async buf=>hex(await crypto.subtle.digest('SHA-256',buf));
 async function oldCopy(f,v){
