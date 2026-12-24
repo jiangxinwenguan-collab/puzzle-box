@@ -1,8 +1,8 @@
-const C='puzzlebox-v125';
+const C='puzzlebox-v126';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
 <<<<<<< HEAD
-/*FILES*/const FILES={"index.html":"07c7b6ee3b89",
+/*FILES*/const FILES={"index.html":"452bfbca40c6",
  "net.js":"7835b76a26e1",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
@@ -34,7 +34,7 @@ const C='puzzlebox-v125';
  "app/23-tangram-brew-trio-etc.js":"3af107193caf",
  "app/24-pixshot-sand-bubble-etc.js":"d3187965dd61",
  "app/25-rail-fab-pin.js":"3ab937a046ea",
- "app/26-ring-fly-roll-etc.js":"64c1ba1ef107",
+ "app/26-ring-fly-roll-etc.js":"156a67161892",
  "app/26b-new43-kit.js":"10e3c4e800d0",
  "app/26c-new43-logic.js":"2049651a90ac",
  "app/26d-new43-logic2.js":"8526b75c32c0",
@@ -580,7 +580,7 @@ const C='puzzlebox-v125';
  "cos/404-barong-tagalog.js":"893dae98b561",
  "cos/405-maurya-guard.js":"116a4ac3b15d",
  "cos/406-abbasid-scholar.js":"e28073f9b246",
- "cos/407-mali-gold-caravan.js":"152985ca6038",
+ "cos/407-mali-gold-caravan.js":"5e48d27303fa",
  "cos/408-mirror-hall-court.js":"c0dd219ca337",
  "cos/409-alpine-herdsman.js":"7898368941d7",
  "cos/41-greek.js":"9ca0e13cff6e",
