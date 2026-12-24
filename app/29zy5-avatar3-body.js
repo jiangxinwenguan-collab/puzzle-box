@@ -1,6 +1,6 @@
 /* ===== 動漫立體人偶（四）：身體、衣褲鞋、骨架姿勢，組起來畫成一張圖（window.AV3） ===== */
 (()=>{
-const A=window.AV3_,{arr,V,M,ss,hex}=A,H=window.AVD3.H,RB=H.rb,BI={};RB.forEach((b,i)=>BI[b]=i);const D=Math.PI/180,HM=29,HI=30,HEADW=.78,NECKW=.9;
+const A=window.AV3_,{arr,V,M,ss,hex}=A,H=window.AVD3.H,RB=H.rb,BI={};RB.forEach((b,i)=>BI[b]=i);const D=Math.PI/180,HM=29,HI=30,HEADW=.78,SIDE=4,NECKW=.9;
 /* ---------- 衣服對照（編號同舊紙娃娃）：g 用哪件模型、ns 去掉袖子、s2 袖子用副色、y 只留這個高度以上（褲長）、one 連身 ---------- */
 const TP=[{g:'tee'},{g:'tee'},{g:'tee',ns:1},{g:'long'},{g:'long'},{g:'long'},{g:'shirt'},{g:'shirt'},{g:'suit'},{g:'jack'},{g:'jack',s2:1},{g:'tee',s2:1},{g:'tee'},{g:'halt'},{g:'ruff'},{g:'over'},{g:'jack'},{g:'shirt'},{g:'long'},{g:'long'},{g:'kimo'},{g:'kimo'},{g:'jack'},{g:'shirt'},{g:'jack',ns:1},{g:'over'},{g:'long'},{g:'ruff',top:1},
   {g:'jack'},{g:'suit'},{g:'crop',ns:1},{g:'jack'},{g:'long',s2:1},{g:'shirt'},{g:'halt'},{g:'long'},{g:'long'},{g:'jack'},{g:'over'},{g:'jack',s2:1},{g:'ruff'},{g:'suit'},{g:'suit'}];
@@ -53,6 +53,8 @@ function skel(g,SH,P,floor){const R=rest(g,SH),J=R.J,Jw=R.Jw,AG=SH.arm,LG=SH.leg
   const tl=P.tl||0;set('neck',rz(ln*.8+tl*.45),pt('chest',J.neck),SH.nk*NECKW,up,1+SH.nl/(J.head[1]-J.neck[1]));set('head',rz(ln*.6+tl),pt('neck',J.head));
   for(const s of['L','R']){const Q=R[s],k=Q.k,q=aD(k>0?P.r:P.l,k),u=M.mv(cR,q.u),f=M.mv(cR,q.f),raise=Math.acos(Math.max(-1,Math.min(1,-q.u[1])))/D;
     set('cl'+s,M.mm(cR,M.rot([0,0,1],k*(-5+RS[s]*30+br*1.1)*D)),V.add(pt('chest',Jw['cl'+s]),M.mv(cR,[k*(.010*RS[s]+AL[3]),(g==='m'?.078:.066)*RS[s],0])));
+    /* 36、37：胸側專用。跟著肩關節一起往上，但幾乎不轉（鎖骨轉 30 度會把肩膀下面的胸側往外甩，舉手時胸口就變寬）；手垂下時跟鎖骨完全一樣 */
+    {const m=M.mm(cR,M.rot([0,0,1],k*(-5+RS[s]*SIDE+br*1.1)*D)),t=V.sub(pt('cl'+s,Jw['ua'+s]),M.mv(m,Jw['ua'+s])),i=(k>0?36:37)*12;for(let c=0;c<3;c++)O.set([m[c*3],m[c*3+1],m[c*3+2],t[c]],i+c*4)}
     /* 手肘彎曲軸：上臂轉向前臂；幾乎打直時用身體前方當參考，手肘就不會反折 */
     let h=cr(u,f);const h0=cr(u,M.mv(cR,[-k*.15*(1-ss(138,162,raise)),0,1]));h=nz(V.add(h,nz(h0),Math.max(.02,.35-V.len(h))));
     const cl=G['cl'+s].r,R0=M.mm(M.aim(M.mv(cl,Q.u),u),cl),Ru=face2(Q.u,Q.h,u,h),tw=(Ra,Rb,ax)=>{const v=cr(ax,Math.abs(ax[1])>.9?[1,0,0]:[0,1,0]),w=M.mv(Rb,M.mv(M.T(Ra),v));const a=V.add(v,ax,-V.dot(v,ax)),b=V.add(w,ax,-V.dot(w,ax));return Math.atan2(V.dot(cr(a,b),ax),V.dot(a,b))};

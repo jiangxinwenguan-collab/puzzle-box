@@ -73,7 +73,7 @@ const aim=(a,b)=>V.dot(a,b)<-.9995?M.rot(cr(a,[0,0,1]),Math.PI):M.aim(a,b);
 /* 道具的位置和方向。hp(點)：手掌骨頭把休息姿勢的點搬到現在的位置；R 休息姿勢；回傳 [矩陣, 位移] */
 function place(sp,s,R,hp,W,cR,floor){const Q=R[s],J=R.J['ha'+s],sc=V.dot(V.sub(R.J['f1'+s],J),Q.w)/.099/1000,pl=V.mul(cr(Q.w,Q.kn),Q.k),P=(w,k,p)=>hp(V.add(V.add(V.add(J,Q.w,w*sc),Q.kn,k*sc),pl,p*sc)),r=sp.r*1000/(sc*1000);let m,at;
   if(sp.k==='c'||sp.k==='C'){m=M.mm(aim([0,1,0],nz(V.mix(M.mv(cR,[0,1,0]),W[2],sp.k==='c'?.6:.15))),cR);at=P(sp.k==='c'?100:112,-4,sp.k==='c'?PALM+1:PALM+75)}
-  else if(sp.k==='p'){m=M.mm(M.fr(W[0],W[2]),M.T(M.fr(sp.dn,sp.n)));at=P(128,2,PALM+5+r)}
+  else if(sp.k==='p'){/* 夾著的紙板往下垂正一點 */const dw=M.mv(cR,[0,-1,0]),q_=V.dot(dw,W[0]);m=M.mm(M.fr(q_>0?nz(V.mix(W[0],dw,.6*Math.min(1,q_*1.6))):W[0],W[2]),M.T(M.fr(sp.dn,sp.n)));at=P(128,2,PALM+5+r)}
   else{const[w,p]=rodAt(r);at=P(w,0,p);if(sp.k==='h')m=cR;else{m=M.mm(aim(M.mv(cR,sp.a),W[2]),cR);if(sp.bot){const y=at[1]-sp.bot*W[2][1];if(W[2][1]>.4&&y<.012)at=V.add(at,W[2],Math.min(.34,(.012-y)/W[2][1]))}}}
   return[m,V.sub(at,M.mv(m,sp.p))]}
 /* 一般手持物（29zy6 的 hand）怎麼拿：原點就在手心 */
