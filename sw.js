@@ -1,7 +1,7 @@
 const C='puzzlebox-v127';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"62329ff2f7b9",
+/*FILES*/const FILES={"index.html":"4859c3c97ce0",
  "net.js":"7835b76a26e1",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
@@ -69,6 +69,8 @@ const C='puzzlebox-v127';
  "app/26s-race-rush2.js":"dd2e8a07b076",
  "app/26s-race-ski1.js":"21f8194bd50d",
  "app/26s-race-ski2.js":"b0fc323b8be3",
+ "app/26s-race-ten1.js":"090b2b8d8fe6",
+ "app/26s-race-ten2.js":"31495f7af0c7",
  "app/27-core.js":"aa149c0964bd",
  "app/28-core.js":"56bcebf97ff1",
  "app/28t-fx-bake.js":"2a7d6b84b0d6",
@@ -951,7 +953,13 @@ const C='puzzlebox-v127';
  "tex/sky-moon.webp":"dc7766513f96",
  "tex/sky-noon.webp":"48f2ee9168e1",
  "tex/sky-over.webp":"3eee1ca44745",
- "tex/sky-rose.webp":"4c8623cddcdf"};/*FILES_END*/
+ "tex/sky-rose.webp":"4c8623cddcdf",
+ "tex/ten-0.webp":"47e7464bebbe",
+ "tex/ten-1.webp":"76ad4cd9dda2",
+ "tex/ten-2.webp":"f176eb2171c2",
+ "tex/ten-3.webp":"9f7f6cf42ad7",
+ "tex/ten-4.webp":"847810c3c7b4",
+ "tex/ten-5.webp":"c6a21ea7b1d4"};/*FILES_END*/
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12);
 const sum=async buf=>hex(await crypto.subtle.digest('SHA-256',buf));
 async function oldCopy(f,v){
