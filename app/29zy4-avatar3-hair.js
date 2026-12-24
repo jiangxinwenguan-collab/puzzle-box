@@ -69,7 +69,7 @@ const FR=[
   {f(L){bangs(L,[[-22,-56,-8,.018,.030],[-10,-32,8,.024,.030],[2,-8,16,.028,.028],[12,18,12,.026,.030],[24,50,-4,.018,.030]],{h:.42});sides(L,[[70,-34,.022],[86,-24,.020]])}},
   /* 4 冷酷 */
   {f(L){diag(L,[[30,24,-2,.022,.028],[32,6,-6,.026,.028],[30,-12,4,.028,.026],[26,-32,4,.024,.026],[20,-52,-6,.017,.026],[38,44,-10,.018,.026],[42,60,-14,.013,.024]]);sides(L,[[74,-34,.018],[88,-32,.019]])}},
-  {f(L){diag(L,[[-34,-20,-4,.022,.027],[-32,-2,2,.026,.027],[-26,16,2,.026,.027],[-20,34,-4,.022,.027],[-40,-42,-14,.018,.026],[-12,52,-14,.015,.025]],{k:5,h:.28});for(const[s,y]of[[-1,1.345],[1,1.375]])for(const[a,k]of[[60,0],[74,.012]])L.push(lock([sp(s*a*.7,70,.014),sp(s*a,34,.022),sp(s*(a+4),0,.020),sp(s*(a+2),-22,.018),(q=>[q[0],y+k,q[2]])(sp(s*(a-6),-30,.016))],.026,{h:.32,n:20,bulge:.55}))}},
+  {soft:1,f(L){diag(L,[[-34,-20,8,.022,.027],[-32,-2,10,.026,.027],[-26,16,9,.026,.027],[-20,34,1,.022,.027],[-40,-48,-14,.018,.026],[-12,52,-14,.015,.025]],{k:5,h:.28});for(const[s,y]of[[-1,1.345],[1,1.375]])for(const[a,k]of[[60,0],[74,.012]])L.push(lock([sp(s*a*.7,70,.014),sp(s*a,34,.022),sp(s*(a+4),0,.020),sp(s*(a+2),-22,.018),(q=>[q[0],y+k,q[2]])(sp(s*(a-6),-30,.016))],.026,{h:.32,n:20,bulge:.55}))}},
   /* 5 圓潤 */
   {f(L){bangs(L,[[-28,-58,-10,.016,.030],[-16,-40,0,.020,.030],[-7,-22,4,.024,.029],[3,-3,2,.026,.029],[12,17,5,.024,.029],[20,38,0,.020,.030],[30,58,-10,.016,.030]],{h:.46});sides(L,[[72,-24,.022],[88,-22,.022]]);crown(L,[[20,74,.045,.018,1.6],[-150,70,.04,.018,1.5]])}},
   {f(L){bangs(L,[[-26,-52,-6,.018,.028],[-15,-35,1,.020,.027],[-6,-18,2,.023,.026],[2,0,3,.024,.026],[10,18,2,.023,.026],[18,35,1,.020,.027],[27,52,-6,.018,.028]],{h:.42});for(const s of[-1,1])for(const a of[62,76])L.push(lock([sp(s*a*.8,66,.014),sp(s*a,30,.022),sp(s*(a+2),-4,.022),sp(s*(a-2),-26,.018),sp(s*(a-12),-36,.012)],.028,{h:.4,n:18,bulge:.55}))}},
@@ -123,7 +123,9 @@ function build(a,T){let hf=a.hf,hb=a.hb;if(hf===0&&!hb)return null;if(hf===0)hf=
   H.forEach((l,li)=>{const N=A.normals(l.p,l.f),k=l.p.length/3;p.set(l.p,o*3);n.set(N,o*3);for(let i=0;i<k;i++){const x=l.p[i*3],y=l.p[i*3+1],t=l.t[i];let c=C;if(T.hsp==='RAINBOW'){const v=(y1-y)/(y1-y0)*6.99;c=RB[Math.min(6,v|0)]}else if(T.hsp==='GALAXY')c=mx([44,28,110],[150,80,220],ss(.1,.9,(y1-y)/(y1-y0)));
         switch(a.hs){case 1:c=mx(c,C2,ss(.42,.95,(y1-y)/(y1-y0)));break;case 2:if(t>.72)c=C2;break;case 3:if(l.g===1&&li%2)c=C2;break;case 4:if(l.g!==9&&(t*5|0)%2)c=C2;break;case 5:if(x<0)c=C2;break;case 6:if(l.g===9||(li>=n1-ties.length*0&&li<n1+13&&li>n0))c=li>=n1||l.g===9?C2:c}
         col.set([c[0],c[1],c[2],255],(o+i)*4)}for(const v of l.f)F[q++]=v+o;o+=k});
-  const out=[{m:{p,n,c:col,f:F},o:{bone:4,shade:[.66,.60,.74],olc:[.32,.26,.30],thr:.47,spec:.962}}];
+  const O={bone:4,shade:[.66,.60,.74],olc:[.32,.26,.30],thr:.47,spec:.962},out=[{m:{p,n,c:col,f:F},o:O}];
+  /* soft：瀏海不往臉上投影，額頭才不會出現鋸齒狀的破碎陰影 */
+  if(f.soft){const len=(a,b)=>H.slice(a,b).reduce((s,l)=>s+l.f.length,0),i0=len(0,n0),i1=i0+len(n0,n1),rest=new Uint32Array(nf-(i1-i0));rest.set(F.subarray(0,i0));rest.set(F.subarray(i1),i0);out[0].m.f=rest;out.push({m:{p,n,c:col,f:F.subarray(i0,i1)},o:Object.assign({nocast:1},O)})}
   if(ties.length){let k=0;const P=[],G=[];ties.forEach(t=>{for(const v of t.f)G.push(v+k);for(const v of t.p)P.push(v);k+=t.p.length/3});const p2=new Float32Array(P),f2=new Uint32Array(G);out.push({m:{p:p2,n:A.normals(p2,f2),f:f2},o:{bone:4,shade:[.84,.70,.60],olc:[.36,.28,.24],tie:1}})}
   return out}
 A.hair={build,FR,BK,sp,lock,C0};
