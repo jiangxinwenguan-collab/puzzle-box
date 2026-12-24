@@ -1,6 +1,6 @@
 /* ===== 競技競速遊戲共用 3D 工具 RK =====
    RK.open(el,ui,h)：開一個 3D 畫面（WebGL）＋上層 2D 介面（400 寬的邏輯座標），支援多指。
-   RK.mb()：拼模型（box/ball/cyl/cone/lathe/quad/tri），顏色＋材質 m：0 一般 1 草地 2 柏油 3 水 4 發光 5 岩石 6 雪 7 金屬車漆 8 木頭 9 沙 10 玻璃
+   RK.mb()：拼模型（box/ball/cyl/cone/lathe/quad/tri），顏色＋材質 m：0 一般 1 草地 2 柏油 3 水 4 發光 5 岩石 6 雪 7 金屬車漆 8 木頭 9 沙 10 玻璃 11 樹葉
    v.draw(mesh,矩陣,{tint,glow,a})、v.fx 粒子／影子／光點（billboard 與貼地四邊形）。 */
 const RK=(()=>{
 const V=S3.V,M=S3.M,TAU=Math.PI*2;
@@ -45,9 +45,10 @@ const FS='precision highp float;uniform vec3 uCam,uSun,uSC,uUp,uDn,uFog;uniform 
  'else if(m<7.){float a=ns(vW.xz*.12),b=ns(vW.xz*14.);c*=.9+.14*a;c+=nf*step(.93,b)*.25;sp=.3;gl=24.;}'+
  'else if(m<8.){c=mix(c,c*c*1.25,.45);sp=1.1;gl=110.;rf=.2;}'+
  'else if(m<9.){float a=ns(vec2(vW.x*.6+vW.z*.6,vW.y*7.));c*=.78+.4*a;}'+
+ 'else if(m>=11.){vec3 q=vW*2.2;float a=ns(q.xy*1.7+q.z*1.3),b=ns(q.zy*4.1+q.x*2.7),e=ns(q.xz*8.3+q.y*6.1);n=normalize(n+vec3(a-.5,(b-.5)*.7,e-.5)*(.5+.75*nf));c*=.62+.42*a+.3*b+nf*.36*(e-.4);c+=vec3(.1,.09,.0)*pow(1.-abs(dot(n,v)),2.);sp=.05;}'+
  'else if(m>=10.){sp=1.4;gl=160.;rf=.5;}'+
  'else{float a=ns(vW.xz*.1),b=ns(vec2(vW.x*.9+vW.z*.35,vW.z*.2)*2.);c*=.82+.2*a+nf*.16*b;}'+
- 'float df=dot(n,uSun);float l=max(0.,df*.85+.15),sd=em>.5?1.:sh(df);l*=mix(.12,1.,sd);vec3 amb=mix(uDn,uUp,n.y*.5+.5);vec3 o=c*(amb+uSC*l);vec3 h=normalize(uSun+v);o+=uSC*pow(max(0.,dot(n,h)),gl)*sp*step(0.,df+.2)*sd;float fr=pow(1.-max(0.,dot(n,v)),3.);o+=uUp*fr*(.1+rf*.5);if(m>=7.&&m<8.||m>=10.){vec3 r=reflect(-v,n);float hz=smoothstep(-.05,.05,r.y);vec3 sk=mix(uFog*1.05,uUp*1.05,smoothstep(0.,.7,r.y));sk+=vec3(.3)*smoothstep(.5,.75,ns(r.xz/(abs(r.y)+.25)*2.))*hz;o=mix(o,mix(uDn*.45,sk,hz),m<8.?.09+.5*fr:.22+.6*fr);}else if(rf>.0){vec3 r=reflect(-v,n);o=mix(o,mix(uFog,uUp*1.3,clamp(r.y*1.4,0.,1.)),rf*(.25+.75*fr));}'+
+ 'float df=dot(n,uSun);float l=max(0.,df*.85+.15),sd=em>.5?1.:sh(df);l*=mix(.12,1.,sd);vec3 amb=mix(uDn,uUp,n.y*.5+.5);vec3 o=c*(amb+uSC*l);vec3 h=normalize(uSun+v);o+=uSC*pow(max(0.,dot(n,h)),gl)*sp*step(0.,df+.2)*sd;float fr=pow(1.-max(0.,dot(n,v)),3.);o+=uUp*fr*(.1+rf*.5);if(m>=7.&&m<8.||m>=10.&&m<11.){vec3 r=reflect(-v,n);float hz=smoothstep(-.05,.05,r.y);vec3 sk=mix(uFog*1.05,uUp*1.05,smoothstep(0.,.7,r.y));sk+=vec3(.3)*smoothstep(.5,.75,ns(r.xz/(abs(r.y)+.25)*2.))*hz;o=mix(o,mix(uDn*.45,sk,hz),m<8.?.09+.5*fr:.22+.6*fr);}else if(rf>.0){vec3 r=reflect(-v,n);o=mix(o,mix(uFog,uUp*1.3,clamp(r.y*1.4,0.,1.)),rf*(.25+.75*fr));}'+
  'o=mix(o,c*1.25,em);o+=c*uGl;float f=smoothstep(uFd.x,uFd.y,d);o=mix(o,uFog,f);o=o*(1.+o*.18)/(1.+o*.24);float lm=dot(o,vec3(.3,.59,.11));o=mix(vec3(lm),o,1.16);o=mix(o,o*o*(3.-2.*o),.28*(1.-f));gl_FragColor=vec4(o*uT.a,uT.a);}';
 /* 天空：漸層、太陽、流動的雲、星星 */
 const VK='attribute vec2 aP;varying vec2 vU;void main(){vU=aP;gl_Position=vec4(aP,.9999,1.);}';
@@ -68,10 +69,10 @@ const ENV={
   day:{a:'#2f7fe0',b:'#a8dcff',fog:'#cfeaf6',sc:'#fff0cc',up:'#8fb4d8',dn:'#5a6a50',sun:[.45,.7,.35],near:90,far:420,cl:.6},
   dusk:{a:'#4a3a8a',b:'#ff9a6a',fog:'#ffc49a',sc:'#ffb070',up:'#9a7ab0',dn:'#6a4a4a',sun:[-.6,.32,.55],near:80,far:400,cl:.8},
   desert:{a:'#3a8ad0',b:'#ffe2b0',fog:'#f8dcb0',sc:'#fff0c4',up:'#a8a8b0',dn:'#8a6a48',sun:[.3,.8,-.3],near:100,far:440,cl:.2},
-  snow:{a:'#5a9ad8',b:'#e4f2ff',fog:'#e6f1fa',sc:'#fff4e4',up:'#a4bcdc',dn:'#8a98b0',sun:[-.4,.55,-.5],near:70,far:360,cl:.9},
+  snow:{a:'#5a9ad8',b:'#e4f2ff',fog:'#e6f1fa',sc:'#f4e6d0',up:'#8aa8d4',dn:'#7a8aa8',sun:[-.4,.55,-.5],near:70,far:360,cl:.9},
   night:{a:'#0a0e30',b:'#3a2a78',fog:'#241e54',sc:'#b0b8ff',up:'#5a5aa0',dn:'#3a2a58',sun:[.3,.6,.5],near:80,far:380,cl:.4,st:1},
   lava:{a:'#2a1020',b:'#a83a20',fog:'#6a2418',sc:'#ffb080',up:'#7a5060',dn:'#a04020',sun:[.5,.6,-.2],near:70,far:340,cl:1},
-  candy:{a:'#6ab0ff',b:'#ffd0ea',fog:'#ffe0f0',sc:'#fff4e0',up:'#c0a8d8',dn:'#c08aa0',sun:[.4,.75,.3],near:90,far:400,cl:.7},
+  candy:{a:'#5aa4f8',b:'#ffcbe6',fog:'#fbd4ea',sc:'#f0dcc0',up:'#8a86c0',dn:'#a0708c',sun:[.4,.75,.3],near:90,far:400,cl:.7},
   sea:{a:'#1a78d0',b:'#a0f0f0',fog:'#c4f2f0',sc:'#fff6d8',up:'#80c0d8',dn:'#4a8088',sun:[.5,.65,.4],near:100,far:460,cl:.5},
   hall:{a:'#1a2444',b:'#3a4a7a',fog:'#2a3660',sc:'#fff0d8',up:'#7a88b0',dn:'#4a4460',sun:[.25,.9,.35],near:60,far:200,cl:0}};
 /* ---- 開畫面 ---- */
