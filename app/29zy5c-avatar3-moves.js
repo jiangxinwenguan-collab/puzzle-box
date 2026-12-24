@@ -41,5 +41,14 @@ function mix(a,b,w){if(w<=0)return a;if(w>=1)return b;const P=Object.assign({},b
 /* 三連斬：前一下的收尾直接接下一下的蓄力，中間不回到站姿。t 是秒 */
 const TT={c1:.78,c2:.76,c3:1.08},CH=[[c1,0,.0,TT.c1],[c2,.52,.10,TT.c2],[c3,1.02,.06,TT.c3]],CEND=CH[2][1]+TT.c3*(1-CH[2][2]);
 function combo(t,hd){let P=null;for(const[f,at,st,T]of CH){if(t<at)break;const q=f(st+(t-at)/T,hd),w=P?A.ss(0,.13,t-at):1;P=P?mix(P,q,w):q}return P}
-A.moves={mix,combo,CEND,walk,jog,idle,c1,c2,c3,roll,STEP,T:{walk:GA.walk.T,jog:GA.jog.T,idle:3.4,c1:TT.c1,c2:TT.c2,c3:TT.c3,roll:.66},cyc:{walk:1,jog:1,idle:1}};
+/* ---------- 動作庫（29zy1b，專業動畫師做的） ----------
+   一格 45 個數字：骨盆位置 3、骨盆角度 3、胸口角度 3、頭角度 3、左腳 8、右腳 8、左臂 6、右臂 6、劍的方向 3、整個人走了多遠 2 */
+const CW=45,CC={};function clip(id){let c=CC[id];if(c)return c;const o=window.AVCLIP[id],q=o.d.split(','),f=new Float32Array(o.n*CW);let j=0;for(let k=0;k<CW;k++){let p=0;for(let i=0;i<o.n;i++){p+=+q[j++]||0;f[i*CW+k]=p/1000}}return CC[id]={t:o.t,n:o.n,loop:o.loop,v:o.v||0,f}}
+/* 取第 u（0～1）的那一格，前後兩格平滑相接 */
+function key(id,u){const c=clip(id),n=c.n,o=new Array(CW);u=c.loop?fr(u)*n:Math.max(0,Math.min(1,u))*(n-1);const i=Math.min(n-1,Math.floor(u)),w=u-i,j=c.loop?(i+1)%n:Math.min(n-1,i+1);for(let k=0;k<CW;k++){const a=c.f[i*CW+k];o[k]=a+(c.f[j*CW+k]-a)*w}return o}
+const ANG=[3,4,5,6,7,8,9,10,11,15,16,23,24];
+function mixK(a,b,w){const o=a.map((v,k)=>v+(b[k]-v)*w);for(const k of ANG){const d=b[k]-a[k];o[k]=a[k]+(d-PI2*Math.round(d/PI2))*w}return o}
+/* 一格 → 姿勢。o.sd 指定劍的方向（胸口座標）、o.two 另一隻手握住劍柄幾成、o.arm 拿劍的手自然下垂幾成 */
+function fromKey(K,hd,o={}){const P=base(hd),v=i=>[K[i],K[i+1],K[i+2]],P2=i=>[-K[i],K[i+1],K[i+2]];P.K=K;P.ar={L:{u:v(28),f:v(31),c:1},R:{u:P2(34),f:P2(37),c:o.c===undefined?.55:o.c}};P.sd=o.sd||v(40);P.two=o.two||0;P.tw=K[8]/D;P.hy=0;P.dy=-K[1]*80;return P}
+A.moves={clip,key,mixK,fromKey,mix,combo,CEND,walk,jog,idle,c1,c2,c3,roll,STEP,T:{walk:GA.walk.T,jog:GA.jog.T,idle:3.4,c1:TT.c1,c2:TT.c2,c3:TT.c3,roll:.66},cyc:{walk:1,jog:1,idle:1}};
 })();

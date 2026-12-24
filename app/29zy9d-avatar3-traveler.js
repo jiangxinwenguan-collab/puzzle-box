@@ -2,7 +2,7 @@
    象牙白襯衫、霧青色長背心（後襬開衩）、珊瑚色長圍巾、皮革腰帶與護腕、左肩護甲、背後空劍鞘；手上拿一把鋼劍（手持物 90） */
 (()=>{
 const A=window.AV3_,K=A.costume.KIT,{V,M,ss,Tex,P,Z,D,G,GL,mix,cl,part,tx,plain,rgb1,Kit,band,bodice,skirt,ribbon,starP,circ,leafP,folds,sheet,one,torus,flat}=K;
-A.costume.CS[999]={n:'晨霧旅人',st:1.12,ds:1,out:3,sh:'boot',shc:'#4b3020',hd:90,tie:'#e8674a',base:{er:0},build(g){
+A.costume.CS[999]={n:'晨霧旅人',out:3,sh:'boot',shc:'#4b3020',hd:90,tie:'#e8674a',base:{er:0},build(g){
   const{tl,top,pants,hose,sleeveT,armB,sash,edge,rowIx,colIx,rod,onSh}=K,c=tl(g),{ny,hy,m,H,J,O,BI}=c,IV='#f6efe0',T1='#2c7f86',T2='#174a58',T3='#9fe0d8',CO='#e8674a',C2='#b8402e',L='#7c4c2e',L2='#4b2c1c',GO='#e0ac4c',S='#d4deea',S2='#8d9cb4',NV='#2b3550';
   const crest=(t,r,k=GL)=>{for(let i=0;i<3;i++)t.line(P(`M${-r} ${r*(.55-i*.34)}q${r*.5} ${-r*.42} ${r} 0t${r} 0`),r*.12,k,{h:.7});t.at(0,-r*.78,0,1,q=>q.fill(starP(r*.42,.34,4),k,{h:.8}))};
   pants(c,{shape:'b_legg',col:NV,sheen:.35});
