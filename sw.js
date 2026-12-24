@@ -1,7 +1,7 @@
 const C='puzzlebox-v127';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"4c6917cb777b",
+/*FILES*/const FILES={"index.html":"0616fd8d2cbf",
  "net.js":"7835b76a26e1",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
@@ -49,8 +49,10 @@ const C='puzzlebox-v127';
  "app/26n-new43-action.js":"68a2173e80e0",
  "app/26o-new43-action2.js":"47933404e904",
  "app/26p-new43-action3.js":"3aa409827173",
- "app/26q-race-kit.js":"9b6b25c772c5",
+ "app/26q-race-kit.js":"707e2a62ff2a",
  "app/26r-race-drift.js":"dce570a202c9",
+ "app/26r-race-maps.js":"f8268f674085",
+ "app/26r-race-real.js":"4949b381ec50",
  "app/26r-race-rig.js":"3ed7d2817295",
  "app/26r-race-way.js":"0c7be6253741",
  "app/26r-race-xcar.js":"841f4142f0eb",
@@ -846,7 +848,17 @@ const C='puzzlebox-v127';
  "cos/87-ballet.js":"1e273b22e8ae",
  "cos/88-magician.js":"fb6421bef3a7",
  "cos/89-detective.js":"719da6617349",
- "cos/90-racer.js":"d1c4062c2cf2"};/*FILES_END*/
+ "cos/90-racer.js":"d1c4062c2cf2",
+ "tex/mat-a.webp":"03e05440886b",
+ "tex/mat-b.webp":"ff8f3c7e8001",
+ "tex/plant.webp":"f77de714bd33",
+ "tex/sky-clear.webp":"e3b1007af892",
+ "tex/sky-dusk.webp":"af52c3ff6c60",
+ "tex/sky-gold.webp":"cb9c8d36735f",
+ "tex/sky-moon.webp":"dc7766513f96",
+ "tex/sky-noon.webp":"48f2ee9168e1",
+ "tex/sky-over.webp":"3eee1ca44745",
+ "tex/sky-rose.webp":"4c8623cddcdf"};/*FILES_END*/
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12);
 const sum=async buf=>hex(await crypto.subtle.digest('SHA-256',buf));
 async function oldCopy(f,v){
