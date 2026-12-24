@@ -1,7 +1,7 @@
 const C='puzzlebox-v127';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"a2c53a7b5787",
+/*FILES*/const FILES={"index.html":"b2894140bd79",
  "net.js":"7835b76a26e1",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
@@ -67,7 +67,8 @@ const C='puzzlebox-v127';
  "app/26s-race-pong.js":"7219a8a7c19e",
  "app/26s-race-rush1.js":"5901e9d13a0b",
  "app/26s-race-rush2.js":"dd2e8a07b076",
- "app/26s-race-shift1.js":"4edba3557dc8",
+ "app/26s-race-shift1.js":"eed1387acea7",
+ "app/26s-race-shift2.js":"e7ad3a62d586",
  "app/26s-race-ski1.js":"21f8194bd50d",
  "app/26s-race-ski2.js":"b0fc323b8be3",
  "app/26s-race-ten1.js":"090b2b8d8fe6",
@@ -948,6 +949,11 @@ const C='puzzlebox-v127';
  "tex/rush-2.webp":"7f0dd9a526d1",
  "tex/rush-3.webp":"95c2554c0e55",
  "tex/rush-4.webp":"5794ba815c5f",
+ "tex/shift-0.webp":"ca53645b108b",
+ "tex/shift-1.webp":"82873a23c069",
+ "tex/shift-2.webp":"f55ed0896f9f",
+ "tex/shift-3.webp":"df97bcaa653a",
+ "tex/shift-4.webp":"70859ca7048c",
  "tex/sky-clear.webp":"e3b1007af892",
  "tex/sky-dusk.webp":"af52c3ff6c60",
  "tex/sky-gold.webp":"cb9c8d36735f",
