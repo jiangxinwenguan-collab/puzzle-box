@@ -29,6 +29,7 @@ const FS=H+'uniform sampler2DArray uT;uniform float uLS['+NL+'];uniform vec3 uCa
  /* 用明暗做一點凹凸 */'if(d<26.){float h=dot(c,vec3(.33));vec3 px=dFdx(vW),py=dFdy(vW);float hx=dFdx(h),hy=dFdy(h);vec3 r1=cross(py,n),r2=cross(n,px);float de=dot(px,r1);vec3 g=sign(de)*(hx*r1+hy*r2);nn=normalize(abs(de)*n-g*.09*(1.-d/26.));}}'+
  'else if(m==3.){vec2 p=vW.xz;float a1=ns(p*.35+uTm*.35),b1=ns(p*.8-uTm*.5),c1=ns(p*2.3+uTm*.9);nn=normalize(vec3((a1-.5)*.16+(b1-.5)*.12+(c1-.5)*.07,1.,(b1-.5)*.16+(a1-.5)*.1+(c1-.5)*.07));ro=.06;c*=.5;cc=1.;}'+
  'else if(m==4.){em=1.;}else if(m==7.){ro=.42;cc=1.;}else if(m==10.){ro=.05;cc=1.;}else if(m==12.){ro=.22;mt=1.;}else if(m==13.){ro=.55;}'+
+ /* 毛皮：順著身體的細毛紋、邊緣柔光 */'else if(m==14.||m==15.){ro=.9;float k=1.-smoothstep(5.,16.,d);vec3 q=m==15.?vO.xzy:vO;float a1=ns(vec2((q.x+q.y)*95.,q.z*13.+q.y*9.)),b1=ns(vec2((q.x-q.y)*62.+7.,q.z*9.+3.)),e1=ns(q.xz*7.+q.y*5.);float w=a1*.6+b1*.4;c*=mix(1.,.62+.62*w,k*.8)*(.86+.28*e1);nn=normalize(n+vec3(a1-.5,b1-.5,a1-b1)*.42*k);c*=1.+1.1*pow(1.-max(dot(n,v),0.),3.);}'+
  'float pd=0.;if(wt>0.&&n.y>.6){pd=smoothstep(.45,.62,ns(vW.xz*.16)+.25*ns(vW.xz*.9)-.1)*wt;c*=mix(1.,.45,wt);ro=mix(mix(ro,.32,wt),.04,pd);nn=normalize(mix(nn,n,pd));}'+
  'float nl=dot(nn,uSun),s=nl>0.&&em<.9?shd(.0011+.002*(1.-clamp(nl,0.,1.))):0.;vec3 lt=uSC*max(nl,0.)*s;vec3 am=mix(uDn,uUp,nn.y*.5+.5);'+
  /* 車頭燈 */'if(uHL>0.){vec3 q=vW-uHP;float z=dot(q,uHD),r=length(q);float sp=smoothstep(.86,.985,z/r)*smoothstep(-1.,2.,z);float at=1./(1.+r*r*.004);lt+=vec3(1.,.93,.8)*uHL*sp*at*max(.25,dot(nn,-q/r));}'+
