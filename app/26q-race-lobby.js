@@ -49,8 +49,10 @@ function show(g,pg,go,box,o){const tb=TB[g.id]&&o.tabs.some(t=>t[0]===TB[g.id])?
 const seg=(k,v,L)=>`<div class="sg">${L.map(([a,n])=>`<button data-k="${k}" data-v="${a}" class="${String(a)===String(v)?'on':''}">${n}</button>`).join('')}</div>`;
 /* 複製或叫出分享選單 */
 const share=async(text,url)=>{const s=url?text+'\n'+url:text;try{if(navigator.share&&/Mobi|Android|iPhone/i.test(navigator.userAgent)){await navigator.share({text:s});return'已開啟分享'}}catch(e){if(e&&e.name==='AbortError')return''}try{await navigator.clipboard.writeText(s);return'已複製，貼給朋友就可以'}catch(e){const t=document.createElement('textarea');t.value=s;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();return ok?'已複製，貼給朋友就可以':'這裡不能自動複製，請長按下面的代碼複製'}};
+/* 每天固定的題目：日期當亂數種子，所有人同一天拿到一樣的 */
+const day=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()},dayR=k=>rng(day()*7+k*131);
 const tab=(id,t)=>{TB[id]=t},refresh=id=>{if(live&&live.g.id===id&&$('levels').classList.contains('on'))live.re()};
-return{show,seg,cup,esc,share,tab,refresh}})();
+return{day,dayR,show,seg,cup,esc,share,tab,refresh}})();
 
 /* ===== 好友房間：房主開房拿 5 碼，朋友輸入就加入。伺服器只負責牽線，資料走手機之間直連；房主把每個人的位置轉給其他人 ===== */
 const ROOM=(()=>{const CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789',R={st:'idle',host:false,code:'',id:0,pl:[],cfg:{},err:'',on:{}};let peer=null,con=null,cs=new Map(),nid=2,lib=null,kind='race',tm=0,wd=0;

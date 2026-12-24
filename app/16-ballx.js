@@ -401,7 +401,7 @@ const ui={
       for(let k=0;k<s;k++)setTimeout(()=>beep(880+k*220,0.15,'sine',0.06),450+k*280);
       $('op').textContent=text;$('ob').textContent=last?'回到關卡':'下一關';
       $('ob').onclick=()=>last?levels(curG):play(curG,curN+1);
-      $('oa').textContent='再玩一次';if(curG.hub){$('ot').textContent=curG._ot||'完成！';$('ob').textContent=curG.hub;$('ob').onclick=()=>levels(curG)}
+      $('oa').textContent='再玩一次';if(curG.hub){$('ot').textContent=curG._ot||'完成！';const x=curG._nx;curG._nx=null;$('ob').textContent=x?x[0]:curG.hub;$('ob').onclick=x?x[1]:()=>levels(curG)}
       $('ov').classList.add('on');
       if(curG!==knot&&curG!==water)[660,880,1175].forEach((f,k)=>beep(f,0.18,'sine',0.07,k*0.09));
     },450);
