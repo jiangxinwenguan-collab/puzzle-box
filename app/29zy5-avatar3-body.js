@@ -18,7 +18,7 @@ function rest(g,SH){const key=g+(SH?SH.id:'');if(REST[key])return REST[key];cons
 /* 2D 動作表 → 立體：手的角度從正下方算、往外為正；第三個數字越大手越在身體前面 */
 /* 先換成連續的數字，兩個姿勢之間才能慢慢轉：[上臂角, 前臂相對上臂的角, 0, 上臂往前, 前臂往前, 手指彎, 有沒有彎肘, 是不是在身體前面, 是不是自然垂手] */
 function canon(q){if(q.length===9)return q;const z=q[2]||0,d=q[1]-q[0],bent=Math.abs(d)>70,uz=q[3]!==undefined?q[3]:z>=8?.42:bent?.16:.05,fr=z>=8?.62+(z-8)*.05:z>0?.3:0;let r=d;while(r<=-200)r+=360;while(r>160)r-=360;
-  return[q[0],r,0,uz,q[4]!==undefined?q[4]:fr||(bent?.30:.22),q[5]!==undefined?q[5]:Math.acos(-nz([Math.sin(q[0]*D),-Math.cos(q[0]*D),uz])[1])/D>100?-.22:.05,bent?1:0,z>=8?1:0,q===IDLE?1:0]}
+  return[q[0],r,0,uz,q[4]!==undefined?q[4]:fr||(bent?.30:.22),q[5]!==undefined?q[5]:Math.acos(-nz([Math.sin(q[0]*D),-Math.cos(q[0]*D),uz])[1])/D>100?-.22:q===IDLE?.14:.05,bent?1:0,z>=8?1:0,q===IDLE?1:0]}
 function armDir(q,s){const d=(a,f)=>nz([s*Math.sin(a*D),-Math.cos(a*D),f]);return{u:d(q[0],q[3]),f:d(q[0]+q[1],q[4]),c:q[5]}}
 const IDLE=[7,2,0,-.06,.2];
 /* 手上拿東西時垂著的手改成彎起來拿 */
@@ -28,7 +28,7 @@ function poseOf_(pose,ph){const P={l:IDLE,r:IDLE,L:[0,0,0],R:[0,0,0],dy:0,ln:0,t
   if(pose&&pose.startsWith('act:')){const T=window.AVACT||[],row=T[+pose.slice(4)|0]||T[0]||[0,0,{}],F=(ph&&row[3])||row[2]||{};for(const k in F)P[k]=F[k];if(F.r&&F.r[0]===13&&F.r[1]===3)P.r=IDLE;if(F.l&&F.l[0]===13&&F.l[1]===3)P.l=IDLE;return P}
   if(pose==='walk'){const s=ph?1:-1;P.wk=s;P.l=[8,4,0,-.42*s,.02-.35*s+.25];P.r=[8,4,0,.42*s,.02+.35*s+.25];P.dy=1.5}
   /* 展示衣服：手微微張開，看得到袖子 */
-  if(pose==='show'){P.l=[30,38,0,.02,.22];P.r=[30,38,0,.02,.22]}if(pose==='spread'){P.l=[66,72,0,.0,.12];P.r=[66,72,0,.0,.12]}
+  if(pose==='show'){P.l=[30,38,0,.02,.22,.12];P.r=[30,38,0,.02,.22,.12]}if(pose==='spread'){P.l=[66,72,0,.0,.12];P.r=[66,72,0,.0,.12]}
   if(pose==='wave')P.r=[ph?118:122,ph?140:168];
   if(pose==='cheer'||pose==='cast'){P.l=[128,172];P.r=[128,172];if(pose==='cheer'){P.m=1}}
   if(pose==='atk'){P.r=[86,88,0,.75,.75,1];P.l=[28,-125,8,.1,.75,1];P.ln=5;P.L=[6,0,0];P.R=[5,0,0];P.b=4;P.ak=1}
