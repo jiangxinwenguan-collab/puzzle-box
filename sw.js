@@ -1,7 +1,7 @@
 const C='puzzlebox-v130';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"e22d487d76af",
+/*FILES*/const FILES={"index.html":"7f663122235b",
  "net.js":"7835b76a26e1",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
@@ -42,9 +42,9 @@ const C='puzzlebox-v130';
  "app/26f-new43-picture.js":"a18802687b39",
  "app/26g-new43-match.js":"887bc4c718b2",
  "app/26h-new43-match2.js":"909c914cb9ed",
- "app/26i-new43-cards.js":"9608a7e19a25",
- "app/26j-new43-rogue.js":"bfad5c25db61",
- "app/26k-new43-tactic.js":"0ec83520c5ee",
+ "app/26i-new43-cards.js":"a62b519b22e2",
+ "app/26j-new43-rogue.js":"a4d7c71877b7",
+ "app/26k-new43-tactic.js":"b12fc493cca9",
  "app/26l-new43-land.js":"9aeff8e57501",
  "app/26m-new43-table.js":"4fa0186dc14b",
  "app/26n-new43-action.js":"68a2173e80e0",
@@ -53,6 +53,7 @@ const C='puzzlebox-v130';
  "app/26za-free-town.js":"cc685dba7922",
  "app/26zb-free-tables.js":"7de35af2f03c",
  "app/26zc-free-score.js":"742c3d8c2c87",
+ "app/26zd-free-runs.js":"c0db652f8a55",
  "app/27-core.js":"9fc1e585896c",
  "app/28-core.js":"56bcebf97ff1",
  "app/28t-fx-bake.js":"2a7d6b84b0d6",
