@@ -76,7 +76,7 @@ const MODES=(()=>{
     if(g.shop)g.shop(box,()=>{const sc=box.closest('.scroll'),y=sc&&sc.scrollTop;levels(g);if(sc)sc.scrollTop=y})};
   return{S,start,quit,dailyN};
 })();
-/* ========== v24 工坊升級：動作遊戲共用的永久成長（三條分支、過關賺星晶） ========== */
+/* ========== v24 工坊升級：動作遊戲共用的永久成長（三條分支、每贏一場賺星晶） ========== */
 const GROW=(()=>{
   const K='puzzlebox.grow';let G={};try{G=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
   const sv=()=>{try{localStorage.setItem(K,JSON.stringify(G))}catch(e){}};
@@ -84,7 +84,7 @@ const GROW=(()=>{
   const lv=(id,k)=>(rec(id).up[k]|0);
   const cost=l=>5+l*5;
   function panel(g){const d=DEF[g.id];if(!d)return'';const r=rec(g.id);
-    return`<div class="grw"><h4>工坊升級<small>過關賺星晶 ◆ ${r.c}，永久變強，三條路線自由搭配</small></h4>${d.map(([bn,bc,list])=>`<div class="gbr"><b style="color:${bc}">${bn}</b>${list.map(u=>{const l=lv(g.id,u[0]),mx=l>=3,c=cost(l);
+    return`<div class="grw"><h4>工坊升級<small>每贏一場賺星晶 ◆ ${r.c}，永久變強，三條路線自由搭配</small></h4>${d.map(([bn,bc,list])=>`<div class="gbr"><b style="color:${bc}">${bn}</b>${list.map(u=>{const l=lv(g.id,u[0]),mx=l>=3,c=cost(l);
       return`<button data-gu="${u[0]}" ${mx||r.c<c?'disabled':''}><span>${u[1]} <i>${'●'.repeat(l)}${'○'.repeat(3-l)}</i></span><small>${u[2]}</small><em>${mx?'已滿':'◆ '+c}</em></button>`}).join('')}</div>`).join('')}</div>`}
   function buy(g,k){const r=rec(g.id),l=lv(g.id,k),c=cost(l);if(l<3&&r.c>=c){r.c-=c;r.up[k]=l+1;sv();[660,880].forEach((f,q)=>beep(f,0.1,'sine',0.06,q*0.07));return true}return false}
   function earn(id,n){const r=rec(id);r.c+=n;sv()}
@@ -100,8 +100,8 @@ GROW.DEF.crowd=[['火力系','#ff5a6e',[['rate','連發砲管','發射速度 +8%
 GROW.DEF.blast=[['火力系','#ff5a6e',[['rate','速射砲','射速 +8%'],['spread','開場散射','開局就有幾秒三向散射']]],['生存系','#3ad0ff',[['lives','備用砲台','多 1 條命'],['shield','防護罩','被打中後無敵時間更長']]],['道具系','#ffd447',[['drop','幸運星','愛心更常掉出來']]]];
 GROW.DEF.survivor=[['火力系','#ff5a6e',[['rate','連射訓練','開局攻速 +8%'],['pierce','穿甲彈','子彈多穿透 1 隻']]],['生存系','#3ad0ff',[['hp','強健體魄','血量上限 +1'],['regen','自癒','每隔一段時間回 1 格血']]],['成長系','#5ee07a',[['mag','寶石磁鐵','吸寶石範圍 +25%'],['start','老兵開局','開局先送 1 張能力卡']]]];
 
-{const W=ui.win;ui.win=function(s,text){W.call(ui,s,text);const g=curG;if(!g||!GROW.has(g.id)||g.endless)return;const gain=Math.max(2,Math.min(3,s||2))+1+Math.floor(curN/15);GROW.earn(g.id,gain);setTimeout(()=>{const op=$('op');if(op&&!op.textContent.includes('星晶'))op.textContent+=`・工坊星晶 +${gain}`},560)}}
-{const LV=levels;levels=function(g){LV(g);if(!GROW.has(g.id)||g.lobby)return;const box=$('modes');if(!box)return;let el=box.querySelector('.grw');const h=GROW.panel(g);
+{const W=ui.win;ui.win=function(s,text){W.call(ui,s,text);const g=curG;if(!g||!GROW.has(g.id)||g.endless)return;const gain=Math.max(2,Math.min(3,s||2))+1+Math.floor((g.free?Math.min(150,prog(g).done):curN)/15);GROW.earn(g.id,gain);setTimeout(()=>{const op=$('op');if(op&&!op.textContent.includes('星晶'))op.textContent+=`・工坊星晶 +${gain}`},560)}}
+{const LV=levels;levels=function(g){LV(g);if(!GROW.has(g.id)||g.lobby&&!g.free)return;const box=$('modes');if(!box)return;let el=box.querySelector('.grw');const h=GROW.panel(g);
   if(el)el.outerHTML=h;else box.insertAdjacentHTML('beforeend',h);box.querySelector('.grw').onclick=e=>{const b=e.target.closest('[data-gu]');if(b&&!b.disabled&&GROW.buy(g,b.dataset.gu)){const y=$('modes').closest('.scroll')?.scrollTop;levels(g);const sc=$('modes').closest('.scroll');if(sc&&y!=null)sc.scrollTop=y}}}}
 /* ========== 遊戲內美術 v2：星光風外框、益智物件造型、動作類動態氛圍 ========== */
 {
