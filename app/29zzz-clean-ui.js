@@ -187,6 +187,28 @@ html,body{background:var(--k-bg)!important}
 .pfcase div{background:var(--k-card2);box-shadow:none}
 #cfgov>div{background:var(--k-card)!important;box-shadow:none!important}
 #cfgov .cfgb{background:var(--k-card2)!important}#cfgov #cfgsync{background:var(--k-gold)!important;color:var(--k-goldink)}
+/* v125 安卓矮畫面：首頁名牌的「新」會被圓角切掉（大頭像上已經有一顆，名牌這顆不顯示） */
+.L .bar.avg #mnmchip .avnew{display:none}
+/* v125 捏角色：讓下面的清單變大 */
+#avtabs{padding:6px 12px 2px}
+@media (max-width:400px){#avov .avnm{top:44px}}
+.avg2.one{display:flex}#avtabs .avg2.one button{flex:1}
+#avov .avpv:not(.pin){height:clamp(160px,27vh,240px);flex:none}
+#avinfo{margin-top:6px;padding:8px 10px}#avinfo.on{gap:6px 8px}
+#avinfo div{min-width:0}#avinfo small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#avinfo.open small{white-space:normal}
+#avinfo button{min-height:38px;padding:0 12px}
+#avinfo .kin button{min-height:32px}
+/* 清單往下捲時，預覽縮小、說明收起來；捲回最上面就恢復 */
+#avov.more .avpv:not(.pin){height:clamp(140px,21vh,200px)}
+/* 穿著華服往下捲：預覽和名稱並排，清單再多出一大塊 */
+#avov.on.more:has(#avinfo.on){display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto auto auto minmax(0,1fr) auto}
+#avov.on.more:has(#avinfo.on)>*{grid-column:1/-1}
+#avov.on.more:has(#avinfo.on)>.avpv{grid-column:1;grid-row:2;margin-right:0}
+#avov.on.more:has(#avinfo.on)>#avinfo{grid-column:2;grid-row:2;margin:0 12px 0 8px;align-content:center;align-self:stretch}
+#avov.more:has(#avinfo.on) #avinfo .kin{flex-wrap:wrap}#avov.more:has(#avinfo.on) #avinfo .kin button{flex:1 0 auto}
+#avov.more #avinfo:not(.open) small{display:none}
+#avov.more .avpv:not(.pin) .avpz,#avov.more .avpv:not(.pin) .avnm,#avov.more .avpv:not(.pin) .avrot{display:none}
 </style>`);
 /* 正式版的程式會比頁面下半部的樣式早或晚跑完，統一搬到最後面才蓋得住 */
 {const f=()=>document.body.appendChild(document.getElementById('cleanui'));document.readyState==='loading'?addEventListener('DOMContentLoaded',f):f()}
