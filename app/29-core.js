@@ -783,9 +783,9 @@ function crop(kind,v,k){/* 縮圖：依部位裁頭部或全身 */
 function pump(){clearTimeout(thTm);const seq=thSeq;const t0=performance.now();const lv=on3()&&!near();while(THQ.length&&performance.now()-t0<(lv?4:14)){const j=THQ.shift();if(j.seq!==seq)continue;if(j.k==='cs'&&j.v&&!AV3_.costume.need(j.v)){AV3_.costume.load(j.v).then(ok=>{if(ok&&j.seq===thSeq){THQ.push(j);clearTimeout(thTm);thTm=setTimeout(pump,0)}});continue}const cv=crop(j.kind,j.v,j.k),dst=j.el;if(dst.isConnected){const x=dst.getContext('2d');x.clearRect(0,0,dst.width,dst.height);x.drawImage(cv,0,0,dst.width,dst.height);if(j.k==='cs')coIO_.m.set(String(j.v),dst)}}if(THQ.length)thTm=setTimeout(pump,lv?18:0)}
 /* 分類收合：上排只放大類，下排只列目前大類的部位，都不用左右滑 */
 const GRPS=[['整體',['style','body']],['臉',['skull','face','eyes','brow','nose','mouth','mark','beard']],['頭髮',['hairf','hairb','hairs']],['穿搭',['cos','top','tpat','bot','shoe']],['配件',['hat','glass','ear','neck','back','hand']],['動作',['act']]],GLAST={};
-function go(id){CAT=id;ZOOM=1;TRY=0;info();tabs();panel();drawPv();$('avbody').scrollTop=0}
+function go(id){CAT=id;ZOOM=1;TRY=0;$('avov').classList.remove('more');info();tabs();panel();drawPv();$('avbody').scrollTop=0}
 function tabs(){const G=GRPS.map(([n,l])=>[n,l.map(id=>CATS.find(c=>c[0]===id)).filter(Boolean)]),g=G.findIndex(x=>x[1].some(c=>c[0]===CAT)),sub=G[g][1];GLAST[g]=CAT;
-  $('avtabs').innerHTML=`<div class="avg1">${G.map(([n],i)=>`<button data-g="${i}" class="${i===g?'on':''}">${n}</button>`).join('')}</div>`+(sub.length>1?`<div class="avg2">${sub.map(([id,n])=>`<button data-c="${id}" class="${id===CAT?'on':''}">${n}</button>`).join('')}</div>`:'');
+  $('avtabs').innerHTML=`<div class="avg1">${G.map(([n],i)=>`<button data-g="${i}" class="${i===g?'on':''}">${n}</button>`).join('')}</div>`+(sub.length>1?`<div class="avg2${sub.length<6?' one':''}">${sub.map(([id,n])=>`<button data-c="${id}" class="${id===CAT?'on':''}">${n}</button>`).join('')}</div>`:'');
   $('avtabs').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const i=+b.dataset.g;if(i!==g)go(GLAST[i]||G[i][1][0][0])});
   $('avtabs').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>go(b.dataset.c))}
 /* 每頁上方切換：款式／微調 */
@@ -842,8 +842,11 @@ function pick(k,v){if(!isOpen(k,v)){msg(ruleText(k,v));try{beep(220,.08)}catch(e
   /* 只有顏色或同一格改變：更新選取框與縮圖 */
   $('avbody').querySelectorAll(`[data-k="${k}"] button`).forEach(b=>b.classList.toggle('on',+b.dataset.v===v));
   rethumb()}
-function open(){syncUL();if(on3())CATS[0][3][0][2]=AV3.PRE.map(p=>p.n);else if(CATS[0][0]==='style'){CATS.shift();CATS.splice(CATS.findIndex(c=>c[0]==='skull'),1);CAT='face'}try{UL._seen=openCount()[0];svUL()}catch(e){}document.querySelectorAll('#mnmchip .avnew,.L .bar .av .avnew').forEach(x=>x.remove());ED=Object.assign({},wearable(mine()));delete ED._auto;HIST=[];TRY=0;$('avov').classList.add('on');$('avnm').innerHTML=`${esc(nm()||'玩家')}<small>全合輯共用形象</small>`;tabs();panel();info();drawPv();cancelAnimationFrame(ptm);loopPv()}
+function open(){syncUL();if(on3())CATS[0][3][0][2]=AV3.PRE.map(p=>p.n);else if(CATS[0][0]==='style'){CATS.shift();CATS.splice(CATS.findIndex(c=>c[0]==='skull'),1);CAT='face'}try{UL._seen=openCount()[0];svUL()}catch(e){}document.querySelectorAll('#mnmchip .avnew,.L .bar .av .avnew').forEach(x=>x.remove());ED=Object.assign({},wearable(mine()));delete ED._auto;HIST=[];TRY=0;$('avov').classList.remove('more');$('avov').classList.add('on');$('avnm').innerHTML=`${esc(nm()||'玩家')}<small>全合輯共用形象</small>`;tabs();panel();info();drawPv();cancelAnimationFrame(ptm);loopPv()}
 function close(){$('avov').classList.remove('on');try{refresh()}catch(e){}cancelAnimationFrame(ptm);THQ=[]}
+/* 清單捲超過一小段就放大清單；回到頂端才放回來（兩個門檻不同，才不會來回跳） */
+$('avbody').addEventListener('scroll',()=>{const b=$('avbody'),c=$('avov').classList,t=b.scrollTop;if(t>60&&b.scrollHeight-b.clientHeight>240)c.add('more');else if(t<6)c.remove('more')},{passive:true});
+$('avinfo').addEventListener('click',e=>{if(!e.target.closest('button'))$('avinfo').classList.toggle('open')});
 $('avx').onclick=close;$('avzm').onclick=()=>{if(CAT==='body'&&ZOOM)BZ=(BZ+1)%3;else ZOOM=ZOOM?0:1;drawPv()};$('avpin').onclick=()=>{if(pinOn())PIN=0;else{PIN=1;ZOOM=1}drawPv()};
 $('avok').onclick=()=>{save(ED);close();try{beep(784,.1);beep(1046,.14,'sine',.06,.1)}catch(e){}try{if(window.FX&&FX.confetti)FX.confetti(['#ffd166','#c77dff','#4cc9f0'])}catch(e){}};
 $('avrnd').onclick=()=>{HIST.push(Object.assign({},ED));ED=rand(undefined,1);TRY=0;info();drawPv();panel()};
