@@ -18,9 +18,12 @@ function arena(el,h){
   const P=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/sc,(e.clientY-r.top)/sc-(h.tall?0:ext)]};
   const A={W,get H(){return h.tall?H+ext:H},ptr:{down:false,x:0,y:0,sx:0,sy:0},t:0,done:false,
     stop(){alive=false;cancelAnimationFrame(raf);ro.disconnect()}};
-  cv.addEventListener('pointerdown',e=>{const [x,y]=P(e);Object.assign(A.ptr,{down:true,x,y,sx:x,sy:y,t0:A.t});try{cv.setPointerCapture(e.pointerId)}catch(_){}h.down&&h.down(x,y);e.preventDefault()});
-  cv.addEventListener('pointermove',e=>{const [x,y]=P(e);const px=A.ptr.x,py=A.ptr.y;A.ptr.x=x;A.ptr.y=y;A.ptr.down&&h.move&&h.move(x,y,x-px,y-py)});
-  const u=e=>{if(!A.ptr.down)return;A.ptr.down=false;const [x,y]=P(e);h.up&&h.up(x,y,x-A.ptr.sx,y-A.ptr.sy)};
+  /* h.multi：第一隻手指負責移動，其他手指（或按在 h.btn 範圍內）只觸發 h.tap，不會動到移動。
+     isPrimary 代表螢幕上沒有別的手指，一定當成移動，避免漏掉放開事件時卡住 */
+  const alien=e=>h.multi&&A.ptr.down&&e.pointerId!==A.ptr.id;
+  cv.addEventListener('pointerdown',e=>{const [x,y]=P(e);if(h.multi&&(alien(e)&&!e.isPrimary||h.btn&&h.btn(x,y))){h.tap&&h.tap(x,y);e.preventDefault();return}Object.assign(A.ptr,{down:true,id:e.pointerId,x,y,sx:x,sy:y,t0:A.t});try{cv.setPointerCapture(e.pointerId)}catch(_){}h.down&&h.down(x,y);e.preventDefault()});
+  cv.addEventListener('pointermove',e=>{if(h.multi&&e.pointerId!==A.ptr.id)return;const [x,y]=P(e);const px=A.ptr.x,py=A.ptr.y;A.ptr.x=x;A.ptr.y=y;A.ptr.down&&h.move&&h.move(x,y,x-px,y-py)});
+  const u=e=>{if(!A.ptr.down||alien(e))return;A.ptr.down=false;const [x,y]=P(e);h.up&&h.up(x,y,x-A.ptr.sx,y-A.ptr.sy)};
   cv.addEventListener('pointerup',u);cv.addEventListener('pointercancel',u);
   const tick=ts=>{if(!alive)return;if(!A.done&&!PAUSED)QG.tick(ts,fit);const dt=Math.min(0.04,(ts-(last||ts))/1000);last=ts;if(!A.done&&!PAUSED){A.t+=dt;h.update(dt)}else if((A.idle=(A.idle||0)+dt)>1.2&&OVON()){raf=requestAnimationFrame(tick);return}show();AMY=h.tall?0:-ext;PX.step(ctx,dt);AMY=0;raf=requestAnimationFrame(tick)};
   raf=requestAnimationFrame(tick);

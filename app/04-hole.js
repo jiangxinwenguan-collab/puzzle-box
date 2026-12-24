@@ -3,10 +3,14 @@
 const HKEY='puzzlebox.hole';
 const hLoad=()=>{let s=null;try{s=JSON.parse(localStorage.getItem(HKEY))}catch(e){}if(!s||typeof s!=='object')s={};s.lg=s.lg|0;s.coin=s.coin|0;s.wins=s.wins|0;s.runs=s.runs|0;s.sk=s.sk|0;s.up=s.up||{};return s};
 const hSave=s=>{try{localStorage.setItem(HKEY,JSON.stringify(s))}catch(e){}};
-const HBR=[['機動系','#3ad0ff',[['spd','渦輪引擎','移動速度 +8%'],['cd','技能充能','主動技能冷卻 -20%']]],['吞噬系','#ff5a6e',[['pull','洞緣抓地','卡在洞邊的東西更容易滑進來'],['bite','大口吞','比你稍大一點的東西也吞得下']]],['成長系','#5ee07a',[['size','起步加大','開局黑洞更大'],['grow','高效消化','每吞一樣東西長得更多']]]];
-const HSK=[['震波','把周圍大樓全震倒，吞不下的直接崩成碎塊',s=>1,'#ffd447'],['衝刺','2 秒內速度變 2.2 倍，追人逃命都好用',s=>s.lg>=2,'#3ad0ff','聯賽 Lv 3 解鎖'],['磁暴','6 秒超強吸力，把一整條街吸過來',s=>s.wins>=4,'#b388ff','拿 4 次冠軍解鎖']];
-const HPER={sweep:['吸塵器','專吃路人和小東西，長得穩'],coward:['膽小鬼','看到別的黑洞就閃'],glutton:['大胃王','只挑大樓吃，長得慢但後勁強'],thief:['搗蛋鬼','搶金星、魔法塔、寶箱怪'],assassin:['刺客','比你大就一路追殺你']};
+const HBR=[['機動系','#3ad0ff',[['spd','渦輪引擎','移動速度 +8%'],['cd','技能充能','主動技能冷卻 -20%']]],['吞噬系','#ff5a6e',[['pull','洞緣鬆土','洞邊的土一碰就垮，東西只壓到一點也會掉下去'],['bite','大口吞','比你稍大一點的東西也吞得下']]],['成長系','#5ee07a',[['size','起步加大','開局黑洞更大'],['grow','高效消化','每吞一樣東西長得更多']]]];
+const HSK=[['震波','把周圍大樓全震倒，吞不下的直接崩成碎塊',s=>1,'#ffd447'],['衝刺','2 秒內速度變 2.2 倍，追人逃命都好用',s=>s.lg>=2,'#3ad0ff','聯賽 Lv 3 解鎖'],['地陷','6 秒內洞口撐大四成，整排房子一起掉下去',s=>s.wins>=4,'#b388ff','拿 4 次冠軍解鎖']];
+const HPER={sweep:['掃街王','專吃路人和小東西，長得穩'],coward:['膽小鬼','看到別的黑洞就閃'],glutton:['大胃王','只挑大樓吃，長得慢但後勁強'],thief:['搗蛋鬼','搶金星、魔法塔、寶箱怪'],assassin:['刺客','比你大就一路追殺你']};
 const hCost=lv=>50+lv*50;
+/* 東西有多高（畫面上的高度）：要整個沉到洞口以下才算掉進去 */
+const HTALL=o=>o.t==='b'?o.h+(o.tp||0)*.6:o.t==='man'?o.s*3.2:o.t==='car'||o.t==='boat'||o.t==='rub'?o.s:o.t==='tower'?o.s*6:o.t==='tree'||o.t==='palm'?o.s*2.6:o.s*2;
+/* 掉落中的畫法：地面以上照常看得到，地面以下只有洞口裡看得到，前緣的地面會擋住它。回傳縮放 */
+function hSink(c,o){const h=o.by,z=o.z,f=o.bd||o.s,top=o.y+f*Math.max(-1,1-z/Math.max(3,f*.6));c.beginPath();c.rect(o.x-700,o.y-1200,1400,1200+top-o.y);c.moveTo(h.x+h.R,h.y);c.arc(h.x,h.y,h.R,0,Math.PI*2);c.clip();c.globalAlpha=clamp((o.zm-z)/(o.zm-o.tall),0,1);return 1-.26*Math.min(1,z/o.zm)}
 /* ===== 黑洞吞吞：擬真世界城市（24 國、每國 6 城以上；不規則道路、河流橋梁、公共／私人設施、街道小物與垃圾、各國建築與穿著） ===== */
 const HCB={side:1,gnd:['#545b68','#3a4c3c'],sw:'#7b8496',wall:['#b9b4a8','#c9c2b4','#9aa4ae','#d8cfc0'],roof:['#7a8794','#8a8f98'],hroof:['#8a4a3a','#6a7480'],hst:'pitch',ast:'brick',shop:'awning',win:['#ffe7a3','#fff2c8','#ffffff'],
   veh:[['car',.6],['taxi',.12],['bus',.06],['bike',.08],['moto',.06],['truck',.08]],car:['#f4f4f4','#c0c6d0','#2c3a55','#ff5a6e','#3a4a5a','#8a93a8'],taxi:'#ffd447',bus:'#3ad0ff',
@@ -437,14 +441,14 @@ function hDrawProp(c,o,s,t){switch(o.t){
   case'windmill':{SP.shadow(c,0,s*.2,s*.5,s*.2,.35);c.fillStyle='#8a5a3a';c.beginPath();c.moveTo(-s*.4,0);c.lineTo(-s*.25,-s*1.6);c.lineTo(s*.25,-s*1.6);c.lineTo(s*.4,0);c.fill();c.save();c.translate(0,-s*1.6);c.rotate(t*1.2);c.fillStyle='#f4f0e8';for(let k=0;k<4;k++){c.rotate(Math.PI/2);c.fillRect(-s*.08,0,s*.16,s*.9)}c.restore();break}
   case'boat':c.rotate(o.ang||0);c.fillStyle=o.c;c.beginPath();c.moveTo(s*1.3,0);c.lineTo(s*.6,-s*.5);c.lineTo(-s*1.1,-s*.5);c.lineTo(-s*1.1,s*.5);c.lineTo(s*.6,s*.5);c.fill();c.fillStyle='#f4f4f4';c.fillRect(-s*.6,-s*.3,s*.8,s*.6);break;
 }}
-const hole={id:'hole',cat:'act',name:'黑洞吞吞',color:'#b388ff',desc:'城市大亂鬥！走遍 24 國、150 座城市，每座城的道路、建築風格、車子、路人穿著和街頭小物都不一樣。拖動黑洞移動，東西比洞口小、重心越過洞緣才會掉進去；太大的會被拖歪、撐不住就倒下崩塌。比對手大就能把它吞掉。時間到最大的贏，先長到目標大小直接獲勝。另有原作的兩種玩法輪流出現：「生存戰」被吞就出局、活到最後的贏；「清城挑戰」一個人限時吃掉城市的指定比例。',
+const hole={id:'hole',cat:'act',name:'黑洞吞吞',color:'#b388ff',desc:'城市大亂鬥！走遍 24 國、150 座城市，每座城的道路、建築風格、車子、路人穿著和街頭小物都不一樣。拖動黑洞移動，等於在東西腳下開一個洞：比洞口小、重心懸空就會掉下去；太大的會歪掉、撐不住就倒下崩塌。另一隻手指點畫面任何地方就放技能。比對手大就能把它吞掉。時間到最大的贏，先長到目標大小直接獲勝。另有原作的兩種玩法輪流出現：「生存戰」被吞就出局、活到最後的贏；「清城挑戰」一個人限時吃掉城市的指定比例。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><rect x="14" y="12" width="12" height="26" rx="2" fill="#7f8fb0"/><rect x="48" y="16" width="12" height="20" rx="2" fill="#9fb4d0"/><circle cx="30" cy="48" r="13" fill="#050a14" stroke="#b388ff" stroke-width="3"/><circle cx="54" cy="54" r="7" fill="#050a14" stroke="#ff6f61" stroke-width="2.5"/>',
   /* 聯賽與升級面板（放在選關頁的玩法區） */
   shop(box,re){
     const s=hLoad();
     const card=(on,ok,col,attr,t,d)=>`<button class="dxb${on?' on':''}" ${attr} ${ok?'':'disabled'} style="--hc:${col}"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="#05030c" stroke="${ok?col:'#4a5d7c'}" stroke-width="4"/></svg><b>${t}</b><small>${d}</small></button>`;
     box.insertAdjacentHTML('beforeend',`<div class="grw hshop"><h4>黑洞工坊<small>金幣 ● ${s.coin}・聯賽 Lv ${s.lg+1}・冠軍 ${s.wins} 次。升級和技能在關卡和聯賽都有效</small></h4>
-      <div class="gbr"><b style="color:#ffd447">主動技能（右下角按鈕）</b>${HSK.map((k,i)=>{const ok=k[2](s);return`<button data-k="${i}" ${ok?'':'disabled'} style="${s.sk===i&&ok?'border-color:#ffd98a;background:#2a2560':''}"><span>${k[0]}${s.sk===i&&ok?' ✓':''}</span><small>${ok?k[1]:k[4]}</small></button>`}).join('')}</div>`+
+      <div class="gbr"><b style="color:#ffd447">主動技能（另一隻手指點畫面任何地方）</b>${HSK.map((k,i)=>{const ok=k[2](s);return`<button data-k="${i}" ${ok?'':'disabled'} style="${s.sk===i&&ok?'border-color:#ffd98a;background:#2a2560':''}"><span>${k[0]}${s.sk===i&&ok?' ✓':''}</span><small>${ok?k[1]:k[4]}</small></button>`}).join('')}</div>`+
       HBR.map(([bn,bc,list])=>`<div class="gbr"><b style="color:${bc}">${bn}</b>${list.map(u=>{const lv=s.up[u[0]]|0,mx=lv>=3,c=hCost(lv);
         return`<button data-u="${u[0]}" ${mx||s.coin<c?'disabled':''}><span>${u[1]} <i>${'●'.repeat(lv)}${'○'.repeat(3-lv)}</i></span><small>${u[2]}</small><em>${mx?'已滿':'● '+c}</em></button>`}).join('')}</div>`).join('')+
       `<p class="dxp" style="margin:8px 0 0;font-size:12px;opacity:.8">對手個性：${Object.values(HPER).map(v=>`${v[0]}（${v[1]}）`).join('、')}。</p></div>`);
@@ -452,7 +456,7 @@ const hole={id:'hole',cat:'act',name:'黑洞吞吞',color:'#b388ff',desc:'城市
       if(k&&!k.disabled){s2.sk=+k.dataset.k;hSave(s2);beep(760,0.08);re()}
       else if(u&&!u.disabled){const key=u.dataset.u,lv=s2.up[key]|0,c=hCost(lv);if(s2.coin>=c&&lv<3){s2.coin-=c;s2.up[key]=lv+1;hSave(s2);[660,880].forEach((f,q)=>beep(f,0.1,'sine',0.06,q*0.07));re()}}};
   },
-  start(n0,el,ui){const XA={},fc=FREE.run('hole');if(fc)n0=fc.lv;
+  start(n0,el,ui){const XA={},CT={car:0,man:0,b:0,tr:0,ho:0},skOf=id=>{const s=hLoad(),q=HSKIN.get(id);return q&&HSKIN.has(q,s)?id:'base'};fc=FREE.run('hole');if(fc)n0=fc.lv;
     const hv=hLoad();hv.runs++;hSave(hv);const league=!fc&&MODES.S.k==='league'&&MODES.S.g&&MODES.S.g.id==='hole';const n=league?Math.min(59,hv.lg*5):n0,MODE=fc?fc.md:league||n0<2?'c':n0%4===2?'bat':n0%4===3?'solo':'c',HU=k=>hv.up[k]|0,skI=HSK[hv.sk]&&HSK[hv.sk][2](hv)?hv.sk:0;let skCd=0,dashT=0;
     const r=rng(n*157+5+(fc?fc.c*7919:0)),O=[],WW=960,WH=1280,T=MODE==='solo'?120:90;
     const add=o=>{o.a=1;o.tilt=0;o.vx=o.vx||0;o.vy=o.vy||0;o.hold=0;O.push(o);return o};
@@ -471,29 +475,31 @@ const hole={id:'hole',cat:'act',name:'黑洞吞吞',color:'#b388ff',desc:'城市
     const LINE=[[['sweep',.42,11],['coward',.42,11],['glutton',.55,13]],[['sweep',.45,11],['thief',.5,12],['glutton',.55,13]],[['sweep',.48,12],['thief',.52,12],['glutton',.58,13],['assassin',.55,13]],[['coward',.5,12],['thief',.55,12],['glutton',.6,14],['assassin',.6,14]],[['sweep',.52,12],['thief',.56,12],['glutton',.62,14],['assassin',.62,14],['assassin',.58,13]]][Math.min(4,league?hv.lg:Math.floor(n0/12))];
     const SP0=[[WW/2,WH/2],[160,200],[WW-160,300],[WW/2,WH-200],[160,WH-260],[WW-160,WH-260]];
     const H=[{nm:'你',col:'#b388ff',sk:1,me:1,r:13+HU('size')*1.5,r0:13}].concat((MODE==='solo'?[]:LINE).map(([b,sk,r0],i)=>({nm:`${HPER[b][0]}・${PN[i]}`,beh:b,col:PC[i],sk:sk+up,r:r0,r0,rg:b==='sweep'?220:b==='coward'?260:420,th:b==='sweep'?.5:.6})));
-    H.forEach((h,i)=>Object.assign(h,{x:SP0[i][0],y:SP0[i][1],tx:0,ty:0,think:0,dead:0,ate:0}));const me=H[0];
-    let left=T,mag=0,done=0,eatA=0;const goalP=.3+Math.min(n0,59)*.004+(league?0:lvU(n0,0,.18));
+    H.forEach((h,i)=>Object.assign(h,{R:h.r,skin:h.me?skOf(hv.skin):HSKIN.S[Math.floor(Math.random()*HSKIN.S.length)].id,x:SP0[i][0],y:SP0[i][1],tx:0,ty:0,think:0,dead:0,ate:0}));const me=H[0];
+    let left=T,wide=0,shk=0,done=0,eatA=0;
+    /* 吃到的數量記進造型里程碑 */const commit=()=>{const s=hLoad(),c=s.ct=s.ct||{};for(const k in CT){c[k]=(c[k]|0)+CT[k];CT[k]=0}c.r=Math.max(c.r|0,Math.round(me.r*2));hSave(s)};
+    const goalP=.3+Math.min(n0,59)*.004+(league?0:lvU(n0,0,.18));
     const grow=(h,s)=>{h.r=Math.sqrt(h.r*h.r+s*s*.16*(h.me?1+.08*HU('grow'):1))};
     const crumble=o=>{o.a=0;const k=o.s*.5;for(let q=0;q<5;q++){const a=q*1.26+r(),dd=q===4?0:k*.9;add({t:'rub',x:o.x+Math.cos(a)*dd,y:o.y+Math.sin(a)*dd,s:k*(q===4?1.1:.85),fr:k*(q===4?1.1:.85),c:o.c,vx:Math.cos(a)*40+(o.top||0)*50,vy:Math.sin(a)*40,rot:r()*6})}};
-    const eat=(h,o)=>{if(h.dead)return;grow(h,o.s);if(h.me){eatA+=o.s*o.s;beep(420+Math.min(o.s,30)*12,0.05,'sine',0.035)}
+    const eat=(h,o)=>{if(h.dead)return;grow(h,o.s);if(h.me){eatA+=o.s*o.s;const k=o.t==='b'?'b':o.t==='car'?'car':o.t==='man'?'man':o.t==='tree'||o.t==='palm'?'tr':'';if(k)CT[k]++;if(o.t==='b'){shk=Math.min(7,o.s*.3);beep(70,0.22,'triangle',0.08)}else beep(300-Math.min(o.s,14)*9,0.07,'sine',0.045)}
       if(o.t==='gold'){grow(h,h.r*.5);if(h.me)JOY.pop('金星！體型暴增','#ffd166')}
       if(o.t==='mimic'&&h.me){grow(h,h.r*.7);PX.txt(200,280,'寶箱怪！','#ffd166',22)}
-      if(o.t==='tower'&&h.me){mag=6;PX.txt(200,280,'魔法塔：磁力 6 秒','#b388ff',20)}};
+      if(o.t==='tower'&&h.me){wide=6;PX.txt(200,280,'魔法塔：洞口撐大 6 秒','#b388ff',20)}};
     const scr=(x,y)=>{const z=cam.z;return[(x-cam.x)*z+200,(y-cam.y)*z+330]};
     const cam={x:me.x,y:me.y,z:1};
     const skMax=()=>12*(1-.2*HU('cd'));
-    const useSk=()=>{if(skCd>0||me.dead||done)return;skCd=skMax();const [sx,sy]=scr(me.x,me.y);
+    const useSk=()=>{if(me.dead||done)return;if(skCd>0){PX.txt(200,250,`${HSK[skI][0]}還要 ${Math.ceil(skCd)} 秒`,'#c8d2e2',14);return}skCd=skMax();const [sx,sy]=scr(me.x,me.y);
       if(skI===0){PX.ring(sx,sy,'#ffd447',140);beep(90,0.4,'sawtooth',0.07);JOY.pop('震波！','#ffd447');for(const o of O)if(o.a>=1&&o.t==='b'&&hyp(o.x-me.x,o.y-me.y)<170+me.r){if(o.fr>=me.r){o.top=me.x<o.x?-1:1;o.tt=0}else{o.tilt=(me.x<o.x?-1:1)*.6}}}
       if(skI===1){dashT=2;PX.burst(sx,sy,'#3ad0ff',20,220,3);beep(1200,0.15,'sine',0.06);JOY.pop('衝刺！','#3ad0ff')}
-      if(skI===2){mag=6;PX.ring(sx,sy,'#b388ff',160);beep(700,0.3,'sine',0.06);JOY.pop('磁暴！','#b388ff')}};
+      if(skI===2){wide=6;shk=6;PX.ring(sx,sy,'#b388ff',160);beep(60,0.5,'sawtooth',0.07);JOY.pop('地陷！','#b388ff')}};
     const A=arena(el,{
-      down(x,y){if(inR(x,y,[300,540,92,92]))useSk()},
+      multi:1,btn:(x,y)=>inR(x,y,[300,540,92,92]),tap(x,y){PX.ring(x,y,HSK[skI][3],34);useSk()},
       update(dt){
-        left-=dt;if(mag>0)mag-=dt;
+        left-=dt;if(wide>0)wide-=dt;
         if(skCd>0)skCd-=dt;if(dashT>0)dashT-=dt;
-        if(A.ptr.down&&!me.dead&&!inR(A.ptr.sx,A.ptr.sy,[300,540,92,92])){const dx=A.ptr.x-A.ptr.sx,dy=A.ptr.y-A.ptr.sy,d=hyp(dx,dy);if(d>6){const sp=Math.min(1,d/50)*(150+me.r)*(1+.08*HU('spd'))*(dashT>0?2.2:1);me.x+=dx/d*sp*dt;me.y+=dy/d*sp*dt}}
+        if(A.ptr.down&&!me.dead){const dx=A.ptr.x-A.ptr.sx,dy=A.ptr.y-A.ptr.sy,d=hyp(dx,dy);if(d>6){const sp=Math.min(1,d/50)*(150+me.r)*(1+.08*HU('spd'))*(dashT>0?2.2:1);me.x+=dx/d*sp*dt;me.y+=dy/d*sp*dt}}
         /* 電腦：找最划算的目標、躲大的、追小的 */
-        for(const h of H){if(h.dead){h.dead-=dt;if(h.dead<=0){h.dead=0;h.x=80+Math.random()*(WW-160);h.y=80+Math.random()*(WH-160)}continue}
+        for(const h of H){h.R+=(h.r*(h.me&&wide>0?1.4:1)-h.R)*Math.min(1,dt*10);if(h.dead){h.dead-=dt;if(h.dead<=0){h.dead=0;h.x=80+Math.random()*(WW-160);h.y=80+Math.random()*(WH-160)}continue}
           h.x=clamp(h.x,h.r,WW-h.r);h.y=clamp(h.y,h.r,WH-h.r);if(h.me)continue;
           if((h.think-=dt)<=0){h.think=h.th;let best=-1;h.tx=h.x;h.ty=h.y;
             for(const o of O)if(o.a>=1&&o.fr<h.r*.98&&!o.top){const d=hyp(o.x-h.x,o.y-h.y);if(d<h.rg){
@@ -503,15 +509,14 @@ const hole={id:'hole',cat:'act',name:'黑洞吞吞',color:'#b388ff',desc:'城市
             for(const q of H)if(q!==h&&!q.dead){const d=hyp(q.x-h.x,q.y-h.y);if((q.r>h.r*1.15||(h.beh==='coward'&&q.r>h.r*.9))&&d<q.r+(h.beh==='coward'?260:150)){h.tx=h.x+(h.x-q.x)*2;h.ty=h.y+(h.y-q.y)*2;break}if(h.beh!=='coward'&&h.r>q.r*1.25&&d<280&&Math.random()<h.sk){h.tx=q.x;h.ty=q.y}}}
           const dx=h.tx-h.x,dy=h.ty-h.y,d=hyp(dx,dy);if(d>4){const sp=(110+h.r*.8)*h.sk;h.x+=dx/d*sp*dt;h.y+=dy/d*sp*dt}}
         /* 黑洞互吞 */
-        for(const a of H)for(const b of H)if(a!==b&&!a.dead&&!b.dead&&a.r>b.r*1.2&&hyp(a.x-b.x,a.y-b.y)<a.r-b.r*.3){grow(a,b.r*1.6);a.ate++;b.r=Math.max(b.r0,b.r*.55);b.dead=MODE==='bat'?1e9:2.5;if(MODE==='bat'){b.out=1;if(!b.me){const al=H.filter(h=>!h.out).length;JOY.pop(`${b.nm} 出局！`,b.col,`還剩 ${al} 個黑洞`)}}if(a.me&&b.sk<.7){grow(a,b.r*.8)}
+        for(const a of H)for(const b of H)if(a!==b&&!a.dead&&!b.dead&&a.r>b.r*1.2&&hyp(a.x-b.x,a.y-b.y)<a.r-b.r*.3){grow(a,b.r*1.6);a.ate++;if(a.me)CT.ho++;b.r=Math.max(b.r0,b.r*.55);b.dead=MODE==='bat'?1e9:2.5;if(MODE==='bat'){b.out=1;if(!b.me){const al=H.filter(h=>!h.out).length;JOY.pop(`${b.nm} 出局！`,b.col,`還剩 ${al} 個黑洞`)}}if(a.me&&b.sk<.7){grow(a,b.r*.8)}
           const [sx,sy]=scr(b.x,b.y);PX.burst(sx,sy,b.col,30,260,4);if(b.me){PX.txt(200,280,`被${a.nm}吞掉了！`,'#ff8fa3',24);beep(160,0.4,'sawtooth',0.06)}else if(a.me){PX.txt(200,280,`吞掉${b.nm}！`,'#ffd166',26);JOY.pop(`吞掉${b.nm}黑洞！`,b.col);beep(1320,0.2,'sine',0.07)}}
-        /* 黑洞的移動速度（拖動放不進去的東西用） */
-        for(const h of H){const ix=1/Math.max(dt,1e-3);h.vx=h.px==null?0:(h.x-h.px)*ix;h.vy=h.py==null?0:(h.y-h.py)*ix;h.px=h.x;h.py=h.y}
-        /* 物件：照物理規則——形狀大小放得進洞口、重心越過洞口才會掉下去；放不進去的會被拖動、傾斜，撐不住就倒下崩塌 */
+        /* 物件：洞不會吸東西，只是把腳下的地拿走。重心還在地上就站得住（稍微歪）；重心懸空、又放得進洞口，就往下掉。
+           放不進去的房子和樹會越來越歪，撐不住就倒下崩塌 */
         for(const o of O){
-          if(o.a<1){const h=o.by;if(!h||h.dead){o.a=0;continue}o.x+=h.vx*dt+(h.x-o.x)*dt*2.4;o.y+=h.vy*dt+(h.y-o.y)*dt*2.4;o.a-=dt*1.8/(1+o.fr/16);o.tilt+=((o.tdir||1)*.8-o.tilt)*dt*3;if(o.a<=0){o.a=0;eat(h,o)}continue}
+          if(o.a<1){const h=o.by;if(!h||h.dead){o.a=0;continue}/* 自由落體；碰到洞壁才會被推回洞口範圍內 */o.vz+=340*dt;o.z+=o.vz*dt;const dx=o.x-h.x,dy=o.y-h.y,d=hyp(dx,dy),m=Math.max(0,h.R-o.fr*.92);if(d>m){const k=(1-m/d)*Math.min(1,dt*9);o.x-=dx*k;o.y-=dy*k}o.tilt=clamp(o.tilt+o.av*dt,-1.3,1.3);o.a=Math.max(.01,.999-o.z/o.zm);if(o.z>=o.zm){o.a=0;eat(h,o)}continue}
           if(o.top){o.tt+=dt;o.tilt=o.top*Math.min(1.5,o.tt*o.tt*7);if(o.tt>.5){if(o.t==='b'||o.t==='tree'||o.t==='palm'||o.t==='windmill'||o.t==='rub'){crumble(o);if(hyp(o.x-me.x,o.y-me.y)<me.r*3){const [sx,sy]=scr(o.x,o.y);PX.burst(sx,sy,o.c||'#aaa',18,200,3);beep(120,0.3,'sawtooth',0.05)}}else{o.top=0;o.fallen=1}}continue}
-          let near=null,nd=1e9;for(const h of H)if(!h.dead){const d=hyp(o.x-h.x,o.y-h.y)-h.r;if(d<nd){nd=d;near=h}}
+          let near=null,nd=1e9;for(const h of H)if(!h.dead){const d=hyp(o.x-h.x,o.y-h.y)-h.R;if(d<nd){nd=d;near=h}}
           const onRd=o.rd&&o.rd!==-1;
           if(o.t==='man'){o.ph+=dt*(o.flee?16:onRd?8:2);if(!o.flee&&near&&nd<60+near.r*.6&&o.fr<near.r*1.5){o.flee=1;o.rd=-1;if(Math.random()<.3){const [sx,sy]=scr(o.x,o.y);PX.txt(sx,sy-10,'啊！','#fff',12)}}
             if(o.flee&&near){const dx=o.x-near.x,dy=o.y-near.y,d=hyp(dx,dy)||1;o.vx+=(dx/d*90-o.vx)*dt*3;o.vy+=(dy/d*90-o.vy)*dt*3}else if(onRd)hNav(o,dt,CITY)}
@@ -522,52 +527,44 @@ const hole={id:'hole',cat:'act',name:'黑洞吞吞',color:'#b388ff',desc:'城市
           o.vx*=Math.pow(.2,dt);o.vy*=Math.pow(.2,dt);
           if(onRd&&o.rd){o.ox+=o.vx*dt;o.oy+=o.vy*dt;if(Math.abs(o.ox)+Math.abs(o.oy)>10)o.rd=-1}else{o.x=clamp(o.x+o.vx*dt,4,WW-4);o.y=clamp(o.y+o.vy*dt,4,WH-4)}
           if(!near){o.tilt*=.9;continue}
-          const d=nd+near.r,R=near.r,fr=o.fr,fit=fr<R*(near.me?1+.04*HU('bite'):1),grip=near.me?.06*HU('pull'):0,dirT=near.x<o.x?-1:1;
-          if(fit){
-            if(near.me&&mag>0&&d<R+140){const f=(1-d/(R+140))*260;o.vx+=(near.x-o.x)/(d||1)*f*dt;o.vy+=(near.y-o.y)/(d||1)*f*dt}
-            if(d<R-fr*(.3-grip)){o.a=.999;o.by=near;o.tdir=dirT;if(o.rd)o.rd=-1;
-              if(near.me&&o.fr>14){const [sx,sy]=scr(o.x,o.y);PX.txt(sx,sy-20,o.t==='b'?'整棟掉進去！':'掉進去！','#ffd166',14)}continue}
-            const over=(R+fr-d)/(2*fr);
-            if(over>0){o.tilt+=(dirT*Math.min(1,over)*.6-o.tilt)*dt*6;
-              /* 重心過了洞緣就會滑進去 */
-              if(over>.5-grip){const f=(over-.5+grip)*320;o.vx+=(near.x-o.x)/(d||1)*f*dt;o.vy+=(near.y-o.y)/(d||1)*f*dt;if(o.rd&&o.rd!==-1)o.rd=-1}}
-            else o.tilt*=.9;o.hold=0}
-          else{
-            const ov=clamp((R+fr-d)/(2*Math.min(R,fr)),0,1);
-            if(ov>0){o.tilt+=(dirT*ov*.3-o.tilt)*dt*5;
-              if(o.t!=='b'&&o.t!=='tree'&&o.t!=='palm'&&o.t!=='windmill'){o.vx+=(near.vx-o.vx)*ov*dt*5;o.vy+=(near.vy-o.vy)*ov*dt*5;if(o.rd&&o.rd!==-1)o.rd=-1}
-              if(R>fr*.42&&ov>.3){o.hold+=dt*ov*(near.me?1:.7);o.tilt+=Math.sin(A.t*40)*.02;if(o.hold>(o.t==='b'?1.3:.8)){o.top=dirT;o.tt=0;if(near.me&&o.t==='b'){const [sx,sy]=scr(o.x,o.y);PX.txt(sx,sy-30,'倒下了！','#ffd166',16)}}}}
-            else{o.hold=Math.max(0,o.hold-dt);o.tilt*=.9}}}
+          const d=nd+near.R,R=near.R,fr=o.fr,fit=fr<R*(near.me?1+.04*HU('bite'):1),grip=near.me?.06*HU('pull'):0,dirT=near.x<o.x?-1:1;
+          const ov=clamp((R+fr-d)/(2*Math.min(R,fr)),0,1);
+          if(!ov){o.hold=Math.max(0,o.hold-dt);o.tilt*=.9;continue}
+          if(fit){const free=d+fr*.7<R;
+            o.tilt+=(dirT*ov*.3-o.tilt)*Math.min(1,dt*7);
+            if(free||d<R+fr*2*grip){o.hold+=dt;/* 大東西會先歪一下才掉 */if(free||o.hold>fr*.005){o.a=.999;o.by=near;o.z=0;o.vz=20;o.tall=HTALL(o);o.zm=o.tall+R*.7;o.av=dirT*clamp((d+fr-R)/(2*fr),0,1)*2.4;if(o.rd)o.rd=-1;if(o.t==='man')o.flee=1;
+              if(near.me&&fr>9){const [sx,sy]=scr(o.x,o.y);PX.burst(sx,sy,'#cbb79a',Math.min(16,fr*.5|0),90,2.4);if(fr>14)PX.txt(sx,sy-20,o.t==='b'?'整棟掉下去！':'掉下去！','#ffd166',14)}}}
+            else o.hold=Math.max(0,o.hold-dt)}
+          else{o.tilt+=(dirT*ov*.3-o.tilt)*dt*5;
+            if((o.t==='b'||o.t==='tree'||o.t==='palm'||o.t==='windmill'||o.t==='rub')&&R>fr*.42&&ov>.3){o.hold+=dt*ov*(near.me?1:.7);o.tilt+=Math.sin(A.t*40)*.02;if(o.hold>(o.t==='b'?1.3:.8)){o.top=dirT;o.tt=0;if(near.me&&o.t==='b'){const [sx,sy]=scr(o.x,o.y);PX.txt(sx,sy-30,'倒下了！','#ffd166',16)}}}
+            else o.hold=Math.max(0,o.hold-dt)}}
         for(let i=O.length-1;i>=0;i--)if(O[i].a<=0)O.splice(i,1);
         /* 鏡頭 */
-        cam.x+=(me.x-cam.x)*Math.min(1,dt*8);cam.y+=(me.y-cam.y)*Math.min(1,dt*8);cam.z+=((Math.max(.42,Math.min(1.15,24/me.r)))-cam.z)*Math.min(1,dt*2);
+        cam.x+=(me.x-cam.x)*Math.min(1,dt*8);cam.y+=(me.y-cam.y)*Math.min(1,dt*8);if(shk>.1){cam.x+=(Math.random()-.5)*shk;cam.y+=(Math.random()-.5)*shk;shk*=Math.pow(.02,dt)}cam.z+=((Math.max(.42,Math.min(1.15,24/me.r)))-cam.z)*Math.min(1,dt*2);
         if(done)return;if(fc)fc.sc=[Math.round(me.r*2),Math.round(eatA/tot*100),me.ate,1+H.filter(h=>h.r>me.r).length];
         /* 原作的另外兩種玩法：清城（一個人在時間內吃掉城市的百分比）、生存戰（被吞就出局，活到最後） */
-        if(MODE==='solo'){const p=eatA/tot;if(p>=goalP||left<=0){done=1;const ok=p>=goalP,s2=hLoad(),g=Math.round(p*80)+Math.round(me.r*.5);s2.coin+=g;hSave(s2);
+        if(MODE==='solo'){const p=eatA/tot;if(p>=goalP||left<=0){done=1;commit();const ok=p>=goalP,s2=hLoad(),g=Math.round(p*80)+Math.round(me.r*.5);s2.coin+=g;hSave(s2);
             if(ok)A.end(ui,true,left>40?3:2,`吃掉城市 ${Math.round(p*100)}%（目標 ${Math.round(goalP*100)}%）・賺到 ● ${g}`);else A.end(ui,false,0,`吃掉 ${Math.round(p*100)}%，目標 ${Math.round(goalP*100)}%・賺到 ● ${g}`,'時間到')}return}
-        if(MODE==='bat'){const al=H.filter(h=>!h.out).sort((a,b)=>b.r-a.r);if(me.out||al.length===1||left<=0){done=1;const win=!me.out&&al[0]===me,s2=hLoad(),g=(win?40:10)+me.ate*8+Math.round(me.r*.5);s2.coin+=g;if(win)s2.wins++;hSave(s2);
+        if(MODE==='bat'){const al=H.filter(h=>!h.out).sort((a,b)=>b.r-a.r);if(me.out||al.length===1||left<=0){done=1;commit();const win=!me.out&&al[0]===me,s2=hLoad(),g=(win?40:10)+me.ate*8+Math.round(me.r*.5);s2.coin+=g;if(win)s2.wins++;hSave(s2);
             if(win)A.end(ui,true,al.length===1?3:2,`${al.length===1?'最後一個存活的黑洞！':'時間到，存活的黑洞裡你最大'}・吞掉 ${me.ate} 個黑洞・賺到 ● ${g}`);
             else A.end(ui,false,0,`${me.out?'生存戰被吞就出局，先避開大黑洞、把自己養大':'時間到，還有存活的黑洞比你大'}・賺到 ● ${g}`,me.out?'出局了':'差一點')}return}
         const rank=[...H].sort((a,b)=>b.r-a.r);
         const big=rank[0];
-        if(!fc&&big.r>=goalR||left<=0){done=1;const pos=rank.indexOf(me)+1;{const s2=hLoad();const g=[40,25,15,10,6,4][pos-1]+Math.round(me.r);s2.coin+=g;if(pos===1){s2.wins++;if(league)s2.lg++}hSave(s2);setTimeout(()=>{const op=$('op');if(op)op.textContent+=`・賺到 ● ${g}${pos===1&&league?`・聯賽升到 Lv ${s2.lg+1}`:''}`},900)}const tbl=rank.map((h,i)=>`${i+1}. ${h.nm} ${Math.round(h.r*2)} 公尺`).join('、');
+        if(!fc&&big.r>=goalR||left<=0){done=1;commit();const pos=rank.indexOf(me)+1;{const s2=hLoad();const g=[40,25,15,10,6,4][pos-1]+Math.round(me.r);s2.coin+=g;if(pos===1){s2.wins++;if(league)s2.lg++}hSave(s2);setTimeout(()=>{const op=$('op');if(op)op.textContent+=`・賺到 ● ${g}${pos===1&&league?`・聯賽升到 Lv ${s2.lg+1}`:''}`},900)}const tbl=rank.map((h,i)=>`${i+1}. ${h.nm} ${Math.round(h.r*2)} 公尺`).join('、');
           if(pos===1)A.end(ui,true,me.r>=rank[1].r*1.25||me.r>=goalR?3:2,`${!fc&&me.r>=goalR?'最先長到目標大小！':'時間到，你最大！'}${tbl}`);
           else A.end(ui,false,0,`你第 ${pos} 名。${tbl}`,!fc&&big.r>=goalR?`${big.nm}先長到目標了`:'時間到，有人比你大')}
       },
       draw(c){
-        if(GX12.on()){GX12.hole(c,A,{x:XA,free:fc,cam,H,O,WW,WH,GND,me,C:CITY,goalR,left,MODE,eatA,tot,goalP,mag,sk:HSK[skI],skCd,skM:skMax(),T});return}
+        if(GX12.on()){GX12.hole(c,A,{x:XA,free:fc,cam,H,O,WW,WH,GND,me,C:CITY,goalR,left,MODE,eatA,tot,goalP,wide,sk:HSK[skI],skCd,skM:skMax(),T});return}
         const z=cam.z;D.rr(c,0,0,400,640,0,'#0c1628');c.save();c.translate(200-cam.x*z,330-cam.y*z);c.scale(z,z);
         c.drawImage(GND,0,0,WW,WH);
         c.lineWidth=8;c.strokeStyle='#b388ff55';c.strokeRect(0,0,WW,WH);
         /* 黑洞（畫在物件下面，物件會掉進去） */
-        for(const h of H){if(h.dead)continue;const sw=A.t*2.4;SP.glow(c,h.x,h.y,h.r*2,h.col,.45);
-          const cg=c.createRadialGradient(h.x,h.y,h.r*.15,h.x,h.y,h.r);cg.addColorStop(0,'#000');cg.addColorStop(.7,'#05020c');cg.addColorStop(1,shade(h.col,-.45));c.fillStyle=cg;c.beginPath();c.arc(h.x,h.y,h.r,0,7);c.fill();
-          for(let k=0;k<3;k++){c.beginPath();c.arc(h.x,h.y,h.r*(1.04+k*.1),sw+k*2.1,sw+k*2.1+2.2);c.lineWidth=Math.max(1.5,h.r*.07);c.strokeStyle=h.col+(k?'88':'dd');c.lineCap='round';c.stroke()}}
+        for(const h of H){if(h.dead)continue;SP.glow(c,h.x,h.y,h.R*2.1,h.col,.45);HSKIN.draw(c,h.skin,h.x,h.y,h.R,A.t)}
         /* 物件依 y 排序，大樓有高度 */
         const vx0=cam.x-200/z-40,vx1=cam.x+200/z+40,vy0=cam.y-330/z-40,vy1=cam.y+310/z+260;
         const L=O.filter(o=>o.x>vx0&&o.x<vx1&&o.y>vy0&&o.y<vy1).sort((a,b)=>a.y-b.y);
-        for(const o of L){const k=o.a<1?Math.max(0,o.a):1,s=o.s*k;if(s<.4)continue;const x=o.x,y=o.y;
-          c.save();if(o.a<1&&o.by){c.beginPath();c.arc(o.by.x,o.by.y,o.by.r,0,7);c.clip();c.globalAlpha=.3+.7*k}
+        for(const o of L){c.save();const k=o.a<1&&o.by?hSink(c,o):1,s=o.s*k,x=o.x,y=o.y+(o.a<1?o.z:0);
           c.translate(x,y);if(o.tilt)c.rotate(o.tilt);
           switch(o.t){
             case'b':{const im=hBImg(o),w=im.width/2*k,hh=im.height/2*k;SP.shadow(c,o.bw*.3*k,o.bd*.6*k,o.bw*1.2*k,o.bd*.5*k,.35);c.drawImage(im,-w/2,o.bd*k-hh+2*k,w,hh);break}
@@ -579,21 +576,21 @@ const hole={id:'hole',cat:'act',name:'黑洞吞吞',color:'#b388ff',desc:'城市
             case'tower':SP.glow(c,0,-s,s*3,'#b388ff',.5);D.rr(c,-s*.7,-s*2.6,s*1.4,s*3,s*.3,'#6a4ab0');c.fillStyle='#b388ff';c.beginPath();c.moveTo(0,-s*3.8);c.lineTo(s,-s*2.5);c.lineTo(-s,-s*2.5);c.fill();D.ci(c,0,-s*1.6,s*.35,'#ffe7ff');break;
             default:hDrawProp(c,o,s,A.t)}
           c.restore()}
-        for(const h of H){if(h.dead)continue;if(h.me&&window.AV){const fh=Math.max(26,Math.min(54,h.r*1.1));FIG(c,h.x,h.y-h.r+3,fh,'ME',{pose:'wave',noShadow:1})}D.tx(c,h.nm,h.x,h.y-h.r-10-(h.me&&window.AV?Math.max(26,Math.min(54,h.r*1.1)):0),Math.max(11,h.r*.35),h.col);if(h===[...H].sort((a,b)=>b.r-a.r)[0])D.tx(c,'👑',h.x,h.y-h.r-10-Math.max(11,h.r*.35),Math.max(12,h.r*.4),'#ffd166')}
+        for(const h of H){if(h.dead)continue;const y=h.y-h.R*1.45-6;if(!h.me)D.tx(c,h.nm,h.x,y,Math.max(11,h.r*.35),h.col);if(H.length>1&&h===[...H].sort((a,b)=>b.r-a.r)[0])D.tx(c,'👑',h.x,y-(h.me?0:Math.max(11,h.r*.35)),Math.max(12,h.r*.4),'#ffd166')}
         c.restore();
         /* 排行榜與時間 */
         const rank=[...H].sort((a,b)=>b.r-a.r);D.rr(c,10,8,256,22+rank.length*17,12,'#0a1222cc');
         rank.forEach((h,i)=>{const y=24+i*17;D.tx(c,`${i+1}`,22,y,12,'#c8d2e2');D.bar(c,34,y-5,150,10,h.r/goalR,h.col);D.tx(c,`${h.nm}${h.out?'（出局）':h.dead?'（重生）':''}`,190,y,11,h.me?'#fff':'#c8d2e2','left')});
         D.rr(c,270,8,120,40,12,'#0a1222cc');D.tx(c,`${Math.ceil(Math.max(0,left))} 秒`,330,22,16,left<15?'#ff8fa3':'#ffcf8a');D.tx(c,MODE==='solo'?`已吃 ${Math.round(eatA/tot*100)}% / ${Math.round(goalP*100)}%`:MODE==='bat'?`生存戰・剩 ${H.filter(h=>!h.out).length} 個`:`目標 ${Math.round(goalR*2)} 公尺`,330,40,11,MODE==='solo'&&eatA/tot>=goalP?'#8ac926':'#c8d2e2');
-        if(mag>0)D.tx(c,`磁力 ${Math.ceil(mag)}`,200,96,14,'#b388ff');
+        if(wide>0)D.tx(c,`洞口撐大 ${Math.ceil(wide)}`,200,96,14,'#b388ff');
         if(me.dead&&!me.out)D.tx(c,'重生中…',200,330,24,'#ff8fa3');
         {const k=HSK[skI];D.ci(c,346,586,40,'#0a1222cc');c.beginPath();c.moveTo(346,586);c.arc(346,586,40,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-Math.max(0,skCd)/skMax()));c.fillStyle=k[3]+'66';c.fill();D.tx(c,k[0],346,586,15,skCd>0?'#c8d2e2':k[3])}
-        if(A.ptr.down&&!inR(A.ptr.sx,A.ptr.sy,[300,540,92,92])){c.save();c.globalAlpha=.5;c.beginPath();c.arc(A.ptr.sx,A.ptr.sy,32,0,7);c.lineWidth=3;c.strokeStyle='#ffffff55';c.stroke();const dx=A.ptr.x-A.ptr.sx,dy=A.ptr.y-A.ptr.sy,d=Math.min(32,hyp(dx,dy))/(hyp(dx,dy)||1);D.ci(c,A.ptr.sx+dx*d,A.ptr.sy+dy*d,13,'#ffffff');c.restore()}
+        if(A.ptr.down){c.save();c.globalAlpha=.5;c.beginPath();c.arc(A.ptr.sx,A.ptr.sy,32,0,7);c.lineWidth=3;c.strokeStyle='#ffffff55';c.stroke();const dx=A.ptr.x-A.ptr.sx,dy=A.ptr.y-A.ptr.sy,d=Math.min(32,hyp(dx,dy))/(hyp(dx,dy)||1);D.ci(c,A.ptr.sx+dx*d,A.ptr.sy+dy*d,13,'#ffffff');c.restore()}
         if(A.t<4&&MODE!=='c')D.tx(c,MODE==='solo'?`清城挑戰：${T} 秒內吃掉城市 ${Math.round(goalP*100)}%`:'生存戰：被吞就出局，活到最後的贏',200,550,16,'#ffd166');
         if(A.t<4.5){c.save();c.globalAlpha=Math.min(1,(4.5-A.t)*1.5);D.rr(c,90,150,220,44,14,'#0a1222cc');D.tx(c,`${CITY.T.nm}・${CITY.city}`,200,172,20,'#ffe7a3');c.restore()}
-        if(A.t<3)D.tx(c,'拖著移動，比洞口小的東西才掉得進去！',200,580,16,'#fff');
+        if(A.t<3)D.tx(c,'一指拖著移動，另一指點哪裡都能放技能',200,580,16,'#fff');
         else if(A.t<6&&MODE!=='solo')D.tx(c,'吞掉比你小的黑洞有額外養分，小心刺客！',200,580,15,'#ffd166');
       }});
-    return{_H:H,_O:O,_g:()=>goalR,destroy:A.stop,gift(){if(A.done)return'';grow(me,me.r*.9);return'黑洞瞬間變大'}};
+    return{_H:H,_O:O,_g:()=>goalR,destroy(){if(!done)commit();A.stop()},gift(){if(A.done)return'';grow(me,me.r*.9);return'黑洞瞬間變大'}};
   }};
 
