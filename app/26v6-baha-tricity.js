@@ -56,15 +56,15 @@ vec3 scn(vec2 p){float g=wood(vec2(p.x*.012+floor(p.y/58.)*2.3,p.y*.06));float j
 c*=mix(1.,.5,S(120.,330.,length(p-vec2(200.,H*.42))*.9));return c;}`;
 const DK='puzzlebox.tricity',load=()=>{try{return JSON.parse(localStorage.getItem(DK))||{}}catch(e){return{}}};
 const PRE=[[0,1,2,3,5,6,8,11,13,14,22,24],[0,5,7,13,14,8,16,20,25,22,27,29],[1,6,8,11,17,18,21,26,28,14,22,27],[0,5,14,23,13,8,12,19,22,24,26,27],[4,2,3,8,15,19,14,24,25,27,28,10]],PN=['均衡','人海','破壞','加倍','養大'];
-const g={id:'tricity',wing:'observatory',cat:'board',name:'三城暗牌',color:'#a878ff',desc:'雙方同時蓋牌，六回合搶三座城，贏兩座就獲勝，一局大約三分鐘。把手牌拖到城裡就好，每回合能量多一點。每座城都有自己的規則，下一座城會提早一回合先告訴你。',
+BK.TRI={K,CD,PN,HN,PEO,SCN,PRE};const g={id:'tricity',wing:'observatory',cat:'board',name:'三城暗牌',color:'#a878ff',desc:'雙方同時蓋牌，六回合搶三座城，贏兩座就獲勝，一局三分鐘。挑對手、贏新牌、自己組牌組，一路升段位。',
 icon:'<rect x="10" y="18" width="26" height="38" rx="5" fill="#4a9aff" stroke="#22162e" stroke-width="2.500" transform="rotate(-10 23 37)"/><rect x="42" y="18" width="26" height="38" rx="5" fill="#e0503a" stroke="#22162e" stroke-width="2.500" transform="rotate(10 55 37)"/><rect x="26" y="14" width="28" height="42" rx="5" fill="#a878ff" stroke="#22162e" stroke-width="2.500"/><path d="M40 24l4 8 9 1-6 7 1 9-8-4-8 4 1-9-6-7 9-1z" fill="#ffe27a"/>',
 poster:h=>`<rect x="60" y="50" width="84" height="120" rx="12" fill="#a878ff" stroke="#22162e" stroke-width="4"/><path d="M102 76l12 24 26 4-18 20 4 26-24-12-24 12 4-26-18-20 26-4z" fill="#ffe27a"/>`,
-start(n,el,ui){BK.arm&&BK.arm();const r=rng(n*419+7),own=K.map((_,i)=>i).filter(i=>K[i][6]<=n),sv=load(),wild=lvU(n,.34,.02,0,90),adv=Math.round(lvU(n,0,3,120,480));
-  const fit=L=>{const o=L.filter(i=>own.includes(i));own.slice().sort((a,b)=>Math.abs(K[a][1]-2.6)-Math.abs(K[b][1]-2.6)).forEach(i=>{if(o.length<12&&!o.includes(i))o.push(i)});return o.slice(0,12).sort((a,b)=>K[a][1]-K[b][1])};
-  let deck=fit(sv.d||PRE[0]),pick=own.length>12&&n>0,look=null,ph=pick?'pick':'init',S,E0=1,play=[],drag=null,sel=null,over=false,Q=[],qt=0,sh=0,ban={t:-9},nU=0,shp=[0,0,0,0,0,0],flash=[],tb=1;
-  const op=fit(PRE[(n*3+Math.floor(n/5))%5]);const NMS=['巡城衛','賣花婆','占星客','鐵面商','夜行人','老棋手'];const who=(n*5+1)%6,PW=[1,9,16,13,6,10][who];
+start(n,el,ui,ms={}){BK.arm&&BK.arm();const r=rng(n*419+7),all=K.map((_,i)=>i).filter(i=>K[i][6]<=n),own=ms.own||all,sv=load(),wild=lvU(n,.34,.02,0,90),adv=Math.round(lvU(n,0,3,120,480));
+  const fit=(L,ow=own)=>{const o=L.filter(i=>ow.includes(i));ow.slice().sort((a,b)=>Math.abs(K[a][1]-2.6)-Math.abs(K[b][1]-2.6)).forEach(i=>{if(o.length<12&&!o.includes(i))o.push(i)});return o.slice(0,12).sort((a,b)=>K[a][1]-K[b][1])};
+  let deck=fit(sv.d||PRE[0]),pick=own.length>12&&n>0&&!ms.own,look=null,ph=pick?'pick':'init',S,E0=1,play=[],drag=null,sel=null,over=false,Q=[],qt=0,sh=0,ban={t:-9},nU=0,shp=[0,0,0,0,0,0],flash=[],tb=1;
+  const op=fit(PRE[ms.ps===undefined?(n*3+Math.floor(n/5))%5:ms.ps],all);const NMS=['巡城衛','賣花婆','占星客','鐵面商','夜行人','老棋手'];const who=ms.w===undefined?(n*5+1)%6:ms.w,PW=[1,9,16,13,6,10][who];
   const fx=SOLID.fx(),num=BK.nums(),BU=BK.bursts(),LV=BK.life(4,n);const R=Math.random;
-  const begin=()=>{const lp=LO.map((_,i)=>i).filter(i=>LO[i][3]<=n),ls=n===0?[0,1,7]:shuffle(rng(n*77+tb*13+3),lp.slice()).slice(0,3);S={t:0,id:1,bn:[0,0],l:ls.map((k,i)=>({k,o:i+1,c:[[],[]],f:[0,0]})),hd:[[],[]],d:[0,1].map(s=>shuffle(Math.random,(s?op:deck).slice()).map(k=>({k,p:K[k][2],id:0})))};S.d.forEach(d=>d.forEach(c=>c.id=S.id++));for(let s=0;s<2;s++){for(let i=0;i<4;i++){const j=i===3?-1:S.d[s].findIndex((c,q)=>q>=i&&K[c.k][1]<=2);if(j>i&&i<1){const x=S.d[s][j];S.d[s].splice(j,1);S.d[s].unshift(x)}}for(let i=0;i<3+(s?Math.min(1,0):0);i++)drawC(S,s)}ph='me';next()};
+  const begin=()=>{const lp=LO.map((_,i)=>i).filter(i=>LO[i][3]<=n),ls=n===0?[0,1,7]:shuffle(ms.own?Math.random:rng(n*77+tb*13+3),lp.slice()).slice(0,3);S={t:0,id:1,bn:[0,0],l:ls.map((k,i)=>({k,o:i+1,c:[[],[]],f:[0,0]})),hd:[[],[]],d:[0,1].map(s=>shuffle(Math.random,(s?op:deck).slice()).map(k=>({k,p:K[k][2],id:0})))};S.d.forEach(d=>d.forEach(c=>c.id=S.id++));for(let s=0;s<2;s++){for(let i=0;i<4;i++){const j=i===3?-1:S.d[s].findIndex((c,q)=>q>=i&&K[c.k][1]<=2);if(j>i&&i<1){const x=S.d[s][j];S.d[s].splice(j,1);S.d[s].unshift(x)}}for(let i=0;i<3+(s?Math.min(1,0):0);i++)drawC(S,s)}ph='me';next()};
   const vis=new Map();/* 每張牌目前畫在哪 */
   const lay=()=>{const H=A.H,ex=clamp(H-640,0,120);const cw=52+Math.min(6,ex*.06),ch=cw*1.24,y0=48+ex*.05;return{H,cw,ch,oy:y0,ly:y0+ch*2+10,lh:104+ex*.2,my:y0+ch*2+10+104+ex*.2+8,hy:H-64-98-ex*.1,hw:76}};
   const slot=(s,l,i)=>{const L=lay(),x=8+l*130+4+(i%2)*(L.cw+8)+(120-L.cw*2-8)/2,row=Math.floor(i/2);return[x,s?L.oy+(1-row)*(L.ch+4):L.my+row*(L.ch+4),L.cw]};
@@ -107,4 +107,4 @@ start(n,el,ui){BK.arm&&BK.arm();const r=rng(n*419+7),own=K.map((_,i)=>i).filter(
     hint(){if(ph!=='me')return;const mv=think((()=>{const Z=cl(S);return Z})(),0,en(),0);if(!mv.length){num.add(200,lay().hy-20,'可以結束回合了','#ffd86a',18);return}place(mv[0].id,mv[0].l);beep(660,.12)},gift(){if(ph==='me'){E0+=2;return'這回合多 2 點能量'}return''},
     _bot(){if(ph==='pick'){begin();return}if(ph!=='me')return;const mv=think(cl(S),0,en(),window.__sk===undefined?.05:window.__sk);mv.forEach(m=>place(m.id,m.l));end()}}
 }};
-XK.add(g,'night',5,[['t','把手牌拖到城裡，放好按結束回合'],['g','六回合後，三座城贏兩座就過關'],['w','每座城有自己的規則；還沒開的城會先預告']])})();
+XK.add(g,'night',5,[['t','把手牌拖到城裡，放好按結束回合'],['g','六回合後，三座城贏兩座就獲勝'],['w','每座城有自己的規則；還沒開的城會先預告']])})();

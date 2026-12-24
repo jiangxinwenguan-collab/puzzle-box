@@ -199,6 +199,7 @@ const isSaveKey=k=>k.indexOf('puzzlebox.')===0&&k.indexOf('puzzlebox.sync')!==0&
 const snapshot=()=>{const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(isSaveKey(k))d[k]=localStorage.getItem(k)}}catch(e){}return{app:'puzzlebox',t:Date.now(),data:d}};
 function mergeVal(a,b){ // 數字取大；物件逐項合併；其他以本機為主
   if(typeof a==='number'&&typeof b==='number')return Math.max(a,b);
+  if(a&&b&&a._t&&b._t)return a._t>=b._t?a:b; // 會花掉的錢：整份選較新的
   if(a&&b&&typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){const o=Object.assign({},b);for(const k in a)o[k]=k in b?mergeVal(a[k],b[k]):a[k];return o}
   return a===undefined||a===null?b:a}
 function applySnap(sn){ // 合併進本機
