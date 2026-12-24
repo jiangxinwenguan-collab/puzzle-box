@@ -1,7 +1,7 @@
 const C='puzzlebox-v127';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"7351c5657087",
+/*FILES*/const FILES={"index.html":"72860e6d71d7",
  "net.js":"7835b76a26e1",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
@@ -49,14 +49,14 @@ const C='puzzlebox-v127';
  "app/26n-new43-action.js":"68a2173e80e0",
  "app/26o-new43-action2.js":"47933404e904",
  "app/26p-new43-action3.js":"3aa409827173",
- "app/26q-race-kit.js":"2972e6ba9152",
+ "app/26q-race-kit.js":"cbee4abeccd0",
  "app/26r-race-drift.js":"d849a87d7e03",
  "app/26r-race-rig.js":"3ed7d2817295",
  "app/26r-race-way.js":"0c7be6253741",
  "app/26r-race-xcar.js":"84249d9744ce",
  "app/26s-race-dragon.js":"922140027a6b",
  "app/26s-race-drift2.js":"6b1eb3b1427e",
- "app/26s-race-golf.js":"eca08e3dc0f4",
+ "app/26s-race-golf.js":"db60c393f143",
  "app/26s-race-hills1.js":"510f16e3d768",
  "app/26s-race-hills2.js":"a26480a1bfc1",
  "app/26s-race-pong.js":"7989c1aec575",
