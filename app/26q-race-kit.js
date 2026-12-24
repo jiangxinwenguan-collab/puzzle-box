@@ -128,11 +128,12 @@ function open(el,ui,h){
   const DT=new Map();v.doll=(p,H,yaw,o={})=>{const AVX=window.AV;if(!AVX||!AVX.sprite)return false;const pose=o.pose||'idle',ph=o.ph|0;let g=Math.round(wrap(yaw-Math.atan2(v.cam[0]-p[0],v.cam[2]-p[2]))*180/Math.PI/15)*15;g=(-g+360)%360;const k=(o.id||'')+pose+ph+'@'+g;let t=DT.get(k);if(!t){if(o.lazy&&v._dn===A.t&&DT.size)t=DT.get(v._dk);if(!t){try{const a=Object.assign({},o.av||AVX.mine(),o.hold===0?{hd:0}:{});t=v.tex(AVX.sprite(a,pose,ph,0,g))}catch(e){console.error(e);return false}DT.set(k,t);v._dn=A.t;v._dk=k}}
     /* 圖 384x512、腳底在 480、人高 320 */const c0=o.cut||0,top=(480-352)/512,bot=(480-320*c0)/512,h=H*1.1*(1-c0/1.1);const w=H*384/320;v.board(t,[p[0],p[1]+H*c0,p[2]],w,H*(1.1-c0),[0,top,1,bot],o);return true};
   /* 玩家紙娃娃的運動動作：mo 動作名（run/idle/jump/dive/fall/cheer/sit/row/swim），u 0~1 的一輪；每種動作切成幾格、每 30 度一張，用到才畫，來不及就先用最接近的 */
-  const MT=new Map(),MF={run:8,idle:4,cheer:6,jump:1,dive:1,fall:2,ride:1,row:6,push:2};let mTok=-1;
+  const MT=new Map(),MF={run:8,idle:4,cheer:6,jump:1,dive:1,fall:2,ride:1,row:6,push:2,drum:6};let mTok=-1;
   const mpose=(mo,u)=>{const K=AV3_.motion,P=mo==='cheer'||mo==='idle'?K.cyc(mo,u):K.cyc('walk',mo==='run'?u:.02);if(mo==='run'){P.l=P.l.slice();P.r=P.r.slice();P.l[3]*=1.9;P.r[3]*=1.9;P.l[4]=P.r[4]=1.65;P.gL=[P.gL[0]*1.55,P.gL[1]*2.5,P.gL[2]*1.3];P.gR=[P.gR[0]*1.55,P.gR[1]*2.5,P.gR[2]*1.3]}
     else if(mo==='jump')return Object.assign(P,{l:[70,110],r:[70,110],gL:[.2,.24,-10],gR:[-.2,.12,40]});else if(mo==='dive')return Object.assign(P,{l:[160,172],r:[160,172],gL:[-.1,.06,50],gR:[-.05,.02,50]});
     else if(mo==='fall'){const a=u<.5?0:1;return Object.assign(P,{l:[a?100:140,a?80:150],r:[a?140:100,a?150:80],gL:[a?.24:-.1,.16,0],gR:[a?-.1:.24,.1,0]})}
     else if(mo==='ride')return Object.assign(P,{l:[74,70],r:[74,70],gL:[.12,.03,0],gR:[-.12,.03,0],dy:12});
+    else if(mo==='drum'){const i=(window.AVACT||[]).findIndex(a=>a[0]==='打鼓');if(i>0)return K.cyc('act:'+i,u)}
     else if(mo==='push')return Object.assign(P,{l:[30,-60],r:[30,-60],dy:u<.5?6:12});
     else if(mo==='row'){const q=Math.sin(u*TAU);return Object.assign(P,{l:[60+q*40,60+q*70],r:[60+q*40,60+q*70],gL:[0,0,0],gR:[0,0,0]})}return P};
   v.me=(p,H,yaw,mo,u=0,o={})=>{if(!window.AV||!AV.poseShot||!window.AV3_||!AV3_.motion)return v.doll(p,H,yaw,{pose:mo==='run'?'walk':'idle',ph:u*2|0,lazy:1,hold:0,tint:o.tint});let g=Math.round(wrap(yaw-Math.atan2(v.cam[0]-p[0],v.cam[2]-p[2]))*180/Math.PI/30)*30;g=(-g+360)%360;const n=MF[mo]||1,i=Math.floor((u-Math.floor(u))*n)%n,k=mo+i+'@'+g;let t=MT.get(k);
