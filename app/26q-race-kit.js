@@ -143,4 +143,15 @@ const MED=[['流星','#9be7ff'],['金牌','#ffd35a'],['銀牌','#d8e2f0'],['銅�
 const medal=(t,par)=>t<=par*.94?0:t<=par?1:t<=par*1.08?2:t<=par*1.2?3:4;
 const fmt=t=>{const m=Math.floor(t/60),s=t-m*60;return(m?m+':'+(s<10?'0':''):'')+s.toFixed(2)};
 const opt=(id,k,d)=>{const a=R['o_'+id]||{};return a[k]===undefined?d:a[k]},setOpt=(id,k,x)=>{(R['o_'+id]||(R['o_'+id]={}))[k]=x;save()};
-return{V,M,mb,rgb,lerp,sm,wrap,ENV,open,hum,T2,pill,rbtn,best,medal,MED,fmt,opt,setOpt,TAU}})();
+/* 浮動提示字：m.say(字,色,大小)、m.step(dt)、m.draw(c,y) */
+const Msg=()=>{let L=[];return{say(s,c='#ffffff',z=22){const o=L.find(m=>m.s===s);if(o){o.t=1.4;return}L.push({s,c,z,t:1.4});if(L.length>3)L.shift()},step(dt){L.forEach(m=>m.t-=dt);L=L.filter(m=>m.t>0)},
+  draw(c,y){L.forEach((m,i)=>{const u=clamp((1.4-m.t)*7,0,1),k=.6+.4*u+Math.sin(u*Math.PI)*.2;c.save();c.globalAlpha=clamp(m.t*3,0,1);c.translate(200,y+i*32);c.scale(k,k);T2(c,m.s,0,0,m.z,m.c);c.restore()})}}};
+/* 結束與延遲事件：A.after(秒,做什麼)、A.runQ()、A.win(星,字)、A.lose(標題,字) */
+const wire=(A,ui)=>{A.q=[];A.after=(d,f)=>A.q.push([A.t+d,f]);A.runQ=()=>{const g=A.q.filter(z=>A.t>=z[0]);if(g.length){A.q=A.q.filter(z=>A.t<z[0]);g.forEach(z=>z[1]())}};A.win=(s,x)=>A.end(ui,true,s,x);A.lose=(a,b)=>A.end(ui,false,0,b,a);return A};
+/* 賽前畫面共用：漸層底、左右箭頭、數值格、大按鈕 */
+const fade=(c,y,H)=>{const g=c.createLinearGradient(0,y,0,H);g.addColorStop(0,'#0a122200');g.addColorStop(.2,'#0a1222d8');g.addColorStop(1,'#0a1222f4');c.fillStyle=g;c.fillRect(0,y,400,H-y)};
+const arr=(c,x,y,s)=>{c.fillStyle='#0a1222b0';c.beginPath();c.arc(x,y,24,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=4;c.lineCap=c.lineJoin='round';c.beginPath();c.moveTo(x-s*4,y-9);c.lineTo(x+s*5,y);c.lineTo(x-s*4,y+9);c.stroke()};
+const bars=(c,x,y,k,v,col,mx=5)=>{T2(c,k,x,y,13,'#b8c8e0',null,'left');for(let j=0;j<mx;j++){c.fillStyle=j<v?col:'#ffffff22';c.beginPath();c.roundRect(x+32+j*15,y-5,12,10,3);c.fill()}};
+const big=(c,s,y,on=true)=>{c.fillStyle=on?'#ffc93c':'#4a5470';c.beginPath();c.roundRect(60,y,280,56,18);c.fill();T2(c,s,200,y+29,21,on?'#2a1a08':'#a8b4cc',null)};
+const chip=(c,x,y,w,h,on,col,t,d)=>{c.fillStyle=on?'#2a3c64':'#172640';c.beginPath();c.roundRect(x,y,w,h,14);c.fill();c.lineWidth=on?3:1;c.strokeStyle=on?col:'#ffffff20';c.stroke();T2(c,t,x+w/2,y+20,15,'#ffffff',null);if(d)XK.para(c,d,x+9,y+42,w-18,11.5,'#b8c8e0',16)};
+return{Msg,wire,fade,arr,bars,big,chip,V,M,mb,rgb,lerp,sm,wrap,ENV,open,hum,T2,pill,rbtn,best,medal,MED,fmt,opt,setOpt,TAU}})();

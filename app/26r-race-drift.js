@@ -181,4 +181,4 @@ function driver(t,c,f){const B=mb();B.mat(0).lathe(0,.55,-.12,[[.3,0],[.34,.25],
   else if(t==='lion'){for(let i=0;i<11;i++){const a=i/11*TAU;B.ball(Math.cos(a)*.4,y+Math.sin(a)*.4,z-.06,.17,.17,.16,'#c8702a',8)}B.ball(0,y,z+.08,.36,.35,.34,f,14);eye();B.ball(0,y-.08,z+.42,.06,.045,.04,'#6a3420',7)}
   else{/* 玩家：安全帽 */B.mat(7).ball(0,y+.02,z,.46,.45,.46,c,18).box(0,y+.12,z+.02,.12,.74,.88,'#ffffff',.6,.6);B.mat(7).ball(0,y-.01,z+.16,.36,.2,.34,'#1c2a4a',14);B.mat(4).box(-.12,y+.06,z+.49,.18,.035,.02,'#c8f0ff');B.mat(0)}
   return B}
-return{HW,WL,DS,TH,track,at,pos,world,KT,RV,PN,PROP,kart,wheel,driver,arch,leaf}})();
+return{HW,WL,DS,TH,track,at,pos,world,KT,RV,PN,PROP,kart,wheel,driver,arch,leaf,stand,VG}})();
