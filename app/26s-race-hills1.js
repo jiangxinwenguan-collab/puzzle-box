@@ -42,7 +42,7 @@ function track(n,endless){
   while(x<L0-40){let k;if(hard.length&&wait<=0){k=hard[Math.floor(r()*hard.length)];wait=2+Math.floor(r()*2);/* 換輪站在特殊路段前面 */flat(9);T.st.push({x:x-3,w:SG[k==='pits'?'step':k].w,k});flat(9)}else{k=nx(pool);if(k===last)k=nx(pool);wait--}last=k;P[k]();cnt++;if(r()<.35+.2*(1-d))flat(R(3,7));if(r()<.16){flat(4);T.pad.push(x-3);flat(3)}
     /* 整體高度拉回來，不要一直往上爬或往下掉 */if(Math.abs(y)>9)climb(-y*.7,26)}
   flat(14);T.L=x;flat(40);T.len=h.length;
-  let f=60;const fs=endless?115:Math.round(lerp(170,135,d));for(;f<T.L-20;f+=fs){T.fuel.push(f+R(0,20))}
+  let f=60;const fs=endless?115:Math.round(lerp(165,112,d));for(;f<T.L-20;f+=fs){T.fuel.push(f+R(0,20))}
   T.fuel=T.fuel.filter(a=>!T.gap.some(g=>a>g[0]-3&&a<g[1]+3));
   T.H=a=>{const q=clamp(a/DX,0,h.length-1.001),i=Math.floor(q);return h[i]+(h[i+1]-h[i])*(q-i)};
   T.S=a=>sf[clamp(Math.round(a/DX),0,sf.length-1)];
@@ -74,7 +74,7 @@ function step(T,c,dt,t,ev){
     if(W.hop&&T.S(c.x+1.6)===5&&c.hop<=0&&on===2){c.vy+=4.6;c.vx+=.7;c.hop=.55;ev&&ev('hop',c)}}
   if(c.hop>0)c.hop-=dt;
   c.vx+=ax*dt;c.vy+=ay*dt;c.w+=clamp(tq/S.I/(1+.0),-160,160)*dt;c.w=clamp(c.w,-9,9);c.x+=c.vx*dt;c.y+=c.vy*dt;c.a+=c.w*dt;if(c.x<2){c.x=2;c.vx=Math.max(0,c.vx)}
-  if(!c.free)c.fuel=Math.max(0,c.fuel-dt*(gas?5:2.2)/(c.tank||1));
+  if(!c.free)c.fuel=Math.max(0,c.fuel-dt*(gas?4.6:2)/(c.tank||1));
   const hx=c.x-S.hd*sa-.1*ca,hy=c.y+S.hd*ca-.1*sa,hg=T.H(hx);if(hy<hg+.05)return'crash';
   for(const g of T.gap)if(c.x>g[0]-1&&c.x<g[1]+1&&c.y<T.H(g[0]-1)-3.2)return'fall';
   c.stuck=Math.abs(c.vx)<.5&&c.gas?c.stuck+dt:Math.max(0,c.stuck-dt*2);if(c.stuck>3)return'stuck';return''}
