@@ -258,10 +258,10 @@ const SHAPES=['X','XX','X/X','XXX','X/X/X','XX/XX','XXXX','X/X/X/X','XX/X.','XX/
 const blocks={id:'blocks',name:'方塊填滿',color:'#4cc9f0',desc:'把下方的形狀拖進格子，三塊都放完才會補新的。排滿一整行或一整列就會消除，消到目標行數就過關；放不下就輸了。一次消多行有 Combo 加倍分數，連續幾回合都有消除是 Streak 連擊，分數越滾越高，會記下每關最高分。',
   icon:'<g fill="#1f3150"><rect x="8" y="8" width="60" height="60" rx="8"/></g><g fill="#4cc9f0"><rect x="14" y="44" width="11" height="11" rx="2"/><rect x="27" y="44" width="11" height="11" rx="2"/><rect x="40" y="44" width="11" height="11" rx="2"/><rect x="53" y="44" width="11" height="11" rx="2"/></g><g fill="#ffd166"><rect x="27" y="18" width="11" height="11" rx="2"/><rect x="27" y="31" width="11" height="11" rx="2"/><rect x="40" y="31" width="11" height="11" rx="2"/></g>',
   start(n,el,ui){
-    const r=rng(n*4111+9),N=8,goal=n<60?Math.min(3+Math.floor(n/2),26):lvI(n,27,48);
-    const maxShape=n<5?13:n<15?22:SHAPES.length;
+    const F=FREE.run('blocks'),sv0=F&&F.sv,r=F?(F.seed?rng(F.seed):Math.random):rng(n*4111+9),N=8,goal=F?1e9:n<60?Math.min(3+Math.floor(n/2),26):lvI(n,27,48);
+    const PAL=F?F.pal:COLORS,maxShape=F?SHAPES.length:n<5?13:n<15?22:SHAPES.length;
     let B=Array(N*N).fill(null),tray=[],lines=0,used=0,hist=[],over=false;
-    const rocks=Math.min(Math.floor(n/3),16+lvI(n,0,8));
+    const rocks=F?0:Math.min(Math.floor(n/3),16+lvI(n,0,8));
     for(let k=0;k<rocks;k++){const i=Math.floor(r()*N*N);B[i]='rock'}
     for(let y=0;y<N;y++){if([...Array(N)].every((_,x)=>B[y*N+x]))B[y*N]=null}
     for(let x=0;x<N;x++){if([...Array(N)].every((_,y)=>B[y*N+x]))B[x]=null}
@@ -269,16 +269,17 @@ const blocks={id:'blocks',name:'方塊填滿',color:'#4cc9f0',desc:'把下方的
     const shp=p=>p.sh||SHAPES[p.s];
     const rotSh=sh=>{const c=sh.c.map(([x,y])=>[sh.h-1-y,x]);return{c,w:sh.h,h:sh.w}};
     // v18 每章新機關：第2章起可點形狀旋轉；第4章起冰封寶箱格；第5章起連鎖超新星
-    const ROT=n>=10,ICE=n>=30?Math.min(14,2+Math.floor((n-30)/12)):0,NOVAON=n>=40;let ice={};
+    const ROT=F?F.k!=='pure':n>=10,ICE=F?(F.k==='ice'?8:0):n>=30?Math.min(14,2+Math.floor((n-30)/12)):0,NOVAON=F?F.k!=='pure':n>=40;let ice={};
     {let t=0;while(Object.keys(ice).length<ICE&&t++<200){const i=Math.floor(r()*N*N);if(!B[i])ice[i]=2}}
-    const refill=()=>{tray=[0,1,2].map(()=>{const s=Math.floor(r()*maxShape);return{s,col:COLORS[s%10]}});if(n>2&&Math.random()<(n<60?0.1:lvU(n,.09,.04)))tray[Math.floor(Math.random()*3)]=BOMB()};
+    const refill=()=>{tray=[0,1,2].map(()=>{const s=Math.floor(r()*maxShape);return{s,col:PAL[s%PAL.length]}});if(F&&anyFit&&!tray.some(p=>anyFit(shp(p)))){/* 至少給一塊放得下的 */const ok=SHAPES.map((_,i)=>i).filter(i=>anyFit(SHAPES[i]));if(ok.length){const s=ok[Math.floor(r()*ok.length)];tray[0]={s,col:PAL[s%PAL.length]}}}if(F?F.k!=='pure'&&r()<.08:n>2&&Math.random()<(n<60?0.1:lvU(n,.09,.04)))tray[Math.floor(Math.random()*3)]=BOMB()};
     /* 對照原作 Block Blast：三塊一組、Combo（一次多行）與 Streak（連續消除）計分、最高分 */
-    let streak=0,score=0;const BK='puzzlebox.blockbest';let best=0;try{best=(JSON.parse(localStorage.getItem(BK))||{})[n]||0}catch(e){}
-    refill();let X3=null;
+    let streak=0,score=0,msk=0,lvl=0;const BK='puzzlebox.blockbest';let best=0;try{best=(JSON.parse(localStorage.getItem(BK))||{})[n]||0}catch(e){}
+    let anyFit=null;refill();let X3=null;if(F){best=F.best|0;if(sv0){B=sv0.B.slice();tray=sv0.tr.map(p=>p&&{...p});lines=sv0.ln;used=sv0.us;score=sv0.sc;streak=sv0.st|0;ice=Object.assign({},sv0.ic);lvl=Math.floor(lines/10);F.sv=null}}
+    const keep=()=>{const s=FREE.of('blocks');s.sv=s.sv||{};s.sv[F.k]=over?{__v:Date.now()}:{__v:Date.now(),B:B.slice(),tr:tray,ln:lines,us:used,sc:score,st:streak,ic:ice};FREE.sv()};
     el.innerHTML=`<div class="bk"><div class="grid8">${'<i></i>'.repeat(N*N)}</div><div class="tray"><div data-k="0"></div><div data-k="1"></div><div data-k="2"></div></div></div>`;
     const grid=el.querySelector('.grid8'),cellsEl=[...grid.children],trayEl=el.querySelector('.tray');
     const fits=(sh,gx,gy)=>sh.c.every(([x,y])=>{const X=gx+x,Y=gy+y;return X>=0&&Y>=0&&X<N&&Y<N&&!B[Y*N+X]});
-    const anyFit=sh=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(fits(sh,x,y))return true;return false};
+    anyFit=sh=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(fits(sh,x,y))return true;return false};
     function draw(){
       cellsEl.forEach((c,i)=>{c.className=(B[i]==='rock'?'rock':B[i]?'f':'')+(ice[i]?' ice ice'+ice[i]:'');c.style.background=B[i]&&B[i]!=='rock'?B[i]:''});
       [...trayEl.children].forEach((d,k)=>{
@@ -288,7 +289,7 @@ const blocks={id:'blocks',name:'方塊填滿',color:'#4cc9f0',desc:'把下方的
         d.innerHTML=`<div class="pc" style="grid-template-columns:repeat(${sh.w},${cs}px);grid-template-rows:repeat(${sh.h},${cs}px)">${sh.c.map(([x,y])=>`<i style="grid-column:${x+1};grid-row:${y+1};background:${p.col}${p.bomb?';display:grid;place-items:center;color:#fff;font-size:14px;box-shadow:0 0 12px #ffd166':''}">${p.nova?'✦':p.bomb?'✹':''}</i>`).join('')}</div>${ROT&&!p.bomb&&sh.w*sh.h>1?'<b class="rot">⟳</b>':''}`;
         d.style.opacity=anyFit(sh)?1:.35;d.style.position='relative';
       });
-      ui.moves(used);ui.tip(`已消除 ${lines} / ${goal} 行・分數 ${score}`+(best?`（最高 ${best}）`:'')+(ROT&&used<2?'・點一下形狀可以旋轉':''));
+      ui.moves(used);ui.tip((F?`${score} 分${best?score>best?'・正在破紀錄！':`・紀錄 ${best}`:''}・${lines} 行`:`已消除 ${lines} / ${goal} 行・分數 ${score}`+(best?`（最高 ${best}）`:''))+(ROT&&used<2?'・點一下形狀可以旋轉':''));
     }
     let drag=null;X3=TOYG.blocks(el,()=>({B,tray,ice,drag,N,rot:ROT,fit:p=>anyFit(shp(p)),shp}),grid,trayEl);
     function geom(){const rc=grid.getBoundingClientRect();const cs=(rc.width-12-3*(N-1))/N;return{rc,cs}}
@@ -344,12 +345,15 @@ const blocks={id:'blocks',name:'方塊填滿',color:'#4cc9f0',desc:'把下方的
           lines+=cnt;[...new Set(full)].forEach(i=>B[i]=null);
           [600,800,1000].slice(0,Math.min(cnt+1,3)).forEach((f,q)=>beep(f,0.12,'sine',0.06,q*0.06));
         }else beep(420);
+        if(F){msk=Math.max(msk,streak);if(cnt&&!B.some(v=>v)){score+=300;JOY.pop('整盤清空！','#ffd166','+300 分')}
+          if(Math.floor(lines/10)>lvl){lvl=Math.floor(lines/10);score+=lvl*50;JOY.pop(`${lvl*10} 行！`,'#ffd166',`獎勵 +${lvl*50} 分`);if(F.k==='ice'){let t=0,q=Math.min(6,2+lvl);while(q&&t++<200){const i=Math.floor(r()*N*N);if(!B[i]&&!ice[i]){ice[i]=2;q--}}}}}
         if(tray.every(v=>!v))refill();
         draw();
         if(cnt)[...new Set(full)].forEach(i=>{cellsEl[i].classList.add('pop')});
         setTimeout(()=>cellsEl.forEach(c=>c.classList.remove('pop')),320);
         if(lines>=goal){over=true;const s=used<=goal*4?3:2;const nb=score>best;if(nb){try{const o=JSON.parse(localStorage.getItem(BK))||{};o[n]=score;localStorage.setItem(BK,JSON.stringify(o))}catch(e){}}ui.win(s,`分數 ${score}${nb?'（新紀錄！）':''}，消除 ${lines} 行`)}
-        else if(!tray.some(v=>v&&(anyFit(shp(v))||(ROT&&!v.bomb&&[1,2,3].some(q=>{let t=shp(v);for(let z=0;z<q;z++)t=rotSh(t);return anyFit(t)}))))){over=true;ui.lose('沒有地方可以放了',`消除了 ${lines} / ${goal} 行`)}
+        else if(!tray.some(v=>v&&(anyFit(shp(v))||(ROT&&!v.bomb&&[1,2,3].some(q=>{let t=shp(v);for(let z=0;z<q;z++)t=rotSh(t);return anyFit(t)}))))){over=true;if(F){keep();F.sc=[score,lines,msk];const t=`${score} 分・消除 ${lines} 行`;lines>=10?ui.win(lines>=60?3:lines>=30?2:1,t):ui.lose('沒有地方可以放了',t)}else ui.lose('沒有地方可以放了',`消除了 ${lines} / ${goal} 行`)}
+        if(F&&!over)keep();
       }else draw();
     };
     trayEl.addEventListener('pointerup',end);trayEl.addEventListener('pointercancel',end);trayEl.addEventListener('lostpointercapture',()=>{if(drag)end()});

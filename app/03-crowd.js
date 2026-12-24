@@ -25,6 +25,7 @@ function arena(el,h){
   const tick=ts=>{if(!alive)return;if(!A.done&&!PAUSED)QG.tick(ts,fit);const dt=Math.min(0.04,(ts-(last||ts))/1000);last=ts;if(!A.done&&!PAUSED){A.t+=dt;h.update(dt)}else if((A.idle=(A.idle||0)+dt)>1.2&&OVON()){raf=requestAnimationFrame(tick);return}show();AMY=h.tall?0:-ext;PX.step(ctx,dt);AMY=0;raf=requestAnimationFrame(tick)};
   raf=requestAnimationFrame(tick);
   A.end=(ui,ok,stars,text,title)=>{if(A.done)return;A.done=true;if(ok){[660,880,1175].forEach((f,k)=>beep(f,0.18,'sine',0.07,k*0.09));ui.win(stars,text)}else ui.lose(title||'失敗了',text)};
+  A.step=dt=>{if(!A.done){A.t+=dt;h.update(dt)}};
   return A;
 }
 /* 動作類共用背景：整片底色換成有光暈、格線與漂浮光點的深海背景 */

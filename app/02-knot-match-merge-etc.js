@@ -227,16 +227,17 @@ const match3={id:'match',name:'寶石三連',color:'#b388ff',desc:'交換相鄰�
 const merge={id:'merge',name:'數字合併',color:'#f8961e',desc:'往上下左右滑動，所有數字會一起移動，相同的兩個數字碰在一起就合成兩倍，每次合成都會加分。每滑一次會冒出一個 2（偶爾是 4）。做出目標數字就過關，會記下每關最高分。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><g font-family="system-ui" font-weight="700" font-size="15" text-anchor="middle"><rect x="13" y="13" width="23" height="23" rx="5" fill="#ffd166"/><text x="24.5" y="30" fill="#3a1f00">2</text><rect x="40" y="13" width="23" height="23" rx="5" fill="#ffd166"/><text x="51.5" y="30" fill="#3a1f00">2</text><rect x="13" y="40" width="50" height="23" rx="5" fill="#f8961e"/><text x="38" y="57" fill="#3a1f00">4</text></g>',
   start(n,el,ui){
-    const r=rng(n*2203+11),S=n<30?4:5,target=n<60?2**Math.min(5+Math.floor((n%30)/5)+(n>=30?2:0),11):n<180?2048:4096;
+    const F=FREE.run('merge'),sv0=F&&F.sv,r=F?(F.seed?rng(F.seed):Math.random):rng(n*2203+11),S=F?F.S:n<30?4:5,target=F?2**40:n<60?2**Math.min(5+Math.floor((n%30)/5)+(n>=30?2:0),11):n<180?2048:4096;
     let b=Array(S*S).fill(0),moves=0,hist=[],over=false;
-    const rocks=n<10?0:n<30?Math.min(1+Math.floor((n-10)/7),3):Math.min(1+Math.floor((n-30)/8),4+lvI(n,0,2));
+    const rocks=F?F.rk:n<10?0:n<30?Math.min(1+Math.floor((n-10)/7),3):Math.min(1+Math.floor((n-30)/8),4+lvI(n,0,2));
     for(let k=0;k<rocks;k++){let i;do i=Math.floor(r()*S*S);while(b[i]);b[i]=-1}
     /* 對照原作 2048：合成加分、最高分紀錄 */let score=0,bestS=0;const MK='puzzlebox.mergebest';try{bestS=(JSON.parse(localStorage.getItem(MK))||{})[n]||0}catch(e){}
     let lucky=false,maxV=4;
     const spawn=()=>{const e=b.map((v,i)=>v?-1:i).filter(i=>i>=0);if(e.length){const i=pick(r,e);b[i]=r()<0.9?2:4;if(lucky&&Math.random()<0.05&&target>16){b[i]=8;JOY.pop('天降 8！','#f8961e')}}};
-    spawn();spawn();lucky=true;
+    spawn();spawn();lucky=!(F&&F.seed);if(F)bestS=F.best|0;
     // v18：第2章起 ×2 符文格（數字停在符文上直接翻倍），第4章起微型黑洞（每 8 步充能一次，點一個數字吸掉）
-    const RUNE=n>=10,HOLE=n>=30;let rune=-1,hole=0,hstep=0;
+    const RUNE=F?F.rune:n>=10,HOLE=F?F.hole:n>=30,CR=F?rocks>0:n>=10;let rune=-1,hole=0,hstep=0;if(sv0){b=sv0.bd.slice();score=sv0.sc;moves=sv0.mv;hole=sv0.ho|0;hstep=sv0.hs|0;maxV=Math.max(...b);F.sv=null/* 按重來就開新盤 */}
+    /* 自由盤：每走一步就存，隨時離開都能接著合 */const keep=()=>{const s=FREE.of('merge');s.sv=s.sv||{};s.sv[F.k]=over?{__v:Date.now()}:{__v:Date.now(),bd:b.slice(),sc:score,mv:moves,ho:hole,hs:hstep};s.mx=Math.max(s.mx|0,...b);FREE.sv()};
     const newRune=()=>{if(!RUNE)return;const e=b.map((v,i)=>v?-1:i).filter(i=>i>=0);rune=e.length?pick(r,e):-1};newRune();
     const lines=d=>{const L=[];for(let a=0;a<S;a++){const l=[];for(let k=0;k<S;k++){const x=d===0?S-1-k:d===2?k:a,y=d===1?S-1-k:d===3?k:a;l.push(y*S+x)}L.push(l)}return L};
     /* v21 企劃①：暗物質石塊（第 2 章起）：在石塊旁邊合併兩次就會震碎 */
@@ -255,21 +256,22 @@ const merge={id:'merge',name:'數字合併',color:'#f8961e',desc:'往上下左�
     const tint=v=>{const k=Math.log2(v);return['','#ffe9b8','#ffd166','#f8961e','#ff6f61','#ff4d6d','#ff9fd2','#b388ff','#4cc9f0','#2ec4b6','#8ac926','#ffffff'][Math.min(k,11)]};
     function draw(newI){
       cs.forEach((c,i)=>{const v=b[i];c.className=(v===-1?'rock':v?'t'+(i===newI?' pop2':''):'')+(i===rune?' rune':'');c.style.background=v>0?tint(v):'';c.textContent=v>0?v:'';c.style.fontSize=v>=1000?'0.7em':v>=100?'0.85em':''});
-      ui.moves(moves);ui.tip(`做出 ${target}・分數 ${score}`+(bestS?`（最高 ${bestS}）`:'')+(HOLE?(hole?`・黑洞 ×${hole}：點數字吸掉`:`・黑洞充能 ${hstep}/8`):''));
+      ui.moves(moves);ui.tip((F?`${score} 分${bestS?score>bestS?'・正在破紀錄！':`・紀錄 ${bestS}`:''}・下一個 ${Math.max(...b)*2}`:`做出 ${target}・分數 ${score}`+(bestS?`（最高 ${bestS}）`:''))+(HOLE?(hole?`・黑洞 ×${hole}：點數字吸掉`:`・黑洞充能 ${hstep}/8`):''));
     }
     function go(d){
       if(over)return;const nb=slide(d,b);if(!nb){beep(160,0.05,'sine',0.04);return}
       const cnt=v=>v.filter(x=>x>0).length,mg=cnt(b)-cnt(nb);
       const mpos=lastM.slice();X3&&X3.slide(lines(d),b,nb);hist.push(b);hist[hist.length-1].sc=score;b=nb;moves++;mpos.forEach(i=>score+=b[i]);
-      if(n>=10)mpos.forEach(i=>{const x=i%S,y=Math.floor(i/S);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=S||Y>=S)return;const j=Y*S+X;if(b[j]!==-1)return;crack[j]=(crack[j]||0)+1;
+      if(CR)mpos.forEach(i=>{const x=i%S,y=Math.floor(i/S);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=S||Y>=S)return;const j=Y*S+X;if(b[j]!==-1)return;crack[j]=(crack[j]||0)+1;
         if(crack[j]>=2){b[j]=0;delete crack[j];JOY.sparkEl(cs[j],'#c9a7ff',2);JOY.pop('暗物質震碎了！','#c9a7ff','多出一格空間')}else JOY.sparkEl(cs[j],'#c9a7ff',0)})});
       if(RUNE&&rune>=0&&b[rune]>0){b[rune]*=2;JOY.sparkEl(cs[rune],'#ffd166',1);beep(990,0.1,'sine',0.05);if(moves<40)JOY.pop('符文翻倍！','#ffd166',`變成 ${b[rune]}`);rune=-2}
       if(HOLE&&++hstep>=8){hstep=0;hole++;JOY.pop('黑洞充能完成','#a855f7','點一個數字把它吸掉')}
       const mx=Math.max(...b);if(mx>maxV&&mx>=32&&mx<target){JOY.pop(`做出 ${mx}！`,'#f8961e')}else if(mg>=3)JOY.pop(`一次合併 ${mg} 組`,'#ffd166');maxV=Math.max(maxV,mx);
       const before=b.slice();spawn();const ni=b.findIndex((v,i)=>v!==before[i]);if(RUNE&&(rune<0||b[rune]))newRune();
-      beep(440+Math.random()*60,0.06);draw(ni);
+      beep(440+Math.random()*60,0.06);draw(ni);if(F&&mg&&F.first<mx){F.first=mx;if(mx>=64)JOY.pop(`第一次做出 ${mx}！`,'#ffd166','收進數字收藏')}
       if(b.some(v=>v>=target)){over=true;const s=moves<=target*0.9?3:2,nb2=score>bestS;if(nb2){try{const o=JSON.parse(localStorage.getItem(MK))||{};o[n]=score;localStorage.setItem(MK,JSON.stringify(o))}catch(e){}}ui.win(s,`${moves} 步做出 ${target}・分數 ${score}${nb2?'（新紀錄！）':''}`)}
-      else if([0,1,2,3].every(k=>!slide(k,b))){over=true;ui.lose('沒地方可以動了',`最大做到 ${Math.max(...b)}`)}
+      else if([0,1,2,3].every(k=>!slide(k,b))){over=true;const top=Math.max(...b);if(F){keep();F.sc=[score,top];const t=`${score} 分・最大 ${top}`;top>=256?ui.win(top>=2048?3:top>=1024?2:1,t):ui.lose('沒地方可以動了',t)}else ui.lose('沒地方可以動了',`最大做到 ${top}`)}
+      if(F&&!over)keep();
     }
     let st=null;
     el.addEventListener('pointerdown',e=>{st=[e.clientX,e.clientY];e.preventDefault()});
@@ -282,7 +284,7 @@ const merge={id:'merge',name:'數字合併',color:'#f8961e',desc:'往上下左�
     draw();
     return{undo(){if(over||!hist.length)return;b=hist.pop();if(b.sc!=null)score=b.sc;moves++;beep(380);draw()},
       gift(){if(over)return'';const lo=Math.min(...b.filter(v=>v>0));if(b.filter(v=>v>0).length<3)return'';b=b.map(v=>v===lo?0:v);if(!b.some(v=>v>0))spawn();draw();return`大掃除：清掉所有 ${lo}`},
-      destroy(){X3&&X3.destroy();document.removeEventListener('keydown',key);el.style.touchAction=''}};
+      destroy(){over=true;/* 舞台上的滑動監聽還在，離開後不能再動 */X3&&X3.destroy();document.removeEventListener('keydown',key);el.style.touchAction=''}};
   }};
 
 /* ========== 遊戲：停車場脫困 ========== */

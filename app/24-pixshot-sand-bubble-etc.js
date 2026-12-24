@@ -70,13 +70,13 @@ const sand={id:'sand',wing:'alchemy',cat:'act',name:'色砂流',color:'#ffd166',
   desc:'彩色方塊一落地就會散成沙子往下流。同一種顏色的沙只要從左邊牆壁一路連到右邊牆壁，整片就會消掉。左右拖動移動方塊、點一下旋轉、往下快速一滑直接落下。消除到目標次數就過關，沙子堆到最上面就失敗。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1a1030"/><path d="M12 64V48Q22 40 32 46T52 44T64 40V64Z" fill="#ffd166"/><path d="M12 64V56Q26 52 38 56T64 54V64Z" fill="#4cc9f0"/><g fill="#ff6f91"><rect x="30" y="14" width="8" height="8"/><rect x="38" y="14" width="8" height="8"/><rect x="38" y="22" width="8" height="8"/><rect x="46" y="22" width="8" height="8"/></g><g fill="#ff6f91"><circle cx="34" cy="38" r="1.5"/><circle cx="40" cy="34" r="1.5"/><circle cx="44" cy="40" r="1.5"/></g>',
   start(n,el,ui){const X9={};
-    const GW=60,GH=96,GS=5,CL=6,FX0=50,FY0=118,K=n<10?3:n<60?4:5,GOAL=Math.min(18,3+Math.floor(n/15)),SPD=14+Math.min(30,n*.12),r=rng(n*1213+7);
+    const GW=60,GH=96,GS=5,CL=6,FX0=50,FY0=118,F=FREE.run('sand'),GOAL=F?1e9:Math.min(18,3+Math.floor(n/15)),r=F?Math.random:rng(n*1213+7);let K=F?3:n<10?3:n<60?4:5,SPD=F?F.m===1?17:15:14+Math.min(30,n*.12),left=F&&F.m===2?120:0,cmb=0,cmt=0,lv=1,scr=0;/* 自由玩：0 慢慢流、1 越流越急、2 兩分鐘 */const done=()=>{ended=true;F.sc=[Math.round(scr),clears,gone];F.tm=left<0;const t=`${Math.round(scr)} 分・消除 ${clears} 次・${gone} 粒沙`;clears>=(F.m===2?3:4)?A.end(ui,true,clears>=(F.m===2?9:16)?3:clears>=(F.m===2?5:8)?2:1,t):A.end(ui,false,0,t,left<0?'時間到':'沙子堆滿了');};
     const col=new Uint8Array(GW*GH),shd=new Uint8Array(GW*GH),fl=new Uint8Array(GW*GH);let clears=0,ended=false,flashT=0,ckT=0,maxFill=0,gone=0,pc=null,nxt=null;
     const RGB=SDC.map(h=>{const v=parseInt(h.slice(1),16),b=[v>>16,v>>8&255,v&255];return[0,1,2,3].map(s=>b.map(c=>Math.max(0,Math.min(255,Math.round(c*(.78+s*.09))))))});
     const off=document.createElement('canvas');off.width=GW;off.height=GH;const oc=off.getContext('2d'),img=oc.createImageData(GW,GH);
     const newP=()=>({cells:SDP[Math.floor(r()*7)].map(z=>z.slice()),c:1+Math.floor(r()*K)});
     const coll=(cells,px,py)=>{const iy=Math.floor(py);for(const [cx,cy] of cells){const gx=px+cx*CL,gy=iy+cy*CL;if(gx<0||gx+CL>GW||gy+CL>GH)return true;for(let y=Math.max(0,gy);y<gy+CL;y++)for(let x=gx;x<gx+CL;x++)if(col[y*GW+x])return true}return false};
-    function spawn(){const p=nxt||newP();nxt=newP();const w=Math.max(...p.cells.map(z=>z[0]))+1;p.px=Math.floor((GW-w*CL)/2/CL)*CL;p.py=0;if(coll(p.cells,p.px,p.py)){ended=true;A.end(ui,false,0,`消除了 ${clears} / ${GOAL} 次`,'沙子堆滿了');return}pc=p}
+    function spawn(){const p=nxt||newP();nxt=newP();const w=Math.max(...p.cells.map(z=>z[0]))+1;p.px=Math.floor((GW-w*CL)/2/CL)*CL;p.py=0;if(coll(p.cells,p.px,p.py)){if(F){done();return}ended=true;A.end(ui,false,0,`消除了 ${clears} / ${GOAL} 次`,'沙子堆滿了');return}pc=p}
     function lock(){const iy=Math.floor(pc.py);for(const [cx,cy] of pc.cells){const gx=pc.px+cx*CL,gy=iy+cy*CL;for(let y=gy;y<gy+CL;y++)for(let x=gx;x<gx+CL;x++)if(y>=0){col[y*GW+x]=pc.c;shd[y*GW+x]=Math.floor(Math.random()*4)}}beep(300,.05,'sine',.05);pc=null;spawn()}
     function phys(){for(let y=GH-2;y>=0;y--){const lr=(y+(A.t*60|0))%2;for(let k=0;k<GW;k++){const x=lr?k:GW-1-k,i=y*GW+x;if(!col[i]||fl[i])continue;const b=i+GW;
       if(!col[b]){col[b]=col[i];shd[b]=shd[i];col[i]=0;continue}const d=Math.random()<.5?-1:1;for(const dx of [d,-d]){const nx=x+dx;if(nx<0||nx>=GW)continue;const j=b+dx;if(!col[j]&&!col[i+dx]){col[j]=col[i];shd[j]=shd[i];col[i]=0;break}}}}}
@@ -85,15 +85,15 @@ const sand={id:'sand',wing:'alchemy',cat:'act',name:'色砂流',color:'#ffd166',
       if(right){reg.forEach(j=>fl[j]=1);any=true;gone+=reg.length}}return any}
     let drag=null;
     const A=arena(el,{
-      update(dt){if(ended)return;if(!pc&&!flashT)spawn();if(ended)return;
-        if(flashT){flashT-=dt;if(flashT<=0){flashT=0;for(let i=0;i<GW*GH;i++)if(fl[i]){col[i]=0;fl[i]=0}clears++;beep(880,.12,'sine',.06);JOY.pop(clears>=GOAL?'全部消除！':`消除 ${clears} / ${GOAL}`,'#ffd166');
+      update(dt){if(ended)return;if(left){left-=dt;if(left<=0){left=-1;done();return}}if(!pc&&!flashT)spawn();if(ended)return;
+        if(flashT){flashT-=dt;if(flashT<=0){flashT=0;for(let i=0;i<GW*GH;i++)if(fl[i]){col[i]=0;fl[i]=0}clears++;beep(880,.12,'sine',.06);if(F){const g=gone-(A.g0|0);A.g0=gone;cmb=A.t-cmt<6?cmb+1:1;cmt=A.t;const v=Math.round(g*(1+(cmb-1)*.5));scr+=v;if(F.m===1&&clears%5===0){lv++;SPD=Math.min(46,SPD+4);K=lv>5?5:lv>2?4:3;JOY.pop(`流速 ${lv}`,'#ff9f43',K>3&&(lv===3||lv===6)?'多一種顏色的沙':'沙子掉得更快了')}else JOY.pop(cmb>1?`${cmb} 連流！`:`消掉 ${g} 粒`,'#ffd166',`+${v} 分`)}else JOY.pop(clears>=GOAL?'全部消除！':`消除 ${clears} / ${GOAL}`,'#ffd166');
           if(clears>=GOAL){ended=true;A.end(ui,true,maxFill<.62?3:2,`消除 ${clears} 次・共 ${gone} 粒沙`);return}}}
         else if(pc){const ny=pc.py+SPD*dt;let y=Math.floor(pc.py);const ty=Math.floor(ny);let hit=false;while(y<ty){if(coll(pc.cells,pc.px,y+1)){hit=true;break}y++}if(hit){pc.py=y;lock()}else pc.py=ny;if(pc&&coll(pc.cells,pc.px,Math.floor(pc.py)+1)&&pc.py%1>.9)lock()}
         phys();phys();
         if(!flashT&&(ckT-=dt)<=0){ckT=.12;if(findClear()){flashT=.35;beep(660,.08)}}
         let top=GH;for(let i=0;i<GW*GH;i++)if(col[i]){top=(i/GW)|0;break}maxFill=Math.max(maxFill,(GH-top)/GH);
-        ui.tip(n===0?'左右拖動移動、點一下旋轉；同色沙從左牆連到右牆就消除':`消除 ${clears} / ${GOAL}`)},
-      draw(c){if(GX9.on()){let gy=0;if(pc){gy=Math.floor(pc.py);while(!coll(pc.cells,pc.px,gy+1))gy++}GX9.sand(c,A,{x:X9,GW,GH,GS,CL,FX0,FY0,col,shd,fl,SDC,pc:pc&&{cells:pc.cells,c:pc.c,px:pc.px,py:Math.floor(pc.py)},gy,nxt,clears,GOAL});return}const g=c.createLinearGradient(0,0,0,640);g.addColorStop(0,'#2a1a3a');g.addColorStop(1,'#120a1e');c.fillStyle=g;c.fillRect(0,-200,400,900);
+        ui.tip(F?left?`剩 ${Math.ceil(left)} 秒・${Math.round(scr)} 分`:`${Math.round(scr)} 分${F.best>0?scr>F.best?'・正在破紀錄！':`・紀錄 ${F.best}`:''}`:n===0?'左右拖動移動、點一下旋轉；同色沙從左牆連到右牆就消除':`消除 ${clears} / ${GOAL}`)},
+      draw(c){if(GX9.on()){let gy=0;if(pc){gy=Math.floor(pc.py);while(!coll(pc.cells,pc.px,gy+1))gy++}GX9.sand(c,A,{x:X9,GW,GH,GS,CL,FX0,FY0,col,shd,fl,SDC,pc:pc&&{cells:pc.cells,c:pc.c,px:pc.px,py:Math.floor(pc.py)},gy,nxt,clears,GOAL,free:F?[Math.round(scr),left?`剩 ${Math.ceil(left)} 秒`:F.m===1?`流速 ${lv}`:'慢慢流']:0});return}const g=c.createLinearGradient(0,0,0,640);g.addColorStop(0,'#2a1a3a');g.addColorStop(1,'#120a1e');c.fillStyle=g;c.fillRect(0,-200,400,900);
         c.fillStyle='#4a2e1a';c.beginPath();c.roundRect(FX0-10,FY0-10,GW*GS+20,GH*GS+20,14);c.fill();c.fillStyle='#0d0818';c.fillRect(FX0,FY0,GW*GS,GH*GS);
         c.strokeStyle='#ff6f6155';c.setLineDash([6,6]);c.beginPath();c.moveTo(FX0,FY0+12);c.lineTo(FX0+GW*GS,FY0+12);c.stroke();c.setLineDash([]);
         const d=img.data;for(let i=0;i<GW*GH;i++){const v=col[i],o=i*4;if(!v){d[o+3]=0;continue}const rgb=fl[i]&&(A.t*12|0)%2?[255,255,255]:RGB[v-1][shd[i]];d[o]=rgb[0];d[o+1]=rgb[1];d[o+2]=rgb[2];d[o+3]=255}
@@ -101,8 +101,8 @@ const sand={id:'sand',wing:'alchemy',cat:'act',name:'色砂流',color:'#ffd166',
         const blk=(p,ox,oy,s)=>{for(const [cx,cy] of p.cells){const x=ox+cx*s,y=oy+cy*s;c.fillStyle=SDC[p.c-1];c.fillRect(x,y,s,s);c.fillStyle='#ffffff40';c.fillRect(x,y,s,s*.18);c.fillStyle='#00000040';c.fillRect(x,y+s*.82,s,s*.18);c.strokeStyle='#0004';c.lineWidth=1;c.strokeRect(x+.5,y+.5,s-1,s-1)}};
         if(pc){blk(pc,FX0+pc.px*GS,FY0+Math.floor(pc.py)*GS,CL*GS);let gy=Math.floor(pc.py);while(!coll(pc.cells,pc.px,gy+1))gy++;c.globalAlpha=.18;blk(pc,FX0+pc.px*GS,FY0+gy*GS,CL*GS);c.globalAlpha=1}
         c.fillStyle='#ffffff14';c.beginPath();c.roundRect(300,30,80,64,12);c.fill();c.fillStyle='#ffd98a';c.font='800 12px system-ui';c.textAlign='center';c.fillText('下一個',340,48);if(nxt)blk(nxt,318,56,11);
-        c.textAlign='left';c.fillStyle='#fff';c.font='900 22px system-ui';c.fillText(`${clears} / ${GOAL}`,24,62);c.font='700 12px system-ui';c.fillStyle='#ffd98a';c.fillText('消除次數',24,82);
-        for(let k=0;k<GOAL&&k<18;k++){c.fillStyle=k<clears?'#ffd166':'#ffffff22';c.beginPath();c.arc(120+k*9.5,58,3.5,0,7);c.fill()}},
+        c.textAlign='left';c.fillStyle='#fff';c.font='900 22px system-ui';c.fillText(F?Math.round(scr):`${clears} / ${GOAL}`,24,62);c.font='700 12px system-ui';c.fillStyle='#ffd98a';c.fillText('消除次數',24,82);
+        if(!F)for(let k=0;k<GOAL&&k<18;k++){c.fillStyle=k<clears?'#ffd166':'#ffffff22';c.beginPath();c.arc(120+k*9.5,58,3.5,0,7);c.fill()}},
       down(x,y){if(ended||!pc)return;drag={sx:x,sy:y,px:pc.px,t:A.t,mv:false}},
       move(x,y){if(!drag||!pc)return;const tx=drag.px+Math.round((x-drag.sx)/GS/2)*2;if(Math.abs(x-drag.sx)>8)drag.mv=true;let p=pc.px;while(p!==tx){const s=Math.sign(tx-p);if(coll(pc.cells,p+s,pc.py))break;p+=s}pc.px=p},
       up(x,y,dx,dy){if(!drag||!pc){drag=null;return}const d=drag;drag=null;const quick=A.t-d.t<.35;
@@ -111,7 +111,7 @@ const sand={id:'sand',wing:'alchemy',cat:'act',name:'色砂流',color:'#ffd166',
           for(const k of [0,-CL,CL,-2*CL]){if(!coll(nc,pc.px+k,pc.py)){pc.cells=nc;pc.px+=k;beep(600,.04);break}}}}});
     return{destroy(){A.stop()},
       gift(){if(ended)return'';for(let y=GH-14;y<GH;y++)for(let x=0;x<GW;x++)col[y*GW+x]=0;return'煉金風吹走最底下的沙'},
-      _S:()=>({get clears(){return clears},set clears(v){clears=v},col,GW,GH})};
+      _S:()=>({get clears(){return clears},set clears(v){clears=v},col,GW,GH,CL,get pc(){return pc},drop(x){let p=pc.px;while(p!==x){const s=Math.sign(x-p);if(coll(pc.cells,p+s,pc.py))break;p+=s}pc.px=p;while(!coll(pc.cells,pc.px,pc.py+1))pc.py++;lock()}}),_A:A};
   }};
 
 /* ========== 泡泡煉晶（泡泡射擊類原創版）========== */
