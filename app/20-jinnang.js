@@ -84,14 +84,14 @@ const KSLOT=[[200,418],[92,428],[308,428],[140,486],[260,486]];
 const KCART=[200,548];
 
 function kCore(n,sv,o){o=o||{};
-  const nE=AE(n),nQ=Math.min(nE,110),R=kRng(n*7919+13),ch=Math.min(5,Math.floor(n/10)),boss=n%10===9;
+  let nE=AE(n),nQ=Math.min(nE,110),ch=Math.min(5,Math.floor(n/10)),boss=n%10===9;const R=kRng((o.seed||n)*7919+13);
   const G={n,ch,boss,wx:n<10?0:Math.floor(R()*5),phase:'prep',wave:0,W:5+Math.floor((n%10)/3)+(boss?1:0),hp:10,mhp:10,
     E:[],P:[],F:[],Z:[],ev:[],gens:[],kills:0,plan:30,cards:null,kn:[],t:0,boxes:[],spike:null,cry:0,bond:{},freeze:0,wind:0,maze:null,rain:0,rainT:0,
     q:[],qt:0,hs:{},rest:0,win:false,dmg:0,hurtN:0,rnd:R};
   if(G.wx>4)G.wx=4;
   {const p=[0,1,2,3,4,5];for(let i=p.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[p[i],p[j]]=[p[j],p[i]]}G.kn=p.slice(0,3)}
   const ev=(k,x,y,s,c,z)=>G.ev.push({k,x,y,s,c,z});
-  G.deploy=()=>{const ids=sv.dep.filter(id=>sv.wl[id]>=1).slice(0,kCap(n));
+  G.deploy=()=>{const ids=sv.dep.filter(id=>sv.wl[id]>=1).slice(0,o.cap||kCap(n));
     const mel=ids.filter(id=>KG[KGI[id]].kind==='melee'),rg=ids.filter(id=>KG[KGI[id]].kind!=='melee'),used=[];
     const take=(id,pref)=>{let s=pref.find(i=>!used.includes(i));if(s===undefined)s=[0,1,2,3,4].find(i=>!used.includes(i));used.push(s);return s};
     G.gens=[];mel.forEach(id=>G.gens.push(mk(id,take(id,[0,1,2,3,4]))));rg.forEach(id=>G.gens.push(mk(id,take(id,[3,4,1,2,0]))));
@@ -132,6 +132,10 @@ function kCore(n,sv,o){o=o||{};
     while(out.length<3&&tries++<60){if(R()<.22){const w=Math.floor(R()*KBG.length);if(w===0&&G.hp>=G.mhp)continue;if(out.some(o=>o.k==='g'&&o.w===w))continue;out.push({k:'g',w})}
       else{const w=Math.floor(R()*KB.length),gi=Math.floor(R()*gs.length),g=gs[gi];if(!g||(g.b[KB[w][0]]|0)>=3)continue;if(out.some(o=>o.k==='w'&&o.w===w&&o.g===gi))continue;out.push({k:'w',w,g:gi})}}
     return out};
+  /* 長征：同一趟車駕接著走下一段，兵器和車駕血量都留著 */
+  G.leg=q=>{n=q;nE=AE(n);nQ=Math.min(nE,110);ch=Math.min(5,Math.floor(n/10));boss=n%10===9;G.n=n;G.ch=ch;G.boss=boss;G.wx=n<10?0:Math.floor(R()*5);if(G.wx>4)G.wx=4;G.wave=0;G.W=boss?4:3;G.win=false;G.E=[];G.P=[];G.Z=[];G.q=[];G.boxes=[];G.maze=null;G.hp=Math.min(G.mhp,G.hp+4);G.phase='pick';G.cards=G.deal()};
+  G.capF=v=>{o.cap=v};
+  G.resume=r=>{const d=sv.dep;sv.dep=r.g.map(q=>q[0]);o.cap=5;G.deploy();sv.dep=d;r.g.forEach(q=>{const i=G.gens.findIndex(g=>g.id===q[0]);if(i>=0){G.swap(i,q[1]);G.gens[i].b=Object.assign({},q[2])}});G.mhp=10+2*sv.car;G.hp=Math.max(1,r.hp-4);G.leg(r.st)};
   G.go=()=>{G.deploy();G.mhp=10+2*sv.car;G.hp=G.mhp;G.pt5=0;G.phase='pick';G.cards=G.deal();G.open=true};
   G.choose=k=>{const o=G.cards&&G.cards[k];if(!o)return;
     if(o.k==='w'){const g=G.gens[o.g],key=KB[o.w][0];g.b[key]=(g.b[key]|0)+1;ev('gear',g.x,g.y-34,`${KB[o.w][1]} Lv${g.b[key]}`,KB[o.w][2])}
@@ -325,7 +329,9 @@ const jinnang={id:'jinnang',cat:'act',name:'錦囊護駕',color:'#e0a63a',chap:K
   desc:'你是軍師，護送小主公的車駕突圍！派武將站上陣位自動迎敵，每位武將的「專武」決定攻擊方式；每波打完三選一隨機兵器。集謀略放錦囊妙計，過關拿金錢和武將碎片，解鎖新武將、升級專武。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1c2a2e"/><path d="M8 50l14-14 10 8 14-18 22 20v22H8z" fill="#2c3f3a"/><path d="M20 58q18-22 36 0z" fill="#ffd166"/><rect x="22" y="56" width="32" height="8" rx="2" fill="#8a5a2a"/><circle cx="38" cy="50" r="5" fill="#ffe2c4"/><path d="M16 46L34 16" stroke="#e8f4ff" stroke-width="3" stroke-linecap="round"/><path d="M34 16l-2 7 5-3z" fill="#e8f4ff"/><circle cx="56" cy="24" r="6" fill="#c0392b"/><path d="M50 22a6 6 0 0112 0z" fill="#3fae5a"/>',
   start(n,el,ui){
-    const sv=kLoad(),G=kCore(n,sv);let fin=false,banner=null,shake=0,hurtT=0,drag=null,dlg=null;
+    const fc=FREE.run('jinnang');if(fc)n=fc.st;const sv=kLoad(),G=kCore(n,sv,fc?{seed:1+Math.floor(Math.random()*1e6)}:null);let legs=0,pay=0;const shT={},saveR=()=>{const s=FREE.of('jinnang');s.run={__v:Date.now(),st:n,legs,hp:G.hp,g:G.gens.map(g=>[g.id,g.slot,g.b])};FREE.sv()};if(fc)G.W=3;
+    if(fc&&fc.sv){legs=fc.sv.legs;n=fc.sv.st;G.resume(fc.sv)}
+    const capN=()=>fc?Math.max(n,(fc.best|0)*2):n;if(fc)G.capF(kCap(capN()));let fin=false,banner=null,shake=0,hurtT=0,drag=null,dlg=null;
     const cR=k=>[12+(k%2)*192,96+Math.floor(k/2)*102,184,96],goR=[206,560,182,56],carR=[12,560,182,56],pkR=k=>[16+k*126,206,116,210],knR=k=>[112+k*96,588,90,46];
     const owned=id=>sv.wl[id]>=1;
     const A=arena(el,{
@@ -337,7 +343,7 @@ const jinnang={id:'jinnang',cat:'act',name:'錦囊護駕',color:'#e0a63a',chap:K
             if(inR(x,y,bw)){const wl=sv.wl[id],c=kWCost(wl);if(wl<5&&(sv.sh[id]|0)>=c[0]&&sv.gold>=c[1]){sv.sh[id]-=c[0];sv.gold-=c[1];sv.wl[id]=wl+1;kSave(sv);PX.burst(r[0]+30,r[1]+40,'#ffd166',20,180,3);JOY.pop(`${g.w} 升到 Lv${wl+1}`,g.c,g.m[wl])}else beep(200,.06);return}
             if(inR(x,y,bt)){const tl=sv.tl[id]|0,c=kTCost(tl);if(tl<20&&sv.gold>=c){sv.gold-=c;sv.tl[id]=tl+1;kSave(sv);PX.burst(r[0]+136,r[1]+78,'#7ee0c3',12,140,3);beep(880,.1)}else beep(200,.06);return}
             if(inR(x,y,[r[0]+150,r[1]+4,30,22])){dlg=k;beep(660,.06);return}
-            const i=sv.dep.indexOf(id);if(i>=0)sv.dep.splice(i,1);else if(sv.dep.length<kCap(n))sv.dep.push(id);else{sv.dep.shift();sv.dep.push(id)}kSave(sv);beep(i>=0?440:660,.07);return}
+            const i=sv.dep.indexOf(id);if(i>=0)sv.dep.splice(i,1);else if(sv.dep.length<kCap(capN()))sv.dep.push(id);else{sv.dep.shift();sv.dep.push(id)}kSave(sv);beep(i>=0?440:660,.07);return}
           if(inR(x,y,carR)){const c=kCarCost(sv.car);if(sv.car<5&&sv.gold>=c){sv.gold-=c;sv.car++;kSave(sv);beep(880,.1)}else beep(200,.06);return}
           if(inR(x,y,goR)){if(!sv.dep.length){beep(200,.08);return}G.go();beep(520,.1)}return}
         if(G.phase==='pick'){for(let k=0;k<3;k++)if(G.cards&&inR(x,y,pkR(k))){G.choose(k);beep(990,.12);const r=pkR(k);PX.burst(r[0]+58,r[1]+80,'#ffd166',18,180,3)}return}
@@ -359,11 +365,15 @@ const jinnang={id:'jinnang',cat:'act',name:'錦囊護駕',color:'#e0a63a',chap:K
           else if(v.k==='crit'){PX.txt(v.x,v.y,v.s,v.c,11)}
           else if(v.k==='txt'){PX.txt(v.x,v.y,v.s,v.c,13)}}
         G.ev.length=0;
+        if(G.phase==='end'&&!fin&&fc){const rw=G.reward(),g=Math.round(rw.gold*.6);sv.gold+=g;pay+=g;rw.sh.forEach(([id,a])=>{const v=Math.max(1,Math.round(a*.6));sv.sh[id]=(sv.sh[id]|0)+v;shT[id]=(shT[id]|0)+v});
+          if(G.win){legs++;kSave(sv);n+=2;if(n%10===8)n++;else if(n%10===1)n--;const o=G.ch;G.leg(n);saveR();PX.burst(200,520,'#ffd166',40,260,4);[523,659,784].forEach((f,k)=>beep(f,.14,'triangle',.07,k*.1));JOY.pop(G.ch!==o?KCH[G.ch]:`走了 ${legs*30} 里`,'#ffd166',G.boss?`前方有敵將${KBOSS[G.ch][0]}把關`:'到驛站了，車駕修好 4 格');return}
+          fin=true;sv.runs++;kSave(sv);fc.sc=[legs,n];const shs=Object.entries(shT).map(([id,a])=>`${KG[KGI[id]].n}碎片 ×${a}`).join('、');
+          return A.end(ui,legs>=2,legs>=10?3:legs>=5?2:1,`護送了 ${legs*30} 里・擊退 ${G.kills} 名敵兵・金錢 +${pay}・${shs}`,'小主公被圍住了')}
         if(G.phase==='end'&&!fin){fin=true;const rw=G.reward();sv.gold+=rw.gold;sv.runs++;rw.sh.forEach(([id,a])=>sv.sh[id]=(sv.sh[id]|0)+a);kSave(sv);
           const shs=rw.sh.map(([id,a])=>`${KG[KGI[id]].n}碎片 ×${a}`).join('、');
           if(G.win)A.end(ui,true,G.stars(),`車駕剩 ${Math.ceil(G.hp)} / ${G.mhp}・擊退 ${G.kills} 名敵兵・金錢 +${rw.gold}・${shs}`);
           else A.end(ui,false,0,`撐到第 ${G.wave} / ${G.W} 波・金錢 +${rw.gold}・${shs}。出戰前可以升級專武或換武將`,'小主公被圍住了')}},
-      draw(c){const tm=A.t;if(GX13.on()){GX13.jin(c,A,{G,n,sv,tm,shake,hurtT,drag,banner,dlg,knR,cR,pkR,goR,carR,owned});return}c.save();if(shake>0)c.translate((Math.random()-.5)*7*shake,(Math.random()-.5)*7*shake);
+      draw(c){const tm=A.t;if(GX13.on()){GX13.jin(c,A,{G,n:capN(),nm:fc?`${KCH[Math.min(5,Math.floor(n/10))]}・長征`:'',sv,tm,shake,hurtT,drag,banner,dlg,knR,cR,pkR,goR,carR,owned});return}c.save();if(shake>0)c.translate((Math.random()-.5)*7*shake,(Math.random()-.5)*7*shake);
         D.rr(c,0,0,400,640,0,'#1c2a2e');
         if(G.wx===1){c.strokeStyle='#bcd6ff33';c.lineWidth=1;c.beginPath();for(let i=0;i<40;i++){const rx=(i*97+tm*60)%420-10,ry=(i*53+tm*420)%660-10;c.moveTo(rx,ry);c.lineTo(rx-3,ry+12)}c.stroke()}
         if(G.wx===4){c.fillStyle='#05081488';c.fillRect(0,0,400,640)}

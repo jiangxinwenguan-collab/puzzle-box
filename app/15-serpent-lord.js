@@ -272,7 +272,7 @@ const lord={id:'lord',cat:'act',name:'領主遠征',color:'#ffb703',
   desc:'出征前用金幣升級領地建築。行軍時左右拖動帶著部隊穿過數字門：藍色的「+」「×」會加兵，紅色的「−」「÷」會減兵，要算算哪邊比較划算。撞上敵軍會互相消耗，閃開鋸片和滾木，最後兵力比守軍多就攻下城堡，每 5 關還有巨人守將。攻下後剩下的士兵爬終點階梯，爬越高金幣越多。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#3d6b34"/><rect x="24" y="8" width="28" height="60" fill="#c9a46a"/><rect x="12" y="16" width="24" height="12" rx="3" fill="#1f5fc0"/><text x="24" y="25.5" font-size="9" font-weight="900" text-anchor="middle" fill="#fff">×2</text><rect x="40" y="16" width="24" height="12" rx="3" fill="#b3122a"/><text x="52" y="25.5" font-size="9" font-weight="900" text-anchor="middle" fill="#fff">−5</text><g fill="#4c8cf0" stroke="#14101c" stroke-width="1"><circle cx="30" cy="48" r="3.5"/><circle cx="38" cy="46" r="3.5"/><circle cx="46" cy="48" r="3.5"/><circle cx="34" cy="55" r="3.5"/><circle cx="42" cy="55" r="3.5"/></g><path d="M38 34l-3 6h6z" fill="#ffd166"/>',
   start(n,el,ui){const XA={};
-    const S=lLoad(),lv=lordGen(n),ch=Math.min(5,Math.floor(n/10)),T=LCH[ch];
+    const fc=FREE.run('lord');if(fc)n=fc.lv;const S=lLoad(),lv=lordGen(n),ch=Math.min(5,Math.floor(n/10)),T=LCH[ch];
     /* v21 企劃①：兵種轉化門（第 2 章起）：聖殿門＝騎兵戰力 ×1.5，弓箭門＝下一隊敵軍先被射掉一半 */
     let archers=0;if(n>=10){const gs=lv.S.filter(s=>s.t==='gate');[[1,'聖殿'],[3,'弓箭']].forEach(([k,nm])=>{const g=gs[k];if(!g)return;const bad=lGood(g.o[0])?1:0;g.o[bad]=[nm,'']})}
     let ph='prep',cnt=0,pow=1,d=0,ax=200,horn=0,gold0=0,coins=0,fight=null,G=lv.G,owned=false,endT=0,res=null,flash=0,msg='',msgT=0;
@@ -291,8 +291,8 @@ const lord={id:'lord',cat:'act',name:'領主遠征',color:'#ffb703',
     const finish=ok=>{const st=stats();if(res)return;
       const base=ok?25+n*6+Math.min(240,Math.ceil(cnt)*.6):10;let earn=Math.round((base+coins*3)*st.gb);
       const stars=ok?lvStars(cnt*pow/lv.G,1,.3):0;if(ok&&stars===3)earn+=Math.round(10*st.gb);
-      const steps=ok?clamp(Math.ceil(cnt/(6+n*.8)),1,10):0,mult=1+steps*.1;if(ok){earn=Math.round(earn*mult);JOY.pop(`終點階梯：爬到第 ${steps} 階`,'#ffd166',`金幣 ×${mult.toFixed(1)}`)}
-      S.gold+=earn;lSave(S);res={ok,earn,stars,steps,mult}};
+      const steps=ok?clamp(Math.ceil(cnt/(6+n*.8)),1,10):0,mult=1+steps*.1;if(ok){earn=Math.round(earn*mult*(fc?fc.gm:1));if(fc)earn+=fc.tax;JOY.pop(`終點階梯：爬到第 ${steps} 階`,'#ffd166',`金幣 ×${mult.toFixed(1)}`)}
+      if(fc)fc.sc=[ok?1:0,Math.ceil(cnt),earn,Math.ceil(G),lv.name];S.gold+=earn;lSave(S);res={ok,earn,stars,steps,mult}};
     const bRects=[0,1,2,3].map(i=>[16+(i%2)*188,196+Math.floor(i/2)*150,180,140]),goR=[60,520,280,62];
     const A=arena(el,{
       down(x,y){
@@ -304,7 +304,7 @@ const lord={id:'lord',cat:'act',name:'領主遠征',color:'#ffb703',
       move(x,y,dx){if(ph==='run'||ph==='fight')ax=clamp(ax+dx*1.15,78,322)},
       update(dt){
         if(msgT>0)msgT-=dt;flash=Math.max(0,flash-dt*3);
-        if(ph==='prep'||ph==='end'){if(ph==='end'&&(endT+=dt)>1.1&&!A.done){if(res.ok)A.end(ui,true,res.stars,`攻下${lv.name}！剩 ${Math.ceil(cnt)} 名士兵爬上終點階梯第 ${res.steps} 階（×${res.mult.toFixed(1)}），得到 ${res.earn} 金幣`);else A.end(ui,false,0,`得到 ${res.earn} 金幣。回領地升級兵營和鍛造所再來。`,msg||'部隊全滅')}return}
+        if(ph==='prep'||ph==='end'){if(ph==='end'&&(endT+=dt)>1.1&&!A.done){if(res.ok)A.end(ui,true,res.stars,`攻下${lv.name}！剩 ${Math.ceil(cnt)} 名士兵爬上終點階梯第 ${res.steps} 階（×${res.mult.toFixed(1)}），得到 ${res.earn} 金幣${fc&&fc.tax?`（含稅收 ${fc.tax}）`:''}`);else A.end(ui,false,0,`得到 ${res.earn} 金幣。回領地升級兵營和鍛造所再來。`,msg||'部隊全滅')}return}
         if(ph==='run'){d+=165*dt;
           for(const s of lv.S){if(s.done)continue;
             if(s.t==='gate'&&d>=s.y-16){s.done=1;s.side=ax<200?0:1;const o=s.o[s.side],before=Math.ceil(cnt);cnt=lApply(Math.ceil(cnt),o);const gd=lGood(o);
@@ -360,7 +360,7 @@ const lord={id:'lord',cat:'act',name:'領主遠征',color:'#ffb703',
         if(msgT>0)D.tx(c,msg,200,300,18,'#fff');
       }});
     function drawPrep(c){const t=A.t;scene(c,'lord');
-      D.rr(c,12,12,376,64,16,'#0a1222d8');D.tx(c,`第 ${n+1} 戰：攻打${lv.name}`,24,34,18,'#fff','left');D.tx(c,`${T.nm}・敵方守軍 ${lv.G} 人${GI?`＋巨人守將 ${GI}`:''}`,24,58,13,'#ffb0a6','left');
+      D.rr(c,12,12,376,64,16,'#0a1222d8');D.tx(c,fc?`攻打${lv.name}`:`第 ${n+1} 戰：攻打${lv.name}`,24,34,18,'#fff','left');D.tx(c,`${T.nm}・敵方守軍 ${lv.G} 人${GI?`＋巨人守將 ${GI}`:''}`,24,58,13,'#ffb0a6','left');
       c.save();c.translate(354,30);SP.coin(c,0,0,10);c.restore();D.tx(c,String(S.gold),340,30,16,'#ffd166','right');D.tx(c,title(),376,56,13,'#9bd0ff','right');
       const st=stats();D.rr(c,12,86,376,96,16,'#0a1222b0');D.tx(c,'我的領地',24,104,13,'#8fa6c4','left');
       lLord(c,46,152,t);for(let i=0;i<Math.min(8,st.st);i++)lSoldier(c,80+i*17,166,'#2f6fd8',Math.floor(t*3+i)%2,0);
