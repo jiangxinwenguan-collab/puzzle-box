@@ -39,4 +39,12 @@ function draw(v,k,m,p,o){const H=p.hip||[0,.4,0],hm=M.ch(m,M.T(H[0],H[1],H[2]),M
 /* 跑步姿勢：ph 步伐相位（弧度）、s 速度 0~1 */
 const run=(ph,s,o={})=>{const p=P0(),a=Math.sin(ph),b=Math.cos(ph),st=.2*s;p.hip=[0,.4+Math.abs(b)*.05*s-.02*s,0];p.lean=.1+.28*s;p.tw=a*.18*s;p.fl=[-.075,.03+Math.max(0,-b)*.19*s,a*st+.0];p.fr=[.075,.03+Math.max(0,b)*.19*s,-a*st];p.pl=clamp(-b,0,1)*.9*s;p.pr=clamp(b,0,1)*.9*s;const u=1-s*.25;p.hl=[-.25*u,.52+.1*s-a*.1*s,.08-a*.26*s];p.hr=[.25*u,.52+.1*s+a*.1*s,.08+a*.26*s];return Object.assign(p,o)};
 const mix=(a,b,u)=>{const o={};for(const k in Object.assign({},a,b)){const x=a[k],y=b[k];o[k]=x===undefined?y:y===undefined?x:Array.isArray(x)?x.map((q,i)=>q+(y[i]-q)*u):x+(y-x)*u}return o};
-return{make,draw,run,mix,P0,bone,ik,HEAD}})();
+/* 一大群人用：每個動作烤成一個模型，一個人只畫一次。回傳 {run:[8 格],jump,fall,down,cheer,idle}，烤好的模型用 v.draw 直接畫 */
+function bake(v,o,q=.6){const k0=mb.q;mb.q=q;const k=make({up:B=>B.D},o);mb.q=k0;const one=p=>{const D=[];draw({draw(d,m){const n=M.nm(m);for(let i=0;i<d.length;i+=10){const x=d[i],y=d[i+1],z=d[i+2],a=d[i+3],b=d[i+4],c=d[i+5];const X=n[0]*a+n[1]*b+n[2]*c,Y=n[3]*a+n[4]*b+n[5]*c,Z=n[6]*a+n[7]*b+n[8]*c,l=Math.hypot(X,Y,Z)||1;D.push(m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14],X/l,Y/l,Z/l,d[i+6],d[i+7],d[i+8],d[i+9])}}},k,M.id(),p);return v.up(D)};
+  const R={};R.get=(n,i)=>{const K=n+(i|0);return R[K]||(R[K]=one(PS[n](i|0)))};return R}
+const PS={run:i=>run(i/8*TAU,1),idle:()=>P0(),
+  jump:()=>Object.assign(P0(),{hip:[0,.44,0],lean:.12,hl:[-.33,.82,.08],hr:[.33,.82,.08],fl:[-.09,.2,.14],fr:[.09,.12,-.16],pr:.9}),
+  dive:()=>Object.assign(P0(),{hip:[0,.4,-.1],lean:1.35,ht:[-.7,0,0],hl:[-.14,.52,.62],hr:[.14,.52,.62],fl:[-.09,.34,-.48],fr:[.09,.3,-.5],pl:1.4,pr:1.4}),
+  fall:i=>Object.assign(P0(),{hip:[0,.42,0],lean:-.2,hl:[-.36,i%2?.95:.6,.05],hr:[.36,i%2?.6:.95,.05],fl:[-.16,i%2?.2:.06,.12],fr:[.16,i%2?.06:.2,-.1]}),
+  cheer:i=>Object.assign(P0(),{hip:[0,i%2?.46:.4,0],hl:[-.26,.98,.05],hr:[.26,.98,.05],fl:[-.09,i%2?.09:.03,0],fr:[.09,i%2?.09:.03,0],ht:[-.15,0,0]})};
+return{bake,PS,make,draw,run,mix,P0,bone,ik,HEAD}})();
