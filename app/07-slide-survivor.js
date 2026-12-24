@@ -220,7 +220,7 @@ function slRiderMesh(){const t=slMeshBuilder(),h=slMeshBuilder();
 const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'3D 高塔滑水道：從塔頂一路往下滑，每關賽道都不一樣：直衝、S 彎、髮夾彎、駝峰、斷軌飛越、大碗公、大迴圈、隧道…。陡的地方會加速，平的地方會減速。左右拖動控制位置，速度太快過彎會被甩出滑道。飛出去後一樣能拖動控制方向（有慣性也會被重力往下拉）：落在下面那層滑道就是抄捷徑，掉進中央泳池直接抵達終點，掉在地上就摔落。金色小旗是可以跳的捷徑點。從側面撞對手能把他擠出滑道。前三名過關。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><path d="M30 10C60 24 16 44 46 66" fill="none" stroke="#4cc9f0" stroke-width="14" stroke-linecap="round"/><circle cx="38" cy="38" r="5" fill="#ffd166"/>',
   start(n,el,ui){
-    const G=slGen(n),{N,P,T,S,Sb,Ub,K,SL,gap,kick,pad,mark,hit}=G,{M,V}=S3;
+    const fc=FREE.run('slide');if(fc)n=fc.v;const G=slGen(n),{N,P,T,S,Sb,Ub,K,SL,gap,kick,pad,mark,hit}=G,{M,V}=S3;
     el.innerHTML='<div class="sl3"><canvas class="gl"></canvas><canvas class="ov"></canvas><button type="button" class="sldiff"></button></div>';
     const wrap=el.firstChild,dbtn=wrap.querySelector('.sldiff'),cv=wrap.querySelector('.gl'),ov=wrap.querySelector('.ov'),ox=ov.getContext('2d');
     const gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false});
@@ -255,7 +255,7 @@ const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'3D �
       else{R.dead=1;if(Math.abs(R.s-me.s)<120)toast(`${R.nm} 摔落出局`,'#ff8fa3',17)}}
     function finish(R,how){R.fin=++finCnt;R.air=null;
       if(R.me){winFxSlide(how)}else if(finCnt<=3&&!me.fin)toast(`${R.nm} 第 ${R.fin} 名抵達`,'#9be7ff',16)}
-    function winFxSlide(how){const p=me.fin;done=true;const b=wrap.getBoundingClientRect();FX.burst(b.left+W/2,b.top+H*.55,'#7ff0ff',30);
+    function winFxSlide(how){const p=me.fin;done=true;if(fc)fc.sc=[p,Math.round((t-3)*10)];const b=wrap.getBoundingClientRect();FX.burst(b.left+W/2,b.top+H*.55,'#7ff0ff',30);
       const extra=(how==='jump'?'直接跳進終點泳池！':'')+(shortN?`抄捷徑 ${shortN} 次`:'')+(ko?`・撞出 ${ko} 人`:'');
       if(p<=3){if(how==='jump')JOY.pop('直接跳進終點！','#7ff0ff','從空中飛進泳池');setTimeout(()=>{if(!gone){winFx();ui.win(p===1?3:2,`第 ${p} 名抵達終點`+(extra?'，'+extra:''))}},how==='jump'?900:300)}
       else setTimeout(()=>{if(!gone)ui.lose(`第 ${p} 名`,'要前三名才過關，試試抄捷徑！')},500)}

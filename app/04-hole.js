@@ -452,12 +452,12 @@ const hole={id:'hole',cat:'act',name:'黑洞吞吞',color:'#b388ff',desc:'城市
       if(k&&!k.disabled){s2.sk=+k.dataset.k;hSave(s2);beep(760,0.08);re()}
       else if(u&&!u.disabled){const key=u.dataset.u,lv=s2.up[key]|0,c=hCost(lv);if(s2.coin>=c&&lv<3){s2.coin-=c;s2.up[key]=lv+1;hSave(s2);[660,880].forEach((f,q)=>beep(f,0.1,'sine',0.06,q*0.07));re()}}};
   },
-  start(n0,el,ui){const XA={};
-    const hv=hLoad();hv.runs++;hSave(hv);const league=MODES.S.k==='league'&&MODES.S.g&&MODES.S.g.id==='hole';const n=league?Math.min(59,hv.lg*5):n0,MODE=league||n0<2?'c':n0%4===2?'bat':n0%4===3?'solo':'c',HU=k=>hv.up[k]|0,skI=HSK[hv.sk]&&HSK[hv.sk][2](hv)?hv.sk:0;let skCd=0,dashT=0;
-    const r=rng(n*157+5),O=[],WW=960,WH=1280,T=MODE==='solo'?120:90;
+  start(n0,el,ui){const XA={},fc=FREE.run('hole');if(fc)n0=fc.lv;
+    const hv=hLoad();hv.runs++;hSave(hv);const league=!fc&&MODES.S.k==='league'&&MODES.S.g&&MODES.S.g.id==='hole';const n=league?Math.min(59,hv.lg*5):n0,MODE=fc?fc.md:league||n0<2?'c':n0%4===2?'bat':n0%4===3?'solo':'c',HU=k=>hv.up[k]|0,skI=HSK[hv.sk]&&HSK[hv.sk][2](hv)?hv.sk:0;let skCd=0,dashT=0;
+    const r=rng(n*157+5+(fc?fc.c*7919:0)),O=[],WW=960,WH=1280,T=MODE==='solo'?120:90;
     const add=o=>{o.a=1;o.tilt=0;o.vx=o.vx||0;o.vy=o.vy||0;o.hold=0;O.push(o);return o};
     for(const k of [...SPC.keys()])if(k.startsWith('hb'))SPC.delete(k);
-    const CITY=hCity(r,league?hv.runs*7+hv.lg:n0,WW,WH,add);O.forEach((o,i)=>{if(o.t==='b'){o.sk='hb'+i+'_'+o.key;o.s=Math.max(o.bw,o.bd)}});const GND=hGround(CITY,WW,WH);
+    const CITY=hCity(r,fc?fc.c:league?hv.runs*7+hv.lg:n0,WW,WH,add);O.forEach((o,i)=>{if(o.t==='b'){o.sk='hb'+i+'_'+o.key;o.s=Math.max(o.bw,o.bd)}});const GND=hGround(CITY,WW,WH);
     const FR=o=>o.t==='b'?hyp(o.bw,o.bd)*.8:o.t==='car'?(HVLEN[o.vk]||o.s*1.25):o.t==='man'?o.s*.6:o.t==='boat'?o.s*1.25:o.t==='windmill'?o.s:o.s;
     for(let k=0;k<3;k++)add({t:'gold',x:80+r()*(WW-160),y:80+r()*(WH-160),s:5});
     if(n>=20)for(let k=0;k<(n<40?1:2);k++)add({t:'mimic',x:100+r()*(WW-200),y:100+r()*(WH-200),s:6});
@@ -541,7 +541,7 @@ const hole={id:'hole',cat:'act',name:'黑洞吞吞',color:'#b388ff',desc:'城市
         for(let i=O.length-1;i>=0;i--)if(O[i].a<=0)O.splice(i,1);
         /* 鏡頭 */
         cam.x+=(me.x-cam.x)*Math.min(1,dt*8);cam.y+=(me.y-cam.y)*Math.min(1,dt*8);cam.z+=((Math.max(.42,Math.min(1.15,24/me.r)))-cam.z)*Math.min(1,dt*2);
-        if(done)return;
+        if(done)return;if(fc)fc.sc=[Math.round(me.r*2),Math.round(eatA/tot*100),me.ate,1+H.filter(h=>h.r>me.r).length];
         /* 原作的另外兩種玩法：清城（一個人在時間內吃掉城市的百分比）、生存戰（被吞就出局，活到最後） */
         if(MODE==='solo'){const p=eatA/tot;if(p>=goalP||left<=0){done=1;const ok=p>=goalP,s2=hLoad(),g=Math.round(p*80)+Math.round(me.r*.5);s2.coin+=g;hSave(s2);
             if(ok)A.end(ui,true,left>40?3:2,`吃掉城市 ${Math.round(p*100)}%（目標 ${Math.round(goalP*100)}%）・賺到 ● ${g}`);else A.end(ui,false,0,`吃掉 ${Math.round(p*100)}%，目標 ${Math.round(goalP*100)}%・賺到 ● ${g}`,'時間到')}return}
@@ -550,12 +550,12 @@ const hole={id:'hole',cat:'act',name:'黑洞吞吞',color:'#b388ff',desc:'城市
             else A.end(ui,false,0,`${me.out?'生存戰被吞就出局，先避開大黑洞、把自己養大':'時間到，還有存活的黑洞比你大'}・賺到 ● ${g}`,me.out?'出局了':'差一點')}return}
         const rank=[...H].sort((a,b)=>b.r-a.r);
         const big=rank[0];
-        if(big.r>=goalR||left<=0){done=1;const pos=rank.indexOf(me)+1;{const s2=hLoad();const g=[40,25,15,10,6,4][pos-1]+Math.round(me.r);s2.coin+=g;if(pos===1){s2.wins++;if(league)s2.lg++}hSave(s2);setTimeout(()=>{const op=$('op');if(op)op.textContent+=`・賺到 ● ${g}${pos===1&&league?`・聯賽升到 Lv ${s2.lg+1}`:''}`},900)}const tbl=rank.map((h,i)=>`${i+1}. ${h.nm} ${Math.round(h.r*2)} 公尺`).join('、');
-          if(pos===1)A.end(ui,true,me.r>=rank[1].r*1.25||me.r>=goalR?3:2,`${me.r>=goalR?'最先長到目標大小！':'時間到，你最大！'}${tbl}`);
-          else A.end(ui,false,0,`你第 ${pos} 名。${tbl}`,big.r>=goalR?`${big.nm}先長到目標了`:'時間到，有人比你大')}
+        if(!fc&&big.r>=goalR||left<=0){done=1;const pos=rank.indexOf(me)+1;{const s2=hLoad();const g=[40,25,15,10,6,4][pos-1]+Math.round(me.r);s2.coin+=g;if(pos===1){s2.wins++;if(league)s2.lg++}hSave(s2);setTimeout(()=>{const op=$('op');if(op)op.textContent+=`・賺到 ● ${g}${pos===1&&league?`・聯賽升到 Lv ${s2.lg+1}`:''}`},900)}const tbl=rank.map((h,i)=>`${i+1}. ${h.nm} ${Math.round(h.r*2)} 公尺`).join('、');
+          if(pos===1)A.end(ui,true,me.r>=rank[1].r*1.25||me.r>=goalR?3:2,`${!fc&&me.r>=goalR?'最先長到目標大小！':'時間到，你最大！'}${tbl}`);
+          else A.end(ui,false,0,`你第 ${pos} 名。${tbl}`,!fc&&big.r>=goalR?`${big.nm}先長到目標了`:'時間到，有人比你大')}
       },
       draw(c){
-        if(GX12.on()){GX12.hole(c,A,{x:XA,cam,H,O,WW,WH,GND,me,C:CITY,goalR,left,MODE,eatA,tot,goalP,mag,sk:HSK[skI],skCd,skM:skMax(),T});return}
+        if(GX12.on()){GX12.hole(c,A,{x:XA,free:fc,cam,H,O,WW,WH,GND,me,C:CITY,goalR,left,MODE,eatA,tot,goalP,mag,sk:HSK[skI],skCd,skM:skMax(),T});return}
         const z=cam.z;D.rr(c,0,0,400,640,0,'#0c1628');c.save();c.translate(200-cam.x*z,330-cam.y*z);c.scale(z,z);
         c.drawImage(GND,0,0,WW,WH);
         c.lineWidth=8;c.strokeStyle='#b388ff55';c.strokeRect(0,0,WW,WH);
