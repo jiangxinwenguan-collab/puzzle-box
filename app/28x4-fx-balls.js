@@ -48,19 +48,25 @@ void main(){vec2 p=v*1.06;float r=dot(p,p);if(r>1.){gl_FragColor=vec4(0.);return
 const ZBL=(()=>{
   const COL=['#e8283e','#1f7ff0','#f0b414','#27a848','#8f3fe0','#f4701a'];
   const PAT=['float f=abs(length(a)-.40)-.075;f=min(f,length(a)-.14);','float f=abs(a.y-.26*sin(a.x*4.6))-.075;f=min(f,abs(abs(a.y-.26*sin(a.x*4.6))-.30)-.035);','float g=atan(a.y,a.x);float f=length(a)-(.34+.20*cos(g*5.));','float f=min(max(abs(a.x)-.10,abs(a.y)-.56),max(abs(a.y)-.10,abs(a.x)-.56));f=min(f,abs(length(a)-.58)-.03);','vec2 b=abs(a);float f=abs(max(b.x,b.y)-.40)-.065;f=min(f,max(b.x,b.y)-.15);','float f=abs(max(abs(a.x)*.866+a.y*.5,-a.y)-.27)-.065;f=min(f,length(a)-.10);'];
-  /* 影格＝滾動角度；用正面光烘，受光另外疊，方向才不會跟著珠子轉 */
-  const SRC=k=>()=>SOLID.LIB+`float pat(vec2 a){${PAT[k]}return f;}
-void main(){vec2 p=v*1.06;float r=dot(p,p);if(r>1.){gl_FragColor=vec4(0.);return;}vec3 n=vec3(p,sqrt(1.-r)),q=n;q.xz=rot(t)*q.xz;
-  float md=ns(q*3.1)+.5*ns(q*6.7);vec3 col=mix(C*.62,C*1.12,S(.35,1.15,md));col=mix(col,C*.35,S(.05,.0,abs(fb(q*2.2+5.)-.5))*.5);
-  /* 六面各有一個紋章 */vec3 a=abs(q);vec2 u=a.x>a.y&&a.x>a.z?q.yz/a.x:a.y>a.z?q.zx/a.y:q.xy/a.z;float e=.02,f=pat(u),in0=S(.03,-.03,f);vec2 g=vec2(pat(u+vec2(e,0.))-f,pat(u+vec2(0.,e))-f)/e;
+  /* 影格＝滾動角度；用正面光烘，受光另外疊，方向才不會跟著珠子轉。
+     六色×24 格一次算完、放在同一張圖（最下面一排是反光和影子），整串珠子都從同一張圖貼，手機才不會卡 */
+  const F=24,Q=64;
+  const SRC=()=>SOLID.LIB+`float pat(vec2 a,float k){${PAT.map((q,k)=>`if(k<${k}.5){${q}return f;}`).join('')}return 9.;}
+uniform vec3 K0,K1,K2,K3,K4,K5;
+void main(){vec2 g0=vec2((v.x*.5+.5)*24.,(.5-v.y*.5)*6.),ce=floor(g0);float k=ce.y,T0=-ce.x/24.*TAU;vec3 CC=k<.5?K0:k<1.5?K1:k<2.5?K2:k<3.5?K3:k<4.5?K4:K5;
+  vec2 p=(fract(g0)*2.-1.)*vec2(1.,-1.)*1.06;float r=dot(p,p);if(r>1.){gl_FragColor=vec4(0.);return;}vec3 n=vec3(p,sqrt(1.-r)),q=n;q.xz=rot(T0)*q.xz;
+  float md=ns(q*3.1)+.5*ns(q*6.7);vec3 col=mix(CC*.62,CC*1.12,S(.35,1.15,md));col=mix(col,CC*.35,S(.05,.0,abs(fb(q*2.2+5.)-.5))*.5);
+  /* 六面各有一個紋章 */vec3 a=abs(q);vec2 u=a.x>a.y&&a.x>a.z?q.yz/a.x:a.y>a.z?q.zx/a.y:q.xy/a.z;float e=.02,f=pat(u,k),in0=S(.03,-.03,f);vec2 g=vec2(pat(u+vec2(e,0.),k)-f,pat(u+vec2(0.,e),k)-f)/e;
   float rim=S(.10,.02,abs(f));vec3 gold=vec3(1.,.80,.36)*(.72+.45*dot(normalize(g+1e-4),vec2(-.6,.75))*rim+.12*ns(q*20.));
   col*=1.-.45*S(.14,.0,f)*(1.-in0);col=mix(col,gold,in0);
   col*=.60+.52*n.z;gl_FragColor=vec4(clamp(col,0.,1.),1.)*S(1.,.95,r);}`;
-  const F=24,AT={},S=k=>AT[k]||(AT[k]=BAKE.strip(F,64,(i,s)=>BAKE.run('zbl'+k,SRC(k),s,s,{C:BAKE.rgb(COL[k]),t:-i/F*Math.PI*2})));
-  let OV=null;const over=()=>{if(OV)return OV;OV=BAKE.can(128);const x=OV.getContext('2d');x.beginPath();x.arc(64,64,59.5,0,7);x.clip();let g=x.createRadialGradient(42,36,6,64,64,64);g.addColorStop(0,'#ffffff66');g.addColorStop(.35,'#ffffff00');g.addColorStop(.62,'#02040c22');g.addColorStop(1,'#02040cb8');x.fillStyle=g;x.fillRect(0,0,128,128);
-    x.save();x.translate(41,33);x.rotate(-.6);x.fillStyle='#ffffffe0';x.beginPath();x.ellipse(0,0,13,6,0,0,7);x.fill();x.restore();x.lineWidth=4;x.strokeStyle='#b8ffd866';x.beginPath();x.arc(64,64,55,.35,1.35);x.stroke();return OV};
-  let CR=null;const crack={};
-  function ball(c,x,y,R,k,roll,dir,pw){if(!SOLID.on())return false;const s=SOLID.need(S(k));if(!s.at(0))return false;const E=R*1.07;c.save();c.translate(x,y);c.save();c.rotate(dir||0);s.draw(c,(roll/6.2832%1+1)*F,-E,-E,E*2,E*2);c.restore();c.drawImage(over(),-E,-E,E*2,E*2);c.restore();
+  let AT;const atlas=()=>{if(AT!==undefined)return AT;const im=SOLID.on()&&BAKE.run('zblA',SRC,F*Q*2,6*Q*2,Object.fromEntries(COL.map((q,i)=>['K'+i,BAKE.rgb(q)])));if(!im)return AT=null;
+    AT=BAKE.can(F*Q,7*Q);const x=AT.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,F*Q,6*Q);x.save();x.translate(0,6*Q);x.scale(.5,.5);over(x);x.restore();SOLID.shadow(x,Q*2.5,Q*6.5,Q*.48,Q*.48,.6);return AT};
+  const over=x=>{x.save();x.beginPath();x.arc(64,64,59.5,0,7);x.clip();let g=x.createRadialGradient(42,36,6,64,64,64);g.addColorStop(0,'#ffffff66');g.addColorStop(.35,'#ffffff00');g.addColorStop(.62,'#02040c22');g.addColorStop(1,'#02040cb8');x.fillStyle=g;x.fillRect(0,0,128,128);
+    x.save();x.translate(41,33);x.rotate(-.6);x.fillStyle='#ffffffe0';x.beginPath();x.ellipse(0,0,13,6,0,0,7);x.fill();x.restore();x.lineWidth=4;x.strokeStyle='#b8ffd866';x.beginPath();x.arc(64,64,55,.35,1.35);x.stroke();x.restore()};
+  const shade1=(c,x,y,rx,ry)=>{const a=atlas();if(a)c.drawImage(a,Q*2,Q*6,Q,Q,x-rx,y-ry,rx*2,ry*2)};
+  function ball(c,x,y,R,k,roll,dir,pw){const im=SOLID.on()&&atlas();if(!im)return false;const E=R*1.07,W=E*2,f=((roll/6.2832%1)+1)%1*F,i=f|0,u=f-i,Y=k*Q;
+    c.translate(x,y);c.rotate(dir||0);c.drawImage(im,i%F*Q,Y,Q,Q,-E,-E,W,W);if(u>.08){const g=c.globalAlpha;c.globalAlpha=g*u;c.drawImage(im,(i+1)%F*Q,Y,Q,Q,-E,-E,W,W);c.globalAlpha=g}c.rotate(-(dir||0));c.drawImage(im,0,6*Q,Q,Q,-E,-E,W,W);c.translate(-x,-y);
     if(pw){const t=performance.now()/1000,cl={bomb:'#ff7a2a',slow:'#6ad8ff',back:'#ffd23a',aim:'#ffffff'}[pw];SOLID.add(c,()=>BAKE.glow(c,x,y,R*(1.9+.25*Math.sin(t*6)),cl,.75));c.fillStyle='#120a1cd8';c.beginPath();c.arc(x,y,R*.66,0,7);c.fill();c.lineWidth=1.4;c.strokeStyle=cl;c.stroke();icon(c,pw,x,y,R*.40,cl)}return true}
   /* 特殊珠的圖示：爆、慢、退、瞄 */
   function icon(c,k,x,y,r,cl){c.save();c.translate(x,y);c.strokeStyle=c.fillStyle=cl;c.lineWidth=r*.34;c.lineCap=c.lineJoin='round';c.beginPath();
@@ -68,27 +74,52 @@ void main(){vec2 p=v*1.06;float r=dot(p,p);if(r>1.){gl_FragColor=vec4(0.);return
     else if(k==='slow'){for(let i=0;i<3;i++){const a=i*Math.PI/3;c.moveTo(-Math.cos(a)*r,-Math.sin(a)*r);c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.stroke()}
     else if(k==='back'){[0,r*.85].forEach(d=>{c.moveTo(d,-r*.75);c.lineTo(d-r*.8,0);c.lineTo(d,r*.75)});c.stroke()}
     else{c.arc(0,0,r*.68,0,7);c.moveTo(0,-r*1.1);c.lineTo(0,-r*.35);c.moveTo(0,r*1.1);c.lineTo(0,r*.35);c.moveTo(-r*1.1,0);c.lineTo(-r*.35,0);c.moveTo(r*1.1,0);c.lineTo(r*.35,0);c.stroke()}c.restore()}
-  /* 石蟾蜍：36 個方向，光永遠從左上來 */
-  const TOAD=[`p.xy=rot(-A)*p.xy;vec3 q=vec3(abs(p.x),p.yz);float s=el(p-vec3(0.,-.12,.10),vec3(.50,.56,.36));s=sm(s,el(p-vec3(0.,.26,.12),vec3(.44,.34,.30)),.10);s=sm(s,el(q-vec3(.46,-.42,.02),vec3(.20,.34,.20)),.08);s=sm(s,cap(q,vec3(.42,.18,.02),vec3(.60,.44,-.10),.12,.09),.08);
-      for(int i=0;i<3;i++){float f=float(i)-1.;s=sm(s,cap(q,vec3(.60,.44,-.10),vec3(.60+f*.12,.58-abs(f)*.04,-.14),.05,.045),.04);}s=sm(s,length(q-vec3(.27,.34,.34))-.155,.05);
-      for(int i=0;i<6;i++){float f=float(i);vec2 o=vec2((mod(f,2.)-.5)*(.30+.12*h1(f)),-.42+f*.105);s=sm(s,length(p-vec3(o,.42-abs(o.y+.12)*.2))-.055,.04);}vec2 d=vec2(s,1.);
-      d=U(d,vec2(length(q-vec3(.27,.36,.40))-.115,2.));d=U(d,vec2(disc(p-vec3(0.,0.,-.30),.98,.10,.05),4.));float a=atan(p.y,p.x);d=U(d,vec2(length(vec2(length(p.xy)-.86,p.z+.20))-.055-.02*abs(sin(a*12.)),5.));
-      d=sx(d.x,-(length(p-vec3(0.,.62,.16))-.17),.05)>d.x+.001?vec2(sx(d.x,-(length(p-vec3(0.,.62,.16))-.17),.05),d.y):d;return d;`,
-     `if(id<1.5){float g=fb(p*3.);m.al=mix(vec3(.08,.42,.30),vec3(.36,.82,.56),g);m.al=mix(m.al,vec3(.72,.95,.70),S(.60,.76,fb(p*5.+4.))*.5);m.ro=.22;m.ss=.35;}else if(id<2.5){vec2 w=rot(-A)*p.xy;vec2 g=vec2(abs(w.x)-.27,w.y-.40)/.115;m.al=mix(vec3(1.,.84,.26),vec3(.05,.03,.04),S(.12,.02,abs(g.x))*S(.8,.6,abs(g.y)));m.ro=.05;m.em=.25;}
-      else if(id<4.5){float g=fb(p*4.);float a=atan(p.y,p.x);m.al=mix(vec3(.36,.36,.40),vec3(.62,.60,.58),g);m.al*=1.-.5*S(.06,.02,abs(fract(a/TAU*12.)-.5))*step(.62,length(p.xy))*step(length(p.xy),.80);m.ro=.8;n+=(vec3(ns(p*14.),ns(p*14.+4.),ns(p*14.+8.))-.5)*.4;}else{m.al=vec3(1.,.74,.26);m.me=1.;m.ro=.24;}`];
-  const NT=36,toad=()=>SOLID.strip('ztoad',TOAD[0],TOAD[1],NT,190,{light:'jungle',ext:1.06,edge:.6,k:.8,steps:72,u:i=>({A:i/NT*Math.PI*2})});
-  function frog(c,x,y,ang,sq){if(!SOLID.on())return false;const s=SOLID.need(toad());if(!s.at(0))return false;const a=((-(ang+Math.PI/2)/6.2832)%1+1)%1*NT,i=Math.round(a)%NT,E=43*1.06;SOLID.shadow(c,x+3,y+9,52,48,.6);c.save();c.translate(x,y);if(s.done<s.n){c.rotate(ang+Math.PI/2);c.drawImage(s.im[0],-E,-E,E*2,E*2)}else{c.rotate(-(a-Math.round(a))/NT*6.2832);c.drawImage(s.im[i],-E,-E,E*2,E*2)}c.restore();return true}
-  /* 龍頭：從上方看，張嘴等珠子滾進來。A＝張嘴角度 */
-  const DRG=[`p.xy=rot(-L)*p.xy;vec3 q=vec3(p.x,abs(p.y),p.z);vec3 g=q-vec3(.50,0.,0.);g.xy=rot(A)*g.xy;g+=vec3(.50,0.,0.);
-      float s=el(g-vec3(.18,.15,.0),vec3(.66,.36,.34));s=sm(s,el(g-vec3(-.38,.10,.0),vec3(.32,.22,.24)),.14);s=sm(s,length(g-vec3(-.58,.15,.17))-.075,.05);s=sm(s,length(g-vec3(.17,.36,.20))-.17,.06);s=sm(s,el(p-vec3(-.30,0.,.10),vec3(.44,.20,.24)),.10);s=sx(s,-(length((q-vec3(-.66,.10,.24))*vec3(1.,1.4,1.))-.055),.04);s=sm(s,el(q-vec3(.52,.0,.02),vec3(.44,.50,.36)),.16);vec2 d=vec2(s,1.);
-      for(int i=0;i<5;i++){float f=float(i);d=U(d,vec2(cap(g,vec3(-.60+f*.15,.24+.035*f,.0),vec3(-.63+f*.15,.40+.03*f-(f>3.?.03:0.),.0),.055,.004),5.));}
-      d=U(d,vec2(length(g-vec3(.12,.39,.29))-.105,2.));vec3 h=q-vec3(.52,.34,.12);d=U(d,vec2(min(cap(h,vec3(0.),vec3(.34,.24,.10),.09,.06),cap(h,vec3(.34,.24,.10),vec3(.56,.22,.20),.06,.01)),4.));
-      for(int i=0;i<4;i++){float f=float(i);vec3 w=q-vec3(.70+f*.05,.12+f*.13,.0);w.xy=rot(-.25-f*.16)*w.xy;d=U(d,vec2(cap(w,vec3(0.),vec3(.38,.05*sin(f*2.),0.),.10,.01),6.));}
-      d=U(d,vec2(length(q-vec3(.42,0.,.36))-.10,7.));for(int i=0;i<4;i++){float f=float(i);d=U(d,vec2(cap(q,vec3(.62+f*.15,0.,.36-f*.05),vec3(.74+f*.15,0.,.52-f*.06),.06,.008),6.));}d=U(d,vec2(cap(g,vec3(-.50,.34,.10),vec3(-.22,.66,.0),.028,.008),4.));return d;`,
-     `if(id<1.5){vec2 w=rot(-L)*p.xy*9.;w.y+=mod(floor(w.x),2.)*.5;vec2 f=fract(w)-.5;float l=length(f);vec2 z=rot(-L)*p.xy;float bk=S(-.15,.35,z.x);m.al=mix(vec3(.90,.13,.10),vec3(.52,.03,.07),S(.30,.55,l)*bk*.8);m.al=mix(m.al,vec3(1.,.42,.16),S(.30,.0,l)*.3*bk);m.al=mix(m.al,vec3(1.,.70,.26),S(.16,.05,abs(z.y))*S(.45,-.1,z.x)*.8);m.al=mix(m.al,vec3(1.,.80,.42),S(-.42,-.66,z.x)*.55);m.ro=.26;}else if(id<2.5){m.al=vec3(1.,.86,.20);vec2 w=rot(-L)*p.xy;m.al=mix(m.al,vec3(.05),S(.05,.02,abs(w.x-.06)));m.em=.55;m.ro=.05;}else if(id<4.5){m.al=vec3(1.,.76,.28);m.me=.9;m.ro=.22;}else if(id<5.5){m.al=vec3(1.,.97,.90);m.ro=.2;}else if(id>6.5){m.al=vec3(.25,.95,.75);m.ro=.05;m.em=.5;}else{m.al=mix(vec3(1.,.62,.10),vec3(1.,.86,.35),ns(p*9.));m.ro=.4;m.ss=.5;}`];
-  const NJ=7;function dragon(c,x,y,a,open,dang){if(!SOLID.on())return false;const L=Math.round(-a*40)/40,s=SOLID.need(SOLID.strip('zdrg',DRG[0],DRG[1],NJ,190,{light:'hall',ext:1.30,edge:.58,k:.72,steps:90,id:L,u:i=>({A:-.05+i/(NJ-1)*.16,L})}));if(!s.at(0))return false;const E=50;
-    SOLID.shadow(c,x+4,y+8,56,50,.6);SOLID.add(c,()=>{BAKE.glow(c,x,y,44+dang*26,'#ff5a1e',.45+dang*.55);BAKE.glow(c,x,y,22,'#ffe08a',.6)});
-    /* 往後推半個頭，嘴巴剛好對著軌道終點 */const ox=Math.cos(a)*20,oy=Math.sin(a)*20,f=clamp((open-.1)/.55,0,1)*(NJ-1),i=s.done<s.n?0:Math.round(f);c.drawImage(s.im[i],clamp(x+ox,E-6,406-E)-E,clamp(y+oy,E-6,BGH+6-E)-E,E*2,E*2);return true}
+  /* 小蟾蜍：坐在蓮花座上的圓滾滾玩具蟾蜍。身體、眼睛、蓮花各只算一張圖，
+     臉（眼、嘴、腮紅）用畫布畫，會跟著瞄準方向轉過去看，所以不用烘一整圈角度 */
+  const o1={light:'studio',edge:.74,k:.8,steps:80};
+  const SEAT=()=>SOLID.strip('zseat',`float a=atan(p.y,p.x),r=length(p.xy);vec2 d=vec2(el(p-vec3(0.,0.,-.30),vec3(.62,.62,.16)),2.);
+      for(int j=0;j<2;j++){float f=float(j),n=10.,w=TAU/n,b=mod(a+f*w*.5+w*.5,w)-w*.5;vec3 q=vec3(r*cos(b),r*sin(b),p.z);q-=vec3(.70-f*.10,0.,-.34+f*.13);q.xz=rot(.30+f*.16)*q.xz;float wd=.21*(1.-.30*S(.0,.32,q.x));d=U(d,vec2(el(q,vec3(.30,wd,.075)),1.));}return d;`,
+    `float r=length(p.xy);if(id<1.5){m.al=mix(vec3(1.,.50,.68),vec3(1.,.90,.93),S(.98,.55,r));m.ro=.45;m.ss=.5;}else{m.al=vec3(1.,.84,.42);m.ro=.5;m.ss=.3;}`,1,240,Object.assign({ext:1.06},o1));
+  const BODY=()=>SOLID.strip('zbody',`vec3 q=vec3(abs(p.x),p.yz);float s=el(p-vec3(0.,-.22,.0),vec3(.68,.54,.46));s=sm(s,el(p-vec3(0.,.16,.06),vec3(.66,.44,.46)),.18);
+      s=sm(s,el(q-vec3(.44,-.68,.24),vec3(.24,.13,.20)),.05);for(int i=0;i<3;i++){float f=float(i)-1.;s=sm(s,length(q-vec3(.44+f*.15,-.75+abs(f)*.03,.38))-.085,.04);}
+      s=sm(s,cap(q,vec3(.60,-.20,.22),vec3(.30,-.40,.50),.11,.105),.06);return vec2(s,1.);`,
+    `vec3 q=vec3(abs(p.x),p.yz);float g=p.y*.5+.5;m.al=mix(vec3(.24,.74,.42),vec3(.42,.88,.50),g);float arm=cap(q,vec3(.60,-.20,.22),vec3(.30,-.40,.50),.11,.105);
+      float by=length((p.xy-vec2(0.,-.42))/vec2(.46,.34));m.al=mix(m.al,vec3(1.,.96,.80),S(1.04,.94,by)*S(.0,.12,p.z)*S(.015,.05,arm)*S(-.66,-.60,p.y));
+      float sp=min(length((p.xy-vec2(-.47,.28)))-.075,min(length(p.xy-vec2(.50,.22))-.06,min(length(p.xy-vec2(.36,.36))-.045,length(p.xy-vec2(-.33,.40))-.04)));m.al=mix(m.al,vec3(.16,.62,.38),S(.012,-.012,sp)*.75);m.ro=.34;m.ss=.45;`,1,240,Object.assign({ext:1.06},o1));
+  const EYE=()=>SOLID.strip('zeye',`vec2 d=vec2(el(p-vec3(0.,.02,-.25),vec3(.92,.92,.80)),1.);return U(d,vec2(length(p-vec3(0.,.0,.14))-.72,2.));`,
+    `if(id<1.5){m.al=vec3(.38,.85,.47);m.ro=.34;m.ss=.45;}else{m.al=vec3(1.);m.ro=.25;m.em=.35;}`,1,96,Object.assign({ext:1.06},o1,{edge:.86}));
+  const one=s=>s.at(0);
+  /* 黑眼珠：大大的、兩點亮光；sh 0～1 閉眼 */
+  function pupil(c,x,y,r,lx,ly,sh,col){if(sh>.6){c.strokeStyle=col;c.lineWidth=r*.26;c.lineCap='round';c.beginPath();c.arc(x,y-r*.1,r*.55,.35,2.79);c.stroke();return}
+    const X=x+lx*r*.26,Y=y+ly*r*.24;c.fillStyle=col;c.beginPath();c.ellipse(X,Y,r*.56,r*.62,0,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(X-r*.18,Y-r*.24,r*.21,0,7);c.arc(X+r*.2,Y+r*.22,r*.1,0,7);c.fill()}
+  const blink=(t,k)=>{const q=(t+k)%3.7;return q<.13||(q>.3&&q<.4&&(t|0)%2===0)?1:0};
+  const E0=46;
+  const sq2=(c,x,y,sq,t,f)=>{const b=Math.sin(t*2.6)*.018,u=sq*.13;c.save();c.translate(x,y+34);c.scale(1+u-b,1-u+b);c.translate(-x,-y-34);f();c.restore()};
+  function frog(c,x,y,ang,sq,t,dang){if(!SOLID.on())return false;const seat=one(SEAT()),body=one(BODY()),eye=one(EYE());if(!seat||!body||!eye)return false;const lx=Math.cos(ang),ly=Math.sin(ang);
+    SOLID.shadow(c,x+3,y+11,54,50,.55);c.drawImage(seat,x-50,y-45,100,100);
+    sq2(c,x,y,sq,t,()=>{c.drawImage(body,x-E0,y-E0,E0*2,E0*2);const fx=x+lx*5.5,fy=y+ly*4;
+      /* 腮紅 */c.fillStyle='#ff8fa8a0';[-1,1].forEach(s=>{c.beginPath();c.ellipse(fx+s*20,fy-3,5.4*(1+s*lx*.18),3.4,0,0,7);c.fill()});
+      /* 嘴：平常微笑，吐珠時張成小圓 */c.strokeStyle='#1c5a44';c.lineWidth=2;c.lineCap='round';if(sq>.25){c.fillStyle='#8a2f45';c.beginPath();c.ellipse(fx+lx*2,fy-2,3+sq*3.4,2.4+sq*4,0,0,7);c.fill();c.stroke()}else{c.beginPath();c.moveTo(fx-7,fy-5);c.quadraticCurveTo(fx-3.5,fy-.6,fx,fy-4);c.quadraticCurveTo(fx+3.5,fy-.6,fx+7,fy-5);c.stroke()}
+      /* 眼睛 */const sh=blink(t,0);[-1,1].forEach(s=>{const ex=fx+s*15,ey=fy-22,r=12.5;c.drawImage(eye,ex-r,ey-r,r*2,r*2);if(sh){c.fillStyle='#62d480';c.beginPath();c.arc(ex,ey,r*.8,0,7);c.fill()}pupil(c,ex,ey,r*.80,lx,ly,sh,'#22303c')});
+      /* 快輸時冒汗 */if(dang>.15){const u=(t*1.1)%1;c.globalAlpha=1-u*u;c.fillStyle='#8fdcff';c.beginPath();c.arc(x+31,y-24+u*13,3.4,0,7);c.moveTo(x+27.9,y-25+u*13);c.lineTo(x+31,y-32+u*13);c.lineTo(x+34.1,y-25+u*13);c.fill();c.globalAlpha=1}});return true}
+  /* 肚子前捧著下一顆珠子，跟身體一起彈 */
+  const held=(c,x,y,sq,t,f)=>sq2(c,x,y,sq,t,f);
+  /* 小龍：圓臉寶寶龍，正面張嘴等珠子滾進來；只有嘴巴開合 5 格，每關共用 */
+  const DRG=[`vec3 q=vec3(abs(p.x),p.yz);float o=.10+A*.17;float s=el(p-vec3(0.,.10,.0),vec3(.62,.54,.50));s=sm(s,el(q-vec3(.26,-.18,.12),vec3(.40,.30+A*.05,.38)),.16);s=sm(s,el(p-vec3(0.,-.30-A*.14,.10),vec3(.44,.24,.34)),.12);
+      s=sm(s,el(q-vec3(.10,-.02,.50),vec3(.15,.11,.13)),.10);s=sx(s,-(length(q-vec3(.09,.0,.64))-.030),.02);
+      s=sx(s,-el(p-vec3(0.,-.30-A*.07,.48),vec3(.34,o,.40)),.05);vec2 d=vec2(s,1.);
+      d=U(d,vec2(el(p-vec3(0.,-.36-A*.20,.24),vec3(.20,.07,.18)),6.));d=U(d,vec2(el(q-vec3(.20,-.30-A*.07+o*.80,.41),vec3(.045,.065,.045)),5.));
+      d=U(d,vec2(sm(cap(q,vec3(.26,.52,-.02),vec3(.36,.80,-.04),.085,.065),cap(q,vec3(.33,.68,-.03),vec3(.49,.74,-.02),.06,.045),.04),4.));
+      float m0=9.;for(int i=0;i<5;i++){float f=float(i),a=.95-f*.48;m0=sm(m0,length(q-vec3(cos(a)*.66,sin(a)*.58+.02,-.20))-(.19-.012*f),.05);}m0=sm(m0,length(p-vec3(0.,.62,-.05))-.14,.05);d=U(d,vec2(m0,7.));return d;`,
+     `if(id<1.5){vec3 q=vec3(abs(p.x),p.yz);m.al=mix(vec3(.96,.34,.30),vec3(1.,.52,.42),S(-.3,.6,p.y));float mz=length((vec2(q.x,p.y)-vec2(0.,-.24-A*.06))/vec2(.50,.34+A*.05));m.al=mix(m.al,vec3(1.,.90,.74),S(1.04,.96,mz)*S(.05,.2,p.z));
+      float in0=el(p-vec3(0.,-.30-A*.07,.48),vec3(.34,.10+A*.17,.40));m.al=mix(m.al,vec3(.48,.10,.16),S(.012,-.006,in0));m.ro=.34;m.ss=.4;}else if(id<4.5){m.al=vec3(1.,.82,.36);m.ro=.3;m.ss=.4;}else if(id<5.5){m.al=vec3(1.);m.ro=.2;}else if(id<6.5){m.al=vec3(1.,.50,.58);m.ro=.3;m.ss=.4;}else{m.al=mix(vec3(1.,.70,.28),vec3(1.,.90,.55),S(-.5,.6,p.y));m.ro=.55;m.ss=.55;}`];
+  const NJ=5,DR=()=>SOLID.strip('zdrg',DRG[0],DRG[1],NJ,220,Object.assign({ext:1.0,u:i=>({A:i/(NJ-1)})},o1));
+  function dragon(c,x,y,a,dang,t,o){if(!SOLID.on())return false;const s=DR();if(!one(s))return false;const E=43;let X=x+Math.cos(a)*12,Y=y+Math.sin(a)*12;/* 終點離蟾蜍太近時往外挪，兩隻才不會疊在一起 */const ox=X-o[0],oy=Y-o[1],od=Math.hypot(ox,oy)||1;if(od<86){X=o[0]+ox/od*86;Y=o[1]+oy/od*86}X=clamp(X,E-8,408-E);Y=clamp(Y,E-4,BGH+4-E);
+    SOLID.shadow(c,X+3,Y+9,52,48,.55);if(dang>0)SOLID.add(c,()=>BAKE.glow(c,X,Y,56+dang*16,'#ffb04a',dang*(.5+.2*Math.sin(t*8))));
+    const f=clamp(.22+dang*.65+Math.sin(t*2.4)*.16,0,1)*(NJ-1),i=s.done<s.n?0:Math.round(f),hop=Math.abs(Math.sin(t*(2.2+dang*4)))*(1+dang*2.4);
+    c.drawImage(s.im[i],X-E,Y-E-hop,E*2,E*2);const lx=-Math.cos(a),ly=-Math.sin(a),sh=blink(t,1.6);[-1,1].forEach(k=>{const ex=X+k*13.6,ey=Y-hop-12;if(!sh){c.fillStyle='#fff';c.beginPath();c.ellipse(ex,ey,7.7,8.4,0,0,7);c.fill()}pupil(c,ex,ey,9,lx,ly,sh,'#3a1c28');c.fillStyle='#ff7f96a0';c.beginPath();c.ellipse(X+k*21.5,Y-hop-1,4.4,3,0,0,7);c.fill()});return true}
+  /* 每張畫面最多算一張圖；全部只有 9 張，開場一眨眼就好 */
+  function warm(){if(!SOLID.on())return;if(!AT){atlas();return}for(const s of[SEAT(),BODY(),EYE(),DR()])if(s.done<s.n){s.step();return}}
   /* 場地：叢林神殿石板，軌道是挖進去的石槽（逐點算高低差再打光） */
   const TMP=`vec3 slab(vec2 p,out float hh){vec2 q=p/46.;q.x+=mod(floor(q.y),2.)*.5+.13*sin(floor(q.y)*3.);vec2 i=floor(q),f=fract(q);vec2 b=min(f,1.-f);float e=min(b.x,b.y)*46.;float r=h1(dot(i,vec2(3.1,17.7)));hh=S(.5,5.,e)*(.7+.3*r)+.28*fb(vec3(p*.05,r*9.))+.08*ns(vec3(p*.5,1.));return vec3(e,r,0.);}
 float H1(vec2 p){float h;slab(p,h);return h;}
@@ -97,7 +128,9 @@ vec3 scn(vec2 p){float h;vec3 s=slab(p,h);float e=1.;vec2 g=vec2(H1(p+vec2(e,0.)
   /* 樹葉漏光 */float lf=S(.50,.68,fb(vec3(p*.011+3.,7.)));c*=mix(vec3(.62,.78,.80),vec3(1.35,1.28,1.02),lf);
   /* 邊緣的葉影 */vec2 u=(p-vec2(200.,H*.5))/vec2(200.,H*.5);float ed=max(abs(u.x),abs(u.y));for(int i=0;i<26;i++){float f=float(i);float a=h1(f)*TAU;vec2 o=vec2(200.,H*.5)+vec2(cos(a)*(225.+20.*h1(f+3.)),sin(a)*(H*.5+22.*h1(f+5.)));o=clamp(o,vec2(-18.),vec2(418.,H+18.));vec2 w=rot(-a+3.14159+(h1(f+8.)-.5)*1.5)*(p-o);float L0=70.+50.*h1(f+1.),x=w.x/L0;float wd=15.*sin(clamp(x,0.,1.)*3.1416)*(1.-x*.3);float l=S(1.2,-1.2,abs(w.y)-wd)*step(0.,x)*step(x,1.);vec2 ws=rot(-a+3.14159+(h1(f+8.)-.5)*1.5)*(p-o-vec2(6.,9.));float xs=ws.x/L0;float ls=S(7.,-5.,abs(ws.y)-15.*sin(clamp(xs,0.,1.)*3.1416))*step(0.,xs)*step(xs,1.);c*=1.-.45*ls;vec3 k=mix(vec3(.06,.26,.13),vec3(.22,.55,.22),h1(f+2.))*(.75+.4*S(0.,-6.,w.y))*(1.-.35*S(1.6,.3,abs(w.y)))*(.8+.2*S(.42,.5,abs(fract(x*9.-abs(w.y)*.06)-.5)));c=mix(c,k,l);}
   return c;}`;
-  function track(Z,H){const base=SOLID.on()&&SOLID.scene('temple',H,TMP);if(!base)return null;const W=800,h=Math.round(H*2),o=BAKE.can(W,h),x=o.getContext('2d',{willReadFrequently:true});x.drawImage(base,0,0,W,h);
+  let TK=null;/* 同一關重玩直接用上次算好的 */
+  function track(Z,H,id){const ky=id+'|'+H;if(!TK||TK.ky!==ky){const o=track0(Z,H);if(!o)return null;TK={ky,o}}return TK.o}
+  function track0(Z,H){const base=SOLID.on()&&SOLID.scene('temple',H,TMP);if(!base)return null;const W=800,h=Math.round(H*2),o=BAKE.can(W,h),x=o.getContext('2d',{willReadFrequently:true});x.drawImage(base,0,0,W,h);
     const D=new Float32Array(W*h).fill(99),GX=new Float32Array(W*h),GY=new Float32Array(W*h),SS=new Float32Array(W*h);const RR=44;let acc=0,px0=null;
     const pts=[];const ST=2.2;for(let s=0;s<=Z.tot;s+=ST/2){const q=Z.at(s);pts.push([q[0]*2,q[1]*2,s])}
     for(const [px,py,s] of pts){const x0=Math.max(0,Math.floor(px-RR)),x1=Math.min(W-1,Math.ceil(px+RR)),y0=Math.max(0,Math.floor(py-RR)),y1=Math.min(h-1,Math.ceil(py+RR));for(let yy=y0;yy<=y1;yy++){const dy=yy-py;for(let xx=x0,i=yy*W+x0;xx<=x1;xx++,i++){const dx=xx-px,d=dx*dx+dy*dy,m=D[i];if(d<RR*RR&&(m===99||d<m*m)){const q=Math.sqrt(d);D[i]=q;GX[i]=dx/(q||1);GY[i]=dy/(q||1);SS[i]=s}}}}
@@ -111,7 +144,7 @@ vec3 scn(vec2 p){float h;vec3 s=slab(p,h);float e=1.;vec2 g=vec2(H1(p+vec2(e,0.)
       const al=1-sm(17.9,18.6,u);a[j]+=(r-a[j])*al;a[j+1]+=(g-a[j+1])*al;a[j+2]+=(b-a[j+2])*al}
     x.putImageData(im,0,0);
     /* 起點的洞 */const [hx,hy]=Z.at(0);const gg=x.createRadialGradient(hx*2,hy*2,6,hx*2,hy*2,40);gg.addColorStop(0,'#050304');gg.addColorStop(.72,'#0a0605');gg.addColorStop(.80,'#7a5a2c');gg.addColorStop(.92,'#e8c078');gg.addColorStop(1,'#e8c07800');x.fillStyle=gg;x.beginPath();x.arc(hx*2,hy*2,40,0,7);x.fill();return o}
-  return{ball,frog,dragon,track,COL,S}})();
+  return{ball,frog,dragon,track,COL,shadow:shade1,warm,held}})();
 
 /* ---------- 泡泡煉晶：封著元素的玻璃球 ---------- */
 const BUB=(()=>{
