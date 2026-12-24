@@ -11,7 +11,7 @@ float tr=S(.26,.18,v2.x)*step(.55,v2.z)*S(.2,.6,b)*S(3.8,3.,b);vec3 tc=b<1.?vec3
 float mt=S(3.4,5.6,b)*S(.55,.05,v.x)*step(.45,v.z);c=mix(c,b>4.9?vec3(.26,.17,.17):vec3(.52,.56,.66),S(.10,.4,mt)*.8);c=mix(c,vec3(.97,.99,1.),S(.55,.8,mt)*S(4.95,4.7,b));
 float lv=S(.10,.0,vo(p*.035+.3*fb(vec3(p*.03,2.))).y)*S(4.95,5.2,b);c=mix(c,vec3(1.,.42,.08),lv);
 vec2 e=vec2(1.4,0.);vec3 n=normalize(vec3(hm(p-e.xy)-hm(p+e.xy),hm(p-e.yx)-hm(p+e.yx),1.3));float l=max(0.,dot(n,normalize(vec3(-.5,-.6,.62))));c*=.34+1.0*l;c+=vec3(1.,.36,.06)*lv*.55;c*=.9+.2*g;c=mix(vec3(.96,.88,.66),c,S(.0,.035,s));c*=mix(.8,1.,S(.0,.012,s));return c;}`;
-HB.wrap('push',{place:'島嶼地圖',upT:'靈獸學校',up:[['atk','靈獸特訓','靈獸攻擊 +3%',10,80],['tower','加固高塔','我方塔體力 +250',10,60],['gold','錢長得快','賺錢速度 +5%',8,90],['call','快速召集','靈獸冷卻 -4%',6,120]],
+HB.wrap('push',{place:'島嶼地圖',world:1,coin:'王國金',upT:'靈獸學校',up:[['atk','靈獸特訓','靈獸攻擊 +3%',10,80,1],['tower','加固高塔','我方塔體力 +250',10,60,0],['gold','錢長得快','賺錢速度 +5%',8,90,3],['call','快速召集','靈獸冷卻 -4%',6,120,5]],
   prog:s=>s.w?`${IS[(s.i|0)%5]}・占領 ${Object.keys(s.o||{}).length}/24 城`:'',title:s=>s.m&&s.m.nm||'攻城戰',
   win(s,k){const m=s.m;s.o=s.o||{};const f=!s.o[m.id+1];s.o[m.id+1]=1;const g=30+Object.keys(s.o).length*5+(m.boss?40:0)+k*8;s.c+=g;if(f)s.w=(s.w|0)+1;const nu=BK.PUSHU.filter(u=>u.n<=top(s)&&u.n>top({w:(s.w|0)-1})&&f)[0];return{t:'城打下來了！',p:`收入 ${g}，占領 ${Object.keys(s.o).length}／24 城${nu?`。${nu.nm}願意加入你`:''}`,b:'回地圖'}},
   lose(s){s.c+=10;return{p:'這座城先放著也可以，去打別座城賺錢、訓練靈獸再回來'}},
