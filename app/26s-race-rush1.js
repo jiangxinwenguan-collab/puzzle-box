@@ -115,4 +115,4 @@ function arenaBrain(w,c,sk){const A=c.ai,I=A.i,v=SP*c.sp,t=w.t,k=w.arena;let bes
     for(let q=1;q<=5;q++){const u=q*.15,x=c.x+(ax*v)*u,z=c.z+(az*v)*u;if(air){y=c.y+vy*u-GR*u*u/2;if(vy-GR*u<0&&y<c.y)y=c.y}const g=gnd(w,x,z,c.y,.4);if(!g||g.y<c.y-2||g.s.drop&&g.s.tm>=0&&g.s.drop-g.s.tm<u&&!(air&&q<5)){if(!(air&&q<5)){sc-=k==='hex'?6-q*.8:9-q;break}}else if(g.s.drop){if(g.s.tm>=0)sc-=(air&&q<5)?.1:.55;else sc+=.32}const h=hit(w,x,y,z,t+u,.14);if(h){sc-=(h.h.bump?2:8)-q*.5;break}if(w.bm)for(const b of w.bm)if(!b.done&&b.t+u>b.T-.25&&Math.hypot(b.x-x,b.z-z)<b.r+.4)sc-=3}
     if(k==='hex'){sc-=Math.hypot(c.x+ax*3,c.z+az*3)*.06}if(mis)sc+=(Math.random()-.5)*8;if(sc>best){best=sc;bi={x:ax,z:az,j}}}
   if(Math.random()<.05)A.ln=(Math.random()-.5)*9,A.lm=(Math.random()-.5)*8;I.x=bi.x;I.z=bi.z;if(bi.j)I.j=1;return I}
-return{W,SP,JV,GR,CR,world,race,arena,SEC,SN,AN,picks,gnd,topY,step,runner,crowd,brain,hit,PAL,pad,arrow,post}})();
+return{W,SP,JV,GR,CR,world,race,arena,SEC,SN,AN,EASY,picks,gnd,topY,step,runner,crowd,brain,hit,PAL,pad,arrow,post}})();

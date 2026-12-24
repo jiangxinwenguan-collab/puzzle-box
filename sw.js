@@ -1,7 +1,7 @@
 const C='puzzlebox-v127';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"d9d8467ae148",
+/*FILES*/const FILES={"index.html":"12d0bc319e4b",
  "net.js":"7835b76a26e1",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
@@ -65,8 +65,8 @@ const C='puzzlebox-v127';
  "app/26s-race-hills1.js":"1e61df300361",
  "app/26s-race-hills2.js":"181aaf4875de",
  "app/26s-race-pong.js":"7219a8a7c19e",
- "app/26s-race-rush1.js":"c40d89c6f3ca",
- "app/26s-race-rush2.js":"50d15307bd74",
+ "app/26s-race-rush1.js":"5901e9d13a0b",
+ "app/26s-race-rush2.js":"dd2e8a07b076",
  "app/27-core.js":"aa149c0964bd",
  "app/28-core.js":"56bcebf97ff1",
  "app/28t-fx-bake.js":"2a7d6b84b0d6",
@@ -898,6 +898,11 @@ const C='puzzlebox-v127';
  "tex/pong-7.webp":"df61a503b48a",
  "tex/pong-8.webp":"09f7f713b7ae",
  "tex/pong-9.webp":"e798eabffb91",
+ "tex/rush-0.webp":"79ff09e77307",
+ "tex/rush-1.webp":"c120bd383817",
+ "tex/rush-2.webp":"7f0dd9a526d1",
+ "tex/rush-3.webp":"95c2554c0e55",
+ "tex/rush-4.webp":"5794ba815c5f",
  "tex/sky-clear.webp":"e3b1007af892",
  "tex/sky-dusk.webp":"af52c3ff6c60",
  "tex/sky-gold.webp":"cb9c8d36735f",
