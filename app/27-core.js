@@ -179,9 +179,9 @@ const META=(()=>{
     ACH.push({id:'wa_'+w,n:WINGS[w].short+'大收藏家',d:`收齊${WINGS[w].short}全部 ${WN(w)} 件奇物`,tier:2,f:()=>CUR.filter(c=>c.w===w).every(c=>hasC(c.id)),p:()=>[CUR.filter(c=>c.w===w&&hasC(c.id)).length,WN(w)]})});
   const gameAch=()=>GAMES.forEach(g=>{const lab=g.name;
     if(g.endless){const f=()=>(S.g[g.id]&&S.g[g.id].f)|0;[5,25,80].forEach((n,i)=>ACH.push({id:`g_${g.id}_${i}`,gid:g.id,n:`${lab}・${['入門','熟練','精通'][i]}`,d:`完成 ${n} 場`,tier:i,f:()=>f()>=n,p:()=>[Math.min(f(),n),n]}))}
-    else{const b=()=>prog(g);ACH.push({id:`g_${g.id}_0`,gid:g.id,n:`${lab}・入門`,d:'過 10 關',tier:0,f:()=>b().done>=10,p:()=>[Math.min(b().done,10),10]},
-      {id:`g_${g.id}_1`,gid:g.id,n:`${lab}・熟練`,d:`過完全部 ${TOTAL} 關`,tier:1,f:()=>b().done>=TOTAL,p:()=>[b().done,TOTAL]},
-      {id:`g_${g.id}_2`,gid:g.id,n:`${lab}・精通`,d:`${TOTAL} 關全部三星`,tier:2,f:()=>b().stars>=TOTAL*3,p:()=>[b().stars,TOTAL*3]})}});
+    else{const b=()=>prog(g);ACH.push({id:`g_${g.id}_0`,gid:g.id,n:`${lab}・入門`,d:g.free?'完成 10 場':'過 10 關',tier:0,f:()=>b().done>=10,p:()=>[Math.min(b().done,10),10]},
+      {id:`g_${g.id}_1`,gid:g.id,n:`${lab}・熟練`,d:g.free?`完成 ${TOTAL} 場`:`過完全部 ${TOTAL} 關`,tier:1,f:()=>b().done>=TOTAL,p:()=>[b().done,TOTAL]},
+      {id:`g_${g.id}_2`,gid:g.id,n:`${lab}・精通`,d:g.free?`拿滿 ${TOTAL*3} 顆星`:`${TOTAL} 關全部三星`,tier:2,f:()=>b().stars>=TOTAL*3,p:()=>[b().stars,TOTAL*3]})}});
   let achBuilt=false;const buildAch=()=>{if(achBuilt)return;achBuilt=true;wingAch();gameAch()};
   const pts=()=>ACH.reduce((a,x)=>a+(M.ach[x.id]?TIER[x.tier][1]:0),0);
   const TITLES=[[0,'見習觀星者'],[100,'星軌旅人'],[300,'分館巡禮者'],[600,'連鎖術士'],[1000,'共鳴大師'],[1600,'奇物鑑賞家'],[2500,'星象賢者'],[4000,'星軌傳說'],[6500,'星海領航者'],[10000,'永恆觀測者'],[15000,'星軌之神']];
@@ -762,8 +762,8 @@ const META=(()=>{
     const nm=g.name,rec=[];
     if(dust>(o.bs|0)&&dust>0){if(o.bs)rec.push(`${nm}單場星塵新紀錄 ✦${dust}`);o.bs=dust}
     if(g.endless&&sec>(o.ls|0)){o.ls=Math.round(sec)}
-    if(win&&!g.endless&&sec>=1){const q=Math.round(99999-sec*10);if(q>(o.q|0)){if(o.q)rec.push(`${nm}最快通關 ${fmtT(sec)}`);o.q=q;o.fn=curN}}
-    if(win&&!g.endless){const h=curN+1;if(h>(o.hi|0)){if(h>=10&&h%10===0)rec.push(`${nm}打到第 ${h} 關`);o.hi=h}}
+    if(win&&!g.endless&&!g.free&&sec>=1){const q=Math.round(99999-sec*10);if(q>(o.q|0)){if(o.q)rec.push(`${nm}最快通關 ${fmtT(sec)}`);o.q=q;o.fn=curN}}
+    if(win&&!g.endless&&!g.free){const h=curN+1;if(h>(o.hi|0)){if(h>=10&&h%10===0)rec.push(`${nm}打到第 ${h} 關`);o.hi=h}}
     rec.slice(0,1).forEach(feedAdd);pfSv();pfSnap();chEnd(win,sec,dust);lbPush('prof')}
   {const W1=ui.win,L1=ui.lose;
     ui.win=function(s,text){const l0=M.life;W1.call(ui,s,text);try{pfEnd(true,l0)}catch(e){}};
@@ -810,16 +810,16 @@ const META=(()=>{
   let CH=null;
   function chipShow(){let c=$('pfch');if(!CH||!curG||curG.id!==CH.gid){if(c)c.remove();if(CH&&curG&&curG.id!==CH.gid)CH=null;return}
     if(!c){c=document.createElement('div');c.id='pfch';document.body.appendChild(c)}
-    c.innerHTML=`👻 挑戰 <b>${esc(CH.n)}</b> 的影子：${CH.ft&&!curG.endless?`⏱ ${fmtT(CH.ft)}・`:''}✦ ${CH.bs}`}
+    c.innerHTML=`👻 挑戰 <b>${esc(CH.n)}</b> 的影子：${CH.ft&&!curG.endless&&!curG.free?`⏱ ${fmtT(CH.ft)}・`:''}✦ ${CH.bs}`}
   function chEnd(win,sec,dust){if(!CH||!curG||curG.id!==CH.gid)return;const c=CH,g=curG;CH=null;const ch=$('pfch');if(ch)ch.remove();
     let ok,line;
-    if(!g.endless&&c.ft&&c.n0===curN){ok=win&&sec<c.ft;line=win?(ok?`比 ${c.n} 快了 ${fmtT(c.ft-sec)}！`:`還差 ${fmtT(sec-c.ft)} 就追上 ${c.n}`):`${c.n} 的影子先到終點了`}
+    if(!g.endless&&!g.free&&c.ft&&c.n0===curN){ok=win&&sec<c.ft;line=win?(ok?`比 ${c.n} 快了 ${fmtT(c.ft-sec)}！`:`還差 ${fmtT(sec-c.ft)} 就追上 ${c.n}`):`${c.n} 的影子先到終點了`}
     else{ok=dust>c.bs;line=ok?`星塵 ✦${dust} 贏過 ${c.n} 的 ✦${c.bs}！`:`星塵 ✦${dust}，${c.n} 是 ✦${c.bs}，再加油`}
     if(ok)feedAdd(`在${g.name}挑戰贏了 ${c.n}`);
     setTimeout(()=>{const op=$('op');if(op)op.textContent+=`・👻 ${line}`;try{JOY.pop(ok?'挑戰成功！':'挑戰失敗',ok?'#ffd166':'#c9b8ff',line)}catch(e){}if(ok)try{FX.confetti(['#ffd166','#fff','#c77dff'])}catch(e){}},700)}
   function challenge(x,gid,row){const g=GM(gid);if(!g)return;const [hi,ft,fn,bs]=row;
-    CH={gid,n:x.n,ft:ft||0,bs:bs|0,n0:g.endless?-1:(ft?fn:Math.max(0,hi-1))};pfClose();
-    if(g.endless){levels(g);toast(`挑戰 ${x.n} 的影子`,`在這場賺到超過 ✦${bs|0} 星塵就贏`,'#c77dff')}else play(g,CH.n0)}
+    CH={gid,n:x.n,ft:ft||0,bs:bs|0,n0:g.endless||g.free?-1:(ft?fn:Math.max(0,hi-1))};pfClose();
+    if(g.endless||g.free){levels(g);toast(`挑戰 ${x.n} 的影子`,`在這場賺到超過 ✦${bs|0} 星塵就贏`,'#c77dff')}else play(g,CH.n0)}
   /* ---------- 名片畫面 ---------- */
   document.head.insertAdjacentHTML('beforeend',`<style id="pfcss">
 #pfov{position:fixed;inset:0;z-index:88;display:none;background:#07051a;overflow-y:auto;-webkit-overflow-scrolling:touch;bottom:calc(0px - var(--gapb,0px))!important}
@@ -902,7 +902,7 @@ body:not(:has(#play.on)) #pfch{display:none}
     $('pfav').replaceWith(avCanvas(p.av&&typeof p.av==='object'?p.av:null,'lb|'+x.n));
     $('pfx').onclick=pfClose;
     const bind=()=>C.querySelectorAll('[data-cg]').forEach(b=>b.onclick=()=>{const r=gs.find(q=>q[0]===b.dataset.cg);if(!r)return;beep(820,.06);
-      if(me){pfClose();const g=GM(r[0]);g.endless?levels(g):play(g,r[1][0]?Math.min(TOTAL-1,r[1][0]):0)}else challenge(x,r[0],r[1])});
+      if(me){pfClose();const g=GM(r[0]);g.endless||g.free?levels(g):play(g,r[1][0]?Math.min(TOTAL-1,r[1][0]):0)}else challenge(x,r[0],r[1])});
     bind();
     if($('pfall'))$('pfall').onclick=()=>{$('pfgm').innerHTML=gs.map(gRow).join('');$('pfall').remove();bind()};
     if($('pfed'))$('pfed').onclick=()=>pickShow(x);
