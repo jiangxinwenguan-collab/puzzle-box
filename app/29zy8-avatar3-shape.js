@@ -19,8 +19,8 @@ function shape(a){const g=a.gd?'f':'m',v=KEYS.map(k=>cl(((a[k]===undefined?50:a[
   /* 好幾項一起拉到底時收斂，免得過頭 */
   S.arm=cl(S.arm,.66,1.55);S.fa=cl(S.fa,.68,1.5);S.leg=cl(S.leg,.72,1.38);S.cf=cl(S.cf,.72,1.38);for(let i=0;i<3;i++){S.X[i]=cl(S.X[i],-.27,.56);S.Z[i]=cl(S.Z[i],-.19,.46)}
   S.on=v.some(x=>x);
-  /* 可愛大頭版（cb）：頭放大，身體、手腳縮短變圓，約 2.7 頭身；骨架和動作都沿用同一套 */
-  if(a.cb){S.cb=1;S.hd*=2.05;S.ts=.56;S.tw=.86;S.ll=.44;S.cf*=1.04;S.ft*=1.06;S.al*=.56;S.fa*=1.04;S.hn*=1.22;S.nk*=.82;S.fx=.7;S.gs=.5}
+  /* 可愛版（cb）：頭放大，身體、手腳縮短收細，約 3.5 頭身；骨架和動作都沿用同一套 */
+  if(a.cb){const C={hd:1.65,ts:.54,tw:.80,ll:.56,leg:.86,cf:.88,ft:.86,al:.62,arm:.86,fa:.88,hn:1.0,nk:.72,fx:.8,gs:.56};S.cb=1;S.hd*=C.hd;S.ts=C.ts;S.tw=C.tw;S.ll=C.ll;S.leg*=C.leg;S.cf*=C.cf;S.ft*=C.ft;S.al*=C.al;S.arm*=C.arm;S.fa*=C.fa;S.hn*=C.hn;S.nk*=C.nk;S.fx=C.fx;S.gs=C.gs}
   /* 身體變寬時，垂下的手跟著張開；肚子胸部變厚時，放在身前的手往前 */
   const xo=y=>warp(S,[.15,y,.02])[0]-.15,sh=warp(S,[f?.141:.19,L.y[3],.015])[0]-(f?.141:.19);
   S.out=Math.max(0,Math.max(xo(L.y[0]),xo(L.y[1])*.6)-sh+(S.arm-1)*.03+(S.leg-1)*.03+(S.hn-1)*.03)/.42*57.3;S.fwd=Math.max(0,warp(S,[0,L.y[1]+.03,.115])[2]-.115,(warp(S,[L.b[0],L.b[1],.12])[2]-.12)*.8);
