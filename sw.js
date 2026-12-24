@@ -1,7 +1,7 @@
 const C='puzzlebox-v127';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"dc0107f4e98c",
+/*FILES*/const FILES={"index.html":"3989bbf4fdac",
  "net.js":"7835b76a26e1",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
@@ -55,11 +55,13 @@ const C='puzzlebox-v127';
  "app/26v3-baha-mahjong.js":"02aa93c03f49",
  "app/26v4-baha-cover.js":"747253b6f542",
  "app/26v5-baha-tactics.js":"a9752d3e71ec",
- "app/26v6-baha-tricity.js":"77a8af93a624",
+ "app/26v6-baha-tricity.js":"ada9d9b88955",
  "app/26v7-baha-diver-art.js":"9b43a4ef6faf",
  "app/26v7-baha-diver.js":"e4271a705c08",
  "app/26v8-baha-pawn-art.js":"fcaaf80413fd",
  "app/26v8-baha-pawn.js":"c94b4d4424a6",
+ "app/26v9-baha-maze-gl.js":"54c176c26c28",
+ "app/26v9b-baha-maze.js":"c3ae662a91b8",
  "app/26va-baha-life.js":"797df916fafc",
  "app/26vb-baha-hub.js":"869043532f72",
  "app/26vb2-baha-world.js":"997dbea0ac32",
@@ -71,6 +73,7 @@ const C='puzzlebox-v127';
  "app/26vc6-hub-mahjong.js":"1902b60592b0",
  "app/26vc7-hub-diver.js":"e253fbaa54a8",
  "app/26vc8-hub-pawn.js":"e6f9b694f439",
+ "app/26vc9-hub-maze.js":"4150ef9a36d3",
  "app/27-core.js":"aa149c0964bd",
  "app/28-core.js":"56bcebf97ff1",
  "app/28t-fx-bake.js":"2a7d6b84b0d6",

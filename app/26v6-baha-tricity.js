@@ -56,7 +56,7 @@ vec3 scn(vec2 p){float g=wood(vec2(p.x*.012+floor(p.y/58.)*2.3,p.y*.06));float j
 c*=mix(1.,.5,S(120.,330.,length(p-vec2(200.,H*.42))*.9));return c;}`;
 const DK='puzzlebox.tricity',load=()=>{try{return JSON.parse(localStorage.getItem(DK))||{}}catch(e){return{}}};
 const PRE=[[0,1,2,3,5,6,8,11,13,14,22,24],[0,5,7,13,14,8,16,20,25,22,27,29],[1,6,8,11,17,18,21,26,28,14,22,27],[0,5,14,23,13,8,12,19,22,24,26,27],[4,2,3,8,15,19,14,24,25,27,28,10]],PN=['均衡','人海','破壞','加倍','養大'];
-BK.TRI={K,CD,PN,HN,PEO,SCN,PRE};const g={id:'tricity',wing:'observatory',cat:'board',name:'三城暗牌',color:'#a878ff',desc:'雙方同時蓋牌，六回合搶三座城，贏兩座就獲勝，一局三分鐘。挑對手、贏新牌、自己組牌組，一路升段位。',
+BK.TRI={K,CD,PN,HN,PEO,SCN,PRE,art};const g={id:'tricity',wing:'observatory',cat:'board',name:'三城暗牌',color:'#a878ff',desc:'雙方同時蓋牌，六回合搶三座城，贏兩座就獲勝，一局三分鐘。挑對手、贏新牌、自己組牌組，一路升段位。',
 icon:'<rect x="10" y="18" width="26" height="38" rx="5" fill="#4a9aff" stroke="#22162e" stroke-width="2.500" transform="rotate(-10 23 37)"/><rect x="42" y="18" width="26" height="38" rx="5" fill="#e0503a" stroke="#22162e" stroke-width="2.500" transform="rotate(10 55 37)"/><rect x="26" y="14" width="28" height="42" rx="5" fill="#a878ff" stroke="#22162e" stroke-width="2.500"/><path d="M40 24l4 8 9 1-6 7 1 9-8-4-8 4 1-9-6-7 9-1z" fill="#ffe27a"/>',
 poster:h=>`<rect x="60" y="50" width="84" height="120" rx="12" fill="#a878ff" stroke="#22162e" stroke-width="4"/><path d="M102 76l12 24 26 4-18 20 4 26-24-12-24 12 4-26-18-20 26-4z" fill="#ffe27a"/>`,
 start(n,el,ui,ms={}){BK.arm&&BK.arm();const r=rng(n*419+7),all=K.map((_,i)=>i).filter(i=>K[i][6]<=n),own=ms.own||all,sv=load(),wild=lvU(n,.34,.02,0,90),adv=Math.round(lvU(n,0,3,120,480));
