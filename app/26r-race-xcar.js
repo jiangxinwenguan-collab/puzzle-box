@@ -47,6 +47,7 @@ function make(k,c,c2,up=0){const S=ST[k]||ST[0],B=mb(),G=mb(),BL='#14161c',GR='#
   return{b:B,g:G,H:S.H}}
 function wheel(c){const B=mb();B.mat(0).lathe(0,0,0,[],'#000000');B.at(M.R([0,0,1],-Math.PI/2));B.lathe(0,0,0,[[.235,-.13],[.3,-.135],[.33,-.11],[WR,-.07],[WR,.07],[.33,.11],[.3,.135],[.235,.13]],'#1b1c21',26);for(const y of[-.045,0,.045])B.lathe(0,y,0,[[WR+.001,-.006],[WR+.001,.006]],'#0c0c10',26);B.id();
   for(const s of[-1,1]){B.mat(7).torus(s*.115,0,0,.235,.02,'#e4e8f0','x',26,6);B.mat(0).cyl(s*.03,0,0,.225,.02,'#15161b','x',undefined,22);B.mat(7).cyl(s*.06,0,0,.17,.015,'#9aa0ac','x',undefined,20).cyl(s*.12,0,0,.05,.03,c,'x',undefined,12);for(let i=0;i<10;i++){const a=i/10*TAU+(i%2?.13:-.13);B.at(M.ch(M.T(s*.105,0,0),M.R([1,0,0],a)));B.box(0,.135,0,.028,.21,.032,'#c4cad6',1,.8);B.id()}}return B}
+/* 遠處和影子用的簡單輪子 */const wheelLo=()=>mb().mat(0).cyl(0,0,0,WR,.25,'#1b1c21','x',undefined,12).mat(7).cyl(.126,0,0,.22,.01,'#b8bec8','x',undefined,8).cyl(-.126,0,0,.22,.01,'#b8bec8','x',undefined,8);
 /* 坐在駕駛座上的車手：頭和肩膀高過車窗下緣 */
 const seat=(v,m,dm,H,o,lean=0,look=0)=>v.draw(dm,M.ch(m,M.T(.33,H-.88,-.28),M.S(.43),M.R([0,0,1],lean),M.R([0,1,0],look)),o);
 /* ---- 越野車：吉普、大腳皮卡、沙灘車、裝甲休旅（車頭朝 +x；原點在車身中心） ---- */
@@ -86,4 +87,4 @@ function truck(k,S,up=0){const Q=TK[k],B=mb(),G=mb(),c=S.c,c2=S.c2,BL='#15171d',
     if(k===1){[-1,1].forEach(s=>{B.mat(7).cyl(s*.68,h+1.05,-.84,.075,1.1,'#e0e4ec','y',undefined,12).mat(0).cyl(s*.68,h+1.605,-.84,.055,.01,'#0a0a0e','y',undefined,10);T([s*.7,h+.7,-.98],[s*.7,h+1.3,-.98],.05,c2);T([s*.7,h+1.3,-.98],[s*.72,h+.72,-1.7],.045,c2)});T([-.7,h+1.3,-.98],[.7,h+1.3,-.98],.05,c2);B.mat(0).cyl(0,h+.52,-1.35,.4,.24,'#1d1f26','y',undefined,20).mat(7).cyl(0,h+.65,-1.35,.2,.02,c2,'y',undefined,14)}}
   if(up>=1&&k!==2)B.mat(7).box(0,h-.06,F+.05,1.1,.3,.05,'#c8ced8',1,1,0,.12);if(up>=2)B.mat(7).box(0,h+Q.belt+(Q.cab?.02:.34),R+.12,Q.W*1.8,.04,.3,c2);
   B.at(M.id());G.at(M.id());return{b:B,g:G,dy:h+(k===4?.12:0)}}
-return{make,wheel,seat,grid,kf,truck,WR,WP,ST}})();
+return{make,wheel,wheelLo,seat,grid,kf,truck,WR,WP,ST}})();
