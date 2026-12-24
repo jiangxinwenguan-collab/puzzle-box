@@ -1,6 +1,6 @@
 /* ===== 彎道流星：比賽本體 ===== */
 (()=>{const {V,M,mb,rgb,lerp,sm,wrap,ENV,TAU,T2,pill,rbtn}=RK,{HW,WL,DS,KT,RV,PN,at,pos}=RC;
-const VM=33,CS=['#5ae0ff','#ffc83a','#ff6ad0'],CT=[.65,1.45,2.4],CB=[.55,1.1,1.8];/* 甩尾三段：顏色、要甩多久、加速幾秒 */
+const VM=33,CS=['#5ae0ff','#ffc83a','#ff6ad0'],CT=[.4,.95,1.6],CB=[.55,1.1,1.8];/* 甩尾三段：顏色、要甩多久（一般彎道約 1 秒）、加速幾秒 */
 const IT=[{n:'泡泡盾',c:'#6ad8ff',d:'擋一次攻擊'},{n:'黏黏果醬',c:'#c04ad8',d:'丟在後面讓人打滑'},{n:'追蹤彗星',c:'#ff7a3a',d:'追擊前一名'},{n:'牽引繩',c:'#6adc7a',d:'把自己拉向前一名'},{n:'三連氮氣',c:'#ffd35a',d:'連續三次加速'},{n:'流星護體',c:'#ff8ad8',d:'五秒無敵又加速'}];
 const itemArt=(c,k,x,y,r)=>{c.save();c.translate(x,y);c.scale(r/20,r/20);c.lineWidth=2;c.lineJoin=c.lineCap='round';c.strokeStyle='#1a1430';
   if(k===0){const g=c.createRadialGradient(-5,-6,1,0,0,15);g.addColorStop(0,'#fff');g.addColorStop(.5,'#9aeaff');g.addColorStop(1,'#3a9ad8');c.fillStyle=g;c.beginPath();c.arc(0,0,14,0,7);c.fill();c.stroke();c.strokeStyle='#ffffffcc';c.beginPath();c.arc(0,0,9,3.6,4.8);c.stroke()}
@@ -17,9 +17,9 @@ const drift={id:'drift',wing:'sandbox',cat:'act',name:'彎道流星',color:'#ff5
   const T=RC.track(n),N=T.N,th=T.th,env=ENV[th.e],LAPS=2,TOT=N*LAPS,r=rng(n*53+7),up=k=>PK('drift',k);let mesh=null,ph='pre',kt=clamp(RK.opt('drift','kt',0),0,5),pv=clamp(RK.opt('drift','pv',0),0,2),spin=0;
   const cleared=Math.max(n,RK.opt('drift','mx',0)),spec=()=>KT[kt];
   /* 理想秒數：依彎道估算，給獎牌用 */
-  let par=0;for(let i=0;i<N;i++){const k=Math.max(...[0,2,4].map(q=>Math.abs(T.K[(i+q)%N])));par+=DS/(VM*1.05*(1-Math.min(.2,k*3.2)))}par=par*LAPS+1.2;
+  let par=0;for(let i=0;i<N;i++){const k=Math.max(...[0,2,4].map(q=>Math.abs(T.K[(i+q)%N])));par+=DS/(VM*1.05*(1-Math.min(.2,k*3.2)))}par=(par*LAPS+1.2)*(n<2?1:lerp(.97,.92,Math.min(1,n/150)));
   const mk=(o)=>Object.assign({s:0,lap:0,lat:0,x:0,z:0,y:0,h:0,v:0,vy:0,air:0,da:0,dr:0,ch:0,lv:0,bt:0,bl:0,gas:0,rb:0,sl:0,slb:0,it:-1,ic:0,sh:0,sp:0,st:0,inv:0,sc:null,fin:0,ft:0,wob:0,wr:0,hop:0,tow:0,pad:-1,emo:0,prog:0,trip:0},o);
-  const me=mk({me:1,nm:'你',c:'#ff4a5a'}),sk0=clamp(.12+AE(n)*.0052,0,.82),rn=n<3?5:7;/* 對手技術 0~1：越後面越會過彎 */
+  const me=mk({me:1,nm:'你',c:'#ff4a5a'}),sk0=clamp(.14+AE(n)*.0072,0,.9),rn=n<3?5:7;/* 對手技術 0~1：越後面越會過彎 */
   const bots=RV.slice(0,rn).map((q,i)=>mk({nm:q.n,c:q.c,q,p:n<8?(i===0?3:0):q.p,sk:clamp(sk0+(i-(rn-1)/2)*-.055+(r()-.5)*.03,.02,.97),ln:(r()-.5)*7,off:0,th:r()*7,ut:0,mist:3+r()*6,mb:0}));
   const all=[me,...bots];let gridP=Math.min(all.length-1,n<3?2:5);{const o=bots.slice();o.splice(gridP,0,me);o.forEach((R,k)=>{const s=-4-k*2.6;R.s=s+N;R.lap=-1;R.lat=k%2?2.6:-2.6;place(R)})}
   function place(R){const p=pos(T,R.s,R.lat),a=at(T,R.s);R.x=p[0];R.y=p[1];R.z=p[2];R.h=a.h}
@@ -45,7 +45,7 @@ const drift={id:'drift',wing:'sandbox',cat:'act',name:'彎道流星',color:'#ff5
   /* ---- 玩家：世界座標的駕駛手感 ---- */
   function drive(R,dt){const S=spec(),q=at(T,R.s);let s0=clamp(st,-1,1);const spd=clamp(R.v/VM,0,1.4);
     let vm=VM*(1+(S.sp-3)*.014+up('spd')*.012);const off=!R.sc&&Math.abs(R.lat)>HW+.4&&R.air<=0;
-    if(R.st>0)vm*=1.22;if(R.bt>0)vm*=1.3;else if(R.rb>0)vm*=1.14;if(R.tow>0)vm*=1.24;if(R.slb>0)vm*=1.12;if(off&&R.st<=0&&R.bt<=0)vm*=.62;
+    if(R.st>0)vm*=1.22;if(R.bt>0)vm*=1.36;else if(R.rb>0)vm*=1.14;if(R.tow>0)vm*=1.24;if(R.slb>0)vm*=1.12;if(off&&R.st<=0&&R.bt<=0)vm*=.62;
     if(R.sp>0){R.sp-=dt;vm*=.35;s0*=.3;R.wob+=dt*13}else R.wob=0;
     const ac=R.v<vm?(R.bt>0||R.tow>0||R.st>0?46:R.v<VM*.5?19:12):-(off?34:R.v>vm*1.15?16:9);R.v+=clamp(vm-R.v,-Math.abs(ac)*dt,Math.abs(ac)*dt);
     /* 轉向：淺拖＝轉彎，深拖＝甩尾 */
@@ -81,7 +81,7 @@ const drift={id:'drift',wing:'sandbox',cat:'act',name:'彎道流星',color:'#ff5
   function bot(R,dt){const P=prog(R),mp=prog(me),fr=clamp(mp/TOT,0,1);
     /* 依跟玩家的距離微調技術，最後兩成路程就不再調 */
     const w=1-sm(.72,.88,fr),gap=(P-mp)*DS,ti=bots.indexOf(R),want=[38,16,4,-6,-20,-40,-60][ti]*(1-fr*.6);R.off+=((clamp((want-gap)/90,-1,1)*.3)*w-R.off)*Math.min(1,dt*1.5);
-    const sk=clamp(R.sk+R.off,0,1.05);const a1=at(T,R.s+3),a2=at(T,R.s+9),kk=Math.max(Math.abs(a1.k),Math.abs(a2.k)*.9);let vm=VM*(.915+.115*sk)*(1-Math.min(.24,kk*4.6)*(1-.62*sk));
+    const sk=clamp(R.sk+R.off,0,1.05);const a1=at(T,R.s+3),a2=at(T,R.s+9),kk=Math.max(Math.abs(a1.k),Math.abs(a2.k)*.9);let vm=VM*(.925+.145*sk)*(1-Math.min(.24,kk*4.6)*(1-.62*sk));
     if(R.fin)vm*=.6;const cr=Math.abs(a1.k)>.02&&R.v>18;if(cr){if(!R.dr){R.dr=-Math.sign(a1.k);R.ch=0}R.ch+=dt*(R.p===3?1.25:.85)*(.6+.5*sk);R.lv=R.ch>CT[2]?3:R.ch>CT[1]?2:R.ch>CT[0]?1:0;if(R.air<=0&&!R.sc&&R.p===3)lay(R)}else if(R.dr){if(R.lv){R.bt=Math.max(R.bt,CB[R.lv-1]*.55);R.bl=R.lv-1}R.dr=0;R.ch=0;R.lv=0}
     if(R.bt>0)vm*=1.13;if(R.rb>0)vm*=1.06;if(R.st>0)vm*=1.18;if(R.tow>0){vm*=1.16;R.tow-=dt}if(R.sp>0){R.sp-=dt;vm*=.35;R.wob+=dt*13}else R.wob=0;if(R.wr>0)vm*=.93;
     R.mist-=dt;if(R.mist<0){R.mist=5+r()*9;if(r()>sk+.1)R.mb=.8}if(R.mb>0){R.mb-=dt;vm*=.8}
@@ -182,7 +182,7 @@ const drift={id:'drift',wing:'sandbox',cat:'act',name:'彎道流星',color:'#ff5
     /* 地面貼花：流星軌、胎痕、車底影 */
     const i0=Math.floor(me.s);for(let d=-8;d<62;d++){const i=((i0+d)%N+N)%N;for(let c=0;c<10;c++){const w=RL[i*10+c];if(w<-9)continue;const old=t-w>5,o=RO[i*10+c],l=-HW+.7+c*1.4,a=pos(T,i,l-.42,.05),b=pos(T,i,l+.42,.05),e=pos(T,i+1,l+.42,.05),f=pos(T,i+1,l-.42,.05),pl=.55+.35*Math.sin(A.t*7-i*.5);v.q4(a,b,e,f,2,old?(o===1?'#5ae0ff':'#ffb84a'):'#ffffff',old?.34*pl+.12:.1,1);if(old){const m=pos(T,i+.5,l,.35+.2*Math.sin(A.t*4+i));if(i%3===0&&d<30)v.dot(m,.16,4,o===1?'#c8f4ff':'#ffe8b0',.8*pl,1)}}}
     skid.forEach(([a,b,k])=>{const al=.42*(1-(A.t-k)/7);if(al<=0)return;const d=V.nrm(V.sub(b,a)),s=[d[2]*.16,0,-d[0]*.16];v.q4([a[0]-s[0],a[1]-.09,a[2]-s[2]],[a[0]+s[0],a[1]-.09,a[2]+s[2]],[b[0]+s[0],b[1]-.09,b[2]+s[2]],[b[0]-s[0],b[1]-.09,b[2]-s[2]],2,'#14141c',al,0)});
-    for(const R of all){v.flat(R.x,(R.sc?R.y:at(T,R.s).y)+.05,R.z,1.25,1.75,R.h+R.da,0,'#000010',.55,0);if(R.sh){v.dot([R.x,R.y+1,R.z],1.7,3,'#9aeaff',.26,1);v.dot([R.x,R.y+1,R.z],1.7,0,'#5ac8ff',.16,1)}if(R.st>0)v.dot([R.x,R.y+1,R.z],2.8,0,['#ff8ad8','#ffd35a','#6ad8ff'][Math.floor(A.t*8)%3],.5,1);if(R.lv&&R.dr)[-1,1].forEach(s=>v.dot(side(R,s),.55+R.lv*.12+Math.random()*.15,0,CS[R.lv-1],.75,1));if(R.tow>0&&R.tg)v.line([R.x,R.y+.7,R.z],[R.tg.x,R.tg.y+.7,R.tg.z],.12,'#8affa0',.9,1);
+    for(const R of all){v.flat(R.x,(R.sc?R.y:at(T,R.s).y)+.05,R.z,1.25,1.75,R.h+R.da,0,'#000010',.55,0);if(R.sh){v.dot([R.x,R.y+1,R.z],1.7,3,'#9aeaff',.17,1);v.dot([R.x,R.y+1,R.z],1.7,0,'#5ac8ff',.09,1)}if(R.st>0)v.dot([R.x,R.y+1,R.z],2.8,0,['#ff8ad8','#ffd35a','#6ad8ff'][Math.floor(A.t*8)%3],.5,1);if(R.lv&&R.dr)[-1,1].forEach(s=>v.dot(side(R,s),.55+R.lv*.12+Math.random()*.15,0,CS[R.lv-1],.75,1));if(R.tow>0&&R.tg)v.line([R.x,R.y+.7,R.z],[R.tg.x,R.tg.y+.7,R.tg.z],.12,'#8affa0',.9,1);
       if(R.sp>0)for(let i=0;i<3;i++){const a=A.t*7+i*2.1;v.dot([R.x+Math.cos(a)*.8,R.y+2.5,R.z+Math.sin(a)*.8],.22,4,'#ffe07a',1,1)}}
     mis.forEach(m=>{const s=((m.p%N)+N)%N,p=pos(T,s,m.l,1);v.dot(p,1.1,0,'#ff7a2a',.8,1);v.dot(p,.5,0,'#fff0c0',1,1);v.dot(p,.9,4,'#ffd880',1,1);A.v.spawn({p,v:[0,.4,0],c:Math.random()<.5?'#ff7a2a':'#ffd35a',s:.45,gr:-.8,l:.4,add:1})});
     v.drawP();v.flush();(v.late||[]).forEach(([m,k])=>v.draw(mesh.box,m,{a:.5,glow:.25,tint:[[1,.8,1.2],[.8,1.1,1.2],[1.2,1.1,.7],[.9,1.2,.9]][k]}));if(v.gh)v.draw(me.m,v.gh,{a:.32,glow:.5,tint:[.8,1.2,1.6]});v.late=[]}
@@ -216,8 +216,8 @@ const drift={id:'drift',wing:'sandbox',cat:'act',name:'彎道流星',color:'#ff5
     if(fg&&fg.ox!==undefined){const y=clamp(fg.y,H*.6,H-40),x=clamp(fg.ox,80,320);c.save();c.globalAlpha=.55;c.lineWidth=14;c.lineCap='round';c.strokeStyle='#0a1222';c.beginPath();c.moveTo(x-70,y);c.lineTo(x+70,y);c.stroke();c.lineWidth=8;c.strokeStyle='#ffffff50';c.stroke();[-1,1].forEach(s=>{c.strokeStyle=me.dr===s?CS[Math.max(0,me.lv-1)]:'#ffc83a90';c.beginPath();c.moveTo(x+s*50,y);c.lineTo(x+s*70,y);c.stroke()});c.globalAlpha=.9;c.fillStyle=me.dr?CS[Math.max(0,me.lv-1)]:'#ffffff';c.beginPath();c.arc(x+st*70,y,14,0,7);c.fill();c.restore()}
     const b=btnR();rbtn(c,...b.gas,me.gas>=1?'#ff5ab0':'#5a6480',me.gas>=1,me.gas>=1?1:me.gas,(c,x,y,r)=>{itemArt(c,4,x,y-3,r*.62);if(me.gas>=1)T2(c,'×'+Math.floor(me.gas),x+r*.62,y+r*.62,15)});rbtn(c,...b.it,me.it>=0?IT[me.it].c:'#3a4664',me.it>=0,undefined,(c,x,y,r)=>{if(me.ic>0&&me.nx!=null)itemArt(c,Math.floor(A.t*14)%6,x,y,r*.7);else if(me.it>=0)itemArt(c,me.it,x,y,r*.74);else T2(c,'道具',x,y,13,'#c0cce0',null)});
     /* 時速 */pill(c,14,H-60,88,40,'#0a1222b0');T2(c,String(Math.round(me.v*5.4)),52,H-39,23,me.bt>0?CS[me.bl]:'#ffffff',null);T2(c,'km',88,H-36,11,'#a8b8d0',null);
-    msgs.forEach((m,i)=>{const u=clamp((1.4-m.t)*7,0,1);c.save();c.globalAlpha=clamp(m.t*3,0,1);c.translate(200,H*.24+i*32);c.scale(.6+.4*u+Math.sin(u*Math.PI)*.2,.6+.4*u+Math.sin(u*Math.PI)*.2);T2(c,m.s,0,0,m.z,m.c);c.restore()});
-    if(n<3&&t<14&&!topB){const y=H*.78;T2(c,cntD?'放開手指就會噴射！':'手指往旁邊拖深一點，就會甩尾',200,H*.6,17,'#ffe9b0')}}
+    msgs.forEach((m,i)=>{const u=clamp((1.4-m.t)*7,0,1);c.save();c.globalAlpha=clamp(m.t*3,0,1);c.translate(200,Math.max(H*.24,222)+i*32);c.scale(.6+.4*u+Math.sin(u*Math.PI)*.2,.6+.4*u+Math.sin(u*Math.PI)*.2);T2(c,m.s,0,0,m.z,m.c);c.restore()});
+    if(n<3&&t<14&&!topB){const y=H*.78;T2(c,cntD?'放開手指就會噴射！':'手指往旁邊拖深一點，就會甩尾',200,H*.72,17,'#ffe9b0')}}
   /* ---- 自動試玩：會看路甩尾，skill 0~1 ---- */
   const auto=(q=.7)=>{if(ph!=='run'||me.fin){st=0;return}const L=me.sc?null:at(T,me.s+5+me.v*.1),tl=clamp(-(L?L.k:0)*120,-4,4),p=me.sc?T.cq(Math.min(1,me.sc.u+14/T.cut.d),0):pos(T,me.s+5.5+me.v*.12,tl),want=Math.atan2(p[0]-me.x,p[2]-me.z),e=-wrap(want-me.h);let tgt=clamp(e*3.4,-1,1);const kf=me.sc?0:Math.max(...[4,8,12].map(d=>Math.abs(at(T,me.s+d).k)));
     const a8=me.sc?{k:0}:at(T,me.s+5);
@@ -227,7 +227,7 @@ const drift={id:'drift',wing:'sandbox',cat:'act',name:'彎道流星',color:'#ff5
   return{destroy(){removeEventListener('keydown',kd);removeEventListener('keyup',kd);A.stop()},gift(){if(ph!=='run'||me.fin)return'';me.gas=Math.min(2,me.gas+1);return'氮氣加滿一格'},giftAt:[14,24],_every:.05,
     _bot(){if(ph==='pre')start();auto(.7)},_A:A,
     /* 無畫面快轉整場，回傳名次與時間 */
-    _sim(q=.7,o={}){if(ph==='pre'){ph='run';me.sh=0}else ph='run';const nv=A.v;A.v=null;let k=0;while(!me.fin&&k<60*220){auto(q);sim(1/60);A.t+=1/60;runQ();k++}A.v=nv;return{rank:me.fin,t:+me.ft.toFixed(1),par:+par.toFixed(1),hit:hitN,dr:cntD,ch:maxC,LV,rail:me.rn||0,cut:me.cutN||0,L:T.L,bots:bots.map(b=>b.fin?+b.ft.toFixed(1):0)}},_G:()=>({T,me,bots,all,get ph(){return ph},start,set st(x){st=x},sim,release,get t(){return t},auto,use,set cutOpen(x){cutOpen=x},mis,jams,spec})}}};
+    _sim(q=.7,o={}){if(ph==='pre'){ph='run';me.sh=0}else ph='run';const nv=A.v;A.v=null;let k=0;while(!me.fin&&k<60*220){auto(q);sim(1/60);A.t+=1/60;runQ();k++}A.v=nv;return{rank:me.fin,t:+me.ft.toFixed(1),par:+par.toFixed(1),hit:hitN,dr:cntD,ch:maxC,LV,rail:me.rn||0,cut:me.cutN||0,L:T.L,gap:bots.map(b=>Math.round(prog(me)-prog(b))).sort((a,b)=>a-b).slice(0,4)}},_G:()=>({T,me,bots,all,get ph(){return ph},start,set st(x){st=x},sim,release,get t(){return t},auto,use,set cutOpen(x){cutOpen=x},mis,jams,spec})}}};
 GROW.DEF.drift=[['引擎系','#ff5a7a',[['spd','高轉引擎','極速提高，車尾會變'],['grip','賽道輪胎','過彎更靈活']]],['集氣系','#5ae0ff',[['gas','雙渦輪','甩尾集氣更快、噴更久'],['rail','星軌輪框','踩流星軌加速更久']]]];
 XK.add(drift,'night',161,[['d','車子會自己往前開，手指左右拖曳就能轉彎'],['h','拖深一點會甩尾，火花藍、金、粉三段，放開手指就噴射'],['g','甩過的路會留下流星軌，下一圈踩上去會加速'],['s','右下角放氮氣和道具；後方有彗星時，甩尾可以閃開'],['w','第二圈會打開捷徑或出現落石、積水。跑進前三名過關']]);
 })();
