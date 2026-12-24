@@ -900,7 +900,8 @@ new MutationObserver(rafOnce(()=>{const l=document.getElementById('mlbl');if(!l)
 
 /* 華服檔案抓好了：之前先用一般衣服頂著的圖全部重畫 */
 setTimeout(()=>{if(!cosOn())return;AV3_.costume.on(()=>{SPC.clear();SMC.clear();HEADC.clear();PVC.clear();if(HUBA){HUBA.off=1;HUBA=null}if($('avov').classList.contains('on'))drawPv();refresh();document.querySelectorAll('#mlbl .avh2').forEach(x=>x.remove())});AV3_.costume.need(wearable(mine()).cs)},0);
-window.AV={open,shot,close,close,mine:()=>wearable(mine()),save,rand,fig,head,headURL,headDraw,sprite,SLOTS,lockOf,norm,_build:build,_B:()=>B};
+window.AV={open,shot,close,close,mine:()=>wearable(mine()),save,rand,fig,head,headURL,headDraw,sprite,/* 任意姿勢物件（AV3_.motion 給的）＋角度直接畫一張，fit 用同一個動作的鏡頭 */
+  poseShot(a,P,ang,mo){a=norm(a);const T=lookT(a);return on3()?AV3.sprite(a,P,0,ang,0,T,AV3.fit(a,T,mo||'walk','full')):null},SLOTS,lockOf,norm,_build:build,_B:()=>B};
 })();
 /*AVA_END*/
 
