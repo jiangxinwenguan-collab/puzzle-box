@@ -1,7 +1,7 @@
 const C='puzzlebox-v122';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"154a133c8977",
+/*FILES*/const FILES={"index.html":"97d5e8db551f",
  "net.js":"7835b76a26e1",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
@@ -97,7 +97,7 @@ const C='puzzlebox-v122';
  "app/28za9-costume-dyes.js":"211272002e51",
  "app/28zb-costume-list.js":"e69501b38a68",
  "app/28zc-fx-ui.js":"04deac51e715",
- "app/29-core.js":"748fba89a319",
+ "app/29-core.js":"ed2c7863a96a",
  "app/29x-avatar-art.js":"94a7e782a9ab",
  "app/29y-avatar-hair.js":"7f003a26ff32",
  "app/29z-avatar-body.js":"cb82765bbbd0",

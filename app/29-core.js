@@ -757,6 +757,8 @@ function live(dt){const a=norm(VED()),T=lookT(a),M=AV3_.motion,cv=$('avcv');let 
   AV3.render(a,T,{pose:P,ang:ANG,view:'pv',w:576,h:768,fit:MV.fit,ss:MV.ss,into:cv})}
 /* 手機跟不上時自動把解析度降一點，寧可順 */
 function pace(raw){if(THQ.length||raw>200)return;MV.ema+=(raw-MV.ema)*.06;if(++MV.n>50&&MV.ema>23&&MV.ss>1){MV.ss=Math.max(1,MV.ss-.25);MV.n=0;MV.ema=16}}
+/* 很慢的機器（一格超過 0.12 秒、連續 4 格）：畫一格就空出一段時間，按鈕才按得動；變快就恢復每格都畫 */
+function slow(raw){if(!MV.drew)return;MV.drew=0;if(THQ.length)return;if(raw>120){MV.sl=Math.min(8,(MV.sl||0)+1)}else MV.sl=Math.max(0,(MV.sl||0)-1);MV.wait=MV.sl>=4?Math.min(900,Math.max(MV.wait||0,raw*1.5)):MV.sl?MV.wait||0:0}
 const PVC=new Map();
 /* 用手捏：圓點貼在部位上，按住圓點拖就改那個部位；沒按到圓點就是轉身 */
 let DOT=[];const TN={};for(const c in TUNE)for(const g of TUNE[c])for(const q of g[1])TN[q[0]]=q;
@@ -765,7 +767,7 @@ function dots(){const bx=$('avdots');DOT=pinOn()?ank(CAT):[];const w=bx.offsetWi
 function tip(){const t=$('avtip'),d=DOT.find(q=>q.id===GRAB.id)||GRAB.d,w=$('avdots').offsetWidth;t.hidden=false;t.textContent=GRAB.mv&&GRAB.d.ax.length<2?`${GRAB.id} ${ED[GRAB.d.ax[0][0]]}`:GRAB.id+(GRAB.mv?'　'+GRAB.d.ax.filter(([k])=>GRAB.d.ax.length<2||ED[k]!==GRAB.v[k]).map(([k])=>`${TN[k][1]} ${ED[k]}`).join('・'):'');const hw=t.offsetWidth/2+6;t.style.left=Math.max(hw,Math.min(w-hw,d.x))+'px';t.style.top=Math.max(34,d.y-18)+'px'}
 /* 手拖的時候，下面的拉桿一起動 */
 function syncT(k){const e=$('avbody').querySelector(`[data-s="${k}"]`),b=$('avbody').querySelector(`[data-r="${k}"]`);if(e)e.value=ED[k];if(b)b.disabled=ED[k]===dfl(k)}
-function loopPv(){if(!$('avov').classList.contains('on'))return;{const id=near()?0:VED().cs,f=$('avfx'),on=!!(id&&CO.L[id].fx&&cosOn());f.hidden=!on;if(on){const q=f.getContext('2d');q.clearRect(0,0,288,384);window.COSFX(q,144,372,325,id,performance.now()/1000)}}if(!near()&&on3()){const n=performance.now(),raw=n-(loopPv.t||n);loopPv.t=n;pace(raw);live(Math.min(50,raw))}else if(!near()&&(POSE==='walk'||POSE==='act'||POSE==='wave')){const f=((performance.now()/(POSE==='act'?420:220))|0)%2;if(f!==loopPv.f){loopPv.f=f;drawPv()}}ptm=requestAnimationFrame(loopPv)}
+function loopPv(){if(!$('avov').classList.contains('on'))return;{const id=near()?0:VED().cs,f=$('avfx'),on=!!(id&&CO.L[id].fx&&cosOn());f.hidden=!on;if(on){const q=f.getContext('2d');q.clearRect(0,0,288,384);window.COSFX(q,144,372,325,id,performance.now()/1000)}}if(!near()&&on3()){const n=performance.now(),raw=n-(loopPv.t||n);loopPv.t=n;pace(raw);slow(raw);if(!MV.wait)live(Math.min(50,raw));else if(n-MV.last>=MV.wait)live(Math.min(300,n-(MV.lt||n)));if(MV.last>=n){MV.lt=n;MV.drew=1}}else if(!near()&&(POSE==='walk'||POSE==='act'||POSE==='wave')){const f=((performance.now()/(POSE==='act'?420:220))|0)%2;if(f!==loopPv.f){loopPv.f=f;drawPv()}}ptm=requestAnimationFrame(loopPv)}
 function nm(){let s={};try{s=JSON.parse(localStorage.getItem('puzzlebox.net'))||{}}catch(e){}return String(s.nm||'').replace(/[\u0000-\u001f<>]/g,'').slice(0,8)}
 function crop(kind,v,k){/* 縮圖：依部位裁頭部或全身 */
   const a=k==='_st'?Object.assign({},ED,AV3.PRE[v].a,Object.fromEntries(FTK.map(q=>[q,50])),{ht:0,gl:0}):Object.assign({},ED,{[k]:v},k==='bd'?bdp(v):{});if(k!=='cs'&&k!=='po')a.cs=0;if(['hf','hb','hs','hc','h2'].includes(k))a.ht=0;if(['ey','br','ns','mo','mk','bl','fh','ec','bc','lp','fc'].includes(k)&&[12,29,31,33].includes(a.ht))a.ht=0;
