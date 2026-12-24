@@ -14,11 +14,11 @@ const MON={
  icegolem:{n:'冰晶偶',r:.8,sp:1.8,mv:[{t:'circ',R:3,w:1.15,d:1.5},{t:'rain',R:1.6,c:3,w:1.15,d:1}],rg:4,hp:1.8},
  gold:{n:'金光史萊姆',r:.55,sp:5.2,mv:[],flee:1,hp:.9,k:'slime'}};
 const BOSS=[
- {k:'slimeK',n:'史萊姆王 咕嚕',s:2.5,r:1.7,lv:3,mv:[[{t:'leap',R:3.6,w:1.25,d:1.2},{t:'circ',R:4.6,w:1.3,d:1}],[{t:'rain',R:1.8,c:5,w:1.2,d:.9},{t:'call',m:'slime',c:3,w:.9}],[{t:'leap',R:3.6,w:1.0,d:1.2,x:3}]],say:'草原變成灰色的，都是因為霧太好吃了！'},
- {k:'deerK',n:'苔冠巨鹿',s:2.1,r:1.6,lv:8,mv:[[{t:'line',L:15,W:1.7,w:.9,d:1.3},{t:'cone',R:6.2,a:.7,w:.95,d:1.1}],[{t:'rain',R:1.9,c:6,w:1.2,d:.9}],[{t:'fan',L:14,W:.8,c:5,w:1.05,d:1}]],say:'森林忘了自己的綠色，只剩牠還守著。'},
- {k:'whale',n:'霧鯨 朝暮',s:1.15,r:2.4,lv:20,fly:1,mv:[[{t:'circ',R:5.6,w:1.45,d:1.3},{t:'shot',L:20,W:1.5,w:1.0,d:1.2}],[{t:'rain',R:2.1,c:8,w:1.25,d:1},{t:'ring',R:7,W:2.8,w:1.3,d:1.1}],[{t:'fan',L:18,W:1,c:7,w:1.1,d:1.1},{t:'leap',R:4.6,w:1.1,d:1.3,x:2}]],say:'五座燈塔都亮了，天上的大影子慢慢降下來。'},
- {k:'golemK',n:'赤岩將軍',s:2.2,r:1.8,lv:13,mv:[[{t:'circ',R:5,w:1.3,d:1.3},{t:'fan',L:13,W:1.0,c:3,w:.95,d:1.1}],[{t:'rain',R:2,c:7,w:1.2,d:1}],[{t:'ring',R:6.4,W:2.6,w:1.25,d:1.2},{t:'circ',R:5,w:1.0,d:1.3,x:2}]],say:'峽谷的風停了，牠的腳步聲卻越來越大。'},
- {k:'wolfK',n:'霜冠狼王',s:2.1,r:1.5,lv:17,mv:[[{t:'line',L:14,W:1.5,w:.72,d:1.1,x:2},{t:'cone',R:6,a:.62,w:.8,d:1.1}],[{t:'rain',R:1.9,c:6,w:1.1,d:1},{t:'call',m:'wolf',c:2,w:.9}],[{t:'fan',L:15,W:.9,c:5,w:.95,d:1.1},{t:'line',L:14,W:1.5,w:.6,d:1.1,x:3}]],say:'雪地上只有一排腳印，走到你面前停住了。'}];
+ {k:'slimeK',n:'史萊姆王 咕嚕',s:2.5,r:1.7,lv:4,mv:[[{t:'leap',R:3.6,w:1.25,d:1.2},{t:'circ',R:4.6,w:1.3,d:1}],[{t:'rain',R:1.8,c:5,w:1.2,d:.9},{t:'call',m:'slime',c:3,w:.9}],[{t:'leap',R:3.6,w:1.0,d:1.2,x:3}]],say:'草原變成灰色的，都是因為霧太好吃了！'},
+ {k:'deerK',n:'苔冠巨鹿',s:2.1,r:1.6,lv:10,mv:[[{t:'line',L:15,W:1.7,w:.9,d:1.3},{t:'cone',R:6.2,a:.7,w:.95,d:1.1}],[{t:'rain',R:1.9,c:6,w:1.2,d:.9}],[{t:'fan',L:14,W:.8,c:5,w:1.05,d:1}]],say:'森林忘了自己的綠色，只剩牠還守著。'},
+ {k:'whale',n:'霧鯨 朝暮',s:1.15,r:2.4,lv:29,fly:1,mv:[[{t:'circ',R:5.6,w:1.45,d:1.3},{t:'shot',L:20,W:1.5,w:1.0,d:1.2}],[{t:'rain',R:2.1,c:8,w:1.25,d:1},{t:'ring',R:7,W:2.8,w:1.3,d:1.1}],[{t:'fan',L:18,W:1,c:7,w:1.1,d:1.1},{t:'leap',R:4.6,w:1.1,d:1.3,x:2}]],say:'五座燈塔都亮了，天上的大影子慢慢降下來。'},
+ {k:'golemK',n:'赤岩將軍',s:2.2,r:1.8,lv:21,mv:[[{t:'circ',R:5,w:1.3,d:1.3},{t:'fan',L:13,W:1.0,c:3,w:.95,d:1.1}],[{t:'rain',R:2,c:7,w:1.2,d:1}],[{t:'ring',R:6.4,W:2.6,w:1.25,d:1.2},{t:'circ',R:5,w:1.0,d:1.3,x:2}]],say:'峽谷的風停了，牠的腳步聲卻越來越大。'},
+ {k:'wolfK',n:'霜冠狼王',s:2.1,r:1.5,lv:27,mv:[[{t:'line',L:14,W:1.5,w:.72,d:1.1,x:2},{t:'cone',R:6,a:.62,w:.8,d:1.1}],[{t:'rain',R:1.9,c:6,w:1.1,d:1},{t:'call',m:'wolf',c:2,w:.9}],[{t:'fan',L:15,W:.9,c:5,w:.95,d:1.1},{t:'line',L:14,W:1.5,w:.6,d:1.1,x:3}]],say:'雪地上只有一排腳印，走到你面前停住了。'}];
 /* 靈獸：role 0 補血 1 遠攻 2 拉怪 3 撲咬 4 冰凍 5 星雨 */
 const PET={sheep:{n:'芽角羊',r1:'櫻霞芽角羊',rg:0,role:0,d:'每 8 秒幫你補血',c:'#a8cf6a'},moth:{n:'燈籠蛾',r1:'月藍燈籠蛾',rg:1,role:1,d:'從遠處射出光彈',c:'#ffb45c'},frog:{n:'荷葉蛙',r1:'蜜桃荷葉蛙',rg:2,role:2,d:'把敵人拉到一起再壓下去',c:'#72bc58'},fox:{n:'燭尾狐',r1:'夜紫燭尾狐',rg:3,role:3,d:'撲咬並點燃敵人',c:'#f08040'},owl:{n:'雪團梟',r1:'暖陽雪團梟',rg:4,role:4,d:'拍翅膀讓敵人變慢',c:'#a8c8f0'},deer:{n:'星角鹿',r1:'銀河星角鹿',rg:-1,role:5,d:'召來星雨，也補一點血',c:'#ffe6a4'}};
 const SLOT=['武器','衣甲','鞋子','護符'],RAR=['普通','精良','稀有','傳說','套裝'],RC=['#c8d2e0','#7fd88a','#6ab8ff','#ffb84a','#5ff0c8'],RM=[1,1.28,1.62,2.05,2.05];
@@ -41,12 +41,12 @@ const star=k=>{const n=S.kill[k]|0;return n>=300?4:n>=120?3:n>=40?2:n>=10?1:0},S
 const stars=()=>Object.keys(MON).reduce((a,k)=>a+star(k),0)+S.boss.reduce((a,n)=>a+(n>=10?3:n>=3?2:n?1:0),0);
 const g=i=>S.gear[i]?S.gear[i].v:0,aff=k=>S.gear.some(q=>q&&q.a===k),tl=(i,n)=>S.tal[i]>=n;
 const stat=()=>{const L=S.lv,st=stars(),f=i=>1+S.up[i]*.06,s={},q=MX.sum();s.x=q;s.atk=(1+q.atk/100)*(12+L*2.3+g(0))*f(0)*(1+Math.min(8,S.tal[0])*.05)*(1+st*.01);s.hp=(1+q.hp/100)*(110+L*17+g(1))*f(1)*(1+Math.min(8,S.tal[2])*.06)*(1+st*.01);s.def=(g(2))*f(2);s.sp=(g(3))*f(3);const bf=S.buff&&S.buff.t>0?S.buff.k:'';if(bf==='atk')s.atk*=1.15;s.crit=.08+(aff('crit')?.12:0)+(bf==='run'?.06:0)+q.crit/100;s.cd=(tl(0,8)?2.2:1.8)+q.cdm/100;s.run=6.1*(1+Math.min(8,S.tal[1])*.04)*(bf==='run'?1.12:1)*(1+q.run/100);s.sk=1+s.sp*.006+(tl(2,4)?.2:0)+q.skd/100;s.cdr=(aff('cd')?.85:1)*(1-Math.min(40,q.cdr)/100);s.dr=1-Math.min(45,q.dr)/100;s.el=S.gear[0]&&S.gear[0].e;s.pow=Math.round(s.atk*5*(1+(s.crit-.08)*.7+q.cdm*.0008+q.skd*.002)+s.hp*.6+s.def*4+s.sp*3+S.team.reduce((a,i)=>a+(S.pets[i]?S.pets[i].lv*9+S.pets[i].r*30:0),0));return s};
-const mhp=L=>58*(1+.34*(L-1)+.05*(L-1)*(L-1)),matk=L=>16*(1+.32*(L-1)+.02*(L-1)*(L-1)),need=L=>Math.round(36*Math.pow(L,1.72)),mxp=L=>9+4*L,mgold=L=>5+2.2*L;
+const mhp=L=>58*(1+.34*(L-1)+.05*(L-1)*(L-1)),matk=L=>16*(1+.36*(L-1)+.07*(L-1)*(L-1)),need=L=>Math.round(36*Math.pow(L,1.72)),mxp=L=>9+4*L,mgold=L=>5+2.2*L;
 const val=(s,r,l,k=1)=>Math.round([4+l*1.9,20+l*11,3+l*1.4,3+l*1.3][s]*RM[r]*k);
 /* 掉一件裝備。稀有度機率寫在背包畫面上；越久沒掉稀有品，機率越高，60 件必出 */
 const ODD=[.60,.29,.095,.015];const roll=(l,rg,boost=0,s)=>{if(S.buff&&S.buff.t>0&&S.buff.k==='luck')boost+=.5;if(s===undefined){s=Math.random()*4|0;/* 比較常掉最弱的那個部位 */if(Math.random()<.35){let b=0,w=1e9;for(let i=0;i<4;i++){const z=S.gear[i]?S.gear[i].v/val(i,0,10):0;if(z<w){w=z;b=i}}s=b}}boost+=MX.sum().luck/100;let u=Math.random();S.pity++;const p3=ODD[3]*(1+boost*3)+Math.max(0,S.pity-30)*.01,p2=ODD[2]*(1+boost*2)+Math.max(0,S.pity-15)*.006,p1=ODD[1]*(1+boost);let r=S.pity>=60||u<p3?3:u<p3+p2?2:u<p3+p2+p1?1:0;if(boost>=2&&r<1)r=1;if(r>=2)S.pity=0;const it={s,r,l,v:val(s,r,l,.94+Math.random()*.12),n:PRE[rg][Math.random()*4|0]+SUF[s][Math.random()*3|0]};if(r>=2)it.a=AFF[Math.random()*AFF.length|0].k;return MX.fill(it)};
 const scrap=it=>({g:Math.round((6+it.l*3)*RM[it.r]),o:[1,2,5,14,16][it.r]});
-const upc=i=>({g:Math.round(40*Math.pow(1.21,S.up[i])*(1+S.up[i]*.35)),o:2+Math.floor(S.up[i]*.9)});
+const upc=i=>({g:Math.round(40*Math.pow(1.21,S.up[i])*(1+S.up[i]*.35)),o:2+Math.floor(S.up[i]*.9+S.up[i]*S.up[i]*.12)});
 /* 自動或離線時，哪個地區打得贏又最划算 */
 /* 主線走完後，舊地方的魔物也會跟著變強 */const wl=l=>S.q>=Q.length-1?Math.max(l,S.lv-3+Math.floor(l/6)):l;
 const farm=()=>{const p=stat().pow;let b=0;for(let i=1;i<5;i++)if(S.tow[i]&&p>=RG[i].rec*.92)b=RG[i].rec>RG[b].rec?i:b;return b};

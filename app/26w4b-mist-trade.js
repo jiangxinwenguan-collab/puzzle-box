@@ -44,7 +44,7 @@ const cook=f=>{if(!can(f.m))return false;use(f.m);const s=S();if(f.k==='snack')s
 const gearM=(rg)=>[[of(rg,1),4],[of(rg,2),4],[of(rg,0),2]],gearG=rg=>120+RG[rg].lv*45,tier=()=>{let b=0;S().tow.forEach((q,i)=>{if(q&&RG[i].lv>RG[b].lv)b=i});return b};
 const forge=(rg,s)=>{const m=gearM(rg),g=gearG(rg);if(!can(m)||S().gold<g)return null;use(m);S().gold-=g;const it=MD.roll(Math.max(RG[rg].lv+2,Math.min(S().lv,RG[rg].lv+4)),rg,2,s);S().made++;return it};
 /* 珍品櫃：只收霧珀 */
-const RARE=[{k:'gear',n:'指定部位的稀有裝備',a:12,r:1},{k:'snack',n:'靈獸點心 三份',a:4,r:0},{k:'ore',n:'晶石 二十顆',a:5,r:0},{k:'deer',n:'星角鹿的線索',a:10,r:2,d:'下一次遇到的靈獸一定是星角鹿'}];
+const RARE=[{k:'gear',n:'指定部位的稀有裝備',a:12,r:1},{k:'snack',n:'靈獸點心 三份',a:4,r:0},{k:'ore',n:'晶石 二十顆',a:5,r:0},{k:'bm',n:'王的素材 兩個',a:14,r:2,d:'從已經打敗過的王裡隨機一種'},{k:'deer',n:'星角鹿的線索',a:10,r:2,d:'下一次遇到的靈獸一定是星角鹿'}];
 /* ---------- 見聞錄：世界觀一點一點讀到 ---------- */
 const st=()=>S(),LORE=[
  [()=>1,'曦嶼','島上有五座晨燈塔。老人說，燈亮著，顏色就在。'],
