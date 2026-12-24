@@ -1,7 +1,7 @@
 const C='puzzlebox-v127';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"3c5e02fc0e4d",
+/*FILES*/const FILES={"index.html":"0e8396c85c0c",
  "net.js":"7835b76a26e1",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
@@ -64,7 +64,7 @@ const C='puzzlebox-v127';
  "app/26v9b-baha-maze.js":"da990e245948",
  "app/26va-baha-life.js":"797df916fafc",
  "app/26va1-baha-ninth.js":"3ed02f546e8c",
- "app/26vb-baha-hub.js":"869043532f72",
+ "app/26vb-baha-hub.js":"705daaf5ac77",
  "app/26vb2-baha-world.js":"997dbea0ac32",
  "app/26vc1-hub-sling.js":"9e84e0567341",
  "app/26vc2-hub-push.js":"4580e9a4d7dd",
@@ -75,7 +75,7 @@ const C='puzzlebox-v127';
  "app/26vc7-hub-diver.js":"e253fbaa54a8",
  "app/26vc8-hub-pawn.js":"e6f9b694f439",
  "app/26vc9-hub-maze.js":"4282ec2139d6",
- "app/26vd1-hub-ninth.js":"e8ac69796bd7",
+ "app/26vd1-hub-ninth.js":"81f041b3f8c9",
  "app/27-core.js":"aa149c0964bd",
  "app/28-core.js":"56bcebf97ff1",
  "app/28t-fx-bake.js":"2a7d6b84b0d6",

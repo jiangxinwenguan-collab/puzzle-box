@@ -1,6 +1,6 @@
 /* 滿壘時刻的大本營：球隊辦公室。15 場例行賽加季後賽，戰績、球員、簽約都在這 */
 (()=>{const {T,E}=XK,{add,glow,card,bar,btn}=BK,R=Math.random,GN=15,TM=NB.TM;
-const init=s=>{if(s.L)return;s.L=NB.team(44,R);s.pit=NB.mkP(46,R);s.se=1;s.g=0;s.rec=TM.map(()=>[0,0,0]);s.fa=null};
+const init=s=>{if(s.L)return;s.L=NB.team(44,R);s.pit=NB.mkP(46,R);s.se=s.se||1;s.g=s.g||0;s.rec=TM.map(()=>[0,0,0]);s.fa=null};
 const lvO=(s,k)=>30+(s.se-1)*7+[0,2,6,10,14,18][k],nxt=s=>s.po?s.po.op:1+(s.g%5),rank=s=>TM.map((_,i)=>i).sort((a,b)=>(s.rec[b][0]-s.rec[b][1])-(s.rec[a][0]-s.rec[a][1])||a-b);
 const simO=(s,me)=>{const L=[1,2,3,4,5].filter(i=>i!==me);for(let i=0;i<4;i+=2){const a=L[i],b=L[i+1],w=R()<.5+(a-b)*.05;s.rec[w?a:b][0]++;s.rec[w?b:a][1]++}};
 const fa=s=>{const b=s.L.reduce((a,p)=>a+NB.ov(p),0)/9;s.fa=[0,1,2].map(i=>{let p,k=0;do p=NB.mkP(Math.min(88,b+4+i*5+R()*6),R);while(k++<30&&s.L.some(q=>q.nm===p.nm));return p})},prc=p=>Math.round((30+Math.pow(Math.max(0,NB.ov(p)-30),1.45)*1.5)/5)*5;
