@@ -204,7 +204,7 @@ function mergeVal(a,b){ // 數字取大；物件逐項合併；其他以本機�
 function applySnap(sn){ // 合併進本機
   if(!sn||sn.app!=='puzzlebox'||!sn.data)return false;
   for(const k in sn.data){if(!isSaveKey(k)||typeof sn.data[k]!=='string'||sn.data[k].length>3e6)continue;let nv=sn.data[k];
-    if(k!=='puzzlebox.mute'){const lo=localStorage.getItem(k);if(lo!==null){try{nv=JSON.stringify(mergeVal(JSON.parse(lo),JSON.parse(sn.data[k])))}catch(e){nv=lo}}}
+    if(k!=='puzzlebox.mute'){const lo=localStorage.getItem(k);if(lo!==null){try{/* 晨霧旅團有錢會花掉，整份存檔選比較新的，不逐項取大 */if(k.indexOf('puzzlebox.mist')===0){const A=JSON.parse(lo),B=JSON.parse(sn.data[k]);nv=(B&&B.t||0)>(A&&A.t||0)?sn.data[k]:lo}else nv=JSON.stringify(mergeVal(JSON.parse(lo),JSON.parse(sn.data[k])))}catch(e){nv=lo}}}
     try{localStorage.setItem(k,nv)}catch(e){}}
   try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object')save=s}catch(e){}
   return true}
