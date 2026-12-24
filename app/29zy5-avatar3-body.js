@@ -115,7 +115,7 @@ const pick=(a,k)=>k.map(x=>a[x]).join();
 /* 貼圖跟拉桿無關，分開存：拖拉桿時只重算形狀，才會順 */
 const TXC=new Map();A.reset.push(()=>TXC.clear());
 function faceOf(a,X,T){const k0=pick(a,['gd','fs','ey','ns','mo','lp','mk','bl','fh','ea'])+[a.br,X.e,X.b,X.m,T.sk,T.bcol,T.fcol,T.eyec],k=k0+'|'+pick(a,A.face.FK);let v=hit(FC,k);if(v)return v;const L=A.face.build(a,X,T);let n=0;/* 貼圖快取滿了要在組這張臉之前清：組到一半才清，會把剛掛上去的臉皮貼圖刪掉，臉就變成一片黑 */if(TXC.size>40){for(const x of TXC.values())A.gl.deleteTexture(x);TXC.clear();FC.forEach(l=>l.forEach(A.free));FC.clear()}v=L.map(q=>{const o=Object.assign({},q.o,{bone:HM}),tx=o.tx;delete o.tx;const g=A.mesh(q.m,o);if(typeof tx==='function'){const tk=k0+'#'+n++;let t=TXC.get(tk);if(!t){t=A.texOf(tx());TXC.set(tk,t)}g.tex=t;g.keep=1}else if(tx)g.tex=A.texOf(tx);return g});v.push(tube(a.gd?'f':'m',L.neck));v.sh=L.F.sh;v.eye=L.eye;v.ear=L.ear;FC.set(k,v);lim(FC,24);return v}
-function hairOf(a,T){const k=pick(a,['hf','hb','hs'])+T.hc+(a.hs?T.h2:'')+T.hsp+(T.cov||'');let v=hit(HC,k);if(v)return v;v=(A.hair.build(a,T)||[]).map(q=>A.mesh(q.m,Object.assign({},q.o,{bone:HM})));HC.set(k,v);lim(HC,30);return v}
+function hairOf(a,T){const k=pick(a,['hf','hb','hs'])+T.hc+(a.hs?T.h2:'')+T.hsp+(T.cov||'');let v=hit(HC,k);if(v)return v;v=(A.hair.build(a,T)||[]).map(q=>A.mesh(q.m,Object.assign({sway:'h'},q.o,{bone:HM})));HC.set(k,v);lim(HC,30);return v}
 const mirror=B=>{const M2=new A.acc.Bag();for(const[g0,c]of B.o){const p=g0.p.map((v,i)=>i%3?v:-v);M2.add({p,f:g0.f,hard:g0.hard},c)}return M2};
 /* 小腿外面套一層：靴筒、襪子（腳踝到 y1 的皮膚往外撐） */
 function legShell(g,y1,off,over,sock){const k='leg'+g+y1.toFixed(3)+off+over+(sock?1:0);let m=hit(GC,k);if(m)return m;const p=arr('sk_p'+g),q=arr('sk_f'),an=H.j[g].ftL[1],F=[];for(let i=0;i<q.length;i+=4){let ok=1;for(let j=0;j<4;j++){const y=p[q[i+j]*3+1];if(y>y1||y<an+(sock?.010:-.040))ok=0}if(ok)F.push(q[i],q[i+1],q[i+2],q[i+3])}
@@ -175,7 +175,7 @@ function camOf(a,T,o){const w=o.w||384,h=o.h||512,Q=person(a,o.pose||'idle',o.ph
   const hh=(v.hh+tall*.07)*(o.z||1)*fit,near=!!v.b,pm=h/2/hh;
   return{Q,S,c,hh,near,pm,w,h}}
 function render(a,T,o){if(!A.boot())return null;A.tqWant=o.tq||((o.h||512)<=200?.25:.5);const{Q,S,c,hh,near,pm,w,h}=camOf(a,T,o);
-  return A.draw(Q.parts,S.B,{shape:S.U,ang:-(o.ang||0),c,hh,w,h,ss:o.ss||(h<=200?3:2),lw:o.flash?0:Math.max(.55,Math.min(3.2,pm*.0021+.35)),sr:near?.42:1.25,sc:near?c:[0,.95,0],white:o.flash,into:o.into})}
+  if(o.out)o.out.S=S;return A.draw(Q.parts,S.B,{shape:S.U,ang:-(o.ang||0),c,hh,w,h,ss:o.ss||(h<=200?3:2),lw:o.flash?0:Math.max(.55,Math.min(3.2,pm*.0021+.35)),sr:near?.42:1.25,sc:near?c:[0,.95,0],white:o.flash,into:o.into,sway:o.sway,rim:o.rim})}
 /* 6 款畫風的一鍵套用（男、女各一）：臉型 眼 眉 鼻 嘴 前髮 後髮 髮色 瞳色 膚色 上衣(款,主,副) 下身(款,主) 鞋(款,主) */
 const PRE=[['熱血少年',0,[8,22,13,12,18,19,16,28,14,1],[9,9,0],[1,17],[0,5]],['熱血少女',1,[8,23,14,12,19,20,22,29,15,0],[15,26,24],[0,17],[0,10]],['銳利寫實・男',0,[9,24,15,13,20,21,17,0,11,1],[8,4,0],[17,4],[6,4]],['銳利寫實・女',1,[9,25,16,13,21,22,23,1,0,0],[9,2,0],[9,3],[2,4]],
   ['誇張大膽・男',0,[10,26,17,14,22,23,18,30,11,1],[4,11,0],[3,3],[1,16]],['誇張大膽・女',1,[10,27,18,15,23,24,24,31,11,0],[15,6,24],[3,6],[0,0]],['冷酷成熟・男',0,[11,28,19,16,24,25,19,32,3,1],[22,18,0],[17,3],[2,4]],['冷酷成熟・女',1,[11,29,20,16,25,26,25,33,16,0],[29,19,0],[7,4],[7,4]],
