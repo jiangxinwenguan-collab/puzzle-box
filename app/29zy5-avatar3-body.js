@@ -85,6 +85,8 @@ function skel(g,SH,P,floor){const R=rest(g,SH),J=R.J,Jw=R.Jw,AG=SH.arm,LG=SH.leg
   if(K!==1||SH.hd!==1){const hr=Math.pow(K,.35)*SH.hd,a=pt('head',J.head);for(let b=0;b<40;b++){const h=b===HM||b===BI.head,r=h?hr:K;for(let k=0;k<3;k++){const i=b*12+k*4;for(let c=0;c<3;c++)O[i+c]*=r;O[i+3]=h?K*a[k]+hr*(O[i+3]-a[k]):O[i+3]*K}}}
   /* 頭的寬度收窄（原本的模型正面看起來扁）：只壓左右，臉、頭髮、帽子、耳環、捏臉圓點都跟著走 */
   for(const b of[HM,BI.head])for(let k=0;k<3;k++)O[b*12+k*4]*=HEADW;
+  /* 可愛版：頭往後、往下收一點，貼著領口，脖子幾乎看不到 */
+  if(SH.cb)for(const b of[HM,BI.head]){const i=b*12,z=nz([O[i+2],O[i+6],O[i+10]]),y=nz([O[i+1],O[i+5],O[i+9]]);for(let k=0;k<3;k++)O[i+k*4+3]-=z[k]*.024+y[k]*.014}
   return{B:O,K,pt:(b,p)=>V.mul(pt(b,(WB.test(b)&&Jw[b]&&p===J[b]?Jw[b]:p)),K),G,lift:G.lift,head:p=>[0,1,2].map(k=>{const i=HM*12+k*4;return O[i]*p[0]+O[i+1]*p[1]+O[i+2]*p[2]+O[i+3]})}}
 /* ---------- 模型快取 ---------- */
 const GC=new Map();A.reset.push(()=>{GC.clear();FC.clear();HC.clear()});
@@ -117,7 +119,7 @@ const FC=new Map(),HC=new Map();
 const pick=(a,k)=>k.map(x=>a[x]).join();
 /* 貼圖跟拉桿無關，分開存：拖拉桿時只重算形狀，才會順 */
 const TXC=new Map();A.reset.push(()=>TXC.clear());
-function faceOf(a,X,T){const k0=pick(a,['gd','fs','ey','ns','mo','lp','mk','bl','fh','ea'])+[a.br,X.e,X.b,X.m,T.sk,T.bcol,T.fcol,T.eyec],k=k0+'|'+pick(a,A.face.FK);let v=hit(FC,k);if(v)return v;const L=A.face.build(a,X,T);let n=0;/* 貼圖快取滿了要在組這張臉之前清：組到一半才清，會把剛掛上去的臉皮貼圖刪掉，臉就變成一片黑 */if(TXC.size>40){for(const x of TXC.values())A.gl.deleteTexture(x);TXC.clear();FC.forEach(l=>l.forEach(A.free));FC.clear()}v=L.map(q=>{const o=Object.assign({},q.o,{bone:HM}),tx=o.tx;delete o.tx;const g=A.mesh(q.m,o);if(typeof tx==='function'){const tk=k0+'#'+n++;let t=TXC.get(tk);if(!t){t=A.texOf(tx());TXC.set(tk,t)}g.tex=t;g.keep=1}else if(tx)g.tex=A.texOf(tx);return g});v.push(tube(a.gd?'f':'m',L.neck));v.sh=L.F.sh;v.eye=L.eye;v.ear=L.ear;FC.set(k,v);lim(FC,24);return v}
+function faceOf(a,X,T){const k0=pick(a,['gd','fs','ey','ns','mo','lp','mk','bl','fh','ea'])+[a.br,X.e,X.b,X.m,T.sk,T.bcol,T.fcol,T.eyec],k=k0+'|'+pick(a,A.face.FK);let v=hit(FC,k);if(v)return v;const L=A.face.build(a,X,T);let n=0;/* 貼圖快取滿了要在組這張臉之前清：組到一半才清，會把剛掛上去的臉皮貼圖刪掉，臉就變成一片黑 */if(TXC.size>40){for(const x of TXC.values())A.gl.deleteTexture(x);TXC.clear();FC.forEach(l=>l.forEach(A.free));FC.clear()}v=L.map(q=>{const o=Object.assign({},q.o,{bone:HM,face:1}),tx=o.tx;delete o.tx;const g=A.mesh(q.m,o);if(typeof tx==='function'){const tk=k0+'#'+n++;let t=TXC.get(tk);if(!t){t=A.texOf(tx());TXC.set(tk,t)}g.tex=t;g.keep=1}else if(tx)g.tex=A.texOf(tx);return g});v.push(tube(a.gd?'f':'m',L.neck));v.sh=L.F.sh;v.eye=L.eye;v.ear=L.ear;FC.set(k,v);lim(FC,24);return v}
 function hairOf(a,T){const k=pick(a,['hf','hb','hs'])+T.hc+(a.hs?T.h2:'')+T.hsp+(T.cov||'');let v=hit(HC,k);if(v)return v;v=(A.hair.build(a,T)||[]).map(q=>A.mesh(q.m,Object.assign({sway:'h'},q.o,{bone:HM})));HC.set(k,v);lim(HC,30);return v}
 const mirror=B=>{const M2=new A.acc.Bag();for(const[g0,c]of B.o){const p=g0.p.map((v,i)=>i%3?v:-v);M2.add({p,f:g0.f,hard:g0.hard},c)}return M2};
 /* 小腿外面套一層：靴筒、襪子（腳踝到 y1 的皮膚往外撐） */
@@ -177,7 +179,7 @@ function camOf(a,T,o){const w=o.w||384,h=o.h||512,Q=person(a,o.pose||'idle',o.ph
   /* 頭頂捏得很高時鏡頭往後退一點 */const tall=o.view==='near'||o.view==='head'?Math.max(0,Q.U1):0;if(tall)c=V.add(c,[0,tall*.06,0]);
   const hh=(v.hh+tall*.07)*(o.z||1)*fit,near=!!v.b,pm=h/2/hh;
   return{Q,S,c,hh,near,pm,w,h}}
-function render(a,T,o){if(!A.boot())return null;A.tqWant=o.tq||((o.h||512)<=200?.25:.5);const{Q,S,c,hh,near,pm,w,h}=camOf(a,T,o);/* 大頭版：臉和頭髮不接陰影，大臉上才不會有碎碎的影子 */if(a.cb)Q.parts=Q.parts.map(q=>q.g.o.bone===HM&&!q.g.at.bi?Object.assign({},q,{recv:0}):q);
+function render(a,T,o){if(!A.boot())return null;A.tqWant=o.tq||((o.h||512)<=200?.25:.5);const{Q,S,c,hh,near,pm,w,h}=camOf(a,T,o);/* 大頭版：臉和頭髮不接陰影，大臉上才不會有碎碎的影子 */if(a.cb)Q.parts=Q.parts.map(q=>q.g.o.bone===HM&&!q.g.at.bi?Object.assign({},q,{recv:0},q.g.o.face?{shade:[.95,.90,.90]}:{}):q);
   if(o.out)o.out.S=S;return A.draw(Q.parts,S.B,{shape:S.U,ang:-(o.ang||0),c,hh,w,h,ss:o.ss||(h<=200?3:2),lw:o.flash?0:Math.max(.55,Math.min(3.2,pm*.0021+.35)),sr:near?.42:a.cb?.85:1.25,sc:near?c:a.cb?[0,.6,0]:[0,.95,0],white:o.flash,into:o.into,sway:o.sway,rim:o.rim})}
 /* 6 款畫風的一鍵套用（男、女各一）：臉型 眼 眉 鼻 嘴 前髮 後髮 髮色 瞳色 膚色 上衣(款,主,副) 下身(款,主) 鞋(款,主) */
 const PRE=[['熱血少年',0,[8,22,13,12,18,19,16,28,14,1],[9,9,0],[1,17],[0,5]],['熱血少女',1,[8,23,14,12,19,20,22,29,15,0],[15,26,24],[0,17],[0,10]],['銳利寫實・男',0,[9,24,15,13,20,21,17,0,11,1],[8,4,0],[17,4],[6,4]],['銳利寫實・女',1,[9,25,16,13,21,22,23,1,0,0],[9,2,0],[9,3],[2,4]],
