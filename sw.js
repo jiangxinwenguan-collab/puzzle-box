@@ -1,7 +1,7 @@
 const C='puzzlebox-v127';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"c674665c5b72",
+/*FILES*/const FILES={"index.html":"e8b4d0b3d863",
  "net.js":"7835b76a26e1",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
@@ -49,11 +49,13 @@ const C='puzzlebox-v127';
  "app/26n-new43-action.js":"68a2173e80e0",
  "app/26o-new43-action2.js":"47933404e904",
  "app/26p-new43-action3.js":"3aa409827173",
- "app/26v-baha-kit.js":"e64acc7a28ab",
- "app/26v1-baha-sling.js":"93e4b6badc91",
- "app/26v2-baha-push.js":"88f930dcbdbb",
- "app/26v3-baha-mahjong.js":"2172b6243da2",
- "app/26v4-baha-cover.js":"d15af57ac09f",
+ "app/26v-baha-kit.js":"bc9120d7bb57",
+ "app/26v1-baha-sling.js":"85e03d35c3f8",
+ "app/26v2-baha-push.js":"bb84789c5906",
+ "app/26v3-baha-mahjong.js":"66cd5c0c806f",
+ "app/26v4-baha-cover.js":"ef83d25f042e",
+ "app/26v5-baha-tactics.js":"e3563cc4a690",
+ "app/26va-baha-life.js":"797df916fafc",
  "app/27-core.js":"aa149c0964bd",
  "app/28-core.js":"56bcebf97ff1",
  "app/28t-fx-bake.js":"2a7d6b84b0d6",
