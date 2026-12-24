@@ -13,8 +13,8 @@ const CAR=[
  {n:'極光裝甲車',c:'#7a5ae0',c2:'#6ae8ff',un:45,d:'馬力最大，爬坡不費力',a:[5,4,2],pw:16,sp:20.4,wb:3.2,r:.68,k:58,tr:.6,hd:1.6,I:1.8,ar:7.4}];
 /* ---- 地形 ---- */
 const SG={ice:{n:'冰坡',w:1},mud:{n:'泥地',w:1},wat:{n:'水道',w:2},step:{n:'石階',w:3}};
-function track(n,endless){
-  const r=rng(n*131+17+(endless?7:0)),d=clamp(AE(n)/230,0,1),L0=endless?3200:n<3?400:n<10?540:Math.round(lerp(600,900,d)),h=[],sf=[],T={n,h,sf,gap:[],br:[],wat:[],rock:[],wind:[],st:[],coin:[],fuel:[],pad:[],zone:[]};
+function track(n,endless,sd=0){
+  const r=rng(n*131+17+(endless?7:0)+sd*977),d=clamp(AE(n)/230,0,1),L0=endless?3200:n<3?400:n<10?540:Math.round(lerp(600,900,d)),h=[],sf=[],T={n,h,sf,gap:[],br:[],wat:[],rock:[],wind:[],st:[],coin:[],fuel:[],pad:[],zone:[]};
   let y=0,x=0;const S=k=>k===undefined?0:k;const push=(len,f,k)=>{const c=Math.max(2,Math.round(len/DX)),y0=y;for(let i=1;i<=c;i++){y=y0+f(i/c);h.push(y);sf.push(S(k))}x+=c*DX};
   const sc=lerp(.75,1.35,d),R=(a,b)=>a+(b-a)*r();
   const flat=(l=8,k)=>push(l,()=>0,k),hill=(a,l,k)=>push(l,u=>a*(1-Math.cos(u*TAU))/2,k),climb=(a,l,k)=>push(l,u=>a*(u*u*(3-2*u)),k);
