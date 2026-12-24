@@ -11,7 +11,7 @@ const UV={fir0:[0,0,.1104,.3203,.345],fir1:[.1143,0,.2417,.3203,.398],sfir0:[.24
 const SUN={noon:[.5938,48],clear:[.5996,44],over:[.4688,50],gold:[.6133,20],dusk:[.6074,13],rose:[.5996,14],moon:[.5996,30]};
 const sunDir=k=>{const [u,e]=SUN[k],a=u*Math.PI*2,q=e*Math.PI/180;return[Math.sin(a)*Math.cos(q),Math.sin(q),Math.cos(a)*Math.cos(q)]};
 /* ---- 圖檔：RR_IMG 由 build 產生（檔名→指紋）；下載一次就留著 ---- */
-const IM={};const img=(f,o)=>IM[f]||(IM[f]=(async()=>{const h=(window.TEX_FILES||{})[f],s=window.TEX_DATA&&TEX_DATA[f]||'tex/'+f+(h?'?h='+h:''),r=await fetch(s);if(!r.ok)throw new Error(f);return createImageBitmap(await r.blob(),o)})().catch(e=>{delete IM[f];throw e}));
+const IM={};const img=(f,o)=>IM[f]||(IM[f]=(async()=>{const h=(window.TEX_FILES||{})[f],s=window.TEX_DATA&&TEX_DATA[f]||'tex/'+f+(h?'?h='+h:''),D=s.startsWith('data:');let B;if(D){const q=atob(s.slice(s.indexOf(',')+1)),u=new Uint8Array(q.length);for(let i=0;i<q.length;i++)u[i]=q.charCodeAt(i);B=new Blob([u],{type:'image/webp'})}else{const r=await fetch(s);if(!r.ok)throw new Error(f);B=await r.blob()}return createImageBitmap(B,o)})().catch(e=>{delete IM[f];throw e}));
 const load=sk=>Promise.all([img('mat-a.webp',{premultiplyAlpha:'none'}),img('mat-b.webp',{premultiplyAlpha:'none'}),img('plant.webp',{premultiplyAlpha:'premultiply'}),...sk.map(s=>img('sky-'+s+'.webp'))]);
 const H='#version 300 es\nprecision highp float;precision highp sampler2DArray;';
 const VS=H+'layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec4 aC;uniform mat4 uM,uVP,uSV;out vec3 vW,vN,vC,vO;out vec4 vS;flat out float vM;void main(){vec4 w=uM*vec4(aP,1.);vW=w.xyz;vN=mat3(uM)*aN;vC=aC.rgb;vM=aC.a;vO=aP;vS=uSV*w;gl_Position=uVP*w;}';
