@@ -199,6 +199,7 @@ const isSaveKey=k=>k.indexOf('puzzlebox.')===0&&k.indexOf('puzzlebox.sync')!==0&
 const snapshot=()=>{const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(isSaveKey(k))d[k]=localStorage.getItem(k)}}catch(e){}return{app:'puzzlebox',t:Date.now(),data:d}};
 function mergeVal(a,b){ // 數字取大；物件逐項合併；其他以本機為主
   if(typeof a==='number'&&typeof b==='number')return Math.max(a,b);
+  if(a&&b&&a.__v&&b.__v)return a.__v>=b.__v?a:b;/* 整包狀態（小鎮、風景）不能拆開混，進度多的留下 */
   if(a&&b&&typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){const o=Object.assign({},b);for(const k in a)o[k]=k in b?mergeVal(a[k],b[k]):a[k];return o}
   return a===undefined||a===null?b:a}
 function applySnap(sn){ // 合併進本機
@@ -207,6 +208,7 @@ function applySnap(sn){ // 合併進本機
     if(k!=='puzzlebox.mute'){const lo=localStorage.getItem(k);if(lo!==null){try{nv=JSON.stringify(mergeVal(JSON.parse(lo),JSON.parse(sn.data[k])))}catch(e){nv=lo}}}
     try{localStorage.setItem(k,nv)}catch(e){}}
   try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object')save=s}catch(e){}
+  try{FREE.reload()}catch(e){}
   return true}
 const cfgMsg=t=>{$('cfgst').textContent=t};
 function dl(){const b=new Blob([JSON.stringify(snapshot())],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='益智合輯存檔.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
@@ -290,9 +292,9 @@ const recentIds=()=>{try{const r=JSON.parse(localStorage.getItem(RKEY));return A
 const touchRecent=id=>{try{localStorage.setItem(RKEY,JSON.stringify([id,...recentIds().filter(x=>x!==id)].slice(0,8)))}catch(e){}};
 const gIc=(g,c='gi')=>`<svg class="${c}" viewBox="0 0 76 76" aria-hidden="true">${g.icon}</svg>`;
 const nextLv=g=>{const b=best(g);for(let n=0;n<TOTAL;n++)if(b[n]===undefined&&unlocked(g,n))return n;return -1};
-const goLabel=g=>{if(g.endless)return'進入大廳';const p=prog(g),n=nextLv(g);return n<0?'全部通關！':p.done?`繼續第 ${n+1} 關`:'開始第 1 關'};
+const goLabel=g=>{if(g.free)return'進去玩';if(g.endless)return'進入大廳';const p=prog(g),n=nextLv(g);return n<0?'全部通關！':p.done?`繼續第 ${n+1} 關`:'開始第 1 關'};
 const subText=g=>{if(g.prog)return g.prog();const p=prog(g);return p.done?`★ ${p.stars} · ${p.done}/${TOTAL}`:''};
-const quick=g=>{if(g.endless){levels(g);return}const n=nextLv(g);play(g,n<0?TOTAL-1:n)};
+const quick=g=>{if(g.endless||g.free){levels(g);return}const n=nextLv(g);play(g,n<0?TOTAL-1:n)};
 (()=>{let h='';const r=rng(7);for(let i=0;i<18;i++)h+=`<i style="left:${(r()*100).toFixed(1)}%;top:${(r()*100).toFixed(1)}%;animation-delay:${(r()*3).toFixed(2)}s"></i>`;$('sky').innerHTML=h})();
 function home(){
   stop();
@@ -312,7 +314,7 @@ function home(){
   // 繼續遊玩
   const ring=f=>`<svg class="rg" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" fill="none" stroke="#ffffff22" stroke-width="3"/><circle cx="26" cy="26" r="24" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(f*150.8).toFixed(1)} 200"/></svg>`;
   const rec2=rec.slice(1);/* 第一款已經在上面的大卡 */
-  $('recent').innerHTML=rec2.length?`<h3>最近玩過</h3><div class="row">${rec2.map(g=>{const p=prog(g),n=nextLv(g);return`<button class="ct" data-go="${g.id}"><span class="ri">${ring(g.endless?0:p.done/TOTAL)}${gIc(g)}</span><span><b>${g.name}</b><small>${g.endless?g.prog():n<0?'全部通關':`第 ${n+1} 關`}</small></span></button>`}).join('')}</div>`:'';
+  $('recent').innerHTML=rec2.length?`<h3>最近玩過</h3><div class="row">${rec2.map(g=>{const p=prog(g),n=nextLv(g);return`<button class="ct" data-go="${g.id}"><span class="ri">${ring(g.endless||g.free?0:p.done/TOTAL)}${gIc(g)}</span><span><b>${g.name}</b><small>${g.endless||g.free?g.prog():n<0?'全部通關':`第 ${n+1} 關`}</small></span></button>`}).join('')}</div>`:'';
   // 分類
   $('tabs').innerHTML=CATS.map(([id,name,f])=>`<button data-c="${id}" class="${id===tab?'on':''}">${name} ${GAMES.filter(f).length}</button>`).join('');
   const card=g=>{return`<button class="gc" data-id="${g.id}" style="--ac:${g.color}"><div class="pt">${gIc(g)}</div><b>${g.name}</b><small class="sb">${subText(g)||'還沒玩過'}</small></button>`};
@@ -388,12 +390,12 @@ function stop(){JOY.end();if(ctrl&&ctrl.destroy)ctrl.destroy();ctrl=null;$('stag
 const ui={
   moves:k=>{const m=$('mv'),t=`${k} 步`;if(m.textContent!==t){m.textContent=t;if(k){m.classList.remove('bump');void m.offsetWidth;m.classList.add('bump')}}},
   tip:t=>{$('tip').textContent=t||''},
-  win(s,text){
+  win(s,text){if(curG.free)text=FREE.done(true,s,text);
     s=Math.max(2,Math.min(3,s||2));const sup=JOY.end();
     if(sup.length){s=3;text+=`・驚喜：${sup.join('、')}`}
-    const b=best(curG);if(b[curN]===undefined||s>b[curN])b[curN]=s;store();
+    const b=best(curG),kn=curG.free&&FREE.cur()?FREE.slot(curG,s):curN;if(b[kn]===undefined||s>b[kn])b[kn]=s;store();
     setTimeout(()=>{
-      const last=!curG.endless&&curN===TOTAL-1;
+      const last=!curG.endless&&!curG.free&&curN===TOTAL-1;
       $('ocard').classList.remove('lose');$('olv').textContent=`${curG.name}・${lvName(curG,curN)}`;
       $('ot').textContent=last?'全部完成！':s===3?'完美過關！':'過關！';
       $('os').hidden=false;$('os').innerHTML=[0,1,2].map(k=>`<span class="${k<s?'on':''}" style="--d:${k}">★</span>`).join('');
@@ -401,22 +403,22 @@ const ui={
       for(let k=0;k<s;k++)setTimeout(()=>beep(880+k*220,0.15,'sine',0.06),450+k*280);
       $('op').textContent=text;$('ob').textContent=last?'回到關卡':'下一關';
       $('ob').onclick=()=>last?levels(curG):play(curG,curN+1);
-      $('oa').textContent='再玩一次';
+      $('oa').textContent='再玩一次';if(curG.free)FREE.over(true);
       $('ov').classList.add('on');
       if(curG!==knot&&curG!==water)[660,880,1175].forEach((f,k)=>beep(f,0.18,'sine',0.07,k*0.09));
     },450);
   },
-  lose(title,text){
+  lose(title,text){if(curG.free)text=FREE.done(false,0,text);
     JOY.end();const st=$('stage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');
     setTimeout(()=>{
       $('ocard').classList.add('lose');$('olv').textContent=`${curG.name}・${lvName(curG,curN)}`;
       $('ot').textContent=title;$('os').hidden=true;$('op').textContent=text;
       $('oa').textContent=curG.endless?'回大廳升級':'回到關卡';$('ob').textContent='再試一次';
-      $('oa').onclick=()=>levels(curG);$('ob').onclick=()=>play(curG,curN);
+      $('oa').onclick=()=>levels(curG);$('ob').onclick=()=>play(curG,curN);if(curG.free)FREE.over(false);
       $('ov').classList.add('on');beep(220,0.25,'sine',0.06);
     },400);
   }};
-const lvName=(g,n)=>g.endless?(g.lvName?g.lvName(n):'無盡模式'):`第 ${n+1} 關`;
+const lvName=(g,n)=>g.free&&FREE.name()?FREE.name():g.endless?(g.lvName?g.lvName(n):'無盡模式'):`第 ${n+1} 關`;
 function play(g,n){
   setPause(false);stop();curG=g;curN=n;touchRecent(g.id);
   document.documentElement.style.setProperty('--ac',g.color);
