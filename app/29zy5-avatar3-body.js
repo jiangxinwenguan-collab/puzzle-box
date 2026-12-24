@@ -43,8 +43,8 @@ const ARM={m:[.96,.89,.87,-.016],f:[1,1,.96,0]};
 function skel(g,SH,P,floor){const R=rest(g,SH),J=R.J,Jw=R.Jw,AG=SH.arm,LG=SH.leg,CF=SH.cf,FA=SH.fa,FT=SH.ft,LL=SH.ll,K=SH.k,AL=[ARM[g][0]*SH.al,ARM[g][1]*SH.al,ARM[g][2]*SH.hn,ARM[g][3]],ftH=(rest(g).J.ftL[1]+floor)*(FT-1),WB=/^(hip|spine|chest|cl.|ul.|ll.|ft.)$/,O=new Float32Array(120*4),G={};
   /* set：把骨頭 b 放好。r 整體旋轉、at 關節位置、sc 沿 ax 以外兩個方向的粗細 */
   const set=(b,r,at,sc,ax,ln_=1)=>{let m=r;if(sc&&(sc!==1||ln_!==1)){const q=ln_-sc,a=ax,S=[sc+q*a[0]*a[0],q*a[0]*a[1],q*a[0]*a[2],q*a[1]*a[0],sc+q*a[1]*a[1],q*a[1]*a[2],q*a[2]*a[0],q*a[2]*a[1],sc+q*a[2]*a[2]];m=M.mm(r,S)}const t=V.sub(at,M.mv(m,(WB.test(b)?Jw:J)[b]));G[b]={m,t,r};const i=BI[b]*12;for(let k=0;k<3;k++)O.set([m[k*3],m[k*3+1],m[k*3+2],t[k]],i+k*4)};
-  const pt=(b,p)=>V.add(M.mv(G[b].m,p),G[b].t),up=[0,1,0],rz=a=>M.rot([0,0,1],-a*D),dy=-(P.dy||0)*.0098+(LL-1)*(Jw.ulL[1]-Jw.ftL[1])+ftH;
-  /* pit 往前傾、hy 骨盆轉、hr 骨盆左右傾、tw 胸口轉、hz 骨盆前後移（連續動作用，平常都是 0） */const pit_=P.pit||0,rx=a=>a?M.rot([1,0,0],a*D):M.I,ry=a=>M.rot(up,a*D),tw_=P.tw||0,ln=P.ln||0;set('hip',M.mm(rx(pit_*.4),M.mm(rz(ln*.25+(P.hr||0)),ry((P.wk||0)*5+(P.hy||0)))),V.add(Jw.hip,[-ln*.002+(P.sx||0),dy+floor,P.hz||0]));set('spine',M.mm(rx(pit_*.75),M.mm(rz(ln*.65),ry(((P.hy||0)+tw_)*.5))),pt('hip',Jw.spine));const cR=M.mm(rx(pit_),M.mm(rz(ln),ry(-(P.wk||0)*6+tw_)));const br=P.br||0;set('chest',cR,V.add(pt('spine',Jw.chest),[0,br*.0035,br*.0012]));
+  const pt=(b,p)=>V.add(M.mv(G[b].m,p),G[b].t),up=[0,1,0],rz=a=>M.rot([0,0,1],-a*D),GS=SH.gs||1,dy=-(P.dy||0)*.0098*GS+(LL-1)*(Jw.ulL[1]-Jw.ftL[1])+ftH;
+  /* pit 往前傾、hy 骨盆轉、hr 骨盆左右傾、tw 胸口轉、hz 骨盆前後移（連續動作用，平常都是 0） */const pit_=P.pit||0,rx=a=>a?M.rot([1,0,0],a*D):M.I,ry=a=>M.rot(up,a*D),tw_=P.tw||0,ln=P.ln||0;const TW=SH.tw||1,TS=SH.ts||1;set('hip',M.mm(rx(pit_*.4),M.mm(rz(ln*.25+(P.hr||0)),ry((P.wk||0)*5+(P.hy||0)))),V.add(Jw.hip,[-ln*.002+(P.sx||0)*GS,dy+floor,(P.hz||0)*GS]),TW,up,TS);set('spine',M.mm(rx(pit_*.75),M.mm(rz(ln*.65),ry(((P.hy||0)+tw_)*.5))),pt('hip',Jw.spine),TW,up,TS);const cR=M.mm(rx(pit_),M.mm(rz(ln),ry(-(P.wk||0)*6+tw_)));const br=P.br||0;set('chest',cR,V.add(pt('spine',Jw.chest),[0,br*.0035,br*.0012]),TW,up,TS);
   /* 手舉多高（0 垂下～1 舉過頭），肩膀、上身、衣服下襬都跟著動 */
   /* 身材變寬變厚時，手讓開身體 */
   const GP=P.grip||{},aD=(q,k)=>{if(P.ar){const w=P.ar[k>0?'L':'R'];return{u:nz([k*w.u[0],w.u[1],w.u[2]]),f:nz([k*w.f[0],w.f[1],w.f[2]]),c:w.c||0,id:0}}q=A.grip.arm(q,GP[k>0?'L':'R'],canon);const o=SH.out*(1-ss(35,80,Math.abs(q[0])));if(o){q=q.slice();q[0]+=o;q[1]-=o*.6*q[6]}const r=armDir(q,k);if(SH.fwd&&q[7])r.f=nz(V.add(r.f,[0,0,1],SH.fwd*3.2*q[7]));r.id=q[8];return r};
@@ -52,9 +52,9 @@ function skel(g,SH,P,floor){const R=rest(g,SH),J=R.J,Jw=R.Jw,AG=SH.arm,LG=SH.leg
   G.lift=(RS.L+RS.R)*.5;
   const tl=P.tl||0;set('neck',M.mm(M.mm(rx(pit_*.6),ry(tw_*.45)),rz(ln*.8+tl*.45)),pt('chest',J.neck),SH.nk*NECKW,up,1+SH.nl/(J.head[1]-J.neck[1]));set('head',M.mm(M.mm(rx(pit_*.25+(P.hp||0)),ry(tw_*.12)),rz(ln*.6+tl)),pt('neck',J.head));
   for(const s of['L','R']){const Q=R[s],k=Q.k,q=aD(k>0?P.r:P.l,k),u=M.mv(cR,q.u),f=M.mv(cR,q.f),raise=Math.acos(Math.max(-1,Math.min(1,-q.u[1])))/D;
-    set('cl'+s,M.mm(cR,M.rot([0,0,1],k*(-5+RS[s]*30+br*1.1)*D)),V.add(pt('chest',Jw['cl'+s]),M.mv(cR,[k*(.010*RS[s]+AL[3]),(g==='m'?.078:.066)*RS[s],0])));
+    set('cl'+s,M.mm(cR,M.rot([0,0,1],k*(-5+RS[s]*30+br*1.1)*D)),V.add(pt('chest',Jw['cl'+s]),M.mv(cR,[k*(.010*RS[s]+AL[3]),(g==='m'?.078:.066)*RS[s],0])),TW,up,TS);
     /* 36、37：胸側專用。跟著肩關節一起往上，但幾乎不轉（鎖骨轉 30 度會把肩膀下面的胸側往外甩，舉手時胸口就變寬）；手垂下時跟鎖骨完全一樣 */
-    {const m=M.mm(cR,M.rot([0,0,1],k*(-5+RS[s]*SIDE+br*1.1)*D)),t=V.sub(pt('cl'+s,Jw['ua'+s]),M.mv(m,Jw['ua'+s])),i=(k>0?36:37)*12;for(let c=0;c<3;c++)O.set([m[c*3],m[c*3+1],m[c*3+2],t[c]],i+c*4)}
+    {const m=M.mm(M.mm(cR,M.rot([0,0,1],k*(-5+RS[s]*SIDE+br*1.1)*D)),[TW,0,0,0,TS,0,0,0,TW]),t=V.sub(pt('cl'+s,Jw['ua'+s]),M.mv(m,Jw['ua'+s])),i=(k>0?36:37)*12;for(let c=0;c<3;c++)O.set([m[c*3],m[c*3+1],m[c*3+2],t[c]],i+c*4)}
     /* 手肘彎曲軸：上臂轉向前臂；幾乎打直時用身體前方當參考，手肘就不會反折 */
     let h=cr(u,f);const h0=cr(u,M.mv(cR,[-k*.15*(1-ss(138,162,raise)),0,1]));h=nz(V.add(h,nz(h0),Math.max(.02,.35-V.len(h))));
     const cl=G['cl'+s].r,R0=M.mm(M.aim(M.mv(cl,Q.u),u),cl),Ru=face2(Q.u,Q.h,u,h),tw=(Ra,Rb,ax)=>{const v=cr(ax,Math.abs(ax[1])>.9?[1,0,0]:[0,1,0]),w=M.mv(Rb,M.mv(M.T(Ra),v));const a=V.add(v,ax,-V.dot(v,ax)),b=V.add(w,ax,-V.dot(w,ax));return Math.atan2(V.dot(cr(a,b),ax),V.dot(a,b))};
@@ -65,8 +65,8 @@ function skel(g,SH,P,floor){const R=rest(g,SH),J=R.J,Jw=R.Jw,AG=SH.arm,LG=SH.leg
     set('lb'+s,M.mm(M.rot(f,t*.5),Rf),pt('la'+s,J['lb'+s]),1+(FA-1)*.75,Q.f,AL[1]);set('ha'+s,Rh,pt('lb'+s,J['ha'+s]),AL[2],Q.w,AL[2]);
     if(gp&&!gp.fix){const h=G['ha'+s],[m,t]=A.grip.place(gp,s,R,p=>V.add(M.mv(h.m,p),h.t),W,cR),i=(gp.hd?HI:A.grip.GB[s])*12;for(let k=0;k<3;k++)O.set([m[k*3],m[k*3+1],m[k*3+2],t[k]],i+k*4)}const c=gp?0:q.c,cA=M.mv(Rh,Q.ca);set('f1'+s,M.mm(M.rot(cA,c*78*D),Rh),pt('ha'+s,J['f1'+s]),AL[2],Q.w,AL[2]);set('f2'+s,M.mm(M.rot(cA,c*178*D),Rh),pt('f1'+s,J['f2'+s]),AL[2],Q.w,AL[2]);set('th'+s,M.mm(M.rot(cA,Math.max(0,c)*42*D),Rh),pt('ha'+s,J['th'+s]),AL[2],Q.w,AL[2]);
     /* 腿：腳踝要到哪裡，膝蓋自己算 */
-    const g_=(k>0?P.R:P.L)||[0,0,0],Hp=pt('hip',Jw['ul'+s]);let An=[J['ft'+s][0]*.66+(Jw['ul'+s][0]-J['ul'+s][0])*.6+k*Math.max(0,LG-1)*.05+k*g_[0]*.0098,J['ft'+s][1]+floor+ftH-g_[1]*.0098,J['ft'+s][2]],kp=Math.max(0,g_[2]),kn_=Math.max(0,-g_[2]),kd=[k*(.75*kp-.45*kn_+.06*(1-kp-kn_)),0,1-.3*kp-.1*kn_],pit=0;
-    const gt=P['g'+s];if(gt){const st=P.st||1;An[2]+=gt[0]*st;An[1]+=gt[1]*st;pit=gt[2]*st;if(gt[3])An[0]+=k*gt[3]}else if(P.wk){const w=P.wk*k;const st=P.st||1;An[2]+=(w>0?.24:-.26)*st;An[1]+=w>0?.015:.075*st;pit=(w>0?-14:34)*st}
+    const g_=(k>0?P.R:P.L)||[0,0,0],Hp=pt('hip',Jw['ul'+s]);let An=[J['ft'+s][0]*.66*(SH.fx||1)+(Jw['ul'+s][0]-J['ul'+s][0])*.6+k*Math.max(0,LG-1)*.05+k*g_[0]*.0098,J['ft'+s][1]+floor+ftH-g_[1]*.0098,J['ft'+s][2]],kp=Math.max(0,g_[2]),kn_=Math.max(0,-g_[2]),kd=[k*(.75*kp-.45*kn_+.06*(1-kp-kn_)),0,1-.3*kp-.1*kn_],pit=0;
+    const gt=P['g'+s];if(gt){const st=P.st||1;An[2]+=gt[0]*st*GS;An[1]+=gt[1]*st*GS;pit=gt[2]*st;if(gt[3])An[0]+=k*gt[3]*GS}else if(P.wk){const w=P.wk*k;const st=P.st||1;An[2]+=(w>0?.24:-.26)*st;An[1]+=w>0?.015:.075*st;pit=(w>0?-14:34)*st}
     let d=V.sub(An,Hp),l=V.len(d);const a1=Q.a1*LL,a2=Q.a2*LL,mxl=(a1+a2)*.9995;if(l>mxl){d=V.mul(d,mxl/l);l=mxl}const e=nz(d),x=(a1*a1-a2*a2+l*l)/(2*l),y=Math.sqrt(Math.max(0,a1*a1-x*x)),n=nz(V.add(kd,e,-V.dot(kd,e))),Kn=V.add(V.add(Hp,e,x),n,y),t1=nz(V.sub(Kn,Hp)),t2=nz(V.sub(V.add(Hp,d),Kn));
     const ax=nz(cr(n,e)),a0=nz(cr([k*.06,0,1],Q.t));set('ul'+s,face2(Q.t,a0,t1,nz(V.add(ax,t1,-V.dot(ax,t1)))),Hp,LG,Q.t,LL);set('ll'+s,face2(Q.q,nz(V.add(a0,Q.q,-V.dot(a0,Q.q))),t2,nz(V.add(ax,t2,-V.dot(ax,t2)))),pt('ul'+s,Jw['ll'+s]),CF,Q.q,LL);
     pit+=Math.min(48,Math.max(0,-g_[1])*1.4)*ss(4,10,-g_[1]);const yaw=Math.atan2(kd[0],kd[2])*.75;set('ft'+s,M.mm(M.rot(up,yaw),M.rot([1,0,0],pit*D)),pt('ll'+s,Jw['ft'+s]),FT,up,FT)}
@@ -165,7 +165,7 @@ const sd_=CL.SD[a.sh];if(leg&&sd_){const an=J.ftL[1],tight=long&&!one;if(!(tight
   hairOf(a,T).forEach(q=>parts.push(q.o.tie?{g:q,col:cols([v4(T.h2&&a.hs===0&&T.h2!=='#ff7aa8'?T.h2:'#ffc84a'),W,W,W,W,W,W,W])}:{g:q}));
   let SH_=A.shape(a);if(/flar/.test(b0.g)&&SH_.leg>1)SH_=Object.assign({},SH_,{out:SH_.out+(SH_.leg-1)*26});const S=skel(g,SH_,P,-y0+(CL.UP[a.sh]||0));if(!one)parts.forEach(q=>{if(q.g===m0)q.lift=.030*S.lift});{const w=Math.max(0,SH_.leg-1)*.62+Math.max(0,SH_.X[0])*.10,w2=Math.max(0,SH_.arm-1)*.30;parts.forEach(q=>{if(q.g.o.hipx)q.wide=a.tp===26?w2:a.bt===20?w*1.5+Math.max(0,SH_.X[0])*.16:w})}S.U=A.shapeU(SH_);return{parts,sk:S,P,U1:SH_.Q[1]+SH_.H[1]*.6}}
 /* 鏡頭：full 全身（跟舊圖同尺寸比例，腳底在 480/512）；其餘是近拍 */
-const VIEW={full:{hh:256/215,y:224/215},pv:{y:1.05,hh:1.13},head:{b:[0,1.468,-.005],hh:.205},face:{b:[0,1.425,.02],hh:.115},near:{b:[0,1.462,0],hh:.205},top:{j:'chest',d:[0,.02,0],hh:.40},leg:{y:.50,hh:.56},foot:{y:.11,hh:.20},bust:{b:[0,1.42,0],hh:.30},/* 用手捏身材時的上半身、下半身 */up:{j:'chest',d:[0,.09,0],hh:.47},low:{y:.50,hh:.56}};
+const VIEW={full:{hh:256/215,y:224/215},pv:{y:1.05,hh:1.13},head:{b:[0,1.468,-.005],hh:.205},face:{b:[0,1.425,.02],hh:.115},near:{b:[0,1.462,0],hh:.205},top:{j:'chest',d:[0,.02,0],hh:.40},leg:{y:.50,hh:.56},foot:{y:.11,hh:.20},bust:{b:[0,1.42,0],hh:.30},/* 用手捏身材時的上半身、下半身 */up:{j:'chest',d:[0,.09,0],hh:.47},low:{y:.50,hh:.56},/* 可愛大頭版的全身 */cb:{y:.66,hh:.80}};
 const fitOf=(a,S,v)=>{const J=H.j[a.gd?'f':'m'],y=Math.max(S.pt('f2L',J.f2L)[1],S.pt('f2R',J.f2R)[1])+.09*S.K;return Math.max(1,y/(v.y+v.hh)*1.005)};
 /* 一整輪動作要用同一個鏡頭遠近，不然手一抬整個人就跟著縮放 */
 const FITC=new Map();function fitCyc(a,T,pose,view){const v=VIEW[view||'full'],k=[a.gd,a.cs,a.sh,a.hd,pose,view]+A.shape(a).id;let f=FITC.get(k);if(f)return f;f=1;for(let i=0;i<12;i++)f=Math.max(f,fitOf(a,person(a,A.motion.cyc(pose,i/12,a.hd),0,T).sk,v));if(FITC.size>200)FITC.clear();FITC.set(k,f);return f}
@@ -174,8 +174,8 @@ function camOf(a,T,o){const w=o.w||384,h=o.h||512,Q=person(a,o.pose||'idle',o.ph
   /* 頭頂捏得很高時鏡頭往後退一點 */const tall=o.view==='near'||o.view==='head'?Math.max(0,Q.U1):0;if(tall)c=V.add(c,[0,tall*.06,0]);
   const hh=(v.hh+tall*.07)*(o.z||1)*fit,near=!!v.b,pm=h/2/hh;
   return{Q,S,c,hh,near,pm,w,h}}
-function render(a,T,o){if(!A.boot())return null;A.tqWant=o.tq||((o.h||512)<=200?.25:.5);const{Q,S,c,hh,near,pm,w,h}=camOf(a,T,o);
-  if(o.out)o.out.S=S;return A.draw(Q.parts,S.B,{shape:S.U,ang:-(o.ang||0),c,hh,w,h,ss:o.ss||(h<=200?3:2),lw:o.flash?0:Math.max(.55,Math.min(3.2,pm*.0021+.35)),sr:near?.42:1.25,sc:near?c:[0,.95,0],white:o.flash,into:o.into,sway:o.sway,rim:o.rim})}
+function render(a,T,o){if(!A.boot())return null;A.tqWant=o.tq||((o.h||512)<=200?.25:.5);const{Q,S,c,hh,near,pm,w,h}=camOf(a,T,o);/* 大頭版：臉和頭髮不接陰影，大臉上才不會有碎碎的影子 */if(a.cb)Q.parts=Q.parts.map(q=>q.g.o.bone===HM&&!q.g.at.bi?Object.assign({},q,{recv:0}):q);
+  if(o.out)o.out.S=S;return A.draw(Q.parts,S.B,{shape:S.U,ang:-(o.ang||0),c,hh,w,h,ss:o.ss||(h<=200?3:2),lw:o.flash?0:Math.max(.55,Math.min(3.2,pm*.0021+.35)),sr:near?.42:a.cb?.85:1.25,sc:near?c:a.cb?[0,.6,0]:[0,.95,0],white:o.flash,into:o.into,sway:o.sway,rim:o.rim})}
 /* 6 款畫風的一鍵套用（男、女各一）：臉型 眼 眉 鼻 嘴 前髮 後髮 髮色 瞳色 膚色 上衣(款,主,副) 下身(款,主) 鞋(款,主) */
 const PRE=[['熱血少年',0,[8,22,13,12,18,19,16,28,14,1],[9,9,0],[1,17],[0,5]],['熱血少女',1,[8,23,14,12,19,20,22,29,15,0],[15,26,24],[0,17],[0,10]],['銳利寫實・男',0,[9,24,15,13,20,21,17,0,11,1],[8,4,0],[17,4],[6,4]],['銳利寫實・女',1,[9,25,16,13,21,22,23,1,0,0],[9,2,0],[9,3],[2,4]],
   ['誇張大膽・男',0,[10,26,17,14,22,23,18,30,11,1],[4,11,0],[3,3],[1,16]],['誇張大膽・女',1,[10,27,18,15,23,24,24,31,11,0],[15,6,24],[3,6],[0,0]],['冷酷成熟・男',0,[11,28,19,16,24,25,19,32,3,1],[22,18,0],[17,3],[2,4]],['冷酷成熟・女',1,[11,29,20,16,25,26,25,33,16,0],[29,19,0],[7,4],[7,4]],
