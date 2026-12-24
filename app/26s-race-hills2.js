@@ -132,7 +132,7 @@ const hills={id:'hills',wing:'sandbox',cat:'act',name:'翻山越野王',color:'#
   function drawCar(c,sh){const v=A.v,m=carM(c),S=c.S;const o=c.me?null:{tint:[.94,.94,1]};if(c.dead>0&&Math.sin(A.t*30)>0&&c.dead<.5)return;v.draw(c.bm,m,c.me&&c.bt>0?{glow:.12}:o);
     for(let i=0;i<2;i++){const lx=(i?-1:1)*S.wb/2,ly=-.12-(S.tr-c.cp[i]);const mz=CAR.indexOf(S)===3?[0]:[-1,1];for(const s of mz)v.draw(c.wm,M.ch(m,M.T(lx,ly,s*(S.r>.7?1.02:.86)),M.R([0,0,1],-c.rot[i])),o)}
     const lean=clamp(-(c.vx-(c.pv||c.vx))*.02,-.2,.2);if(!c.me)v.draw(c.dm,M.ch(m,M.T(-.05,.02,0),M.R([0,1,0],Math.PI/2),M.S(.82)),o);
-    else if(!sh)v.doll([c.x-Math.sin(c.a)*-.55+Math.cos(c.a)*-.05,c.y-Math.cos(c.a)*.62-Math.sin(c.a)*.05,c.z],2.25,Math.PI/2,{cut:.42,hold:0,lazy:1,tint:A.tn||(A.tn=rgb(env.sc).map(x=>.55+.45*x)),up:[-Math.sin(c.a),Math.cos(c.a),0]});else v.draw(mesh.egg[0],M.ch(m,M.T(-.1,1.1,0),M.S(1.7,2.6,1.7)));
+    else if(!sh)v.doll([c.x+Math.sin(c.a)*.78-Math.cos(c.a)*.16,c.y-Math.cos(c.a)*.78-Math.sin(c.a)*.16,c.z],2.05,Math.PI/2,{cut:.42,hold:0,lazy:1,tint:A.tn||(A.tn=rgb(env.sc).map(x=>.55+.45*x)),up:[-Math.sin(c.a),Math.cos(c.a),0]});else v.draw(mesh.egg[0],M.ch(m,M.T(-.1,1.1,0),M.S(1.7,2.6,1.7)));
     if(c.me&&cargo)boxes.forEach((b,i)=>{if(b.on)v.draw(mesh.egg[Math.floor(n/5)%3],M.ch(m,M.T(b.x,b.y,((i*7)%5-2)*.2),M.R([0,0,1],Math.floor(n/5)%3===2?0:-b.x*4)))})}
   function draw3(v,A){if(!mesh){build();T.coin.forEach(q=>q.y=cy0(q))}const dt=Math.min(.05,A.t-(A.lt||A.t));A.lt=A.t;let eye,look,fv=50;
     if(ph==='pre'){const a=spin*.4+.6;eye=[me.x+Math.sin(a)*7.4,me.y+2.6,me.z+Math.abs(Math.cos(a))*6.6+1.2];look=[me.x,me.y-1.5,me.z];fv=58}

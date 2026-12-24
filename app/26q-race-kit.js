@@ -1,6 +1,6 @@
 /* ===== 競技競速遊戲共用 3D 工具 RK =====
    RK.open(el,ui,h)：開一個 3D 畫面（WebGL）＋上層 2D 介面（400 寬的邏輯座標），支援多指。
-   RK.mb()：拼模型（box/ball/cyl/cone/lathe/quad/tri），顏色＋材質 m：0 一般 1 草地 2 柏油 3 水 4 發光 5 岩石 6 雪 7 金屬車漆 8 木頭 9 沙
+   RK.mb()：拼模型（box/ball/cyl/cone/lathe/quad/tri），顏色＋材質 m：0 一般 1 草地 2 柏油 3 水 4 發光 5 岩石 6 雪 7 金屬車漆 8 木頭 9 沙 10 玻璃
    v.draw(mesh,矩陣,{tint,glow,a})、v.fx 粒子／影子／光點（billboard 與貼地四邊形）。 */
 const RK=(()=>{
 const V=S3.V,M=S3.M,TAU=Math.PI*2;
@@ -37,22 +37,24 @@ const VD='attribute vec3 aP;uniform mat4 uM;uniform mat4 uSV;void main(){gl_Posi
 const FS='precision highp float;uniform vec3 uCam,uSun,uSC,uUp,uDn,uFog;uniform vec4 uT;uniform vec2 uFd;uniform float uTm,uGl,uSO;uniform sampler2D uSM;varying vec4 vS;varying vec3 vN;varying vec3 vW;varying vec4 vC;'+NZ+
  'float sh(float df){if(uSO<.5)return 1.;vec3 p=vS.xyz*.5+.5;vec2 e=abs(p.xy-.5);float ed=smoothstep(.42,.5,max(e.x,e.y));if(ed>=1.||p.z>1.)return 1.;float b=.0012+.003*(1.-clamp(df,0.,1.)),s=0.;vec2 q=p.xy*1024.-.5,f=fract(q);q=(floor(q)+.5)/1024.;for(int i=-1;i<3;i++)for(int j=-1;j<3;j++){float wx=i<0?1.-f.x:i>1?f.x:1.,wy=j<0?1.-f.y:j>1?f.y:1.;s+=wx*wy*step(p.z-b,texture2D(uSM,q+vec2(float(i),float(j))/1024.).r);}return mix(s/9.,1.,ed);}'+
  'void main(){vec3 n=normalize(vN);vec3 v=uCam-vW;float d=length(v);v/=d;vec3 c=vC.rgb*uT.rgb;float m=vC.a+.5;float sp=.12,gl=18.,em=0.,rf=0.;float nf=1.-smoothstep(40.,120.,d);'+
- 'if(m<1.){}else if(m<2.){float a=ns(vW.xz*.09),b=ns(vW.xz*.7),e=ns(vW.xz*4.);float g=ns(vec2(vW.x*.8+vW.z*.6,vW.z*.8-vW.x*.6)*9.),q=ns(vW.xz*21.);c*=.68+.34*a+.2*b+nf*(.18*(e-.5)+.16*(g-.5)+.2*(q-.5));c.r+=.05*(a-.5);sp=.02;}'+
- 'else if(m<3.){float b=ns(vW.xz*.35),e=ns(vW.xz*9.);float g=ns(vW.xz*vec2(2.2,2.2));c*=.96+.05*b+nf*(.05*(e-.5)+.06*(g-.5));sp=.1;gl=10.;}'+
- 'else if(m<4.){float a=ns(vW.xz*.28+uTm*.5),b=ns(vW.xz*.55-uTm*.4);n=normalize(n+vec3(a-.5,0.,b-.5)*.55);c*=.8+.5*a*b;c+=smoothstep(.62,.7,a*.5+b*.5)*.28;sp=.9;gl=60.;rf=.35;}'+
+ 'if(m<1.){}else if(m<2.){float a=ns(vW.xz*.09),b=ns(vW.xz*.7),e=ns(vW.xz*4.);float g=ns(vec2(vW.x*.8+vW.z*.6,vW.z*.8-vW.x*.6)*9.),q=ns(vW.xz*21.);c*=.68+.34*a+.2*b+nf*(.18*(e-.5)+.16*(g-.5)+.2*(q-.5));c.r+=.05*(a-.5);c*=1.+.07*sin(vW.x*.55+vW.z*.32+a*5.);vec2 fc=vW.xz*2.6,fi=floor(fc);float fh=hs(fi);vec2 fo=fract(fc)-.5-vec2(hs(fi+7.)-.5,hs(fi+3.)-.5)*.6;c=mix(c,fh>.988?vec3(1.,.95,.7):vec3(1.,.75,.85),nf*step(.975,fh)*(1.-smoothstep(.09,.13,length(fo)))*step(.6,n.y)*.85);sp=.02;}'+
+ 'else if(m<3.){float b=ns(vW.xz*.35),e=ns(vW.xz*9.);float g=ns(vW.xz*vec2(2.2,2.2));c*=.8+.16*b+nf*(.1*(e-.5)+.06*(g-.5)+.16*(ns(vW.xz*26.)-.5));float ck=abs(ns(vW.xz*.55+3.)-.5)+abs(ns(vW.xz*2.3)-.5)*.25;c*=1.-nf*.32*(1.-smoothstep(.004,.022,ck));float pt=smoothstep(.7,.72,ns(vW.xz*.13+9.));c*=1.-.1*pt;sp=.16;gl=14.;}'+
+ 'else if(m<4.){float a=ns(vW.xz*.28+uTm*.5),b=ns(vW.xz*.55-uTm*.4);n=normalize(n+vec3(a-.5,0.,b-.5)*.55);c*=.8+.5*a*b;c+=smoothstep(.62,.7,a*.5+b*.5)*.28;float gk=ns(vW.xz*3.+uTm*1.3)*ns(vW.xz*4.3-uTm*1.1);c+=nf*smoothstep(.62,.8,gk)*.9;sp=.9;gl=60.;rf=.35;}'+
  'else if(m<5.){em=1.;}'+
  'else if(m<6.){float a=ns(vW.xz*.5+vW.y*.6),b=ns(vW.xy*1.7+vW.z);c*=.7+.4*a+.22*b;sp=.04;}'+
  'else if(m<7.){float a=ns(vW.xz*.12),b=ns(vW.xz*14.);c*=.9+.14*a;c+=nf*step(.93,b)*.25;sp=.3;gl=24.;}'+
- 'else if(m<8.){c=mix(c,c*c*1.25,.45);sp=.95;gl=70.;rf=.2;}'+
+ 'else if(m<8.){c=mix(c,c*c*1.25,.45);sp=1.1;gl=110.;rf=.2;}'+
  'else if(m<9.){float a=ns(vec2(vW.x*.6+vW.z*.6,vW.y*7.));c*=.78+.4*a;}'+
+ 'else if(m>=10.){sp=1.4;gl=160.;rf=.5;}'+
  'else{float a=ns(vW.xz*.1),b=ns(vec2(vW.x*.9+vW.z*.35,vW.z*.2)*2.);c*=.82+.2*a+nf*.16*b;}'+
- 'float df=dot(n,uSun);float l=max(0.,df*.85+.15),sd=em>.5?1.:sh(df);l*=mix(.12,1.,sd);vec3 amb=mix(uDn,uUp,n.y*.5+.5);vec3 o=c*(amb+uSC*l);vec3 h=normalize(uSun+v);o+=uSC*pow(max(0.,dot(n,h)),gl)*sp*step(0.,df+.2)*sd;float fr=pow(1.-max(0.,dot(n,v)),3.);o+=uUp*fr*(.1+rf*.5);if(rf>.0){vec3 r=reflect(-v,n);o=mix(o,mix(uFog,uUp*1.3,clamp(r.y*1.4,0.,1.)),rf*(.25+.75*fr));}'+
+ 'float df=dot(n,uSun);float l=max(0.,df*.85+.15),sd=em>.5?1.:sh(df);l*=mix(.12,1.,sd);vec3 amb=mix(uDn,uUp,n.y*.5+.5);vec3 o=c*(amb+uSC*l);vec3 h=normalize(uSun+v);o+=uSC*pow(max(0.,dot(n,h)),gl)*sp*step(0.,df+.2)*sd;float fr=pow(1.-max(0.,dot(n,v)),3.);o+=uUp*fr*(.1+rf*.5);if(m>=7.&&m<8.||m>=10.){vec3 r=reflect(-v,n);float hz=smoothstep(-.05,.05,r.y);vec3 sk=mix(uFog*1.05,uUp*1.05,smoothstep(0.,.7,r.y));sk+=vec3(.3)*smoothstep(.5,.75,ns(r.xz/(abs(r.y)+.25)*2.))*hz;o=mix(o,mix(uDn*.45,sk,hz),m<8.?.09+.5*fr:.22+.6*fr);}else if(rf>.0){vec3 r=reflect(-v,n);o=mix(o,mix(uFog,uUp*1.3,clamp(r.y*1.4,0.,1.)),rf*(.25+.75*fr));}'+
  'o=mix(o,c*1.25,em);o+=c*uGl;float f=smoothstep(uFd.x,uFd.y,d);o=mix(o,uFog,f);o=o*(1.+o*.18)/(1.+o*.24);float lm=dot(o,vec3(.3,.59,.11));o=mix(vec3(lm),o,1.16);o=mix(o,o*o*(3.-2.*o),.28*(1.-f));gl_FragColor=vec4(o*uT.a,uT.a);}';
 /* 天空：漸層、太陽、流動的雲、星星 */
 const VK='attribute vec2 aP;varying vec2 vU;void main(){vU=aP;gl_Position=vec4(aP,.9999,1.);}';
 const FK='precision highp float;varying vec2 vU;uniform vec3 uR,uU,uF,uSun,uSC,uA,uB,uFog;uniform vec4 uO;uniform float uTm;'+NZ+
- 'void main(){vec3 r=normalize(uF+uR*vU.x*uO.x+uU*vU.y*uO.y);float y=r.y;vec3 c=mix(uB,uA,smoothstep(0.,.55,y));c=mix(uFog,c,smoothstep(-.02,.16,y));float s=max(0.,dot(r,uSun));c+=uSC*(pow(s,900.)*3.+pow(s,60.)*.3+pow(s,8.)*.12);'+
- 'if(y>.02){vec2 q=r.xz/(y+.18)*1.6+uTm*.012;float k=ns(q)*.5+ns(q*2.1+3.)*.3+ns(q*4.3)*.2;float a=smoothstep(.62-uO.z*.3,.86,k)*smoothstep(.02,.2,y);c=mix(c,mix(uB,vec3(1.),.75)*(uO.w>.5?.45:1.),a*.8);if(uO.w>.5){vec2 g=r.xz/(y+.3)*90.;float t=hs(floor(g));c+=step(.985,t)*(1.-a)*(.5+.5*sin(uTm*2.+t*90.))*smoothstep(.45,.0,length(fract(g)-.5));}}gl_FragColor=vec4(c,1.);}';
+ 'void main(){vec3 r=normalize(uF+uR*vU.x*uO.x+uU*vU.y*uO.y);float y=r.y;float mt=0.;vec3 c=mix(uB,uA,smoothstep(0.,.55,y));c=mix(uFog,c,smoothstep(-.02,.16,y));float s=max(0.,dot(r,uSun));c+=uSC*(pow(s,900.)*3.+pow(s,60.)*.3+pow(s,8.)*.12);'+
+ 'if(uO.z>0.&&y<.3&&y>-.05){float az=atan(r.x,r.z);vec2 e=vec2(cos(az),sin(az));float h1=.045+.13*ns(e*3.1+4.)+.05*ns(e*9.)+.018*ns(e*31.),h2=.02+.075*ns(e*4.7+11.)+.03*ns(e*15.)+.01*ns(e*47.);vec3 m1=mix(uFog,mix(uA,uB,.45)*.86,.5),m2=mix(uFog,mix(uA,uFog,.25)*.62,.42);float sn=smoothstep(.12,.17,y+.03*ns(e*40.));mt=smoothstep(h1,h1-.004,y);c=mix(c,mix(m1,vec3(1.)*(uO.w>.5?.5:1.),sn*.5),mt);float t2=smoothstep(h2,h2-.004,y);c=mix(c,mix(uFog,m2,smoothstep(0.,.05,y)*.6+.4),t2);mt=max(mt,t2);}'+
+ 'if(y>.02&&mt<1.){vec3 c0=c;vec2 q=r.xz/(y+.18)*1.6+uTm*.012,sq=uSun.xz*.16;float k=ns(q)*.46+ns(q*2.1+3.)*.28+ns(q*4.3)*.16+ns(q*9.1)*.1,k2=ns(q+sq)*.5+ns(q*2.1+3.+sq*2.1)*.32+ns(q*4.3+sq*4.3)*.18;float a=smoothstep(.62-uO.z*.3,.84,k)*smoothstep(.02,.2,y);float li=clamp(.72+(k-k2)*2.6,.35,1.15);vec3 cc=mix(mix(uA,uB,.55),mix(uB,vec3(1.),.8),li)*(uO.w>.5?.45:1.);c=mix(c,cc+uSC*pow(s,6.)*.35*(1.-a),a*.88);if(uO.w>.5){vec2 g=r.xz/(y+.3)*90.;float t=hs(floor(g));c+=step(.985,t)*(1.-a)*(.5+.5*sin(uTm*2.+t*90.))*smoothstep(.45,.0,length(fract(g)-.5));}c=mix(c,c0,mt);}gl_FragColor=vec4(c,1.);}';
 /* 粒子／貼地四邊形：預乘透明度，a=0 就是加亮 */
 const VB='attribute vec3 aP;attribute vec3 aU;attribute vec4 aC;uniform mat4 uVP;varying vec3 vU;varying vec4 vC;void main(){vU=aU;vC=aC;gl_Position=uVP*vec4(aP,1.);}';
 const FB='precision mediump float;varying vec3 vU;varying vec4 vC;void main(){float k=vU.z,a;float r=length(vU.xy);if(k<.5)a=smoothstep(1.,.0,r);else if(k<1.5)a=1.-smoothstep(.8,1.,r);else if(k<2.5)a=1.;else if(k<3.5)a=smoothstep(1.,.9,r)*smoothstep(.62,.78,r);else if(k<4.5){float q=abs(vU.x);a=(1.-q)*(1.-q)*(1.-abs(vU.y));a=min(1.,a*1.8);}else a=1.-smoothstep(.55,1.,abs(vU.x));gl_FragColor=vC*a;}';
