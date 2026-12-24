@@ -213,7 +213,7 @@ const win0=ui.win;
 ui.win=function(s,text){win0.call(ui,s,text);
   setTimeout(()=>{const v=window.META&&META.lvl?META.lvl():{L:1,cur:0,need:1,rank:''};
     const W=WINGS[curG.wing]||WINGS.observatory;
-    $('orank').innerHTML=`<b>${v.rank}</b>・Lv ${v.L}・再 ${v.need-v.cur} 經驗升級<br><small>${W.name}・${curG.chap&&!curG.endless?chName(curG,Math.floor(curN/10)):''}</small>`;
+    $('orank').innerHTML=`<b>${v.rank}</b>・Lv ${v.L}・再 ${v.need-v.cur} 經驗升級<br><small>${W.name}・${curG.chap&&!curG.endless&&!curG.free?chName(curG,Math.floor(curN/10)):''}</small>`;
     $('ocard').dataset.w=curG.wing;
     // 音樂盒旋律
     const mel=[784,988,1175,1568,1319,1175,1568];mel.forEach((f,k)=>beep(f,.22,'sine',.035,.75+k*.14));
