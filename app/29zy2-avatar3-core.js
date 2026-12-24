@@ -45,7 +45,7 @@ const hex=h=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseI
 /* ---------- WebGL ---------- */
 const VS=`#version 300 es
 layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec2 uv;layout(location=3)in vec4 col;layout(location=4)in float rg;layout(location=5)in vec3 bi;layout(location=6)in vec3 bw;
-uniform mat4 V,L;uniform vec4 B[108];uniform vec4 uC[8];uniform vec2 px;uniform float out_,bias,sink,lift,nz,wide;out vec3 N,P,R0,N0;out vec2 U;out vec4 C,S;flat out float G;
+uniform mat4 V,L;uniform vec4 B[120];uniform vec4 uC[8];uniform vec2 px;uniform float out_,bias,sink,lift,nz,wide;out vec3 N,P,R0,N0;out vec2 U;out vec4 C,S;flat out float G;
 uniform vec4 W[6];
 vec3 wp(vec3 q){float a=smoothstep(W[0].x,W[0].y,q.y),b=smoothstep(W[0].y,W[0].z,q.y),c=(1.-smoothstep(W[0].z,W[4].x,q.y))*smoothstep(W[0].x-.36,W[0].x-.02,q.y),u=abs(q.x);
  float ax=mix(W[1].x,W[1].y,a)+(W[1].z-W[1].y)*b,az=mix(W[2].x,W[2].y,a)+(W[2].z-W[2].y)*b;vec2 e=vec2(u-W[3].x,q.y-W[3].y)/vec2(.058,q.y<W[3].y?.050:.075),f=vec2(q.x/.115,(q.y-(W[0].x+W[0].y)*.5-.01)/.10),g=vec2(u-.065,q.y-W[0].x+.01)/vec2(.065,.075);
