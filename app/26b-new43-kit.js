@@ -38,7 +38,7 @@ function but(c,x,y,w,h,label,col,o){o=o||{};col=col||'#ffc857';const off=o.off,d
   if(o.art)o.art(c,x+w/2,y+dn+h/2-(label?h*.14:0));if(label)T(c,label,x+w/2,y+dn+h/2+(o.art?h*.3:1),o.z||Math.min(16,h*.42),lum>140?'#2a1808':'#ffffff');c.restore()}
 /* 共用底層：補間、延遲、按鈕、提示字 */
 function mk(el,ui,h){let q=[],tw=[],tipS=null;const btn=[];let pressed=null;
-  const hh={tall:1,
+  const hh={tall:1,hd:h.hd,
     update(dt){if(tw.length){const dn=[];for(const z of tw){const u=clamp((A.t-z.t0)/z.d,0,1);if(A.t<z.t0)continue;if(!z.f){z.f={};for(const k in z.to)z.f[k]=z.o[k]}const e=z.e(u);for(const k in z.to)z.o[k]=z.f[k]+(z.to[k]-z.f[k])*e;if(u>=1){z.end=1;if(z.cb)dn.push(z.cb)}}tw=tw.filter(z=>!z.end);dn.forEach(f=>f())}
       if(q.length){const r=q.filter(z=>A.t>=z[0]);if(r.length){q=q.filter(z=>A.t<z[0]);r.forEach(z=>z[1]())}}h.update&&h.update(dt)},
     draw(c){c.save();h.draw(c);c.restore();for(const b of btn){if(b.hide&&b.hide())continue;const [x,y,w,hh]=b.r();but(c,x,y,w,hh,typeof b.label==='function'?b.label():b.label,typeof b.col==='function'?b.col():b.col,{off:b.off&&b.off(),on:b.on&&b.on(),down:pressed===b,art:b.art,z:b.z})}h.top&&h.top(c);if(A.modal)A.modal.draw(c)},

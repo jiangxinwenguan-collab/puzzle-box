@@ -49,6 +49,11 @@ Promise.all(APP_FILES.filter(x=>x[0]!=='net.js').map(get)).then(parts=>{
 }
 
 function build(check) {
+  // 合併衝突標記混進 sw.js 會讓整個離線快取裝不起來（v126 發生過），先擋下
+  for (const f of ['sw.js', 'index.html', 'net.js', ...appFiles()]) {
+    if (/^(<{7}|>{7})( |$)/m.test(rd(f).toString())) { console.error(f + ' 裡有合併衝突標記，請先清掉'); process.exit(1); }
+  }
+  try { new (require('vm').Script)(rd('sw.js').toString(), { filename: 'sw.js' }); } catch (e) { console.error('sw.js 語法錯誤：' + e.message); process.exit(1); }
   const pics = posters().map(f => [f, h(rd('poster/' + f))]);
   const pj = rd(POSTER_JS).toString().replace(/\/\*POSTERS\*\/[\s\S]*?\/\*POSTERS_END\*\//, '/*POSTERS*/const POSTERS=' + JSON.stringify(Object.fromEntries(pics.map(([f, v]) => [f.slice(0, -5), v]))) + ';/*POSTERS_END*/');
   if (pj !== rd(POSTER_JS).toString()) {

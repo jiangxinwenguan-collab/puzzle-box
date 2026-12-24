@@ -4,15 +4,15 @@ let PAUSED=false;
 function setPause(v){PAUSED=!!v;const z=document.getElementById('pz');if(z)z.classList.toggle('on',PAUSED);if(PAUSED)beep(440,.06)}
 /* 遊戲畫布實際可用的邏輯高度（≥640，長螢幕會更高） */
 /* v42 自動畫質：連續掉幀就把繪圖解析度往下調（最低 1 像素對 1 點），讓舊一點的 iPhone 也順 */
-const QG={q:1,ema:16.7,n:0,cd:0,last:0,tick(ts,refit){const d=ts-this.last;this.last=ts;if(d>200||d<=0){this.n=0;return}this.ema+=(d-this.ema)*.08;if(this.cd>0){this.cd--;return}if(++this.n>24&&this.ema>25&&this.q>.55){this.q=Math.max(.55,this.q*(this.ema>45?.55:.8));this.cd=40;this.n=0;this.ema=16.7;refit()}},
-  dpr(){const b=Math.min(2,window.devicePixelRatio||1);return Math.max(Math.min(b,1),b*this.q)}};
+const QG={q:1,ema:16.7,n:0,cd:0,last:0,tick(ts,refit){const d=ts-this.last;this.last=ts;if(d>200||d<=0){this.n=0;return}/* 偶爾頓一下不算慢，連續慢才降畫質 */this.ema+=(Math.min(d,60)-this.ema)*.08;if(this.cd>0){this.cd--;return}if(++this.n>24&&this.ema>25&&this.q>.55){this.q=Math.max(.55,this.q*(this.ema>45?.55:.8));this.cd=40;this.n=0;this.ema=16.7;refit()}},
+  dpr(hd){/* hd：畫面簡單的遊戲用手機原生解析度 */const b=Math.min(hd?3:2,window.devicePixelRatio||1);return Math.max(Math.min(b,1),b*this.q)}};
 function arenaH(el){const r=el.getBoundingClientRect();if(!r.width||!r.height)return 640;const sc=Math.min(r.width/400,r.height/640);let e=Math.max(0,Math.min(288,r.height/sc-641));return 640+(e<8?0:e)}
 /* 光束從畫面真正的上緣開始（畫布比 640 高時上面多一截） */let AMY=0;
 function arena(el,h){
   el.innerHTML='<canvas class="cv"></canvas>';PARTS=[];
-  const cv=el.firstChild,ctx=cv.getContext('2d'),W=400,H=640;let sc=1,raf=0,last=0,alive=true;
+  const cv=el.firstChild,ctx=cv.getContext('2d'),W=400,H=640;let sc=1,raf=0,last=0,alive=true;if(h.hd){QG.q=1;QG.n=0;QG.ema=16.7}
   /* v31：畫面比 400x640 高時，多出來的高度補在上方（背景延伸），不再留下一條空白 */
-  let ext=0;const fit=()=>{const r=el.getBoundingClientRect(),d=QG.dpr();sc=Math.max(0.1,Math.min(r.width/W,r.height/H));ext=arenaH(el)-H;cv.style.width=W*sc+'px';cv.style.height=(H+ext)*sc+'px';cv.width=Math.round(W*sc*d);cv.height=Math.round((H+ext)*sc*d);ctx.setTransform(sc*d,0,0,sc*d,0,h.tall?0:ext*sc*d)};
+  let ext=0;const fit=()=>{const r=el.getBoundingClientRect(),d=QG.dpr(h.hd);sc=Math.max(0.1,Math.min(r.width/W,r.height/H));ext=arenaH(el)-H;cv.style.width=W*sc+'px';cv.style.height=(H+ext)*sc+'px';cv.width=Math.round(W*sc*d);cv.height=Math.round((H+ext)*sc*d);ctx.setTransform(sc*d,0,0,sc*d,0,h.tall?0:ext*sc*d)};
   const show=()=>{const y0=h.tall?0:-ext;ctx.clearRect(0,y0,W,H+ext);if(ext){ctx.fillStyle='#0b1324';ctx.fillRect(0,y0,W,H+ext)}BGY=y0;BGH=H+ext;h.draw(ctx);BGY=0;BGH=640};
   /* 大小變了畫布會被清空，馬上補畫一次，才不會閃一下黑 */fit();const ro=new ResizeObserver(()=>{fit();if(last&&alive)show()});ro.observe(el);
   const P=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/sc,(e.clientY-r.top)/sc-(h.tall?0:ext)]};
