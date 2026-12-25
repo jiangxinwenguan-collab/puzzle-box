@@ -255,13 +255,6 @@ const LUX=(()=>{
   return{poster,gear,gearP,rivet,DEFS,sp,orb,tube}
 })();
 window.LUX=LUX;
-/* 首頁：卡片與輪播換成插畫海報 */
-const home2=home;
-home=function(){home2();
-  const swap=(root,sel)=>root.querySelectorAll(sel).forEach(el=>{const id=el.closest('[data-id]')?.dataset.id,g=GAMES.find(x=>x.id===id);if(!g)return;const sv=el.querySelector('svg.gi');if(sv)sv.outerHTML=`<img class="po" alt="" decoding="async" src="${LUX.poster(g)}">`});
-  swap($('cards'),'.gc .pt');swap($('car'),'.hx .big');
-};
-
 /* 遊戲內：每個分館一張靜態背景插畫（星雲、角落齒輪、分館道具），外加兩顆只用 transform 轉動的齒輪 */
 (()=>{
   const {gear,rivet,DEFS,sp,orb}=LUX,f=n=>+n.toFixed(1);

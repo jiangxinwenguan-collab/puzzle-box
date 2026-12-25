@@ -104,17 +104,12 @@ function registerWing(g){
   return g}
 const RANKS=['見習調律者','星軌學徒','黃銅技師','煉金工匠','星象術士','發條大師','奇工坊主'];
 const rankOf=lv=>RANKS[Math.min(RANKS.length-1,Math.floor((lv-1)/4))];
-/* 分館分類：取代原本的益智／動作頁籤（排序仍照使用者自訂） */
-CATS.length=0;CATS.push(['all','全部',g=>true],...WING_IDS.map(w=>[w,WINGS[w].short,g=>g.wing===w]));
-if(tab!=='all'&&!WINGS[tab])tab='all';
 const home0=home;
 home=function(){
   GAMES.forEach(registerWing);
   home0();
   const lv=+$('lvnum').textContent||1;$('sumdone').textContent=rankOf(lv)+'・'+$('sumdone').textContent;
   document.querySelector('.L .who h1').innerHTML='星軌奇工坊';
-  [...$('car').querySelectorAll('.tag')].forEach(t=>{if(t.textContent==='今日推薦')t.textContent='今天玩這款'});
-  if(tab==='all')[...$('cards').querySelectorAll('h3')].forEach((h,k)=>{const w=WING_IDS[k];if(!w)return;h.className='wsh';h.style.setProperty('--w1',WINGS[w].c1);h.firstChild.textContent=WINGS[w].name+' '});
 };
 /* 進入遊戲：掛上分館與章節（章節換膚） */
 const WAMB={
@@ -270,7 +265,7 @@ sudoku.twists=[{ch:1,title:'鍊金珍珠',desc:'兩格中間有白珍珠，代�
 pipes.twists=[{ch:1,title:'水車渦輪',desc:'水流到渦輪格時，渦輪會轉起來，自動修好旁邊的管子'},{ch:3,title:'雙源匯流',desc:'多了紫色月光泉，太陽泉和月光泉要各自接成一片，不能混流'}];
 sokoban.twists=[{ch:1,title:'磁力手套',desc:'按下方的磁力手套，再點緊貼你的箱子，就能把它往回拉一格'},{ch:3,title:'星門傳送陣',desc:'站在一個藍色傳送陣上，點另一個傳送陣就能瞬間移動'}];
 mines.twists=[{ch:1,title:'星光護盾',desc:'開局自帶一層護盾，誤踩一次地雷只會碎盾並自動插旗'},{ch:3,title:'藍水晶礦脈',desc:'挖到藍水晶會自動掃描周圍一圈，安全的挖開、地雷插旗'}];
-numlink.twists=[{ch:1,title:'中繼星站',desc:'白色星星外框是什麼顏色，那個顏色的線就一定要經過它'},{ch:3,title:'立體天橋',desc:'天橋格可以讓兩條線一橫一直交叉通過（線在天橋上要直直走）'}];
+numlink.twists=[{ch:1,title:'中繼星站',desc:'星星上寫幾號，就一定要讓幾號線走過它'},{ch:3,title:'立體天橋',desc:'天橋格可以讓兩條線一橫一直交叉通過（線在天橋上要直直走）'}];
 tiles.twists=[{ch:1,title:'星砂連線',desc:'橫排出現像 4-5-6 這樣連續的三個數字就收集星砂，集滿 3 顆自動歸位 3 步'},{ch:3,title:'星座鎖列',desc:'從最上排開始排好的列會變金色鎖住，不怕不小心弄亂'}];
 busjam.twists=[{ch:1,title:'神秘斗篷客',desc:'還走不到的乘客披著灰斗篷，前面讓出路才揭曉顏色'},{ch:3,title:'星靈快車',desc:'連續 4 位乘客直接上車，候車位多一格（每關最多 2 次）'}];
 screws.twists=[{ch:1,title:'磁力擴充槽',desc:'連續 5 顆螺絲直接裝箱，暫存格多一格（每關最多 2 次）'},{ch:3,title:'萬用熔爐',desc:'暫存格滿的時候，熔爐會把螺絲直接熔掉救急（共 3 次）'}];
@@ -290,7 +285,7 @@ kings.twists=[{ch:2,title:'部位破壞',desc:'沒被打中的情況下連續打
 
 /* v21 補上企劃的其他規則 */
 const _tw=(g,a)=>{g.twists=(g.twists||[]).concat(a).sort((x,y)=>x.ch-y.ch)};
-hole.twists=[{ch:1,title:'城市大亂鬥',desc:'電腦黑洞一起搶食，比對手大 1.2 倍就能吞掉它'},{ch:2,title:'第四個對手＋魔法塔',desc:'多一個電腦黑洞；吞掉魔法塔 6 秒磁力'},{ch:3,title:'長腳寶箱怪',desc:'會逃跑的寶箱怪，追上吞掉體型暴增'},{ch:4,title:'摩天大樓區',desc:'更多摩天大樓，太大吞不下的會先搖晃、再崩塌成碎塊'}];
+hole.twists=[{ch:1,title:'城市大亂鬥',desc:'電腦黑洞一起搶食，比對手大 1.2 倍就能吞掉它'},{ch:2,title:'第四個對手＋魔法塔',desc:'多一個電腦黑洞；吞掉魔法塔，洞口撐大 6 秒'},{ch:3,title:'長腳寶箱怪',desc:'會逃跑的寶箱怪，追上吞掉體型暴增'},{ch:4,title:'摩天大樓區',desc:'更多摩天大樓，太大吞不下的會先搖晃、再崩塌成碎塊'}];
 _tw(draft,[{ch:2,title:'站位換位',desc:'開戰前點兩張卡就能互換前後排'},{ch:3,title:'神器附魔',desc:'選完四人後再三選一神器：吸血劍、守護盾、疾風弓'},{ch:1,title:'職業羈絆',desc:'湊兩個同職業觸發羈絆：雙法流星雨、雙盾荊棘反傷、雙弓齊射'}]);
 _tw(plane,[{ch:2,title:'星環連擊',desc:'連續穿過 3 個星環觸發超音速衝刺'},{ch:3,title:'雷雨雲',desc:'灰色雷雨雲會把你往下壓、掉速，繞過去'}]);
 _tw(paint,[{ch:2,title:'巨型染缸',desc:'6 能量派出大染缸，走到中線爆開塗滿一大片'},{ch:3,title:'中立圖騰',desc:'先把中央圖騰四周塗成自己顏色，圖騰會往敵陣噴一整條'},{ch:4,title:'冰封領域',desc:'佔領上方角落，那一區凍結 10 秒，敵人塗不掉'}]);

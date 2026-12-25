@@ -241,7 +241,7 @@ const metro={id:'metro',wing:'clockwork',cat:'act',name:'地鐵線規劃',color:
   desc:'城市裡會一直冒出新車站，乘客頭上的形狀就是他要去的那種站。從車站按住拖到別的車站就能拉出一條路線，列車會自動來回載客，也會在共用車站轉乘。從路線的頭尾車站再拖出去可以延長，往回拖一站可以縮短；點下方已選取的路線鈕會清除那條線。每週可以領一項獎勵。任何車站擠太多人太久就輸了，載滿目標人數過關。過河要用隧道。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1a2430"/><path d="M8 44Q38 36 68 46V54Q38 44 8 52Z" fill="#2a5a8a"/><path d="M18 20L38 34L58 22" stroke="#ff5a5a" stroke-width="5" fill="none" stroke-linejoin="round"/><path d="M38 34V58" stroke="#ffd23a" stroke-width="5"/><circle cx="18" cy="20" r="6" fill="#fff" stroke="#1a2430" stroke-width="3"/><path d="M38 27L45 39H31Z" fill="#fff" stroke="#1a2430" stroke-width="3" stroke-linejoin="round"/><rect x="52" y="16" width="12" height="12" fill="#fff" stroke="#1a2430" stroke-width="3"/><circle cx="38" cy="58" r="5" fill="#fff" stroke="#1a2430" stroke-width="3"/>',
   start(n,el,ui){const XA={};
-    const r=rng(n*6151+23),GOAL=Math.min(260,30+Math.floor(n*1.1)),WEEK=38;
+    const fc=FREE.run('metro');if(fc)n=fc.v;const r=rng(n*6151+23+(fc?fc.sd:0)),GOAL=fc?1e9:Math.min(260,30+Math.floor(n*1.1)),WEEK=38;
     const shapesAll=[0,1,2].concat(n>=12?[3]:[]).concat(n>=35?[4]:[]).concat(n>=70?[5]:[]);
     const st=[],lines=[],trains=[];let H=640,delivered=0,ended=false,t=0,week=0,nextSt=0,nextP=1.5,choosing=null,maxOver=0,hints=0,sel=-1,drag=null,msgT=0,msg='';
     let maxLines=n<25?3:2,tunnels=n>=10?2:0,river=null;
@@ -286,13 +286,13 @@ const metro={id:'metro',wing:'clockwork',cat:'act',name:'地鐵線規劃',color:
     const A=arena(el,{tall:1,
       update(dt){H=A.H;if(ended)return;msgT=Math.max(0,msgT-dt);if(choosing)return;
         t+=dt;const wk=Math.floor(t/WEEK);if(wk>week){week=wk;offer()}
-        nextSt-=dt;const maxS=Math.min(18,7+Math.floor(n/8));if(nextSt<=0&&st.length<maxS){nextSt=Math.max(6,14-n*.02)-Math.min(4,t/60);
+        nextSt-=dt;const maxS=fc?Math.min(18,8+week):Math.min(18,7+Math.floor(n/8));if(nextSt<=0&&st.length<maxS){nextSt=Math.max(6,14-n*.02)-Math.min(4,t/60);
           const pool=st.length<6?[0,0,1,1,2]:[0,0,0,1,1,2,2].concat(shapesAll.filter(k=>k>2));let k=pick(r,pool);if(k>2&&st.some(s=>s.k===k))k=pick(r,[0,1,2]);if(addStation(k)){recalc();beep(520,.08)}}
         nextP-=dt;if(nextP<=0){nextP=Math.max(.35,(1.9-n*.004)*3/Math.max(3,st.length)*1.6-Math.min(.5,t/400));const s=pick(r,st);const present=[...new Set(st.map(q=>q.k))].filter(k=>k!==s.k);if(present.length)s.q.push(pick(r,present))}
         stepTrains(dt);
-        st.forEach(s=>{if(s.q.length>s.cap){s.over+=dt;if(s.over>16&&!ended){ended=true;JOY.pop('車站擠爆了！','#ff6f61');A.end(ui,false,0,`載了 ${delivered} 位乘客，目標 ${GOAL}`,'車站擠爆了')}}else s.over=Math.max(0,s.over-dt*.6);maxOver=Math.max(maxOver,s.over/16)});
+        st.forEach(s=>{if(s.q.length>s.cap){s.over+=dt;if(s.over>16&&!ended){ended=true;JOY.pop('車站擠爆了！','#ff6f61');if(fc){fc.sc=[delivered,week+1];A.end(ui,delivered>=60,delivered>=300?3:delivered>=150?2:1,`撐到第 ${week+1} 週，載了 ${delivered} 位乘客`,'車站擠爆了');return}A.end(ui,false,0,`載了 ${delivered} 位乘客，目標 ${GOAL}`,'車站擠爆了')}}else s.over=Math.max(0,s.over-dt*.6);maxOver=Math.max(maxOver,s.over/16)});
         if(!ended&&delivered>=GOAL){ended=true;JOY.pop('通勤順暢！','#4cd6d6');A.end(ui,true,maxOver<.6&&!hints?3:2,`第 ${week+1} 週載滿 ${delivered} 位乘客`)}
-        ui.tip(n===0?'從車站按住拖到另一個車站拉路線':`載客 ${delivered} / ${GOAL}`)},
+        ui.tip(n===0?'從車站按住拖到另一個車站拉路線':fc?`載客 ${delivered}，這座城市的紀錄 ${fc.rec}`:`載客 ${delivered} / ${GOAL}`)},
       draw(c){if(GX11.on()){GX11.metro(c,A,{x:XA,n,st,lines,trains,river,sel,drag,crosses,trPos,maxLines,MTC,t,hints,delivered,GOAL,week,WEEK,tun:tunnels-tunUsed(),msg,msgT,choosing});PX.step(c,1/60);return}D.rr(c,0,0,400,640,0,'#18202a');c.fillStyle='#1e2834';c.fillRect(0,0,400,H);
         c.strokeStyle='#ffffff08';c.lineWidth=1;for(let x=0;x<400;x+=40){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}for(let y=0;y<H;y+=40){c.beginPath();c.moveTo(0,y);c.lineTo(400,y);c.stroke()}
         if(river){c.beginPath();river.forEach((p,i)=>i?c.lineTo(p[0],p[1]-22):c.moveTo(p[0],p[1]-22));for(let i=river.length-1;i>=0;i--)c.lineTo(river[i][0],river[i][1]+22);c.closePath();c.fillStyle='#24507a';c.fill();
@@ -351,7 +351,7 @@ GAMES.push(bot);GAMES.push(rail);GAMES.push(fab);GAMES.push(pin);GAMES.push(ring
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);GAMES.push(brawl);window.__BRX={brLoad,brSave,brLvCost,BRF,BRSTAR,brSlots,brPow,BRMAP,brFoes};
 home();
 function toastR(t){let d=$('toastr');if(!d){d=document.createElement('div');d.id='toastr';d.style.cssText='position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:80;padding:10px 16px;border-radius:999px;background:#172640;color:#e8f0ff;box-shadow:0 4px 16px #0008;font-size:14px';document.body.appendChild(d)}d.textContent=t;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>d.style.display='none',2500)}
-const APP_VER='v132';
+const APP_VER='v135';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;

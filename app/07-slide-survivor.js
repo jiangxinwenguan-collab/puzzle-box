@@ -220,7 +220,7 @@ function slRiderMesh(){const t=slMeshBuilder(),h=slMeshBuilder();
 const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'3D 高塔滑水道：從塔頂一路往下滑，每關賽道都不一樣：直衝、S 彎、髮夾彎、駝峰、斷軌飛越、大碗公、大迴圈、隧道…。陡的地方會加速，平的地方會減速。左右拖動控制位置，速度太快過彎會被甩出滑道。飛出去後一樣能拖動控制方向（有慣性也會被重力往下拉）：落在下面那層滑道就是抄捷徑，掉進中央泳池直接抵達終點，掉在地上就摔落。金色小旗是可以跳的捷徑點。從側面撞對手能把他擠出滑道。前三名過關。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><path d="M30 10C60 24 16 44 46 66" fill="none" stroke="#4cc9f0" stroke-width="14" stroke-linecap="round"/><circle cx="38" cy="38" r="5" fill="#ffd166"/>',
   start(n,el,ui){
-    const G=slGen(n),{N,P,T,S,Sb,Ub,K,SL,gap,kick,pad,mark,hit}=G,{M,V}=S3;
+    const fc=FREE.run('slide');if(fc)n=fc.v;const G=slGen(n),{N,P,T,S,Sb,Ub,K,SL,gap,kick,pad,mark,hit}=G,{M,V}=S3;
     el.innerHTML='<div class="sl3"><canvas class="gl"></canvas><canvas class="ov"></canvas><button type="button" class="sldiff"></button></div>';
     const wrap=el.firstChild,dbtn=wrap.querySelector('.sldiff'),cv=wrap.querySelector('.gl'),ov=wrap.querySelector('.ov'),ox=ov.getContext('2d');
     const gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false});
@@ -255,7 +255,7 @@ const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'3D �
       else{R.dead=1;if(Math.abs(R.s-me.s)<120)toast(`${R.nm} 摔落出局`,'#ff8fa3',17)}}
     function finish(R,how){R.fin=++finCnt;R.air=null;
       if(R.me){winFxSlide(how)}else if(finCnt<=3&&!me.fin)toast(`${R.nm} 第 ${R.fin} 名抵達`,'#9be7ff',16)}
-    function winFxSlide(how){const p=me.fin;done=true;const b=wrap.getBoundingClientRect();FX.burst(b.left+W/2,b.top+H*.55,'#7ff0ff',30);
+    function winFxSlide(how){const p=me.fin;done=true;if(fc)fc.sc=[p,Math.round((t-3)*10)];const b=wrap.getBoundingClientRect();FX.burst(b.left+W/2,b.top+H*.55,'#7ff0ff',30);
       const extra=(how==='jump'?'直接跳進終點泳池！':'')+(shortN?`抄捷徑 ${shortN} 次`:'')+(ko?`・撞出 ${ko} 人`:'');
       if(p<=3){if(how==='jump')JOY.pop('直接跳進終點！','#7ff0ff','從空中飛進泳池');setTimeout(()=>{if(!gone){winFx();ui.win(p===1?3:2,`第 ${p} 名抵達終點`+(extra?'，'+extra:''))}},how==='jump'?900:300)}
       else setTimeout(()=>{if(!gone)ui.lose(`第 ${p} 名`,'要前三名才過關，試試抄捷徑！')},500)}
@@ -913,9 +913,41 @@ const SV2=(()=>{
   return API;
 })();
 /*SV2_END*/
+/* 倖存者的獵場：各有怪物組、地板、地形機關與頭目 */
+const SVMAPS=[
+  {k:'grass',n:'迷霧草原',d:'一切的起點',mons:['','big','snake','dash','bomber','split'],boss:['boss','深淵魔王'],sol:'rock',zon:[]},
+  {k:'grave',n:'幽冥墓園',d:'墓碑會擋路，骷髏倒下還會爬起來',mons:['skel','ghost','necro','','shoot'],boss:['necro','巫妖王'],sol:'tomb',zon:[]},
+  {k:'forest',n:'毒沼森林',d:'踩進沼澤會變慢',mons:['spider','shroom','snake','split'],boss:['spider','巨蛛女王'],sol:'tree',zon:['swamp']},
+  {k:'snow',n:'永凍冰原',d:'冰面會打滑',mons:['wisp','golem','yeti','ghost'],boss:['yeti','雪怪之王'],sol:'icepil',zon:['ice']},
+  {k:'dungeon',n:'地下迷城',d:'尖刺陷阱會定時升起，寶箱也可能是怪',mons:['knight','mimic','bomber','skel','shoot'],boss:['knight','黑鐵騎士'],sol:'pillar',zon:['spike']},
+  {k:'temple',n:'廟會夜市',d:'踩到鞭炮會炸飛周圍的妖怪',mons:['lion','lantern','fox',''],boss:['fox','九尾狐仙'],sol:'post',zon:['cracker']},
+  {k:'desert',n:'沙海神殿',d:'流沙會把你往中間拉',mons:['mummy','scarab','jackal','split'],boss:['mummy','沙海法老'],sol:'obelisk',zon:['sand']},
+  {k:'cyber',n:'霓虹機械城',d:'電網地板會定時放電',mons:['drone','robot','glitch','bomber'],boss:['robot','主機核心'],sol:'server',zon:['shock']},
+  {k:'pixel',n:'像素街機',d:'踩加速板可以衝刺',mons:['invader','pixslime','blockm','glitch'],boss:['invader','像素大魔王'],sol:'pblock',zon:['boost']},
+  {k:'museum',n:'夢幻美術館',d:'踩顏料池攻速變快；雕像只在你停下時前進',mons:['paint','statue','frame','ghost'],boss:['statue','大理石巨像'],sol:'pedestal',zon:['paintpool']},
+  {k:'volcano',n:'熔岩火山',d:'岩漿會燙傷，別踩進去',mons:['flame','lavaslime','golem','bomber'],boss:['golem','熔岩巨人'],sol:'rock',zon:['lava'],fl:[['#2a1a16','#33201a','#20120e','#5a2a14'],'crater']},
+  {k:'reef',n:'深海珊瑚礁',d:'海流會把你推走',mons:['fishman','jellyf','snake','split'],boss:['fishman','深海魚人王'],sol:'coral',zon:['wind'],fl:[['#123a4a','#16465a','#0e2e3c','#2a6a7a'],'wave']},
+  {k:'sky',n:'天空浮島',d:'強風會把你吹偏',mons:['cloudm','ghost','wisp','drone'],boss:['cloudm','雷雲巨靈'],sol:'crystal',zon:['wind'],fl:[['#4a5a7a','#55688a','#3e4e6c','#7a8aaa'],'snow']},
+  {k:'bamboo',n:'竹林古道',d:'泥地會變慢，泉水可以回血',mons:['lion','fox','snake','lantern'],boss:['lion','石獅王'],sol:'bamboo',zon:['swamp','heal'],fl:[['#24301e','#2b3a24','#1e2818','#3a4a2a'],'forest']},
+  {k:'hallow',n:'南瓜萬聖夜',d:'南瓜燈靠近會爆炸',mons:['pumpkin','ghost','skel',''],boss:['pumpkin','南瓜大王'],sol:'pumpkinp',zon:['swamp'],fl:[['#231a2a','#2b2032','#1c1422','#4a2a3a'],'grave']},
+  {k:'candy',n:'糖果王國',d:'踩顏料糖漿攻速變快',mons:['gummy','paint','pixslime','split'],boss:['gummy','軟糖巨熊'],sol:'candy',zon:['paintpool'],fl:[['#4a2a44','#55304e','#40243a','#7a4a6a'],'museum']},
+  {k:'jurassic',n:'侏羅紀叢林',d:'迅猛龍會衝刺，沼澤會變慢',mons:['raptor','snake','spider','scarab'],boss:['raptor','暴龍王'],sol:'tree',zon:['swamp'],fl:[['#1c2c1a','#22361e','#162414','#2e4a26'],'forest']},
+  {k:'ufo',n:'外星基地',d:'電網地板會定時放電',mons:['alien','drone','robot','glitch'],boss:['alien','外星艦長'],sol:'server',zon:['shock'],fl:[['#141a22','#1a222c','#10141a','#2a4a3a'],'cyber']},
+  {k:'library',n:'魔法圖書館',d:'書櫃擋路，魔力泉可以回血',mons:['book','statue','ghost','necro'],boss:['book','禁書之王'],sol:'shelf',zon:['heal'],fl:[['#3a2a1e','#432f22','#32241a','#5a3e28'],'plank']},
+  {k:'mine',n:'水晶礦坑',d:'尖刺陷阱會定時升起',mons:['golem','scarab','bomber','wisp'],boss:['golem','水晶巨像'],sol:'crystal',zon:['spike'],fl:[['#221c2e','#2a2238','#1a1424','#4a3a6a'],'crater']},
+  {k:'harbor',n:'海盜港灣',d:'海風會把你推走，寶箱可能是怪',mons:['fishman','skel','snake','mimic'],boss:['fishman','鬼船長'],sol:'barrel',zon:['wind'],fl:[['#3a3024','#44382a','#30281e','#5a4a36'],'plank']},
+  {k:'snowfest',n:'雪國祭典',d:'冰面會打滑',mons:['yeti','lantern','wisp','fox'],boss:['yeti','雪祭巨人'],sol:'post',zon:['ice'],fl:[['#4e5a6e','#58667c','#465264','#7a8aa0'],'snow']},
+  {k:'arena',n:'古代競技場',d:'尖刺陷阱會定時升起',mons:['knight','lion','jackal','big'],boss:['knight','角鬥士王'],sol:'pillar',zon:['spike'],fl:[['#5a4a36','#665440','#4e402e','#7a6448'],'desert']},
+  {k:'sun',n:'太陽神殿',d:'流沙會把你往中間拉',mons:['jackal','mummy','scarab','raptor'],boss:['mummy','太陽石像'],sol:'obelisk',zon:['sand'],fl:[['#4a3a24','#54422a','#403220','#6a5a2a'],'dungeon']},
+  {k:'fjord',n:'極北冰峽',d:'冰面打滑，強風吹襲',mons:['yeti','skel','wisp','golem'],boss:['yeti','霜之巨人'],sol:'icepil',zon:['ice','wind'],fl:[['#4a5868','#546474','#40505e','#6a7a8a'],'snow']},
+  {k:'steam',n:'蒸汽工廠',d:'蒸氣會把你推走，地板會放電',mons:['robot','drone','bomber','blockm'],boss:['robot','蒸汽機兵'],sol:'server',zon:['wind','shock'],fl:[['#2e2a26','#38332e','#26221e','#5a4a2a'],'cyber']},
+  {k:'casino',n:'霓虹賭場',d:'寶箱可能是怪，加速板可以衝刺',mons:['mimic','glitch','paint','frame'],boss:['frame','頭獎魔畫'],sol:'pblock',zon:['boost'],fl:[['#2a1030','#34143a','#220c28','#5a2a5a'],'museum']},
+  {k:'dream',n:'夢境花園',d:'泉水回血，顏料池加攻速',mons:['jellyf','gummy','paint','frame'],boss:['jellyf','夢境水母'],sol:'candy',zon:['heal','paintpool'],fl:[['#3a2a4a','#443256','#32243e','#5a4a7a'],'bubble']},
+  {k:'moon',n:'月球表面',d:'隕石坑會把你往中間拉',mons:['alien','invader','drone','glitch'],boss:['invader','月面霸主'],sol:'rock',zon:['sand'],fl:[['#3a3c44','#44464e','#34363c','#55575f'],'crater']},
+  {k:'abyss',n:'終焉黑洞',d:'岩漿與電網交錯，最後的試煉',mons:['necro','golem','robot','statue','fox',''],boss:['boss','終焉魔王'],sol:'crystal',zon:['lava','shock'],fl:[['#140a1a','#1a0e22','#0e0614','#3a1a4a'],'crater']}];
 const survivor={id:'survivor',cat:'act',name:'怪物倖存者',color:'#8ac926',desc:'拖動移動，武器全自動攻擊。撿藍色經驗水晶升級，三選一拿武器或被動（武器 6 格、被動 6 格，可重抽、跳過、封印）。武器滿級＋對應被動，開精英或頭目寶箱就會進化；兩把指定武器滿級還能合體。打破燈台撿雞腿、磁鐵、炸彈、懷錶。撐過時間就過關，金幣回來買永久強化。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><circle cx="38" cy="38" r="7" fill="#9be7ff"/><g fill="#ff6f61"><circle cx="16" cy="18" r="5"/><circle cx="60" cy="22" r="5"/><circle cx="18" cy="58" r="5"/><circle cx="58" cy="56" r="5"/></g><path d="M44 34L56 24" stroke="#ffd166" stroke-width="3"/>',
-  start(n,el,ui){const nE=AE(n),TAU=Math.PI*2,R=Math.random;
+  start(n,el,ui){const fc=FREE.run('survivor');if(fc)n=fc.m*10+5;let nE=fc?4+Math.round(fc.m*.8):AE(n);const TAU=Math.PI*2,R=Math.random;/* 獵場：撐越久越難，每 80 秒算一輪，每輪都有精英和頭目 */let rd=0;
     /* ── 存檔：金幣、永久強化、上次出身 ── */
     const SK='puzzlebox.surv';let sv;try{sv=JSON.parse(localStorage.getItem(SK))||{}}catch(e){sv={}}sv.g=sv.g||0;sv.pu=sv.pu||{};const save=()=>{try{localStorage.setItem(SK,JSON.stringify(sv))}catch(e){}};
     const pk=k=>PK('survivor',k);
@@ -943,7 +975,7 @@ const survivor={id:'survivor',cat:'act',name:'怪物倖存者',color:'#8ac926',d
     const PU=[['might','力量','傷害 +5%',5],['cd','冷卻','冷卻 −3%',5],['area','範圍','範圍 +5%',5],['hp','體魄','血量 +1',3],['mag','磁力','吸取 +15%',5],['luck','幸運','幸運 +5%',5],['spd','步伐','移速 +5%',5],['rr','重抽','每局重抽 +1',3],['rev','復活','每局復活 1 次',1],['amt','分身','投射物 +1',1]];
     const puC=k=>{const tot=Object.values(sv.pu).reduce((a,b)=>a+b,0);return 60*((sv.pu[k]||0)+1)+15*tot};
     /* ── 局內狀態 ── */
-    const T=Math.min(75+n*1.2,200);
+    const T=fc?80:Math.min(75+n*1.2,200);
     const G={t:0,kills:0,gold:0,lv:1,xp:0,need:3,rr:3+(sv.pu.rr||0),skip:1,ban:2,banM:0,rev:sv.pu.rev||0,arc:null,org:sv.org||'mage',ui:null,blood:!!sv.blood};
     const p={x:0,y:0,hp:6,mhp:6,inv:0,fc:1};const W={},P={},EV={},UN={},BAN=new Set();const WT={};let face=[1,0];
     let EZ=[],E=[],B=[],X=[],AX=[],HP2=[],ZP=[],OR=[],BM=[],SL=[],MN=[],FB=[],EB=[],PK2=[],LP=[],boss=null,cage=null,chest=null,alt=null,magT=0,frzT=0,zap=0,nova=0,regT=0,lampT=3,sp=0,ringT=24,elite1=false,elite2=false,bossDone=false,auraT=0,lsK=0,mf=0;
@@ -1019,39 +1051,7 @@ const survivor={id:'survivor',cat:'act',name:'怪物倖存者',color:'#8ac926',d
     const MT={skel:[1.6,52,11],ghost:[1.2,66,11],shroom:[2,40,12],spider:[1.3,86,11],golem:[9,28,19],bomber:[1,84,10],snake:[1.4,72,11],wisp:[1.2,62,10],necro:[3,45,13],knight:[3.5,44,13],mimic:[6,0,13],
       yeti:[4.5,42,16],lion:[1.8,60,12],lantern:[1.4,52,11],fox:[1.3,66,11],mummy:[6,30,15],scarab:[.45,104,7],jackal:[1.8,62,12],drone:[1.3,58,11],robot:[8,30,17],glitch:[1.4,64,11],invader:[1.4,70,11],pixslime:[2,50,11],blockm:[1.2,80,11],paint:[2,42,12],statue:[3.5,40,14],frame:[1.8,60,12],flame:[1.3,60,11],fishman:[1.8,60,12],jellyf:[1.3,55,11],book:[1.3,58,11],lavaslime:[2.2,48,12],pumpkin:[1.2,80,11],alien:[1.4,64,11],cloudm:[3,44,13],gummy:[2,50,12],raptor:[1.9,64,13]};
     const BEH={lion:'dash',jackal:'dash',frame:'dash',lantern:'shoot',drone:'shoot',fox:'ghost',glitch:'ghost',mummy:'golem',robot:'golem',yeti:'big',scarab:'swarm',invader:'snake',pixslime:'split',blockm:'bomber',paint:'shroom',statue:'statue',flame:'shoot',fishman:'dash',jellyf:'wisp',book:'shoot',lavaslime:'split',pumpkin:'bomber',alien:'ghost',cloudm:'necro',gummy:'split',raptor:'dash'};
-    /* ── 地圖：每 10 關換一張，各有怪物組、地板、地形機關與頭目 ── */
-    const MAPS=[
-      {k:'grass',n:'迷霧草原',d:'一切的起點',mons:['','big','snake','dash','bomber','split'],boss:['boss','深淵魔王'],sol:'rock',zon:[]},
-      {k:'grave',n:'幽冥墓園',d:'墓碑會擋路，骷髏倒下還會爬起來',mons:['skel','ghost','necro','','shoot'],boss:['necro','巫妖王'],sol:'tomb',zon:[]},
-      {k:'forest',n:'毒沼森林',d:'踩進沼澤會變慢',mons:['spider','shroom','snake','split'],boss:['spider','巨蛛女王'],sol:'tree',zon:['swamp']},
-      {k:'snow',n:'永凍冰原',d:'冰面會打滑',mons:['wisp','golem','yeti','ghost'],boss:['yeti','雪怪之王'],sol:'icepil',zon:['ice']},
-      {k:'dungeon',n:'地下迷城',d:'尖刺陷阱會定時升起，寶箱也可能是怪',mons:['knight','mimic','bomber','skel','shoot'],boss:['knight','黑鐵騎士'],sol:'pillar',zon:['spike']},
-      {k:'temple',n:'廟會夜市',d:'踩到鞭炮會炸飛周圍的妖怪',mons:['lion','lantern','fox',''],boss:['fox','九尾狐仙'],sol:'post',zon:['cracker']},
-      {k:'desert',n:'沙海神殿',d:'流沙會把你往中間拉',mons:['mummy','scarab','jackal','split'],boss:['mummy','沙海法老'],sol:'obelisk',zon:['sand']},
-      {k:'cyber',n:'霓虹機械城',d:'電網地板會定時放電',mons:['drone','robot','glitch','bomber'],boss:['robot','主機核心'],sol:'server',zon:['shock']},
-      {k:'pixel',n:'像素街機',d:'踩加速板可以衝刺',mons:['invader','pixslime','blockm','glitch'],boss:['invader','像素大魔王'],sol:'pblock',zon:['boost']},
-      {k:'museum',n:'夢幻美術館',d:'踩顏料池攻速變快；雕像只在你停下時前進',mons:['paint','statue','frame','ghost'],boss:['statue','大理石巨像'],sol:'pedestal',zon:['paintpool']},
-      {k:'volcano',n:'熔岩火山',d:'岩漿會燙傷，別踩進去',mons:['flame','lavaslime','golem','bomber'],boss:['golem','熔岩巨人'],sol:'rock',zon:['lava'],fl:[['#2a1a16','#33201a','#20120e','#5a2a14'],'crater']},
-      {k:'reef',n:'深海珊瑚礁',d:'海流會把你推走',mons:['fishman','jellyf','snake','split'],boss:['fishman','深海魚人王'],sol:'coral',zon:['wind'],fl:[['#123a4a','#16465a','#0e2e3c','#2a6a7a'],'wave']},
-      {k:'sky',n:'天空浮島',d:'強風會把你吹偏',mons:['cloudm','ghost','wisp','drone'],boss:['cloudm','雷雲巨靈'],sol:'crystal',zon:['wind'],fl:[['#4a5a7a','#55688a','#3e4e6c','#7a8aaa'],'snow']},
-      {k:'bamboo',n:'竹林古道',d:'泥地會變慢，泉水可以回血',mons:['lion','fox','snake','lantern'],boss:['lion','石獅王'],sol:'bamboo',zon:['swamp','heal'],fl:[['#24301e','#2b3a24','#1e2818','#3a4a2a'],'forest']},
-      {k:'hallow',n:'南瓜萬聖夜',d:'南瓜燈靠近會爆炸',mons:['pumpkin','ghost','skel',''],boss:['pumpkin','南瓜大王'],sol:'pumpkinp',zon:['swamp'],fl:[['#231a2a','#2b2032','#1c1422','#4a2a3a'],'grave']},
-      {k:'candy',n:'糖果王國',d:'踩顏料糖漿攻速變快',mons:['gummy','paint','pixslime','split'],boss:['gummy','軟糖巨熊'],sol:'candy',zon:['paintpool'],fl:[['#4a2a44','#55304e','#40243a','#7a4a6a'],'museum']},
-      {k:'jurassic',n:'侏羅紀叢林',d:'迅猛龍會衝刺，沼澤會變慢',mons:['raptor','snake','spider','scarab'],boss:['raptor','暴龍王'],sol:'tree',zon:['swamp'],fl:[['#1c2c1a','#22361e','#162414','#2e4a26'],'forest']},
-      {k:'ufo',n:'外星基地',d:'電網地板會定時放電',mons:['alien','drone','robot','glitch'],boss:['alien','外星艦長'],sol:'server',zon:['shock'],fl:[['#141a22','#1a222c','#10141a','#2a4a3a'],'cyber']},
-      {k:'library',n:'魔法圖書館',d:'書櫃擋路，魔力泉可以回血',mons:['book','statue','ghost','necro'],boss:['book','禁書之王'],sol:'shelf',zon:['heal'],fl:[['#3a2a1e','#432f22','#32241a','#5a3e28'],'plank']},
-      {k:'mine',n:'水晶礦坑',d:'尖刺陷阱會定時升起',mons:['golem','scarab','bomber','wisp'],boss:['golem','水晶巨像'],sol:'crystal',zon:['spike'],fl:[['#221c2e','#2a2238','#1a1424','#4a3a6a'],'crater']},
-      {k:'harbor',n:'海盜港灣',d:'海風會把你推走，寶箱可能是怪',mons:['fishman','skel','snake','mimic'],boss:['fishman','鬼船長'],sol:'barrel',zon:['wind'],fl:[['#3a3024','#44382a','#30281e','#5a4a36'],'plank']},
-      {k:'snowfest',n:'雪國祭典',d:'冰面會打滑',mons:['yeti','lantern','wisp','fox'],boss:['yeti','雪祭巨人'],sol:'post',zon:['ice'],fl:[['#4e5a6e','#58667c','#465264','#7a8aa0'],'snow']},
-      {k:'arena',n:'古代競技場',d:'尖刺陷阱會定時升起',mons:['knight','lion','jackal','big'],boss:['knight','角鬥士王'],sol:'pillar',zon:['spike'],fl:[['#5a4a36','#665440','#4e402e','#7a6448'],'desert']},
-      {k:'sun',n:'太陽神殿',d:'流沙會把你往中間拉',mons:['jackal','mummy','scarab','raptor'],boss:['mummy','太陽石像'],sol:'obelisk',zon:['sand'],fl:[['#4a3a24','#54422a','#403220','#6a5a2a'],'dungeon']},
-      {k:'fjord',n:'極北冰峽',d:'冰面打滑，強風吹襲',mons:['yeti','skel','wisp','golem'],boss:['yeti','霜之巨人'],sol:'icepil',zon:['ice','wind'],fl:[['#4a5868','#546474','#40505e','#6a7a8a'],'snow']},
-      {k:'steam',n:'蒸汽工廠',d:'蒸氣會把你推走，地板會放電',mons:['robot','drone','bomber','blockm'],boss:['robot','蒸汽機兵'],sol:'server',zon:['wind','shock'],fl:[['#2e2a26','#38332e','#26221e','#5a4a2a'],'cyber']},
-      {k:'casino',n:'霓虹賭場',d:'寶箱可能是怪，加速板可以衝刺',mons:['mimic','glitch','paint','frame'],boss:['frame','頭獎魔畫'],sol:'pblock',zon:['boost'],fl:[['#2a1030','#34143a','#220c28','#5a2a5a'],'museum']},
-      {k:'dream',n:'夢境花園',d:'泉水回血，顏料池加攻速',mons:['jellyf','gummy','paint','frame'],boss:['jellyf','夢境水母'],sol:'candy',zon:['heal','paintpool'],fl:[['#3a2a4a','#443256','#32243e','#5a4a7a'],'bubble']},
-      {k:'moon',n:'月球表面',d:'隕石坑會把你往中間拉',mons:['alien','invader','drone','glitch'],boss:['invader','月面霸主'],sol:'rock',zon:['sand'],fl:[['#3a3c44','#44464e','#34363c','#55575f'],'crater']},
-      {k:'abyss',n:'終焉黑洞',d:'岩漿與電網交錯，最後的試煉',mons:['necro','golem','robot','statue','fox',''],boss:['boss','終焉魔王'],sol:'crystal',zon:['lava','shock'],fl:[['#140a1a','#1a0e22','#0e0614','#3a1a4a'],'crater']}];
-    const MP=MAPS[Math.floor(n/10)%MAPS.length];
+    const MP=SVMAPS[Math.floor(n/10)%SVMAPS.length];
     const pickTy=()=>{const L=MP.mons.map(k=>[k,k===''?18:/^(necro|golem|robot|mummy|statue)$/.test(k)?4:10]).concat([['gold',1.2]]);let s=L.reduce((a,b)=>a+b[1],0)*R();for(const[k,w]of L){s-=w;if(s<=0)return k}return''};
     /* 地形：以 360 格切塊、用座標當種子，走到哪都產生得一樣 */
     const CHS=360,TC=new Map();const chunk=(cx,cy)=>{const key=cx+','+cy;let L=TC.get(key);if(L)return L;L=[];const rr=rng(((cx*73856093)^(cy*19349663)^(n*83492791))>>>0);
@@ -1060,7 +1060,7 @@ const survivor={id:'survivor',cat:'act',name:'怪物倖存者',color:'#8ac926',d
       if(TC.size>120)TC.clear();TC.set(key,L);return L};
     const near9=()=>{const cx=Math.floor(p.x/CHS),cy=Math.floor(p.y/CHS),L=[];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)L.push(...chunk(cx+i,cy+j));return L};
     const zOn=o=>((G.t+o.ph)%3.2)>2.2,zWarn=o=>{const q=(G.t+o.ph)%3.2;return q>1.6&&q<=2.2};
-    const spawn=(ty,o)=>{const an=R()*TAU,d=o&&o.d||380,hpm=(G.arc==='greed'?1.2:1)*(G.blood?1.6:1)*(1+nE*.025+G.t*.009);
+    const spawn=(ty,o)=>{const an=R()*TAU,d=o&&o.d||380,hpm=(G.arc==='greed'?1.2:1)*(G.blood?1.6:1)*(1+nE*.025+G.t*.009)*Math.pow(1.42,rd);
       const b={ty:'',x:p.x+Math.cos(an)*d,y:p.y+Math.sin(an)*d,ph:R()*6};
       if(ty==='big')Object.assign(b,{hp:4.5*hpm,sp:40,r:16});
       else if(ty==='dash')Object.assign(b,{ty:'dash',hp:1.6*hpm,sp:60,r:11,st:R()*3});
@@ -1070,7 +1070,7 @@ const survivor={id:'survivor',cat:'act',name:'怪物倖存者',color:'#8ac926',d
       else if(ty==='elite')Object.assign(b,{elite:1,hp:(26+nE*2.2)*hpm*.6,sp:46,r:22});
       else if(MT[ty])Object.assign(b,{ty,hp:MT[ty][0]*hpm,sp:MT[ty][1]*(1+nE*.004),r:MT[ty][2]});
       else Object.assign(b,{hp:1*hpm,sp:58+R()*24+nE*.4,r:10});
-      if(o&&o.x!=null){b.x=o.x;b.y=o.y}b.bh=BEH[b.ty]||b.ty;if(G.blood)b.sp*=1.12;if(b.bh==='dash'&&b.st==null)b.st=R()*3;b.mhp=b.hp;E.push(b);return b};
+      if(rd)b.sp*=1+Math.min(.6,rd*.07);if(o&&o.x!=null){b.x=o.x;b.y=o.y}b.bh=BEH[b.ty]||b.ty;if(G.blood)b.sp*=1.12;if(b.bh==='dash'&&b.st==null)b.st=R()*3;b.mhp=b.hp;E.push(b);return b};
     const LPICK=[['meat',30],['coin',30],['mag',14],['bomb',10],['watch',8],['bag',8]];
     const lampDrop=l=>{let t=R()*100,k='coin';for(const[q,w]of LPICK){t-=w;if(t<=0){k=q;break}}PK2.push({x:l.x,y:l.y,k})};
     const usePick=q=>{if(q.k==='meat'){p.hp=Math.min(p.mhp,p.hp+2);PX.txt(200,CY()-50,'+2 血','#ff9f80',16)}
@@ -1105,9 +1105,10 @@ const survivor={id:'survivor',cat:'act',name:'怪物倖存者',color:'#8ac926',d
         const cap=cap0;if(!cage&&(sp-=dt)<=0&&E.length<cap){sp=Math.max(.3,.85-t*.003-nE*.003)/(G.arc==='curse'?1.4:1)/(G.blood?1.25:1);const bn=1+Math.floor(t/30)+Math.min(3,Math.floor(nE/50));for(let q=0;q<bn;q++){const z=R();
           spawn(pickTy())}}
         if(!cage&&(ringT-=dt)<=0&&t>18){ringT=30;const c=16+Math.min(20,nE/2);for(let i=0;i<c;i++){const an=i*TAU/c;spawn('',{x:p.x+Math.cos(an)*330,y:p.y+Math.sin(an)*330})}PX.txt(200,CY()-90,'包圍圈來了！','#ff8a8a',18)}
-        if(!elite1&&t>T*.3){elite1=1;spawn('elite');JOY.pop('精英怪出現！','#ffb703','打倒牠掉寶箱')}
-        if(!elite2&&t>T*.8){elite2=1;spawn('elite');spawn('elite',{d:420})}
-        if(!bossDone&&t>=T*.55){bossDone=1;boss=spawn('',{d:200});Object.assign(boss,{boss:1,ty:MP.boss[0]==='boss'?'':MP.boss[0],bd:MP.boss[0],bh:MP.boss[0]==='boss'?'':(BEH[MP.boss[0]]||MP.boss[0]),st:0,hp:(30+nE*2.5)*(1+t*.004)*(G.blood?1.8:1),sp:46,r:28,bt:2});boss.mhp=boss.hp;cage={x:p.x,y:p.y,r:220,t:0};JOY.pop(MP.boss[1]+'出現！','#ff4d5e','鐵籠封住了，打倒牠才能出去');E.forEach(e=>{if(!e.boss&&hyp(e.x-cage.x,e.y-cage.y)>cage.r)e.hp=0});E=E.filter(e=>e.hp>0)}
+        if(fc&&t>=T*(rd+1)){rd++;elite1=elite2=bossDone=false;nE+=12;PX.txt(200,CY()-90,`第 ${rd+1} 輪，怪物變強了`,'#ffd166',18);beep(520,.2,'triangle',.06)}const rt=t-T*rd;
+        if(!elite1&&rt>T*.3){elite1=1;spawn('elite');JOY.pop('精英怪出現！','#ffb703','打倒牠掉寶箱')}
+        if(!elite2&&rt>T*.8){elite2=1;spawn('elite');spawn('elite',{d:420})}
+        if(!bossDone&&!boss&&rt>=T*.55){bossDone=1;boss=spawn('',{d:200});Object.assign(boss,{boss:1,ty:MP.boss[0]==='boss'?'':MP.boss[0],bd:MP.boss[0],bh:MP.boss[0]==='boss'?'':(BEH[MP.boss[0]]||MP.boss[0]),st:0,hp:(30+nE*2.5)*(1+t*.004)*Math.pow(1.35,rd)*(G.blood?1.8:1),sp:46,r:28,bt:2});boss.mhp=boss.hp;cage={x:p.x,y:p.y,r:220,t:0};JOY.pop(MP.boss[1]+'出現！','#ff4d5e','鐵籠封住了，打倒牠才能出去');E.forEach(e=>{if(!e.boss&&hyp(e.x-cage.x,e.y-cage.y)>cage.r)e.hp=0});E=E.filter(e=>e.hp>0)}
         if(boss&&boss.hp<=0){boss=null;cage=null;PX.txt(200,CY()-70,'頭目倒下！撿寶箱','#ffd166',20)}
         fireAll(dt*(p.haste>0?1.5:1));
         if(G.arc==='nova'&&(nova+=dt)>8){nova=0;E.forEach(e=>{if(hyp(e.x-p.x,e.y-p.y)<120*S.area)dmgE(e,4,14)});SV2.ring(p.x,p.y,120*S.area,'#ffe066')}
@@ -1138,7 +1139,7 @@ const survivor={id:'survivor',cat:'act',name:'怪物倖存者',color:'#8ac926',d
           if(e.bh==='shoot'){m=d<140?-e.sp*.5:d<190?0:e.sp;if((e.ft=(e.ft==null?1.5:e.ft)-dt)<=0){e.ft=2.4;EB.push({x:e.x,y:e.y,vx:(p.x-e.x)/d*150,vy:(p.y-e.y)/d*150,l:3,col:e.ty==='lantern'?'f':e.ty==='drone'?'l':''})}}
           if(e.boss){e.bt-=dt;if(e.bt<=0){e.bt=3.2;if(e.bk=(e.bk||0)+1,e.bk%2){const RN=G.blood?16:10;for(let k=0;k<RN;k++){const an=k*TAU/RN;EB.push({x:e.x,y:e.y,vx:Math.cos(an)*130,vy:Math.sin(an)*130,l:3,big:1})}}else{e.dash=.7;if(e.bk%4===0){const mk2=MP.mons.filter(k=>k!=='mimic'&&k!=='necro')[0]||'';for(let k=0;k<4;k++)spawn(mk2,{x:e.x+Math.cos(k*1.57)*40,y:e.y+Math.sin(k*1.57)*40})}}}if(e.dash>0){e.dash-=dt;m=e.sp*2.8}}
           e.x+=(p.x-e.x)/d*m*dt;e.y+=(p.y-e.y)/d*m*dt;
-          if(d<e.r+9&&!p.inv&&!e.hid&&!(e.bh==='mimic'&&!e.awake)&&!(e.bh==='bomber'&&e.lit>0)){if(e.bh==='wisp')p.slow=1.5;if(R()<S.blk){p.inv=.4;SV2.hit(p.x,p.y-20,'#bfe8ff')}else{p.hp-=e.boss&&nE>=20?2:1;p.inv=.8;beep(140,.15,'sine',.06)}}}
+          if(d<e.r+9&&!p.inv&&!e.hid&&!(e.bh==='mimic'&&!e.awake)&&!(e.bh==='bomber'&&e.lit>0)){if(e.bh==='wisp')p.slow=1.5;if(R()<S.blk){p.inv=.4;SV2.hit(p.x,p.y-20,'#bfe8ff')}else{p.hp-=(e.boss&&nE>=20?2:1)+(rd>3?1:0);p.inv=.8;beep(140,.15,'sine',.06)}}}
         /* 怪物互相推開，避免疊成一坨 */
         for(let i=0;i<E.length;i+=1){const a=E[i],j=(i*7+Math.floor(t*60))%E.length,b=E[j];if(a===b)continue;const dx=a.x-b.x,dy=a.y-b.y,d=hyp(dx,dy),mn=(a.r+b.r)*.8;if(d>0&&d<mn){const k=(mn-d)/d*.5;if(!a.boss){a.x+=dx*k;a.y+=dy*k}if(!b.boss){b.x-=dx*k;b.y-=dy*k}}}
         if(cage)E.forEach(e=>{const dx=e.x-cage.x,dy=e.y-cage.y,d=hyp(dx,dy);if(d>cage.r){e.x=cage.x+dx/d*cage.r;e.y=cage.y+dy/d*cage.r}});
@@ -1158,7 +1159,7 @@ const survivor={id:'survivor',cat:'act',name:'怪物倖存者',color:'#8ac926',d
         X=X.filter(g=>!g.got);
         if(G.xp>=G.need){G.xp-=G.need;G.need=Math.round(G.need*1.12+1.5);G.lv++;G.ui={k:'lv',cs:offer()};beep(1000,.15)}
         if(p.hp<=0){if(G.rev>0){G.rev--;p.hp=p.mhp;p.inv=2.5;zap=.6;E.forEach(e=>{if(!e.boss&&hyp(e.x-p.x,e.y-p.y)<300)e.hp=0});E=E.filter(e=>e.hp>0);JOY.pop('復活！','#ffd166','永久強化的復活生效')}else{finish(false)}}
-        else if(t>=T)finish(true);
+        else if(!fc&&t>=T)finish(true);
       },
       draw(c){const H=A.H,cy=H/2,ox=200-p.x,oy=cy-p.y,t=A.t;
         const fl=SV2.floorStyle(MP.k,MP.fl&&MP.fl[0],MP.fl&&MP.fl[1]),fs=SV2.FS,fx=((ox%fs)+fs)%fs-fs,fy=((oy%fs)+fs)%fs-fs;for(let i=fx;i<400;i+=fs)for(let j=fy;j<H;j+=fs)c.drawImage(fl,i,j,fs,fs);if(G.blood){c.save();c.globalCompositeOperation='multiply';c.fillStyle='#d86a6a';c.fillRect(0,0,400,H);c.restore()}
@@ -1195,8 +1196,8 @@ const survivor={id:'survivor',cat:'act',name:'怪物倖存者',color:'#8ac926',d
         if(zap>0){zap-=1/60;c.save();c.globalAlpha=Math.min(1,zap*2);c.fillStyle='#fff6e0';c.fillRect(0,0,400,H);c.restore()}
         if(frzT>0){c.save();c.globalAlpha=.12+.04*Math.sin(t*8);c.fillStyle='#9fdcff';c.fillRect(0,0,400,H);c.restore()}
         /* HUD */
-        if(GX14.on())GX14.U.hud(c,{G,T,p,boss,MP});else{
-        D.rr(c,10,8,380,62,14,'#0a1222cc');D.bar(c,18,16,250,9,G.t/T,'#8ac926');D.tx(c,`${Math.max(0,Math.ceil(T-G.t))} 秒`,382,21,15,'#fff','right');
+        if(GX14.on())GX14.U.hud(c,{G,T,p,boss,MP,rd:fc?rd+1:0});else{
+        D.rr(c,10,8,380,62,14,'#0a1222cc');D.bar(c,18,16,250,9,fc?G.t/T-rd:G.t/T,'#8ac926');D.tx(c,fc?`${Math.floor(G.t)} 秒`:`${Math.max(0,Math.ceil(T-G.t))} 秒`,382,21,15,'#fff','right');
         D.bar(c,18,32,250,7,G.xp/G.need,'#3ad0ff');D.tx(c,`Lv ${G.lv}`,278,36,12,'#7fe3ff','left');D.tx(c,`💀${G.kills}  🪙${G.gold}`,382,40,12,'#ffd9a0','right');
         for(let i=0;i<p.mhp;i++)SP.heart(c,24+i*15,57,5.5,i<p.hp?'#ff6f61':'#2c3f5c');
         if(boss){D.rr(c,80,76,240,14,7,'#0a1222');D.bar(c,83,79,234,8,boss.hp/boss.mhp,'#ff4d5e');D.tx(c,MP.boss[1],200,100,12,'#ffb4a8')}}
@@ -1205,7 +1206,8 @@ const survivor={id:'survivor',cat:'act',name:'怪物倖存者',color:'#8ac926',d
         if(G.ui)SV2.ui(c,H,TOP(),G,{MP,ORG,PU,sv,puC,arcOpts,WD,PD,cardInfo,W,P});
       }};
     const A=arena(el,HN);
-    const finish=ok=>{if(A.done)return;const earn=(G.gold+(ok?10+n*2:Math.floor(G.t/10)))*(G.blood?2:1);sv.g+=earn;sv.best=Math.max(sv.best||0,G.kills);save();
+    const finish=ok=>{if(A.done)return;if(fc){const q=Math.floor(G.t),earn=(G.gold+Math.floor(q/4)+rd*15)*(G.blood?2:1)*(fc.day?2:1);sv.g+=earn;sv.best=Math.max(sv.best||0,G.kills);save();fc.sc=[q,G.kills,earn];return A.end(ui,q>=60,q>=240?3:q>=120?2:1,`撐了 ${Math.floor(q/60)} 分 ${q%60} 秒・Lv ${G.lv}・擊倒 ${G.kills}・金幣 +${earn}`,'被怪物淹沒了')}
+      const earn=(G.gold+(ok?10+n*2:Math.floor(G.t/10)))*(G.blood?2:1);sv.g+=earn;sv.best=Math.max(sv.best||0,G.kills);save();
       if(ok)A.end(ui,true,lvStars(p.hp/p.mhp,.6,.3),`撐過 ${Math.round(T)} 秒・Lv ${G.lv}・擊倒 ${G.kills}・金幣 +${earn}`);else A.end(ui,false,0,`撐了 ${Math.floor(G.t)} 秒・擊倒 ${G.kills}・金幣 +${earn}`,'被怪物淹沒了')};
     SV2.reset();
     const ctrl={destroy:A.stop,gift(){if(A.done||G.ui)return'';const k=E.filter(e=>!e.boss).length;E.forEach(e=>{if(!e.boss){e.hp=0;kill(e)}});E=E.filter(e=>e.hp>0);zap=.5;beep(90,.4,'sawtooth',.06);return`閃電劈倒 ${k} 隻怪物`},

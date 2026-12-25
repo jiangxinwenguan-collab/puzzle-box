@@ -1,0 +1,50 @@
+/* ===== 首頁分類、主打名單、每日推薦抽法（畫面在 28zd-home.js） ===== */
+/* 新遊戲要做的事：在 GROUPS 填一個 id（沒填會自動猜一類）；要推的話放進 MAINS 最前面那一批 */
+const HOMEG=(()=>{
+const{WINGS}=window.__W;
+const GROUPS=[
+['競速競技','drift hills pong rush dragon golf bump carve ten shift sports beast slide plane archery starpool ninth serpent brawl'],
+['動作射擊','crowd hole survivor blast bounce ballx kings starbarrage beatdash bombcave hopcross cover sling drip linesamurai rushkitchen'],
+['策略塔防','draft paint gears hexdef lord mmk jinnang gardenline push tactics gridmechs bag dicearena runedeck pegquest orbduel fab metro'],
+['消除合成','blocks match merge hexa brew trio shelf pixshot sand bubble sweetdrop dragonbead jellychain twinlink conveyor bus water hue dyecarpet'],
+['動腦邏輯','light stroke sudoku link mine crown nono bridge lumen loop tents akari takuzu plots skyline kakuro hexcell nuri domino codebox'],
+['機關拼圖','knot park pipe box tiles screw arrow tangram bot rail pin ring fly roll iceslide rollblock hellpush pegs jigsaw spotdiff'],
+['牌桌棋盤','mahjong bigtwo darkchess tricity jokerhand slotrent'],
+['經營冒險','diver pawn maze dreamgate islandtown hexlands hiddentown']];
+/* 主打：用第一批「已經在合輯裡」的遊戲輪流當門面，每天換一款 */
+const MAINS=[
+'drift hills pong rush dragon golf bump carve ten shift sports beast',
+'diver mahjong tactics maze ninth sling push cover tricity pawn'].map(s=>s.split(' '));
+const IDX={};GROUPS.forEach((g,i)=>g[1].split(' ').forEach(id=>IDX[id]=i));
+const of=g=>IDX[g.id]!==undefined?IDX[g.id]:g.cat==='act'?1:g.cat==='board'?6:g.cat==='arcade'?7:4;
+/* 用當地日期，半夜 12 點換新 */
+const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
+const rnd=str=>{let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const mix=(l,r)=>{l=l.slice();for(let i=l.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l};
+
+/* 每日推薦：像發一副牌。每天發 6 張，發完才重洗；重洗時，最近 8 天發過的先不放回去。
+   同一天盡量 6 種玩法。發好的結果存起來，同一天怎麼重開都一樣。 */
+const DKEY='puzzlebox.daily',PER=6,KEEP=8;let mem=null;
+const load=()=>{if(mem)return mem;try{const s=JSON.parse(localStorage.getItem(DKEY));if(s&&Array.isArray(s.p)&&Array.isArray(s.b)&&Array.isArray(s.h)&&Array.isArray(s.k))mem=s}catch(e){}return mem||(mem={d:-1,p:[],b:[],h:[],k:[]})};
+function deal(s,all,skip,day,r){
+  const ids=all.map(g=>g.id),G={};all.forEach(g=>G[g.id]=of(g));
+  if(s.d===day&&s.p.length===Math.min(PER,ids.length)&&s.p.every(id=>id in G))return s.p;
+  const fresh=ids.filter(id=>!s.k.includes(id));
+  s.b=mix([...s.b.filter(id=>id in G),...fresh],r);s.k=ids.slice();
+  const pick=[],draw=(pool,lim)=>{while(pick.length<PER){
+      const by={};pool.forEach(id=>{if(!pick.includes(id)&&pick.filter(x=>G[x]===G[id]).length<lim)(by[G[id]]=by[G[id]]||[]).push(id)});
+      const c=Object.keys(by);if(!c.length)return;
+      /* 剩越多的玩法越容易被抽到，整副牌才會平均發完 */
+      const w=c.map(k=>by[k].length**2);let x=r()*w.reduce((a,b)=>a+b,0),i=0;while(i<c.length-1&&(x-=w[i])>0)i++;
+      const l=by[c[i]];pick.push(l[Math.floor(r()*l.length)])}};
+  const ok=id=>!skip.includes(id);
+  draw(s.b.filter(ok),1);
+  if(pick.length<PER){s.b.push(...mix(ids.filter(id=>!s.b.includes(id)&&!s.h.includes(id)),r));draw(s.b.filter(ok),1);draw(s.b.filter(ok),2);draw(s.b,PER);draw(ids,PER)}
+  s.b=s.b.filter(id=>!pick.includes(id));s.h=[...pick,...s.h].slice(0,PER*KEEP);s.p=mix(pick,r);s.d=day;return s.p}
+const daily=skip=>{const s=load(),d=today(),old=s.d,p=deal(s,GAMES,skip,d,Math.random);if(old!==s.d||!s.saved){s.saved=1;try{localStorage.setItem(DKEY,JSON.stringify(s))}catch(e){}}return p.map(id=>GAMES.find(g=>g.id===id))};
+/* 主打每天換一款，一輪之內不重複，換輪也不會連續兩天同一款 */
+const main=()=>{const l=(MAINS.map(m=>m.map(id=>GAMES.find(g=>g.id===id)).filter(Boolean)).find(m=>m.length)||GAMES),n=l.length,d=today(),c=Math.floor(d/n),ord=k=>mix(l,rnd('main'+k)),o=ord(c);
+  if(n>1&&o[0]===ord(c-1)[n-1])o.push(o.shift());return o[d%n]};
+const isNew=g=>MAINS[0].includes(g.id)||(MAINS[1].includes(g.id)&&!GAMES.some(x=>MAINS[0].includes(x.id)));
+return{list:GROUPS.map(g=>g[0]),of,name:g=>GROUPS[of(g)][0]+' '+((WINGS[g.wing]||{}).name||''),today,main,daily,deal,isNew,shuffle:(l,k)=>mix(l,rnd(k+today()))};
+})();
