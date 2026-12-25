@@ -37,4 +37,11 @@ function make(){let LEG=.8;let last=null,prev=null,bl=1,st='',ph=0,wv=0,tw0=0,dy
    if(!tex)return;const w=HW*SW/SH,h=HW,o={},p=(x,z)=>[x,y-h*(1-FOOT),z];if(P.hurt>0)o.tint=[1.5,.75,.7];else if(P.buff>0){const k=1.15+.12*Math.sin(G.t*12);o.tint=[k,k,k*.85]}
    if(P.st==='dodge')for(let i=3;i>0;i--){const b=Math.min(P.t,.12*i)*9;v.board(tex,p(P.x-P.dx*b*.35*i*.5,P.z-P.dz*b*.35*i*.5),w,h,[0,0,1,1],{a:.18/i,nz:1,tint:[.7,1.1,1.4]})}
    v.board(tex,p(P.x,P.z),w,h,[0,0,1,1],o)}}}
-return{make,HIT}})();
+/* ---------- 居民：同一套畫法，站著呼吸、眨眼；一格最多重畫一位，越遠畫得越省 ---------- */
+const FW=400,FHH=360,one=document.createElement('canvas'),cvOf=(G,q)=>q.t?12+q.t:10+G.npc.indexOf(q);let fl=-1;
+const shotF=(cv,t,ang,ss)=>AV.poseTo(AV3.PRE[0].a,AV3_.chibi.folk.idle(cv,t),ang,one,FW,FHH,FIT,ss,{view:'cb',z:CZ,ch:1,cv,rim:.5});
+/* 進遊戲前先把營地的人準備好，走近才不會頓一下 */const warm=cv=>{for(const t of[1,3,.05])shotF(cv,t,0,1)};
+function folk(G,v,q,eye){const d=Math.hypot(eye[0]-q.x,eye[2]-q.z),ang=((wrap(q.f-Math.atan2(eye[0]-q.x,eye[2]-q.z))*180/Math.PI)%360+360)%360,gap=(G.S.eco?.3:QG.q<.8?.16:.085)*(d>18?4:1),da=Math.abs(wrap((ang-(q.an||0))*Math.PI/180));
+ if(!q.tx||fl!==G.t&&(G.t-q.dr>gap||G.t<q.dr||da>.10)){fl=G.t;const s=shotF(cvOf(G,q),G.t,ang,QG.q<.8?1.2:1.6);if(s){q.tx=v.tex(s,q.tx);q.dr=G.t;q.an=ang}}
+ if(q.tx)v.board(q.tx,[q.x,q.y-HW*(1-FOOT),q.z],HW*FW/FHH,HW,[0,0,1,1],{})}
+return{make,HIT,folk,warm}})();

@@ -21,7 +21,7 @@ const on=(K,a,y,off)=>{const r=K.prof(y)+off;return[Math.sin(a)*r/K.TW,y,K.zc(y)
 /* 手的方向：w 手指、l 握把、m 掌心（握住的東西順著 l 放） */
 const hand=(K,s)=>{const J=K.J,ha=J['ha'+s],w=V.nz(V.sub(J['e'+s],ha)),td=V.nz(V.sub(J['th'+s],ha)),nn=V.nz(V.cr(w,td)),l=V.nz(V.cr(nn,w)),g=(nn[0]*(s==='L'?1:-1)<0)?1:-1,m=[nn[0]*g,nn[1]*g,nn[2]*g],up=V.dot(td,l)>0?1:-1,L=[l[0]*up,l[1]*up,l[2]*up];const G=A.body.skel('m',A.chibi.shape(K.a.cv),idle(K.a.cv,0),1).G['ha'+s].r,T=A.M.T(G),ax=[[1,0,0],[0,1,0],[0,0,1]].map(v=>A.M.mv(T,v));/* q：照人站著的方向（左右、上下、前後）放，杖和鎚子才會直直立著 */const o0=A.chibi.at(ha,w,L,m,.040,0,.034),q=(x,y,z)=>V.add(V.add(V.add(o0,ax[0],x),ax[1],y),ax[2],z);return{q,ax,o:A.chibi.at(ha,w,L,m,.040,0,.034),w,l:L,m,b:K.B['ha'+s],p:(x,y,z)=>A.chibi.at(A.chibi.at(ha,w,L,m,.040,0,.034),w,L,m,x,y,z)}};
 /* 貼在布上的小圓點：扁的，不會鼓成一顆球 */
-const disc=(K,a,y,off,r,col,bone,e=1)=>{const p=on(K,a,y,off),n=[Math.sin(a),0,Math.cos(a)];K.cloth.add(K.loft([-1,-.6,.6,1].map(t=>V.add(p,n,t*.003/K.TW)),t=>{const q=t>.2&&t<.8?r:r*.75;return[q*e/K.TW,q]},()=>[0,1,0],10),col,bone)};
+const disc=(K,a,y,off,r,col,bone,e=1)=>{const p=on(K,a,y,off),n=[Math.sin(a),0,Math.cos(a)];K.cloth.add(K.loft([-1,-.8,.6,.9,1].map(t=>V.add(p,n,t*.003/K.TW)),t=>{const q=r*[.02,.9,1,.7,.02][Math.round(t*4)];return[q*e/K.TW,q]},()=>[0,1,0],10),col,bone)};
 /* 圓框眼鏡：貼著臉前面 */
 const glasses=(K,az,el,r,col)=>{const {hair,loft,sph,B,cap}=K;for(const s of[-1,1]){const P=[];for(let i=0;i<=20;i++){const q=i/20*Math.PI*2;P.push(sph(s*az+r*Math.cos(q),el+r*.95*Math.sin(q),1.055))}hair.add(loft(P,()=>[.0042,.0042],()=>[0,0,1],6),col,B.head);hair.add(cap(sph(s*(az+r),el+2,1.055),sph(s*84,el+4,1.06),.0036,.0036,5),col,B.head)}hair.add(cap(sph(-(az-r),el+2,1.06),sph(az-r,el+2,1.06),.0040,.0040,5),col,B.head)};
 /* 五瓣小花 */
@@ -92,17 +92,16 @@ VAR[12]={tw:.62,ts:.56,ll:.38,al:.50,hd:1.0,R1:[.140,.134,.146],C2:[0,-.060,.044
   for(const s of[-1,1]){const o=sph(s*78,54,1.27);cloth.add(ell(o,[.050,.050,.034],14),HT,B.head);cloth.add(ell([o[0]+s*.002,o[1]+.002,o[2]+.020],[.031,.031,.022],12),'#f6b6b0',B.head)}
   /* 帽子正面別一片小雲 */{const o=sph(26,15,1.255);for(const [x,y,r] of[[-.022,0,.013],[0,.008,.018],[.022,0,.013]])cloth.add(ell([o[0]+x,o[1]+y,o[2]+.004],[r,r*.95,.009],8),'#ffffff',B.head)}},
  wear(K){const {lathe,fab,body,FULL,cloth,gear,flow,ell,cap,ringY,arms,legs,sd,GO,B,J,loft,TW,TS,zc,prof,pelvis,scarf}=K,CP='#8fcbee',CP2='#5b9ccb',CR='#fbf3e2',TR='#5b6a92',BT='#a8683e',PK='#d99a4e';
-  lathe(-.13,.60,0,FULL,.004,fab(CR,40,[0,.5]),body,32,26,1,(a,y)=>.030*ss(.06,-.13,y));lathe(-.142,-.118,0,FULL,.007,PK,B.hip,32,3,1,()=>.030);pelvis(TR);
+  lathe(-.13,.60,0,FULL,.004,fab(CR,40,[0,.5]),body,32,26,1,(a,y)=>.052*ss(.09,-.06,y));lathe(-.142,-.118,0,FULL,.007,PK,B.hip,32,3,1,()=>.052);pelvis(TR);
   const yb=a=>.13+.020*Math.cos(a*2),q=cape(K,yb,.085,[[0,1,.012,fab(CP,44,[.1,.6]),16],[-.03,.045,.017,CR,3]],7);
   /* 斗篷上的雲 */
   for(const [a,t] of[[.62,.32],[-.62,.32],[1.9,.38],[-1.9,.38],[Math.PI,.30]]){const n=[Math.sin(a),0,Math.cos(a)],e=[Math.cos(a),0,-Math.sin(a)],p=q(a,t,.014);for(const [x,y,r] of[[-.030,0,.017],[-.008,.012,.024],[.020,.004,.020],[.040,-.004,.012]])cloth.add(ell([p[0]+e[0]*x/TW,p[1]+y/TS,p[2]+e[2]*x/TW],[(r*Math.abs(e[0])+.006)/TW,r/TS,(r*Math.abs(e[2])+.006)/TW],8),'#ffffff',body)}
   scarf('#f2a15a','#d9813c',.26);
-  arms({up:CP,fore:CR,band:PK,hand:'#f6b46a'});legs({thigh:TR,tr:.074,wrap:CR,shoe:BT,strap:sd(BT,-.25)});
+  arms({up:CP,fore:CR,band:PK,hand:'#f6b46a'});legs({thigh:TR,tr:.064,wrap:CR,shoe:BT,strap:sd(BT,-.25)});
   /* 大包袱：圓滾滾的布包，上面捲一卷地圖和毯子，旁邊掛鍋子和鈴鐺 */
   {const zb=zc(.3)-.235/TW;cloth.add(ell([0,.30,zb],[.165/TW,.30,.125/TW],18),fab('#f0b45c',30,[0,.6]),B.chest);for(const s of[-1,1])cloth.add(loft([[0,.60,zb],[s*.10/TW,.52,zb-.095/TW],[s*.13/TW,.30,zb-.105/TW],[s*.08/TW,.06,zb-.07/TW]],()=>[.014/TW,.006/TW],()=>[0,0,-1],6),'#c97f35',B.chest);cloth.add(ell([0,.60,zb],[.034/TW,.040,.032/TW],10),'#c97f35',B.chest);for(const s of[-1,1])cloth.add(ell([s*.050/TW,.645,zb],[.046/TW,.040,.020/TW],10),'#f0b45c',B.chest);
    cloth.add(cap([-.19/TW,.66,zb+.085/TW],[.19/TW,.70,zb+.085/TW],.036,.036,12),CR,B.chest);for(const s of[-1,1])cloth.add(ell([s*.198/TW,.68+s*.02,zb+.085/TW],[.006/TW,.024,.024],8),'#d9c08e',B.chest);cloth.add(cap([-.02/TW,.68,zb+.085/TW],[.02/TW,.684,zb+.085/TW],.0385,.0385,12),'#c9504a',B.chest);
-   /* 小鍋 */gear.add(ell([-.175/TW,.18,zb+.02/TW],[.018/TW,.075,.065/TW],12),'#9aa2ae',B.chest);gear.add(cap([-.175/TW,.25,zb+.02/TW],[-.175/TW,.36,zb+.02/TW],.008/TW,.008/TW,6),'#9aa2ae',B.chest);gear.add(ell([.17/TW,.10,zb+.03/TW],[.024/TW,.034,.024/TW],10),GO,B.chest);cloth.add(cap([.17/TW,.13,zb+.03/TW],[.15/TW,.24,zb+.02/TW],.004/TW,.004/TW,5),'#c97f35',B.chest)}
-  /* 背帶在胸前打結 */for(const s of[-1,1])cloth.add(loft([[.25,.40],[.6,.47],[1.2,.55]].map(([a,y])=>on(K,s*a,y,.062)),()=>[.012/TW,.005/TW],i=>{const a=s*[.25,.6,1.2][i];return[Math.sin(a),.3,Math.cos(a)]},6),'#c97f35',B.chest)}};
+   /* 小鍋 */gear.add(ell([-.175/TW,.18,zb+.02/TW],[.018/TW,.075,.065/TW],12),'#9aa2ae',B.chest);gear.add(cap([-.175/TW,.25,zb+.02/TW],[-.175/TW,.36,zb+.02/TW],.008/TW,.008/TW,6),'#9aa2ae',B.chest);gear.add(ell([.17/TW,.10,zb+.03/TW],[.024/TW,.034,.024/TW],10),GO,B.chest);cloth.add(cap([.17/TW,.13,zb+.03/TW],[.15/TW,.24,zb+.02/TW],.004/TW,.004/TW,5),'#c97f35',B.chest)}}};
 
 /* ==================== 13 苔爺爺：守燈會的長老，帽子上長了苔和小菇，白鬍子一直到腰 ==================== */
 VAR[13]={tw:.68,ts:.62,ll:.42,al:.56,hd:.90,gr:'L',R1:[.137,.136,.146],C2:[0,-.074,.050],R2:[.110,.094,.098],eye:{s:'ro',w:40,h:44,az:27,el:-14,sm:1,wr:1,nb:1},hc:'#eceae2',sk:'#f2c8a6',
