@@ -291,7 +291,6 @@ const OKEY='puzzlebox.order';
 let order=[];try{const o=JSON.parse(localStorage.getItem(OKEY));if(Array.isArray(o))order=o}catch(e){}
 const sortedGames=()=>{const i=g=>{const k=order.indexOf(g.id);return k<0?1e6:k};return GAMES.map((g,k)=>[g,k]).sort((a,b)=>i(a[0])-i(b[0])||a[1]-b[1]).map(x=>x[0])};
 const saveOrder=ids=>{order=ids;try{localStorage.setItem(OKEY,JSON.stringify(order))}catch(e){}};
-const CATS=[['all','全部',g=>true],['puz','益智解謎',g=>g.cat!=='act'],['act','動作策略',g=>g.cat==='act']];
 const prog=g=>{const b=best(g);return{done:Object.keys(b).length,stars:Object.values(b).reduce((a,v)=>a+v,0)}};
 const RKEY='puzzlebox.recent';
 const recentIds=()=>{try{const r=JSON.parse(localStorage.getItem(RKEY));return Array.isArray(r)?r:[]}catch(e){return[]}};
@@ -307,30 +306,10 @@ function home(){
   let sd=0,ss=0;GAMES.forEach(g=>{const p=prog(g);sd+=p.done;ss+=p.stars});
   const lv=Math.floor(ss/30)+1;$('lvnum').textContent=lv;$('xpbar').style.width=(ss%30)/30*100+'%';
   $('sumstar').textContent=`★ ${ss}`;$('sumdone').textContent=`已過 ${sd} / ${GAMES.filter(g=>!g.endless).length*TOTAL} 關 · 再 ${30-ss%30} ★ 升級`;
-  // 精選輪播：最近玩過的優先，再補今日推薦（每天換）
-  const rec=recentIds().map(id=>GAMES.find(g=>g.id===id)).filter(Boolean);
-  const day=Math.floor(Date.now()/864e5),pool=GAMES.filter(g=>!rec.includes(g));
-  const fresh=pool.filter(g=>!prog(g).done),src=fresh.length?fresh:pool;
-  const feat=[];if(rec[0])feat.push([rec[0],'繼續挑戰']);
-  for(let k=0;feat.length<2&&k<src.length;k++)/* 只放「繼續」和「今日推薦」兩張，不自動輪播 */feat.push([src[(day*7+k*5)%src.length],k?'推薦給你':'今日推薦']);
-  const uniq=[];feat.forEach(f=>{if(!uniq.some(u=>u[0]===f[0]))uniq.push(f)});
-  $('car').innerHTML=uniq.map(([g,t])=>`<div class="hx" data-id="${g.id}" role="button" tabindex="0" style="--c:${g.color}"><div><div class="big">${gIc(g)}</div><div class="tx"><span class="tag">${t}</span><h2>${g.name}</h2><button class="go2" data-go="${g.id}">${goLabel(g)}</button></div></div></div>`).join('');
-  $('dots').innerHTML=uniq.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');
-  $('car').scrollLeft=0;
-  // 繼續遊玩
-  const ring=f=>`<svg class="rg" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" fill="none" stroke="#ffffff22" stroke-width="3"/><circle cx="26" cy="26" r="24" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(f*150.8).toFixed(1)} 200"/></svg>`;
-  const rec2=rec.slice(1);/* 第一款已經在上面的大卡 */
-  $('recent').innerHTML=rec2.length?`<h3>最近玩過</h3><div class="row">${rec2.map(g=>{const p=prog(g),n=nextLv(g);return`<button class="ct" data-go="${g.id}"><span class="ri">${ring(g.endless||g.free?0:p.done/TOTAL)}${gIc(g)}</span><span><b>${g.name}</b><small>${g.endless||g.free?g.prog():n<0?'全部通關':`第 ${n+1} 關`}</small></span></button>`}).join('')}</div>`:'';
-  // 分類
-  $('tabs').innerHTML=CATS.map(([id,name,f])=>`<button data-c="${id}" class="${id===tab?'on':''}">${name} ${GAMES.filter(f).length}</button>`).join('');
-  const card=g=>{return`<button class="gc" data-id="${g.id}" style="--ac:${g.color}"><div class="pt">${gIc(g)}</div><b>${g.name}</b><small class="sb">${subText(g)||'還沒玩過'}</small></button>`};
-  const list=sortedGames();
-  $('cards').innerHTML=tab==='all'?CATS.slice(1).map(([id,name,f])=>{const l=list.filter(f);return`<h3>${name} <small>${l.length} 款</small></h3><div class="row shelf">${l.map(card).join('')}</div>`}).join('')
-    :`<h3>${CATS.find(c=>c[0]===tab)[1]} <small>長按可排序</small></h3><div class="grid shelf">${list.filter(CATS.find(c=>c[0]===tab)[2]).map(card).join('')}</div>`;
+  /* 主打、最近玩過、今天推薦、分類貨架都在 app/28zd-home.js 畫 */
   $('cards').classList.toggle('ed',editing);$('edbar').classList.toggle('on',editing);
   sndUI();show('home');
 }
-$('car').addEventListener('scroll',()=>{const c=$('car'),i=Math.round(c.scrollLeft/c.clientWidth);[...$('dots').children].forEach((d,k)=>d.classList.toggle('on',k===i))},{passive:true});
 $('car').addEventListener('click',e=>{const b=e.target.closest('[data-go]'),h=e.target.closest('.hx');if(b){e.stopPropagation();quick(GAMES.find(g=>g.id===b.dataset.go))}else if(h)levels(GAMES.find(g=>g.id===h.dataset.id))});
 $('recent').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)quick(GAMES.find(g=>g.id===b.dataset.go))});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b){tab=b.dataset.c;home()}});
@@ -340,7 +319,7 @@ $('eddone').onclick=()=>{editing=false;home()};
   const place=(x,y)=>{dr.style.transform='none';const r=dr.getBoundingClientRect();dr.style.transform=`translate(${x-gx-(r.left+r.width/2)}px,${y-gy-(r.top+r.height/2)}px)`};
   // 拖到橫向列的左右邊緣時自動捲動
   const edge=()=>{raf=0;if(!dr)return;const row=dr.parentNode;if(!row.classList.contains('row'))return;const r=row.getBoundingClientRect(),v=px<r.left+40?-8:px>r.right-40?8:0;if(v){row.scrollLeft+=v;raf=requestAnimationFrame(edge)}};
-  box.addEventListener('pointerdown',e=>{const c=e.target.closest('.gc');if(!c)return;sx=e.clientX;sy=e.clientY;
+  box.addEventListener('pointerdown',e=>{const c=e.target.closest('.gc');if(!c||!c.parentNode.classList.contains('grid'))return;/* 只有分類頁能排序 */sx=e.clientX;sy=e.clientY;
     const begin=()=>{if(!editing){editing=true;box.classList.add('ed');$('edbar').classList.add('on')}
       dr=c;const r=c.getBoundingClientRect();gx=sx-(r.left+r.width/2);gy=sy-(r.top+r.height/2);c.classList.add('drag');c.style.pointerEvents='none';try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}place(sx,sy)};
     clearTimeout(tm);if(editing)begin();else tm=setTimeout(begin,380)});
@@ -440,7 +419,7 @@ function play(g,n){
 }
 $('back').onclick=()=>levels(curG);
 /* iPhone 左滑／返回：遊戲中→關卡表→首頁，不會直接離開網站 */
-addEventListener('popstate',()=>{if($('play').classList.contains('on')){setPause(false);levels(curG)}else if($('levels').classList.contains('on'))home()});
+addEventListener('popstate',()=>{if($('play').classList.contains('on')){setPause(false);levels(curG)}else if($('levels').classList.contains('on'))home();else if(tab!=='all'){tab='all';home()}});
 $('ohome').onclick=home;
 $('oback').onclick=()=>$('back').onclick();
 /* 點擊漣漪、音效開關、背景氣泡 */

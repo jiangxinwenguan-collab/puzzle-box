@@ -9,7 +9,7 @@ const norm=s=>{let t=String(s||'').normalize('NFKC').toLowerCase();for(const[a,b
 const pack=s=>norm(s).replace(/[\s,，、。・:：\-_]+/g,'');
 const find=q=>{
   const words=norm(q).split(/\s+/).map(pack).filter(Boolean),all=words.join('');
-  const items=sortedGames().map(g=>({g,n:pack(g.name),a:norm(AKA[g.id]).split(' ').map(pack),d:pack(g.desc)}));
+  const items=sortedGames().map(g=>({g,n:pack(g.name),a:norm((AKA[g.id]||'')+' '+HOMEG.name(g)).split(' ').map(pack),d:pack(g.desc)}));
   const hit=[];
   for(const it of items){let sum=0,ok=true;
     for(const w of words){const s=it.n===w?120:it.n.includes(w)?100:it.a.some(a=>a.includes(w))?70:w.length>1&&it.d.includes(w)?20:0;if(!s){ok=false;break}sum+=s}
