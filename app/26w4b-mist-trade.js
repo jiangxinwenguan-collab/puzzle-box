@@ -19,9 +19,10 @@ const TOWN=[
  {n:'赤岩工坊',f:'赤岩工坊',npc:5,who:'岩生',pre:7,say:'石頭會說話。好石頭，才配好價錢。'},
  {n:'聽雪祠',f:'聽雪人',npc:6,who:'白榆',pre:11,say:'雪下得慢，價錢也不急。坐一下再走。'},
  /* 青禾國六個城鎮，名聲算同一份 */
- {n:'白鷺渡',f:'渡口',who:'鷺伯',say:'船到了就卸貨，價錢好商量。'},{n:'竹音村',f:'竹笛坊',who:'小篁',say:'竹節挑直的，笛聲才乾淨。'},{n:'臨燈京',f:'紙燈行',who:'明瓦',say:'京城什麼都收，好東西不怕貴。'},{n:'稻香鎮',f:'茶行',who:'禾伯',say:'新茶剛炒好，聞聞看。'},{n:'墨溪城',f:'書院',who:'墨言',say:'讀書人也要吃飯，請自便。'},{n:'石屏關',f:'守關隊',who:'石敢',say:'關外的貨進不來，你帶什麼我都要。'}];
+ {n:'白鷺渡',f:'渡口',who:'鷺伯',say:'船到了就卸貨，價錢好商量。'},{n:'竹音村',f:'竹笛坊',who:'小篁',say:'竹節挑直的，笛聲才乾淨。'},{n:'臨燈京',f:'紙燈行',who:'明瓦',say:'京城什麼都收，好東西不怕貴。'},{n:'稻香鎮',f:'茶行',who:'禾伯',say:'新茶剛炒好，聞聞看。'},{n:'墨溪城',f:'書院',who:'墨言',say:'讀書人也要吃飯，請自便。'},{n:'石屏關',f:'守關隊',who:'石敢',say:'關外的貨進不來，你帶什麼我都要。'},
+ /* 特色島嶼：沒有店，只有幾位居民 */{n:'鏡潮島',f:'',who:'',say:''},{n:'湯煙島',f:'',who:'',say:''},{n:'河燈嶼',f:'',who:'',say:''}],LAND=11;
 /* 青瓷產在臨燈京、新茶產在稻香鎮，離產地越遠越貴 */const HF={23:[1.05,1.15,.62,.95,1.18,1.40],24:[1.18,1.10,1.02,.62,1.05,1.40]};
-const live=t=>!t||(t<5?!!S().tow[t]:!!S().tv[t-5]);
+const live=t=>!t||(t>10?MW.on&&!!MI.L[MI.here]&&MI.here!==1&&MI.L[MI.here].t===t:0)||t<11&&(t<5?!!S().tow[t]:!!S().tv[t-5]);
 /* 聚落之間多遠：0 本地 1 隔壁 2 遠方 */
 const AD=[[0,1],[0,2],[0,3],[1,2],[2,3],[2,4]],far=(a,b)=>(a=tr(a))===b?0:a>4||b>4?2:AD.some(q=>q[0]===a&&q[1]===b||q[0]===b&&q[1]===a)?1:2,FF=[.62,1.04,1.40];
 const S=()=>MD.S,RL=[0,60,180,420,850,1600],rl=t=>{const v=S().rep[tr(t)]|0;let l=0;while(l<5&&v>=RL[l+1])l++;return l};
@@ -76,4 +77,4 @@ const st=()=>S(),LORE=[
  [()=>st().boss[5],'千燈鯉','牠不是把燈偷走，是怕燈在霧裡熄掉，才一盞一盞背在自己身上。'],
  [()=>rl(5)>=2,'兩本帳','墨溪城的書院收著一本舊帳：三十年前，曦嶼最後一船晶石就是送來青禾國的。那艘船，一直沒有到。']];
 const lore=()=>LORE.filter(q=>q[0]()).length;
-return{G,KN,of,tr,live,TOWN,far,rl,RL,ep,left,want,wave,buyP,sellP,stock,goods,have,add,rep,cargo,load,buy,sell,FOOD,can,cook,gearM,gearG,tier,forge,RARE,LORE,lore,CAP}})();
+return{G,KN,of,tr,live,LAND,TOWN,far,rl,RL,ep,left,want,wave,buyP,sellP,stock,goods,have,add,rep,cargo,load,buy,sell,FOOD,can,cook,gearM,gearG,tier,forge,RARE,LORE,lore,CAP}})();

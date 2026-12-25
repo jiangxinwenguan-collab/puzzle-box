@@ -3,7 +3,7 @@
    人物編號 cv 對到 29zy9j；住在哪個聚落看 t（沒寫或 0＝營地，1～4 曦嶼，5～10 青禾國）。
    原本的 13 個人在 G.npc 前面，主線用編號找他們，所以新的人一定要接在後面。 */
 const MN=(()=>{
-const ROLE={quest:{n:'委託',c:'#a8e0a0'},up:{n:'強化',c:'#ffb070'},make:{n:'打造',c:'#ff9a80'},cook:{n:'料理',c:'#ffe08a'},shop:{n:'買賣',c:'#8ad8ff'},rare:{n:'珍品',c:'#d8b0ff'},job:{n:'轉職',c:'#ffd0a0'},boat:{n:'渡船',c:'#a8f0f0'}};
+const ROLE={quest:{n:'委託',c:'#a8e0a0'},up:{n:'強化',c:'#ffb070'},make:{n:'打造',c:'#ff9a80'},cook:{n:'料理',c:'#ffe08a'},shop:{n:'買賣',c:'#8ad8ff'},rare:{n:'珍品',c:'#d8b0ff'},job:{n:'轉職',c:'#ffd0a0'},boat:{n:'渡船',c:'#a8f0f0'},inlay:{n:'鑲嵌',c:'#cfeefa'},wish:{n:'守燈',c:'#ffd890'}};
 /* 原本的人：編號→工作 */
 const OLD=['quest','up','shop','shop','shop','make','shop','boat','shop','shop','shop','shop','shop'];
 const SAY={0:['顏色一回來，連湯都變好喝了。','跟著金色的光點走，就找得到下一座塔。','靈獸打累了才抓得到，圓圈縮到剛好的時候按！','聽說晚上比較容易遇到星角鹿。'],1:['爐子熱著，要敲哪一件？'],2:['今天想帶什麼走？越遠的地方賣得越貴喔。'],5:['石頭會說話。好石頭，才配得上好手藝。'],7:['水路比走路快，要去哪一鎮？']};
@@ -25,17 +25,25 @@ const NEW=[
  ['make','御匠 玄爐',7,49,-7,-7,'我爺爺替王宮打過劍，現在替你打。'],
  ['rare','珍品商 紅綃',7,50,8,-6,'霧珀帶夠了嗎？這幾樣可搶手了。'],
  ['job','轉職教官 朱旗',7,51,1,-10,'想換條路走，什麼時候都不晚。'],
- ['quest','信差 小雀',7,52,10,2,'今天的委託都貼在這裡了，挑一張吧！'],
+ ['quest','信差 小雀',7,52,10,2,'今天的委託都貼在這裡了，挑一張吧！',['聽說晚上在墨溪放的燈，有一盞從來沒有回來過。']],
  ['cook','茶飯師傅 稻穗',8,53,-7,3,'新米新茶，吃一口就有力氣。'],
- ['quest','書院執事 墨蘭',9,54,-7,3,'有人託書院找幫手，你看看哪件合適。'],
+ ['quest','書院執事 墨蘭',9,54,-7,3,'有人託書院找幫手，你看看哪件合適。',['夜裡放一盞燈，跟著它走。書上只寫到這裡，後面被水泡掉了。','天亮以前，燈會停在一個地圖上沒有的地方。']],
  ['up','鐵匠 鐵嶂',10,55,-7,3,'守關的刀天天要磨，你的也拿來。'],
- ['make','匠師 石花',10,56,7,-5,'關外的石頭硬，打出來的東西也硬。']];
+ ['make','匠師 石花',10,56,7,-5,'關外的石頭硬，打出來的東西也硬。'],
+ /* 特色島嶼：站的位置從碼頭算 */
+ ['boat','船娘 澄波',11,57,-5,1,'要回去了嗎？船隨時能開。'],
+ ['quest','拾貝人 小汐',11,58,6,-3,'撿貝殼不難，難的是分得出哪一邊是真的。',['跳進圓圓的鏡子裡，就會到另一邊。這邊關的門，那邊會開。','北灘那邊有個轉盤，只有倒影裡才有。']],
+ ['inlay','鑲嵌師 琉白',11,59,-6,-7,'鏡砂鑲在武器上，揮一下會有兩道影子。'],
+ ['boat','船夫 湯伯',12,60,-5,1,'泡完湯再上船，才不會著涼。'],
+ ['cook','湯屋老闆娘 暖霞',12,61,6,-3,'溫泉蛋剛好，要不要來一顆？',['紅的泡了有力氣，白的泡了運氣好。五口都不一樣。']],
+ ['inlay','鑲嵌師 硯火',12,62,-6,-8,'湯花石要趁熱鑲，貼在衣服裡會一直暖著。',['那隻螃蟹怕熱水。把牠引到池子裡，殼就軟了。']],
+ ['wish','守燈的人',13,63,-4,-6,'你是跟著燈來的吧。慢慢看，它們等很久了。']];
 /* 名字牌的高度：看身材和帽子 */
 const HH={10:2.40,11:2.45,12:2.32,13:2.60,14:2.45,15:2.68,16:2.45,32:2.75,33:2.68,34:2.45,38:2.75,41:2.62,43:2.60,42:2.68};
 const cv=(G,q)=>q.cv||(q.t?12+q.t:10+G.npc.indexOf(q));
 function setup(G){const c=MW.POI.camp,near=(x,z,t)=>{/* 燈塔旁邊找一塊平地，離其他人遠一點 */for(let q=0;q<90;q++){const a=q*2.4,d=5.5+q*.09,X=x+Math.cos(a)*d,Z=z+Math.sin(a)*d,p=MW.push(X,Z,1.3);if(MW.H(X,Z)>.8&&Math.hypot(p[0]-X,p[1]-Z)<.1&&Math.abs(MW.H(X,Z)-MW.H(x,z))<1.2&&G.npc.every(n=>n.t!==t||Math.hypot(n.x-X,n.z-Z)>3.4)&&(!G.stall[t]||Math.hypot(G.stall[t].x-X,G.stall[t].z-Z)>3.2))return[X,Z]}return[x+5,z-4]};
  G.npc.forEach((n,i)=>{n.jb=OLD[i];n.say=SAY[i]||[ME.TOWN[n.t].say];if(n.t&&n.t<5)n.f0=G.stall[n.t].f;/* 赤鈴把生意交給岩生，專心打造 */if(i===5)n.n='工坊主 赤鈴'});
- for(const [jb,n,t,id,x,z,say] of NEW){const p=t>4?[ML.TOWN[0].x,ML.TOWN[0].z]:t?near(MW.TOW[t][0],MW.TOW[t][1],t):[c[0]+x,c[1]+z],q={n,t,jb,cv:id,x:p[0],z:p[1],say:[say],c:t?(MW.RG[ME.tr(t)]||{}).col:'#ffe0c0'};if(t>4)q.of=[x,z];if(t&&t<5)q.f0=q.f=Math.atan2(MW.TOW[t][0]-p[0],MW.TOW[t][1]-p[1]);else if(!t)q.f0=q.f=Math.atan2(c[0]-p[0],c[1]+1-p[1]);G.npc.push(q)}}
+ for(const [jb,n,t,id,x,z,say,more] of NEW){const p=t>4?[ML.TOWN[0].x,ML.TOWN[0].z]:t?near(MW.TOW[t][0],MW.TOW[t][1],t):[c[0]+x,c[1]+z],q={n,t,jb,cv:id,x:p[0],z:p[1],say:[say].concat(more||[]),c:t?(MW.RG[ME.tr(t)]||{}).col:'#ffe0c0'};if(t>4)q.of=[x,z];if(t&&t<5)q.f0=q.f=Math.atan2(MW.TOW[t][0]-p[0],MW.TOW[t][1]-p[1]);else if(!t)q.f0=q.f=Math.atan2(c[0]-p[0],c[1]+1-p[1]);G.npc.push(q)}}
 const find=(G,t,jb)=>G.npc.find(n=>(n.t||0)===t&&n.jb===jb);
 /* 走到（傳到）這個人面前要站的位置 */
 const front=q=>{const f=q.f0===undefined?0:q.f0;for(let i=0;i<9;i++){const a=f+[0,.5,-.5,1,-1,1.6,-1.6,2.4,3.1][i],x=q.x+Math.sin(a)*1.8,z=q.z+Math.cos(a)*1.8,p=MW.push(x,z,.5);if(Math.hypot(p[0]-x,p[1]-z)<.05)return[x,z]}return[q.x+Math.sin(f)*1.8,q.z+Math.cos(f)*1.8]};

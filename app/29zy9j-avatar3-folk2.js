@@ -63,11 +63,23 @@ const W={
   /* 屋頂布棚和小旗 */for(const k of[1,-1])cloth.add(K.grid(12,8,(u,v)=>{const x=k*(u*2-1)*.185/TW,z=z0+.045/TW+(z1-z0-.09/TW)*v;return[x,.90+.075*Math.sin(Math.PI*v)-.012*Math.cos(u*Math.PI*6)+k*.003,z]}),k>0?c.b:sd(c.b,-.2),B.chest);
   scarf(c.g,sd(c.g,-.2),.10);arms({up:c.a,fore:c.a,cuff:c.b,band:'#7a5236',trim:c.b});legs({thigh:c.t,tr:.070,wrap:'#efe4d0',shoe:c.s});
   /* 手上一串銅錢 */const h=hand(K,'L');for(let i=0;i<5;i++)gear.add(ell(h.q(0,-.05-i*.026,.03),[.026,.011,.026],10),i%2?'#e8c060':'#d8a848',h.b);cloth.add(cap(h.q(0,.0,.02),h.q(0,-.18,.03),.004,.004,6),'#c23b34',h.b)}};
+/* 特色島嶼 */
+/* 船夫：短褂、紮起的褲腳、比人高的船槳 */
+W.boat=c=>K=>{const {cloth,gear,ell,cap,ringY,arms,legs,sd,GO,B,fab,body,TW,lathe,FULL,scarf}=K;top(K,c.p,c.t);const f=skirt(K,-.16,.030,c.a,c.b);lathe(.06,.57,.26,FULL-.26,.012,fab(c.a,40,[.05,.5]),body,40,18);for(const s of[-1,1])K.lathe(.06,.55,s*.27-.03,s*.27+.03,.016,c.b,body,4,14);ringY(.066,.116,.018,c.b,B.hip,1.6);
+  /* 腰間一捆繩子 */{const p=on(K,1.0,.0,.050);for(let i=0;i<3;i++)cloth.add(ell([p[0]+i*.006,p[1]-i*.018,p[2]],[.040/TW,.048,.018/TW],10),i%2?'#c8a468':'#e0c088',B.hip);cloth.add(ell([p[0],p[1]-.018,p[2]+.006],[.016/TW,.022,.020/TW],8),'#8a6a3c',B.hip)}
+  scarf(c.b,sd(c.b,-.2),.12);arms({up:c.p,fore:null,band:c.b,trim:c.b});legs({thigh:c.t,tr:.074,wrap:'#efe4d0',shoe:c.s});const h=hand(K,'L'),R=(a,b,r0,r1,q)=>cloth.add(cap(h.q(...a),h.q(...b),r0,r1,10),q,h.b);R([0,-.50,0],[0,.50,0],.014,.014,'#a8764a');slab(K,h.q,h.b,-.050,.050,.48,.78,-.009,.009,'#c8965c');slab(K,h.q,h.b,-.052,.052,.66,.72,-.011,.011,c.b);R([-.05,-.50,0],[.05,-.50,0],.013,.013,'#8a5c3a')};
+/* 鑲嵌：綠圍裙、放大鏡片、鑷子夾著一顆發亮的石頭 */
+W.inlay=c=>K=>{const {cloth,gear,ell,cap,ringY,arms,legs,sd,GO,B,fab,body,TW}=K;top(K,c.a,c.t);const f=skirt(K,-.20,.032,c.a,c.b);panel(K,-.34,.07,.80,.016,fab(c.p,40,[-.3,.05]),B.hip,(a,y)=>f(a,Math.max(y,-.20)));panel(K,.05,.40,.52,.018,fab(c.p,40,[.05,.4]),body);panel(K,-.35,-.325,.81,.020,c.b,B.hip,(a,y)=>.032,3);ringY(.066,.112,.016,c.b,B.hip,1.5);
+  /* 胸前一排小寶石 */[c.g,'#ffd070','#8ae0c0'].forEach((q,i)=>gear.add(ell(on(K,(i-1)*.20,.31,.026),[.020/TW,.022,.012/TW],10),q,body));arms({up:c.a,fore:c.a,cuff:c.b,trim:GO,hand:'#6a5a70'});legs({thigh:c.t,tr:.060,shoe:c.s});
+  const h=hand(K,'L'),R=(a,b,r0,r1,q)=>gear.add(cap(h.q(...a),h.q(...b),r0,r1,8),q,h.b);for(const s of[-1,1])R([s*.004,-.05,0],[s*.030,.10,.01],.006,.006,'#c8d0da'),R([s*.030,.10,.01],[s*.036,.17,.01],.006,.004,'#c8d0da');gear.add(K.loft([[0,.12],[0,.17],[0,.24],[0,.29]].map(([x,y])=>h.q(x,y,.01)),t=>{const w=.048*[.10,.95,.80,.06][Math.round(t*3)];return[w,w]},()=>[0,0,1],6),c.g,h.b)};
+/* 守燈的人：長袍、短披肩、手提一盞大燈籠 */
+W.wish=c=>K=>{const {cloth,gear,ell,cap,ringY,arms,legs,sd,GO,B,fab,body,TW,lathe,FULL}=K;top(K,c.a,c.t);skirt(K,-.42,.052,c.a,c.b);ringY(.066,.112,.014,c.b,B.hip,1.5);lathe(.36,.585,0,FULL,.030,fab(c.b,40,[.36,.2]),body,44,10,1);ringY(.362,.022,.040,GO,B.chest,1.1);for(const s of[-1,1])gear.add(ell(on(K,s*.16,.52,.044),[.018/TW,.018,.010/TW],8),GO,body);
+  arms({up:c.a,fore:c.a,cuff:c.b,trim:GO});legs({thigh:c.t,tr:.056,shoe:c.s});const h=hand(K,'L'),q=(x,y,z)=>h.q(x,y-.16,z);cloth.add(cap(h.q(0,.05,-.10),h.q(0,.02,.10),.010,.010,'#7a5236'),'#7a5236',h.b);gear.add(cap(h.q(0,0,.04),q(0,.03,.04),.004,.004,6),GO,h.b);cloth.add(ell(q(0,-.06,.04),[.080,.094,.080],16),'#ffcf6a',h.b);for(const y of[.028,-.148])gear.add(ell(q(0,y,.04),[.044,.014,.044],12),'#8a5a34',h.b);gear.add(cap(q(0,-.155,.04),q(0,-.235,.04),.006,.010,6),'#d8604a',h.b)};
 const i_=c=>c;
 /* 每種行頭的站姿 */
 const POSE={make:{pit:0,L:{u:[.52,-.80,.24],f:[.10,.10,.98],c:1},R:{u:[.66,-.72,-.12],f:[-.46,-.50,.52],c:.9}},cook:{pit:0,L:{u:[.50,-.80,.22],f:[.16,.36,.90],c:1},R:{u:[.70,-.66,-.20],f:[-.54,-.56,.46],c:.8}},
  rare:{pit:2,L:{u:[.36,-.88,.30],f:[-.16,.04,.98],c:.9},R:{u:[.42,-.86,.26],f:[-.50,.10,.86],c:.2}},job:{pit:-2,L:{u:[.56,-.78,.22],f:[.22,-.02,.96],c:1},R:{u:[.72,-.66,-.18],f:[-.56,-.52,.44],c:.9}},
- quest:{pit:1,L:{u:[.38,-.88,.26],f:[-.30,.06,.95],c:.9},R:{u:[.38,-.88,.24],f:[-.48,.30,.82],c:.4}},trade:{pit:3,L:{u:[.44,-.86,.22],f:[.12,.02,.98],c:1},R:{u:[.36,-.92,.06],f:[.10,-.90,.36],c:.5}},forge:PO[11]};
+ quest:{pit:1,L:{u:[.38,-.88,.26],f:[-.30,.06,.95],c:.9},R:{u:[.38,-.88,.24],f:[-.48,.30,.82],c:.4}},trade:{pit:3,L:{u:[.44,-.86,.22],f:[.12,.02,.98],c:1},R:{u:[.36,-.92,.06],f:[.10,-.90,.36],c:.5}},forge:PO[11]};POSE.boat=POSE.job;POSE.inlay=POSE.quest;POSE.wish={pit:1,L:{u:[.44,-.84,.32],f:[.10,-.06,.99],c:1},R:{u:[.34,-.92,.16],f:[-.40,-.10,.90],c:.4}};
 /* ---------- 髮型：帽子另外加 ---------- */
 const HR={
  /* 旁分短髮 */part(K){const {shell,tuft,qa}=K;shell(az=>54+46*ss(20,80,qa(az))+30*ss(100,150,qa(az)),1.07);for(let a=84;a<=276;a+=17)tuft(a,30,a+3,-46,.050,.03,1.06,.45);[[-50,10],[-34,18],[-16,24],[4,28]].forEach(([a,e],i)=>tuft(30-i*3,72,a,e,.046,.03,1.075+i*.006,.38));for(const [a,e] of[[36,20],[52,6]])tuft(36,72,a,e,.042,.02,1.075,.38);for(const s of[-1,1])tuft(s*62,30,s*72,-26,.028,.03,1.07)},
@@ -122,7 +134,15 @@ const WHO={
  53:['cook','man','tail','wrap','#54402c','#dca47c',EY('ro','#3a241c',{mo:'grin',bw:1.5}),{a:'#f6ecd0',b:'#c8903a',p:'#fff8e4',t:'#7a6a48',s:'#6a4c34'},{hat:'#c8903a',be:'full'}],
  54:['quest','lady','bob','cap','#5a6cae','#fce2d2',EY('calm','#6a78c8',{la:1,mo:'soft'}),{a:'#4a5688',b:'#d8d0f0',t:'#3a4058',s:'#33344a'},{hat:'#4a5688',gl:1}],
  55:['forge','man','old',0,'#5a4a42','#c89068',EY('ro','#2a1c18',{bw:2.4,bi:-4}),{},{be:'full'}],
- 56:['make','lady','spike','gog','#d8c890','#f6d0b0',EY('iris','#8a6ac0',{mo:'cat',la:1}),{a:'#efe2c8',b:'#6a6a4a',t:'#54584a',s:'#40403a'},{}]};
+ 56:['make','lady','spike','gog','#d8c890','#f6d0b0',EY('iris','#8a6ac0',{mo:'cat',la:1}),{a:'#efe2c8',b:'#6a6a4a',t:'#54584a',s:'#40403a'},{}],
+ /* 特色島嶼 */
+ 57:['boat','lady','tail','straw','#5a78a8','#f8d8bc',EY('iris','#4a90b8',{mo:'grin',la:1}),{a:'#7fb4d0',b:'#f0f6fa',p:'#fbf8f0',t:'#5a7894',s:'#7a5c40'},{rib:'#ffffff'}],
+ 58:['quest','kid','bob','straw','#e0a868','#fcdcc0',EY('iris','#5ab0a8',{mo:'cat',w:54,h:70}),{a:'#f0a0a8',b:'#fff0dc',t:'#8a9ab0',s:'#8a6a4c'},{}],
+ 59:['inlay','slim','bob','gog','#dce8f4','#fdebe2',EY('calm','#7a9ad8',{la:1,mo:'soft'}),{a:'#e8eef6',b:'#8aa8d0',p:'#5a78a8',t:'#7a88a4',s:'#5a6484',g:'#bfefff'},{}],
+ 60:['boat','man','old','wrap','#e8e4de','#dca47c',EY('ro','#3a241c',{sm:1,wr:1,mo:'grin'}),{a:'#a8553c',b:'#f4dcb8',p:'#fbf3e4',t:'#5a5058',s:'#5a4234'},{be:'full',hat:'#f4f0e8'}],
+ 61:['cook','lady','buns','wrap','#7a3a34','#fbd8c0',EY('iris','#c0704a',{la:1,mo:'soft'}),{a:'#fff4e8',b:'#d87a5a',p:'#ffe8d8',t:'#8a6a64',s:'#6a4238'},{hat:'#d87a5a',rib:'#ffd8a0'}],
+ 62:['inlay','man','spike','gog','#4a4450','#d89c74',EY('ro','#3a2018',{bw:1.9,bi:-2}),{a:'#e0c8b4',b:'#7a4438',p:'#4a3c44',t:'#4a4048',s:'#3a3034',g:'#ffb070'},{be:'must'}],
+ 63:['wish','granny','buns',0,'#f0eef4','#f8dcc8',EY('calm','#7a6ab0',{wr:1,mo:'soft'}),{a:'#4a5488',b:'#8a90c4',t:'#3a4068',s:'#33344a'},{rib:'#ffd070'}]};
 for(const n in WHO){const [jb,bd,h,hat,hc,sk,eye,c,o]=WHO[n],{tw,ts,ll,al,hd,R1,C2,R2}=BD[bd],q=VAR[n]={tw,ts,ll,al,hd,R1,C2,R2,gr:'L',eye,hc,sk,job:jb};
  q.hair=K=>{const k=Object.assign({},K,{rib:o.rib,hat:o.hat});HR[h](k);if(hat)HAT[hat](k);if(o.be)BEARD[o.be](k);if(o.gl)glasses(k,26,-15,15,'#a8794a')};
  q.wear=jb==='forge'?VAR[11].wear:W[jb](c);PO[n]=POSE[jb];F.lk[n]={chc:hc}}
