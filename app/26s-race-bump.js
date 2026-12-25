@@ -11,7 +11,7 @@ const BF={wt:['鐵球腰包','體重 +18，不容易被撞飛','#ff8a5a'],ch:['�
 const TW=[['急急擂台','所有人蓄力都快一倍'],['重量級','所有人都很重，要多撞幾次'],['彈跳日','對手全部用彈跳'],['一命擂台','只有一條命，但開場就有三張強化'],['大力日','所有人都撞得更遠']];
 const SV=()=>Object.assign({bk:0,b:0,day:{},ko:0,run:null,n:0},RK.opt('bump','run',0)||{}),SVs=o=>RK.setOpt('bump','run',o),beltN=i=>i<10?BL[i].n:`第 ${i-9} 代擂王`,dayW=()=>HUB.dayR(6)()*5|0;
 const icon='<ellipse cx="38" cy="58" rx="32" ry="11" fill="#c8803a" stroke="#1a1430" stroke-width="2.5"/><ellipse cx="38" cy="54" rx="32" ry="11" fill="#ffd08a" stroke="#1a1430" stroke-width="2.5"/><ellipse cx="38" cy="54" rx="20" ry="6" fill="none" stroke="#e8483a" stroke-width="2.5"/><circle cx="25" cy="36" r="13" fill="#ff5a5a" stroke="#1a1430" stroke-width="2.5"/><circle cx="51" cy="32" r="13" fill="#5ac8ff" stroke="#1a1430" stroke-width="2.5"/><path d="M38 14l3 7 7-3-4 7 6 4-8 1-1 8-4-7-7 3 3-7-6-5 8-1z" fill="#ffd35a" stroke="#1a1430" stroke-width="2" stroke-linejoin="round"/><g fill="#1a1430"><circle cx="21" cy="35" r="2"/><circle cx="29" cy="35" r="2"/><circle cx="47" cy="31" r="2"/><circle cx="55" cy="31" r="2"/></g>';
-const G0={id:'bump',wing:'sandbox',cat:'act',endless:true,hub:'回擂台',name:'碰碰擂台',color:'#ff8a4a',
+const G0={id:'bump',wing:'sandbox',cat:'act',endless:true,hubBack:'回擂台',name:'碰碰擂台',color:'#ff8a4a',
  desc:'站上擂台，把挑戰者一組一組撞下去，看你能連勝幾場。左邊拖曳移動，按住右下角蓄力，放開就衝撞；從側面撞最有效。每贏一場挑一張強化，每五場打擂主搶一條腰帶。擂台會傾斜、斷裂、噴火。',
  icon,lvName:n=>n>=1000?'今日擂台':n>=5?`從${beltN(Math.floor(n/5)-1)}之後開始`:'守擂',
  prog(){const D=SV();return`<span class="new">${D.run?`守擂 ${D.run.k} 連勝中`:D.bk?`最長 ${D.bk} 連勝`:'守擂連勝'}</span>`},

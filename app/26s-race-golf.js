@@ -115,7 +115,7 @@ function scene(v,S,P){const mesh={},th=RC.TH[S.th],pal=RU.PAL[S.th],B=mb(),K=mb(
   if(S.key){const d=D4[S.key.e],vx=d[0]!==0;mesh.door=mv(q=>{q.mat(0);for(let i=0;i<7;i++){const o=(i-3)*.53;q.box(vx?0:o,.35,vx?o:0,vx?.2:.5,1,vx?.5:.2,i%2?'#ffffff':'#ff5a4a')}q.box(0,.88,0,vx?.28:3.8,.1,vx?3.8:.28,'#ffd35a')});mesh.tg=mv(q=>{q.mat(0);[.42,.3,.18,.08].forEach((r,i)=>q.cyl(0,.5,.04*i,r,.08,i%2?'#ffffff':'#ff4a4a','z',undefined,20));q.mat(8).box(0,.05,-.05,.1,.5,.06,'#7a5030')})}
   if(S.pipe){mesh.pi=mv(q=>q.mat(7).torus(0,.05,0,.44,.09,'#3aa86a','y',22,8).mat(0).lathe(0,.03,0,[[.42,0],[1e-3,.001]],'#0a1a14',20));mesh.po=mv(q=>q.mat(7).cyl(0,1.35,-.3,.34,.9,'#3aa86a','z',undefined,18).cyl(0,1.35,.14,.42,.16,'#4ac080','z',undefined,18).cyl(0,.6,-.6,.3,1.7,'#3aa86a','y',undefined,16).mat(0).cyl(0,1.35,.225,.3,.01,'#0a1a14','z',undefined,18))}
   mesh.cl=mv(q=>q.mat(7).cyl(0,.95,0,.025,1.6,'#d8dff0','y',undefined,8).mat(0).cyl(0,1.55,0,.045,.5,'#2a3458','y',undefined,8).box(.1,.1,0,.42,.16,.12,pal[0]).box(.1,.1,.065,.36,.12,.01,'#ffffff'));return mesh}
-const G0={id:'golf',wing:'sandbox',cat:'act',endless:true,hub:'回球場',name:'機關小果嶺',color:'#4ab85a',
+const G0={id:'golf',wing:'sandbox',cat:'act',endless:true,hubBack:'回球場',name:'機關小果嶺',color:'#4ab85a',
  desc:'3D 迷你高爾夫。手指往後拉，決定方向和力道，放開就擊球；瞄準線會畫出第一次反彈。風車、滑動箱、旋轉桿、升降閘要看時機；打中靶子會開捷徑，水管會把球送到前面。彈跳球、黏黏球、磁力球各有次數，同一洞有好幾種打法。十座球場、每座九洞，打完看記分卡；另外有今日一洞和四人同時開球的競速洞。',
  icon,lvName:n=>n>=900?'今日一洞':n>=500?'競速洞':CO[clamp(Math.floor(n/10),0,9)].n,
  prog(){const D=SV(),k=CO.reduce((a,q)=>a+med(D.co[q.i]),0);return`<span class="new">${D.rd?`第 ${D.rd.h+1} 洞打到一半`:k?`${k} / 30 座獎盃`:'九洞球場'}</span>`},

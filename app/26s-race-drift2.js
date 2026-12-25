@@ -30,7 +30,7 @@ return{today,near,nextUp,NM,MN,RV2,load,save,TR,got,cnt,total,need,open,own,how,
 (()=>{const {V,M,mb,lerp,sm,wrap,TAU,T2,pill}=RK,{DS,at,pos}=RC,{NM}=DRV,VM=33,HW=7,WL=11.2,CS=['#7fd4ff','#ffc24a','#ff7ab8'],CT=[.45,1.05,1.8],CB=[.6,1.15,1.9];
 const RN=['阿嶺','小舟','柏森','晴嵐','墨川','洛野','晨霜'],ST=['穩健','積極','守線'];
 const GC=T=>{let L=0;for(let i=0;i<T.N;i++)if(Math.abs(T.K[i])>.011)L+=DS;return L*T.laps};
-const drift={id:'drift',wing:'sandbox',cat:'act',endless:true,hub:'回選圖',name:'彎道流星',color:'#ff5a7a',
+const drift={id:'drift',wing:'sandbox',cat:'act',endless:true,hubBack:'回選圖',name:'彎道流星',color:'#ff5a7a',
  desc:'寫實 3D 甩尾賽車。沒有關卡編號，十二張地圖正反兩個方向隨你挑：湖畔、海岸、夜市區、峽谷、雪峰、礦坑。車子自動加油，手指左右拖曳轉彎，在彎道拖到底會甩尾，放開就衝刺。每張圖有五座獎盃，跑進前三名還能開回一台新車。可以跟朋友的紀錄車比，也能開房即時對戰。',
  icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#2a3458"/><path d="M8 60C30 58 50 46 60 8h8v60H8z" fill="#4a5270"/><path d="M12 64C36 60 56 46 64 14" fill="none" stroke="#5ae0ff" stroke-width="3"/><path d="M20 67C44 62 62 50 68 24" fill="none" stroke="#ffc83a" stroke-width="3"/><g transform="rotate(-38 38 38)"><rect x="27" y="22" width="22" height="34" rx="7" fill="#ff4a5a" stroke="#1a1430" stroke-width="2"/><rect x="30" y="31" width="16" height="7" rx="2" fill="#1a2440"/><rect x="30" y="46" width="16" height="5" rx="2" fill="#1a2440"/></g>',
  lvName:n=>RM.L[n%NM].n+(n>=NM?'・反向':''),

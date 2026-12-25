@@ -1,5 +1,5 @@
 /* ===== 競速款共用：大廳（分頁＋卡片）HUB、連線房間 ROOM =====
-   遊戲設 endless:true、hub:'回選圖'（結束畫面的按鈕字）、lobby(pg,go,box){HUB.show(this,pg,go,box,{stats,go:[字,動作],tabs:[[id,名,()=>html]],on:{動作:(值,按鈕)=>…}})}。
+   遊戲設 endless:true、hubBack:'回選圖'（結束畫面的按鈕字）、lobby(pg,go,box){HUB.show(this,pg,go,box,{stats,go:[字,動作],tabs:[[id,名,()=>html]],on:{動作:(值,按鈕)=>…}})}。
    html 裡的按鈕寫 data-k="動作" data-v="值"，按了會呼叫 on[動作] 並重畫；on 回傳 false 就不重畫。 */
 document.body.insertAdjacentHTML('beforeend',`<style>
 .hbt{display:flex;gap:4px;margin:4px 0 14px;background:#1b2239;border-radius:14px;padding:4px}

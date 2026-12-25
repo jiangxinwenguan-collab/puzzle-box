@@ -48,7 +48,7 @@ function table(k,th){const B=mb(),c=['#1f6ab0','#7a3aa8','#2a2a5a','#1a7a68','#b
   /* 腳架、輪子 */B.mat(7);[-1,1].forEach(s=>[-1,1].forEach(q=>B.box(s*1.1,.72,q*1.75,.1,1.4,.1,'#3a4256').cyl(s*1.1,.07,q*1.75,.09,.07,'#1a1c28','x',undefined,10)));[-1.75,1.75].forEach(z=>B.box(0,.35,z,2.2,.08,.08,'#5a6478'));B.box(0,.9,0,.08,.08,3.6,'#5a6478');return B}
 function net(){const B=mb(),W=TW+.28;B.mat(7);[-1,1].forEach(s=>B.box(s*W,TY+.13,0,.07,.42,.07,'#2a3044').box(s*W,TY-.1,0,.1,.12,.16,'#ff5a4a'));B.mat(0);for(let i=0;i<=40;i++)B.box(-W+i*W/20,TY+.15,0,.008,.3,.008,'#1c2438');for(let i=0;i<5;i++)B.box(0,TY+.03+i*.055,0,W*2,.008,.008,'#1c2438');B.box(0,TY+.3,0,W*2,.036,.024,'#ffffff');return B}
 function bat(c,c2){const B=mb();B.mat(0);const m=B.m0;B.at(M.ch(m,M.R([1,0,0],Math.PI/2)));const r=.3;B.lathe(0,0,0,[[1e-3,-.05],[r,-.05],[r*1.03,-.035],[r*1.03,-.012]],'#1c1e2a',26,1).lathe(0,0,0,[[r*1.05,-.014],[r*1.05,.014]],'#e8c890',26,1).lathe(0,0,0,[[r*1.03,.012],[r*1.03,.035],[r,.05],[1e-3,.05]],c,26,1);B.at(m);B.mat(8).box(0,-.4,0,.1,.3,.075,'#c89058',1.3,1).box(0,-.27,0,.2,.1,.07,'#d8a468',1.5,1);B.mat(0).box(0,-.5,0,.115,.05,.09,c2);return B}
-const PG={id:'pong',wing:'sandbox',cat:'act',endless:true,hub:'回排名榜',name:'旋風桌球',color:'#3aa0e8',
+const PG={id:'pong',wing:'sandbox',cat:'act',endless:true,hubBack:'回排名榜',name:'旋風桌球',color:'#3aa0e8',
  desc:'一對一 3D 桌球。手指拖著球拍跑，球來的時候往上滑就擊球：滑越快球越重，往左右斜著滑可以打角度，往下拉是下旋球。擊球後再往旁邊拖一下，球會帶側旋。每位對手都有習慣和弱點。連續對打會累積氣勢，集滿可以放絕技。沒有關卡：從世界排名第 200 名開始往上打，挑一個對手，贏了就搶走他的名次；十站巡迴賽各有不同球桌和獎盃，今日怪桌每天換一次。',
  icon,lvName:n=>n>=3000?'今日怪桌':n>=2000?EV[n-2000].n:`挑戰第 ${n-1000} 名`,
  prog(){const R=pd().r;return`<span class="new">${pd().w||pd().l?`世界第 ${R} 名`:'爬世界排名'}</span>`},

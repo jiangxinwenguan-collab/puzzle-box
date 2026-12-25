@@ -4,7 +4,7 @@ const P0=()=>({en:0,tu:0,gb:0,ty:0,no:0,li:0}),SV=()=>{const o=Object.assign({b:
 const top=D=>Object.keys(D.b).reduce((a,k)=>Math.max(a,+k),-1),wins=D=>Object.keys(D.b).length,rank=D=>20-top(D)-1+1,openR=(D,i)=>i<=top(D)+3,cost=l=>50*(l+1)+l*l*8;
 const PC=['','#f2f4f6','#15171c','#c8281e','#1f56c8','#e8a818','#1f8a5a','#7a3ac8','#e85a9a','#28b8c8'],mySpec=(D,vn,P)=>SH.spec(P||D.P,{e:D.e,g:D.g,p:D.p},vn),f2=t=>t.toFixed(2),f3=t=>t.toFixed(3);
 const icon='<rect x="6" y="6" width="64" height="64" rx="10" fill="#1c2238"/><circle cx="38" cy="40" r="25" fill="#0e1220" stroke="#5a6484" stroke-width="2.500"/><path d="M18.500 51.500A22.500 22.500 0 0 1 49 20.500" fill="none" stroke="#e8ecf4" stroke-width="4"/><path d="M50 21A22.500 22.500 0 0 1 58.500 32" fill="none" stroke="#4ade80" stroke-width="4.500"/><path d="M59 33.500A22.500 22.500 0 0 1 57.500 51.500" fill="none" stroke="#f0402e" stroke-width="5"/><path d="M38 40L53 27" stroke="#ff8a3a" stroke-width="3.500" stroke-linecap="round"/><circle cx="38" cy="40" r="4.500" fill="#ff8a3a"/><path d="M30 60v-8m8 8v-8m8 8v-8M30 56h16" stroke="#ffd35a" stroke-width="2.600" stroke-linecap="round"/>';
-const G0={id:'shift',wing:'sandbox',cat:'act',endless:true,hub:'回黑榜',name:'紅線換檔',color:'#ff7a3a',
+const G0={id:'shift',wing:'sandbox',cat:'act',endless:true,hubBack:'回黑榜',name:'紅線換檔',color:'#ff7a3a',
  desc:'直線加速賽，兩台車並排，看燈號起步。暖胎、控制轉速、抓綠區換檔、挑時機開氮氣，十幾秒分勝負。黑榜上二十個對手各有專長，贏了就從對方車上拆一樣零件裝到自己車上。',
  icon,lvName:n=>n>=TR?'單人試跑・'+VN[n-TR].n:n>=ST?'今晚街頭連勝':`挑戰 ${RV[n%20].n}`,prog(){const D=SV(),k=top(D);return`<span class="new">${k<0?'黑榜二十人':k>=19?'黑榜第一':`黑榜第 ${20-k} 名`}</span>`},
  lobby(pg,go,box){lobby(this,pg,go,box)},

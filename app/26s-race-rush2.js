@@ -16,7 +16,7 @@ let SD=null,FV=0;const sd=()=>SD||(SD=Object.assign({f:0,ep:0,cr:0,st:0,bs:0,al:
 /* 這個階段會出現的路段與場地 */
 const pool=t=>RU.EASY.slice(0,Math.min(15,8+t)),ars=t=>['star','bars','hex','bomb','wall'].slice(0,Math.min(5,2+t));
 const icon='<rect x="4" y="50" width="68" height="20" rx="6" fill="#ff8ac0"/><rect x="4" y="50" width="68" height="6" rx="3" fill="#fff"/><g stroke="#1a1430" stroke-width="2.5"><rect x="33" y="22" width="10" height="30" rx="4" fill="#fff"/><path d="M6 40l64-14" stroke="#5ac8ff" stroke-width="10" stroke-linecap="round"/><path d="M6 40l64-14" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="7 12"/></g><path d="M22 20l5-12 6 8 5-11 5 11 6-8 5 12z" fill="#ffd35a" stroke="#1a1430" stroke-width="2.5" stroke-linejoin="round"/>';
-const G0={id:'rush',wing:'sandbox',cat:'act',endless:true,hub:'回節目表',name:'衝衝淘汰賽',color:'#ff6aa8',
+const G0={id:'rush',wing:'sandbox',cat:'act',endless:true,hubBack:'回節目表',name:'衝衝淘汰賽',color:'#ff6aa8',
  desc:'24 位選手的 3D 闖關賽。第一回合賽跑，前 12 名晉級；第二回合在會變的場地活下來或搶分，剩 6 名；決賽搶皇冠，或撐到最後。左手拖曳移動，右手按一下是跳，空中再按一下是飛撲。每回合前可以挑一個能力。沒有關卡：一集一集往下錄，每集隨機抽場地和特別規則，拿到的粉絲會讓你越來越紅。你的紙娃娃和衣服會直接上場。對手全部是電腦選手，各有個性。',
  icon,lvName:n=>n>=1000?'今日特別節目':`第 ${sd().ep+1} 集`,
  prog(){const D=sd();return`<span class="new">${D.ep?TR[tier(D.f)][0]:'第一集開錄'}</span>`},
