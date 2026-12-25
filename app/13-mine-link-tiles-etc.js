@@ -113,18 +113,37 @@ const numlink={id:'link',name:'數字連線',color:'#b388ff',desc:'從一個圓�
     if(n>=30){const c=[];sol.forEach(p=>{for(let q=1;q<p.length-1;q++)if(p[q]-p[q-1]===p[q+1]-p[q]&&RELAY[p[q]]===undefined)c.push(p[q])});shuffle(rl,c).slice(0,n<45?1:2).forEach(i=>BR.add(i))}
     const axis=(p,i)=>{const k=p.indexOf(i);if(k<0)return-1;const o=k>0?p[k-1]:p[k+1];return o===undefined?-1:Math.abs(o-i)===1?0:1};
     const done=c=>{const p=cur[c];return p.length>1&&endC[p[0]]===c&&endC[p[p.length-1]]===c&&Object.keys(RELAY).every(i=>RELAY[i]!==c||p.includes(+i))};
+    // 星星屬於哪一號：'ok' 本號線走過、'bad' 被別號線走過、'miss' 本號兩頭接好了卻沒經過
+    const linked=c=>{const p=cur[c];return p.length>1&&endC[p[0]]===c&&endC[p[p.length-1]]===c};
+    const star=i=>{const k=RELAY[i];return cur[k].includes(+i)?'ok':cur.some(p=>p.includes(+i))?'bad':linked(k)?'miss':''};
+    // 沒過關的原因（沒有問題回空字串）
+    const why=own=>{const at=s=>Object.keys(RELAY).find(i=>star(i)===s);let i=at('bad');
+      if(i!==undefined)return`${RELAY[i]+1} 號星星要給 ${RELAY[i]+1} 號線走（現在是 ${own[i]+1} 號）`;
+      if((i=at('miss'))!==undefined)return`${RELAY[i]+1} 號線要經過 ${RELAY[i]+1} 號星星`;
+      const left=own.filter(v=>v<0).length,c=cur.findIndex((_,c)=>!linked(c));
+      if(!left&&c>=0)return`${c+1} 號線還沒接到另一個 ${c+1}`;
+      return left&&c<0&&cur.every((_,c)=>done(c))?`都連好了，還有 ${left} 格沒填滿`:''};
+    // 第一次遇到星星、天橋時說明一次（第 11、31 關另有「本章新機關」卡，不重複跳）
+    const tell=(key,has,ch,title,msg)=>{let m={};try{m=JSON.parse(localStorage.getItem('puzzlebox.linkseen'))||{}}catch(_){}
+      if(!has||m[key])return;const mark=()=>{m[key]=1;try{localStorage.setItem('puzzlebox.linkseen',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('puzzlebox.linkseen'))||{},{[key]:1})))}catch(_){}};
+      if(n===ch*10){mark();return}
+      timers.push(setTimeout(()=>{if(el.isConnected&&svg.isConnected){mark();JOY.note(title,msg,numlink.color,'規則說明')}},700))};
+    const timers=[];
     let t='';for(let i=0;i<N;i++)t+=`<rect class="tile" id="q${i}" x="${i%S*Z+3}" y="${Math.floor(i/S)*Z+3}" width="94" height="94" rx="12"/>`;
     t+=[...BR].map(i=>`<g class="brg" transform="translate(${i%S*Z+50} ${Math.floor(i/S)*Z+50})"><rect x="-44" y="-44" width="88" height="88" rx="14"/><path d="M-44 -18H44M-44 18H44"/></g>`).join('');
     t+=sol.map((_,c)=>`<polyline id="l${c}" fill="none" stroke="${NLC[c]}" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
     t+=sol.map((p,c)=>[p[0],p[p.length-1]].map(i=>`<circle cx="${i%S*Z+50}" cy="${Math.floor(i/S)*Z+50}" r="34" fill="${NLC[c]}" stroke="#0a1322" stroke-width="4"/><text x="${i%S*Z+50}" y="${Math.floor(i/S)*Z+53}" text-anchor="middle" dominant-baseline="middle" font-size="36" font-weight="800" fill="#0a1322">${c+1}</text>`).join('')).join('');
-    t+=Object.keys(RELAY).map(i=>`<path class="rly" id="ry${i}" d="M0 -26L7.6 -10.5L24.7 -8L12.4 4L15.3 21L0 13L-15.3 21L-12.4 4L-24.7 -8L-7.6 -10.5Z" transform="translate(${i%S*Z+50} ${Math.floor(i/S)*Z+50})" fill="#fff" stroke="${NLC[RELAY[i]]}" stroke-width="7"/>`).join('');
+    t+=Object.keys(RELAY).map(i=>`<path class="rly" id="ry${i}" d="M0 -26L7.6 -10.5L24.7 -8L12.4 4L15.3 21L0 13L-15.3 21L-12.4 4L-24.7 -8L-7.6 -10.5Z" transform="translate(${i%S*Z+50} ${Math.floor(i/S)*Z+50})" fill="#fff" stroke="${NLC[RELAY[i]]}" stroke-width="7"/><text x="${i%S*Z+50}" y="${Math.floor(i/S)*Z+54}" text-anchor="middle" dominant-baseline="middle" font-size="24" font-weight="800" fill="#0a1322">${RELAY[i]+1}</text>`).join('');
     el.innerHTML=`<svg class="board" viewBox="-6 -6 ${S*Z+12} ${S*Z+12}" preserveAspectRatio="xMidYMid meet">${t}</svg>`;
-    const svg=el.firstChild,q=s=>svg.querySelector(s),ctr=i=>`${i%S*Z+50},${Math.floor(i/S)*Z+50}`;const X3=TOYG.link(el,svg,()=>({S,cur,sol,RELAY,BR,act,done}));
+    const svg=el.firstChild,q=s=>svg.querySelector(s),ctr=i=>`${i%S*Z+50},${Math.floor(i/S)*Z+50}`;const X3=TOYG.link(el,svg,()=>({S,cur,sol,RELAY,BR,act,done,star}));
+    tell('star',Object.keys(RELAY).length,1,'星星有主人','星星上寫幾號，就一定要讓幾號線走過它。別號的線走過去不算，格子填滿也不能過關。');
+    tell('bridge',BR.size,3,'立體天橋','天橋格上，兩條線可以一橫一直交叉通過；線在天橋上只能直直走。');
     function draw(){const own=new Array(N).fill(-1);cur.forEach((p,c)=>p.forEach(i=>own[i]=c));
       for(let i=0;i<N;i++)q('#q'+i).style.fill=own[i]>=0?`color-mix(in srgb,${NLC[own[i]]} 26%,#1f3150)`:'';
       cur.forEach((p,c)=>q('#l'+c).setAttribute('points',p.map(ctr).join(' ')));
       for(const i in RELAY){const e=q('#ry'+i);if(e)e.classList.toggle('on',cur[RELAY[i]].includes(+i))}
-      const f=own.filter(v=>v>=0).length;ui.moves(strokes);ui.tip(n===0?'從圓點拖到同數字的圓點，把格子都填滿。':`已連好 ${cur.filter((_,c)=>done(c)).length} / ${K} 對・格子 ${Math.round(f/N*100)}%`);
+      const f=own.filter(v=>v>=0).length,w=why(own);ui.moves(strokes);ui.tip(w||(n===0?'從圓點拖到同數字的圓點，把格子都填滿。':`已連好 ${cur.filter((_,c)=>done(c)).length} / ${K} 對・格子 ${Math.round(f/N*100)}%`));
+      $('tip').classList.toggle('warn',!!w);
       return own}
     function check(){const own=draw();if(!won&&cur.every((_,c)=>done(c))&&own.every(v=>v>=0)){won=true;winFx();ui.win(starBy(strokes,K,hints),`畫了 ${strokes} 筆，共 ${K} 對`)}}
     const cellAt=e=>{const v=svgPt(svg,e),x=Math.floor(v.x/Z),y=Math.floor(v.y/Z);return x<0||y<0||x>=S||y>=S?-1:y*S+x};
@@ -152,7 +171,7 @@ const numlink={id:'link',name:'數字連線',color:'#b388ff',desc:'從一個圓�
       hint(){if(won)return;const c=sol.findIndex((p,c)=>!(done(c)&&cur[c].length===p.length&&cur[c].every((v,k)=>v===p[k]||v===p[p.length-1-k])));if(c<0)return;
         snap();cur[c]=sol[c].slice();const set=new Set(sol[c]);cur.forEach((p,o)=>{if(o===c)return;const k=p.findIndex(v=>set.has(v));if(k>=0)cur[o]=p.slice(0,k)});
         hints++;beep(660,0.12);check()},
-      gift(){if(won)return'';const c=sol.findIndex((p,c)=>!done(c));if(c<0)return'';snap();cur[c]=sol[c].slice();const set=new Set(sol[c]);cur.forEach((p,o)=>{if(o===c)return;const k=p.findIndex(v=>set.has(v));if(k>=0)cur[o]=p.slice(0,k)});check();return`自動連好第 ${c+1} 對`},destroy(){X3&&X3.destroy()}};
+      gift(){if(won)return'';const c=sol.findIndex((p,c)=>!done(c));if(c<0)return'';snap();cur[c]=sol[c].slice();const set=new Set(sol[c]);cur.forEach((p,o)=>{if(o===c)return;const k=p.findIndex(v=>set.has(v));if(k>=0)cur[o]=p.slice(0,k)});check();return`自動連好第 ${c+1} 對`},destroy(){timers.forEach(clearTimeout);$('tip').classList.remove('warn');X3&&X3.destroy()}};
   }};
 
 /* ========== 遊戲：滑動拼圖 ========== */
