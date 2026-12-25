@@ -99,7 +99,8 @@ function nlGen(n){
   const paths=[];let o=0;for(const l of len){paths.push(path.slice(o,o+l));o+=l}
   return{S,paths};
 }
-const NLC=['#ff6f61','#ffd166','#4cc9f0','#8ac926','#b388ff','#ff9fd2','#f8961e','#2ec4b6','#f1f1f1','#5d7fbf','#c1121f'];
+// 紅黃藍綠紫白橘黑粉棕青：用畫面實際顏色挑的（含紅綠色弱模擬），前 8 色最好分
+const NLC=['#cf293f','#fff700','#4086ff','#3cc983','#7800c1','#ffffff','#ed7f03','#292929','#f980b9','#6f3c0b','#00d7f6'];
 const numlink={id:'link',name:'數字連線',color:'#b388ff',desc:'從一個圓點拖到另一個同數字、同顏色的圓點，把每一對都連起來。線不能交叉，而且要把所有格子都填滿才算過關。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><path d="M20 20H56V32" stroke="#b388ff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 56H44V44" stroke="#ffd166" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g font-size="11" font-weight="800" text-anchor="middle" font-family="system-ui"><circle cx="20" cy="20" r="9" fill="#b388ff"/><circle cx="56" cy="32" r="9" fill="#b388ff"/><circle cx="20" cy="56" r="9" fill="#ffd166"/><circle cx="44" cy="44" r="9" fill="#ffd166"/></g>',
   start(n,el,ui){
@@ -132,8 +133,8 @@ const numlink={id:'link',name:'數字連線',color:'#b388ff',desc:'從一個圓�
     let t='';for(let i=0;i<N;i++)t+=`<rect class="tile" id="q${i}" x="${i%S*Z+3}" y="${Math.floor(i/S)*Z+3}" width="94" height="94" rx="12"/>`;
     t+=[...BR].map(i=>`<g class="brg" transform="translate(${i%S*Z+50} ${Math.floor(i/S)*Z+50})"><rect x="-44" y="-44" width="88" height="88" rx="14"/><path d="M-44 -18H44M-44 18H44"/></g>`).join('');
     t+=sol.map((_,c)=>`<polyline id="l${c}" fill="none" stroke="${NLC[c]}" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
-    t+=sol.map((p,c)=>[p[0],p[p.length-1]].map(i=>`<circle cx="${i%S*Z+50}" cy="${Math.floor(i/S)*Z+50}" r="34" fill="${NLC[c]}" stroke="#0a1322" stroke-width="4"/><text x="${i%S*Z+50}" y="${Math.floor(i/S)*Z+53}" text-anchor="middle" dominant-baseline="middle" font-size="36" font-weight="800" fill="#0a1322">${c+1}</text>`).join('')).join('');
-    t+=Object.keys(RELAY).map(i=>`<path class="rly" id="ry${i}" d="M0 -26L7.6 -10.5L24.7 -8L12.4 4L15.3 21L0 13L-15.3 21L-12.4 4L-24.7 -8L-7.6 -10.5Z" transform="translate(${i%S*Z+50} ${Math.floor(i/S)*Z+50})" fill="#fff" stroke="${NLC[RELAY[i]]}" stroke-width="7"/><text x="${i%S*Z+50}" y="${Math.floor(i/S)*Z+54}" text-anchor="middle" dominant-baseline="middle" font-size="24" font-weight="800" fill="#0a1322">${RELAY[i]+1}</text>`).join('');
+    t+=sol.map((p,c)=>[p[0],p[p.length-1]].map(i=>`<circle cx="${i%S*Z+50}" cy="${Math.floor(i/S)*Z+50}" r="34" fill="${NLC[c]}" stroke="#0a1322" stroke-width="4"/><text x="${i%S*Z+50}" y="${Math.floor(i/S)*Z+53}" text-anchor="middle" dominant-baseline="middle" font-size="36" font-weight="800" fill="#0a1322" stroke="#fff" stroke-width="6" paint-order="stroke">${c+1}</text>`).join('')).join('');
+    t+=Object.keys(RELAY).map(i=>`<path class="rly" id="ry${i}" d="M0 -26L7.6 -10.5L24.7 -8L12.4 4L15.3 21L0 13L-15.3 21L-12.4 4L-24.7 -8L-7.6 -10.5Z" transform="translate(${i%S*Z+50} ${Math.floor(i/S)*Z+50})" fill="#fff" stroke="${NLC[RELAY[i]]}" stroke-width="7"/><text x="${i%S*Z+50}" y="${Math.floor(i/S)*Z+54}" text-anchor="middle" dominant-baseline="middle" font-size="24" font-weight="800" fill="#0a1322" stroke="#fff" stroke-width="5" paint-order="stroke">${RELAY[i]+1}</text>`).join('');
     el.innerHTML=`<svg class="board" viewBox="-6 -6 ${S*Z+12} ${S*Z+12}" preserveAspectRatio="xMidYMid meet">${t}</svg>`;
     const svg=el.firstChild,q=s=>svg.querySelector(s),ctr=i=>`${i%S*Z+50},${Math.floor(i/S)*Z+50}`;const X3=TOYG.link(el,svg,()=>({S,cur,sol,RELAY,BR,act,done,star}));
     tell('star',Object.keys(RELAY).length,1,'星星有主人','星星上寫幾號，就一定要讓幾號線走過它。別號的線走過去不算，格子填滿也不能過關。');

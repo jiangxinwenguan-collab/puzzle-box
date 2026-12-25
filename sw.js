@@ -1,7 +1,7 @@
 const C='puzzlebox-v133';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"51b06cb534ba",
+/*FILES*/const FILES={"index.html":"cd2450666189",
  "net.js":"7835b76a26e1",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
@@ -19,7 +19,7 @@ const C='puzzlebox-v133';
  "app/10-bag.js":"f3d01c620fe9",
  "app/11-bounce.js":"0ea1821a68cf",
  "app/12-conveyor-hexdef-sudoku-etc.js":"18d6a1c24958",
- "app/13-mine-link-tiles-etc.js":"95b773750137",
+ "app/13-mine-link-tiles-etc.js":"d94c8fb1c335",
  "app/14-bus-hexa-mmk-etc.js":"4dddceab1629",
  "app/15-serpent-lord.js":"b6ea659953e5",
  "app/16-ballx.js":"ecbbdaee0c66",
@@ -97,7 +97,7 @@ const C='puzzlebox-v133';
  "app/28y1-fx-stage.js":"696c09c28225",
  "app/28y2-fx-toys.js":"77fb01810957",
  "app/28y3-fx-toygames.js":"fe6b08c9d6f7",
- "app/28y4-fx-toys2.js":"525db7ec4493",
+ "app/28y4-fx-toys2.js":"dc6786c0fe8d",
  "app/28y5-fx-toygames2.js":"38834b52e1fc",
  "app/28y6-fx-toys3.js":"7eca8eff3667",
  "app/28y7-fx-toygames3.js":"adeb5d16ddba",
