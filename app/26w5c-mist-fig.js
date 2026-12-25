@@ -49,10 +49,10 @@ function make(){let LEG=.8;let fw=null,vf=null,vt=0,ph=0,wv=0,tw0=0,dy0=0,f0=0,c
    if(P.st==='dodge')for(let i=3;i>0;i--){const b=Math.min(P.t,.12*i)*9;v.board(tex,p(P.x-P.dx*b*.35*i*.5,P.z-P.dz*b*.35*i*.5),w,h,[0,0,1,1],{a:.18/i,nz:1,tint:[.7,1.1,1.4]})}
    v.board(tex,p(P.x,P.z),w,h,[0,0,1,1],o)}}}
 /* ---------- 居民：同一套畫法，站著呼吸、眨眼；一格最多重畫一位，越遠畫得越省 ---------- */
-const FW=600,FHH=540,one=document.createElement('canvas'),cvOf=(G,q)=>q.t?12+q.t:10+G.npc.indexOf(q);let fl=-1;
-const shotF=(cv,t,ang,ss,k=.7)=>AV.poseTo(AV3.PRE[0].a,AV3_.chibi.folk.idle(cv,t),ang,one,FW*k,FHH*k,FIT,ss,{view:'cb',z:CZ,ch:1,cv,rim:.5});
+const FW=600,FHH=540,one=document.createElement('canvas'),cvOf=(G,q)=>q.cv||(q.t?12+q.t:10+G.npc.indexOf(q));let fl=-1;
+const shotF=(cv,t,ang,ss,k=.7,lk)=>AV.poseTo(AV3.PRE[0].a,AV3_.chibi.folk.idle(cv<10?10+cv%7:cv,t),ang,one,FW*k,FHH*k,FIT,ss,Object.assign({view:'cb',z:CZ,ch:1,cv,rim:.5},lk));
 /* 進遊戲前先把營地的人準備好，走近才不會頓一下 */const warm=cv=>{for(const t of[1,3,.05])shotF(cv,t,0,1)};
 function folk(G,v,q,eye){const d=Math.hypot(eye[0]-q.x,eye[2]-q.z),ang=((wrap(q.f-Math.atan2(eye[0]-q.x,eye[2]-q.z))*180/Math.PI)%360+360)%360,gap=(G.S.eco?.3:QG.q<.8?.16:.085)*(d>32?4:1),da=Math.abs(wrap((ang-(q.an||0))*Math.PI/180));
- if(!q.tx||fl!==G.t&&(G.t-q.dr>gap||G.t<q.dr||da>.10)){fl=G.t;const s=shotF(cvOf(G,q),G.t,ang,QG.q<.8?1.3:2,sz(G));if(s){q.tx=v.tex(s,q.tx);q.dr=G.t;q.an=ang}}
+ if(!q.tx||fl!==G.t&&(G.t-q.dr>gap||G.t<q.dr||da>.10)){fl=G.t;const s=shotF(cvOf(G,q),G.t,ang,QG.q<.8?1.3:2,sz(G),q.lk);if(s){q.tx=v.tex(s,q.tx);q.dr=G.t;q.an=ang}}
  if(q.tx)v.board(q.tx,[q.x,q.y-HW*(1-FOOT),q.z],HW*FW/FHH,HW,[0,0,1,1],{})}
 return{make,HIT,folk,warm}})();

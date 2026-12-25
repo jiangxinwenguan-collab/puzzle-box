@@ -3,9 +3,9 @@ const MX=(()=>{const {RG}=MW,S=()=>MD.S,R=Math.random,hv=(k)=>S().gear.reduce((a
 /* ---------- 四種屬性 ---------- */
 const EL=[{n:'焰',c:'#ff8a4a',d:'灼燒，持續受傷'},{n:'霜',c:'#9ad8ff',d:'變慢，再累積就結凍'},{n:'雷',c:'#ffe45a',d:'電到旁邊的敵人'},{n:'葉',c:'#8fe07a',d:'纏住，受到的傷害增加'}];
 /* [弱點, 不怕, 習性] 習性：0 白天 1 晚上 2 下雨 3 起霧 4 下雪 */
-const WK={slime:[0,3,3],boar:[1,2,0],shroom:[0,3,2],wisp:[1,0,1],frogm:[2,1,2],crab:[2,0,0],beetle:[1,2,0],golem:[3,0,3],wolf:[0,1,1],icegolem:[0,1,4],gold:[2,3,3]},WB=[[0,3],[0,3],[2,1],[3,0],[0,1]],HN=['白天','晚上','下雨時','起霧時','下雪時'];
-const NOTE={slime:'把掉在地上的東西都吞進去，生氣時會跳起來砸人。',boar:'跑起來就停不住，記得往旁邊閃，不要往後退。',shroom:'白天都在打瞌睡，下雨才有精神噴孢子。',wisp:'替迷路的人提燈，現在連自己也迷路了。',frogm:'喜歡泡在淺水裡，跳得比看起來遠。',crab:'把落下的櫻花瓣黏在殼上，誰也不准碰。',beetle:'捲成一顆球衝過來，撞到東西才會停。',golem:'動作慢，但被牠踩到很痛。',wolf:'夜裡一起行動，會先繞一圈再撲過來。',icegolem:'站在雪裡不動時，看起來就像一塊冰。',gold:'膽子很小，看到人就跑。追得到算你厲害。'};
-const PE={fox:0,owl:1,moth:2,sheep:3,frog:3,deer:2};
+const WK={slime:[0,3,3],boar:[1,2,0],shroom:[0,3,2],wisp:[1,0,1],frogm:[2,1,2],crab:[2,0,0],beetle:[1,2,0],golem:[3,0,3],wolf:[0,1,1],icegolem:[0,1,4],gold:[2,3,3],tanuki:[0,3,0],parasol:[0,1,2],pcrab:[2,1,2],ink:[2,3,1],lion:[3,0,0]},WB=[[0,3],[0,3],[2,1],[3,0],[0,1],[2,1]],HN=['白天','晚上','下雨時','起霧時','下雪時'];
+const NOTE={slime:'把掉在地上的東西都吞進去，生氣時會跳起來砸人。',boar:'跑起來就停不住，記得往旁邊閃，不要往後退。',shroom:'白天都在打瞌睡，下雨才有精神噴孢子。',wisp:'替迷路的人提燈，現在連自己也迷路了。',frogm:'喜歡泡在淺水裡，跳得比看起來遠。',crab:'把落下的櫻花瓣黏在殼上，誰也不准碰。',beetle:'捲成一顆球衝過來，撞到東西才會停。',golem:'動作慢，但被牠踩到很痛。',wolf:'夜裡一起行動，會先繞一圈再撲過來。',icegolem:'站在雪裡不動時，看起來就像一塊冰。',tanuki:'躲在竹叢裡假裝是竹子，走近才會撲出來。',parasol:'撐開的傘擋得住正面，繞到旁邊，或等牠收傘出招。',pcrab:'總是兩隻一起，一左一右包過來。',ink:'吐出來的墨會弄花畫面，記得先打牠。',lion:'被打痛就縮成石頭，等牠鬆開再打，那時最怕痛。',gold:'膽子很小，看到人就跑。追得到算你厲害。'};
+const PE={fox:0,owl:1,moth:2,sheep:3,frog:3,deer:2,koi:1,buffalo:3};
 /* ---------- 精英特性 ---------- */
 const TR={fire:{n:'炎紋',c:'#ff7a3a',d:'每隔幾秒在你腳下放火圈'},bolt:{n:'落雷',c:'#ffe45a',d:'四周會落下雷'},armor:{n:'厚甲',c:'#b8c4d8',d:'先打破護甲，屬性攻擊破得快'},swift:{n:'迅捷',c:'#8af0d0',d:'跑得快、出招也快'},leech:{n:'吸取',c:'#ff6a9a',d:'打中你會回復體力'},swarm:{n:'召群',c:'#c8a0ff',d:'剩一半體力時叫同伴來'},boom:{n:'爆裂',c:'#ff9a5a',d:'倒下後會爆開，快離開'}},TK=Object.keys(TR);
 const traits=n=>{const L=TK.slice(),o=[];while(o.length<n)o.push(L.splice(R()*L.length|0,1)[0]);return o};
@@ -17,13 +17,13 @@ const axT=q=>`${AX[q[0]][0]} ${neg[q[0]]?'-':'+'}${q[1]}%`;
 const rrC=it=>({g:Math.round((90+it.l*22)*Math.pow(1.35,it.rr||0)),o:4+(it.rr||0)*2});
 const reroll=(it,i)=>{const c=rrC(it),s=S();if(s.gold<c.g||s.ore<c.o)return false;s.gold-=c.g;s.ore-=c.o;it.rr=(it.rr||0)+1;const o=it.x[i][0];it.x[i]=ax(it,[o]);return true};
 /* ---------- 套裝：對應五隻王 ---------- */
-const BM=['咕嚕的露珠','苔冠枝角','朝暮的鱗','將軍的岩核','狼王霜羽'],BC=['#8ad8ff','#8fd47a','#ffc0e0','#ff9a5a','#d4ecff'];
-const SET=[{n:'晨露',e:1,d:['體力 +15%','放技能後回復 8% 體力']},{n:'苔冠',e:3,d:['屬性累積 +40%','被纏住的敵人再多受 25% 傷害']},{n:'暮潮',e:2,d:['技能冷卻快 10%','完美閃避後，一招技能馬上能用']},{n:'赤將',e:0,d:['攻擊 +12%','連打第三下會震裂地面']},{n:'霜狼',e:1,d:['爆擊率 +10%','擊倒後 3 秒跑得快、打得快']}],SP=['之劍','戰衣','長靴','徽記'];
+const BM=['咕嚕的露珠','苔冠枝角','朝暮的鱗','將軍的岩核','狼王霜羽','千燈燈芯'],BC=['#8ad8ff','#8fd47a','#ffc0e0','#ff9a5a','#d4ecff','#ffd080'];
+const SET=[{n:'晨露',e:1,d:['體力 +15%','放技能後回復 8% 體力']},{n:'苔冠',e:3,d:['屬性累積 +40%','被纏住的敵人再多受 25% 傷害']},{n:'暮潮',e:2,d:['技能冷卻快 10%','完美閃避後，一招技能馬上能用']},{n:'赤將',e:0,d:['攻擊 +12%','連打第三下會震裂地面']},{n:'霜狼',e:1,d:['爆擊率 +10%','擊倒後 3 秒跑得快、打得快']},{n:'河燈',e:0,d:['技能傷害 +12%','技能連放越多，冷卻越快，最多快 30%']}],SP=['之劍','戰衣','長靴','徽記'];
 const cnt=i=>S().gear.filter(g=>g&&g.set===i).length,has4=i=>cnt(i)>=4,has2=i=>cnt(i)>=2;
 const piece=(i,s,l)=>{const it={s,r:4,l,v:MD.val(s,4,l,1+R()*.05),n:SET[i].n+SP[s],set:i};if(s===0)it.e=SET[i].e;fill(it);if(s===0&&!MJ.fit(it))MJ.rename(it,MJ.kind());it.a=MD.AFF[R()*MD.AFF.length|0].k;return it};
 const setNeed=i=>ME.gearM(i),setG=i=>400+RG[i].lv*90,canSet=i=>(S().bm[i]|0)>=4&&ME.can(setNeed(i))&&S().gold>=setG(i);
 const forgeSet=(i,s)=>{if(!canSet(i))return null;S().bm[i]-=4;setNeed(i).forEach(([k,n])=>S().mat[k]-=n);S().gold-=setG(i);S().made++;return piece(i,s,Math.max(RG[i].lv+4,S().lv+1))};
-/* 全部加起來 */const sum=()=>{const o={};for(const k of AK)o[k]=hv(k);if(has2(0))o.hp+=15;if(has2(1))o.sta+=40;if(has2(2))o.cdr+=10;if(has2(3))o.atk+=12;if(has2(4))o.crit+=10;return o};
+/* 全部加起來 */const sum=()=>{const o={};for(const k of AK)o[k]=hv(k);if(has2(0))o.hp+=15;if(has2(1))o.sta+=40;if(has2(2))o.cdr+=10;if(has2(3))o.atk+=12;if(has2(4))o.crit+=10;if(has2(5))o.skd+=12;return o};
 /* 一件裝備大概值多少，用來比較 */const W={atk:1.1,hp:.8,crit:1.6,cdm:.5,skd:.6,cdr:.8,run:.4,dr:1.3,sta:.3,pet:.3,gold:.15,luck:.2};const worth=it=>it.v*(1+(it.x||[]).reduce((a,q)=>a+q[1]*W[q[0]],0)*.012+(it.a?.06:0)+(it.e!==undefined?.05:0)+(it.set!==undefined?.10+.07*cnt(it.set):0));
 /* ---------- 天氣：晴、雨、霧、雪 ---------- */
 const WX=[{n:'晴',d:''},{n:'下雨',d:'雷變強、焰變弱'},{n:'起霧',d:'霧裡的魔物比較多'},{n:'下雪',d:'霜變強'}];

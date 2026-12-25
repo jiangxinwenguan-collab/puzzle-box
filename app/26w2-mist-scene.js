@@ -11,11 +11,11 @@ const KEY=[
  [.92,{a:'#1a2560',b:'#56669e',fog:'#5c70a4',sc:'#a4b4f4',up:'#5f6eae',dn:'#3e4262',st:1,i:.55}],
  [1,{a:'#6f9fe0',b:'#ffd9c0',fog:'#f3dfd6',sc:'#ffcf9c',up:'#8f98c0',dn:'#6f6a66',st:0,i:.80}]];
 /* 每個地區把霧色和環境光往自己的色調拉一點 */
-const TN=[['#dff0c8',.10],['#a8d8c4',.42],['#ffdfe8',.34],['#ffd2a4',.42],['#e2f0ff',.40]];
-function env(t,w){let i=0;while(i<KEY.length-2&&t>=KEY[i+1][0])i++;const [t0,A]=KEY[i],[t1,B]=KEY[i+1],u=sm(t0,t1,t),E={};for(const k of['a','b','fog','sc','up','dn'])E[k]=mixc(A[k],B[k],u);const it=lerp(A.i,B.i,u);E.st=lerp(A.st,B.st,u);E.nt=sm(.66,.76,t)*(1-sm(.93,1,t));const br=1-E.nt*.62;for(let q=0;q<5;q++){const [c,k]=TN[q];const f=w[q]*k;E.fog=mixc(E.fog,mulc(c,br),f);E.b=mixc(E.b,mulc(c,br),f*.5);E.up=mixc(E.up,mulc(mixc(E.up,c,.5),.95),f)}
+const TN=[['#dff0c8',.10],['#a8d8c4',.42],['#ffdfe8',.34],['#ffd2a4',.42],['#e2f0ff',.40],['#cfe8e0',.30]];
+function env(t,w){let i=0;while(i<KEY.length-2&&t>=KEY[i+1][0])i++;const [t0,A]=KEY[i],[t1,B]=KEY[i+1],u=sm(t0,t1,t),E={};for(const k of['a','b','fog','sc','up','dn'])E[k]=mixc(A[k],B[k],u);const it=lerp(A.i,B.i,u);E.st=lerp(A.st,B.st,u);E.nt=sm(.66,.76,t)*(1-sm(.93,1,t));const br=1-E.nt*.62;for(let q=0;q<6;q++){if(!w[q])continue;const [c,k]=TN[q];const f=w[q]*k;E.fog=mixc(E.fog,mulc(c,br),f);E.b=mixc(E.b,mulc(c,br),f*.5);E.up=mixc(E.up,mulc(mixc(E.up,c,.5),.95),f)}
   E.sc=mulc(E.sc,it*(1-w[1]*.22));E.up=mulc(E.up,.84);E.dn=mulc(E.dn,.80);
   const n=t>.70&&t<.985,d=n?(t-.70)/.285:((t+.015)%1)/.715,az=lerp(-1.25,1.25,d)+.35,el=.42+.42*Math.sin(d*Math.PI);E.sun=V.nrm([Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)*.75]);E.sc=mulc(E.sc,sm(0,.05,d)*(1-sm(.95,1,d))*.80+.02);
-  E.fd=[.0042+w[1]*.0045+w[4]*.002,.10+w[1]*.10,150,330];return E}
+  E.fd=[.0042+w[1]*.0045+w[4]*.002,.10+w[1]*.10,150,330];/* 青禾國看得比較遠，淡淡的水氣 */if(w[5]>.5){E.fd=[.0021,.10,300,640];E.zf=900}return E}
 /* ---------- 地標模型 ---------- */
 const LM={
   tower(){const B=mb();B.mat(0).lathe(0,-.6,0,[[3.4,0],[3.4,.75],[3.1,.85],[2.7,.85],[2.7,1.25],[2.45,1.35],[2.0,1.35]],(i,j)=>mulc('#bdb6a8',j%2?1.02:.90),16,1);
@@ -53,23 +53,38 @@ const LM={
   ore(){const B=mb();B.add(sdf([{b:[0,.25,0,.35,.28,.3,.1],co:'#8a8694',k:.1},{b:[.35,.15,.2,.2,.16,.2,.08],co:'#7a7686',k:.1}],{n:16}));B.mat(2);[[0,.45,0,.6,0],[.2,.4,.1,.42,.5],[-.2,.38,.05,.4,-.5],[.05,.35,.25,.35,.2]].forEach(([x,y,z,h,t],i)=>{B.at(M.ch(M.T(x,y,z),M.R([0,0,1],-t)));B.lathe(0,0,0,[[h*.2,0],[h*.24,h*.6],[1e-3,h]],(p,j)=>mixc('#58b8f0','#e8fbff',(j%3)*.3+p*.2),6,1)});B.at(null);return B}};
 /* 放在世界上的地標：[模型,x,z,大小,方向,y 修正] */
 const PLACE=()=>{const c=POI.camp,L=[['tentA',c[0]-6,c[1]-7,1.25,.75],['tentB',c[0]+7.5,c[1]-6,1.25,-.75],['tentC',c[0]-9.5,c[1]+3,1.15,1.7],['wagon',c[0]+9.5,c[1]+4.5,1,1.2],['fire',c[0],c[1]-2.5,1,0],['forge',c[0]+4.2,c[1]+3.8,1.05,-2.3],['mill',POI.mill[0],POI.mill[1],1.15,-2.5],['elder',POI.elder[0],POI.elder[1],1,1.45],['arch',POI.arch[0]-.2,POI.arch[1],1.15,1.2],['altar',POI.ruin[0],POI.ruin[1],1,0],['spring',POI.spring[0],POI.spring[1],1.2,0],['boat',POI.cove[0]-5,POI.cove[1]+4,1,.7]];
-  TOW.forEach(t=>L.push(['tower',t[0],t[1],1,0]));BOS.forEach((b,k)=>{if(k===2)return;for(let i=0;i<9;i++){const a=i/9*TAU+.2;L.push(['mono',b[0]+Math.cos(a)*(b[2]+.6),b[1]+Math.sin(a)*(b[2]+.6),.9+((i*37)%10)*.05,-a-Math.PI/2])}});return L.map(([m,x,z,s,r])=>({m,x,z,y:H(x,z),s,r,mt:M.ch(M.T(x,H(x,z),z),M.R([0,1,0],r),M.S(s))}))};
+  TOW.slice(0,5).forEach(t=>L.push(['tower',t[0],t[1],1,0]));BOS.slice(0,5).forEach((b,k)=>{if(k===2)return;for(let i=0;i<9;i++){const a=i/9*TAU+.2;L.push(['mono',b[0]+Math.cos(a)*(b[2]+.6),b[1]+Math.sin(a)*(b[2]+.6),.9+((i*37)%10)*.05,-a-Math.PI/2])}});return L.map(([m,x,z,s,r])=>({m,x,z,y:H(x,z),s,r,mt:M.ch(M.T(x,H(x,z),z),M.R([0,1,0],r),M.S(s))}))};
 /* ---------- 開場景 ---------- */
 let CPU=null;/* 地標的模型資料，只算一次 */
-function open(cv,el){const v=MG.open(cv,el);if(!v)return null;const P={},I={},SI={},Z={v,P,lm:{},ready:0,frame:0,t:0,day:.16};
+function open(cv,el){const v=MG.open(cv,el);if(!v)return null;const P={},I={},SI={},BG={},Z={v,P,lm:{},ready:0,frame:0,t:0,day:.16};
   const inst=(o,k)=>o[k]||(o[k]=v.inst()),clr=o=>{for(const k in o)o[k].n=0},add=(i,a,p)=>{if((i.n+1)*8>i.a.length){const z=new Float32Array(i.a.length*2);z.set(i.a);i.a=z}const b=i.a,q=i.n*8;for(let k=0;k<8;k++)b[q+k]=a[p+k];i.n++};
   /* 準備：一次做一小步，回傳還剩多少 */
-  Z.jobs=()=>{const J=MW.steps().map(([n,f])=>[n,f]);MW.protos().forEach(([t,i],k)=>J.push([k%3?null:'長出花草',()=>{const p=MW.proto(t,i),u=q=>q?{s:q.D.length?v.up({D:q.D}):null,l:q.L.length?v.upLeaf({L:q.L}):null}:null;P[t+i]={n:u(p.n),f:u(p.f),far:p.far,cut:p.cut}}]));
+  const plantUp=(J,L,n)=>L.forEach(([t,i],k)=>J.push([k%3?null:n,()=>{if(P[t+i])return;const p=MW.proto(t,i),u=q=>q?{s:q.D.length?v.up({D:q.D}):null,l:q.L.length?v.upLeaf({L:q.L}):null}:null;P[t+i]={n:u(p.n),f:u(p.f),far:p.far,cut:p.cut,big:p.cut>170};if(p.cut>170)BG[t+i]=1}]));
+  Z.jobs=()=>{const J=MW.steps().map(([n,f])=>[n,f]);plantUp(J,MW.protos(),'長出花草');
     CPU=CPU||{};const mk=(k,f)=>J.push(['搬來'+({tower:'晨燈塔',mill:'風車',elder:'老神木'}[k]||'東西'),()=>{const b=CPU[k]||(b=>CPU[k]={D:new Float32Array(b.D),L:new Float32Array(b.L)})(f());Z.lm[k]={s:b.D.length?v.up({D:b.D}):null,l:b.L.length?v.upLeaf({L:b.L}):null}}]);
     for(const k in LM)if(k!=='tent')mk(k,LM[k]);mk('tentA',()=>LM.tent({c:'#d8574c'}));mk('tentB',()=>LM.tent({c:'#4f8fc0'}));mk('tentC',()=>LM.tent({c:'#e0a83c'}));
     J.push(['散開晨霧',()=>{const T=MW.T;Z.ch=T.ch.map(c=>({b:v.buf(c.D),c,lod:0}));Z.ib=T.idx.map(d=>({b:v.buf(d,v.gl.ELEMENT_ARRAY_BUFFER),n:d.length}));v.height(T.hm,MW.S);Z.tuft={b:v.buf(new Float32Array(MW.TUFT)),n:MW.TUFT.length/4,grass:1,r:38};Z.pl=PLACE();Z.ready=1}]);return J};
-  const one=v.inst();
+  /* ---------- 大陸：只留主角身邊的地塊，一格做一小步 ---------- */
+  Z.landJobs=()=>{const J=ML.steps().map(([n,f])=>[n,f]);plantUp(J,MW.protos(1),'搬來磚瓦和竹子');J.push(['水面',()=>{Z.isl={ch:Z.ch,pl:Z.pl};
+    /* 遠地塊的索引：照 4x4 小塊排，細緻地塊準備好的那格就跳過 */const X=[];for(let b=0;b<4;b++)for(let a=0;a<4;a++)for(let j=0;j<2;j++)for(let i=0;i<2;i++){const p=(b*2+j)*9+a*2+i,q=p+1,r=p+9,s=p+10;X.push(p,s,q,p,r,s)}Z.fi={b:v.buf(new Uint16Array(X),v.gl.ELEMENT_ARRAY_BUFFER),n:X.length};Z.land={m:new Map(),f:new Map(),q:null}}]);return J};
+  Z.toLand=()=>{Z.on=1;Z.w=null;Z.ch=[];Z.pl=[5,6,7].map(i=>{const [x,z]=TOW[i],y=H(x,z);return{m:'tower',x,z,y,s:1,r:0,mt:M.T(x,y,z)}});{const b=BOS[5];for(let i=0;i<9;i++){const a=i/9*TAU+.2,x=b[0]+Math.cos(a)*18,z=b[1]+Math.sin(a)*18,y=H(x,z);Z.pl.push({m:'mono',x,z,y,s:1,r:0,mt:M.ch(M.T(x,y,z),M.R([0,1,0],-a-Math.PI/2))})}}v.heightRing();Z.eyeR=1};
+  Z.toIsle=()=>{Z.on=0;Z.w=null;for(const q of Z.land.m.values())gone(q);Z.land.m.clear();Z.ch=Z.isl.ch;Z.pl=Z.isl.pl;v.height(MW.T.hm,MW.S)};
+  const gone=q=>{v.free(q.b);q.wt&&v.free(q.wt.b)},LR=6;/* 半徑 6 塊＝約 150 公尺 */
+  /* 把一塊地送進顯示卡，水的深淺也一起填 */
+  const upCh=c=>{const q={b:v.buf(c.D),c,lod:0,wt:c.W?{b:v.buf(c.W),n:c.W.length/10}:null};c.D=c.W=null;const d=new Uint8Array(256),CS=MW.CS;for(let j=0;j<16;j++)for(let i=0;i<16;i++){const x=(c.a*16+i+.5)*1.6,z=(c.b*16+j+.5)*1.6;let h=ML.Hg(x,z);const w=ML.wat(x,z);if(w<.6&&h<1.4)h=w<0?Math.min(h,-.12-Math.min(2.6,-w*.8)):Math.min(h,w*.5);d[j*16+i]=clamp((h+8)/16*255,0,255)}v.heightPut(c.a,c.b,d);return q};
+  /* lim：這次最多準備幾塊（載入畫面用）；不給就是邊走邊補，一格半步 */Z.stream=(x,z,lim)=>{const L=Z.land,CS=MW.CS,a=Math.floor(x/CS),b=Math.floor(z/CS);
+    /* 遠的先丟掉 */for(const [k,q] of L.m)if(Math.abs(q.c.a-a)>LR+1||Math.abs(q.c.b-b)>LR+1){gone(q);L.m.delete(k);Z.ch.splice(Z.ch.indexOf(q),1)}
+    let n=0;for(let r=0;r<=LR;r++)for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){if(Math.max(Math.abs(i),Math.abs(j))!==r||i*i+j*j>LR*LR+4)continue;const A=a+i,B=b+j,k=ML.TK(A,B);if(L.m.has(k))continue;const now=r<2;/* 腳下一定要有 */
+      if(!lim&&!now){/* 分兩格做：先算高低，下一格再種東西 */if(!L.q||L.q!==k){ML.tile(A,B);L.q=k;return 1}L.q=null}const q=upCh(ML.chunk(A,B));L.m.set(k,q);Z.ch.push(q);n++;if(lim?n>=lim:!now)return n}return n};
+  const farDraw=(eye,list)=>{const L=Z.land,F=ML.FB,a=Math.floor(eye[0]/F),b=Math.floor(eye[2]/F),R=7;let made=0;for(let i=-R;i<=R;i++)for(let j=-R;j<=R;j++){const A=a+i,B=b+j,cx=(A+.5)*F,cz=(B+.5)*F;if(hyp(cx-eye[0],cz-eye[2])>700||Math.abs(cx)>1440||Math.abs(cz-ML.OZ)>1060)continue;const k=ML.TK(A,B);let q=L.f.get(k);if(!q){if(made>=(L.f.size<40?99:2))continue;made++;const c=ML.farB(A,B);q={b:v.buf(c.D),c,ib:Z.fi,lod:0,o:0,n:0,far:1};c.D=null;L.f.set(k,q)}const c=q.c;if(c.hi<-2||!v.see(c.x,c.y,c.z,c.r))continue;let nn=0,run=-1;const D=hyp(c.x-eye[0],c.z-eye[2]);if(D>330){list.push({b:q.b,ib:Z.fi,n:0,o:0,d:D});continue}
+      for(let e=0;e<=16;e++){const has=e<16&&!L.m.has(ML.TK(A*4+(e&3),B*4+(e>>2)));if(has){if(run<0)run=e}else if(run>=0){list.push({b:q.b,ib:Z.fi,o:run*24,n:(e-run)*24,d:D});run=-1}}}};
+  const hyp=Math.hypot,one=v.inst();
   const lmDraw=(o,mt,q)=>{o.s&&v.draw(o.s,mt,q)};
   const leafAt=(o,p)=>{if(!o.l)return;one.n=1;one.a.set([p.x,p.y,p.z,p.s,p.r,1,1,1]);one.up=null;v.many(o.l,one)};Z.leafAt=leafAt;
   /* 畫一格。C={eye,at,fov,pl:[x,y,z],t 時間, L 燈塔, dyn(v,影子?) 會動的東西, gr 草的距離} */
   Z.draw=C=>{const {pl}=C,w=MW.bio(pl[0],pl[2]);Z.w=Z.w?Z.w.map((q,i)=>lerp(q,w[i],.03)):w;const E=Z.E=env(Z.day,Z.w);/* 天氣：雨變暗變藍、霧變濃、雪變白 */{const a=Z.wr||0,f=Z.wf||0,n=Z.ws||0,k=Math.max(a,f*.6,n*.6),br=1-E.nt*.6;if(k>.01){const gy=mulc(n>a?'#d4e2f6':f>a?'#c4dce6':'#7f97b8',br);E.a=mixc(E.a,mulc(gy,.82),k*.75);E.b=mixc(E.b,gy,k*.65);E.fog=mixc(E.fog,gy,k*.62);E.sc=mulc(E.sc,1-.32*k);E.up=mixc(E.up,mulc(gy,.8),k*.4);E.fd=[E.fd[0]*(1+a*.45+f*1.5+n*.5),E.fd[1]*(1+f*1.2+a*.3),E.fd[2],E.fd[3]]}}v.sync();v.tm=Z.t;v.view(C.eye,C.at,C.fov,E);v.pl=[pl[0],pl[1]+1,pl[2],2.4];v.fr0=++Z.frame;Z.tuft.r=C.gr||38;
-    let LX=pl[0]-C.eye[0],LZ=pl[2]-C.eye[2];const LD=Math.hypot(LX,LZ)||1,LE=(LD+3)**2;LX/=LD;LZ/=LD;const list=[];clr(I);const g=inst(I,'_g'),far=C.far||165;for(const q of Z.ch){const c=q.c,dx=c.x-C.eye[0],dz=c.z-C.eye[2],d=Math.hypot(dx,dz);if(d>330||c.hi<-3||!v.see(c.x,c.y,c.z,c.r))continue;q.lod=d>85?1:0;q.d=d;list.push(q);
-      if(d-CS_<far)for(const k in c.P){const a=c.P[k],p=P[k];if(!p)continue;const cut=Math.min(p.cut,far)**2,fr=p.far?(p.far*(C.lod||1))**2:1e9;for(let i=0;i<a.length;i+=8){const x=a[i]-C.eye[0],z=a[i+2]-C.eye[2],e=x*x+z*z;if(e>cut)continue;if(cut>2400&&e<LE){/* 擋在鏡頭和主角中間的樹先不畫 */const q=(x*LX+z*LZ);if(q>-3&&q<LD-1.2&&Math.abs(x*LZ-z*LX)<2.7)continue}add(inst(I,k+(e>fr?'f':'n')),a,i)}}
+    let LX=pl[0]-C.eye[0],LZ=pl[2]-C.eye[2];const LD=Math.hypot(LX,LZ)||1,LE=(LD+3)**2;LX/=LD;LZ/=LD;const list=[];clr(I);const g=inst(I,'_g'),far=C.far||165;if(Z.on){v.wo=[Math.round(pl[0]/8)*8,Math.round(pl[2]/8)*8];Z.stream(pl[0],pl[2]);farDraw(C.eye,list)}for(const q of Z.ch){const c=q.c,dx=c.x-C.eye[0],dz=c.z-C.eye[2],d=Math.hypot(dx,dz);if(d>330||c.hi<-3||!v.see(c.x,c.y,c.z,c.r))continue;q.lod=d>85?1:0;q.d=d;list.push(q);
+      if(d-CS_<far||Z.on)for(const k in c.P){const a=c.P[k],p=P[k];if(!p||d-CS_>=far&&!p.big)continue;const cut=(p.big?p.cut:Math.min(p.cut,far))**2,fr=p.far?(p.far*(C.lod||1))**2:1e9;for(let i=0;i<a.length;i+=8){const x=a[i]-C.eye[0],z=a[i+2]-C.eye[2],e=x*x+z*z;if(e>cut)continue;if(cut>2400&&e<LE){/* 擋在鏡頭和主角中間的樹先不畫 */const q=(x*LX+z*LZ);if(q>-3&&q<LD-1.2&&Math.abs(x*LZ-z*LX)<2.7)continue}add(inst(I,k+(e>fr?'f':'n')),a,i)}}
       if(d<Z.tuft.r+18&&c.G.length){const n=c.G.length,q=g.n*8;if(q+n>g.a.length){const z=new Float32Array((q+n)*2);z.set(g.a.subarray(0,q));g.a=z}g.a.set(c.G,q);g.n+=n/8}}
     list.sort((a,b)=>a.d-b.d);
     /* 影子 */v.shadow([pl[0]+v.F[0]*7,pl[1],pl[2]+v.F[2]*7],23,()=>{clr(SI);const R=26;for(const q of Z.ch){const c=q.c;if(Math.abs(c.x-pl[0])>R+18||Math.abs(c.z-pl[2])>R+18)continue;for(const k in c.P){if(P[k].cut<50)continue;const a=c.P[k];for(let i=0;i<a.length;i+=8)if(Math.abs(a[i]-pl[0])<R&&Math.abs(a[i+2]-pl[2])<R)add(inst(SI,k),a,i)}}for(const k in SI)if(SI[k].n){const p=P[k],o=p.f&&v.q<.8?p.f:p.n;o.s&&v.many(o.s,SI[k]);SI[k].up=null;o.l&&v.many(o.l,SI[k])}
@@ -78,7 +93,7 @@ function open(cv,el){const v=MG.open(cv,el);if(!v)return null;const P={},I={},SI
     for(const p of Z.pl){const d=Math.hypot(p.x-C.eye[0],p.z-C.eye[2]);if(d<(p.m==='tower'||p.m==='elder'||p.m==='mill'?300:120)&&v.see(p.x,p.y+4,p.z,14)){lmDraw(Z.lm[p.m],p.mt);if(Z.lm[p.m].l)leafAt(Z.lm[p.m],p)}}
     C.dyn&&C.dyn(v,0);
     for(const k in I)if(k!=='_g'&&I[k].n){const p=P[k.slice(0,-1)],o=k.endsWith('f')&&p.f?p.f:p.n;o.s&&v.many(o.s,I[k]);o.l&&v.many(o.l,I[k])}
-    v.many(Z.tuft,g);v.terrain(list,Z.ib);v.sky(C.gray||0);v.water();C.after&&C.after(v);v.flush()};
+    v.many(Z.tuft,g);v.terrain(list,Z.ib);if(Z.on)for(const q of Z.ch)if(q.wt&&q.d<260&&v.see(q.c.x,q.c.y,q.c.z,q.c.r))v.draw(q.wt);v.sky(C.gray||0);v.water();C.after&&C.after(v);v.flush()};
   return Z}
 const CS_=MW.CS;
 return{open,env,LM}})();

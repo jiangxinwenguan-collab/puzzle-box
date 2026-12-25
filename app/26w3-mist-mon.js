@@ -62,4 +62,4 @@ const KD={frogm:'frog',icegolem:'golem',slimeK:'slime',deerK:'deer',golemK:'gole
 const kind=k=>KD[k]||k.replace(/1$/,'');const CC={};
 const get=k=>{if(CC[k])return CC[k];const d=DEF[kind(k)],K=d.mk(SK[k]||{}),o={K:{},d,P:{}};for(const n in K){if(K[n]&&K[n].D)o.P[n]=new Float32Array(K[n].D);else o.K[n]=K[n]}return CC[k]=o};
 const up=(v,k)=>{v._mm=v._mm||{};if(v._mm[k])return v._mm[k];const g=get(k),o={K:g.K,d:g.d,k};for(const n in g.P)o[n]=v.up({D:g.P[n]});return v._mm[k]=o};
-return{DEF,SK,get,up,kind,draw:(v,o,m,s,q)=>o.d.dr(v,o,m,s,q)}})();
+return{DEF,SK,KD,sdf,eye,cheeks,quad,quadDraw,get,up,kind,draw:(v,o,m,s,q)=>o.d.dr(v,o,m,s,q)}})();
