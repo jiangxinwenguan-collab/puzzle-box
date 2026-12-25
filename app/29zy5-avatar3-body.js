@@ -57,7 +57,7 @@ function skel(g,SH,P,floor){const R=rest(g,SH),J=R.J,Jw=R.Jw,AG=SH.arm,LG=SH.leg
     /* 36、37：胸側專用。跟著肩關節一起往上，但幾乎不轉（鎖骨轉 30 度會把肩膀下面的胸側往外甩，舉手時胸口就變寬）；手垂下時跟鎖骨完全一樣 */
     {const m=M.mm(M.mm(cR,M.rot([0,0,1],k*(-5+RS[s]*SIDE+br*1.1)*D)),[TW,0,0,0,TS,0,0,0,TW]),t=V.sub(pt('cl'+s,Jw['ua'+s]),M.mv(m,Jw['ua'+s])),i=(k>0?36:37)*12;for(let c=0;c<3;c++)O.set([m[c*3],m[c*3+1],m[c*3+2],t[c]],i+c*4)}
     /* 雙手握劍：另一隻手伸到劍柄尾端，手肘自己算；手短搆不到時盡量伸過去 */
-    let two=0;if(s==='R'&&P.two&&G.hd){const S0=pt('clR',Jw.uaR),T=V.add(M.mv(G.hd.m,[0,-.072,0]),G.hd.t),ax=nz(M.mv(G.hd.m,[0,1,0])),a1=V.len(V.sub(J.laR,J.uaR))*AL[0],a2=V.len(V.sub(J.haR,J.laR))*AL[1],ap=nz(V.sub(T,S0)),sd=nz(V.add(ap,ax,-V.dot(ap,ax))),W=V.add(T,sd,-.078*AL[2]);let d=V.sub(W,S0),l=V.len(d);const l0=Math.min(l,(a1+a2)*.995);d=V.mul(d,1/l);const x=(a1*a1-a2*a2+l0*l0)/(2*l0),y=Math.sqrt(Math.max(0,a1*a1-x*x)),po=M.mv(cR,[-.55,-.8,-.15]),n=nz(V.add(po,d,-V.dot(po,d))),u2=nz(V.add(V.mul(d,x),n,y)),f2=nz(V.sub(V.mul(d,l0),V.mul(u2,a1)));two=P.two;u=nz(V.mix(u,u2,two));f=nz(V.mix(f,f2,two));q.c=q.c+(1-q.c)*two;q.two=[ax,sd]}
+    let two=0;if(s==='R'&&P.two&&G.hd){const S0=pt('clR',Jw.uaR),T=V.add(M.mv(G.hd.m,[0,-.072,0]),G.hd.t),ax=nz(M.mv(G.hd.m,[0,1,0])),a1=V.len(V.sub(J.laR,J.uaR))*AL[0],a2=V.len(V.sub(J.haR,J.laR))*AL[1],ap=nz(V.sub(T,S0)),sd=nz(V.add(ap,ax,-V.dot(ap,ax))),W=V.add(T,sd,-(SH.ch?.040:.078)*AL[2]);let d=V.sub(W,S0),l=V.len(d);const l0=Math.min(l,(a1+a2)*.995);d=V.mul(d,1/l);const x=(a1*a1-a2*a2+l0*l0)/(2*l0),y=Math.sqrt(Math.max(0,a1*a1-x*x)),po=M.mv(cR,[-.55,-.8,-.15]),n=nz(V.add(po,d,-V.dot(po,d))),u2=nz(V.add(V.mul(d,x),n,y)),f2=nz(V.sub(V.mul(d,l0),V.mul(u2,a1)));two=P.two;u=nz(V.mix(u,u2,two));f=nz(V.mix(f,f2,two));q.c=q.c+(1-q.c)*two;q.two=[ax,sd]}
     /* 手肘彎曲軸：上臂轉向前臂；幾乎打直時用身體前方當參考，手肘就不會反折 */
     let h=cr(u,f);const h0=cr(u,M.mv(cR,[-k*.15*(1-ss(138,162,raise)),0,1]));h=nz(V.add(h,nz(h0),Math.max(.02,.35-V.len(h))));
     const cl=G['cl'+s].r,R0=M.mm(M.aim(M.mv(cl,Q.u),u),cl),Ru=face2(Q.u,Q.h,u,h),tw=(Ra,Rb,ax)=>{const v=cr(ax,Math.abs(ax[1])>.9?[1,0,0]:[0,1,0]),w=M.mv(Rb,M.mv(M.T(Ra),v));const a=V.add(v,ax,-V.dot(v,ax)),b=V.add(w,ax,-V.dot(w,ax));return Math.atan2(V.dot(cr(a,b),ax),V.dot(a,b))};
@@ -77,6 +77,8 @@ function skel(g,SH,P,floor){const R=rest(g,SH),J=R.J,Jw=R.Jw,AG=SH.arm,LG=SH.leg
   {const m=M.mm(G.hip.m,[1,0,0,0,LL,0,0,0,1]),t=V.sub(pt('hip',Jw.hip),M.mv(m,Jw.hip)),w=(i,m,t)=>{for(let k=0;k<3;k++)O.set([m[k*3],m[k*3+1],m[k*3+2],t[k]],i*12+k*4)};w(33,m,t);
    for(const[s,i,i2]of[['L',31,34],['R',32,35]]){const Q=R[s],up_=Math.max(0,M.mv(G['la'+s].r,Q.f)[1]),dn=ss(-.75,-.97,M.mv(G['la'+s].r,Q.f)[1]),g_=nz([Q.k*(.40*up_+.05),-1,-.10-.22*dn]);
     for(const[b,ax,ix]of[['la',Q.f,i],['ub',Q.u,i2]]){const h0=nz(V.add([0,-1,0],ax,ax[1])),L=G[b+s],d=V.sub(g_,M.mv(L.m,h0)),m=L.m.map((v,j)=>v+d[j/3|0]*h0[j%3]),c=J['la'+s];w(ix,m,V.sub(V.add(M.mv(L.m,c),L.t),M.mv(m,c)))}}}
+  /* 可愛版的裙襬骨頭 38、39：跟骨盆一樣大小，繞著髖關節照大腿轉 */
+  if(SH.ch)for(const[s,i]of[['L',38],['R',39]]){const Q=R[s],a=M.mv(G.hip.r,Q.t),b=M.mv(G['ul'+s].r,Q.t),x=cr(a,b),l=V.len(x),m=l>1e-5?M.mm(M.rot(V.mul(x,1/l),Math.atan2(l,V.dot(a,b))*.92),G.hip.m):G.hip.m,t=V.sub(pt('hip',Jw['ul'+s]),M.mv(m,Jw['ul'+s]));for(let k=0;k<3;k++)O.set([m[k*3],m[k*3+1],m[k*3+2],t[k]],i*12+k*4)}
   /* 頭的模型座標 → 身體座標 */
   {const S=g==='m'?1.02:1.0,hj=J.head,q=G.head,b=[0,hj[1]-(g==='m'?.022:.026)-1.375*S,hj[2]+.022*S],t=V.add(M.mv(q.m,b),q.t),i=HM*12;for(let k=0;k<3;k++)O.set([q.m[k*3]*S,q.m[k*3+1]*S,q.m[k*3+2]*S,t[k]],i+k*4)}
   /* rol 往前翻滾幾度（繞著身體中間轉） */
