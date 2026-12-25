@@ -39,11 +39,11 @@ function make(){let LEG=.8;let fw=null,vf=null,vt=0,ph=0,wv=0,tw0=0,dy0=0,f0=0,c
   if(P.bl&&j.block)return P.cnt>0?['cnt',A('counter',.16+(1-P.cnt/.4)*.6)]:['bl',j.block(G.t/j.T.block%1,hd)];
   if(P.bl)return[P.cnt>0?'cnt':'bl',A('wave',P.cnt>0?.5:.33)];
   if(P.hurt>0&&spd<1.2)return['hit',A('hit',1-P.hurt/.3)];
-  if(spd>.35){idle=0;return loco()}
+  if(spd>.35&&!(P.mt>.5)){idle=0;return loco()}
   idle+=dt;ph=0;const n=G.fight?'guard':'idle';return[n,j[n](G.t/j.T[n]%1,hd)]}
  return{step(G,dt){const P=G.P;ft=Math.max(0,ft-dt);LEG=leg();const [n,Q]=pick(G,P,dt);/* 轉身也要時間，不會一格就轉到底 */if(vf===null)vf=P.f;const df=wrap(P.f-vf),k=P.st==='dodge'||P.at||P.st==='skill'?22:13,dv=df*(1-Math.exp(-dt*k));vf=wrap(vf+dv);vt+=(cl(dv/Math.max(dt,.008),-6,6)-vt)*Math.min(1,dt*10);
    fw=fw||AV3_.moves.flow();let p=fw.step(dt,n,Q,{v:n==='roll'?0:(P.mvd||0)/LEG,turn:vt,noStep:/m$/.test(n)});if((!p.ex||p.ex==='normal')&&G.t%3.7<.13)p=Object.assign({},p,{ex:'blink'});out=p;acc+=dt;P.fd=dt},
-  draw(G,v,eye){if(!out)return;const P=G.P,c=MJ.cur().job,L=look(),Z=L.z||CZ,y=P.y+(P.air||0)*(P.st==='skill'&&P.si===2?.25:1);const th=Math.atan2(eye[0]-P.x,eye[2]-P.z),ang=(((wrap(vf-th)*180/Math.PI+(out.yaw||0))%360)+360)%360;
+  draw(G,v,eye){if(!out)return;const P=G.P,c=MJ.cur().job,L=look(),Z=L.z||CZ,y=P.y+(P.air||0)*(P.st==='skill'&&P.si===2?.25:1)+(P.mt||0)*.62;const th=Math.atan2(eye[0]-P.x,eye[2]-P.z),ang=(((wrap(vf-th)*180/Math.PI+(out.yaw||0))%360)+360)%360;
    /* 省電時一秒少畫幾張 */if(!tex||acc>(G.S.eco?.055:.018)){const d=Math.min(acc,.034);acc=0;const s=AV.poseTo(AV3.PRE[0].a,out,ang,cvs,SW*sz(G)*Math.sqrt(Z/CZ),SH*sz(G)*Math.sqrt(Z/CZ),FIT,QG.q<.8?1.3:2,{sway:spring(d,Math.min(4,(P.mvd||0)/LEG),wrap(vf-f0)/Math.max(d,.008),out),view:'cb',z:Z,ch:1,cv:L.cv,hd:L.hd,rim:.5});f0=vf;if(s)tex=v.tex(s,tex)}
    if(!tex)return;const h=HW*Z/CZ,w=h*SW/SH,o={},p=(x,z)=>[x,y-h*(.5-.66/(1.6*Z)),z];if(P.hurt>0)o.tint=[1.5,.75,.7];else if(P.buff>0){const k=1.15+.12*Math.sin(G.t*12);o.tint=[k,k,k*.85]}
    if(P.st==='dodge')for(let i=3;i>0;i--){const b=Math.min(P.t,.12*i)*9;v.board(tex,p(P.x-P.dx*b*.35*i*.5,P.z-P.dz*b*.35*i*.5),w,h,[0,0,1,1],{a:.18/i,nz:1,tint:[.7,1.1,1.4]})}
