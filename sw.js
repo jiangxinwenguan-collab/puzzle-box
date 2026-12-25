@@ -1,7 +1,7 @@
-const C='puzzlebox-v132';
+const C='puzzlebox-v133';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"9dfe1c29045b",
+/*FILES*/const FILES={"index.html":"3ae90d25aecb",
  "net.js":"7835b76a26e1",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
@@ -33,7 +33,7 @@ const C='puzzlebox-v132';
  "app/23-tangram-brew-trio-etc.js":"3af107193caf",
  "app/24-pixshot-sand-bubble-etc.js":"d3187965dd61",
  "app/25-rail-fab-pin.js":"3ab937a046ea",
- "app/26-ring-fly-roll-etc.js":"413fdf877eac",
+ "app/26-ring-fly-roll-etc.js":"6db5c232d922",
  "app/26b-new43-kit.js":"19d3d3a8ec64",
  "app/26bz-free-lobby.js":"2eceac2dfae7",
  "app/26c-new43-logic.js":"2049651a90ac",
@@ -124,8 +124,8 @@ const C='puzzlebox-v132';
  "app/28ys-fx-games14.js":"d564bb856ca0",
  "app/28z-avatar-acts.js":"3bac3ef545eb",
  "app/28za-search.js":"dc6216f22829",
- "app/28za9-costume-dyes.js":"183d4b864ad3",
- "app/28zb-costume-list.js":"bb95a96e6e8c",
+ "app/28za9-costume-dyes.js":"cf9a00eb2e9c",
+ "app/28zb-costume-list.js":"5b4fc8413966",
  "app/28zc-fx-ui.js":"04deac51e715",
  "app/29-core.js":"3e20dde85458",
  "app/29x-avatar-art.js":"94a7e782a9ab",
@@ -1202,7 +1202,37 @@ const C='puzzlebox-v132';
  "cos/937-meteor-shower-cloak.js":"7a76f30e7559",
  "cos/938-maokong-gondola-tea-hills.js":"311d2dada65c",
  "cos/939-dajia-taro-field.js":"ac7930812002",
- "cos/940-gaomei-wetland-sunset.js":"566941b8f857"};/*FILES_END*/
+ "cos/940-gaomei-wetland-sunset.js":"566941b8f857",
+ "cos/941-bingxi-skater.js":"9a62ee042d14",
+ "cos/942-kakubei-jishi.js":"7804dea9d104",
+ "cos/943-joseon-choryeye.js":"0dace64a9d96",
+ "cos/944-tari-piring.js":"f75ab038322e",
+ "cos/945-mohiniyattam.js":"fdfc1d52d9e7",
+ "cos/946-baghdad-hashimi.js":"e2fc3aedde7a",
+ "cos/947-mauritania-melhfa.js":"7ca83c509ca9",
+ "cos/948-hindeloopen-wentke.js":"47e612827186",
+ "cos/949-rational-cycling.js":"48764a4c2a09",
+ "cos/950-jamaica-quadrille.js":"daec9e4f5cf1",
+ "cos/951-bike-shop-mechanic.js":"76c2ec8ef34c",
+ "cos/952-harp-virtuoso.js":"67e840209ffc",
+ "cos/953-freestyle-rope-skipper.js":"7bf4785ad921",
+ "cos/954-moss-terrarium-artist.js":"979f7471f41c",
+ "cos/955-street-mime.js":"81c266949f3f",
+ "cos/956-steam-elementalist.js":"71484a905d18",
+ "cos/957-sloth-librarian.js":"2126224a15fa",
+ "cos/958-snow-leopard-scout.js":"fca07b1c37fc",
+ "cos/959-bottle-messenger.js":"5d1df6e5c57c",
+ "cos/960-world-tree-nurser.js":"0f114ab4ce3b",
+ "cos/961-lapis-gold-vein-cloak.js":"16f808440eef",
+ "cos/962-white-magnolia-nocturne.js":"f1c88eaeb29a",
+ "cos/963-bursting-cream-puff.js":"333d9b52970e",
+ "cos/964-tent-campfire-night.js":"fc8be6bc9ab2",
+ "cos/965-winter-village-market.js":"7a6dc729530e",
+ "cos/966-frost-fern-window-coat.js":"d32759f8e011",
+ "cos/967-lantern-canal-city.js":"b4de81aaffde",
+ "cos/968-sanxiantai-sunrise.js":"00ac66f27726",
+ "cos/969-dahu-strawberry-farm.js":"60505553c8ad",
+ "cos/970-xinpu-persimmon-sundrying.js":"b540f8606989"};/*FILES_END*/
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12);
 const sum=async buf=>hex(await crypto.subtle.digest('SHA-256',buf));
 async function oldCopy(f,v){
