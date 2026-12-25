@@ -223,7 +223,7 @@ const PO={
  14:{pit:0,L:{u:[.38,-.90,.20],f:[-.10,.10,.98],c:1},R:{u:[.40,-.88,.16],f:[-.50,.30,.80],c:.2}},
  15:{pit:-2,L:{u:[.74,-.62,-.24],f:[-.62,-.56,.44],c:.9},R:{u:[.74,-.62,-.24],f:[-.62,-.56,.44],c:.9}},
  16:{pit:0,L:{u:[.34,-.92,.20],f:[-.30,.16,.94],c:1},R:{u:[.34,-.92,.18],f:[-.56,.06,.82],c:.3}}};
-function idle(cv,t){const q=PO[cv],T=[4.2,3.6,2.4,4.6,3.6,3.2,4.4][cv-10],u=(t/T+cv*.137)%1,b=Math.sin(u*Math.PI*2),P=A.moves.job.mage.idle(u,0),K=P.K=P.K.slice();K[6]+=q.pit*D;K[9]-=q.pit*.8*D;K[10]=(K[10]||0);
+function idle(cv,t){const q=PO[cv],T=[4.2,3.6,2.4,4.6,3.6,3.2,4.4][cv-10]||3.2+cv*7%11*.13,u=(t/T+cv*.137)%1,b=Math.sin(u*Math.PI*2),P=A.moves.job.mage.idle(u,0),K=P.K=P.K.slice();K[6]+=q.pit*D;K[9]-=q.pit*.8*D;K[10]=(K[10]||0);
   const nz=V.nz,g=(s,k)=>({u:nz([q[s].u[0],q[s].u[1],q[s].u[2]+.015*b*k]),f:nz([q[s].f[0]+(q.wave&&s==='L'?.32*Math.sin(t*5.2):0),q[s].f[1]+.012*b,q[s].f[2]]),c:q[s].c});P.ar={L:g('L',1),R:g('R',-1)};P.ex=t%(3.3+cv*.17)<.14&&!VAR[cv].eye.sm?'blink':cv===12?(t%9<2.6?'smile':'normal'):'normal';return P}
-A.chibi.folk={idle,PO};
+A.chibi.folk={idle,PO,lk:{},H:{FL,dress,panel,cape,on,hand,disc,glasses,flower,beard,lock}};
 })();

@@ -24,7 +24,7 @@ function make(){let LEG=.8;let fw=null,vf=null,vt=0,ph=0,wv=0,tw0=0,dy0=0,f0=0,c
  /* 現在該做哪個動作：[名字, 姿勢] */
  function pick(G,P,dt){const c=MJ.cur().job,m=c==='mage',rt=MJ.cur().rt||'',j=J()[rt]||J()[m?'mage':'sword'],S_=S2[rt]||{},hd=look().hd,A=(n,u)=>j[n](cl(u,0,.999),hd);
   const spd=P.mvd||0,run=()=>{const V=PR().gaitV(g)*LEG,T=PR().gaitT(g);return ph=(ph+dt*Math.min(2.2,spd/V)/T)%1};
-  const loco=()=>{const want=spd<1.7?0:cl((spd/LEG-1.2)/4.6,.25,m?.60:.95);g+=(want-g)*Math.min(1,dt*6);const u=run();if(g<.12)return['walk',j.walk(u,hd)];const Q=j.jog(u,hd),K=PR().gait(u,g);/* 腿照速度跨步，上半身用職業自己的跑法 */const L=Q.K.slice();for(let i=12;i<28;i++)L[i]=K[i];L[1]=Q.K[1]*.5+K[1]*.5;return['jog',Object.assign({},Q,{K:L})]};
+  const loco=()=>{const want=spd<1.7?0:cl((spd/LEG-1.2)/4.6,.25,m?.80:1);g+=(want-g)*Math.min(1,dt*6);const u=run();if(g<.12)return['walk',j.walk(u,hd)];const Q=j.jog(u,hd),K=PR().gait(u,g);/* 腿照速度跨步，上半身用職業自己的跑法 */const L=Q.K.slice();for(let i=12;i<28;i++)L[i]=K[i];L[1]=Q.K[1]*.5+K[1]*.5;return['jog',Object.assign({},Q,{K:L})]};
   /* 邊走邊出招：腿照走，名字加 m，讓播放器知道要重新接 */const on=(n,Q,v)=>spd>v?[n+'m',legs(Q,loco()[1])]:[n,Q];
   if(P.die)return['down',A('down',P.die/1.4)];
   if(P.st==='dodge')return['roll',A('roll',map(P.t,m?[[0,.05],[.42,.95]]:[[0,.06],[.42,.84]]))];
@@ -49,10 +49,10 @@ function make(){let LEG=.8;let fw=null,vf=null,vt=0,ph=0,wv=0,tw0=0,dy0=0,f0=0,c
    if(P.st==='dodge')for(let i=3;i>0;i--){const b=Math.min(P.t,.12*i)*9;v.board(tex,p(P.x-P.dx*b*.35*i*.5,P.z-P.dz*b*.35*i*.5),w,h,[0,0,1,1],{a:.18/i,nz:1,tint:[.7,1.1,1.4]})}
    v.board(tex,p(P.x,P.z),w,h,[0,0,1,1],o)}}}
 /* ---------- 居民：同一套畫法，站著呼吸、眨眼；一格最多重畫一位，越遠畫得越省 ---------- */
-const FW=600,FHH=540,one=document.createElement('canvas'),cvOf=(G,q)=>q.cv||(q.t?12+q.t:10+G.npc.indexOf(q));let fl=-1;
-const shotF=(cv,t,ang,ss,k=.7,lk)=>AV.poseTo(AV3.PRE[0].a,AV3_.chibi.folk.idle(cv<10?10+cv%7:cv,t),ang,one,FW*k,FHH*k,FIT,ss,Object.assign({view:'cb',z:CZ,ch:1,cv,rim:.5},lk));
+const FW=600,FHH=540,one=document.createElement('canvas'),cvOf=(G,q)=>MN.cv(G,q);let fl=-1;
+const shotF=(cv,t,ang,ss,k=.7,lk)=>AV.poseTo(AV3.PRE[0].a,AV3_.chibi.folk.idle(cv<10?10+cv%7:cv,t),ang,one,FW*k,FHH*k,FIT,ss,Object.assign({view:'cb',z:CZ,ch:1,cv,rim:.5},AV3_.chibi.folk.lk[cv],lk));
 /* 進遊戲前先把營地的人準備好，走近才不會頓一下 */const warm=cv=>{for(const t of[1,3,.05])shotF(cv,t,0,1)};
-function folk(G,v,q,eye){const d=Math.hypot(eye[0]-q.x,eye[2]-q.z),ang=((wrap(q.f-Math.atan2(eye[0]-q.x,eye[2]-q.z))*180/Math.PI)%360+360)%360,gap=(G.S.eco?.3:QG.q<.8?.16:.085)*(d>32?4:1),da=Math.abs(wrap((ang-(q.an||0))*Math.PI/180));
+function folk(G,v,q,eye){const d=Math.hypot(eye[0]-q.x,eye[2]-q.z),ang=((wrap(q.f-Math.atan2(eye[0]-q.x,eye[2]-q.z))*180/Math.PI)%360+360)%360,/* 人多的時候每個人少畫幾張 */gap=(G.S.eco?.3:QG.q<.8?.16:.085)*(d>9?1.8:1)*(d>32?4:1),da=Math.abs(wrap((ang-(q.an||0))*Math.PI/180));
  if(!q.tx||fl!==G.t&&(G.t-q.dr>gap||G.t<q.dr||da>.10)){fl=G.t;const s=shotF(cvOf(G,q),G.t,ang,QG.q<.8?1.3:2,sz(G),q.lk);if(s){q.tx=v.tex(s,q.tx);q.dr=G.t;q.an=ang}}
  if(q.tx)v.board(q.tx,[q.x,q.y-HW*(1-FOOT),q.z],HW*FW/FHH,HW,[0,0,1,1],{})}
 return{make,HIT,folk,warm}})();
