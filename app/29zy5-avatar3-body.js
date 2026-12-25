@@ -84,7 +84,7 @@ function skel(g,SH,P,floor){const R=rest(g,SH),J=R.J,Jw=R.Jw,AG=SH.arm,LG=SH.leg
   /* 高矮：整個人放大縮小，頭只跟一點點，才會有頭身比的差別 */
   if(K!==1||SH.hd!==1){const hr=Math.pow(K,.35)*SH.hd,a=pt('head',J.head);for(let b=0;b<40;b++){const h=b===HM||b===BI.head,r=h?hr:K;for(let k=0;k<3;k++){const i=b*12+k*4;for(let c=0;c<3;c++)O[i+c]*=r;O[i+3]=h?K*a[k]+hr*(O[i+3]-a[k]):O[i+3]*K}}}
   /* 頭的寬度收窄（原本的模型正面看起來扁）：只壓左右，臉、頭髮、帽子、耳環、捏臉圓點都跟著走 */
-  for(const b of[HM,BI.head])for(let k=0;k<3;k++)O[b*12+k*4]*=HEADW;
+  for(const b of[HM,BI.head])for(let k=0;k<3;k++)O[b*12+k*4]*=HEADW*(SH.hw||1);
   /* 可愛版：頭往後、往下收一點，貼著領口，脖子幾乎看不到 */
   if(SH.cb)for(const b of[HM,BI.head]){const i=b*12,z=nz([O[i+2],O[i+6],O[i+10]]),y=nz([O[i+1],O[i+5],O[i+9]]);for(let k=0;k<3;k++)O[i+k*4+3]-=z[k]*.024+y[k]*.014}
   return{B:O,K,pt:(b,p)=>V.mul(pt(b,(WB.test(b)&&Jw[b]&&p===J[b]?Jw[b]:p)),K),G,lift:G.lift,head:p=>[0,1,2].map(k=>{const i=HM*12+k*4;return O[i]*p[0]+O[i+1]*p[1]+O[i+2]*p[2]+O[i+3]})}}
