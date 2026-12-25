@@ -1,7 +1,7 @@
 const C='puzzlebox-v132';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"c415d2ab56d2",
+/*FILES*/const FILES={"index.html":"9dfe1c29045b",
  "net.js":"7835b76a26e1",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
@@ -124,8 +124,8 @@ const C='puzzlebox-v132';
  "app/28ys-fx-games14.js":"d564bb856ca0",
  "app/28z-avatar-acts.js":"3bac3ef545eb",
  "app/28za-search.js":"dc6216f22829",
- "app/28za9-costume-dyes.js":"35b729c9b70a",
- "app/28zb-costume-list.js":"61d7354abd1e",
+ "app/28za9-costume-dyes.js":"183d4b864ad3",
+ "app/28zb-costume-list.js":"bb95a96e6e8c",
  "app/28zc-fx-ui.js":"04deac51e715",
  "app/29-core.js":"3e20dde85458",
  "app/29x-avatar-art.js":"94a7e782a9ab",
@@ -1172,7 +1172,37 @@ const C='puzzlebox-v132';
  "cos/907-tornado-thunderbird-mantle.js":"c96910fb2c1c",
  "cos/908-changhua-fan-roundhouse.js":"22dd01388651",
  "cos/909-dongshi-oyster-racks.js":"8e06603a97e1",
- "cos/910-snow-mountain-cirque-edelweiss.js":"a43600208bd0"};/*FILES_END*/
+ "cos/910-snow-mountain-cirque-edelweiss.js":"a43600208bd0",
+ "cos/911-tangut-donor.js":"a0d3dc9abfa8",
+ "cos/912-oharame-brushwood.js":"026fbedf60a5",
+ "cos/913-jeju-haenyeo.js":"a39791e32355",
+ "cos/914-timor-tais.js":"baa7cfaca89b",
+ "cos/915-kashmir-shikara-pheran.js":"63fd54602840",
+ "cos/916-kartuli-dance.js":"6a6daabc7208",
+ "cos/917-basotho-blanket.js":"73aebb003953",
+ "cos/918-rattvik-midsummer.js":"f3efb5378d6d",
+ "cos/919-hansa-winter-merchant.js":"b0cc18d21915",
+ "cos/920-jarocha-huapango.js":"87c35682a423",
+ "cos/921-letterpress-printer.js":"0aca558d3df6",
+ "cos/922-xylophone-virtuoso.js":"a77031772236",
+ "cos/923-pole-vaulter.js":"0d6454e00f96",
+ "cos/924-claw-machine-keeper.js":"35bab905e737",
+ "cos/925-doll-doctor.js":"4bd5a9dd673e",
+ "cos/926-first-quarter-tide-elementalist.js":"412e10ab957d",
+ "cos/927-teapot-dragonling-waiter.js":"332ce7b31064",
+ "cos/928-mirror-lake-egret-swordsman.js":"b5e4f15d190b",
+ "cos/929-clockwork-rose-knight.js":"2c4455f8bf1d",
+ "cos/930-balance-arbiter.js":"685039883c40",
+ "cos/931-fluorite-banded-crystal.js":"f59b3d9d34a1",
+ "cos/932-sunken-ship-treasure.js":"8155d2a3cd48",
+ "cos/933-caramel-custard-pudding.js":"2e5b8d8d4ccf",
+ "cos/934-brick-arcade-bougainvillea.js":"9405c5b79441",
+ "cos/935-winter-night-fireplace.js":"060fb1511943",
+ "cos/936-paint-splash-coverall.js":"ad601cd7399a",
+ "cos/937-meteor-shower-cloak.js":"7a76f30e7559",
+ "cos/938-maokong-gondola-tea-hills.js":"311d2dada65c",
+ "cos/939-dajia-taro-field.js":"ac7930812002",
+ "cos/940-gaomei-wetland-sunset.js":"566941b8f857"};/*FILES_END*/
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12);
 const sum=async buf=>hex(await crypto.subtle.digest('SHA-256',buf));
 async function oldCopy(f,v){
