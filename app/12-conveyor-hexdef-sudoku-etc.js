@@ -63,7 +63,7 @@ const conveyor={id:'conveyor',cat:'act',name:'卡片輸送帶',color:'#ffd166',d
 /* 15 六角合併塔防 */
 const hexdef={id:'hexdef',cat:'act',name:'六角塔防',color:'#b388ff',desc:'按「買塔」隨機得到一座砲塔：直射塔（單體）、炸彈塔（範圍爆炸）、火箭塔（一路穿透）。把兩座同種同級的拖在一起合成更強的。每打完一波挑一個技能強化全隊。擋住每一波沿路下來的怪物疊疊樂。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><path d="M26 22L34 17L42 22V32L34 37L26 32Z" fill="#b388ff"/><path d="M42 40L50 35L58 40V50L50 55L42 50Z" fill="#b388ff"/><text x="34" y="29" font-size="9" font-weight="700" text-anchor="middle" fill="#2a0f14">2</text><circle cx="20" cy="52" r="6" fill="#ff6f61"/>',
-  start(n,el,ui){const XA={};const nE=AE(n);
+  start(n,el,ui){const XA={},fc=FREE.run('hexdef');if(fc)n=24;const nE=fc?6:AE(n);
     const path=[[60,-20],[60,140],[340,140],[340,300],[60,300],[60,460],[340,460],[340,520]];
     const seg=[];let tot=0;for(let i=1;i<path.length;i++){const l=hyp(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);seg.push(l);tot+=l}
     const at=d=>{for(let i=0;i<seg.length;i++){if(d<=seg[i]){const t=d/seg[i];return[path[i][0]+(path[i+1][0]-path[i][0])*t,path[i][1]+(path[i+1][1]-path[i][1])*t]}d-=seg[i]}return path[path.length-1]};
@@ -71,11 +71,11 @@ const hexdef={id:'hexdef',cat:'act',name:'六角塔防',color:'#b388ff',desc:'�
     slots.forEach(s=>{if(s.y===80)s.y=220-0;});
     const S=[];[[220,5],[380,5],[560,5]].forEach(([y,c],row)=>{for(let k=0;k<c;k++)S.push({x:72+k*64+(row===1?28:0),y,lv:0,cd:0})});
     /* v24 工坊升級＋特殊敵人（盾兵、快腿、治療、分裂） */const pk=k=>PK('hexdef',k);for(let q=0;q<pk('start');q++)S[[6,7,8][q]].lv=1;
-    let coins=30+pk('coin')*8,price=10,lives=10+pk('lives')*2,E=[],shots=[],wave=0,waves=Math.min(16,4+Math.floor(nE/5)),wt=1.5,toSpawn=0,drag=null;
+    let coins=30+pk('coin')*8,price=10,lives=10+pk('lives')*2,E=[],shots=[],wave=0,waves=fc?1e9:Math.min(16,4+Math.floor(nE/5)),wt=1.5,toSpawn=0,drag=null;
     /* 對照原作 Hex Defense!：多種塔（直射／範圍炸彈／穿透火箭）、合成、波間三選一技能 */
-    const TT=[{k:'直',c:'#4cc9f0'},{k:'炸',c:'#ff9f40'},{k:'箭',c:'#ff5a6e'}],MD={rate:1,dmg:1,rg:0,aoe:1};let pickS=null,skillW=0;
+    const TT=[{k:'直',c:'#4cc9f0'},{k:'炸',c:'#ff9f40'},{k:'箭',c:'#ff5a6e'}],MD={rate:1,dmg:1,rg:0,aoe:1};if(fc){if(fc.cm===0)coins+=30;if(fc.cm===1)lives+=5;if(fc.cm===2)MD.rate=.85;if(fc.cm===3)MD.dmg=1.25;if(fc.cm===4)MD.aoe=1.5,MD.rg=12}let pickS=null,skillW=0;
     const SK=[['快速裝填','全塔攻速 +15%',()=>MD.rate*=.87],['強化彈藥','全塔傷害 +20%',()=>MD.dmg*=1.2],['鷹眼','全塔射程 +15',()=>MD.rg+=15],['戰利品','立刻拿 25 金幣',()=>coins+=25],['修補城牆','生命 +3',()=>lives+=3],['大爆炸','炸彈塔範圍 +30%',()=>MD.aoe*=1.3],['降價','買塔便宜 4 金',()=>price=Math.max(6,price-4)]];
-    S.forEach(s=>{if(s.lv)s.t=0});const rndT=()=>{const q=Math.random();return n<3?0:q<.5?0:q<.78?1:2};
+    /* 不限波數時的血量：前面慢慢加，第 12 波後加快 */const gw=()=>Math.pow(1.1,wave)*Math.pow(1.08,Math.max(0,wave-12));S.forEach(s=>{if(s.lv)s.t=0});const rndT=()=>{const q=Math.random();return n<3?0:q<.5?0:q<.78?1:2};
     const A=arena(el,{
       down(x,y){if(pickS)return;const s=S.find(s=>s.lv&&hyp(s.x-x,s.y-y)<26);if(s)drag=s},
       up(x,y){
@@ -91,9 +91,9 @@ const hexdef={id:'hexdef',cat:'act',name:'六角塔防',color:'#b388ff',desc:'�
       update(dt){
         if(pickS)return;
         if(wave>=1&&skillW<wave&&toSpawn<=0&&!E.length&&wave<waves){skillW=wave;pickS=shuffle(Math.random,SK.slice()).slice(0,3);return}
-        if(toSpawn<=0&&!E.length&&wave<waves&&(wt-=dt)<=0){wave++;toSpawn=5+wave*2+Math.floor(nE/5);wt=2.2}
-        if(toSpawn>0&&(wt-=dt)<=0){wt=Math.max(0.35,0.9-nE*0.008);toSpawn--;const ty=Math.random()<.5?'':pick(Math.random,['fast',...(n>=10?['shield']:[]),...(n>=20?['heal']:[]),...(n>=30?['split']:[])]);const h=Math.round((2+wave*1.5+nE*0.6)*(Math.random()<0.15?3:1)*(ty==='fast'?.55:1)),gold=!ty&&Math.random()<0.08;E.push({d:0,hp:h,mhp:h,sp:(45+nE*0.5)*(ty==='fast'?1.8:1),gold,ty,sh:ty==='shield'?2:0,ht:2})}
-        for(const e of E){if(e.ty==='heal'&&(e.ht-=dt)<=0){e.ht=2;E.forEach(o=>{if(o!==e&&Math.abs(o.d-e.d)<70)o.hp=Math.min(o.mhp,o.hp+o.mhp*.15)});const q=at(e.d);PX.ring(q[0],q[1],'#7dff8a',50)}if(e.slow>0)e.slow-=dt;e.d+=e.sp*(e.slow>0?.5:1)*dt;if(e.d>=tot){e.hp=0;lives--;beep(140,0.15,'sine',0.06)}}
+        if(toSpawn<=0&&!E.length&&wave<waves&&(wt-=dt)<=0){wave++;toSpawn=Math.min(34,5+wave*2)+(fc?0:Math.floor(nE/5));wt=2.2;if(fc&&wave%5===0){const h=Math.round((30+wave*14)*gw());E.push({d:-40,hp:h,mhp:h,sp:26,ty:'',gold:1,boss:1});JOY.pop('首領來了！','#ff6f61',`第 ${wave} 波`)}else if(fc)PX.txt(200,300,`第 ${wave} 波`,'#ffe6a8',22)}
+        if(toSpawn>0&&(wt-=dt)<=0){wt=Math.max(0.35,0.9-nE*0.008);toSpawn--;const ty=Math.random()<.5?'':pick(Math.random,['fast',...(n>=10?['shield']:[]),...(n>=20?['heal']:[]),...(n>=30?['split']:[])]);const h=Math.round((2+wave*1.5+nE*0.6)*(Math.random()<0.15?3:1)*(ty==='fast'?.55:1)*(fc?gw():1)),gold=!ty&&Math.random()<0.08;E.push({d:0,hp:h,mhp:h,sp:(45+nE*0.5)*(ty==='fast'?1.8:1),gold,ty,sh:ty==='shield'?2:0,ht:2})}
+        for(const e of E){if(e.ty==='heal'&&(e.ht-=dt)<=0){e.ht=2;E.forEach(o=>{if(o!==e&&Math.abs(o.d-e.d)<70)o.hp=Math.min(o.mhp,o.hp+o.mhp*.15)});const q=at(e.d);PX.ring(q[0],q[1],'#7dff8a',50)}if(e.slow>0)e.slow-=dt;e.d+=e.sp*(e.slow>0?.5:1)*dt;if(e.d>=tot){e.hp=0;lives-=e.boss?5:1;beep(140,0.15,'sine',0.06)}}
         for(const s of S){if(!s.lv)continue;s.cd-=dt;if(s.cd>0)continue;const T2=s.t|0,rg=90+s.lv*12+pk('range')*8+MD.rg+(T2===2?20:0);let best=null;for(const e of E){if(e.hp<=0)continue;const [ex,ey]=at(e.d);if(hyp(ex-s.x,ey-s.y)<rg&&(!best||e.d>best.d))best=e}
           if(best){s.cd=0.6*(1-.06*pk('rate'))*MD.rate*(T2===1?1.8:T2===2?1.5:1);{const q=at(best.d);s.ang=Math.atan2(q[1]-s.y+4,q[0]-s.x)}const fm=s.lv>=3&&T2===0?s.fm||0:-1;let dmg=2**(s.lv-1)*1.6*MD.dmg;const [ex,ey]=at(best.d);
             if(T2===1){const R2=40*MD.aoe;E.forEach(o=>{if(o!==best&&o.hp>0){const p=at(o.d);if(hyp(p[0]-ex,p[1]-ey)<R2)o.hp-=dmg*.7}});PX.ring(ex,ey,'#ff9f40',R2)}
@@ -101,7 +101,7 @@ const hexdef={id:'hexdef',cat:'act',name:'六角塔防',color:'#b388ff',desc:'�
             if(fm===1){dmg*=.6;best.slow=1.2}else if(fm===2){dmg*=.8;E.forEach(o=>{if(o!==best&&o.hp>0){const p=at(o.d);if(hyp(p[0]-ex,p[1]-ey)<44)o.hp-=dmg}});PX.ring(ex,ey,'#ff9f40',40)}else if(fm===0&&n>=10)dmg*=1.3;
             if(best.sh>0){best.sh--;PX.txt(ex,ey-14,'擋！','#9be7ff',12)}else best.hp-=dmg;shots.push({x1:s.x,y1:s.y,x2:ex,y2:ey,l:0.08});if(best.hp<=0){if(best.ty==='split')for(let q=0;q<2;q++)E.push({d:best.d-q*10,hp:Math.ceil(best.mhp*.35),mhp:Math.ceil(best.mhp*.35),sp:best.sp*1.2,ty:''});const g2=Math.round((2+Math.floor(best.mhp/6))*(best.gold?4:1)*(1+.15*pk('bounty')));if(best.gold)PX.ring(ex,ey,'#ffd166',40);coins+=g2;PX.burst(ex,ey,'#ff9f80',8,120,2.5);PX.txt(ex,ey-14,'+'+g2,'#ffd166',14)}}}
         shots=shots.filter(s=>(s.l-=dt)>0);E=E.filter(e=>e.hp>0);
-        if(lives<=0)A.end(ui,false,0,`撐到第 ${wave} / ${waves} 波`,'防線被突破');
+        if(fc&&lives<=0){fc.sc=[wave-1];return A.end(ui,wave>4,wave>=16?3:wave>=9?2:1,`守住 ${wave-1} 波`,'防線被突破')}if(lives<=0)A.end(ui,false,0,`撐到第 ${wave} / ${waves} 波`,'防線被突破');
         else if(wave>=waves&&toSpawn<=0&&!E.length)A.end(ui,true,lvStars(lives,9,5),`剩 ${lives} 條命`);
       },
       draw(c){if(GX10.on()){GX10.hexdef(c,A,{x:XA,n,S,E,at,drag,shots,wave,waves,lives,coins,price,pickS});return}

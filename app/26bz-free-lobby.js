@@ -44,6 +44,9 @@ const FREE=(()=>{
       if(k<4||k%6===0)for(const c of L){const w=+c.dataset.w||72,h=+c.dataset.h||72,q=2;if(c.width!==w*q){c.width=w*q;c.height=h*q}const x=c.getContext('2d');x.setTransform(q,0,0,q,0,0);x.clearRect(0,0,w,h);try{d.art(x,c.dataset.a,w,h,s)}catch(e){}}
       if(performance.now()-t0<9000)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
   const cv=(a,w,h)=>`<canvas data-a="${a}" data-w="${w}" data-h="${h}" style="width:${w}px;height:${h}px"></canvas>`;
+  /* 紀錄：記下最好成績，回傳要寫在結算的話（破紀錄，或還差多少） */
+  const chase=(s,k,v,u)=>{s.b=s.b||{};const o=s.b[k]|0;v=Math.round(v);if(v>o)s.b[k]=v;s.nb=v>o&&o>0;return !v&&!o?'再來一次就有成績':v>o?(o?`新紀錄！比上次多 ${v-o} ${u||'分'}`:'第一個紀錄'):v===o?'追平紀錄':`差 ${o-v} ${u||'分'}破紀錄`};
+  const today=()=>{const d=new Date();return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()};
   const sec=(t,sub,h,cls)=>`<section class="fl ${cls||''}"><h3>${t}${sub?`<small>${sub}</small>`:''}</h3>${h}</section>`;
   document.head.insertAdjacentHTML('beforeend',`<style id="freelobby">
 .fl{background:var(--k-card,#1a2140);border-radius:16px;padding:14px;margin:0 0 12px;color:var(--k-ink,#eef2ff);text-align:left}
@@ -59,5 +62,5 @@ const FREE=(()=>{
 .flbig canvas{display:block;width:100%!important;height:auto!important;border-radius:12px;margin-bottom:10px}
 .flold{margin:4px 4px 18px!important;color:var(--k-dim,#9aa6c8);font-size:13px;text-align:center}.flold b{color:var(--k-ink,#fff)}
 </style>`);
-  return{add,go,run,done,of,sv,reload,slot,over,name,cv,sec,ap,cur:()=>cur}})();
+  return{chase,today,add,go,run,done,of,sv,reload,slot,over,name,cv,sec,ap,cur:()=>cur}})();
 window.FREE=FREE;

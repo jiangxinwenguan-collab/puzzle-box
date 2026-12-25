@@ -22,21 +22,25 @@ const bCost=lv=>Math.round(20*Math.pow(1.38,lv));
 const ballx={id:'ballx',cat:'act',name:'球球遠征',color:'#ff9f5a',chap:BERA.map(e=>e[0]+'時代'),
   desc:'你的球會自己在場上彈來彈去，揮武器打倒一波波敵人。點場地可以讓球衝過去，下方三個技能可以自己按或交給「自動」。過關開寶箱換更好的裝備（偶爾出現可以多敲幾下的幸運寶箱），用金幣升級，慢慢解鎖射手、刺客、法師；同一職業打越多關，職業等級越高。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><circle cx="36" cy="40" r="12" fill="#ff9f5a"/><path d="M44 32L60 16" stroke="#c9d4e0" stroke-width="5" stroke-linecap="round"/><circle cx="18" cy="20" r="6" fill="#ff6f61"/><circle cx="58" cy="56" r="6" fill="#ff6f61"/><circle cx="16" cy="58" r="5" fill="#ff6f61"/>',
-  start(n,el,ui){const XA={};
-    const nB=n<60?n:59+(n-59)*.12,S=bLoad(),ch=Math.min(5,Math.floor(n/10)),k=n%10,boss=k===9,era=BERA[Math.floor(n/10)%BERA.length];
-    if(BCLS[S.cls].need>S.max)S.cls=0;
-    const X0=12,Y0=96,X1=388,Y1=556;
-    let phase='prep',st,hp,mhp,balls,E=[],P=[],F=[],Z=[],W=[],wave=0,banner=0,gold=0,cd=0,sk=[0,0,0],buf={},chest=null,taps=0,loot=null,ang=0,flash=0;
-    const eh=5*Math.pow(1.079,nB),ea=1.5*Math.pow(1.066,nB);
-    const nW=boss?3:3+Math.floor(k/3)+Math.floor(ch/2);
+  start(n,el,ui){const XA={},fc=FREE.run('ballx'),S=bLoad();if(fc)n=fc.st;
+    let nB,ch,k,boss,era,eh,ea,nW,MEC,W=[];
+    const setup=()=>{nB=n<60?n:59+(n-59)*.12;ch=Math.min(5,Math.floor(n/10));k=n%10;boss=k===9;era=BERA[Math.floor(n/10)%BERA.length];
+    eh=5*Math.pow(1.079,nB);ea=1.5*Math.pow(1.066,nB)*(fc&&n<5?.75:1);nW=boss?3:3+Math.floor(k/3)+Math.floor(ch/2);if(fc)nW=Math.min(4,nW);W=[];
     for(let w=0;w<nW;w++){const c=Math.min(14,3+Math.floor(k/2)+ch+w),L=[];
       for(let i=0;i<c;i++){const ranged=ch>=1&&Math.random()<0.12+ch*0.04,big=Math.random()<0.08+nB*0.004;
         L.push({hp:eh*(big?3:1)*(ranged?0.7:1),atk:ea*(big?1.6:1),sp:(big?34:44+Math.random()*16)+ch*2,r:big?17:11,ranged})}
       if(boss&&w===nW-1)L.push({hp:eh*28,atk:ea*2.2,sp:30,r:30,boss:true,ranged:false});W.push(L)}
-    const skOk=i=>S.max>=BCLS[S.cls].need+[0,3,8][i];
     /* v21 企劃②：場地機關（第 2 章起）：恢復聖泉＋加速彈簧（撞到觸發全場斬擊） */
-    const MEC=n>=10?{fx:110,fy:440,sx:300,sy:200,scd:0}:null;
-    const fight=()=>{st=bStat(S);mhp=hp=st.hp;phase='fight';const a=Math.random()*6.28;
+    MEC=n>=10?{fx:110,fy:440,sx:300,sy:200,scd:0}:null};setup();
+    if(BCLS[S.cls].need>S.max)S.cls=0;
+    const X0=12,Y0=96,X1=388,Y1=556;
+    let phase='prep',st,hp,mhp,balls,E=[],P=[],F=[],Z=[],wave=0,banner=0,gold=0,cd=0,sk=[0,0,0],buf={},chest=null,taps=0,loot=null,ang=0,flash=0;
+    const skOk=i=>S.max>=BCLS[S.cls].need+[0,3,8][i];
+    /* 遠征：打贏不會馬上結束，問要繼續深入還是帶著金幣回家；倒下只留一半 */
+    let won=fc?fc.won|0:0,keep=fc&&fc.hp||0;if(fc)gold=fc.g|0;const AR=[[30,410,340,66],[30,490,340,60]];
+    const askD=c=>{const nx=(k+1)%10;D.rr(c,20,196,360,372,20,'#0a1222f0');D.tx(c,`連贏 ${won} 場`,200,234,24,'#ffe27a');D.tx(c,`袋子裡有 ${gold} 金幣`,200,272,18,'#fff');D.tx(c,`血量剩 ${Math.ceil(keep)}／${mhp}，出發前會回四成`,200,304,14,'#bcd0ee');D.tx(c,nx===9?'下一場是魔王，打贏就到下一個時代':nx===0?`下一場進入${BERA[Math.floor((n+1)/10)%BERA.length][0]}時代`:`再贏 ${9-nx} 場就遇到魔王`,200,332,14,'#ffb98a');D.tx(c,`下一場金幣 ×${(1+won*.1).toFixed(1)}，倒下會掉一半`,200,360,14,'#9be7a0');SP.btn(c,...AR[0],'繼續深入','#ff9f5a');SP.btn(c,...AR[1],`帶 ${gold} 金幣回家`,'#ffd166')};
+    const saveR=nn=>{const s=FREE.of('ballx');s.run=nn?{__v:Date.now(),st:nn,g:gold,won,hp:keep}:{__v:Date.now()};FREE.sv()};
+    const fight=()=>{st=bStat(S);mhp=st.hp;hp=keep?Math.min(mhp,keep+mhp*.4):mhp;wave=0;E=[];P=[];buf={};sk=[0,0,0];phase='fight';const a=Math.random()*6.28;
       balls=[{x:200,y:330,vx:Math.cos(a),vy:Math.sin(a),dash:0}];bSave(S);next()};
     const next=()=>{banner=1.2;const L=W[wave];L.forEach((o,i)=>{const side=i%4,t=Math.random();
       const x=side===0?X0+t*(X1-X0):side===1?X1:side===2?X0+t*(X1-X0):X0,y=side===0?Y0:side===1?Y0+t*(Y1-Y0):side===2?Y1:Y0+t*(Y1-Y0);
@@ -44,7 +48,7 @@ const ballx={id:'ballx',cat:'act',name:'球球遠征',color:'#ff9f5a',chap:BERA.
     const atk=()=>st.atk*(buf.rage>0?1.6:1);
     const hurt=(e,d,col)=>{if(e.hp<=0)return;let cr=false;if(S.cls===2&&(buf.ghost>0||Math.random()<0.3)){d*=2;cr=true}
       e.hp-=d;F.push({t:Math.round(d)+(cr?'!':''),x:e.x,y:e.y-e.r,l:0.6,c:cr?'#ffd166':col||'#fff'});
-      if(e.hp<=0){const g=Math.round((1+n*0.3)*(e.boss?12:e.r>14?3:1));gold+=g;Z.push({x:e.x,y:e.y,l:0.35,r:e.r});beep(520+Math.random()*200,0.04,'sine',0.03)}};
+      if(e.hp<=0){const g=Math.round((1+n*0.3)*(e.boss?12:e.r>14?3:1)*(1+won*.1));gold+=g;Z.push({x:e.x,y:e.y,l:0.35,r:e.r});beep(520+Math.random()*200,0.04,'sine',0.03)}};
     const near=(x,y)=>{let b=null,bd=1e9;E.forEach(e=>{const d=hyp(e.x-x,e.y-y);if(e.hp>0&&d<bd){bd=d;b=e}});return b};
     const shoot=(b,tx,ty,o)=>{const d=hyp(tx-b.x,ty-b.y)||1,v=o.v||420;P.push({x:b.x,y:b.y,vx:(tx-b.x)/d*v,vy:(ty-b.y)/d*v,l:1.6,hit:new Set(),...o})};
     const segHit=(b,R,a,dmg)=>{const ex=b.x+Math.cos(a)*R,ey=b.y+Math.sin(a)*R;
@@ -67,9 +71,10 @@ const ballx={id:'ballx',cat:'act',name:'球球遠征',color:'#ff9f5a',chap:BERA.
           if(inR(x,y,[50,540,300,62]))fight();return}
         if(phase==='chest'){if(taps>0){taps--;if(Math.random()<(chest.lucky?.55:.4)&&chest.t<9){chest.t++;flash=0.4;beep(1000+chest.t*60,0.12)}else beep(400,0.06);
             if(!taps){const r=Math.random();chest.p=bItemP(chest.s,chest.t,r);loot=chest;phase='loot'}}return}
+        if(phase==='ask'){if(inR(x,y,AR[0])){n++;setup();fight();beep(700,.1)}else if(inR(x,y,AR[1])){phase='end';S.gold+=gold;bSave(S);saveR(0);fc.sc=[won,gold,n+1,1];A.end(ui,true,won>=8?3:won>=4?2:1,`連贏 ${won} 場・帶回 ${gold} 金幣`)}return}
         if(phase==='loot'){const ok=inR(x,y,[30,470,160,60]),sell=inR(x,y,[210,470,160,60]);if(!ok&&!sell)return;
           const v=Math.round(bItemP(loot.s,loot.t,0.5)*1.5+5);if(ok)S.gear[loot.s]={t:loot.t,p:loot.p};else gold+=v;
-          S.gold+=gold;S.max=Math.max(S.max,n+1);bSave(S);phase='end';
+          S.max=Math.max(S.max,n+1);if(fc){bSave(S);won++;keep=Math.max(1,hp);phase='ask';saveR(n+1);return}S.gold+=gold;bSave(S);phase='end';
           A.end(ui,true,lvStars(hp/mhp,0.6,0.3),`${ok?'換上':'賣掉'}${BTIER[loot.t][0]}${BSLOT[loot.s]}・帶回 ${gold} 金幣`);return}
         if(phase!=='fight')return;
         if(y>566){for(let i=0;i<3;i++)if(hyp(x-(60+i*92),y-604)<32)cast(i);if(inR(x,y,[310,580,80,48])){S.auto=!S.auto;bSave(S);beep(500,0.05)}return}
@@ -106,12 +111,12 @@ const ballx={id:'ballx',cat:'act',name:'球球遠征',color:'#ff9f5a',chap:BERA.
           if(e.ranged&&(e.sh-=dt)<=0){e.sh=2.4;const B=balls[0],d=hyp(B.x-e.x,B.y-e.y)||1;P.push({x:e.x,y:e.y,vx:(B.x-e.x)/d*170,vy:(B.y-e.y)/d*170,l:3,foe:1,d:e.atk,c:'#ff6f61'})}
           if(!e.ranged&&b===balls[0]&&bd<e.r+16&&e.cd<=0){e.cd=0.9;if(!(buf.ghost>0)){hp-=e.atk;F.push({t:'-'+Math.round(e.atk),x:b.x,y:b.y-24,l:0.6,c:'#ff6f61'});beep(150,0.1,'sine',0.05)}}}
         E=E.filter(e=>e.hp>0);
-        if(hp<=0){phase='end';S.gold+=gold;bSave(S);A.end(ui,false,0,`保住 ${gold} 金幣。回整備畫面升級攻擊、生命，或重玩前面的關卡拿更好的裝備。`,'球球被打倒了');return}
+        if(hp<=0){phase='end';if(fc){const h=Math.ceil(gold/2);S.gold+=h;bSave(S);saveR(0);fc.sc=[won,h,n,0];A.end(ui,won>=3,won>=8?3:won>=4?2:1,`連贏 ${won} 場・掉了一半，帶回 ${h} 金幣`,'球球被打倒了');return}S.gold+=gold;bSave(S);A.end(ui,false,0,`保住 ${gold} 金幣。回整備畫面升級攻擊、生命，或重玩前面的關卡拿更好的裝備。`,'球球被打倒了');return}
         if(!E.length){wave++;if(wave<W.length){next();return}
           phase='chest';const lucky=Math.random()<.2;taps=lucky?5:3;const r=Math.random(),base=Math.floor(n/6)+(r<0.25?-1:r>0.85?1:0)+(Math.random()<S.up[2]*0.1?1:0);
           chest={s:Math.floor(Math.random()*3),t:clamp(base+(boss?1:0),0,9),lucky};if(!S.cx)S.cx=[0,0,0,0];S.cx[S.cls]=(S.cx[S.cls]|0)+1;beep(880,0.2);if(lucky)JOY.pop('幸運寶箱！','#ffd166','可以敲 5 下，升級機率更高')}},
       draw(c){
-        if(GX12.on()){GX12.ballx(c,A,{x:XA,phase,S,CL:BCLS,TR:BTIER,SLN:BSLOT,n,era:BERA.indexOf(era),eraN:era[0],stat:bStat(S),clv:i=>bClv(S,i),cost:bCost,E,P,Z,F,balls,buf,MEC,ang,flash,hp,mhp,wave,nW:W.length,boss,gold,sk,skOk,banner,chest,taps,better:chest&&bScore(chest.s,chest)>bScore(chest.s,S.gear[chest.s]),sell:chest?Math.round(bItemP(chest.s,chest.t,.5)*1.5+5):0});return}
+        if(GX12.on()){GX12.ballx(c,A,{x:XA,phase,S,CL:BCLS,TR:BTIER,SLN:BSLOT,n,era:BERA.indexOf(era),eraN:era[0],stat:bStat(S),clv:i=>bClv(S,i),cost:bCost,E,P,Z,F,balls,buf,MEC,ang,flash,hp,mhp,wave,nW:W.length,boss,gold,sk,skOk,banner,chest,taps,better:chest&&bScore(chest.s,chest)>bScore(chest.s,S.gear[chest.s]),sell:chest?Math.round(bItemP(chest.s,chest.t,.5)*1.5+5):0});if(phase==='ask')askD(c);return}
         D.rr(c,0,0,400,640,0,era[1]);
         if(phase==='prep'){bPrep(c,S,n,era,A.t);return}
         D.rr(c,X0,Y0,X1-X0,Y1-Y0,18,era[2]);c.save();c.globalAlpha=0.06;for(let i=0;i<9;i++)D.ln(c,X0+20,Y0+30+i*50,X1-20,Y0+30+i*50,1,'#fff');c.restore();
@@ -146,7 +151,7 @@ const ballx={id:'ballx',cat:'act',name:'球球遠征',color:'#ff9f5a',chap:BERA.
         if(banner>0){c.save();c.globalAlpha=Math.min(1,banner*2);D.tx(c,wave===W.length-1&&boss?'魔王來了！':`第 ${wave+1} 波`,200,300,30,'#fff');c.restore()}
         if(A.t<4&&wave===0&&phase==='fight')D.tx(c,'點場地讓球衝過去',200,530,14,'#ffffffaa');
         if(flash){c.save();c.globalAlpha=flash;D.rr(c,0,0,400,640,0,'#ffffff55');c.restore()}
-        if(phase==='chest'||phase==='loot'){c.save();c.globalAlpha=0.82;c.fillStyle='#000';c.fillRect(0,0,400,640);c.restore();bChest(c,S,phase,chest,taps,A.t)}
+        if(phase==='ask')askD(c);if(phase==='chest'||phase==='loot'){c.save();c.globalAlpha=0.82;c.fillStyle='#000';c.fillRect(0,0,400,640);c.restore();bChest(c,S,phase,chest,taps,A.t)}
       }};
     const A=arena(el,H);
     return{destroy:A.stop,_H:H,_A:A,_st:()=>({phase,hp,mhp,wave,nW:W.length,gold}),_chest:()=>chest};
@@ -164,7 +169,7 @@ function bPrep(c,S,n,era,t){
   for(let i=0;i<3;i++)bItemBox(c,16+i*126,196,116,110,i,S.gear[i]);
   D.tx(c,'職業',20,334,13,'#8fa6c4','left');
   for(let i=0;i<4;i++){const C=BCLS[i],ok=S.max>=C.need,on=S.cls===i;D.rr(c,16+i*93,350,86,62,12,on?C.f:'#172640');
-    D.tx(c,C.k,59+i*93,ok?375:372,16,on?'#1a1a2a':ok?'#fff':'#4a5f80');if(ok)D.tx(c,`職業 Lv${bClv(S,i)+1}`,59+i*93,397,11,on?'#1a1a2a':'#8fa6c4');if(!ok)D.tx(c,`過 ${C.need} 關`,59+i*93,394,11,'#4a5f80')}
+    D.tx(c,C.k,59+i*93,ok?375:372,16,on?'#1a1a2a':ok?'#fff':'#4a5f80');if(ok)D.tx(c,`職業 Lv${bClv(S,i)+1}`,59+i*93,397,11,on?'#1a1a2a':'#8fa6c4');if(!ok)D.tx(c,`到${BERA[C.need/10][0]}`,59+i*93,394,11,'#4a5f80')}
   D.tx(c,'升級',20,430,13,'#8fa6c4','left');
   ['攻擊','生命','寶箱'].forEach((k,i)=>{const cost=bCost(S.up[i]),ok=S.gold>=cost;D.rr(c,16+i*126,446,116,62,12,ok?'#1f3a2e':'#172640');
     D.tx(c,`${k} Lv ${S.up[i]+1}`,74+i*126,466,14,'#fff');D.tx(c,`金 ${cost}`,74+i*126,490,13,ok?'#ffd166':'#6a7f9f')});

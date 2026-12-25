@@ -32,7 +32,7 @@ function bHeroCanvas(h,w,hh,i){const cv=document.createElement('canvas');cv.widt
 function bMonCanvas(m,w,i){const cv=document.createElement('canvas');cv.width=w*2;cv.height=w*2;const x=cv.getContext('2d');x.scale(2,2);bMon(x,m,w/2+4,w-6,w/(m.o&&m.o.big?150:110),i||0,{});return cv}
 function bHeroPick(sv,cur,onPick,force){const best=sv.best;const d=bOverlay(`<div style="text-align:center;margin-bottom:8px"><b style="font-size:19px">選擇你的英雄</b><br><small style="color:#c8b8e8">每位英雄有自己的起始裝備與天賦，點一下看故事</small></div><div class="bghero" id="bghl"></div><div class="bgr" id="bghd" style="min-height:70px">點英雄看介紹</div><div class="bgbt"><button id="bgok" style="background:#ffd166">出發</button>${force?'':'<button id="bgx">取消</button>'}</div>`,'#ffd166');
   let sel=cur>=0?cur:0;const box=d.querySelector('#bghl'),hd=d.querySelector('#bghd');
-  const draw=()=>{box.innerHTML='';BHERO.forEach((h,i)=>{const lk=best<h.un;const e=document.createElement('div');if(i===sel)e.className='on';if(lk)e.classList.add('lk');e.appendChild(bHeroCanvas(h,140,110,i));e.insertAdjacentHTML('beforeend',`<b>${h.n}・${h.t}</b><small>${lk?`🔒 過第 ${h.un+1} 關解鎖`:h.g.join('・')}</small>`);e.onclick=()=>{if(lk){hd.innerHTML=`<b>${h.n}・${h.t}</b><br>${h.l}<br><small>🔒 過第 ${h.un+1} 關後加入隊伍</small>`;return}sel=i;draw()};box.appendChild(e)});
+  const draw=()=>{box.innerHTML='';BHERO.forEach((h,i)=>{const lk=best<h.un;const e=document.createElement('div');if(i===sel)e.className='on';if(lk)e.classList.add('lk');e.appendChild(bHeroCanvas(h,140,110,i));e.insertAdjacentHTML('beforeend',`<b>${h.n}・${h.t}</b><small>${lk?`🔒 走到第 ${BHW[i]} 站`:h.g.join('・')}</small>`);e.onclick=()=>{if(lk){hd.innerHTML=`<b>${h.n}・${h.t}</b><br>${h.l}<br><small>🔒 旅程走到第 ${BHW[i]} 站就會加入</small>`;return}sel=i;draw()};box.appendChild(e)});
     const h=BHERO[sel];hd.innerHTML=`<b style="color:${h.col[2]}">${h.n}・${h.t}</b><br>${h.l}<br><small>天賦：${h.p}<br>起始裝備：${h.kit.map(k=>BIX[k].n).join('＋')}</small>`};draw();
   d.querySelector('#bgok').onclick=()=>{d._close();onPick(sel)};const x=d.querySelector('#bgx');if(x)x.onclick=()=>d._close();if(force)d.onclick=null;return d}
 function bCodex(sv,tab){tab=tab||'item';const T=[['item','道具'],['rcp','熔鑄'],['bld','流派'],['mon','魔物'],['hero','英雄'],['story','故事']];
@@ -44,17 +44,22 @@ function bCodex(sv,tab){tab=tab||'item';const T=[['item','道具'],['rcp','熔�
   if(tab==='bld'){const k=ALLBUILDS.filter(b=>sv.bld[b]).length;B.innerHTML=`<small style="color:#c8b8e8">流派 ${k} / ${ALLBUILDS.length}：背包裡同系道具 2／4／6 件發動套裝。單系 4 件以上＝單系流派；兩系各 3 件以上＝雙系流派，兩系武器的效果會互相共鳴。打贏一波就記錄。</small>
     ${BTK.map(t=>`<div class="bgrow"><span class="bgtag" style="background:${BTAG[t].c}">${t}</span><div><b>${BPURE[t]}流</b>${sv.bld[t]?' ✅':''}<small>${[0,1,2].map(i=>`${[2,4,6][i]} 件：${btbText(t,i)}`).join('<br>')}</small></div></div>`).join('')}
     <div class="bgr"><b>雙系流派（91 種）</b><br><small>兩系共鳴：A 系武器也帶 B 系的效果，B 系武器也帶 A 系的效果</small><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:6px">${ALLBUILDS.slice(14).map(b=>{const [p,q]=b.split('+');return`<span style="font-size:12px;${sv.bld[b]?'color:#ffd166;font-weight:800':'color:#8a7aa8'}">${sv.bld[b]?bBuildName(b):'？？流'}<br><small style="color:#8a7aa8">${p}＋${q}</small></span>`}).join('')}</div></div>`}
-  if(tab==='mon'){B.innerHTML=BMON.map((ms,ri)=>`<div class="bgr"><b>${BREG[ri].n}</b>（第 ${ri*50+1}～${ri*50+50} 關）</div>`+ms.map((m,j)=>`<div class="bgmon" data-m="${ri}_${j}"><span></span><div><b style="color:${m.boss?'#ff5aa8':'#ffd166'}">${sv.mon[m.n]?m.n:'？？？'}${m.boss?'（首領）':''}</b><small>${sv.mon[m.n]?m.l:'還沒遇過'}</small><small>${sv.mon[m.n]?m.ab.map(a=>BABD[a]).join('<br>'):''}</small></div></div>`).join('')).join('');
+  if(tab==='mon'){B.innerHTML=BMON.map((ms,ri)=>`<div class="bgr"><b>${BREG[ri].n}</b>（旅程第 ${ri*5+1}～${ri*5+5} 站）</div>`+ms.map((m,j)=>`<div class="bgmon" data-m="${ri}_${j}"><span></span><div><b style="color:${m.boss?'#ff5aa8':'#ffd166'}">${sv.mon[m.n]?m.n:'？？？'}${m.boss?'（首領）':''}</b><small>${sv.mon[m.n]?m.l:'還沒遇過'}</small><small>${sv.mon[m.n]?m.ab.map(a=>BABD[a]).join('<br>'):''}</small></div></div>`).join('')).join('');
     B.querySelectorAll('[data-m]').forEach(e=>{const [ri,j]=e.dataset.m.split('_').map(Number),m=BMON[ri][j],cv=bMonCanvas(m,70,j);if(!sv.mon[m.n])cv.style.filter='brightness(0)';e.firstChild.replaceWith(cv)})}
-  if(tab==='hero'){B.innerHTML=BHERO.map((h,i)=>`<div class="bgrow"><span data-h="${i}"></span><div><b>${h.n}・${h.t}</b>${sv.best<h.un?` 🔒 過第 ${h.un+1} 關`:''}<small>${h.l}</small><small>天賦：${h.p}</small><small>起始：${h.kit.map(k=>BIX[k].n).join('＋')}</small></div></div>`).join('');
+  if(tab==='hero'){B.innerHTML=BHERO.map((h,i)=>`<div class="bgrow"><span data-h="${i}"></span><div><b>${h.n}・${h.t}</b>${sv.best<h.un?` 🔒 走到第 ${BHW[i]} 站`:''}<small>${h.l}</small><small>天賦：${h.p}</small><small>起始：${h.kit.map(k=>BIX[k].n).join('＋')}</small></div></div>`).join('');
     B.querySelectorAll('[data-h]').forEach(e=>{const cv=bHeroCanvas(BHERO[+e.dataset.h],80,90,+e.dataset.h);cv.style.cssText='width:80px;height:90px;flex:none';e.replaceWith(cv)})}
-  if(tab==='story'){B.innerHTML=`<div class="bgr"><b>熔鑄背包傳說</b><br>大地「艾爾德」上的每一位冒險者都背著一只<b>熔鑄背包</b>——古代工匠拉姆留下的禮物：放進去的道具靠得夠近，就會熔成全新的東西。<br><br>一百年前，大地中央裂開了一道<b>空洞</b>。它吞掉光、吞掉聲音、也吞掉人的記憶；被它染上的生物變成了魔物。你們這支小隊要從低語蘑菇林出發，一路走到空洞深淵。</div>`+BREG.map((r,i)=>`<div class="bgrow"><b style="min-width:20px">${i+1}</b><div><b>${r.n}</b><small>${r.intro}</small><small style="color:#ff9ad8">${sv.story['b'+i]?r.boss:'（打到這一區的首領才會揭曉）'}</small></div></div>`).join('')}
+  if(tab==='story'){B.innerHTML=`<div class="bgr"><b>熔鑄背包傳說</b><br>大地「艾爾德」上的每一位冒險者都背著一只<b>熔鑄背包</b>——古代工匠拉姆留下的禮物：放進去的道具靠得夠近，就會熔成全新的東西。<br><br>一百年前，大地中央裂開了一道<b>空洞</b>。它吞掉光、吞掉聲音、也吞掉人的記憶；被它染上的生物變成了魔物。你們這支小隊要從低語蘑菇林出發，一路走到空洞深淵。</div>`+BREG.map((r,i)=>`<div class="bgrow"><b style="min-width:20px">${i+1}</b><div><b>${r.n}</b><small>${r.intro}</small><small style="color:#ff9ad8">${sv.story['b'+i]?r.boss:'（打倒這裡的首領才會揭曉）'}</small></div></div>`).join('')}
   return d}
+/* 旅程走到第幾站，英雄會加入 */
+const BHW=[0,0,6,11,16,21];
 /* ===== 背包戰鬥本體 ===== */
 const bag={id:'bag',cat:'act',name:'背包戰鬥',color:'#f8961e',chap:BCHAP,desc:'在熔鑄背包裡排好武器和輔助道具，跟魔物自動對戰。點道具看介紹；把配方裡的兩件疊在一起「熔鑄」成新道具（45 道配方），同款同星合成升星。同系道具湊 2／4／6 件發動套裝，單系或雙系組合成 105 種流派。6 位英雄、6 大區域、36 種魔物，一路走到空洞深淵。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><rect x="14" y="24" width="48" height="38" rx="6" fill="#7a4a2a"/><rect x="18" y="28" width="8" height="18" rx="2" fill="#4cc9f0"/><rect x="30" y="28" width="16" height="16" rx="3" fill="#b388ff"/><rect x="50" y="28" width="8" height="8" rx="2" fill="#ff6f61"/><rect x="50" y="40" width="8" height="8" rx="2" fill="#8ac926"/><path d="M28 24q0-10 10-10t10 10" fill="none" stroke="#c8955a" stroke-width="4"/>',
-  start(n,el,ui){const nE=AE(n),pk=k=>PK('bag',k);let sv=bgLoad();
-    const ri=Math.min(5,Math.floor(n/50)),REG=BREG[ri],MONS=BMON[ri],isBoss=n%10===9,waves=Math.min(8,3+Math.floor(nE/12))+(isBoss?1:0);
+  start(n,el,ui){const fc=FREE.run('bag'),RS=fc&&fc.sv,SD=fc?(RS?RS.sd:1+Math.floor(Math.random()*1e6)):n;if(fc)n=0;const nE=fc?6:AE(n),pk=k=>PK('bag',k);let sv=bgLoad();
+    let ri=Math.min(5,Math.floor(n/50)),REG=BREG[ri],MONS=BMON[ri],isBoss=n%10===9,waves=Math.min(8,3+Math.floor(nE/12))+(isBoss?1:0);
+    /* 旅程：每五站一個地方，第五站是首領，走完六個地方再從頭繞、越來越強 */
+    const setR=w=>{const a=Math.floor(w/5);ri=a%6;REG=BREG[ri];MONS=BMON[ri];isBoss=w%5===4;waves=a*5+5};if(fc)setR(RS?RS.w:0);
+    if(fc&&sv.best>=BHERO[fc.hero].un){sv.hero=fc.hero}
     let hero=sv.hero>=0&&sv.best>=BHERO[sv.hero].un?sv.hero:0,H=BHERO[hero];
     let GW=6,GH=3,expN=0;const EXPC=[6,9,13];
     let placed=[],offer=[],phase='shop',wave=0,gold=10+Math.floor(nE*.45)+pk('kit')*3,foe=null,drag=null,fx=[],log=[],uid=1,spent=0,overlay=null;
@@ -88,6 +93,8 @@ const bag={id:'bag',cat:'act',name:'背包戰鬥',color:'#f8961e',chap:BCHAP,des
       return g};
     const recalc=()=>{const oldM=P.mhp;S=calc();P.mhp=40+pk('hp')*6+S.hp;if(P.mhp>oldM)P.hp+=P.mhp-oldM;P.hp=Math.min(P.hp,P.mhp)};
     recalc();P.hp=P.mhp;
+    if(RS){for(let i=0;i<RS.expN;i++){expN++;if(expN===1)GH=4;else if(expN===2)GW=7;else GH=5}placed=RS.it.filter(q=>BIX[q[0]]).map(q=>{const it=mk(q[0],q[1]);it.x=q[2];it.y=q[3];it.gro=q[4];return it});wave=RS.w;gold=RS.gold;spent=RS.spent;offer=RS.of.map(d=>d?BIX[d]:null);recalc();P.hp=Math.min(P.mhp,RS.hp)}
+    if(fc)fc.sc=[wave];
     /* ---- 商店 ---- */
     const pool=BITEMS.filter(i=>!i.fz);
     const newOffer=()=>{offer=[0,1,2,3,4].map(()=>{const r=Math.random();const up=wave*.03+Math.min(.2,nE*.0015),R=r<.42-up?1:r<.78-up?2:r<.95-up*.4?3:4;let cand=pool.filter(i=>Math.min(4,i.R)===R);if(Math.random()<.3){const hc=cand.filter(i=>i.g.some(t=>H.g.includes(t)));if(hc.length)cand=hc}
@@ -97,9 +104,9 @@ const bag={id:'bag',cat:'act',name:'背包戰鬥',color:'#f8961e',chap:BCHAP,des
     const L=()=>{const ext=A.H-640,TOP=Math.round(206+ext*.5),cy=TOP+26,by=TOP+132,bt=TOP+184,avail=A.H-bt-8,cs=Math.floor(Math.min(62,372/GW,avail/GH)),ox=Math.round((400-GW*cs)/2),oy=Math.round(bt+Math.min(14,(avail-GH*cs)/2));return{TOP,cy,by,bt,cs,ox,oy,gy:TOP-22,k:Math.max(1,Math.min(1.45,TOP/230))}};
     const OX=i=>6+i*78;
     /* ---- 魔物 ---- */
-    const mkFoe=wv=>{const last=wv===waves-1,boss=last&&isBoss,elite=last&&!isBoss,R2=rng(n*977+wv*31+7);const m=boss?MONS[5]:MONS[Math.floor(R2()*5)];
-      const sc=(1+nE*.03)*(1+wv*.27),hp=Math.round(80*sc*(boss?2.2:elite?1.4:1));const ab=m.ab.slice();if(elite){const ex=Object.keys(BABD).filter(a=>!ab.includes(a)&&a!=='split');ab.push(ex[Math.floor(R2()*ex.length)])}
-      return{m,boss,elite,hp,mhp:hp,at:(2.4+nE*.035)*(1+wv*.12)*(boss?1.25:elite?1.12:1),cd:1.6,spd:boss?1.45:1.6,ab,burn:0,chill:0,poi:0,frz:0,stun:0,sh:0,shellT:0,tm:{},fl:0,atk:0,split:0}};
+    const mkFoe=wv=>{const last=wv===waves-1,boss=last&&isBoss,elite=fc?wv%5===2:last&&!isBoss,R2=rng(SD*977+wv*31+7);const m=boss?MONS[5]:MONS[Math.floor(R2()*5)];
+      const sc=fc?(1+wv*.25)*(1+wv*.024):(1+nE*.03)*(1+wv*.27),hp=Math.round(80*sc*(boss?2.2:elite?1.4:1));const ab=m.ab.slice();if(elite){const ex=Object.keys(BABD).filter(a=>!ab.includes(a)&&a!=='split');ab.push(ex[Math.floor(R2()*ex.length)])}
+      return{m,boss,elite,hp,mhp:hp,at:(2.4+(fc?wv*.05:nE*.035))*(1+wv*(fc?.1:.12))*(boss?1.25:elite?1.12:1),cd:1.6,spd:boss?1.45:1.6,ab,burn:0,chill:0,poi:0,frz:0,stun:0,sh:0,shellT:0,tm:{},fl:0,atk:0,split:0}};
     let pv=null;const preview=()=>{if(!pv||pv.w!==wave)pv={w:wave,f:mkFoe(wave)};return pv.f};
     const has=a=>foe&&foe.ab.includes(a);
     const say=(t,c)=>{log.unshift({t,c:c||'#f0e8ff',l:3.5});if(log.length>4)log.pop()};
@@ -128,10 +135,13 @@ const bag={id:'bag',cat:'act',name:'背包戰鬥',color:'#f8961e',chap:BCHAP,des
       if(foe.boss)JOY.pop(`首領：${foe.m.n}`,'#ff5aa8',foe.ab.map(a=>BABD[a].split('：')[0]).join('・'));else if(foe.elite)JOY.pop(`精英 ${foe.m.n}`,'#ffb347',foe.ab.map(a=>BABD[a].split('：')[0]).join('・'));
       if(S.build&&!sv.bld[S.build])say(`流派發動：${bBuildName(S.build)}`,'#ffd166');beep(520,.08)};
     const waveEnd=()=>{wave++;beep(880,.15);if(S.build&&!sv.bld[S.build]){sv.bld[S.build]=1;bgSave(sv);JOY.pop(`新流派：${bBuildName(S.build)}`,'#ffd166','已記錄到圖鑑')}
-      if(wave>=waves){if(n>sv.best){sv.best=n;bgSave(sv)}if(isBoss&&!sv.story['b'+ri]){sv.story['b'+ri]=1;bgSave(sv)}phase='done';return A.end(ui,true,lvStars(P.hp/P.mhp,.6,.3),`打完 ${waves} 波・${S.build?bBuildName(S.build):'自由搭配'}`)}
+      if(fc){if((wave-1)%5===4){sv.story['b'+ri]=1;const o=ri;setR(wave);JOY.pop(`離開${BREG[o].n}`,'#ffd166',`前面是${REG.n}`);if(!sv.story['r'+ri]){sv.story['r'+ri]=1;setTimeout(()=>{if(!A.done)JOY.note(REG.n,REG.intro,'#b388ff','故事')},900)}}else setR(wave);
+        BHERO.forEach((h,i)=>{if(sv.best<h.un&&wave>=BHW[i]){sv.best=h.un;JOY.pop(`${h.n}願意同行了`,'#ffd166','下次旅程可以選')}});bgSave(sv);fc.sc=[wave]}
+      else if(wave>=waves){if(n>sv.best){sv.best=n;bgSave(sv)}if(isBoss&&!sv.story['b'+ri]){sv.story['b'+ri]=1;bgSave(sv)}phase='done';return A.end(ui,true,lvStars(P.hp/P.mhp,.6,.3),`打完 ${waves} 波・${S.build?bBuildName(S.build):'自由搭配'}`)}
       placed.forEach(i=>{if(i.d.grow)i.gro+=1});
       const intr=S.tier('金')>=0?Math.min(5,Math.floor(gold*.1)):0,earn=6+wave+Math.floor(nE/6)+Math.round(S.gold)+intr+(hero===4?1:0);gold+=earn;
-      P.hp=Math.min(P.mhp,P.hp+P.mhp*.45+pk('rest')*3);foe=null;phase='shop';newOffer();JOY.pop(`+${earn} 金幣`,'#ffd166',intr?`含利息 ${intr}`:'去商店補貨')};
+      P.hp=Math.min(P.mhp,P.hp+P.mhp*.45+pk('rest')*3);foe=null;phase='shop';newOffer();JOY.pop(`+${earn} 金幣`,'#ffd166',intr?`含利息 ${intr}`:'去商店補貨');saveR()};
+    const saveR=()=>{if(!fc)return;const s=FREE.of('bag');s.run={__v:Date.now(),w:wave,sd:SD,hero,gold,expN,hp:P.hp,spent,it:placed.map(i=>[i.d.id,i.lv,i.x,i.y,i.gro]),of:offer.map(d=>d?d.id:0)};FREE.sv()};
     /* ---- 合成 ---- */
     const tryFuse=(it,tgt)=>{const rc=bRecipe(it.d.id,tgt.d.id);if(rc){const o=mk(rc[2],1);const keep=[tgt.x,tgt.y];placed=placed.filter(p=>p!==tgt&&p!==it);let p=fits(o.d,keep[0],keep[1])?keep:freeSpot(o.d);if(!p){placed.push(tgt);if(!placed.includes(it)&&it._from==='bag')placed.push(it);JOY.pop('空間不夠','#ff6f61',`${o.d.n} 要 ${o.d.w}×${o.d.h} 格`);return 'nospace'}o.x=p[0];o.y=p[1];placed.push(o);seeIt(o.d.id);const nw=!sv.rec[o.d.id];sv.rec[o.d.id]=1;bgSave(sv);PX.burst(L().ox+o.x*L().cs+o.d.w*L().cs/2,L().oy+o.y*L().cs+o.d.h*L().cs/2,bRC[o.d.R],34,240,5);[523,659,784,1046].forEach((f,k)=>beep(f,.12,'sine',.07,k*.07));JOY.pop(`熔鑄：${o.d.n}！`,bRC[o.d.R],nw?'新配方已記錄到圖鑑':'');recalc();return'ok'}
       if(it.d.id===tgt.d.id&&it.lv===tgt.lv&&tgt.lv<3){tgt.lv++;placed=placed.filter(p=>p!==it);PX.burst(L().ox+tgt.x*L().cs+tgt.d.w*L().cs/2,L().oy+tgt.y*L().cs+tgt.d.h*L().cs/2,'#ffd166',26,220,4);JOY.pop(`${tgt.d.n} 升到 ${'★'.repeat(tgt.lv-1)}`,'#ffd166','兩件同款同星合成');beep(784,.12);recalc();return'ok'}
@@ -147,9 +157,9 @@ const bag={id:'bag',cat:'act',name:'背包戰鬥',color:'#f8961e',chap:BCHAP,des
     const showInfoOffer=i=>{const d=offer[i];if(!d)return;overlay=bInfo(d,1,sv,{buy:`買下 ${d.price} 金`,onBuy:()=>buy(i)})};
     const heroPick=force=>{overlay=bHeroPick(sv,hero,i=>{hero=i;H=BHERO[i];sv.hero=i;bgSave(sv);if(wave===0&&spent===0){giveKit();recalc();P.hp=P.mhp}},force)};
     /* ---- 劇情 ---- */
-    setTimeout(()=>{if(A.done)return;if(sv.hero<0){heroPick(true)}
-      if(n%50===0&&!sv.story['r'+ri]){sv.story['r'+ri]=1;bgSave(sv);JOY.note(`第 ${ri+1} 區・${REG.n}`,REG.intro,'#b388ff','故事')}
-      else if(isBoss&&!sv.story['k'+n]){sv.story['k'+n]=1;bgSave(sv);JOY.note(`首領關：${MONS[5].n}`,REG.boss,'#ff5aa8','故事')}},400);
+    setTimeout(()=>{if(A.done)return;if(sv.hero<0&&!fc){heroPick(true)}
+      if((fc?wave===0:n%50===0)&&!sv.story['r'+ri]){sv.story['r'+ri]=1;bgSave(sv);JOY.note(fc?REG.n:`第 ${ri+1} 區・${REG.n}`,REG.intro,'#b388ff','故事')}
+      else if(!fc&&isBoss&&!sv.story['k'+n]){sv.story['k'+n]=1;bgSave(sv);JOY.note(`首領關：${MONS[5].n}`,REG.boss,'#ff5aa8','故事')}},400);
     /* ---- 互動 ---- */
     let down=null;
     const cellAt=(x,y,l)=>[Math.floor((x-l.ox)/l.cs),Math.floor((y-l.oy)/l.cs)];
@@ -163,7 +173,7 @@ const bag={id:'bag',cat:'act',name:'背包戰鬥',color:'#f8961e',chap:BCHAP,des
           if(dr&&dr.from==='bag')return showInfoPlaced(dr.it);if(dr&&dr.from==='offer')return showInfoOffer(dr.i);
           if(phase==='shop'){if(inR(x,y,[6,l.by,90,40])){if(gold>=1){gold--;newOffer();beep(700,.05)}else JOY.pop('金幣不夠','#ff6f61','刷新要 1 金');return}
             if(inR(x,y,[100,l.by,92,40]))return expand();if(inR(x,y,[196,l.by,70,40])){overlay=bCodex(sv);return}if(inR(x,y,[270,l.by,124,40]))return waveStart();
-            if(wave===0&&inR(x,y,[40,l.gy-110*l.k,120,120*l.k]))return heroPick(false)}
+            if(wave===0&&!fc&&inR(x,y,[40,l.gy-110*l.k,120,120*l.k]))return heroPick(false)}
           else if(inR(x,y,[300,l.by,94,40])){overlay=bCodex(sv);return}
           const mf=foe||(phase==='shop'?preview():null);if(inR(x,y,[220,l.gy-130*l.k,170,150*l.k])&&mf){const foe=mf;overlay=bOverlay(`<div class="bgmon"><span id="bgmc"></span><div><b style="font-size:18px">${foe.m.n}${foe.boss?'（首領）':foe.elite?'（精英）':''}</b><small>${foe.m.l}</small></div></div><ul class="bgs">${foe.ab.map(a=>`<li>${BABD[a]}</li>`).join('')}</ul><div class="bgbt"><button id="bgx">關閉</button></div>`,'#ff5aa8');overlay.querySelector('#bgmc').replaceWith(bMonCanvas(foe.m,80));overlay.querySelector('#bgx').onclick=()=>overlay._close()}
           return}
@@ -197,7 +207,7 @@ const bag={id:'bag',cat:'act',name:'背包戰鬥',color:'#f8961e',chap:BCHAP,des
             for(let k=0;k<hitN;k++){if(Math.random()<S.dodge){pop('閃避',100,L().gy-100,'#a6f0d8',15);continue}let d=Math.max(1,foe.at*(hitN>1?.6:1)-S.arm);if(has('drain')&&P.sh>0)P.sh*=.5;const a=Math.min(P.sh,d);P.sh-=a;d-=a;P.hp-=d;P.hurt=.25;if(d>0)pop('-'+Math.round(d),100,L().gy-90,'#ff6f61',18);
               if(has('lifesteal'))foe.hp=Math.min(foe.mhp,foe.hp+d*.5);if(has('poisonYou'))P.poi+=1;if(has('steal')&&gold>0){gold--;pop('-1 金',150,L().gy-120,'#ffd166',14)}
               if(S.thorns)dealFoe(S.thorns,'#9fb3c8','');if(S.fsh)foe.chill+=S.fsh}}}
-        if(P.hp<=0){if(S.revive&&!P.rev){P.rev=1;P.hp=P.mhp*S.revive;JOY.pop('鳳凰重生！','#ff9a3c','帶著一半生命站起來');PX.burst(100,L().gy-40,'#ff9a3c',40,260,5)}else{phase='done';return A.end(ui,false,0,`撐到第 ${wave+1} / ${waves} 波・${foe.m.n}`,`${H.n}倒下了`)}}
+        if(P.hp<=0){if(S.revive&&!P.rev){P.rev=1;P.hp=P.mhp*S.revive;JOY.pop('鳳凰重生！','#ff9a3c','帶著一半生命站起來');PX.burst(100,L().gy-40,'#ff9a3c',40,260,5)}else{phase='done';if(fc){fc.sc=[wave];return A.end(ui,wave>=3,wave>=20?3:wave>=10?2:1,`倒在${REG.n}・走過 ${wave} 站・${S.build?bBuildName(S.build):'自由搭配'}`,'倒在路上了')}return A.end(ui,false,0,`撐到第 ${wave+1} / ${waves} 波・${foe.m.n}`,`${H.n}倒下了`)}}
         if(foe.hp<=0){if(has('split')&&!foe.split){foe.split=1;foe.hp=foe.mhp*.35;foe.burn=0;foe.poi=0;say(`${foe.m.n} 分裂出分身！`,'#a77bff');return}PX.burst(300,L().gy-40,foe.m.c[0],40,260,5);waveEnd()}},
       draw(c){const l=L(),W=400,t=A.t;
         if(GX13.on()){GX13.bagd(c,{A,l,ri,placed,offer,P,H,S,foe,phase,nf:!foe&&phase==='shop'?preview():null,wave,waves,isBoss,projs,fx,log,gold,drag,expN,EXPC,GW,GH,OX,REG,sv,has,cellAt,fits,sellV});return}

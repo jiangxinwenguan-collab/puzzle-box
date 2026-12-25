@@ -5,12 +5,12 @@ const draft={id:'draft',cat:'act',name:'選卡對決',color:'#ffd166',desc:'雙�
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><rect x="14" y="18" width="14" height="20" rx="3" fill="#4cc9f0"/><rect x="31" y="18" width="14" height="20" rx="3" fill="#ffd166"/><rect x="48" y="18" width="14" height="20" rx="3" fill="#ff6f61"/><path d="M22 58L38 44M54 58L38 44" stroke="#dfeaf7" stroke-width="4" stroke-linecap="round"/>',
   start(n,el,ui){const XA={};
     /* 對照原作 Draft Showdown：雙方各有生命、多回合、每回合三選一、落後補抽、法術卡、後期強卡 */
-    const CAP=5,SIC={'療':'藥水','火':'炸彈','風':'速'},SPELLS=[{k:'治療術',c:'療',spell:1,f:'#7ee0c3',d:'開打全隊回 40% 血'},{k:'火球術',c:'火',spell:1,f:'#ff9f5a',d:'開打轟敵前排'},{k:'疾風術',c:'風',spell:1,f:'#9be7ff',d:'全隊出手 +30%'}];
+    const fc=FREE.run('draft');if(fc)n=22;const CAP=5,SIC={'療':'藥水','火':'炸彈','風':'速'},SPELLS=[{k:'治療術',c:'療',spell:1,f:'#7ee0c3',d:'開打全隊回 40% 血'},{k:'火球術',c:'火',spell:1,f:'#ff9f5a',d:'開打轟敵前排'},{k:'疾風術',c:'風',spell:1,f:'#9be7ff',d:'全隊出手 +30%'}];
     const PERS=[{k:'猛攻型',fav:['劍','斧'],d:'愛用劍斧'},{k:'遠程型',fav:['弓','法'],d:'愛用弓手和法師'},{k:'鐵壁型',fav:['盾','槍'],d:'愛用盾衛和槍兵'},{k:'術士型',fav:['法','療','火'],d:'愛用法術'}];
-    const nE=AE(n),er=rng(n*389+1),r=rng(n*389+7),em=1+nE*0.03,per=PERS[n%4];
+    const nE=AE(n),er=rng(n*389+1+(fc?fc.sd:0)),r=rng(n*389+7+(fc?fc.sd:0));let em=fc?.8:1+nE*0.03,per=PERS[n%4],ko=0;const foeN=()=>{const p=PERS[(ko+(fc.sd||0))%4];per={...p,t:`第 ${ko+1} 位`,n:ko%3===2?2:1}};if(fc)foeN();
     const mk=(u,m)=>u.spell?{...u,lv:1}:({...u,lv:1,hp:Math.round(u.hp*m),mhp:Math.round(u.hp*m),at:u.at*m,cd:0,fl:0});
     const shine=u=>u.spell?u:({...u,k:'閃亮'+u.k,hp:Math.round(u.hp*1.5),at:u.at*1.5,shiny:1});
-    let lives=3,elives=3,round=1,phase='draft',choice=[],mine=[],emine=[],foe=[],team=[],picks=2,epicks=2,sel=-1,res=null,resT=0,gearDone=false;
+    let lives=3,elives=fc?1:3,round=1,phase='draft',choice=[],mine=[],emine=[],foe=[],team=[],picks=2,epicks=2,sel=-1,res=null,resT=0,gearDone=false;
     const pool=rr=>rr()<(n>=10?0.18:0.1)?pick(rr,SPELLS):pick(rr,UNITS);
     const add=(arr,u,m)=>{ // 同職業再選＝升星；隊伍滿了也只能升星
       const same=arr.find(x=>x.c===u.c);
@@ -19,7 +19,7 @@ const draft={id:'draft',cat:'act',name:'選卡對決',color:'#ffd166',desc:'雙�
       const w=arr.filter(x=>!x.spell).sort((a,b)=>a.mhp-b.mhp)[0];if(w){w.mhp=Math.round(w.mhp*1.2);w.hp=w.mhp;w.at*=1.15}return 'buff'};
     const deal=()=>{choice=[0,1,2].map(()=>pool(r));const strong=round>=5?0.4:0.12;if(n>1&&r()<strong){const i=Math.floor(r()*3);choice[i]=shine(choice[i]);PX.txt(75+i*125,350,'閃亮卡！','#ffd166',18)}};
     const ePick=()=>{for(let k=0;k<epicks;k++){const c=[0,1,2].map(()=>pool(er));const f=c.find(u=>per.fav.includes(u.c))||c[Math.floor(er()*3)];add(emine,round>=5&&er()<.3?shine(f):f,em)}};
-    ePick();deal();
+    if(fc)add(mine,UNITS[fc.ace],1.1);ePick();deal();
     const front=a=>a.find(u=>!u.spell&&u.hp>0);
     const GEAR=[{k:'吸血劍',d:'最前排攻擊 +50%、打人回血',fx:t=>{const u=t.find(x=>!x.spell);if(u){u.at*=1.5;u.vamp=1}}},{k:'守護盾',d:'全隊生命 +30%',fx:t=>t.forEach(u=>{if(!u.spell){u.hp=Math.round(u.hp*1.3);u.mhp=Math.round(u.mhp*1.3)}})},{k:'疾風弓',d:'全隊出手速度 +30%',fx:t=>t.forEach(u=>u.haste=1)}];
     const castSpells=(own,opp,who)=>{own.filter(u=>u.spell).forEach(s=>{const p=1+.5*(s.lv-1);
@@ -31,9 +31,10 @@ const draft={id:'draft',cat:'act',name:'選卡對決',color:'#ffd166',desc:'雙�
       if(new Set(team.filter(u=>!u.spell).map(u=>u.c)).size>=4){team.forEach(u=>{if(!u.spell)u.at*=1.2});JOY.pop('全能隊伍！','#ffd166','四種以上職業，攻擊 +20%')}
       castSpells(team,foe,1);castSpells(foe,team,0)};
     const nextRound=()=>{round++;sel=-1;
-      picks=1+(lives<elives?1:0);epicks=1+(elives<lives?1:0);
+      if(fc&&elives<=0){ko++;em=.8*Math.pow(1.13,ko);foeN();emine=[];elives=ko%3===2?2:1;let t='下一位對手';if(ko%3===0&&lives<3){lives++;t='休息一下，補回 1 條命'}JOY.pop(`連勝 ${ko} 位！`,'#ffd166',t);picks=1+(ko%2);epicks=Math.min(9,2+Math.floor(round*.7));ePick();phase=ko===2&&!gearDone?'gear':'draft';deal();return}
+      picks=1+(fc||lives<elives?1:0);epicks=1+(elives<lives?1:0);
       if(picks>1)JOY.pop('落後補抽！','#7ee0c3','這回合可以多挑一張');
-      ePick();phase=(n>=20&&!gearDone&&round===3)?'gear':'draft';deal()};
+      ePick();phase=(!fc&&n>=20&&!gearDone&&round===3)?'gear':'draft';deal()};
     const afterPick=()=>{picks--;if(picks>0){deal();return}phase=n>=10?'arrange':'go';if(phase==='go')goFight()};
     const A=arena(el,{
       up(x,y){
@@ -43,7 +44,7 @@ const draft={id:'draft',cat:'act',name:'選卡對決',color:'#ffd166',desc:'雙�
         choice.forEach((u,i)=>{if(inR(x,y,[20+i*125,360,110,150])){const how=add(mine,u,1+nE*0.008);beep(how==='up'?990:560);if(how==='up')JOY.pop(u.c+' 升星！','#ffd166','同職業再選一次，血和攻擊變強');afterPick()}});
       },
       update(dt){
-        if(phase==='result'){resT-=dt;if(resT<=0){if(elives<=0){A.end(ui,true,lives>=3?3:lives>=2?3:2,`剩 ${lives} 條命，打了 ${round} 回合`)}else if(lives<=0)A.end(ui,false,0,'看敵隊的個性挑剋制它的卡','三條命都用完了');else nextRound()}return}
+        if(phase==='result'){resT-=dt;if(resT<=0){if(fc){if(lives<=0){fc.sc=[ko,round];A.end(ui,ko>=3,ko>=9?3:ko>=6?2:1,`連勝 ${ko} 位對手，打了 ${round} 回合`,'三條命都用完了')}else nextRound();return}if(elives<=0){A.end(ui,true,lives>=3?3:lives>=2?3:2,`剩 ${lives} 條命，打了 ${round} 回合`)}else if(lives<=0)A.end(ui,false,0,'看敵隊的個性挑剋制它的卡','三條命都用完了');else nextRound()}return}
         if(phase!=='fight')return;
         const act=(tm,other)=>{tm.forEach(u=>{if(u.spell||u.hp<=0)return;const f=front(other);if(!f)return;const isFront=u===front(tm);
           if(!isFront&&!(u.c==='弓'||u.c==='法'))return;u.cd-=dt;if(u.cd>0)return;u.cd=(u.c==='弓'?0.8:u.c==='法'?1.4:1)*(u.haste?.7:1);
@@ -83,22 +84,22 @@ const draft={id:'draft',cat:'act',name:'選卡對決',color:'#ffd166',desc:'雙�
 /* 4 紙飛機 */
 const plane={id:'plane',cat:'act',name:'紙飛機',color:'#2ec4b6',desc:'往後拉再放開，用彈弓把飛機彈出去。按住螢幕機頭上揚、放開往下俯衝；引擎會自動噴射到油料用完。穿過光圈加速、沿路撿金幣，飛到目標距離就過關。金幣可以在「機庫」永久升級彈弓、機翼、引擎、油箱，越飛越遠。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><path d="M14 46L60 24L34 50L30 60Z" fill="#dfeaf7"/><path d="M14 46L60 24L32 44Z" fill="#fff"/><circle cx="56" cy="48" r="7" fill="none" stroke="#ffd166" stroke-width="3"/>',
-  start(n,el,ui){const XA={};
-    const nE=AE(n),r=rng(n*211+9),goal=Math.round(100+nE*6),wind=n<15?0:(r()-0.5)*Math.min(nE/2,45);
+  start(n,el,ui){const XA={},fc=FREE.run('plane');if(fc)n=24;
+    const nE=AE(n),r=rng(n*211+9+(fc?fc.sd:0)),FX5=fc?5:1;let mk=0,goal=fc?fc.L[0][0]:Math.round(100+nE*6),wind=n<15?0:(r()-0.5)*Math.min(nE/2,45);
     let ph='aim',x=0,y=430,vx=0,vy=0,a=0,s=0,best=0,trail=[];
     /* 對照原作 Flight Master／Epic Plane Evolution：彈弓發射、引擎油料、撿金幣、機庫永久升級（彈弓、機翼、引擎、油箱） */
     const PK2='puzzlebox.plane',HG=[['sling','彈弓','發射更有力'],['wing','機翼','掉得更慢、更會滑翔'],['engine','引擎','噴射推力更強'],['tank','油箱','噴射更久']];
     let sv;try{sv=JSON.parse(localStorage.getItem(PK2))||{}}catch(e){sv={}}sv.c=sv.c||0;sv.lv=sv.lv||{};const LV=k=>sv.lv[k]||0,cost=k=>Math.round(15*Math.pow(LV(k)+1,1.6));
     const saveP=()=>{try{localStorage.setItem(PK2,JSON.stringify(sv))}catch(e){}};let fuel=1+.7*LV('tank'),fmax=fuel,got=0,shop=false;
-    const coins=[];{const cr=rng(n*17+5);for(let i=0;i<140;i++)coins.push({x:300+i*(90+cr()*120),y:110+cr()*330,hit:0})}
+    const coins=[];{const cr=rng(n*17+5);for(let i=0;i<140*FX5;i++)coins.push({x:300+i*(90+cr()*120),y:110+cr()*330,hit:0})}
     const finish=()=>{const earn=got+Math.floor(best/15);sv.c+=earn;saveP();return earn};
     // v18：第3章起上升氣流柱（飛進綠色螺旋會被免費抬升）
-    const UPD=[];if(n>=20)for(let i=0;i<30;i++)UPD.push({x:900+i*(700+r()*500)});
+    const UPD=[];if(n>=20)for(let i=0;i<30*FX5;i++)UPD.push({x:900+i*(700+r()*500)});
     /* v22 企劃①：雷雨雲（第 3 章起）：飛進去會被往下壓、掉速 */
-    const STM=[];if(n>=20)for(let i=0;i<26;i++)STM.push({x:1400+i*(800+r()*600),y:90+r()*220});
+    const STM=[];if(n>=20)for(let i=0;i<26*FX5;i++)STM.push({x:1400+i*(800+r()*600),y:90+r()*220});
     /* v21 企劃②：連穿 3 個光圈觸發超音速衝刺（第 2 章起） */
     let combo=0,lastRing=-1,sonic=0;
-    const rings=[],birds=[];let rocket=0;for(let i=0;i<60;i++){rings.push({x:500+i*(260+r()*200),y:120+r()*280,hit:0,rb:i%5===3});if(n>=8&&r()<0.4+nE*0.006)birds.push({x:700+i*(300+r()*250),y:100+r()*320,hit:0})}
+    const rings=[],birds=[];let rocket=0;for(let i=0;i<60*FX5;i++){rings.push({x:500+i*(260+r()*200),y:120+r()*280,hit:0,rb:i%5===3});if(n>=8&&r()<0.4+nE*0.006)birds.push({x:700+i*(300+r()*250),y:100+r()*320,hit:0})}
     const A=arena(el,{
       up(px,py,dx,dy){if(ph!=='aim')return;
         if(shop){HG.forEach(([k],i)=>{if(inR(px,py,[40,150+i*84,320,72])){if(LV(k)>=6)return;const c0=cost(k);if(sv.c>=c0){sv.c-=c0;sv.lv[k]=LV(k)+1;saveP();fuel=fmax=1+.7*LV('tank');beep(990,0.1);PX.burst(200,186+i*84,'#ffd166',16,160,3)}else{beep(200,0.1);JOY.pop('金幣不夠','#ff6f61',`要 ${c0} 金幣`)}}});if(inR(px,py,[130,500,140,48]))shop=false;return}
@@ -117,8 +118,8 @@ const plane={id:'plane',cat:'act',name:'紙飛機',color:'#2ec4b6',desc:'往後�
         rings.forEach((g,gi)=>{if(!g.hit&&g.x<x-40&&gi>lastRing){lastRing=gi;combo=0}});
         rings.forEach((g,gi)=>{if(!g.hit&&hyp(g.x-x,g.y-y)<30){g.hit=1;lastRing=gi;if(n>=10&&++combo>=3){combo=0;sonic=1.5;JOY.pop('超音速衝刺！','#7dd8ff','連穿 3 個光圈')}s+=g.rb?320:140;PX.ring(g.x-Math.max(0,x-120),g.y,g.rb?'#ff9fd2':'#ffd166',g.rb?60:34);beep(g.rb?1320:880,0.1,'sine',0.06);if(g.rb){PX.txt(g.x-Math.max(0,x-120),g.y-40,'彩虹光圈！超級加速','#ffd166',20);beep(1568,0.12,'sine',0.05,0.08)}}});
         birds.forEach(b=>{b.x-=40*dt;if(!b.hit&&hyp(b.x-x,b.y-y)<22){b.hit=1;s*=0.5;a=0.5;beep(150,0.15,'sine',0.06)}});
-        best=x/10;
-        if(y>=560){const m=Math.round(best),e=finish();best>=goal?A.end(ui,true,lvStars(best/goal,1.35,1.15),`飛了 ${m} 公尺，賺 ${e} 金幣`):A.end(ui,false,0,`飛了 ${m} 公尺，目標 ${goal} 公尺。賺了 ${e} 金幣，去機庫升級再飛`,'墜落了')}
+        best=x/10;if(fc&&best>=goal&&mk<fc.L.length){const q=fc.L[mk++];JOY.pop('飛過'+q[1]+'！','#ffd166',`${q[0]} 公尺`);[660,880,1175].forEach((f,i)=>beep(f,.12,'sine',.05,i*.08));goal=mk<fc.L.length?fc.L[mk][0]:1e6}
+        if(y>=560){const m=Math.round(best),e=finish();if(fc){fc.sc=[m,got,e,sv.c];return A.end(ui,m>=150,m>=1500?3:m>=600?2:1,`飛了 ${m} 公尺，賺 ${e} 金幣`,'著陸了')}best>=goal?A.end(ui,true,lvStars(best/goal,1.35,1.15),`飛了 ${m} 公尺，賺 ${e} 金幣`):A.end(ui,false,0,`飛了 ${m} 公尺，目標 ${goal} 公尺。賺了 ${e} 金幣，去機庫升級再飛`,'墜落了')}
       },
       draw(c){
         const cam=Math.max(0,x-120);
@@ -160,7 +161,7 @@ const plane={id:'plane',cat:'act',name:'紙飛機',color:'#2ec4b6',desc:'往後�
 /* 5 塗色大戰 */
 const paint={id:'paint',cat:'act',name:'塗色大戰',color:'#4cc9f0',desc:'開打前從卡池挑 6 張組成牌組，手上隨時有 4 張輪替。點卡再點下半部派兵或蓋建築：士兵往上走把格子塗成藍色、碰到紅兵互相抵消；砲塔會一直往前噴漆，加倍門讓穿過的兵變兩倍；冰凍和潑漆是法術。時間到藍色多就贏，差不多時進入延長賽。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><rect x="12" y="12" width="52" height="24" rx="3" fill="#ff6f61"/><rect x="12" y="38" width="52" height="26" rx="3" fill="#4cc9f0"/><rect x="34" y="28" width="8" height="18" fill="#4cc9f0"/>',
-  start(n,el,ui){const XA={};const nE=AE(n);
+  start(n,el,ui){const XA={},fc=FREE.run('paint');if(fc)n=fc.v;const nE=fc?fc.nE:AE(n);
     /* 對照原作 Color Clash!!：出戰帶 6 張牌（單位＋建築＋法術）、能量、手牌輪替、延長賽；強化：牌組存檔、對手招牌戰術 */
     const C=10,R=14,cs=40,T=40,cards=[{k:'衝鋒',cost:2,sp:150,hp:1,f:'#4cc9f0',ic:'劍',d:'跑最快|塗一直線'},{k:'坦克',cost:4,sp:70,hp:3,f:'#2ec4b6',ic:'盾',d:'3 條命|擋得住'},{k:'炸彈',cost:5,sp:100,hp:1,bomb:1,f:'#b388ff',ic:'炸彈',d:'撞到就炸|3×3'}];
     /* v21 企劃①：染缸大史萊姆（第 2 章起）走到中線自爆染 5×5 */
@@ -172,7 +173,7 @@ const paint={id:'paint',cat:'act',name:'塗色大戰',color:'#4cc9f0',desc:'開�
     const TOT=n>=20?{x:4,y:6,cd:0,fire:0}:null,FZ=new Float32Array(C*R);let fzT=0;
     const g=Array(C*R).fill(0);for(let x=0;x<C;x++){g[x]=-1;g[(R-1)*C+x]=1}
     /* v24 工坊升級＋對手戰術個性 */const pk=k=>PK('paint',k);if(pk('tank'))cards[1].hp+=pk('tank');if(pk('bomb')>=3)cards[2].cost=4;
-    const STY=[['rush','衝鋒型','一直派快兵亂衝'],['mirror','盯防型','專門派兵擋你那一欄'],['bomber','轟炸型','愛丟炸彈炸你塗好的地'],['turtle','存錢型','存滿能量一次派一大波'],['flank','側翼型','從兩邊包抄']],sty=n<5?STY[1]:STY[n%5];let wave=0;
+    const STY=[['rush','衝鋒型','一直派快兵亂衝'],['mirror','盯防型','專門派兵擋你那一欄'],['bomber','轟炸型','愛丟炸彈炸你塗好的地'],['turtle','存錢型','存滿能量一次派一大波'],['flank','側翼型','從兩邊包抄']],sty=fc?STY[fc.st]:n<5?STY[1]:STY[n%5];let wave=0;
     let me=[],foe=[],en=5+pk('cap')*1.5,een=5,sel=0,left=T,ai=1,buck=null,buckT=7-pk('buck');
     const spawn=(arr,col,card,dir)=>arr.push({x:col*cs+cs/2,y:dir<0?R*cs-cs/2:cs/2,dir,hp:card.hp,sp:card.sp,bomb:card.bomb,vat:card.vat});
     const setG=(i,v)=>{if(v<0&&FZ[i]>0)return;g[i]=v};
@@ -237,7 +238,7 @@ const paint={id:'paint',cat:'act',name:'塗色大戰',color:'#4cc9f0',desc:'開�
         me=me.filter(u=>!u.dead);foe=foe.filter(u=>!u.dead);
         if(left<=0){const B=g.filter(v=>v>0).length,Rr=g.filter(v=>v<0).length;
           if(!ot&&Math.abs(B-Rr)<=C*R*.04){ot=1;left=15;JOY.pop('延長賽！','#ffd166','差距太小，再打 15 秒，能量回復加倍');return}
-          B>Rr?A.end(ui,true,lvStars(B/(B+Rr),0.62,0.55),`藍 ${B} 格 對 紅 ${Rr} 格`):A.end(ui,false,0,`藍 ${B} 格 對 紅 ${Rr} 格`,'紅隊贏了')}
+          if(fc)fc.sc=[B,Rr];B>Rr?A.end(ui,true,lvStars(B/(B+Rr),0.62,0.55),`藍 ${B} 格 對 紅 ${Rr} 格`):A.end(ui,false,0,`藍 ${B} 格 對 紅 ${Rr} 格`,'紅隊贏了')}
       },
       draw(c){lay();if(GX11.on()){GX11.paint(c,A,{x:XA,LY,phase,cards,deck,deckR,goR,cardR,C,Rw:R,cs,MID,g,left,ot,en,sty,hand,queue,sel,flash,FZ,TOT,bld,me,foe,buck,msg,coach,played,t0:A.t0});return}const H=A.H,k=LY.k;
         D.rr(c,0,0,400,H,0,'#13213a');
