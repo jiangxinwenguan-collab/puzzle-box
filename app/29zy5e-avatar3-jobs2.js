@@ -2,17 +2,17 @@
    寫法和 29zy5d 一樣：AV3_.moves.job.guard／blade／star／weave，每個動作是 (t 0～1, 手持物)→姿勢；.T 秒數、.at 打中的時間點。
    沒寫的動作（翻滾、受傷、倒下…）沿用一轉的。方向一律用人面對的方向：[往外, 往上, 往前]。 */
 (()=>{
-const A=window.AV3_,{ss,V}=A,mv=A.moves,PR=mv.pro,key=mv.key,J=mv.job,{tall,hold,act,keys,mix}=J,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),S1=t=>Math.sin(t*Math.PI*2),N0={dy:0,hz:0,pit:0,tw:0,yaw:0,look:0,rl:0,two:0,air:0,wb:0},o_=(...a)=>Object.assign({},N0,...a);
+const A=window.AV3_,{ss,V}=A,mv=A.moves,PR=mv.pro,key=mv.key,J=mv.job,{tall,hold,act,keys,mix,knee,stance,rise}=J,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),S1=t=>Math.sin(t*Math.PI*2),N0={dy:0,hz:0,pit:0,tw:0,yaw:0,look:0,rl:0,two:0,air:0,wb:0},o_=(...a)=>Object.assign({},N0,...a);
 const st=(id,t,...a)=>tall(key(id,t),...a);
 /* 腳：w 兩腳張開、f 右腳往前踏多少、k 膝蓋彎的方向 */
-const feet=(K,w=0,f=0)=>{K=K.slice();K[12]+=w;K[20]-=w;K[14]-=f*.45;K[22]+=f*.55;K[15]+=.6*Math.max(0,f);K[16]+=w*4;K[24]-=w*4.6;K[17]+=w*6;K[25]-=w*6;return K};
+const feet=(K,w=0,f=0)=>{K=K.slice();K[12]+=w;K[20]-=w;K[14]-=f*.45;K[22]+=f*.55;K[15]+=.6*Math.max(0,f);K[16]+=w*4;K[24]-=w*4.6;return knee(K)};
 const one=(q,base,step,ex)=>(t,hd)=>{const o=q(t),f=step?step(t):[.05,.05],P=act(feet(base(t),f[0],f[1]),hd,o);P.two=o.two;P.ex=ex&&t>.06&&t<.86?ex:'normal';return P};
 const sw=t=>st('idle',0,5,.4),mg=t=>st('lidle',0,4,.4,-1);
 /* ==================== 燈壁衛士：盾永遠在身前，重心低，劍藏在盾後面 ==================== */
 const GL={u:[.36,-.90,-.14],f:[.22,-.72,.55],c:1},GR={u:[.40,-.84,.32],f:[-.52,-.10,.88],c:.9},GU={u:[.20,-.46,.88],f:[-.84,.26,.50],c:.9},G0={L:GL,R:GR,d:[.20,-.50,.84]};
 const guard=Object.assign({},J.sword,{
- idle(t,hd){const b=S1(t);return act(feet(st('idle',t,6,.4),.05,.06),hd,o_(G0,{dy:2+.8*b,tw:8,R:{u:GR.u,f:[-.52,-.10+.02*b,.88],c:.9}}))},
- guard(t,hd){const b=S1(t);return act(feet(st('guard',t,6,.6),.045,.10),hd,o_({dy:6+1.0*b,hz:.02*S1(t+.25),pit:4,tw:16,look:-3,L:{u:[.60,-.66,-.40],f:[.36,.10,.62],c:1},R:{u:[.24,-.58,.78],f:[-.82,.10+.02*b,.56],c:.9},d:[-.10,.80,.58]}))},
+ idle(t,hd){const b=S1(t);return act(stance(st('idle',t,6,.4),[.090,-.105,24],[.150,.110,14],.7),hd,o_(G0,{dy:2+.8*b,tw:8,R:{u:GR.u,f:[-.52,-.10+.02*b,.88],c:.9}}))},
+ guard(t,hd){const b=S1(t);return act(rise(feet(st('guard',t,6,.6),.045,.10)),hd,o_({dy:6+1.0*b,hz:.02*S1(t+.25),pit:4,tw:16,look:-3,L:{u:[.60,-.66,-.40],f:[.36,.10,.62],c:1},R:{u:[.24,-.58,.78],f:[-.82,.10+.02*b,.56],c:.9},d:[-.10,.80,.58]}))},
  walk(t,hd){return hold(J.sword.walk(t,hd),{R:GR},.85)},
  jog(t,hd){const s=S1(t);return hold(J.sword.jog(t,hd),{R:{u:[.40,-.82,.34+.10*s],f:[-.56,-.02,.86],c:.9}},.9)},
  /* 三連斬：盾護在身前，劍從盾旁邊出去 */
@@ -33,8 +33,8 @@ guard.T=Object.assign({},J.sword.T,{block:1.6,counter:.62,wall:.95,rush:PR.gaitT
 const BS={L:{u:[.46,-.84,.28],f:[.12,.66,.74],c:1},R:{u:[.42,-.90,-.06],f:[.02,-.86,.42],c:.5},d:[.34,.56,-.76]};
 const BC={dy:13,pit:8,tw:50,L:{u:[.40,-.78,-.42],f:[-.10,-.52,-.10],c:1},R:{u:[.10,-.62,.70],f:[-.70,-.50,.30],c:1},d:[.42,-.18,-.88],two:1};
 const blade=Object.assign({},J.sword,{
- idle(t,hd){const b=S1(t);return act(feet(st('idle',t,7,.4),.05,.07),hd,o_(BS,{dy:1.4+.8*b,tw:-8,rl:-1.5,R:{u:[.42,-.90,-.06],f:[.02,-.86+.01*b,.42],c:.5}}))},
- guard(t,hd){const b=S1(t);return act(feet(st('guard',t,6,.6),.05,.10),hd,o_({dy:6+1*b,pit:3,tw:10,L:{u:[.22,-.76,.58],f:[-.35,-.22,.92],c:1},R:{u:[.10,-.70,.60],f:[-.5,-.2,.8],c:1},d:[-.12,.70,.70],two:1}))},
+ idle(t,hd){const b=S1(t);return act(stance(st('idle',t,7,.4),[.080,-.080,18],[.170,.095,30],1.1),hd,o_(BS,{dy:1.4+.8*b,tw:-8,rl:-1.5,R:{u:[.42,-.90,-.06],f:[.02,-.86+.01*b,.42],c:.5}}))},
+ guard(t,hd){const b=S1(t);return act(rise(feet(st('guard',t,6,.6),.05,.10)),hd,o_({dy:6+1*b,pit:3,tw:10,L:{u:[.22,-.76,.58],f:[-.35,-.22,.92],c:1},R:{u:[.10,-.70,.60],f:[-.5,-.2,.8],c:1},d:[-.12,.70,.70],two:1}))},
  walk(t,hd){return hold(J.sword.walk(t,hd),{L:BS.L,d:BS.d})},
  jog(t,hd){const s=S1(t);return hold(J.sword.jog(t,hd),{L:{u:[.40,-.84,.32],f:[.10,.62+.05*s,.76],c:1},d:[.34,.54+.04*s,-.76]})},
  /* 蓄力：u 是蓄了多久，越久扭得越深、壓得越低 */
@@ -56,7 +56,7 @@ blade.T=Object.assign({},J.sword.T,{charge:1.5,sw0:.80,sw1:.80,sw2:1.0,dawn:1.35
 const UP=[.02,1,.03],TL={u:[.52,-.80,.24],f:[.40,.02,.92],c:1},TR={u:[.32,-.93,.17],f:[.00,-.78,.62],c:.1},SN0=[.93,.10,.34],T0=o_({L:TL,R:TR,sn:SN0,d:UP,tw:6,dy:.4});
 /* 離地：兩腳往下垂，腳尖朝下 */const float=(K,h)=>{K=K.slice();K[13]+=h*.55;K[21]+=h;K[15]+=h*3.2;K[23]+=h*5;K[14]-=h*.3;K[22]-=h*1.1;return K};
 const star=Object.assign({},J.mage,{
- idle(t,hd){const b=S1(t);return act(feet(st('lidle',t,4,.4,-1),-.02,0),hd,Object.assign({},T0,{dy:.4+.5*b,rl:.7*S1(t+.2),R:{u:TR.u,f:[.00,-.78+.03*b,.62],c:.1}}))},
+ idle(t,hd){const b=S1(t);return act(stance(st('lidle',t,4,.4,-1),[.045,-.060,12],[.105,.075,20],.8),hd,Object.assign({},T0,{dy:.4+.5*b,rl:.7*S1(t+.2),R:{u:TR.u,f:[.00,-.78+.03*b,.62],c:.1}}))},
  guard(t,hd){const b=S1(t);return act(feet(st('lidle',t,4,.4,-1),0,.05),hd,o_({dy:1+.7*b,tw:12,L:{u:[.60,-.62,.42],f:[.34,.16,.95],c:1},R:{u:[.52,-.72,.36],f:[.22,.18+.06*b,.96],c:-.1},sn:[.25,-.93,.25],d:[.08,.98,.16]}))},
  jog(t,hd){const s=S1(t);return hold(J.mage.jog(t,hd),{L:{u:[.60,-.76,.06+.08*s],f:[.40,-.05,.88],c:1},d:[.10,.94,.30],sn:[.90,.32,.30],R:{u:[.42,-.88,.12-.12*s],f:[-.06,-.40+.05*s,.90],c:.3}})},
  /* 詠唱：雙手往上張開、抬頭，慢慢浮起來；u 一直往前走都可以 */
@@ -73,8 +73,8 @@ star.T=Object.assign({},J.mage.T,{idle:5.2,chant:3.0,release:.95,starfall:1.35,m
 /* ==================== 織紋術士：手一直在寫字，腳步停不下來 ==================== */
 const WL={u:[.36,-.84,.40],f:[-.10,.26,.96],c:1},WR={u:[.44,-.84,.30],f:[-.08,-.06,1],c:-.05},WD=[-.10,.46,.88],W0=o_({L:WL,R:WR,d:WD,tw:-6,dy:1});
 const weave=Object.assign({},J.mage,{
- idle(t,hd){/* 一邊想一邊在空中寫小字 */const a=t*Math.PI*8,b=S1(t);return act(feet(st('lidle',t,5,.4,-1),.01,.03),hd,Object.assign({},W0,{dy:1+.6*b,L:{u:WL.u,f:[-.10+.10*Math.cos(a),.26+.08*Math.sin(a*1.5),.96],c:1},d:[-.10+.08*Math.cos(a),.46+.08*Math.sin(a*1.5),.88]}))},
- guard(t,hd){const b=S1(t);return act(feet(st('guard',t,6,.6),.02,.07),hd,o_({dy:4+1.2*b,pit:3,tw:-14,L:{u:[.50,-.50,.68],f:[.10,.50,.86],c:1},R:{u:[.56,-.70,-.10],f:[.24,.10,.90],c:-.1},d:[.05,.62,.78]}))},
+ idle(t,hd){/* 一邊想一邊在空中寫小字 */const a=t*Math.PI*8,b=S1(t);return act(stance(st('lidle',t,5,.4,-1),[.055,-.085,20],[.130,.060,26],1),hd,Object.assign({},W0,{dy:1+.6*b,L:{u:WL.u,f:[-.10+.10*Math.cos(a),.26+.08*Math.sin(a*1.5),.96],c:1},d:[-.10+.08*Math.cos(a),.46+.08*Math.sin(a*1.5),.88]}))},
+ guard(t,hd){const b=S1(t);return act(rise(feet(st('guard',t,6,.6),.02,.07)),hd,o_({dy:4+1.2*b,pit:3,tw:-14,L:{u:[.50,-.50,.68],f:[.10,.50,.86],c:1},R:{u:[.56,-.70,-.10],f:[.24,.10,.90],c:-.1},d:[.05,.62,.78]}))},
  walk(t,hd){return hold(J.sword.walk(t,hd),{L:WL,d:WD})},
  jog(t,hd){const s=S1(t),K=tall(PR.gait(t,.46),3,.6,-2);return act(K,hd,o_({L:{u:[.44,-.78,.30+.10*s],f:[.02,.12+.08*s,.98],c:1},R:{u:[.50,-.80,-.32-.18*s],f:[.40,-.42,-.72],c:0},d:[.06,.36,.93]}))},
  /* 普攻：往前一撇，字就飛出去；兩個方向輪流 */

@@ -24,11 +24,19 @@ const st=(id,t,...a)=>tall(key(id,t),...a);
 const mix=(a,b,w)=>{const P=mv.mix(a,b,w);P.yaw=lp(a.yaw||0,b.yaw||0,cl(w));P.ex=w<.5?a.ex:b.ex;return P};
 /* ==================== 守燈劍士：站得穩、步子大、出劍重 ==================== */
 const RD={L:{u:[.34,-.93,.06],f:[.16,-.90,.36],c:1},R:{u:[.30,-.95,-.04],f:[.10,-.95,.26],c:.35},d:[.16,-.62,.77]};
-const wide=(K,w=.05,z=.05)=>{K=K.slice();K[12]+=w;K[20]-=w;K[14]+=z;K[22]-=z;K[16]+=.22;K[24]-=.28;K[17]+=.35;K[25]-=.35;return K};
+/* 腳尖和膝蓋同一個方向：腳外轉最多 yaw（弧度），膝蓋照腳尖指的方向彎，才不會往外撐成騎馬腿 */
+const knee=(K,lim=.70)=>{for(const[o,k]of[[12,1],[20,-1]]){const y=k*cl(k*K[o+4],.10,lim);K[o+4]=y;K[o+5]=Math.sin(y);K[o+6]=0;K[o+7]=Math.cos(y)}return K};
+/* 平常站著：重心放在左腳（骨盆移過去、那邊胯高一點、肩膀往反方向補），右腳鬆鬆地往前往外擺，兩腳底都貼地。
+   L、R＝[往外, 往前, 腳尖外轉幾度]，b＝重心移過去多少。29zy5f 的換重心從這個姿勢開始 */
+const SB=.075;
+const stance=(K,L=[.075,-.075,16],R=[.150,.085,24],b=1)=>{K=K.slice();for(const[o,k,q]of[[12,1,L],[20,-1,R]]){K[o]=k*q[0];K[o+1]=0;K[o+2]=q[1];K[o+3]=0;K[o+4]=k*q[2]*D}K[0]=SB*b;/* 站立腳幾乎打直，骨盆在兩腳正上方，不要半蹲往後坐 */K[1]=K[1]*.35+.006;K[2]=K[2]*.3+.045;K[4]+=3.5*D*b;K[7]-=3.2*D*b;return knee(K)};
+/* 備戰：膝蓋微彎就好，不要蹲到像坐椅子 */
+const rise=(K,k=.45)=>{K=K.slice();K[1]*=k;K[2]+=.035;return K};
+const wide=(K,w=.05,z=.05)=>{K=K.slice();K[12]+=w;K[20]-=w;K[14]+=z;K[22]-=z;K[16]+=.22;K[24]-=.28;return knee(K)};
 const sword={
- idle(t,hd){const b=S1(t),P=act(wide(st('idle',t,6,.4),.045,.05),hd,Object.assign({},N0,{dy:1.2+.8*b,tw:-7},RD));return hold(P,{L:{u:[.34,-.93,.05+.02*b],f:[.16,-.90,.36+.03*b]},d:[.16,-.62-.02*b,.77]})},
+ idle(t,hd){const b=S1(t),P=act(stance(st('idle',t,6,.4)),hd,Object.assign({},N0,{dy:1.2+.8*b,tw:-7},RD));return hold(P,{L:{u:[.34,-.93,.05+.02*b],f:[.16,-.90,.36+.03*b]},d:[.16,-.62-.02*b,.77]})},
  /* 備戰：劍舉到身前，膝蓋微彎，前後輕輕晃 */
- guard(t,hd){const b=S1(t),K=wide(st('guard',t,6,.6),.03,.03);return act(K,hd,Object.assign({},N0,{dy:2.5+.9*b,hz:.02*S1(t+.25),tw:-10,L:{u:[.35,-.80,.40],f:[-.05,-.10,1],c:1},R:{u:[.42,-.82,.10],f:[-.02,-.55,.80],c:.6},d:[-.18,.72,.66]}))},
+ guard(t,hd){const b=S1(t),K=rise(wide(st('guard',t,6,.6),.03,.03));return act(K,hd,Object.assign({},N0,{dy:2.5+.9*b,hz:.02*S1(t+.25),tw:-10,L:{u:[.35,-.80,.40],f:[-.05,-.10,1],c:1},R:{u:[.42,-.82,.10],f:[-.02,-.55,.80],c:.6},d:[-.18,.72,.66]}))},
  walk(t,hd){const P=mv.fromKey(tall(PR.gait(t,0),6,.45),hd);return PR.carry(P,1,{k:.62})},
  jog(t,hd){const P=mv.fromKey(tall(PR.gait(t,PR.JG),4,.62),hd);PR.carry(P,1,{k:.6});return P},
  combo(t,hd){const P=PR.combo(t,hd),e=ss(.80,.98,t);let Q=P;Q.K=tall(P.K,3,.86,-4);if(e)Q=mix(Q,sword.idle(0,hd),e);Q.ex=t<.84?'angry':'normal';return Q},
@@ -46,9 +54,9 @@ const sword={
  down(t,hd){const P=PR.down(t,hd);P.ex=t>.05?'hurt':'normal';return P}};
 /* ==================== 霧行法師：站得直、步子小、慢慢舉手，放的那一下才快 ==================== */
 const UPD=[.03,.99,.05],SR={L:{u:[.40,-.86,.26],f:[.24,-.16,.95],c:1},R:{u:[.30,-.94,.16],f:[.00,-.80,.60],c:.25},/* 空手的手背朝外、拇指朝前，掌心對著大腿 */sn:[.93,.10,.34],d:UPD};
-const near=(K,w=.03)=>{K=K.slice();K[12]-=w*.4;K[20]+=w*.4;K[14]+=.02;K[22]-=.03;return K};
+const near=(K,w=.03)=>{K=K.slice();K[12]-=w*.4;K[20]+=w*.4;K[14]+=.02;K[22]-=.03;return knee(K)};
 const mage={
- idle(t,hd){const b=S1(t);return act(near(st('lidle',t,4,.4,-1)),hd,Object.assign({},N0,SR,{dy:.4+.5*b,tw:5,rl:.8*S1(t+.2),L:{u:[.40,-.86,.26],f:[.24,-.16+.012*b,.95],c:1},R:{u:[.30,-.94,.16],f:[.00,-.80+.02*b,.60],c:.3}}))},
+ idle(t,hd){const b=S1(t);return act(stance(st('lidle',t,4,.4,-1),[.050,-.070,14],[.115,.070,22],.85),hd,Object.assign({},N0,SR,{dy:.4+.5*b,tw:5,rl:.8*S1(t+.2),L:{u:[.40,-.86,.26],f:[.24,-.16+.012*b,.95],c:1},R:{u:[.30,-.94,.16],f:[.00,-.80+.02*b,.60],c:.3}}))},
  guard(t,hd){const b=S1(t);return act(near(st('lidle',t,4,.4,-1),-.01),hd,Object.assign({},N0,SR,{dy:2+.7*b,tw:16,L:{u:[.62,-.66,.38],f:[.26,.02,1],c:1},R:{u:[.44,-.66,.58],f:[.10,.22+.05*b,.97],c:.1},/* 備戰：掌心朝上，像托著一團光 */sn:[.25,-.93,.25],d:[.10,.92,.36]}))},
  /* 走路：手杖一步一點，杖尖著地時留在原地，身體走過去 */
  walk(t,hd){const s=S1(t+.02),K=tall(key('fwalk',t),5,.4,-1),lift=Math.max(0,S1(t+.27));return act(K,hd,Object.assign({},N0,{L:{u:[.40,-.88,.16+.12*s],f:[.22,-.22+.10*lift,.95],c:1},R:{u:[.26,-.96,-.20*s],f:[.04,-.90,.34-.20*s],c:.25},sn:[.95,.05,.30],d:[.02,1,.02+.24*s]}))},
@@ -68,5 +76,5 @@ const mage={
  down(t,hd){const P=PR.down(t,hd);P.ex=t>.05?'hurt':'normal';return P}};
 sword.T={idle:3.6,guard:1.9,walk:PR.gaitT(0),jog:PR.gaitT(PR.JG),combo:2.65*.92,spin:1.15,wave:1.0,leap:1.35,roll:1.0,hit:.42,down:1.6};sword.at={combo:[.17,.36,.62],spin:[.36,.47,.58,.69],wave:[.47],leap:[.545]};
 mage.T={idle:4.6,guard:2.6,walk:1.24,jog:PR.gaitT(.32),atk:.62,fire:1.15,frost:1.2,bolt:1.25,roll:.55,hit:.46,down:1.8};mage.at={atk:[.46],fire:[.57],frost:[.49],bolt:[.54]};
-A.moves.job={sword,mage,mix,tall,hold,act,keys};
+A.moves.job={sword,mage,mix,tall,hold,act,keys,knee,stance,rise};
 })();
