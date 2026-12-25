@@ -1,7 +1,7 @@
 const C='puzzlebox-v127';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"b67d4c6c959b",
+/*FILES*/const FILES={"index.html":"13116daf7ae8",
  "net.js":"7835b76a26e1",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
@@ -108,7 +108,7 @@ const C='puzzlebox-v127';
  "app/28za9-costume-dyes.js":"581e952d9de0",
  "app/28zb-costume-list.js":"ddcaec41ee0c",
  "app/28zc-fx-ui.js":"04deac51e715",
- "app/29-core.js":"169e03347f9d",
+ "app/29-core.js":"320cb03a98f8",
  "app/29x-avatar-art.js":"94a7e782a9ab",
  "app/29y-avatar-hair.js":"7f003a26ff32",
  "app/29z-avatar-body.js":"cb82765bbbd0",
@@ -118,8 +118,8 @@ const C='puzzlebox-v127';
  "app/29zy2-avatar3-core.js":"ac9cde6d4f61",
  "app/29zy3-avatar3-face.js":"aaf044acf3bf",
  "app/29zy4-avatar3-hair.js":"2e65e03fb889",
- "app/29zy5-avatar3-body.js":"5daa7431b98c",
- "app/29zy5a-avatar3-grip.js":"80f033d39fda",
+ "app/29zy5-avatar3-body.js":"d9526c2280a3",
+ "app/29zy5a-avatar3-grip.js":"f1d6002c0030",
  "app/29zy5b-avatar3-motion.js":"070c0b5b42e6",
  "app/29zy5c-avatar3-moves.js":"a68023d44e52",
  "app/29zy6-avatar3-acc.js":"d1bd962b1635",
@@ -130,7 +130,7 @@ const C='puzzlebox-v127';
  "app/29zy9b-avatar3-costumes.js":"2173a70911da",
  "app/29zy9c-avatar3-tailor.js":"403134552ff2",
  "app/29zy9d-avatar3-traveler.js":"6a5930e44a72",
- "app/29zy9e-avatar3-chibi.js":"5aa08edcc514",
+ "app/29zy9e-avatar3-chibi.js":"fad79f6d6191",
  "app/29zz-avatar-engine.js":"582dd916d2e3",
  "app/29zza-costume-ui.js":"298a7462af59",
  "app/29zzz-clean-ui.js":"3b195962fe2f",
