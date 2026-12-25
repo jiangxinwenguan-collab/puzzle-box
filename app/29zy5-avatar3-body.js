@@ -86,7 +86,7 @@ function skel(g,SH,P,floor){const R=rest(g,SH),J=R.J,Jw=R.Jw,AG=SH.arm,LG=SH.leg
   /* 頭的寬度收窄（原本的模型正面看起來扁）：只壓左右，臉、頭髮、帽子、耳環、捏臉圓點都跟著走 */
   for(const b of[HM,BI.head])for(let k=0;k<3;k++)O[b*12+k*4]*=HEADW*(SH.hw||1);
   /* 可愛版：頭往後、往下收一點，貼著領口，脖子幾乎看不到 */
-  if(SH.cb)for(const b of[HM,BI.head]){const i=b*12,z=nz([O[i+2],O[i+6],O[i+10]]),y=nz([O[i+1],O[i+5],O[i+9]]);for(let k=0;k<3;k++)O[i+k*4+3]-=z[k]*.024+y[k]*.014}
+  if(SH.cb===1)for(const b of[HM,BI.head]){const i=b*12,z=nz([O[i+2],O[i+6],O[i+10]]),y=nz([O[i+1],O[i+5],O[i+9]]);for(let k=0;k<3;k++)O[i+k*4+3]-=z[k]*.024+y[k]*.014}
   return{B:O,K,pt:(b,p)=>V.mul(pt(b,(WB.test(b)&&Jw[b]&&p===J[b]?Jw[b]:p)),K),G,lift:G.lift,head:p=>[0,1,2].map(k=>{const i=HM*12+k*4;return O[i]*p[0]+O[i+1]*p[1]+O[i+2]*p[2]+O[i+3]})}}
 /* ---------- 模型快取 ---------- */
 const GC=new Map();A.reset.push(()=>{GC.clear();FC.clear();HC.clear()});
@@ -144,7 +144,7 @@ function accOf(a,T,g,F,sk,top){const C=T.CLO,R=[],put=(k,fn)=>{let v=hit(AC,k);i
   if(a.hd)put('h'+a.hd,()=>A_.hand(a.hd));return R}
 /* ---------- 組一個人 ---------- */
 const v4=(h,k=1)=>[...hex(h).map(v=>Math.min(1,v*k)),1],lumOf=h=>{const c=hex(h);return c[0]*.3+c[1]*.59+c[2]*.11},cols=L=>new Float32Array(L.flat());
-function person(a,pose,ph,T){if(a.cs&&A.costume){const r=A.costume.person(a,pose,ph,T);if(r)return r}if(a.tp===35||a.tp===36)a=Object.assign({},a,{bt:4,bc1:a.tc1,bc2:a.tc1,bp:a.pt});const g=a.gd?'f':'m',P=poseOf(pose,ph,a.hd),X={e:P.e,b:P.b,m:P.m},parts=[],wear=[],c1=T.CLO[a.tc1],c2=T.CLO[a.tc2],b1=T.CLO[a.bc1],b2=T.CLO[a.bc2],s1=T.CLO[a.sc1],s2=T.CLO[a.sc2];
+function person(a,pose,ph,T){if(a.ch&&A.chibi)return A.chibi.person(a,pose,ph,T);if(a.cs&&A.costume){const r=A.costume.person(a,pose,ph,T);if(r)return r}if(a.tp===35||a.tp===36)a=Object.assign({},a,{bt:4,bc1:a.tc1,bc2:a.tc1,bp:a.pt});const g=a.gd?'f':'m',P=poseOf(pose,ph,a.hd),X={e:P.e,b:P.b,m:P.m},parts=[],wear=[],c1=T.CLO[a.tc1],c2=T.CLO[a.tc2],b1=T.CLO[a.bc1],b2=T.CLO[a.bc2],s1=T.CLO[a.sc1],s2=T.CLO[a.sc2];
   const b0=BT[a.bt]||BT[0],t0=TP[a.tp]||TP[0],skirt=/flar|penc|halt/.test(b0.g),t1=skirt&&(!ONE[t0.g]||t0.top)&&t0.g!=='crop'?Object.assign({y:b0.g==='flar'?.075:.06},t0):t0,sh=SH[a.sh]||'',one=ONE[t1.g]&&!t1.top,tn='t_'+t1.g,bn=b0.g==='halt'?'t_halt':'b_'+b0.g,W=v4('#ffffff');
   const CL=A.cloth,ft=CL.FT[a.tp],fb=CL.FB[a.bt],J=H.j[g];
   const t=ft?Object.assign({},t1,{fat:ft,fk:'T'+a.tp}):t1,b=fb?Object.assign({},b0,{fat:fb,fk:'B'+a.bt,leg:/slac|jean|legg|shor/.test(b0.g)}):b0;
