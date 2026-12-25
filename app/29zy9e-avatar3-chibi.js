@@ -70,14 +70,15 @@ function faceTex(T,X,cf){const c=document.createElement('canvas');c.width=FW;c.h
 /* ---------- 建模型（休息姿勢的骨架座標） ---------- */
 const CACHE=new Map();A.reset.push(()=>CACHE.clear());
 /* 各項可以各自選：chs 髮型、chc 髮色、cey 眼睛、cof 服裝、cbd 體型和臉型、csk 膚色、ex 表情；沒給就用 cv 那一組的 */
-const pick=a=>{const cv=VAR[a.cv]?a.cv:1,ok=v=>VAR[v]?v:cv;return{cv,hs:ok(a.chs),of:ok(a.cof),bd:ok(a.cbd),ey:ok(a.cey)}};
+/* VAR 的項目可以寫 hs:n＝髮型沿用第 n 套（二轉沿用一轉的頭髮） */
+const pick=a=>{const cv=VAR[a.cv]?a.cv:1,ok=v=>VAR[v]?v:cv,h=ok(a.chs);return{cv,hs:VAR[h].hs||h,of:ok(a.cof),bd:ok(a.cbd),ey:ok(a.cey)}};
 function build(a,T,X){const K=pick(a),cv=K.cv,hs=K.hs,of=K.of,cf=Object.assign({},VAR[K.bd],{eye:VAR[K.ey].eye,sk:a.csk||VAR[K.bd].sk}),key=[cv,hs,of,K.bd,K.ey,a.wp||'',a.chc||'',a.csk||'',a.nc?1:0,a.gr||'',a.hd?1:0,T.hc,X.blink?1:0,X.open?1:0,X.ex||''].join();let M=CACHE.get(key);if(M)return M;const J=window.AVD3.H.j.m,B=A.body.BI;TW=cf.tw;TS=cf.ts;LL=cf.ll;AL=cf.al;
   const mixh=(h,g,k)=>{const a=hex(h),b=hex(g);return'#'+a.map((v,i)=>Math.round(255*(v*(1-k)+b[i]*k)).toString(16).padStart(2,'0')).join('')};
   const SK=cf.sk,HC=mixh(a.chc||(a.cv?null:T.hc)||VAR[hs].hc,'#c9b3a0',.25),HC2=sd(HC,.16),HC3=sd(HC,-.14),GO='#e8c060',LE='#a8683e';
   const fab=(h,f=38,g=[-.8,.6],k=.20)=>{const c=hex(h);return(x,y,z)=>{const w=0,m=(1-.14*(1-ss(g[0],g[1],y)))*(1-.17*Math.exp(-Math.pow((y-.585)/.05,2)))*(1-.11*Math.exp(-Math.pow((y-.066)/.03,2)));return c.map((v,i)=>Math.round(255*Math.min(1,v*m*(i===2?1+.05*w:1))))}};
   const cloth=new Pack(),skin=new Pack(),hair=new Pack(),gear=new Pack(),/* 會飄的：圍巾尾巴、馬尾 */flow=new Pack(),pony=new Pack();
   /* 金屬（扣子、金邊、肩甲、扳手）另外一塊，才打得出亮點 */
-  {const cadd=cloth.add.bind(cloth),MET=new Set([GO,'#b9c2d0','#9aa2ae','#c8d0dc','#c9a050']);cloth.add=(s,col,bone)=>{if(typeof col==='string'&&MET.has(col))gear.add(s,col,bone);else cadd(s,col,bone);return cloth}}
+  {const cadd=cloth.add.bind(cloth),MET=new Set([GO,'#b9c2d0','#9aa2ae','#c8d0dc','#c9a050','#dfe6f0']);cloth.add=(s,col,bone)=>{if(typeof col==='string'&&MET.has(col))gear.add(s,col,bone);else cadd(s,col,bone);return cloth}}
   /* --- 頭：圓的頭蓋加往前下的臉頰和下巴 --- */
   const C=[0,J.head[1]+.152,J.head[2]-.036],R1=cf.R1,C2=cf.C2,R2=cf.R2;
   const rad=d=>{const t1=1/Math.hypot(d[0]/R1[0],d[1]/R1[1],d[2]/R1[2]);let a=0,b=0,c=-1;for(let q=0;q<3;q++){a+=d[q]*d[q]/R2[q]/R2[q];b+=-2*C2[q]*d[q]/R2[q]/R2[q];c+=C2[q]*C2[q]/R2[q]/R2[q]}const t2=(-b+Math.sqrt(Math.max(0,b*b-4*a*c)))/(2*a);return Math.pow(Math.pow(t1,9)+Math.pow(t2,9),1/9)};
