@@ -34,6 +34,8 @@ function poseOf_(pose,ph){const P={l:IDLE,r:IDLE,L:[0,0,0],R:[0,0,0],dy:0,ln:0,t
   if(pose==='atk'){P.r=[86,88,0,.75,.75,1];P.l=[28,-125,8,.1,.75,1];P.ln=5;P.L=[6,0,0];P.R=[5,0,0];P.b=4;P.ak=1}
   /* 拿弓：前手往前伸握弓，拉弓時後手拉到胸前 */
   if(pose==='bow'||pose==='bow2'){P.r=[58,64,0,.25,.25,1];if(pose==='bow2'){P.l=[34,-100,9,.15,.6,1];P.ln=-2;P.b=4}P.L=[6,0,0];P.R=[5,0,0]}
+  /* 投擲蓄力（矛、飛斧）：後手舉到耳後，前手指向目標，身體往後仰 */
+  if(pose==='throw'){P.l=[104,200,0,-.25,-.1,1];P.r=[70,82,0,.45,.45,.2];P.ln=-6;P.L=[7,0,0];P.R=[6,0,0];P.b=4}
   if(pose==='guard'){P.l=[22,-140,10,.6,.7,1];P.r=[22,-140,10,.6,.7,1];P.dy=4;P.L=[5,0,1];P.R=[5,0,1];P.b=4}
   if(pose==='hurt'){P.l=[48,70];P.r=[48,70];P.ln=-7;P.L=[4,0,1];P.R=[4,0,1];P.dy=4;P.e=21;P.m=15;P.b=5}
   return P}
@@ -181,7 +183,10 @@ const PRE=[['熱血少年',0,[8,22,13,12,18,19,16,28,14,1],[9,9,0],[1,17],[0,5]]
 ].map(([n,gd,f,t,b,s])=>({n,a:{gd,fs:f[0],ey:f[1],br:f[2],ns:f[3],mo:f[4],hf:f[5],hb:f[6],hc:f[7],ec:f[8],sk:f[9],bc:-1,hs:0,mk:0,bl:f[0]===12?2:1,fh:0,lp:0,ea:0,tp:t[0],tc1:t[1],tc2:t[2],pt:0,bt:b[0],bc1:b[1],bp:0,sh:s[0],sc1:s[1]}}));
 A.body={garment,skinMesh,armpit,faceOf,hairOf,accOf,surf,skel,poseOf,canon,cols,v4,legShell,BI,HM,SH};
 A.camOf=camOf;A.joints=g=>H.j[g];
-window.AV3={fit:(...q)=>A.boot()?fitCyc(...q):1,PRE,ok:()=>A.boot(),render,view:VIEW,sprite:(a,pose,ph,ang,flash,T,fit)=>render(a,T,{pose,ph,ang,flash,fit})};
+/* 遊戲要知道頭和手實際畫在哪裡（打中判定、把武器放到手上）：回傳 384x512 畫布上相對腳底中心的座標；front＝面向那一側的手，back＝另一手 */
+const MKS=new Map();function marks(a,T,pose){const k=JSON.stringify(a)+pose;let v=MKS.get(k);if(v)return v;const f=fitCyc(a,T,pose,'full'),V_=VIEW.full,pm=256/(V_.hh*f),S=person(a,pose,0,T).sk,J=H.j[a.gd?'f':'m'],px=p=>[p[0]*pm,256-(p[1]-V_.y*f)*pm-480],h0=S.head([0,1.435,0]),h1=S.head([0,1.55,0]);
+  v={head:px(h0),r:Math.hypot(h1[0]-h0[0],h1[1]-h0[1],h1[2]-h0[2])*pm,front:px(S.pt('f1L',J.f1L)),back:px(S.pt('f1R',J.f1R))};if(MKS.size>60)MKS.clear();if(!a.cs||A.costume&&A.costume.has(a.cs))MKS.set(k,v);return v}
+window.AV3={marks:(...q)=>A.boot()?marks(...q):null,fit:(...q)=>A.boot()?fitCyc(...q):1,PRE,ok:()=>A.boot(),render,view:VIEW,sprite:(a,pose,ph,ang,flash,T,fit)=>render(a,T,{pose,ph,ang,flash,fit})};
 /* 嘴巴裡面的小貼圖先解開（沒解開前用單色） */
 try{const im=new Image();im.onload=()=>{FC.clear()};im.src='data:image/png;base64,'+H.tx.mo;A.mouthImg=im}catch(e){}
 })();

@@ -198,6 +198,19 @@ function gearSprite(T,col,kind){return spr('gear76|'+T+col+kind,68,68,(x)=>{
 function gearAt(c,x,y,T,col,kind,a,s){const b=gearSprite(T,col,kind);c.save();c.translate(x,y);c.rotate(a);c.drawImage(b,-34*s,-34*s,68*s,68*s);c.restore()}
 
 /* 7 射箭對決 */
+/* 通緝榜十二人的長相：跟玩家同一套立體人偶（順序同 26zf 的 BT） */
+const AFOE=[{fs:2,ey:3,sk:2,hf:6,hb:0,hc:2,tp:0,tc1:13,tc2:11,bt:1,bc1:18,sh:0,sc1:14},
+{fs:3,ey:5,sk:3,hf:3,hb:0,hc:0,gl:12,tp:3,tc1:5,tc2:4,bt:0,bc1:4,sh:2,sc1:4},
+{gd:1,fs:1,ey:7,sk:1,hf:4,hb:7,hc:4,tp:2,tc1:15,tc2:0,bt:13,bc1:17,sh:0,sc1:0},
+{fs:5,ey:9,sk:1,hf:9,hb:0,hc:1,ht:3,htc:4,tp:8,tc1:4,tc2:3,bt:0,bc1:4,sh:2,sc1:4},
+{fs:6,ey:4,sk:4,hf:1,hb:0,hc:0,fh:5,tp:9,tc1:14,tc2:10,bt:4,bc1:3,sh:2,sc1:3},
+{gd:1,fs:4,ey:6,sk:2,hf:8,hb:8,hc:5,ht:1,htc:5,tp:11,tc1:9,tc2:11,bt:13,bc1:4,sh:2,sc1:5},
+{fs:7,ey:10,sk:0,hf:10,hb:0,hc:1,gl:5,tp:8,tc1:2,tc2:4,bt:0,bc1:3,sh:2,sc1:2},
+{gd:1,fs:2,ey:8,sk:1,hf:13,hb:4,hc:3,tp:3,tc1:12,tc2:14,bt:1,bc1:14,sh:2,sc1:14},
+{fs:8,ey:12,sk:5,hf:12,hb:1,hc:6,fh:2,tp:9,tc1:10,tc2:5,bt:1,bc1:4,sh:2,sc1:4},
+{gd:1,fs:3,ey:11,sk:0,hf:25,hb:4,hc:0,tp:8,tc1:18,tc2:19,bt:0,bc1:18,sh:2,sc1:4},
+{fs:9,ey:14,sk:3,hf:11,hb:0,hc:2,fh:4,ht:12,tp:9,tc1:17,tc2:1,bt:0,bc1:18,sh:2,sc1:2},
+{gd:1,fs:5,ey:13,sk:1,hf:5,hb:5,hc:2,tp:11,tc1:19,tc2:8,bt:1,bc1:19,sh:2,sc1:19}].map(a=>({av:Object.assign({gd:0,nk:0,er:0,bk:0,hd:0},a)}));
 const archery={id:'archery',cat:'act',name:'射箭對決',color:'#8ac926',desc:'開打前挑武器（弓：射得遠、矛：傷害高但飛不遠、飛斧：旋轉著飛，容易打中）和一件防具（頭盔：擋一次爆頭；盔甲：多 1 格血）。輪流出手，往後拉瞄準、放開射出，射中頭部傷害加倍，先把對手血量打光就贏。注意風向和中間的木牆。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><path d="M18 20Q34 38 18 56" fill="none" stroke="#8ac926" stroke-width="4"/><path d="M18 38H58" stroke="#dfeaf7" stroke-width="3"/><path d="M58 38L50 33V43Z" fill="#dfeaf7"/>',
   start(n,el,ui){const XA={},fc=FREE.run('archery');if(fc)n=fc.v;const nE=fc?fc.nE:AE(n);
@@ -213,30 +226,38 @@ const archery={id:'archery',cat:'act',name:'射箭對決',color:'#8ac926',desc:'
     let hs=0,shk=0,flw=null,flT=0,vig=0;const rec={me:0,foe:0},stk=[],trail=[];
     /* v21 企劃①：元素箭矢輪換（第 2 章起）：輪到你時隨機拿到火焰箭或磁力箭 */
     let spl=false;const deal=()=>{if(n<10||fire||magA||spl)return;const k=Math.random()/(1+(fc?fc.el*.2:0));if(k<.17){spl=true;PX.txt(200,560,'拿到分裂箭！一次射三支','#b6ff9a',18)}else if(k<.34){fire=true;PX.txt(200,560,'拿到火焰箭！傷害 +2','#ffb347',18)}else if(k<.5){magA=true;PX.txt(200,560,'拿到磁力箭！會自動吸向頭部','#9be7ff',18)}};
-    const hitT=(t,s)=>{const tl=s.tol||9;return hyp(s.x-t.x,s.y-(t.y-34))<tl+2?2:(Math.abs(s.x-t.x)<tl&&s.y>t.y-24&&s.y<t.y+20)?1:0};
+    /* 人物畫多高、腳踩在哪：跟 draw 一致（精緻畫面 72、腳在 y+13；簡易畫面 60、腳在 y+21） */
+    const thr={me:0,foe:0},size=()=>GX10.on()?[100,13]:[84,21],LY=40,FL=AFOE[(fc?fc.i|0:n)%12];let last=null;
+    const poseFor=(sd,pull)=>{const q=sd==='me'?P:Q;if(q.w==='弓')return pull>0?'bow2':sd==='me'?'bow':'idle';if(thr[sd]>0)return'atk';return pull>0?'throw':'idle'};
+    /* 身上各點的實際位置：head 頭中心、r 頭半徑、w 身體半寬、hand 拿武器的手 */
+    const body=(t,pose)=>{const me=t===P,f=me?1:-1,[h,ft]=size(),k=h/100,x=t.x,y=t.y+ft,v=AVAT(pose,h,me?null:FL.av);
+      if(v){const q=pose==='throw'?v.back:v.front;return{x:x+f*v.head[0],y:y+v.head[1],r:v.r*1.15+1,w:12*k,hand:[x+f*q[0],y+q[1]]}}
+      return{x,y:y-84*k,r:11,w:12*k,hand:[x+f*22*k,y-52*k]}};
+    const hitT=(t,s)=>{const ex=(s.tol||9)-9,H=body(t,poseFor(t===P?'me':'foe',0)),a=Math.atan2(s.vy,s.vx),px=s.x+Math.cos(a)*4,py=s.y+Math.sin(a)*4,foot=t.y+size()[1];
+      return hyp(px-H.x,py-H.y)<H.r+ex*.35?2:(Math.abs(px-t.x)<H.w+ex*.6&&py>H.y+H.r-3&&py<foot)?1:0};
     const A=arena(el,{
       up(x,y,dx,dy){
         if(turn==='pick'){['弓','矛','斧'].forEach((k,i)=>{if(inR(x,y,[30+i*120,200,100,120])){pw=k;beep(500,0.04)}});['頭盔','盔甲'].forEach((k,i)=>{if(inR(x,y,[70+i*140,380,120,90])){pg=k;beep(500,0.04)}});
           if(inR(x,y,[120,520,160,52])){P.w=pw;if(pg==='盔甲'){P.hp=pmax=4+up}else P.helm=1;turn='me';beep(880,0.1)}return}
-        if(turn!=='me'||ar)return;const d=hyp(dx,dy);if(d<15)return;const W=WP[P.w],p=Math.min(d,160)/160*W.sp;ar={x:P.x,y:P.y-20,vx:-dx/d*p,vy:-dy/d*p,who:'me',fire,mag:magA,spl,g:W.g,tol:W.tol,w:P.w};fire=false;magA=false;spl=false;beep(400,0.08)},
+        if(turn!=='me'||ar)return;const d=hyp(dx,dy);if(d<15)return;const W=WP[P.w],p=Math.min(d,160)/160*W.sp;last={dx,dy,sx:A.ptr.sx,sy:A.ptr.sy};ar={x:P.x,y:P.y-LY,vx:-dx/d*p,vy:-dy/d*p,who:'me',fire,mag:magA,spl,g:W.g,tol:W.tol,w:P.w};if(P.w!=='弓')thr.me=.35;fire=false;magA=false;spl=false;beep(400,0.08)},
       update(dt){
-        shk=Math.max(0,shk-dt*2.2);flT=Math.max(0,flT-dt);vig=Math.max(0,vig-dt*2.5);rec.me*=Math.pow(.002,dt);rec.foe*=Math.pow(.002,dt);for(let i=trail.length-1;i>=0;i--)if((trail[i].l-=dt)<=0)trail.splice(i,1);
+        shk=Math.max(0,shk-dt*2.2);flT=Math.max(0,flT-dt);vig=Math.max(0,vig-dt*2.5);thr.me=Math.max(0,thr.me-dt);thr.foe=Math.max(0,thr.foe-dt);rec.me*=Math.pow(.002,dt);rec.foe*=Math.pow(.002,dt);for(let i=trail.length-1;i>=0;i--)if((trail[i].l-=dt)<=0)trail.splice(i,1);
         if(hs>0){hs-=dt;return}
         if(apple&&n>=20){apple.x+=Math.sin(A.t*1.3)*40*dt;apple.y+=Math.cos(A.t*1.1)*30*dt}
-        if(ar){for(let k=0;k<4;k++){sim(ar,dt/4);if(ar.mag){const t=ar.who==='me'?Q:P,hx=t.x-ar.x,hy=t.y-34-ar.y,hd=hyp(hx,hy);if(hd<90&&hd>1){ar.x+=hx/hd*120*dt/4;ar.y+=hy/hd*120*dt/4}}if(WALL&&WALL.hp>0&&Math.abs(ar.x-WALL.x)<10&&ar.y>WALL.y-50&&ar.y<WALL.y+60){WALL.hp--;PX.burst(ar.x,ar.y,'#c9a26a',14,160,3);msg=WALL.hp>0?'射到木牆了':'木牆碎了！';beep(260,0.1,'square',0.05);ar=null;break}
+        if(ar){for(let k=0;k<4;k++){sim(ar,dt/4);if(ar.mag){const t=ar.who==='me'?Q:P,H=body(t,'idle'),hx=H.x-ar.x,hy=H.y-ar.y,hd=hyp(hx,hy);if(hd<90&&hd>1){ar.x+=hx/hd*120*dt/4;ar.y+=hy/hd*120*dt/4}}if(WALL&&WALL.hp>0&&Math.abs(ar.x-WALL.x)<10&&ar.y>WALL.y-50&&ar.y<WALL.y+60){WALL.hp--;PX.burst(ar.x,ar.y,'#c9a26a',14,160,3);msg=WALL.hp>0?'射到木牆了':'木牆碎了！';beep(260,0.1,'square',0.05);ar=null;break}
             const t=ar.who==='me'?Q:P,h0=hitT(t,ar)||(ar.spl?hitT(t,{...ar,y:ar.y-18})||hitT(t,{...ar,y:ar.y+18}):0),Wd=WP[ar.w||'弓'];let h=h0?(h0===2?Wd.h:Wd.b):0;if(h&&ar.fire)h+=2;
             if(h0===2&&t.helm>0){t.helm--;h=Math.max(1,h-1);PX.txt(t.x,t.y-80,'頭盔擋下爆頭！','#c9d2de',16)}
             if(apple&&ar.who==='me'&&hyp(ar.x-apple.x,ar.y-apple.y)<16){PX.burst(apple.x,apple.y,'#ff6f61',18,180,3);PX.txt(apple.x,apple.y-26,'射中蘋果！回 1 血','#8ac926',18);P.hp=Math.min(fc?pmax:3,P.hp+1);apple=null;JOY.bonus('射中蘋果');beep(1046,0.15,'sine',0.06)}
-            if(h){t.hp-=h;if(h0===2&&ar.who==='me')heads++;{const hd=h0===2,sd=ar.who==='me'?'foe':'me',dir=ar.vx>0?1:-1,big=hd||ar.fire;hs=hd?.14:.07;shk=Math.max(shk,hd?1:.55);flw=sd;flT=.18;vig=hd?1:.4;rec[sd]=dir*(hd?18:10);const cy=hd?t.y-34:t.y-6;PX.ring(t.x,cy,hd?'#ffd166':'#ffffff',hd?60:38);if(hd)PX.ring(t.x,cy,'#ff6f61',34);PX.burst(t.x,cy,'#ffffff',hd?16:8,hd?300:220,3);PX.burst(t.x,cy,hd?'#ffd166':'#ff9a8a',hd?22:12,hd?260:180,4);stk.push({who:sd,dx:ar.x-t.x,dy:ar.y-t.y,a:Math.atan2(ar.vy,ar.vx),w:ar.w});if(stk.length>8)stk.shift();try{if(navigator.vibrate)navigator.vibrate(hd?[25,30,40]:18)}catch(e){}beep(hd?180:140,0.12,'square',0.07);if(hd){setTimeout(()=>beep(1200,0.1,'square',0.05),70);if(typeof JOY!=='undefined'&&JOY.pop&&ar.who==='me')PX.txt(200,200,'爆頭！','#ffd166',34)}}if(ar.fire)PX.burst(ar.x,ar.y,'#ffb347',26,220,4);PX.burst(ar.x,ar.y,'#ff6f61',12,160,3);PX.txt(t.x,t.y-62,h0===2?`爆頭！-${h}`:`-${h}`,'#ffd166',h0===2?24:18);msg=h0===2?'爆頭！':ar.fire?'火焰箭命中！':'命中';beep(h0===2?900:700,0.12);ar=null;break}
+            if(h){t.hp-=h;if(h0===2&&ar.who==='me')heads++;{const hd=h0===2,sd=ar.who==='me'?'foe':'me',dir=ar.vx>0?1:-1,big=hd||ar.fire;hs=hd?.14:.07;shk=Math.max(shk,hd?1:.55);flw=sd;flT=.18;vig=hd?1:.4;rec[sd]=dir*(hd?18:10);const cy=hd?body(t,'idle').y:t.y-6;PX.ring(t.x,cy,hd?'#ffd166':'#ffffff',hd?60:38);if(hd)PX.ring(t.x,cy,'#ff6f61',34);PX.burst(t.x,cy,'#ffffff',hd?16:8,hd?300:220,3);PX.burst(t.x,cy,hd?'#ffd166':'#ff9a8a',hd?22:12,hd?260:180,4);stk.push({who:sd,dx:ar.x-t.x,dy:ar.y-t.y,a:Math.atan2(ar.vy,ar.vx),w:ar.w});if(stk.length>8)stk.shift();try{if(navigator.vibrate)navigator.vibrate(hd?[25,30,40]:18)}catch(e){}beep(hd?180:140,0.12,'square',0.07);if(hd){setTimeout(()=>beep(1200,0.1,'square',0.05),70);if(typeof JOY!=='undefined'&&JOY.pop&&ar.who==='me')PX.txt(200,200,'爆頭！','#ffd166',34)}}if(ar.fire)PX.burst(ar.x,ar.y,'#ffb347',26,220,4);PX.burst(ar.x,ar.y,'#ff6f61',12,160,3);PX.txt(t.x,t.y-62,h0===2?`爆頭！-${h}`:`-${h}`,'#ffd166',h0===2?24:18);msg=h0===2?'爆頭！':ar.fire?'火焰箭命中！':'命中';beep(h0===2?900:700,0.12);ar=null;break}
             if(ar.y>600||ar.x<-50||ar.x>450){msg='沒射中';if(ar.y>=560)PX.burst(Math.max(10,Math.min(390,ar.x)),600,'#b59a7a',8,120,3);ar=null;break}}
           if(!ar){if(fc)fc.sc=[Math.max(0,Q.hp),heads,P.hp];if(Q.hp<=0)return A.end(ui,true,lvStars(P.hp,pmax,2),`你還剩 ${P.hp} 格血`);if(P.hp<=0)return A.end(ui,false,0,'多算一下風和高度','你被擊倒了');
             turn=turn==='me'?'foe':'me';wait=0.8}}
         else if(turn==='foe'&&(wait-=dt)<=0){const T=(Q.w==='矛'?1.1:0.9)+Math.random()*0.4,err=Math.max(0.03,0.2-nE*0.003),G2=WP[Q.w].g;
-          const dx=P.x-Q.x,dy=(P.y-20)-(Q.y-20);let vx=dx/T-wind*T/2,vy=(dy-0.5*G2*T*T)/T;vx*=1+(Math.random()-0.5)*err*2;vy*=1+(Math.random()-0.5)*err*2;
-          if(WALL&&WALL.hp>0&&Math.random()<.5)vy-=120;ar={x:Q.x,y:Q.y-20,vx,vy,who:'foe',g:G2,tol:WP[Q.w].tol,w:Q.w};turn='wait'}
+          const dx=P.x-Q.x,dy=(P.y-25)-(Q.y-LY);let vx=dx/T-wind*T/2,vy=(dy-0.5*G2*T*T)/T;vx*=1+(Math.random()-0.5)*err*2;vy*=1+(Math.random()-0.5)*err*2;
+          if(WALL&&WALL.hp>0&&Math.random()<.5)vy-=120;ar={x:Q.x,y:Q.y-LY,vx,vy,who:'foe',g:G2,tol:WP[Q.w].tol,w:Q.w};if(Q.w!=='弓')thr.foe=.35;turn='wait'}
         if(turn==='wait'&&!ar){turn='me';deal()}
       },
-      draw(c){if(GX10.on()){let pa=-.35,pp=0;if(turn==='me'&&!ar&&A.ptr.down){const dx=A.ptr.x-A.ptr.sx,dy=A.ptr.y-A.ptr.sy;if(hyp(dx,dy)>10){pa=Math.atan2(-dy,-dx);pp=Math.min(hyp(dx,dy),160)/160*10}}GX10.archery(c,A,{x:XA,P,Q,WALL,apple,ar,turn,wind,WP,sim,pa,pp,shk,vig,rec,flw,flT,stk,pmax,qmax,qmax0,msg,fire,magA,spl,pw,pg,fig:(x,y,h,me,pull,fl)=>FIG(c,x,y,h,me?'ME':LK.archerR,{pose:me&&P.w==='弓'?(pull>0?'bow2':'bow'):pull>0?'cast':'idle',face:me?1:-1,flash:!!fl,hold:0})});return}
+      draw(c){if(GX10.on()){let pa=-.35,pp=0;if(turn==='me'&&!ar&&A.ptr.down){const dx=A.ptr.x-A.ptr.sx,dy=A.ptr.y-A.ptr.sy;if(hyp(dx,dy)>10){pa=Math.atan2(-dy,-dx);pp=Math.min(hyp(dx,dy),160)/160*10}}GX10.archery(c,A,{x:XA,P,Q,WALL,apple,ar,turn,wind,WP,sim,pa,pp,shk,vig,rec,flw,flT,stk,pmax,qmax,qmax0,msg,fire,magA,spl,pw,pg,poseFor,body,last,LY,H:size()[0],fig:(x,y,h,me,pose,fl)=>FIG(c,x,y,h,me?'ME':FL,{pose,face:me?1:-1,flash:!!fl,hold:0,raw:!me})});return}
         c.save();if(shk>0)c.translate((Math.random()-.5)*14*shk,(Math.random()-.5)*14*shk);
         scene(c,'archery');
         const cliff=(x,top)=>{const ck='clf'+Math.round(top);const im=spr(ck,100,700-top,(q)=>{const X=50,T=0,r=srnd(Math.round(top)+7);
@@ -251,8 +272,10 @@ const archery={id:'archery',cat:'act',name:'射箭對決',color:'#8ac926',desc:'
           c.drawImage(im,x-50,top,100,700-top)};
         cliff(P.x,P.y);cliff(Q.x,Q.y);
         const man=(t,col,face,ang,pull)=>{const x=t.x,y=t.y;
-          FIG(c,x,y+21,60,face>0?'ME':LK.archerR,{pose:face>0?(pull>0?'bow2':'bow'):pull>0?'cast':'idle',face,flash:col==='#ffffff',hold:0});
-          c.save();if(face>0)c.translate(x+17,y-22);else c.translate(x-5,y-14);c.rotate(ang);c.beginPath();c.arc(0,0,17,-1.25,1.25);c.lineWidth=4;c.strokeStyle='#8a5a3a';c.stroke();const sx=Math.cos(1.25)*17;D.ln(c,sx,-Math.sin(1.25)*17,-pull,0,1.2,'#fff');D.ln(c,sx,Math.sin(1.25)*17,-pull,0,1.2,'#fff');
+          const sd=face>0?'me':'foe',pose=poseFor(sd,pull),H=body(t,pose);FIG(c,x,y+21,84,face>0?'ME':FL,{pose,face,flash:col==='#ffffff',hold:0,raw:face<0});
+          if(t.helm>0){c.beginPath();c.arc(H.x,H.y-2,H.r,Math.PI,0);c.fillStyle='#aebcd8';c.fill();D.ln(c,H.x-H.r-1,H.y-2,H.x+H.r+1,H.y-2,3,'#e8b040')}
+          if(t.w!=='弓'){if(pose==='atk')return;const [hx,hy]=H.hand;if(t.w==='斧')SP.icon(c,'斧',hx,hy-6,22);else{const a=face>0?ang:Math.PI+.35;D.ln(c,hx-Math.cos(a)*18,hy-Math.sin(a)*18,hx+Math.cos(a)*22,hy+Math.sin(a)*22,3,'#c9a26a')}return}
+          c.save();c.translate(H.hand[0]-Math.cos(ang)*17,H.hand[1]-Math.sin(ang)*17);c.rotate(ang);c.beginPath();c.arc(0,0,17,-1.25,1.25);c.lineWidth=4;c.strokeStyle='#8a5a3a';c.stroke();const sx=Math.cos(1.25)*17;D.ln(c,sx,-Math.sin(1.25)*17,-pull,0,1.2,'#fff');D.ln(c,sx,Math.sin(1.25)*17,-pull,0,1.2,'#fff');
           if(pull>0){D.ln(c,-pull,0,20,0,2,'#c9a26a');SP.poly(c,[[24,0],[18,-3],[18,3]],'#e8f1ff')}c.restore()};
         let pa=-.35,pp=0;if(turn==='me'&&!ar&&A.ptr.down){const dx=A.ptr.x-A.ptr.sx,dy=A.ptr.y-A.ptr.sy;if(hyp(dx,dy)>10){pa=Math.atan2(-dy,-dx);pp=Math.min(hyp(dx,dy),160)/160*10}}
         const mn=(t,col,f,a,p,sd)=>{c.save();c.translate(rec[sd],0);if(flw===sd&&flT>0){c.translate((Math.random()-.5)*5,0);man(t,col,f,a,p);c.globalAlpha=Math.min(1,flT*8);c.globalCompositeOperation='lighter';man(t,'#ffffff',f,a,p);}else man(t,col,f,a,p);c.restore();
@@ -265,8 +288,9 @@ const archery={id:'archery',cat:'act',name:'射箭對決',color:'#8ac926',desc:'
           D.tx(c,`對手：${Q.w==='斧'?'飛斧':Q.w}${Q.helm?'＋頭盔':''}${qmax>qmax0?'＋盔甲':''}`,200,500,14,'#ffb4a8');D.btn(c,120,520,160,52,'開打！','#8ac926');c.restore();return}
         for(let i=0;i<pmax;i++)SP.heart(c,22+i*20,24,8,i<P.hp?'#ff6f61':'#2c3f5c');for(let i=0;i<qmax;i++)SP.heart(c,378-i*20,24,8,i<Q.hp?'#ff6f61':'#2c3f5c');
         if(wind){D.rr(c,150,12,100,26,13,'#0a1222aa');D.tx(c,`風 ${wind>0?'→':'←'} ${Math.round(Math.abs(wind)/10)}`,200,25,14,'#ffd166');c.save();c.globalAlpha=.25;for(let i=0;i<5;i++){const wx=((A.t*wind*2+i*97)%440+440)%440-20;D.ln(c,wx,120+i*60,wx+30,120+i*60,2,'#fff')}c.restore()}
-        if(turn==='me'&&!ar&&A.ptr.down){const dx=A.ptr.x-A.ptr.sx,dy=A.ptr.y-A.ptr.sy,d=hyp(dx,dy);if(d>10){const p=Math.min(d,160)/160*WP[P.w].sp,s={x:P.x,y:P.y-20,vx:-dx/d*p,vy:-dy/d*p,g:WP[P.w].g};
-          for(let i=0;i<14;i++){sim(s,0.03);c.globalAlpha=1-i/16;D.ci(c,s.x,s.y,2.5,'#ffffff');c.globalAlpha=1}const pw2=Math.min(d,160)/160,deg=Math.round(Math.atan2(dy,-dx)*180/Math.PI),ox=P.x,oy=P.y-20;
+        if(turn==='me'&&!ar&&last){const d=hyp(last.dx,last.dy),p=Math.min(d,160)/160*WP[P.w].sp,s={x:P.x,y:P.y-LY,vx:-last.dx/d*p,vy:-last.dy/d*p,g:WP[P.w].g};c.globalAlpha=.4;for(let i=0;i<14;i++){sim(s,.03);D.ci(c,s.x,s.y,2.5,'#9be7ff')}c.globalAlpha=1}
+        if(turn==='me'&&!ar&&A.ptr.down){const dx=A.ptr.x-A.ptr.sx,dy=A.ptr.y-A.ptr.sy,d=hyp(dx,dy);if(d>10){const p=Math.min(d,160)/160*WP[P.w].sp,s={x:P.x,y:P.y-LY,vx:-dx/d*p,vy:-dy/d*p,g:WP[P.w].g};
+          for(let i=0;i<14;i++){sim(s,0.03);c.globalAlpha=1-i/16;D.ci(c,s.x,s.y,2.5,'#ffffff');c.globalAlpha=1}const pw2=Math.min(d,160)/160,deg=Math.round(Math.atan2(dy,-dx)*180/Math.PI),ox=P.x,oy=P.y-LY;
             c.save();c.lineCap='round';c.strokeStyle='#ffffff55';c.lineWidth=1.5;c.beginPath();c.arc(ox,oy,52,-Math.PI/2,Math.PI/2);c.stroke();
             for(let g=-90;g<=90;g+=15){const r2=g*Math.PI/180,m=g%45===0,r0=m?44:48;c.strokeStyle=g===0?'#ffd166':'#ffffffaa';c.lineWidth=m?2:1;c.beginPath();c.moveTo(ox+Math.cos(r2)*r0,oy+Math.sin(r2)*r0);c.lineTo(ox+Math.cos(r2)*56,oy+Math.sin(r2)*56);c.stroke();if(m&&g<=0)D.tx(c,String(-g),ox+Math.cos(r2)*70,oy+Math.sin(r2)*70,11,'#ffffffcc')}
             const ca=-deg*Math.PI/180;c.strokeStyle='#8ac926';c.lineWidth=3;c.beginPath();c.moveTo(ox,oy);c.lineTo(ox+Math.cos(ca)*52,oy+Math.sin(ca)*52);c.stroke();c.restore();
