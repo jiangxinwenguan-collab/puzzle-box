@@ -104,17 +104,12 @@ function registerWing(g){
   return g}
 const RANKS=['見習調律者','星軌學徒','黃銅技師','煉金工匠','星象術士','發條大師','奇工坊主'];
 const rankOf=lv=>RANKS[Math.min(RANKS.length-1,Math.floor((lv-1)/4))];
-/* 分館分類：取代原本的益智／動作頁籤（排序仍照使用者自訂） */
-CATS.length=0;CATS.push(['all','全部',g=>true],...WING_IDS.map(w=>[w,WINGS[w].short,g=>g.wing===w]));
-if(tab!=='all'&&!WINGS[tab])tab='all';
 const home0=home;
 home=function(){
   GAMES.forEach(registerWing);
   home0();
   const lv=+$('lvnum').textContent||1;$('sumdone').textContent=rankOf(lv)+'・'+$('sumdone').textContent;
   document.querySelector('.L .who h1').innerHTML='星軌奇工坊';
-  [...$('car').querySelectorAll('.tag')].forEach(t=>{if(t.textContent==='今日推薦')t.textContent='今天玩這款'});
-  if(tab==='all')[...$('cards').querySelectorAll('h3')].forEach((h,k)=>{const w=WING_IDS[k];if(!w)return;h.className='wsh';h.style.setProperty('--w1',WINGS[w].c1);h.firstChild.textContent=WINGS[w].name+' '});
 };
 /* 進入遊戲：掛上分館與章節（章節換膚） */
 const WAMB={
