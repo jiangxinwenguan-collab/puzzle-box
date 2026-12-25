@@ -13,10 +13,13 @@ const angOf=(f,p,cam)=>((Math.round(wrap(f-Math.atan2(cam[0]-p.x,cam[2]-p.z))/TA
 const jobs=(G,Z)=>{const L=[],v=Z.v;if(MJ.FIG){for(const cv of[10,11,12])L.push(['叫營地的大家起床',()=>MFG.warm(cv)]);return L}L.push(['換上旅行裝',()=>{G.me=sheet(v,AV.mine(),4)}]);for(const p of['idle','r0','r1','r2','r3','r4','r5','r6','r7','up','cross'])L.push(['換上旅行裝',()=>{for(let g=0;g<NA;g++)G.me.make(p,g)}]);return L};
 const mePose=(G,P)=>{if(P.die)return'idle';if(P.st==='skill'){return P.si===0?(P.t<.08?'up':'side'):P.si===3||P.si===5?(P.t<.22?'up':'cross'):P.si===1||P.si===4?(P.t<.18?'up':'fwd'):(P.t<.42?'up':'cross')}if(P.st==='dodge')return'r2';if(P.at){const u=P.at.t/P.at.T;return u<.30?(P.at.i===1?'cross':'up'):u<.62?(P.at.i===0?'cross':P.at.i===1?'side':'fwd'):P.at.i===1?'side':'cross'}if(P.mv>.15)return'r'+(Math.floor((P.ph%1+1)%1*8)%8);return'idle'};
 /* ---------- 鏡頭 ---------- */
-function cam(G,W){const c=G.cam,P=G.P,k=G.tlt>0?sm(0,.8,Math.min(G.tlt,4.2-G.tlt)):0,t=G.tl_,pi=lerp(c.pi,.42,k),d=lerp(c.d,30,k)*(W>760?1.08:1),yw=c.yaw+(k?k*.35*(4.2-G.tlt)*.4:0),sh=G.sh*G.sh*.28,sx=(Math.random()-.5)*sh,sy=(Math.random()-.5)*sh;const at=[lerp(c.x,k?TOW[t][0]:c.x,k*.7)+sx,c.y+1.35+sy+k*4,lerp(c.z,k?TOW[t][1]:c.z,k*.7)];
+/* 人物在畫面上要多大：看短的那一邊。直式螢幕人約佔寬度的四分之一，橫式約佔高度的五分之一
+   （量過 6 款 RPG 的畫面：俯視的 14～21%，貼背視角的 40～50%；這裡走俯視那一種）。S.zm 0 近 1 中 2 遠 */
+const zoom=(G,v)=>{const a=v.tx&&v.ty?v.tx/v.ty:.5;return(a<1?Math.min(2.1,.98/a):.93)*[.72,1,1.30][G.S.zm===undefined?1:G.S.zm]};
+function cam(G,W){const c=G.cam,P=G.P,k=G.tlt>0?sm(0,.8,Math.min(G.tlt,4.2-G.tlt)):0,t=G.tl_,pi=lerp(c.pi,.42,k),d=lerp(c.d*zoom(G,G.v3||{}),34,k),yw=c.yaw+(k?k*.35*(4.2-G.tlt)*.4:0),sh=G.sh*G.sh*.28,sx=(Math.random()-.5)*sh,sy=(Math.random()-.5)*sh;const at=[lerp(c.x,k?TOW[t][0]:c.x,k*.7)+sx,c.y+1.35+sy+k*4,lerp(c.z,k?TOW[t][1]:c.z,k*.7)];
   const f=[Math.sin(yw)*Math.cos(pi),Math.sin(pi),Math.cos(yw)*Math.cos(pi)],e=V.add(at,V.mul(f,d));for(let u=.35;u<=1;u+=.13){const x=at[0]+f[0]*d*u,z=at[2]+f[2]*d*u,need=H(x,z)+.9,y=at[1]+f[1]*d*u;if(y<need)e[1]=Math.max(e[1],e[1]+(need-y)/u)}if(!G.eye)G.eye=e;else G.eye=[e[0],lerp(G.eye[1],e[1],.18),e[2]];return{eye:G.eye,at}}
 /* ---------- 一格 ---------- */
-function scene(G,Z,W){const v=Z.v,P=G.P,S=G.S,{eye,at}=cam(G,W);let made=0;const ok=()=>made++<1;
+function scene(G,Z,W){const v=G.v3=Z.v,P=G.P,S=G.S,{eye,at}=cam(G,W);let made=0;const ok=()=>made++<1;
   for(let i=0;i<5;i++){const u=G.lit[i],e=1-Math.pow(1-u,2.4);v.L[i*4]=TOW[i][0];v.L[i*4+1]=TOW[i][1];v.L[i*4+2]=u?TR[i]*e:0;v.L[i*4+3]=u>0&&u<1?1-u:0}v.L[20]=POI.camp[0];v.L[21]=POI.camp[1]-4;v.L[22]=CR;v.L[23]=0;
   /* 地上的預警 */let n=0;const put=(x,z,k,f,a,b,p,c)=>{if(n>9)return;v.A.set([x,z,k,f],n*4);v.B.set([a,b,p,c],n*4);n++};for(const t of G.tele)put(t.x,t.z,t.k,t.f||0,t.a,t.b||0,Math.min(1,t.t/t.T),t.col||0);TOW.forEach((t,i)=>{if(!S.tow[i]&&hyp(t[0]-P.x,t[1]-P.z)<30)put(t[0],t[1],5,0,4.1,.1,(G.lp||0)/1.8,1)});if(!P.die&&n<10)put(P.x,P.z,5,0,.62,.05,0,P.buff>0?1:2);v.tn=n;
   const LM=Z.lm,t=G.t,all=[];for(const m of G.mons)if((!m.dead||m.dt<.28)&&hyp(m.x-P.x,m.z-P.z)<60)all.push(m);
