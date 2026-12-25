@@ -12,7 +12,7 @@ const traits=n=>{const L=TK.slice(),o=[];while(o.length<n)o.push(L.splice(R()*L.
 /* ---------- 詞綴 ---------- */
 const AX={atk:['攻擊','%',6,10],hp:['體力','%',8,14],crit:['爆擊率','%',3,5],cdm:['爆擊傷害','%',12,20],skd:['技能傷害','%',8,14],cdr:['技能冷卻','%',4,7],run:['移動','%',3,5],dr:['受到傷害','%',3,5],sta:['屬性累積','%',15,25],pet:['靈獸傷害','%',10,18],gold:['曦幣','%',12,20],luck:['掉寶','%',8,14]},AK=Object.keys(AX),neg={cdr:1,dr:1};
 const ax=(it,no=[])=>{const L=AK.filter(k=>!(it.x||[]).some(q=>q[0]===k)&&!no.includes(k)),k=L[R()*L.length|0],a=AX[k],big=it.r>=3&&R()<.22;return[k,Math.round((a[2]+R()*(a[3]-a[2]))*(.85+Math.min(.45,it.l*.012))*(big?1.5:1)*10)/10,big?1:0]};
-const fill=it=>{const n=[0,1,2,3,3][it.r];it.x=[];for(let i=0;i<n;i++)it.x.push(ax(it));if(it.s===0&&it.r>0&&(it.r>1||R()<.55)&&it.e===undefined)it.e=R()*4|0;return it};
+const fill=it=>{const n=[0,1,2,3,3][it.r];it.x=[];for(let i=0;i<n;i++)it.x.push(ax(it));if(it.s===0&&it.r>0&&(it.r>1||R()<.55)&&it.e===undefined)it.e=R()*4|0;return MJ.mint(it)};
 const axT=q=>`${AX[q[0]][0]} ${neg[q[0]]?'-':'+'}${q[1]}%`;
 const rrC=it=>({g:Math.round((90+it.l*22)*Math.pow(1.35,it.rr||0)),o:4+(it.rr||0)*2});
 const reroll=(it,i)=>{const c=rrC(it),s=S();if(s.gold<c.g||s.ore<c.o)return false;s.gold-=c.g;s.ore-=c.o;it.rr=(it.rr||0)+1;const o=it.x[i][0];it.x[i]=ax(it,[o]);return true};
@@ -20,7 +20,7 @@ const reroll=(it,i)=>{const c=rrC(it),s=S();if(s.gold<c.g||s.ore<c.o)return fals
 const BM=['咕嚕的露珠','苔冠枝角','朝暮的鱗','將軍的岩核','狼王霜羽'],BC=['#8ad8ff','#8fd47a','#ffc0e0','#ff9a5a','#d4ecff'];
 const SET=[{n:'晨露',e:1,d:['體力 +15%','放技能後回復 8% 體力']},{n:'苔冠',e:3,d:['屬性累積 +40%','被纏住的敵人再多受 25% 傷害']},{n:'暮潮',e:2,d:['技能冷卻快 10%','完美閃避後，一招技能馬上能用']},{n:'赤將',e:0,d:['攻擊 +12%','連打第三下會震裂地面']},{n:'霜狼',e:1,d:['爆擊率 +10%','擊倒後 3 秒跑得快、打得快']}],SP=['之劍','戰衣','長靴','徽記'];
 const cnt=i=>S().gear.filter(g=>g&&g.set===i).length,has4=i=>cnt(i)>=4,has2=i=>cnt(i)>=2;
-const piece=(i,s,l)=>{const it={s,r:4,l,v:MD.val(s,4,l,1+R()*.05),n:SET[i].n+SP[s],set:i};if(s===0)it.e=SET[i].e;fill(it);it.a=MD.AFF[R()*MD.AFF.length|0].k;return it};
+const piece=(i,s,l)=>{const it={s,r:4,l,v:MD.val(s,4,l,1+R()*.05),n:SET[i].n+SP[s],set:i};if(s===0)it.e=SET[i].e;fill(it);if(s===0&&!MJ.fit(it))MJ.rename(it,MJ.kind());it.a=MD.AFF[R()*MD.AFF.length|0].k;return it};
 const setNeed=i=>ME.gearM(i),setG=i=>400+RG[i].lv*90,canSet=i=>(S().bm[i]|0)>=4&&ME.can(setNeed(i))&&S().gold>=setG(i);
 const forgeSet=(i,s)=>{if(!canSet(i))return null;S().bm[i]-=4;setNeed(i).forEach(([k,n])=>S().mat[k]-=n);S().gold-=setG(i);S().made++;return piece(i,s,Math.max(RG[i].lv+4,S().lv+1))};
 /* 全部加起來 */const sum=()=>{const o={};for(const k of AK)o[k]=hv(k);if(has2(0))o.hp+=15;if(has2(1))o.sta+=40;if(has2(2))o.cdr+=10;if(has2(3))o.atk+=12;if(has2(4))o.crit+=10;return o};
