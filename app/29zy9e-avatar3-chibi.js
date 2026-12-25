@@ -16,7 +16,7 @@ const cap=(a,b,ra,rb,k=14)=>{const d=V.sub(b,a),L=V.len(d),P=[],R=[],n=7;for(let
 const lerp=(a,b,t)=>a+(b-a)*t;
 /* ---------- 把很多形狀收成一塊模型：每個點記顏色和跟哪根骨頭 ---------- */
 class Pack{constructor(){this.p=[];this.n=[];this.c=[];this.bi=[];this.bw=[];this.f=[];this.y0=9}
-  add(s,col,bone){const k=this.p.length/3,p=new Float32Array(s.p),f=new Uint32Array(s.f),n=A.normals(p,f),c=hex(col).map(v=>Math.round(v*255));for(let i=0;i<p.length;i+=3){this.p.push(p[i],p[i+1],p[i+2]);this.n.push(n[i],n[i+1],n[i+2]);this.c.push(c[0],c[1],c[2],255);const w=typeof bone==='function'?bone(p[i],p[i+1],p[i+2]):[[bone,1]];let s_=0;for(let j=0;j<3;j++){const q=w[j]||[0,0],v=j===2||!w[j+1]?255-s_:Math.round(q[1]*255);this.bi.push(q[0]);this.bw.push(w[j]?Math.max(0,v):0);s_+=w[j]?Math.max(0,v):0;if(!w[j+1]){for(let z=j+1;z<3;z++){this.bi.push(0);this.bw.push(0)}break}}this.y0=Math.min(this.y0,p[i+1])}for(const v of s.f)this.f.push(v+k);return this}
+  add(s,col,bone){const k=this.p.length/3,p=new Float32Array(s.p),f=new Uint32Array(s.f),n=A.normals(p,f),fn=typeof col==='function',c0=fn?null:hex(col).map(v=>Math.round(v*255));for(let i=0;i<p.length;i+=3){const c=fn?col(p[i],p[i+1],p[i+2]):c0;this.p.push(p[i],p[i+1],p[i+2]);this.n.push(n[i],n[i+1],n[i+2]);this.c.push(c[0],c[1],c[2],255);const w=typeof bone==='function'?bone(p[i],p[i+1],p[i+2]):[[bone,1]];let s_=0;for(let j=0;j<3;j++){const q=w[j]||[0,0],v=j===2||!w[j+1]?255-s_:Math.round(q[1]*255);this.bi.push(q[0]);this.bw.push(w[j]?Math.max(0,v):0);s_+=w[j]?Math.max(0,v):0;if(!w[j+1]){for(let z=j+1;z<3;z++){this.bi.push(0);this.bw.push(0)}break}}this.y0=Math.min(this.y0,p[i+1])}for(const v of s.f)this.f.push(v+k);return this}
   mesh(o){return A.mesh({p:new Float32Array(this.p),n:new Float32Array(this.n),c:new Uint8Array(this.c),bi:new Uint8Array(this.bi),bw:new Uint8Array(this.bw),f:new Uint32Array(this.f)},o||{})}}
 const sd=(h,k)=>'#'+hex(h).map(v=>Math.round(255*(k<0?v*(1+k):v+(1-v)*k)).toString(16).padStart(2,'0')).join('');
 /* ---------- 臉：直接畫在一張圖上，貼在頭的前面 ---------- */
@@ -39,16 +39,18 @@ function faceTex(T,X){const c=document.createElement('canvas');c.width=FW;c.heig
 /* ---------- 建模型（休息姿勢的骨架座標） ---------- */
 const CACHE=new Map();A.reset.push(()=>CACHE.clear());
 function build(a,T,X){const key=[a.gd,T.sk,T.hc,T.eyec,X.blink?1:0,X.open?1:0].join();let M=CACHE.get(key);if(M)return M;const J=window.AVD3.H.j.m,B=A.body.BI;
-  const SK=T.sk||'#fbd9c2',HC=(()=>{const a=hex(T.hc||'#5b78ad'),b=hex('#c9b3a0');return'#'+a.map((v,i)=>Math.round(255*(v*.68+b[i]*.32)).toString(16).padStart(2,'0')).join('')})(),HC2=sd(HC,.16),HC3=sd(HC,-.14),SHI='#f3ead6',SHI2='#d9cdb6',VE='#5f9484',VE2='#44705f',NE='#e07a5c',NE2='#c25f48',TR='#8d7f9e',TR2='#75688a',BR='#a8683e',BR2='#7a4a2c',BR3='#c98c58',GO='#e8c060';
+  const SK=T.sk||'#fbd9c2',HC=(()=>{const a=hex(T.hc||'#5b78ad'),b=hex('#c9b3a0');return'#'+a.map((v,i)=>Math.round(255*(v*.68+b[i]*.32)).toString(16).padStart(2,'0')).join('')})(),HC2=sd(HC,.16),HC3=sd(HC,-.14),SHI='#63b3a8',SHI2='#3f8a84',VE='#3b4c78',VE2='#f0e4c4',NE='#ee7a62',NE2='#cf5a48',TR='#dcc9a0',TR2='#bfa97e',BR='#5a4648',BR2='#3c2e32',BR3='#7b6264',GO='#e8c060',LE='#a8683e';
+  /* 布料的顏色：往下漸漸變深，再加幾道斜的皺褶暗紋（f 皺褶密度、g 上下漸層的範圍 [y低,y高]） */
+  const fab=(h,f=38,g=[-.8,.6],k=.20)=>{const c=hex(h);return(x,y,z)=>{const w=Math.pow(.5+.5*Math.sin(y*f+x*f*.7+z*f*.5+Math.sin(x*23+z*17)*1.3),5),m=1-k*w-.16*(1-ss(g[0],g[1],y));return c.map((v,i)=>Math.round(255*Math.min(1,v*m*(i===2?1+.05*w:1))))}};
   const cloth=new Pack(),skin=new Pack(),hair=new Pack();
   /* --- 頭：上面是圓的頭蓋，下面往前長出臉頰和下巴（側面看下巴在臉的前下方，不是往脖子縮） --- */
-  const C=[0,J.head[1]+.152,J.head[2]+.002],R1=[.137,.140,.143],C2=[0,-.072,.040],R2=[.106,.098,.100];
+  const C=[0,J.head[1]+.152,J.head[2]-.046],R1=[.137,.140,.146],C2=[0,-.078,.052],R2=[.104,.094,.096];
   const rad=d=>{const t1=1/Math.hypot(d[0]/R1[0],d[1]/R1[1],d[2]/R1[2]);let a=0,b=0,c=-1;for(let q=0;q<3;q++){a+=d[q]*d[q]/R2[q]/R2[q];b+=-2*C2[q]*d[q]/R2[q]/R2[q];c+=C2[q]*C2[q]/R2[q]/R2[q]}const t2=(-b+Math.sqrt(Math.max(0,b*b-4*a*c)))/(2*a);return Math.pow(Math.pow(t1,9)+Math.pow(t2,9),1/9)};
-  const dir=(az,el)=>[Math.sin(az*D)*Math.cos(el*D),Math.sin(el*D),Math.cos(az*D)*Math.cos(el*D)],sph=(az,el,k=1)=>{const d=dir(az,el),r=rad(d)*k;return[C[0]+d[0]*r,C[1]+d[1]*r,C[2]+d[2]*r]};
+  const dir=(az,el)=>[Math.sin(az*D)*Math.cos(el*D),Math.sin(el*D),Math.cos(az*D)*Math.cos(el*D)],TILT=13*D,ct=Math.cos(TILT),st=Math.sin(TILT),sph=(az,el,k=1)=>{const d=dir(az,el),r=rad(d)*k,y=d[1]*r,z=d[2]*r;/* 整顆頭往上抬一點：動作裡頭會微微低下，抬回來側面才不會像低頭駝背 */return[C[0]+d[0]*r,C[1]+y*ct+z*st,C[2]-y*st+z*ct]};
   skin.add(grid(48,36,(u,v)=>sph(u*360,lerp(-89.9,89.9,v)),1),SK,B.head);
-  skin.add(ell(sph(0,-33,.995),[.011,.010,.012],8),SK,B.head);for(const s of[-1,1])skin.add(ell(sph(s*88,-16,.99),[.016,.030,.024],10),SK,B.head);
+  for(const s of[-1,1])skin.add(ell(sph(s*88,-16,.99),[.016,.030,.024],10),SK,B.head);
   /* 脖子：短短一截 */
-  skin.add(cap([0,.53,J.neck[2]-.004],[0,J.head[1]+.03,J.head[2]-.006],.036/TW,.034/TW,12),SK,B.neck);
+  skin.add(cap([0,.53,-.014],[0,J.head[1]+.03,J.head[2]-.050],.036/TW,.034/TW,12),SK,B.neck);
   /* 臉的貼圖片 */
   const fg=grid(29,23,(u,v)=>sph(lerp(-AZ,AZ,u),lerp(E1,E0,v),1.005)),uv=[];for(let i=0;i<29;i++)for(let j=0;j<23;j++)uv.push(i/28,j/22);
   const fp=new Float32Array(fg.p),ff=new Uint16Array(fg.f),face=A.mesh({p:fp,n:A.normals(fp,ff),uv:new Float32Array(uv),f:ff},{bone:B.head});face.tex=A.texOf(faceTex(T,X));
@@ -67,39 +69,39 @@ function build(a,T,X){const key=[a.gd,T.sk,T.hc,T.eyec,X.blink?1:0,X.open?1:0].j
   /* 頭頂兩撮翹毛 */
   tuft(150,84,40,70,.022,.20,1.10);tuft(200,82,300,64,.020,.16,1.10);
   /* --- 身體：襯衫、敞開的背心、領巾、腰帶和腰包 --- */
-  const zc=y=>y<.068?J.hip[2]:y<.263?lerp(J.hip[2],J.chest[2],ss(.068,.263,y)):lerp(J.chest[2],J.neck[2],ss(.263,.586,y));
+  const zc=y=>lerp(J.hip[2],-.016,ss(-.02,.20,y));
   const body=(x,y,z)=>[[B.hip,1-ss(.06,.17,y)],[B.chest,ss(.17,.32,y)],[B.spine,0]];
   const PR=[[-.02,.102],[.06,.106],[.14,.100],[.22,.098],[.32,.106],[.43,.106],[.50,.094],[.55,.064],[.60,.038]],prof=y=>{let i=0;while(i<PR.length-2&&y>PR[i+1][0])i++;return lerp(PR[i][1],PR[i+1][1],ss(PR[i][0],PR[i+1][0],y))};
   const lathe=(y0,y1,a0,a1,off,col,bone,nu=32,nv=24,cyc=0,fn)=>cloth.add(grid(nu,nv,(u,v)=>{const a=lerp(a0,a1,u),y=lerp(y0,y1,v),w=prof(y)+off+(fn?fn(a,y):0);return[Math.sin(a)*w/TW,y,zc(y)+Math.cos(a)*w*.82/TW]},cyc),col,bone);
-  lathe(-.02,.60,0,2*Math.PI,0,SHI,body,32,26,1);
+  lathe(-.02,.60,0,2*Math.PI,0,fab(SHI,44,[.0,.5]),body,32,26,1);
   /* 背心：前面敞開，下襬略外張，邊緣一圈深色 */
-  lathe(.060,.535,.42,2*Math.PI-.42,.009,VE,body,30,22,0,(a,y)=>.012*ss(.22,.06,y));
+  lathe(.060,.535,.42,2*Math.PI-.42,.009,fab(VE,40,[.05,.5]),body,30,22,0,(a,y)=>.012*ss(.22,.06,y));
   lathe(.046,.066,.42,2*Math.PI-.42,.012,VE2,body,30,3,0,(a,y)=>.012);
   for(const s of[-1,1])cloth.add(grid(4,22,(u,v)=>{const a=s*(.42+.10*(u-.5)),y=lerp(.05,.53,v),w=prof(y)+.011+.012*ss(.22,.06,y);return[Math.sin(a)*w/TW,y,zc(y)+Math.cos(a)*w*.82/TW]}),VE2,body);
   /* 襯衫前襟的釦子 */
   for(const y of[.20,.30,.40])cloth.add(ell([0,y,zc(y)+(prof(y)+.002)*.82/TW],[.009/TW,.009/TS,.005/TW],6),SHI2,body);
   /* 褲腰、腰帶、釦環、右邊的腰包 */
-  cloth.add(ell([0,-.012,J.hip[2]],[.100/TW,.092,.082/TW],16),TR,B.hip);
+  cloth.add(ell([0,-.012,J.hip[2]],[.100/TW,.092,.082/TW],16),fab(TR,36,[-.1,.08]),B.hip);
   lathe(-.03,.052,0,2*Math.PI,.004,TR,B.hip,32,4,1);
   const ringY=(y,r,t,col,bone,k=1)=>cloth.add(grid(32,9,(u,v)=>{const a=u*2*Math.PI,b=v*2*Math.PI,w=r+t*Math.cos(b);return[Math.sin(a)*w/TW,y+t*k*Math.sin(b)/TS,zc(y)+Math.cos(a)*w*.82/TW]},1),col,bone);
-  ringY(.058,.104,.011,BR2,B.hip,1.5);cloth.add(ell([0,.058,zc(.058)+.106*.82/TW],[.020/TW,.024/TS,.009/TW],8),GO,B.hip);
-  cloth.add(ell([-.106/TW,.004,J.hip[2]+.030/TW],[.030/TW,.050,.042/TW],10),BR,B.hip);cloth.add(ell([-.112/TW,.028,J.hip[2]+.030/TW],[.030/TW,.026,.045/TW],10),BR3,B.hip);
+  ringY(.058,.104,.011,LE,B.hip,1.5);cloth.add(ell([0,.058,zc(.058)+.106*.82/TW],[.020/TW,.024/TS,.009/TW],8),GO,B.hip);
+  cloth.add(ell([-.106/TW,.004,J.hip[2]+.030/TW],[.030/TW,.050,.042/TW],10),LE,B.hip);cloth.add(ell([-.112/TW,.028,J.hip[2]+.030/TW],[.030/TW,.026,.045/TW],10),sd(LE,.2),B.hip);
   /* 領巾：繞脖子一圈，前面打結垂兩個小角 */
-  cloth.add(grid(28,10,(u,v)=>{const a=u*2*Math.PI,b=v*2*Math.PI,t=.022*(1+.12*Math.cos(a*5)),w=.052+t*Math.cos(b);return[Math.sin(a)*w/TW,.566+t*1.1*Math.sin(b)/TS-.016*Math.cos(a)/TS,zc(.566)+.002+Math.cos(a)*w*.90/TW]},1),NE,B.chest);
-  cloth.add(ell([0,.535,zc(.535)+.062/TW],[.020/TW,.024,.016/TW],8),NE2,B.chest);
-  for(const s of[-1,1]){const P=[];for(let i=0;i<6;i++){const t=i/5;P.push([s*(.008+.030*t)/TW,.530-.085*t,zc(.5)+(.066+.012*Math.sin(t*3))/TW])}cloth.add(loft(P,t=>[(.020*(1-.75*t)+.003)/TW,.006/TW],()=>[0,0,1],8),s>0?NE:NE2,B.chest)}
+  cloth.add(grid(28,10,(u,v)=>{const a=u*2*Math.PI,b=v*2*Math.PI,t=.030*(1+.12*Math.cos(a*5)),w=.060+t*Math.cos(b);return[Math.sin(a)*w/TW,.566+t*1.1*Math.sin(b)/TS-.016*Math.cos(a)/TS,zc(.566)+.002+Math.cos(a)*w*.90/TW]},1),NE,B.chest);
+  
+  for(const s of[-1,1]){const P=[];for(let i=0;i<9;i++){const t=i/8;P.push([(s*.030+s*.022*t)/TW,.565-.25*t,-.016-(.085+.030*t+.012*Math.sin(t*5+s))/TW])}cloth.add(loft(P,t=>[(.026+.008*t)/TW,.007/TW],()=>[0,0,-1],8),s>0?fab(NE,60,[.3,.6]):NE2,B.chest)}
   /* --- 手：捲到手肘的襯衫袖、露出的前臂收細、皮護腕、有手指的手 --- */
   for(const s of['L','R']){const ua=J['ua'+s],la=J['la'+s],ha=J['ha'+s],w=V.nz(V.sub(J['e'+s],ha)),u=V.nz(V.sub(la,ua)),fd=V.nz(V.sub(ha,la)),td=V.nz(V.sub(J['th'+s],ha)),nn=V.nz(V.cr(w,td)),lat=V.nz(V.cr(nn,w));
-    cloth.add(cap(V.add(ua,u,.004),V.add(la,u,-.030),.060,.057,16),SHI,B['ub'+s]);cloth.add(cap(V.add(la,u,-.070),V.add(la,u,-.028),.060,.062,16),SHI2,B['ub'+s]);
-    skin.add(cap(V.add(la,fd,-.01),V.add(ha,fd,-.02),.047,.040),SK,B['la'+s]);cloth.add(cap(V.add(ha,fd,-.095),V.add(ha,fd,-.040),.044,.043),BR,B['la'+s]);
+    cloth.add(cap(V.add(ua,u,.004),V.add(la,u,-.030),.060,.057,16),fab(SHI,46,[.25,.5]),B['ub'+s]);cloth.add(cap(V.add(la,u,-.070),V.add(la,u,-.028),.060,.062,16),SHI2,B['ub'+s]);
+    skin.add(cap(V.add(la,fd,-.01),V.add(ha,fd,-.02),.047,.040),SK,B['la'+s]);cloth.add(cap(V.add(ha,fd,-.095),V.add(ha,fd,-.040),.044,.043),LE,B['la'+s]);
     /* 手掌是扁的，四根手指並排，拇指另外 */
     skin.add(loft([V.add(ha,w,-.012),V.add(ha,w,.004),V.add(ha,w,.026),V.add(ha,w,.046),V.add(ha,w,.056)],t=>{const r=.046*Math.pow(Math.sin(Math.PI*(.12+.80*t)),.5);return[r,r*.56]},()=>nn,12),SK,B['ha'+s]);
     for(let i=0;i<4;i++){const o=V.add(V.add(ha,w,.046),lat,(i-1.5)*.020);skin.add(cap(o,V.add(V.add(o,w,.030-(i===0||i===3?.005:0)),nn,-.004),.013,.011,8),SK,B['f1'+s]||B['ha'+s])}
     {const o=V.add(V.add(ha,w,.012),td,.016);skin.add(cap(o,V.add(V.add(o,td,.022),w,.016),.015,.012,8),SK,B['th'+s]||B['ha'+s])}}
   /* --- 腿：寬鬆的長褲，褲管往下略寬蓋住鞋口；鞋子大而圓、有鞋頭和鞋底 --- */
   for(const s of['L','R']){const ul=J['ul'+s],ll=J['ll'+s],ft=J['ft'+s],d=V.nz(V.sub(ft,ll));
-    cloth.add(cap(ul,V.add(ll,d,.02),.072,.068),TR,B['ul'+s]);cloth.add(cap(V.add(ll,d,-.03),V.add(ft,d,-.03),.067,.074),TR,B['ll'+s]);
-    cloth.add(grid(20,6,(uu,v)=>{const a=uu*2*Math.PI,b=v*2*Math.PI,c=V.add(ft,d,-.035),e1=[1,0,0],e2=V.cr(d,e1),r=.072+.007*Math.cos(b);return[0,1,2].map(q=>c[q]+(e1[q]*Math.cos(a)+e2[q]*Math.sin(a))*r+d[q]*.030*Math.sin(b))},1),TR2,B['ll'+s]);
+    cloth.add(cap(ul,V.add(ll,d,.02),.072,.068),fab(TR,34,[-.4,.06]),B['ul'+s]);cloth.add(cap(V.add(ll,d,-.03),V.add(ft,d,-.03),.066,.066),fab(BR,30,[-.8,-.3],.14),B['ll'+s]);
+    cloth.add(grid(20,6,(uu,v)=>{const a=uu*2*Math.PI,b=v*2*Math.PI,c=V.add(ll,d,.035),e1=[1,0,0],e2=V.cr(d,e1),r=.070+.010*Math.cos(b);return[0,1,2].map(q=>c[q]+(e1[q]*Math.cos(a)+e2[q]*Math.sin(a))*r+d[q]*.040*Math.sin(b))},1),VE2,B['ll'+s]);
     cloth.add(ell([ft[0],ft[1]-.020,ft[2]+.034],[.072,.056,.118],14),BR,B['ft'+s]);cloth.add(ell([ft[0],ft[1]-.026,ft[2]+.104],[.060,.044,.054],10),BR3,B['ft'+s]);cloth.add(ell([ft[0],ft[1]-.068,ft[2]+.034],[.075,.014,.122],10),BR2,B['ft'+s])}
   M={y0:cloth.y0,parts:[
     {g:skin.mesh(),shade:[.90,.72,.66],olc:[.42,.22,.16],thr:.40,recv:0},
