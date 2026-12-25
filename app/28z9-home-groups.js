@@ -42,9 +42,12 @@ function deal(s,all,skip,day,r){
   if(pick.length<PER){s.b.push(...mix(ids.filter(id=>!s.b.includes(id)&&!s.h.includes(id)),r));draw(s.b.filter(ok),1);draw(s.b.filter(ok),2);draw(s.b,PER);draw(ids,PER)}
   s.b=s.b.filter(id=>!pick.includes(id));s.h=[...pick,...s.h].slice(0,PER*KEEP);s.p=mix(pick,r);s.d=day;return s.p}
 const daily=skip=>{const s=load(),d=today(),old=s.d,p=deal(s,GAMES,skip,d,Math.random);if(old!==s.d||!s.saved){s.saved=1;try{localStorage.setItem(DKEY,JSON.stringify(s))}catch(e){}}return p.map(id=>GAMES.find(g=>g.id===id))};
+/* 隨機抽：跟每日推薦用同一套發牌法，但另外一副牌，可以一直抽；不動到今天的 6 款 */
+const hand={d:0,p:[],b:[],h:[],k:[]};let turn=0;
+const draw=skip=>deal(hand,GAMES,skip,++turn,Math.random).map(id=>GAMES.find(g=>g.id===id));
 /* 主打每天換一款，一輪之內不重複，換輪也不會連續兩天同一款 */
 const main=()=>{const l=(MAINS.map(m=>m.map(id=>GAMES.find(g=>g.id===id)).filter(Boolean)).find(m=>m.length)||GAMES),n=l.length,d=today(),c=Math.floor(d/n),ord=k=>mix(l,rnd('main'+k)),o=ord(c);
   if(n>1&&o[0]===ord(c-1)[n-1])o.push(o.shift());return o[d%n]};
 const isNew=g=>MAINS[0].includes(g.id)||(MAINS[1].includes(g.id)&&!GAMES.some(x=>MAINS[0].includes(x.id)));
-return{list:GROUPS.map(g=>g[0]),of,name:g=>GROUPS[of(g)][0]+' '+((WINGS[g.wing]||{}).name||''),today,main,daily,deal,isNew,shuffle:(l,k)=>mix(l,rnd(k+today()))};
+return{list:GROUPS.map(g=>g[0]),of,name:g=>GROUPS[of(g)][0]+' '+((WINGS[g.wing]||{}).name||''),today,main,daily,draw,deal,isNew,shuffle:(l,k)=>mix(l,rnd(k+today()))};
 })();

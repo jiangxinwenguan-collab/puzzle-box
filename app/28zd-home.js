@@ -18,6 +18,10 @@ document.head.insertAdjacentHTML('beforeend',`<style id="homecss">
 #home .L .hcg b,#home .L .hcg small{display:block;line-height:1.3}#home .L .hcg b{font-size:15px}#home .L .hcg small{font-size:13px;font-weight:500;color:var(--k-dim)}
 #home .L .hwg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 16px}
 #home .L .hwg button{min-height:44px;padding:0 4px;border-radius:12px;background:var(--k-card);box-shadow:none;color:var(--k-ink);font-size:14px;font-weight:600}
+/* 隨機抽：整排白底大按鈕，跟主打的金色按鈕分開 */
+#home .L .hdraw{display:flex;align-items:center;justify-content:center;gap:10px;width:calc(100% - 32px);min-height:58px;margin:2px 16px 14px;padding:0 16px;border-radius:16px;background:var(--k-ink);box-shadow:none;color:var(--k-bg);font-size:19px;font-weight:800}
+#home .L .hdraw svg{width:28px;height:28px;flex:none}
+#home .L .hdraw:active{transform:scale(.97)}
 /* 分類頁 */
 #hcat{display:none;align-items:center;gap:6px;padding:0 16px 0 6px}
 #hcat button{width:44px;height:44px;min-height:0;padding:0;background:none;box-shadow:none;color:var(--k-ink);display:grid;place-items:center}
@@ -51,19 +55,30 @@ const catPage=()=>{const[name,f]=pageOf(tab),l=sortedGames().filter(f);
   const on=$('tabs').querySelector('.on');if(on)$('tabs').scrollLeft=on.offsetLeft-(L.clientWidth-on.offsetWidth)/2;
   try{if(!(history.state&&history.state.pb))history.pushState({pb:1},'')}catch(e){}};
 let topY=0,was='all',day=0;
+/* 今天推薦 6 款＋隨機抽 6 款：抽到的直接換掉下面的格子，從遊戲回來還在，隔天才清掉 */
+const DICE='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4.5" fill="none" stroke="currentColor" stroke-width="2.4"/><g fill="currentColor"><circle cx="8" cy="8" r="1.7"/><circle cx="16" cy="8" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="8" cy="16" r="1.7"/><circle cx="16" cy="16" r="1.7"/></g></svg>';
+let today6=[],picked=null,pickDay=0;
+const daily=()=>{const l=picked||today6;
+  $('daily').innerHTML=`<h3 aria-live="polite">${picked?'幫你抽到這 6 款<button class="hall" data-back>看今天推薦</button>':'今天推薦你這 6 款 <small>明天換一批</small>'}</h3><button class="hdraw" data-draw>${DICE}<span>${picked?'再抽 6 款':'隨機抽 6 款'}</span></button><div class="grid">${l.map(g=>card(g,HOMEG.list[HOMEG.of(g)])).join('')}</div>`};
+const drawSix=()=>{picked=HOMEG.draw(today6.map(g=>g.id));daily();beep(620,.06);beep(880,.09,'sine',.05,.07);
+  const b=$('daily').querySelector('.hdraw');b.focus({preventScroll:true});
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  b.querySelector('svg').animate([{transform:'rotate(-200deg)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.8,.3,1)'});
+  $('daily').querySelectorAll('.gc').forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(16px) scale(.94)'},{opacity:1,transform:'none'}],{duration:260,delay:i*55,easing:'ease-out',fill:'backwards'}))};
 const body=()=>{const cat=tab!=='all',H=$('home');
   if(was==='all'&&cat)topY=H.scrollTop;
   L.classList.toggle('incat',cat);day=HOMEG.today();
   if(cat){catPage();if(was!==tab)H.scrollTop=0}
   else{const rec=recentIds().map(id=>GAMES.find(g=>g.id===id)).filter(Boolean);
     main();recent(rec);
-    $('daily').innerHTML=`<h3>今天推薦你這 6 款 <small>明天換一批</small></h3><div class="grid">${HOMEG.daily([HOMEG.main().id,...rec.map(g=>g.id)]).map(g=>card(g,HOMEG.list[HOMEG.of(g)])).join('')}</div>`;
+    if(pickDay!==day){picked=null;pickDay=day}
+    today6=HOMEG.daily([HOMEG.main().id,...rec.map(g=>g.id)]);daily();
     shelves(rec);if(was!=='all')H.scrollTop=topY}
   was=tab};
 const h0=home;home=function(){h0();body()};
 const goTab=t=>{tab=t;editing=false;home()};
 $('cards').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)goTab(b.dataset.c)});
-$('daily').addEventListener('click',e=>{const b=e.target.closest('.gc');if(b)levels(GAMES.find(g=>g.id===b.dataset.id))});
+$('daily').addEventListener('click',e=>{if(e.target.closest('[data-draw]')){drawSix();return}if(e.target.closest('[data-back]')){picked=null;daily();return}const b=e.target.closest('.gc');if(b)levels(GAMES.find(g=>g.id===b.dataset.id))});
 $('hcat').querySelector('button').onclick=()=>goTab('all');
 /* 放著過了半夜再回來，換成新一天的內容 */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!editing&&$('home').classList.contains('on')&&day!==HOMEG.today())home()});
