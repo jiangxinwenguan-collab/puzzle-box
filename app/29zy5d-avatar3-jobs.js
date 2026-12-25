@@ -1,7 +1,7 @@
 /* ===== 動漫立體人偶（五之五）：職業動作。守燈劍士、霧行法師 =====
    底子是專業動作庫的一段（腳和身體），手、武器和重心照職業另外擺。
    用法：AV3_.moves.job.sword.combo(t, 手持物) 回傳那一瞬間的姿勢；t 是 0～1，整段多久看 .T（秒）。
-   武器打到東西的時間點在 .hit（0～1），特效和傷害照它放。P.yaw 是整個人多轉幾度（旋風斬）。 */
+   武器打到東西的時間點在 .at（0～1），特效和傷害照它放。P.yaw 是整個人多轉幾度（旋風斬）。 */
 (()=>{
 const A=window.AV3_,{V,M,ss}=A,nz=V.nz,D=Math.PI/180,mv=A.moves,PR=mv.pro,key=mv.key,lp=(a,b,w)=>a+(b-a)*w,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),S1=t=>Math.sin(t*Math.PI*2);
 const E3=(p,r,y)=>M.mm(M.rot([1,0,0],p),M.mm(M.rot([0,0,1],r),M.rot([0,1,0],y)));
@@ -46,7 +46,7 @@ const UPD=[.03,.99,.05],SR={L:{u:[.40,-.86,.26],f:[.24,-.16,.95],c:1},R:{u:[.28,
 const near=(K,w=.03)=>{K=K.slice();K[12]-=w*.4;K[20]+=w*.4;K[14]+=.02;K[22]-=.03;return K};
 const mage={
  idle(t,hd){const b=S1(t);return act(near(st('lidle',t,4,.4,-1)),hd,Object.assign({},N0,SR,{dy:.4+.5*b,tw:5,rl:.8*S1(t+.2),L:{u:[.40,-.86,.26],f:[.24,-.16+.012*b,.95],c:1},R:{u:[.28,-.96,.02],f:[-.16,-.62+.03*b,.75],c:.3}}))},
- guard(t,hd){const b=S1(t);return act(near(st('lidle',t,4,.4,-1),-.06),hd,Object.assign({},N0,SR,{dy:2+.7*b,tw:16,L:{u:[.45,-.72,.40],f:[.10,.05,1],c:1},R:{u:[.40,-.55,.70],f:[-.05,.35+.05*b,.95],c:.1},d:[-.06,.90,.38]}))},
+ guard(t,hd){const b=S1(t);return act(near(st('lidle',t,4,.4,-1),-.01),hd,Object.assign({},N0,SR,{dy:2+.7*b,tw:16,L:{u:[.62,-.66,.38],f:[.26,.02,1],c:1},R:{u:[.40,-.55,.70],f:[-.05,.35+.05*b,.95],c:.1},d:[.10,.92,.36]}))},
  /* 走路：手杖一步一點，杖尖著地時留在原地，身體走過去 */
  walk(t,hd){const s=S1(t+.02),K=tall(key('fwalk',t),5,.4,-1),lift=Math.max(0,S1(t+.27));return act(K,hd,Object.assign({},N0,{L:{u:[.40,-.88,.16+.12*s],f:[.22,-.22+.10*lift,.95],c:1},R:{u:[.26,-.96,-.20*s],f:[-.02,-.90,.34-.20*s],c:.25},d:[.02,1,.02+.24*s]}))},
  /* 跑：杖斜拿在身側，另一隻手按著披肩，步子小而快 */
@@ -58,12 +58,12 @@ const mage={
  /* 霜環：雙手把杖提起來，往地上重重一頓 */
  frost:(()=>{const q=keys([[0,SR],[.30,{tw:0,dy:-1,pit:-7,air:0,look:-6,L:{u:[.10,.05,1],f:[-.36,.92,.30],c:1},R:{u:[.10,-.20,1],f:[-.36,.80,.50],c:1},d:[0,1,.02],two:1},'s'],[.40,{pit:-9},'l'],[.49,{dy:17,pit:16,look:-4,L:{u:[.10,-.62,.80],f:[-.34,-.28,.95],c:1},R:{u:[.12,-.75,.65],f:[-.38,-.45,.85],c:1},d:[0,1,.10]},'i'],[.72,{dy:15,pit:13},'o'],[.84,{dy:5,two:.3},'s'],[1,Object.assign({},SR,{tw:5,dy:.4,pit:0,look:0,two:0}),'s']]);return(t,hd)=>{const K=near(st('lidle',0,4,.4,-1),-.12),P=act(K,hd,q(t));P.ex=t>.08&&t<.85?'cast':'normal';return P}})(),
  /* 雷鏈：杖指天，等雷落到杖頭，再往前劃下去 */
- bolt:(()=>{const q=keys([[0,SR],[.26,{tw:14,dy:0,pit:-8,look:-14,L:{u:[.30,.80,.35],f:[.02,1,.10],c:1},R:{u:[.72,-.60,.05],f:[.72,-.25,.40],c:-.1},d:[.05,1,.02]},'s'],[.44,{pit:-10,d:[.03,1,.0]},'l'],[.54,{tw:-24,dy:10,hz:.10,pit:12,look:0,L:{u:[.12,-.25,1],f:[-.05,-.02,1],c:1},R:{u:[.70,-.55,-.45],f:[.60,-.35,-.55],c:0},d:[-.06,.30,.95]},'i'],[.74,{d:[-.08,.36,.93],tw:-26},'o'],[1,Object.assign({},SR,{tw:5,dy:.4,hz:0,pit:0}),'s']]);return(t,hd)=>{const f=ss(.45,.54,t)*(1-ss(.80,1,t)),K=near(st('lidle',0,4,.4,-1),-.05);K[22]+=.26*f;K[14]-=.16*f;K[15]+=.35*f;K[13]+=.04*f;const P=act(K,hd,q(t));P.ex=t>.08&&t<.85?'cast':'normal';return P}})(),
+ bolt:(()=>{const q=keys([[0,SR],[.26,{tw:14,dy:0,pit:-8,look:-14,L:{u:[.70,.02,.55],f:[.06,.97,.12],c:1},R:{u:[.72,-.60,.05],f:[.72,-.25,.40],c:-.1},d:[.05,1,.02]},'s'],[.44,{pit:-10,d:[.03,1,.0]},'l'],[.54,{tw:-24,dy:10,hz:.10,pit:12,look:0,L:{u:[.12,-.25,1],f:[-.05,-.02,1],c:1},R:{u:[.70,-.55,-.45],f:[.60,-.35,-.55],c:0},d:[-.06,.30,.95]},'i'],[.74,{d:[-.08,.36,.93],tw:-26},'o'],[1,Object.assign({},SR,{tw:5,dy:.4,hz:0,pit:0}),'s']]);return(t,hd)=>{const f=ss(.45,.54,t)*(1-ss(.80,1,t)),K=near(st('lidle',0,4,.4,-1),-.05);K[22]+=.26*f;K[14]-=.16*f;K[15]+=.35*f;K[13]+=.04*f;const P=act(K,hd,q(t));P.ex=t>.08&&t<.85?'cast':'normal';return P}})(),
  /* 霧步：不翻滾，壓低身體貼地滑出去 */
  roll:(()=>{const q=keys([[0,Object.assign({},SR)],[.22,{dy:16,pit:24,look:-10,L:{u:[.50,-.55,-.66],f:[.40,-.35,-.60],c:1},R:{u:[.45,-.50,-.70],f:[.35,-.40,-.80],c:0},d:[.20,.28,.94]},'o'],[.66,{dy:14,pit:22},'l'],[1,Object.assign({},SR,{dy:.4,pit:0,look:0}),'s']]);return(t,hd)=>{const f=ss(0,.2,t)*(1-ss(.66,.95,t)),K=near(st('lidle',0,4,.4,-1));K[14]+=.26*f;K[22]-=.34*f;K[23]+=.75*f;K[21]+=.10*f;K[13]+=.02*f;return act(K,hd,q(t))}})(),
  hit(t,hd){const w=Math.sin(Math.PI*cl(t*1.15))**.8,K=near(st('lidle',0,4,.4,-1));K[22]-=.18*w;K[23]+=.4*w;K[21]+=.05*w;const P=act(K,hd,Object.assign({},N0,SR,{dy:.4+6*w,hz:-.12*w,pit:-17*w,tw:5-22*w,look:12*w,R:{u:[.45,-.55,.10+.6*w],f:[-.3*w,-.70+1.0*w,.6],c:.2},d:[.03+.2*w,.99,.05-.25*w]}));P.ex=w>.15?'hurt':'normal';return P},
  down(t,hd){const P=PR.down(t,hd);P.ex=t>.05?'hurt':'normal';return P}};
-sword.T={idle:3.6,guard:1.9,walk:PR.gaitT(0),jog:PR.gaitT(PR.JG),combo:2.65*.92,spin:1.15,wave:1.0,leap:1.35,roll:1.0,hit:.42,down:1.6};sword.hit={combo:[.17,.36,.62],spin:[.36,.47,.58,.69],wave:[.47],leap:[.545]};
-mage.T={idle:4.6,guard:2.6,walk:1.24,jog:PR.gaitT(.32),atk:.62,fire:1.15,frost:1.2,bolt:1.25,roll:.55,hit:.46,down:1.8};mage.hit={atk:[.46],fire:[.57],frost:[.49],bolt:[.54]};
+sword.T={idle:3.6,guard:1.9,walk:PR.gaitT(0),jog:PR.gaitT(PR.JG),combo:2.65*.92,spin:1.15,wave:1.0,leap:1.35,roll:1.0,hit:.42,down:1.6};sword.at={combo:[.17,.36,.62],spin:[.36,.47,.58,.69],wave:[.47],leap:[.545]};
+mage.T={idle:4.6,guard:2.6,walk:1.24,jog:PR.gaitT(.32),atk:.62,fire:1.15,frost:1.2,bolt:1.25,roll:.55,hit:.46,down:1.8};mage.at={atk:[.46],fire:[.57],frost:[.49],bolt:[.54]};
 A.moves.job={sword,mage,mix,tall,hold,act,keys};
 })();
