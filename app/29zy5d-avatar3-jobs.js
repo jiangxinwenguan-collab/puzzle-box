@@ -10,10 +10,10 @@ function tall(K,up=5,k=.55,look=-3){K=K.slice();K[6]=(K[6]>0?K[6]*k:K[6])-up*D;K
 /* 手和武器：方向都用「人面對的方向」來寫 [往外, 往上, 往前]，再換成胸口座標，身體怎麼轉手都不會跑掉 */
 function hold(P,o,w=1){const K=P.K,C=M.T(E3(K[6],K[7],K[8]));
   for(const[s,k]of[['L',1],['R',-1]]){const q=o[s];if(!q)continue;const c=v=>{const r=M.mv(C,nz([v[0]*k,v[1],v[2]]));return[r[0]*k,r[1],r[2]]},a=P.ar[s],W=w*(q.w===undefined?1:q.w);P.ar[s]={u:nz(V.mix(a.u,c(q.u),W)),f:nz(V.mix(a.f,c(q.f),W)),c:q.c===undefined?a.c:lp(a.c,q.c,W)}}
-  if(o.d)P.sd=nz(V.mix(P.sd,M.mv(C,nz(o.d)),w));if(o.two!==undefined)P.two=o.two*w;return P}
+  if(o.sn)P.sn=nz(M.mv(C,nz([-o.sn[0],o.sn[1],o.sn[2]])));if(o.d)P.sd=nz(V.mix(P.sd,M.mv(C,nz(o.d)),w));if(o.two!==undefined)P.two=o.two*w;return P}
 /* 一串關鍵姿勢：[時間, {L,R,d,two,dy,hz,pit,tw,yaw,look}, 快慢]，沒寫的沿用前一個 */
 const EZ={s:u=>u*u*(3-2*u),o:u=>1-(1-u)**3,i:u=>u*u*u,l:u=>u,b:u=>{const c=1.4;return 1+(c+1)*(u-1)**3+c*(u-1)**2}},N0={dy:0,hz:0,pit:0,tw:0,yaw:0,look:0,rl:0,two:0,air:0};
-function keys(L){const K=[];let p=Object.assign({},N0);for(const[t,o,e]of L){p=Object.assign({},p,o);K.push([t,p,e||'s'])}return t=>{let i=0;while(i<K.length-2&&t>=K[i+1][0])i++;const a=K[i][1],b=K[i+1][1],u=EZ[K[i+1][2]](cl((t-K[i][0])/(K[i+1][0]-K[i][0]))),r={};for(const k in N0)r[k]=lp(a[k],b[k],u);r.d=V.mix(a.d,b.d,u);for(const s of['L','R'])r[s]={u:V.mix(a[s].u,b[s].u,u),f:V.mix(a[s].f,b[s].f,u),c:lp(a[s].c||0,b[s].c||0,u)};return r}}
+function keys(L){const K=[];let p=Object.assign({},N0);for(const[t,o,e]of L){p=Object.assign({},p,o);K.push([t,p,e||'s'])}return t=>{let i=0;while(i<K.length-2&&t>=K[i+1][0])i++;const a=K[i][1],b=K[i+1][1],u=EZ[K[i+1][2]](cl((t-K[i][0])/(K[i+1][0]-K[i][0]))),r={};for(const k in N0)r[k]=lp(a[k],b[k],u);r.d=V.mix(a.d,b.d,u);if(a.sn&&b.sn)r.sn=V.mix(a.sn,b.sn,u);for(const s of['L','R'])r[s]={u:V.mix(a[s].u,b[s].u,u),f:V.mix(a[s].f,b[s].f,u),c:lp(a[s].c||0,b[s].c||0,u)};return r}}
 /* 把關鍵姿勢套到一段腳步上 */
 function act(K,hd,o,w=1){K=K.slice();K[1]+=(-o.dy*.01+o.air)*w;K[2]+=o.hz*w;K[13]+=o.air*w;K[21]+=o.air*w;K[3]+=o.pit*.45*D*w;K[6]+=o.pit*D*w;K[7]+=o.rl*D*w;K[8]+=o.tw*D*w;K[5]+=o.tw*.45*D*w;K[9]+=o.look*D*w;K[11]+=o.tw*.15*D*w;const P=mv.fromKey(K,hd,{two:0});hold(P,o,w);P.yaw=o.yaw*w;return P}
 const st=(id,t,...a)=>tall(key(id,t),...a);

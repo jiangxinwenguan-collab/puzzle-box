@@ -22,7 +22,7 @@ function idle(t,hd){const P=base(hd);P.br=sin(t)*1.1;P.dy=1.2+.35*sin(t);P.pit=1
 /* ---------- 關鍵姿勢串起來的動作 ---------- */
 const N=(u,f)=>({u,f,c:1});
 const cut=(o)=>Object.assign({pit:0,tw:0,hy:0,hr:0,dy:3,hz:0,sx:0,hp:0,rol:0,rdy:0,gL:[0,0,0,.04],gR:[0,0,0,.04],L:N([.2,-.8,.2],[.0,-.4,.8]),R:N([.2,-.8,-.1],[-.05,-.6,.6]),sd:SD},o);
-function blend(a,b,w,hd){const P=base(hd);for(const k of['pit','tw','hy','hr','dy','hz','sx','hp','rol','rdy'])P[k]=lp(a[k],b[k],w);P.gL=la(a.gL,b.gL,w);P.gR=la(a.gR,b.gR,w);P.sd=la(a.sd,b.sd,w);P.ar={};for(const s of['L','R'])P.ar[s]={u:la(a[s].u,b[s].u,w),f:la(a[s].f,b[s].f,w),c:1};return P}
+function blend(a,b,w,hd){const P=base(hd);for(const k of['pit','tw','hy','hr','dy','hz','sx','hp','rol','rdy'])P[k]=lp(a[k],b[k],w);P.gL=la(a.gL,b.gL,w);P.gR=la(a.gR,b.gR,w);P.sd=la(a.sd,b.sd,w);if(a.sn||b.sn)P.sn=la(a.sn||b.sn,b.sn||a.sn,w);P.ar={};for(const s of['L','R'])P.ar[s]={u:la(a[s].u,b[s].u,w),f:la(a[s].f,b[s].f,w),c:1};return P}
 /* K＝[[時間, 姿勢, 到這個姿勢的快慢]]：o 先快後慢（揮出去）、s 慢起慢停 */
 const E={o:u=>1-(1-u)**3,s:u=>u*u*(3-2*u),i:u=>u*u,l:u=>u};
 const seq=K=>(t,hd)=>{t=Math.max(0,Math.min(1,t));let i=0;while(i<K.length-2&&t>=K[i+1][0])i++;const a=K[i],b=K[i+1],u=Math.min(1,(t-a[0])/(b[0]-a[0]));return blend(a[1],b[1],E[b[2]||'s'](u),hd)};
@@ -37,7 +37,7 @@ const c3=seq([[0,RD],[.16,cut({pit:10,dy:14,L:N([.2,-.6,.7],[-.25,.0,.9]),R:N([.
 const TK=N([.25,-.45,.85],[-.25,-.55,.8]),roll=seq([[0,RD],[.16,cut({pit:38,dy:26,hp:18,L:N([.2,-.5,.9],[0,-.6,.8]),R:N([.2,-.5,.9],[0,-.6,.8]),gL:[-.10,.03,24,.03],gR:[.16,0,0,.03]}),'s'],[.34,cut({pit:74,dy:34,hp:34,rol:110,rdy:-.06,L:TK,R:TK,gL:[.20,.40,30,.02],gR:[.22,.42,30,.02]}),'l'],[.58,cut({pit:78,dy:36,hp:34,rol:268,rdy:.30,L:TK,R:TK,gL:[.22,.42,20,.02],gR:[.20,.40,20,.02]}),'l'],[.76,cut({pit:46,dy:32,hp:8,rol:360,L:N([.25,-.7,.6],[0,-.5,.85]),R:N([.25,-.7,.6],[0,-.6,.8]),gL:[.10,0,0,.03],gR:[-.16,.05,28,.03]}),'o'],[1,cut(Object.assign({},RD,{rol:360,dy:4,pit:8})),'s']]);
 /* 兩個姿勢之間取 w：換動作時不會瞬間跳過去 */
 const NUM=['pit','tw','hy','hr','dy','hz','sx','hp','rol','rdy','br','ln'];
-function mix(a,b,w){if(w<=0)return a;if(w>=1)return b;const P=Object.assign({},b);if(a.K&&b.K){P.K=mixK(a.K,b.K,w);P.two=lp(a.two||0,b.two||0,w)}for(const k of NUM)P[k]=lp(a[k]||0,b[k]||0,w);P.gL=la(a.gL,b.gL,w);P.gR=la(a.gR,b.gR,w);P.sd=la(a.sd,b.sd,w);P.ar={};for(const s of['L','R'])P.ar[s]={u:la(a.ar[s].u,b.ar[s].u,w),f:la(a.ar[s].f,b.ar[s].f,w),c:lp(a.ar[s].c,b.ar[s].c,w)};return P}
+function mix(a,b,w){if(w<=0)return a;if(w>=1)return b;const P=Object.assign({},b);if(a.K&&b.K){P.K=mixK(a.K,b.K,w);P.two=lp(a.two||0,b.two||0,w)}for(const k of NUM)P[k]=lp(a[k]||0,b[k]||0,w);P.gL=la(a.gL,b.gL,w);P.gR=la(a.gR,b.gR,w);P.sd=la(a.sd,b.sd,w);if(a.sn||b.sn)P.sn=la(a.sn||b.sn,b.sn||a.sn,w);P.ar={};for(const s of['L','R'])P.ar[s]={u:la(a.ar[s].u,b.ar[s].u,w),f:la(a.ar[s].f,b.ar[s].f,w),c:lp(a.ar[s].c,b.ar[s].c,w)};return P}
 /* 三連斬：前一下的收尾直接接下一下的蓄力，中間不回到站姿。t 是秒 */
 const TT={c1:.78,c2:.76,c3:1.08},CH=[[c1,0,.0,TT.c1],[c2,.52,.10,TT.c2],[c3,1.02,.06,TT.c3]],CEND=CH[2][1]+TT.c3*(1-CH[2][2]);
 function combo(t,hd){let P=null;for(const[f,at,st,T]of CH){if(t<at)break;const q=f(st+(t-at)/T,hd),w=P?A.ss(0,.13,t-at):1;P=P?mix(P,q,w):q}return P}
