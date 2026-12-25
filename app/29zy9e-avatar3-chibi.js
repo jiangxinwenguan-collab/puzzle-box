@@ -102,18 +102,19 @@ function build(a,T,X){const cv=VAR[a.cv]?a.cv:1,cf=VAR[cv],key=[cv,T.sk,T.hc,X.b
     if(tails)for(const s of[-1,1]){const P=[];for(let i=0;i<9;i++){const t=i/8;P.push([(s*.030+s*.022*t)/TW,.565-tails*t,-.016-(.085+.030*t+.012*Math.sin(t*5+s))/TW])}cloth.add(loft(P,t=>[(.026+.008*t)/TW,.007/TW],()=>[0,0,-1],8),s>0?fab(col,60,[.3,.6]):col2,B.chest)}};
   /* 手臂：o.up 上臂顏色（null＝光著）、o.cuff 袖口、o.fore 前臂顏色（null＝皮膚）、o.wide 寬袖、o.band 護腕、o.hand 手的顏色 */
   const arms=o=>{for(const s of['L','R']){const ua=J['ua'+s],la=J['la'+s],ha=J['ha'+s],w=V.nz(V.sub(J['e'+s],ha)),u=V.nz(V.sub(la,ua)),fd=V.nz(V.sub(ha,la)),td=V.nz(V.sub(J['th'+s],ha)),nn=V.nz(V.cr(w,td)),lat=V.nz(V.cr(nn,w)),HK=o.hand||SK,pk=o.hand?cloth:skin;
-    if(o.up){cloth.add(cap(V.add(ua,u,.004),V.add(la,u,-.030),.060,.057,16),fab(o.up,46,[.25,.5]),B['ub'+s]);if(o.cuff)cloth.add(cap(V.add(la,u,-.070),V.add(la,u,-.028),.060,.062,16),o.cuff,B['ub'+s])}else skin.add(cap(V.add(ua,u,.004),V.add(la,u,-.01),.052,.047,14),SK,B['ub'+s]);
-    if(o.fore)cloth.add(cap(V.add(la,fd,-.01),V.add(ha,fd,-.02),o.wide?.050:.048,o.wide?.070:.044),fab(o.fore,46,[-.2,.4]),B['la'+s]);else skin.add(cap(V.add(la,fd,-.01),V.add(ha,fd,-.02),.047,.040),SK,B['la'+s]);
-    if(o.band)cloth.add(cap(V.add(ha,fd,-.095),V.add(ha,fd,-.040),o.fore?.050:.044,o.fore?.049:.043),o.band,B['la'+s]);
-    /* 手：一顆握起來的拳頭，外側三道指縫、前端四個指節、拇指另外一根 */
-    pk.add(loft([-.014,-.002,.014,.032,.050,.064,.072].map(t=>V.add(ha,w,t)),t=>{const r=.043*Math.pow(Math.sin(Math.PI*(.10+.80*t)),.42);return[r,r*.72]},()=>nn,14),HK,B['ha'+s]);
-    for(let i=0;i<4;i++)pk.add(ell(V.add(V.add(ha,w,.064),lat,(i-1.5)*.0185),[.0115,.0115,.0115],7),HK,B['ha'+s]);
-    for(const k of[-1,1])for(let i=0;i<3;i++){const o_=V.add(V.add(V.add(ha,w,.030),lat,(i-1)*.0185),nn,k*.0295);pk.add(cap(o_,V.add(o_,w,.036),.0030,.0030,6),sd(HK,-.34),B['ha'+s])}
-    {const o_=V.add(V.add(ha,w,.012),td,.030);pk.add(cap(o_,V.add(V.add(o_,td,.010),w,.034),.0145,.0125,8),HK,B['ha'+s])}}};
+    if(o.up){cloth.add(cap(V.add(ua,u,.004),V.add(la,u,-.030),.062,.050,16),fab(o.up,60,[.25,.5],.26),B['ub'+s]);if(o.cuff)cloth.add(cap(V.add(la,u,-.070),V.add(la,u,-.028),.060,.062,16),o.cuff,B['ub'+s])}else skin.add(cap(V.add(ua,u,.004),V.add(la,u,-.01),.052,.047,14),SK,B['ub'+s]);
+    if(o.fore)cloth.add(cap(V.add(la,fd,-.01),V.add(ha,fd,-.02),o.wide?.050:.050,o.wide?.070:.038),fab(o.fore,60,[-.2,.4],.26),B['la'+s]);else skin.add(cap(V.add(la,fd,-.01),V.add(ha,fd,-.02),.047,.040),SK,B['la'+s]);
+    if(o.band)cloth.add(cap(V.add(ha,fd,-.095),V.add(ha,fd,-.040),o.fore?.044:.044,o.fore?.050:.043),o.band,B['la'+s]);
+    /* 手：扁的手掌，四根手指各兩節、往掌心彎，拇指兩節貼在食指旁 */
+    const pd=V.sc?0:0,sgn=(nn[0]*(s==='L'?1:-1)<0)?1:-1,pm=[nn[0]*sgn,nn[1]*sgn,nn[2]*sgn],at=(b,x,y,z)=>V.add(V.add(V.add(b,w,x),lat,y),pm,z);
+    pk.add(loft([-.014,-.002,.014,.030,.044,.052].map(t=>V.add(ha,w,t)),t=>{const r=.042*Math.pow(Math.sin(Math.PI*(.12+.76*t)),.42);return[r,r*.55]},()=>nn,14),HK,B['ha'+s]);
+    for(let i=0;i<4;i++){const L=[.024,.027,.026,.022][i],FK=sd(HK,i%2?-.07:0),k0=at(ha,.044,(i-1.5)*.0195,0),k1=at(k0,L,0,.006),k2=at(k1,L*.5,0,.018);pk.add(cap(k0,k1,.0126,.0122,10),FK,B['ha'+s]);pk.add(cap(k1,k2,.0122,.0114,10),FK,B['ha'+s]);
+      if(i<3){const g0=at(ha,.034,(i-1)*.0195,-.0105),g1=at(g0,.036,0,.004);pk.add(cap(g0,g1,.0022,.0022,6),sd(HK,-.42),B['ha'+s])}}
+    {const t0=V.add(at(ha,.006,0,.006),td,.030),t1=V.add(at(t0,.026,0,.010),td,.008),t2=at(t1,.020,0,.008);pk.add(cap(t0,t1,.0135,.0120,8),sd(HK,-.10),B['ha'+s]);pk.add(cap(t1,t2,.0120,.0105,8),sd(HK,-.10),B['ha'+s])}}};
   /* 腿：o.thigh 大腿顏色、o.tr 大腿粗細；o.boot 長靴顏色（null＝長褲蓋到腳踝，顏色同大腿）、o.cuffc 靴口或褲腳一圈、o.shoe 鞋、o.toe 鞋頭、o.wrap 小腿綁腿 */
   const legs=o=>{for(const s of['L','R']){const ul=J['ul'+s],ll=J['ll'+s],ft=J['ft'+s],d=V.nz(V.sub(ft,ll)),tr=o.tr||.072;
-    cloth.add(cap(ul,V.add(ll,d,.02),tr,tr-.004),fab(o.thigh,34,[-.4,.06]),B['ul'+s]);
-    const lc=o.boot||o.wrap||o.thigh;cloth.add(cap(V.add(ll,d,-.03),V.add(ft,d,-.03),o.boot?.066:o.wrap?.056:.067,o.boot?.066:o.wrap?.052:.074),fab(lc,30,[-.8,-.3],.14),B['ll'+s]);
+    cloth.add(cap(ul,V.add(ll,d,.02),tr+.004,tr-.012),fab(o.thigh,50,[-.4,.06],.26),B['ul'+s]);
+    const lc=o.boot||o.wrap||o.thigh;cloth.add(cap(V.add(ll,d,-.03),V.add(ft,d,-.03),o.boot?.070:o.wrap?.056:.067,o.boot?.054:o.wrap?.052:.074),fab(lc,30,[-.8,-.3],.14),B['ll'+s]);
     if(o.cuffc){const at=o.boot||o.wrap?V.add(ll,d,.035):V.add(ft,d,-.035),r0=o.boot?.070:o.wrap?tr-.004:.072;cloth.add(grid(20,6,(uu,v)=>{const a=uu*FULL,b=v*FULL,e1=[1,0,0],e2=V.cr(d,e1),r=r0+.010*Math.cos(b);return[0,1,2].map(q=>at[q]+(e1[q]*Math.cos(a)+e2[q]*Math.sin(a))*r+d[q]*.040*Math.sin(b))},1),o.cuffc,B['ll'+s])}
     cloth.add(ell([ft[0],ft[1]-.020,ft[2]+.034],[.072,.056,.118],14),o.shoe,B['ft'+s]);cloth.add(ell([ft[0],ft[1]-.026,ft[2]+.104],[.060,.044,.054],10),o.toe||sd(o.shoe,.2),B['ft'+s]);cloth.add(ell([ft[0],ft[1]-.068,ft[2]+.034],[.075,.014,.122],10),sd(o.shoe,-.4),B['ft'+s])}};
   const pelvis=col=>{cloth.add(ell([0,-.012,J.hip[2]],[.100/TW,.092,.082/TW],16),fab(col,36,[-.1,.08]),B.hip);lathe(-.03,.052,0,FULL,.004,col,B.hip,32,4,1)};
@@ -130,7 +131,7 @@ function build(a,T,X){const cv=VAR[a.cv]?a.cv:1,cf=VAR[cv],key=[cv,T.sk,T.hc,X.b
     cloth.add(ell([0,.575,zc(.575)-.085/TW],[.085/TW,.060,.060/TW],12),fab(CA,30,[.4,.7],.1),B.chest);ringY(.578,.060,.018,CA2,B.chest,1);cloth.add(ell([0,.530,zc(.53)+.105/TW],[.018/TW,.022,.010/TW],8),GO,B.chest);
     arms({up:CA,fore:TU,band:'#c9b78e'});legs({thigh:TR,cuffc:sd(TR,-.15),shoe:SH})}
   else if(cv===3){/* 白色長外套（前面開衩）、深藍袖、皮手套、單邊肩甲、長靴、背上一把劍 */const CO='#ece6d6',NV='#35477a',BT='#6a4a32',ST='#b9c2d0';
-    lathe(.0,.60,0,FULL,0,fab(CO,40,[0,.5]),body,32,26,1);lathe(-.24,.07,.30,FULL-.30,.006,fab(CO,30,[-.3,.05],.16),B.hip,30,12,0,(a,y)=>.050*ss(.07,-.24,y));lathe(-.255,-.228,.30,FULL-.30,.010,NV,B.hip,30,3,0,()=>.050);
+    lathe(.0,.60,0,FULL,0,fab(CO,56,[0,.5],.12),body,32,26,1);lathe(-.24,.07,.30,FULL-.30,.006,fab(CO,46,[-.3,.05],.12),B.hip,44,12,0,(a,y)=>(.050+.014*Math.cos(a*8))*ss(.07,-.24,y));lathe(-.255,-.228,.30,FULL-.30,.010,NV,B.hip,44,3,0,a=>.050+.014*Math.cos(a*8));
     for(const s of[-1,1])cloth.add(grid(4,26,(u,v)=>{const a=s*(.10+.10*(u-.5)),y=lerp(.08,.56,v),w=prof(y)+.004;return[Math.sin(a)*w/TW,y,zc(y)+Math.cos(a)*w*.82/TW]}),NV,body);
     pelvis(NV);ringY(.085,.108,.014,BT,B.spine,1.6);cloth.add(ell([0,.085,zc(.085)+.112*.82/TW],[.024/TW,.028/TS,.010/TW],8),GO,B.spine);ringY(.570,.052,.016,NV,B.chest,1.2);
     arms({up:NV,fore:NV,band:BT,hand:'#8a6240'});cloth.add(ell(V.add(J.uaL,[.012,.030,0]),[.070,.050,.072],12),ST,B.ubL);cloth.add(ell(V.add(J.uaL,[.020,.002,0]),[.074,.022,.076],12),sd(ST,-.2),B.ubL);
@@ -144,10 +145,10 @@ function build(a,T,X){const cv=VAR[a.cv]?a.cv:1,cf=VAR[cv],key=[cv,T.sk,T.hc,X.b
     cloth.add(cap([-.03/TW,.50,zc(.5)+.092/TW],[.03/TW,.50,zc(.5)+.092/TW],.006,.006,6),GO,B.chest);
     arms({band:WR});legs({thigh:TR,tr:.088,wrap:WR,cuffc:TR,shoe:SH})}
   else{/* 紫色及膝長袍、寬袖、白色短披肩、長圍巾、灰軟靴 */const RB='#6f5ea6',RB2='#4f417e',CP='#f6ecd6',BT='#8c8a98';
-    lathe(-.26,.60,0,FULL,0,fab(RB,34,[-.3,.5],.18),body,32,30,1,(a,y)=>.060*ss(.08,-.26,y)*(1+.05*Math.cos(a*6)));lathe(-.275,-.245,0,FULL,.004,GO,B.hip,32,3,1,(a,y)=>.060*(1+.05*Math.cos(a*6)));
+    lathe(-.26,.60,0,FULL,0,fab(RB,50,[-.3,.5],.20),body,32,30,1,(a,y)=>.060*ss(.08,-.26,y)*(1+.05*Math.cos(a*6)));lathe(-.275,-.245,0,FULL,.004,GO,B.hip,32,3,1,(a,y)=>.060*(1+.05*Math.cos(a*6)));
     cloth.add(grid(4,30,(u,v)=>{const a=.09*(u-.5)*2,y=lerp(-.25,.5,v),w=prof(y)+.004+.060*ss(.08,-.26,y);return[Math.sin(a)*w/TW,y,zc(y)+Math.cos(a)*w*.82/TW]}),RB2,body);
     ringY(.09,.106,.012,RB2,B.spine,1.5);cloth.add(ell([0,.09,zc(.09)+.108*.82/TW],[.018/TW,.022/TS,.009/TW],8),GO,B.spine);
-    lathe(.34,.585,0,FULL,.012,fab(CP,30,[.3,.6],.10),body,36,12,1,(a,y)=>.026+.040*ss(.52,.34,y));lathe(.328,.350,0,FULL,.016,'#c9b78e',body,36,3,1,()=>.066);
+    {const y0=a=>.345-.050*Math.pow(Math.abs(Math.cos(a)),1.5)+.012*Math.cos(a*10),cg=(v0,v1,off,col,nv)=>cloth.add(grid(48,nv,(u,v)=>{const a=u*FULL,t=lerp(v0,v1,v),y=lerp(y0(a),.585,t),w=prof(Math.max(y,.34))+off+.026+.046*(1-t)*(1+.10*Math.cos(a*10)*(1-t));return[Math.sin(a)*w/TW,y,zc(y)+Math.cos(a)*w*.82/TW]},1),col,body);cg(0,1,.012,fab(CP,44,[.3,.6],.09),14);cg(-.05,.05,.016,'#c9b78e',3)}
     scarf('#58b0a6','#3f8a84',.34);pelvis(RB2);
     arms({up:CP,fore:RB,wide:1});legs({thigh:RB2,boot:BT,cuffc:sd(BT,.25),shoe:BT})}
   const soft=cv===4;
