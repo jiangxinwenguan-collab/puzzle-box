@@ -13,11 +13,11 @@ const TOY2=(()=>{
   const slab=on=>st('sl'+on,()=>S.strip('t2sl',SL[0],SL[1],3,170,{light:'night',ext:1.02,k:.7,pre:'uniform float EM;',id:on?'1':'0',C:'#38ffd8',u:i=>({t:i*1.9+.4,EM:on?1:0})}));
   /* 胖星星：可換顏色，會轉 */
   const STR=[`p.xz=rot(t)*p.xz;float r=length(p.xy),a=atan(p.y,p.x);a=mod(a-1.5708+.6283,1.2566)-.6283;vec2 q=r*vec2(cos(a),abs(sin(a)));float d=dot(q-vec2(.92,0.),vec2(.5878,.8090));float z=abs(p.z)-.06-.24*S(.9,.0,r);vec2 w=vec2(d,z)+.08;return vec2((min(max(w.x,w.y),0.)+length(max(w,0.))-.08)*.8,0.);`,`m=M(mix(C,C2,S(.8,.0,length(p.xy))*.5),.14,ME,.35,.10);`];
-  const star=c=>st('st'+c,()=>S.strip('t2st',STR[0],STR[1],14,110,{light:'tavern',ext:1.0,k:.7,pre:'uniform float ME;',C:c?deep(c):'#ffb71e',C2:c?'#ffffff':'#fff0a0',u:(i,n)=>({t:Math.sin(i/n*6.2832)*.75,ME:c?0:.35})}));
+  const star=c=>st('st'+c,()=>S.strip('t2st',STR[0],STR[1],14,110,{light:'tavern',ext:1.0,k:.7,pre:'uniform float ME;',C:c||'#ffb71e',C2:c?'#ffffff':'#fff0a0',u:(i,n)=>({t:Math.sin(i/n*6.2832)*.75,ME:c?0:.35})}));
   /* 毛線球：一圈圈纏起來的線 */
   const YR=[`vec3 q=normalize(p);float h=0.;for(int i=0;i<4;i++){float f=float(i);vec3 b=normalize(vec3(sin(f*2.1+.4),cos(f*1.7+.9),sin(f*3.3)*.6+.3));vec3 a=normalize(cross(b,vec3(.3,.5,.8)));float w=dot(q,a);if(i==0||abs(w)<.40)h=abs(sin(w*34.+f*1.7))*(i==0?1.:S(.40,.34,abs(w))*.5+.7);}return vec2((length(p)-.80-.075*h)*.62,h);`,
-    `float g=ns(p*vec3(60.))*.5+ns(p*24.)*.5;m=M(mix(C*.42,mix(C,vec3(1.),.16),S(.1,.95,id))*(.78+.44*g),.92,0.,.18,.02);`];
-  const yarn=c=>st('yr'+c,()=>S.strip('t2yr',YR[0],YR[1],1,150,{light:'studio',ext:.98,k:.7,C:deep(c)}));
+    `float g=ns(p*vec3(60.))*.5+ns(p*24.)*.5;m=M(mix(C*.55,mix(C,vec3(1.),.10),S(.1,.95,id))*(.82+.36*g),.92,0.,.18,.55);`];
+  const yarn=c=>st('yr'+c,()=>S.strip('t2yr',YR[0],YR[1],1,150,{light:'studio',ext:.98,k:.7,C:c}));
   const BT=[`float d=disc(p,.86,.16,.08);float r=length(p.xy);d=max(d,-max(r-.62,.07-p.z));return vec2(d,r<.62?1.:0.);`,`float w=wood(p.xy*vec2(1.3,1.7)+C.xy*5.);m=M(mix(C,C2,w)*(id>.5?1.:.92),RO,ME,.1,EM);`];
   const BTK={wood:['#ffeccb','#d9a767',.45,0,0],blue:['#d5efff','#8fb8d8',.35,.1,0],gold:['#ffd050','#e8941c',.16,.4,.12],red:['#ff5a48','#a81420',.2,.1,.15]};
   const button=k=>st('bt'+k,()=>{const q=BTK[k];return S.strip('t2bt',BT[0],BT[1],1,130,{light:'day',ext:.96,pre:STG.K,id:k,C:q[0],C2:q[1],u:()=>({RO:q[2],ME:q[3],EM:q[4]})})});
