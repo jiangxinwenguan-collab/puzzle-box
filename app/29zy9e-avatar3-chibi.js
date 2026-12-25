@@ -172,7 +172,7 @@ function build(a,T,X){const K=pick(a),cv=K.cv,hs=K.hs,of=K.of,cf=Object.assign({
       for(let i=0;i<4;i++){const FK=sd(HK,i%2?-.07:0),y=(i-1.5)*.0205,o=i===3||i===0?.002:0,P=[[.044,.004],[.0635-o,.020],[.0625-o,.041],[.048,.0555-o],[.033,.0545-o]].map(([x,z])=>at(ha,x,y,z));for(let j=0;j<4;j++)q(P[j],P[j+1],[.0112,.0112,.0108,.0102][j],[.0112,.0108,.0102,.0094][j],FK)}
       const T=[[.004,.026,.010],[.024,.036,.030],[.042,.026,.058],[.050,.008,.0665]].map(([x,y,z])=>at(ha,x,y*tdl,z));for(let j=0;j<3;j++)q(T[j],T[j+1],[.0140,.0130,.0118][j],[.0130,.0118,.0104][j],sd(HK,-.12))}
     else{for(let i=0;i<4;i++){const L=[.030,.035,.033,.027][i],FK=sd(HK,i%2?-.06:0),k0=at(ha,.042,(i-1.5)*.0212,0),k1=at(k0,L,(i-1.5)*.0012,.010),k2=at(k1,L*.60,0,.022),k3=at(k2,L*.10,0,.020);pk.add(cap(k0,k1,.0106,.0100,10),FK,B['ha'+s]);pk.add(cap(k1,k2,.0100,.0094,10),FK,B['ha'+s]);pk.add(cap(k2,k3,.0094,.0086,10),FK,B['ha'+s])}
-    {const t0=V.add(at(ha,.006,0,.006),td,.030),t1=V.add(at(t0,.026,0,.010),td,.008),t2=at(t1,.020,0,.008);pk.add(cap(t0,t1,.0135,.0120,8),sd(HK,-.10),B['ha'+s]);pk.add(cap(t1,t2,.0120,.0105,8),sd(HK,-.10),B['ha'+s])}}}};
+    {/* 大拇指從虎口往外張開，跟四指分得出來 */const tl=V.dot(td,lat)>0?1:-1,t0=at(ha,.008,tl*.030,.004),t1=at(ha,.032,tl*.052,.013),t2=at(ha,.053,tl*.056,.026);pk.add(cap(t0,t1,.0135,.0120,8),sd(HK,-.10),B['ha'+s]);pk.add(cap(t1,t2,.0120,.0105,8),sd(HK,-.10),B['ha'+s])}}}};
   /* 腿：o.thigh 大腿顏色、o.tr 大腿粗細；o.boot 長靴顏色（null＝長褲蓋到腳踝，顏色同大腿）、o.cuffc 靴口或褲腳一圈、o.shoe 鞋、o.toe 鞋頭、o.wrap 小腿綁腿 */
   const legs=o=>{const S=.86;for(const s of['L','R']){const ul=J['ul'+s],ll=J['ll'+s],ft=J['ft'+s],d=V.nz(V.sub(ft,ll)),tr=(o.tr||.068)*.80,sx=s==='L'?1:-1;
     /* 腿要細長：大腿往膝蓋收、小腿肚微凸、腳踝最細，兩腿中間留縫 */

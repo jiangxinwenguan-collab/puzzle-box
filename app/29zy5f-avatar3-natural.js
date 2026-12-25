@@ -29,7 +29,7 @@ const unpack=(P,X)=>{const Q=Object.assign({},P);Q.K=Array.from(X.subarray(0,NK)
 const CHN=[[[1],7,.62,1],[[3,6],7.5,.70,1.1],[[5,8],7,.66,1.15],[[4,7],5,.60,1],[[9,10,11],4,.70,.8],[[45,46,47],10,.74,1],[[48,49,50],9.5,.68,1],[[52,53,54],5.6,.62,1],[[55,56,57],4.6,.56,.9],[[59,60,61],11,.68,1]];
 const SPR=[];for(const[ix,f,z,r]of CHN)for(const i of ix)SPR.push([i,z/(Math.PI*f),1/(PI2*f)**2,r*z/(PI2*f)]);
 const GAIT=n=>n==='walk'||n==='jog'||n==='rush',LOCK=n=>n==='roll'||n==='down'||n==='spin';
-function flow(){let X0=null,out=null,vel=null,off=null,ov=null,tt=9,TI=.2,nm='',lag=[0,0],y=null,yd=null,lift=[0,0],vv=0,ac=0,ln=0,lv=0,tn=0,yaw0=0;
+function flow(){let X0=null,out=null,vel=null,off=null,ov=null,tt=9,TI=.2,nm='',lag=[0,0],y=null,yd=null,lift=[0,0],vv=0,ac=0,ln=0,lv=0,tn=0,sn=null,wb=0;
  function step(dt,n,P,c={}){dt=cl(dt,.001,.05);const X=pack(P);
   if(!out){out=X.slice();vel=new Float64Array(N);y=X.slice();yd=new Float64Array(N);X0=X.slice()}
   /* 換動作：把「現在的姿勢」和「新動作」的差距記下來，再讓差距帶著原本的速度慢慢消失 */
@@ -39,7 +39,7 @@ function flow(){let X0=null,out=null,vel=null,off=null,ov=null,tt=9,TI=.2,nm='',
   /* 餘勁 */const Z=Y.slice(),free=LOCK(n)?0:GAIT(n)?.55:1;for(const[i,k1,k2,k3]of SPR){let x=Y[i];if(ANG.has(i)){const q=PI2*Math.round((y[i]-x)/PI2);if(q){y[i]-=q}}const xd=(x-X0[i])/dt,j=Math.abs(xd)>60?0:xd;if(!free){y[i]=x;yd[i]=cl(j,-12,12);continue}const h=dt/3,K2=Math.max(k2,h*h/2+h*k1/2,h*k1);for(let q=0;q<3;q++){y[i]+=h*yd[i];yd[i]+=h*(x+k3*j-y[i]-k1*yd[i])/K2}Z[i]=x+(y[i]-x)*free}X0=Y.slice();
   /* 腳在地上換位置時抬起來踏，不要用滑的 */if(!GAIT(n)&&!LOCK(n)&&!c.noStep)for(const[q,o]of[[0,12],[1,20]]){const s=Math.hypot(Z[o]-out[o],Z[o+2]-out[o+2])/dt,g=Z[o+1]<.10?cl((s-.12)*.075,0,.13):0;lift[q]+=(g-lift[q])*(1-Math.exp(-dt*(g>lift[q]?34:16)));Z[o+1]+=lift[q];Z[o+3]+=lift[q]*2.2}else lift=[0,0];
   /* 起步往前傾、停步往後頓、轉彎往內側倒 */const v=c.v||0,a=(v-vv)/dt;vv=v;ac+=(cl(a,-26,26)-ac)*(1-Math.exp(-dt*14));const T=cl(ac*.62,-11,8);lv+=((T-ln)*170-lv*11)*dt;ln+=lv*dt;tn+=(cl((c.turn||0)*Math.min(1,v/2.2)*2.6,-9,9)-tn)*(1-Math.exp(-dt*7));if(!LOCK(n)){Z[6]+=ln*D;Z[3]+=ln*.45*D;Z[2]+=ln*.0035;Z[1]-=Math.abs(ln)*.0045;Z[9]-=ln*.5*D;Z[7]-=tn*D;Z[4]-=tn*.4*D}
-  for(let i=0;i<N;i++){let d=Z[i]-out[i];if(ANG.has(i))d-=PI2*Math.round(d/PI2);vel[i]=d/dt}out=Z;return unpack(P,Z)}
- return{step,cut(){out=null;nm='';lift=[0,0];ln=lv=ac=tn=0}}}
+  for(let i=0;i<N;i++){let d=Z[i]-out[i];if(ANG.has(i))d-=PI2*Math.round(d/PI2);vel[i]=d/dt}out=Z;const Q=unpack(P,Z);/* 手掌朝向和手腕也慢慢轉，換動作才不會一格翻面 */const k=1-Math.exp(-dt*17);if(P.sn){sn=sn?nz(V.add(V.mix(sn,P.sn,k),[0,0,1e-4])):P.sn;Q.sn=sn}else sn=null;wb+=((P.wb||0)-wb)*k;Q.wb=wb;return Q}
+ return{step,cut(){out=null;nm='';lift=[0,0];ln=lv=ac=tn=wb=0;sn=null}}}
 mv.flow=flow;
 })();
