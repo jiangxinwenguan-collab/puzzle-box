@@ -1,0 +1,3 @@
+const {run}=require('../tools/mg.js');run({width:390,height:844},1,async(p,shot,errs)=>{
+ console.log(await p.evaluate(()=>{const n=G.npc.find(n=>/渡娘/.test(n.n));G.S.lv=30;G.say=null;G.tele_(n.x+2,n.z+2);for(let i=0;i<20;i++)st(1/20);const f=J('MN').front(n);G.tele_(f[0],f[1]);st(.5);const d=J('MW.T').dock.map(d=>d.n+Math.hypot((d.x??d[0])-f[0],(d.z??d[1])-f[1]).toFixed(0)+' '+JSON.stringify(d).slice(0,90));G.say=null;G.talk(n);const m=document.querySelector('.mst');window.T0=m.innerText;m.querySelector('[data-a=boat]').click();st(1);return 'boat '+!!G.P.boat+'\n'+T0;return d.slice(0,2).join('\n')+'\n'+(m?m.innerText:'沒有面板')}));
+ await shot('boat');console.log(errs);process.exit()},{nobuild:true}).catch(e=>{console.log(e);process.exit()})

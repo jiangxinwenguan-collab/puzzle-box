@@ -1,0 +1,11 @@
+const {run}=require('../mg.js');const {go,sheet}=require('./lib.js');
+(async()=>{let sv;await go(async(p,shot)=>{
+ console.log('panels',await p.evaluate(()=>{const o=[];const d=J('ML.T.dock')[1];go(d.x,d.z,0,.3);for(const k of ['bag','pet','job','skill','tal','mat','craft','shop','quest','book','ach','lore','map','set','dock']){try{J('MUI.open')(G,k);const t=document.querySelector('.mst main').textContent;o.push(k+t.length+(/undefined|NaN/.test(t)?'!!':''));J('MUI.close')(G)}catch(e){o.push(k+' ERR '+e.message)}}G.town=7;for(let i=5;i<11;i++){G.town=i;J('MUI.open')(G,'shop');const t=document.querySelector('.mst main').textContent;o.push(i+(/undefined|NaN/.test(t)?'!!':'ok'));}return o.join(' ')}));await p.screenshot({path:'/tmp/mist/o/w0.jpg',type:'jpeg'});
+ await p.evaluate(()=>{J('MUI.close')(G);J('MUI.open')(G,'craft')});await p.screenshot({path:'/tmp/mist/o/w1.jpg',type:'jpeg'});await p.evaluate(()=>J('MUI.close')(G));
+ console.log('back',await p.evaluate(()=>{const a=[];G.tele_(0,40);st(1);a.push(J('MW.on'),G.P.x|0,G.P.z|0,G.packs.length,G.chests.length,G.explore(5));st(5);a.push(G.mons.length);const q=tw('jing');G.tele_(q.x,q.z+9);st(3);a.push(J('MW.on'),G.P.x|0,G.P.z|0,G.packs.length);G.P.hp=1;G.S.x=G.P.x;G.S.z=G.P.z;J('MD.save')();return a.join()}));
+ sv=await p.evaluate(()=>localStorage.getItem('mist.save'));sheet(['w0.jpg','w1.jpg'],2,'W.jpg')},{lit:1});
+ await run({width:390,height:844},1,async(p,shot)=>{console.log('reload',await p.evaluate(()=>{for(let i=0;i<20;i++)st(.1);return [G.load,J('MW.on'),G.P.x|0,G.P.z|0,G.packs.length,G.Z.ch.length,G.S.tv.join('')].join()}));await shot('w2.jpg');
+  console.log('die',await p.evaluate(()=>{const a=G.P;G.S.tl=0;a.hp=0;a.die=.01;G.S.auto=0;st(4);return [G.P.x|0,G.P.z|0,G.P.die,G.P.hp|0].join()}))},{save:sv,nobuild:true});
+ const old=JSON.parse(sv);for(const k of['tow','boss','bm','rep'])old[k]=old[k].slice(0,5);for(const k of['tv','seen2','flute','boat','river'])delete old[k];old.q=(await 0,old.q);old.x=8;old.z=130;
+ await run({width:390,height:844},1,async(p,shot)=>{console.log('oldsave',await p.evaluate(()=>{st(1);const S=G.S;return [S.tow.length,S.boss.length,S.tv.join(''),G.quest().n,J('MW.on'),G.ST().pow].join()}))},{save:JSON.stringify(old),nobuild:true});
+})()

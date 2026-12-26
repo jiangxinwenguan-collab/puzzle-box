@@ -1,0 +1,3 @@
+require('../tools/mg.js').run({width:390,height:760},2,async(p,shot,errs)=>{await require('../isle/lib.js')(p);
+await p.evaluate(()=>{SET(52,'gate4',undefined,'sword');MJ_=J('MJ');const b=MJ_.book('sword');b.jb=b.jb;G.S.can.side=1;G.S.pets.push({k:'sfox',r:0,lv:52,xp:0,st:2});G.S.team=[0,1];G.S.boss[8]=G.S.boss[9]=1;const g=J('ML').X.POI.gA;G.tele_(g[0]+8,g[1]);LD();window.shot()});
+const V=JSON.parse(process.env.V);let i=0;for(const [x,z,y] of V){await p.evaluate(([x,z,y])=>{G.big=null;G.tele_(x,z);LD();G.cam.yaw=y;for(let i=0;i<70;i++){st(1/20);if(i%10===0)window.shot()}G.big=null;G.toast=[];J('G.Z').day=.05},[x,z,y]);for(let k=0;k<2;k++)await shot('p'+i+'.jpg');i++}console.log(errs)},{nobuild:true}).then(()=>process.exit(),e=>{console.log(e);process.exit(1)});

@@ -1,0 +1,6 @@
+/* ===== 晨霧旅團（三之十）：鯨背島的小精靈、無名島的海貓。畫風定案後只要換這一檔 ===== */
+{const {M,TAU,mb,mulc}=MG,{DEF,SK,KD,eye,cheeks}=MM;
+Object.assign(DEF,{sprx:{mk:c=>{const B=mb(),L=mb(),a=c.c||'#9ae0b0',b=c.c2||'#f0fff0';B.mat(0).ball(0,.46,0,.36,.40,.34,a,16).ball(0,.38,.12,.24,.26,.24,b,14);[-1,1].forEach(s=>{eye(B,[s*.13,.54,.29],.075,[s*.2,.05,1],c.eye||'#2a4a3a',0);B.ball(s*.34,.40,.06,.10,.07,.08,a,8).ball(s*.14,.06,.06,.11,.07,.14,mulc(a,.85),8)});cheeks(B,.22,.44,.25,.045,'#ffa8a0');B.rod([0,.84,0],[0,1.0,.02],.025,.02,'#5a8a4a',5);const g=c.lf||'#6ac070',q=[[0,0,0],[.20,.10,.10],[.34,.06,.02],[.20,-.02,-.10]];for(const s of[-1,1]){const p=q.map(e=>[e[0]*s,e[1],e[2]]);L.mat(0).tri(p[0],p[1],p[2],g).tri(p[0],p[2],p[3],mulc(g,.8)).tri(p[2],p[1],p[0],mulc(g,.8)).tri(p[3],p[2],p[0],g)}return{body:B,leaf:L}},sz:1,h:1.1,
+ dr(v,o,m,s,q){const t=s.t||0,h=Math.abs(Math.sin(s.ph||0))*.16*(s.mv||0),b=M.ch(m,M.T(0,h,0),M.R([0,0,1],Math.sin(t*2)*.05),M.R([1,0,0],(s.wind||0)*-.3+(s.act||0)*.4));v.draw(o.body,b,q);v.draw(o.leaf,M.ch(b,M.T(0,1.0,.02),M.R([0,0,1],Math.sin(t*3.1)*.16),M.R([0,1,0],t*.4)),q)}}});
+Object.assign(SK,{sprt:{},sprt1:{c:'#a8b8f0',c2:'#f4f4ff',lf:'#d8c8ff',eye:'#3a3a7a'},gull:{c:'#f4f6f8',c2:'#ffffff',fly:1,eye:'#3a4048'},gull1:{c:'#e0c8a8',c2:'#fff4e4',fly:1,eye:'#4a3828'}});
+Object.assign(KD,{sprt:'sprx',sprt1:'sprx',gull:'birx',gull1:'birx'})}

@@ -1,0 +1,4 @@
+// 介面各頁
+const V=(process.argv[3]||'360x640').split('x');
+require('./mg.js').run({width:+V[0],height:+V[1]},1,async(p,shot)=>{await p.evaluate(()=>{const S=G.S;G.say=null;G.P.st='';S.tow=[1,1,1,0,0];G.lit=[1,1,1,0,0];S.q=11;S.rep=[200,70,20,0,0];S.gold=5230;S.ore=88;S.amber=14;S.lv=9;S.tp=2;S.gear=[0,1,2,3].map(s=>J('MD').roll(9,1,2,s));for(let i=0;i<6;i++)S.bag.push(J('MD').roll(8,1,1));for(let i=0;i<17;i++)S.mat[i]=i%5*2;S.pets=['sheep','moth','frog','fox','owl','deer'].map((k,i)=>({k,r:i%2,lv:9,xp:20,st:1}));S.team=[0];S.kill={slime:44,boar:19,shroom:20,wisp:12,crab:11,frogm:10,beetle:12,golem:13,wolf:11,icegolem:11,gold:12};S.boss=[1,1,1,1,1];G.re();G.mkPets();G.tele_(G.npc[2].x-1.6,G.npc[2].z+1.2);st(.5)});
+for(const t of process.argv[2].split(',')){await p.evaluate(t=>{J('MUI').open(G,t)},t);await p.screenshot({path:'/tmp/mist/o/u_'+t+'.jpg',type:'jpeg',quality:88})}},{nobuild:1})

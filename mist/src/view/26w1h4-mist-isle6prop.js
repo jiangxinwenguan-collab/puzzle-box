@@ -1,0 +1,10 @@
+/* ===== 晨霧旅團（二之四，再續）：雷角島的六角石柱、極光嶼的冰花 =====
+   石柱照巨人堤道、斯圖拉吉爾峽谷（Google 地圖照片）：一束一束直直的六角柱，柱頂淺色、微微凹下去，側面有橫的裂縫。
+   冰花照 iNaturalist 332907506、194573642（霜花）：薄薄的冰片捲成一瓣一瓣，沒有莖，直接開在地上。 */
+(()=>{const {M,TAU,lerp,mixc,mulc,mb}=MG,{PT}=MW;
+/* 一根六角柱 */const col=(B,x,z,r,h,a,k,far)=>{B.at(M.ch(M.T(x,0,z),M.R([0,1,0],a)));const c=mixc('#4c4a50','#6e6a68',k),t=mixc('#8e8a80','#b4ac98',k);B.mat(0).lathe(0,-.6,0,far?[[r,0],[r,h+.6],[1e-3,h+.6]]:[[r,0],[r*1.02,(h+.6)*.36],[r*.97,(h+.6)*.38],[r,(h+.6)*.70],[r*.96,(h+.6)*.72],[r*.97,h+.56],[r*.88,h+.62],[r*.4,h+.55],[1e-3,h+.54]],(p,j)=>j>=(far?1:6)?mulc(t,j>7?.86:1):mulc(c,p%2?1.12:.88),6,1);B.at(null)};
+const bundle=(B,r,far,hs,n)=>{const R=.58,S=R*Math.sqrt(3)*.97;let k=0;for(let q=-2;q<=2;q++)for(let p=-2;p<=2;p++){const x=S*(p+q/2),z=R*1.46*q,d=Math.hypot(x,z);if(d>R*n)continue;const h=Math.max(.25,hs*(1-d*.22)*(.62+r()*.62));if(far&&++k%2)continue;col(B,x,z,R*(far?1.3:1),h,Math.PI/6,r(),far)}};
+/* 一朵冰花：八片捲起來的薄冰 */const ice=(B,k,far)=>{const n=far?5:13;for(let i=0;i<n;i++){const o=i<(far?5:7)?0:1,a=o?i*TAU/6+.4:i*TAU/(far?5:7),L=o?.34:.68,Y=o?.62:.40,m=far?3:7,F=(u,s)=>{/* 先往上，再往外翻下來 */const l=.05+L*Math.sin(u*1.75),y=Y*Math.sin(u*2.35)+.05,w=s*(o?.13:.20)*Math.pow(Math.sin(Math.min(1,.12+u*.93)*Math.PI),.6);return[Math.sin(a)*l+Math.cos(a)*w,y+Math.abs(w)*.35,Math.cos(a)*l-Math.sin(a)*w]};for(let j=0;j<m;j++){const u=j/m,e=(j+1)/m,c=mixc('#a8c4ec','#ffffff',u);B.mat(2);for(const q of[-1,1]){const A=F(u,0),C=F(e,0),D=F(e,q),E=F(u,q),d=mulc(c,q>0?1:.9);A[1]-=.03;C[1]-=.03;B.quad(A,C,D,E,d).quad(E,D,C,A,mulc(d,.92))}}}if(!far)for(let i=0;i<5;i++)B.mat(2).ball(Math.sin(i*1.26)*.07,.42+.05*(i%2),Math.cos(i*1.26)*.07,.035,.05,.035,'#fff4c8',6)};
+MW.hexCol=col;MW.iceFlower=ice;
+const T_={hexT:{f:(B,r,far)=>bundle(B,r,far,4.6,2.1),rad:1.25,v:4,far:60,sc:[.8,1.3],cut:260},hexS:{f:(B,r,far)=>bundle(B,r,far,1.3,1.8),rad:.95,v:4,far:46,sc:[.7,1.2],cut:170},icef:{f:(B,r,far)=>ice(B,r,far),v:1,far:34,sc:[.6,1.3],cut:120}};
+for(const k in T_)PT[k]=Object.assign({sc:[1,1],v:1,rad:0,ld:1},T_[k])})();

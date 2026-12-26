@@ -1,8 +1,11 @@
 name: 檢查檔案指紋
 # 只在 PR 上跑：推分支、合併到 main 都不另外跑（網站發布是 GitHub Pages 自己的流程，不受影響）
+# 開 PR 前先在自己這邊跑完下面三行。
 on:
   pull_request:
-    paths-ignore: ['**.md']   # 只改說明文字不用檢查
+    paths-ignore:   # 整個 PR 只改說明文字不用檢查
+      - '**.md'
+      - 'mist/docs/**'
 # 同一個 PR 有新版本時，取消還在跑的舊檢查
 concurrency:
   group: check-${{ github.event.pull_request.number }}
@@ -15,3 +18,5 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: node tools/build.js --check
+      - run: node mist/tools/build.js --check
+      - run: node mist/tools/test/rules.js

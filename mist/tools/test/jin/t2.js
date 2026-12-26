@@ -1,0 +1,24 @@
+// 金砂小遊戲逐一截圖
+const L=require('../tools/mg.js');
+L.run({width:390,height:760},1.5,async(p,shot,errs)=>{await require('../isle/lib.js')(p);
+ const ev=(f,a)=>p.evaluate(f,a),S=n=>shot('m'+n+'.jpg');
+ await ev(()=>{SET(47,'end');G.S.boss[8]=1;const g=J('ML').J.POI.gA;G.tele_(g[0]+10,g[1]);LD();G.S.auto=0;G.S.day=.3;G.tq=[];window.T=()=>G.QH.J.t;window.cl=()=>{G.big=null;G.toast=[];G.tq=[];G.say=null};window.nr=(k,z)=>{const n=G.npc.find(q=>q.jb===k&&q.t>19)||{x:0,z:0};G.tele_(n.x+1.5,n.z+(z||4));for(let i=0;i<50;i++)st(1/20);cl();return n.n};window.W=(n)=>{for(let i=0;i<n;i++)st(1/20)}});
+ console.log(await ev(()=>{G.S.day=.85;const n=nr('star');T().star();W(12);return n}));await S('a0');
+ console.log(await ev(()=>{W(200);const m=T().md;for(let i=0;i<3;i++)T().tapS(i);W(2);return JSON.stringify({ph:m&&m.ph,i:m&&m.i})}));await S('a1');
+ console.log(await ev(()=>{const m=T().md;for(let i=3;i<8;i++)T().tapS(i);W(20);return JSON.stringify({ph:m.ph})}));await S('a2');
+ await ev(()=>{W(80);cl();G.S.day=.3;nr('glass');T().glass();W(14)});await S('b0');
+ console.log(await ev(()=>{for(let k=0;k<3;k++){W(10);let b=9,t=0;for(let i=0;i<80;i++){st(1/20);const m=T().md;if(!m||m.done)break;const r=.24+.70*(.5-.5*Math.cos(m.t*(1.9+m.n*.55)));if(m.t>.4&&Math.abs(r-m.T)<.05){T().blow();break}}W(18)}W(4);return JSON.stringify(T().md)}));await S('b1');
+ console.log(await ev(()=>{W(80);const t=G.S.toast;return JSON.stringify([G.S.jin.pot,G.big])}));await S('b2');
+ console.log(await ev(()=>{cl();const t=G.QH.at(2);G.tele_(t.x,t.z);W(5);T().escort();const E=T().E;G.P.x=E.L[0][0]+3;G.P.z=E.L[0][1];const go=n=>{for(let i=0;i<n&&T().E;i++){const E=T().E;let k=E.L.findIndex((q,j)=>E.D[j]>=E.s-4);const q=E.L[Math.max(0,k)];G.P.x=q[0]+2.6;G.P.z=q[1]+2;st(1/20)}};window.go=go;go(130);return JSON.stringify([E.s,E.c])}));await S('c0');
+ await ev(()=>{G.mons=[];cl();for(let i=0;i<900&&T().E&&!T().E.lazy;i++){go(1);G.mons=[]}cl();go(3)});await S('c1');
+ console.log(await ev(()=>{T().E&&(T().E.s=T().E.T-3,T().E.lazy=0,T().E.w=3,T().E.lz=2);for(let i=0;i<80&&T().E;i++){G.mons=[];go(1)}W(6);return JSON.stringify([!T().E,G.big])}));await S('c2');
+ console.log(await ev(()=>{cl();const s=T().SP()[0];G.tele_(s[0]+1.6,s[1]+1);W(20);cl();return JSON.stringify(T().SP())}));await S('d0');
+ console.log(await ev(()=>{T().scoop(0);W(8);return JSON.stringify(G.big)}));await S('d1');
+ console.log(await ev(()=>{cl();const r=J('ML').J.POI.ruin;G.tele_(r[0]+4,r[1]+24);W(10);cl();T().storm(12);W(80);return G.toast.map(q=>q.s).join()}));await S('e0');
+ await ev(()=>{W(190);cl();G.tele_(J('ML').J.POI.ruin[0],J('ML').J.POI.ruin[1]+16);G.cam.yaw=0;W(6);cl()});await S('e1');
+ await ev(()=>{T().goIn();W(30);cl();W(5)});await S('f0');
+ console.log(await ev(()=>{for(let i=0;i<4;i++){const q=T().lampP(i);G.P.x=q[0]+1;G.P.z=q[1]+1;W(24);if(i<3)G.mons=i===1?G.mons:[]}return JSON.stringify([T().fl,T().done,G.big])}));await S('f1');
+ await ev(()=>{cl();W(4);const r=J('ML').J.RUIN;G.P.x=r[0]+14;G.P.z=r[1]+18;W(6);cl()});await S('f2');
+ await ev(()=>{T().goOut();W(10);cl();nr('bid',3);const b=document.querySelector('.mst');W(3)});
+ console.log(await ev(()=>{const n=G.npc.find(q=>q.jb==='bid'&&q.t>19);return JSON.stringify([!!n,[...new Set(G.npc.filter(q=>q.t>19).map(q=>q.jb))]])}));await S('g0');
+ console.log('ERR',[...new Set(errs)].slice(0,6))},{nobuild:true}).then(()=>process.exit(),e=>{console.log(e.message.slice(0,1500));process.exit(1)});

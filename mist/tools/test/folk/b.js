@@ -1,0 +1,5 @@
+const {run}=require('../tools/mg.js');run({width:390,height:844},1,async(p,shot,errs)=>{
+ await p.evaluate(()=>{const S=G.S;S.lv=20;S.q=7;S.tow.splice(0,5,1,1,1,1,1);S.job='sword';G.say=null;G.P.st='';G.S.auto=0;G.S.zm=2;G.re();window.go=(x,z,y)=>{G.tele_(x,z);G.cam.yaw=y;st(1.6);G.big=null;G.toast=[];G.area=null;G.Z.day=.25;st(.4)}});
+ const L=[['camp',1,7,0],['camp2',1,-3,Math.PI]];for(const [n,x,z,y] of L){await p.evaluate(([x,z,y])=>{const c=J('MW.POI.camp');go(c[0]+x,c[1]+z,y)},[x,z,y]);await shot('v_'+n)}
+ for(const t of [3]){await p.evaluate(t=>{const w=J('MW.TOW')[t],n=G.npc.find(q=>q.t===t&&q.jb==='job');const a=Math.atan2(w[0]-n.x,w[1]-n.z);go(n.x+Math.sin(a)*4,n.z+Math.cos(a)*4,a)},t);await shot('v_t'+t)}
+ await p.evaluate(()=>{const n=G.npc[13],f=J('MN').front(n);G.tele_(f[0],f[1]);st(.3);G.talk(n);[...document.querySelectorAll('.mst')]});await p.waitForTimeout(300);await p.screenshot({path:'/tmp/mist/o/v_make.png'});console.log(errs)},{nobuild:true}).catch(e=>console.log(e))

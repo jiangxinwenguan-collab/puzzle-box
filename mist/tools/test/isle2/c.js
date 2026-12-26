@@ -1,0 +1,5 @@
+// 自動試玩：node c.js jel|mus 等級 職業 [主線起點k i]  每 5 秒看一次，抓卡住
+const {run}=require('../tools/mg.js'),[,,h,lv,jb='sword',nm]=process.argv;
+run({width:390,height:760},1,async(p,shot,errs)=>{await require('../isle/lib.js')(p);console.log(await p.evaluate(([h,lv,jb])=>{SET(lv,h==='mus'?'isle':'end',h==='mus'?5:undefined,jb);const S=G.S;S.up=S.up.map(()=>lv*.62|0);S.isl.vis={0:1,1:1,2:1,3:1};S.boss=S.boss.map((x,i)=>i<11?1:0);S.rn=h==='mus'?1:0;G.re();if(h==='jel')SAIL(4);else{const t=J('ML').X.TOWN[1];G.tele_(t.x+30,t.z+30);LD()}S.auto=1;window.K0=()=>Object.values(S.kill).reduce((a,b)=>a+b,0);window.k0=K0();window.D=0;return INF()},[h,+lv,jb]));
+ let c=0;for(let k=0;k<60;k++){const r=await p.evaluate(()=>{for(let n=0;n<100;n++){st(1/20);if(G.P.die&&!window.d_)D++;window.d_=G.P.die}return JSON.stringify([K0()-k0,D,G.S.lv])+INF()});if(k%5===0||k<6)console.log(r.slice(0,330));if(nm&&k%9===4&&c<6)await shot(nm+(c++)+'.jpg')}
+ console.log(await p.evaluate(()=>JSON.stringify([G.S.kill,G.S.isl])),'ERR',[...new Set(errs)].slice(0,4))},{nobuild:true}).then(()=>process.exit(),e=>{console.log(e);process.exit(1)});

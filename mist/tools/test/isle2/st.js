@@ -1,0 +1,5 @@
+// 找自動冒險站著不動的原因
+const {run}=require('../tools/mg.js'),[,,h,lv,jb]=process.argv;
+run({width:390,height:760},1,async(p,shot,errs)=>{await require('../isle/lib.js')(p);await p.evaluate(([h,lv,jb])=>{SET(lv,'end',undefined,jb);const S=G.S;S.up=S.up.map(()=>lv*.62|0);S.isl.vis={0:1,1:1,2:1,3:1};S.rn=h>4?1:0;G.re();SAIL(+h);S.auto=1;window.K0=()=>Object.values(S.kill).reduce((a,b)=>a+b,0);window.A=[0,0,0]},[+h,+lv,jb]);let n=0;
+ for(let k=0;k<34&&n<9;k++){const r=await p.evaluate(()=>{for(let n=0;n<100;n++)st(1/20);const P=G.P;if(Math.hypot(P.x-A[0],P.z-A[1])<3&&K0()===A[2]){const k=G.goal&&G.packs.filter(p=>Math.hypot(p.x-G.goal.x,p.z-G.goal.z)<2).map(p=>[p.on,p.cd,p.used,p.left,p.n,p.k]);return JSON.stringify([P.x|0,P.z|0,P.st,P.man,G.goal,'pk',k,'m',G.mons.filter(m=>!m.dead).map(m=>[m.k,m.st,m.ag,+Math.hypot(m.x-P.x,m.z-P.z).toFixed(1),m.pk&&Math.hypot(m.pk.x-P.x,m.pk.z-P.z)<4?'本群':'',m.y.toFixed(1)]),K0()])}A=[P.x,P.z,K0()];return ''});if(r){n++;console.log(k,r)}}
+ console.log(await p.evaluate(()=>K0()+' '+G.S.play),'ERR',[...new Set(errs)])},{nobuild:true}).then(()=>process.exit(),e=>{console.log(e);process.exit(1)});

@@ -1,0 +1,20 @@
+// node bake.js out.js：把動作庫（CC0）烘成跟身材比例無關的小資料
+const FK=require('/tmp/mist/fk.js'),{qm,qi,qv}=FK,fs=require('fs');const F={1:FK('/tmp/ual/u1.glb'),2:FK('/tmp/ual/u2.glb')},LEG=.828;
+const B={1:{hip:'DEF-hips',chest:'DEF-spine.003',head:'DEF-head',s:['.L','.R'],th:'DEF-thigh',sh:'DEF-shin',ft:'DEF-foot',ua:'DEF-upper_arm',fa:'DEF-forearm',ha:'DEF-hand'},2:{hip:'pelvis',chest:'spine_03',head:'Head',s:['_l','_r'],th:'thigh',sh:'calf',ft:'foot',ua:'upperarm',fa:'lowerarm',ha:'hand'}};
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),nz=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)},dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const mir=v=>[-v[0],v[1],v[2]],mq=q=>[q[0],-q[1],-q[2],q[3]];/* 左右鏡射：我們的人物用另一隻手拿劍 */
+const eu=q=>{const X=qv(q,[1,0,0]),Y=qv(q,[0,1,0]),Z=qv(q,[0,0,1]);/* 欄向量 */const m=(r,c)=>[X,Y,Z][c][r];return[Math.atan2(m(2,1),m(1,1)),Math.asin(Math.max(-1,Math.min(1,-m(0,1)))),Math.atan2(m(0,2),m(0,0))]};
+const CL=[['walk',1,'Walk_Loop',30,1],['jog',1,'Jog_Fwd_Loop',30,1],['sprint',1,'Sprint_Loop',30,1],['idle',1,'Idle_Loop',12,1],['guard',1,'Sword_Idle',12,1],['combo',2,'Sword_Regular_Combo',30,0],['dash',2,'Sword_Dash_RM',30,0],['slash',1,'Sword_Attack',30,0],['roll',1,'Roll_RM',30,0],['hit',1,'Hit_Chest',30,0],['down',1,'Death01',20,0],['cast',1,'Spell_Simple_Shoot',30,0],['pick',1,'PickUp_Table',20,0],['harvest',2,'Farm_Harvest',15,0],['fwalk',1,'Walk_Formal_Loop',30,1],['sidle',1,'Spell_Simple_Idle_Loop',12,1],['sin',1,'Spell_Simple_Enter',30,0],['sout',1,'Spell_Simple_Exit',30,0],['throw',2,'OverhandThrow',30,0],['chop',2,'TreeChopping_Loop',30,0],['lidle',2,'Idle_Lantern_Loop',12,1],['jup',2,'NinjaJump_Start',30,0],['jland',2,'NinjaJump_Land',30,0],['swc',2,'Sword_Regular_C',30,0],['swb',2,'Sword_Regular_B',30,0],['kb',2,'Hit_Knockback',30,0]];
+const out={};for(const[id,f,nm,fps,loop]of CL){const b=B[f],T=F[f].anim('A_TPose').at(0),A=F[f].anim(nm),n=Math.round(A.dur*fps)+1,R=[],pv={};
+ const un=(k,a)=>{const p=pv[k];if(p)a=a.map((v,i)=>v-2*Math.PI*Math.round((v-p[i])/(2*Math.PI)));pv[k]=a;return a};
+ for(let i=0;i<n;i++){const P=A.at(Math.min(A.dur,i*A.dur/(n-1))),dl=k=>mq(qm(P[k].q,qi(T[k].q))),rt=P.root.p,rel=(k,w)=>mir(sub(sub(P[k].p,rt),w)).map(v=>v/LEG),r=[];
+  const hq=dl(b.hip),cq=dl(b.chest);r.push(...rel(b.hip,T[b.hip].p),...un('h',eu(hq)),...un('c',eu(cq)),...un('d',eu(dl(b.head))));
+  for(const s of[1,0]){const S=b.s[s],hp=mir(P[b.th+S].p),kn=mir(P[b.sh+S].p),an=mir(P[b.ft+S].p),e=nz(sub(an,hp)),d=sub(kn,hp),q=d.map((v,j)=>v-e[j]*dot(d,e)),l=Math.hypot(...q),fw=qv(hq,[0,0,1]),w=Math.min(1,l/.05),k=nz(nz(q).map((v,j)=>v*w+fw[j]*(1-w))),fq=dl(b.ft+S),Y=qv(fq,[0,1,0]),Z=qv(fq,[0,0,1]),X=qv(fq,[1,0,0]);
+   r.push(...rel(b.ft+S,T[b.ft+S].p),...un('f'+s,[Math.atan2(-Z[1],Y[1]),Math.atan2(-X[2],X[0])]),...k)}
+  const ci=qi(cq);for(const s of[1,0]){const S=b.s[s],a=mir(P[b.ua+S].p),e=mir(P[b.fa+S].p),h=mir(P[b.ha+S].p);r.push(...qv(ci,nz(sub(e,a))),...qv(ci,nz(sub(h,e))))}
+  r.push(...qv(ci,qv(dl(b.ha+b.s[1]),[0,0,1])));r.push(-rt[0]/LEG,rt[2]/LEG);R.push(r)}
+ if(loop)R.pop();out[id]={t:+A.dur.toFixed(3),n:R.length,loop,d:R.flat().map(v=>Math.round(v*1000))};
+ /* 步伐速度：腳貼地時往後的速度 */if(loop){const L=[];for(let i=0;i<R.length;i++)for(const o of[12,20]){const a=R[i],q=R[(i+1)%R.length],w=o===12?20:12;if(a[o+1]<=a[w+1]&&q[o+1]<=q[w+1]&&a[o+1]<.10)L.push((a[o+2]-q[o+2])*fps)}L.sort((a,b)=>a-b);out[id].v=+(L[L.length>>1]||0).toFixed(3)}console.log(id,out[id].n,out[id].v,'root',R[R.length-1].slice(-2).map(v=>v.toFixed(2)).join())}
+/* 13 位元差分太麻煩，直接存成文字：每欄跟前一格的差 */
+const W=45,enc=o=>{const s=[];for(let c=0;c<W;c++){let p=0;for(let i=0;i<o.n;i++){const v=o.d[i*W+c];s.push(v-p);p=v}}return s.join(',').replace(/,0(?=,|$)/g,',')};
+const js=`/* ===== 動漫立體人偶（五之四）：專業動畫師做的動作資料 =====\n   來源：Quaternius「Universal Animation Library」1、2 免費版，CC0 1.0（公眾領域，可商用）。由 tools 烘成跟身材比例無關的數字：長度除以腿長、角度用弧度、都乘 1000，每欄存跟前一格的差。 */\nwindow.AVCLIP={${Object.entries(out).map(([k,o])=>`${k}:{t:${o.t},n:${o.n},loop:${o.loop}${o.v?',v:'+o.v:''},d:'${enc(o)}'}`).join(',\n')}};\n`;fs.writeFileSync(process.argv[2],js);console.log(js.length);

@@ -1,0 +1,4 @@
+// 看畫面：V='[[x,z,yaw,pitch?,時刻?],…]'（霜峽領的本地座標；第四國寫 z 小於 -5000 加回來）
+require('../tools/mg.js').run({width:390,height:760},+process.env.K||1,async(p,shot,errs)=>{await require('../isle/lib.js')(p);
+await p.evaluate(()=>{SET(63,'gate5',undefined,'sword');for(let i=0;i<19;i++)G.S.boss[i]=1;G.S.boss[18]=0;const g=J('ML').F.POI.gA;G.tele_(g[0],g[1]-10);LD();window.shot()});
+const V=JSON.parse(process.env.V);let i=0;for(const [x,z,y,pi,d] of V){console.log(await p.evaluate(([x,z,y,pi,d])=>{G.big=null;const Z=z+(z<9000?28800:0);G.tele_(x,Z);LD();G.cam.yaw=y;for(let i=0;i<60;i++){st(1/20);if(i%10===0)window.shot()}G.cam.yaw=y;if(pi)G.cam.pi=pi;G.big=null;G.toast=[];G.area=null;J('G.Z').day=d||.05;return J("ML").zone(G.P.x,G.P.z)+" "+G.P.y.toFixed(1)},[x,z,y,pi,d]).catch(e=>e.message.slice(0,200)));for(let k=0;k<2;k++)await shot((process.env.N||'f')+i+'.jpg');i++}console.log(errs)},{nobuild:true}).then(()=>process.exit(),e=>{console.log(e);process.exit(1)});

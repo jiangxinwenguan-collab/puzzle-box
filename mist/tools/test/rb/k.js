@@ -1,0 +1,9 @@
+// 進階招式一招一招拍：node k.js 路線 圖名
+const {run}=require('../tools/mg.js'),[,,rt,nm]=process.argv,jb={guard:'sword',blade:'sword',star:'mage',weave:'mage'}[rt],SKS={guard:[19,20],blade:[21],star:[22,23],weave:[24]}[rt];
+run({width:390,height:760},1,async(p,shot,errs)=>{await require('../isle/lib.js')(p);
+ console.log(rt,await p.evaluate(([jb,rt])=>{SET(60,'reborn',undefined,jb);const S=G.S;S.rn=1;S.q++;S.rt[jb]=rt;S.jb[jb]={x:0,l:10,tr:1,t:{},r:[rt],ad:1};S.tal=[12,12,12];G.re();G.P.hp=G.ST().hp;S.auto=1;return JSON.stringify([J('MJ').name(),J('MJ').list(),J('MJ').eq&&J('MJ').eq(),J('MJ').slots()])},[jb,rt]));
+ await p.evaluate(()=>{LD();let n=0;while(n++<600&&!(G.mons.filter(m=>!m.dead&&Math.hypot(m.x-G.P.x,m.z-G.P.z)<7).length>2))st(1/20);G.S.auto=0;G.mons=G.mons.filter(m=>!m.dead).slice(0,5);const c=J('MW').POI.camp;G.P.x=c[0]+3;G.P.z=c[1]+22;G.P.y=J('MW').H(G.P.x,G.P.z);G.mons.forEach(m=>{m.mhp*=60;m.hp=m.mhp;m.atk=1;m.E=null});G.pets=[]});let c=0;
+ for(const k of SKS){console.log(k,await p.evaluate(k=>{G.say=null;for(let n=0;n<40;n++)st(1/20);G.say=null;G.big=null;G.tq=[];G.toast=[];G.P.rv=5;G.P.rvd=4000;G.P.buff=3;G.runes=G.runes||[];if(k===24){for(const i of[16,6,3]){G.P.st='';G.P.sk[i]=0;G.skill(i);for(let n=0;n<25;n++)st(1/20);G.P.x+=2.2}}G.P.at=null;const q=G.mons.find(m=>!m.dead);if(q){G.mons.forEach((m,i)=>{if(!m.dead){m.x=G.P.x+Math.sin(i)*3.4;m.z=G.P.z-2.5+Math.cos(i)*1.6}})}G.S.sk=G.S.sk;G.P.st='';G.P.sk[k]=0;return String(G.skill(k))+' cd'+G.P.sk[k]},k));
+  for(let i=0;i<4;i++){await p.evaluate(i=>{for(let n=0;n<[5,7,12,24][i];n++)st(1/30)},i);await shot(nm+(c++)+'.jpg')}}
+ await p.evaluate(()=>{MU=J('MUI');MU.open(G,'job')});await shot(nm+(c++)+'.jpg');await p.evaluate(()=>{MU.close(G);MU.open(G,'skill')});await shot(nm+(c++)+'.jpg');
+ console.log('ERR',[...new Set(errs)].slice(0,5))},{nobuild:true}).then(()=>process.exit(),e=>{console.log(e);process.exit(1)});

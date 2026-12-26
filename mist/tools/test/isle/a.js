@@ -1,0 +1,4 @@
+// 看地形：node a.js 島編號 [u v yaw 距離]...
+const {run}=require('../tools/mg.js');const [i,...a]=process.argv.slice(2).map(Number);
+run({width:390,height:760},1,async(p,shot,errs)=>{await p.evaluate(()=>{G.S.q=60;G.S.auto=0;G.S.lv=26;G.S.tow.fill(1);G.S.tv.fill(1);G.tele_(-1181,2603);for(let k=0;k<30;k++)st(1/20)});
+ for(let k=0;k<a.length;k+=4){const r=await p.evaluate(([i,u,v,y,d])=>{const q=J('MI').L[i];J('MI').here=i;G.P.x=q.x+u;G.P.z=q.z+v;G.P.y=J('MW').H(G.P.x,G.P.z);G.P.f=y+Math.PI;G.mons=[];G.packs=[];G.wild=[];G.area=null;G.big=null;G.toast=[];for(let k=0;k<200;k++){if(!G.Z.stream(G.P.x,G.P.z,9))break}st(1/20);Object.assign(G.cam,{x:G.P.x,z:G.P.z,y:G.P.y,yaw:y,d:d,pi:.42});G.eye=null;return[G.P.y,G.load]},[i,a[k],a[k+1],a[k+2],a[k+3]]);await shot('is'+i+'_'+(k/4)+'.jpg');console.log(r)}},{nobuild:true}).then(()=>process.exit(),e=>{console.log(e);process.exit(1)});

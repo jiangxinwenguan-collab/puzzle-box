@@ -1,0 +1,7 @@
+// 草原定點截圖：node v.js 時刻 圖名 x z(當地座標) 鏡頭角 遠近 ...；頂點俯瞰用遠近 >40
+const {run}=require('../tools/mg.js'),[,,day,nm,...a]=process.argv,A=a.map(Number);
+run({width:390,height:760},+process.env.SC||1,async(p,shot,errs)=>{await require('../isle/lib.js')(p);await p.evaluate(()=>{SET(36,'end',undefined,'sword')});
+ for(let k=0;k<A.length;k+=4){console.log(await p.evaluate(([day,x,z,y,d])=>{const Z=z+8400;if(G.QH.C){G.QH.C.go(x,Z);LD()}else{MW_=J('MW');const j=G.Z.landJobs(2);for(const q of j)q[1]();MW_.use(2);if(!G.Z.on||G.Z.land_!==2){G.Z.toLand();G.Z.land_=2}G.jobs=null;for(let i=0;i<30;i++)G.Z.stream(x,Z,8);for(const k of['tick','town','lights','dyn','fx'])G.QH[k]=()=>0;G.update=()=>{};G.packs=[];G.mons=[];G.nodes=[];G.chests=[];G.wild=[]}
+  const at=()=>{G.P.x=x;G.P.z=Z;G.P.y=J('MW').H(x,Z);G.cam.x=x;G.cam.z=Z};at();G.P.f=y+2.4;G.big=null;G.tq=[];G.toast=[];for(let k=0;k<24;k++){st(1/20);at();G.cam.yaw=y;G.Z.day=day}G.big=null;G.area=null;G.cam.d=d;st(1/60);return [J('MW').H(x,Z).toFixed(1),J('ML').zone(x,Z)]},[+day,...A.slice(k,k+4)]));await shot(nm+(k/4)+'.jpg')}
+ if(process.env.MAP)await p.evaluate(()=>{const m=J('ML').C.T.map;window.__m=m.toDataURL('image/jpeg',.9)}).then(async()=>{const u=await p.evaluate(()=>__m);require('fs').writeFileSync('/tmp/mist/o/map.jpg',Buffer.from(u.split(',')[1],'base64'))});
+ console.log('ERR',errs)},{nobuild:true}).then(()=>process.exit(),e=>{console.log(e);process.exit(1)});

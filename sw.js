@@ -1510,8 +1510,9 @@ self.addEventListener('install',e=>{e.waitUntil((async()=>{
     if(await c.match(f))return;/* 上次裝到一半已抓好的 */
     const r=await oldCopy(f,v)||await grab(f,v);await c.put(f,r)}));
 })());self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
+/* 只清自己的舊快取。晨霧旅團（/mist/）有自己的 sw.js 和 mist- 開頭的快取，互不干擾 */
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x.startsWith('puzzlebox')).map(x=>caches.delete(x)))));self.clients.claim()});
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith(new URL('./mist/',self.registration.scope).pathname))return;
   /* 首頁網址（…/ 或 …/index.html）一律用快取裡同一份 index.html，不再分開存兩份 */
   const home=u.pathname===new URL('./',self.registration.scope).pathname;
   const req=home?'index.html':e.request;
