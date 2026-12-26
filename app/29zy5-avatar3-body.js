@@ -57,6 +57,8 @@ function skel(g,SH,P,floor){const R=rest(g,SH),J=R.J,Jw=R.Jw,AG=SH.arm,LG=SH.leg
     set('cl'+s,M.mm(cR,M.rot([0,0,1],k*(-5+RS[s]*30+br*1.1)*D)),V.add(pt('chest',Jw['cl'+s]),M.mv(cR,[k*(.010*RS[s]+AL[3]),(g==='m'?.078:.066)*RS[s],0])));
     /* 36、37：胸側專用。跟著肩關節一起往上，但幾乎不轉（鎖骨轉 30 度會把肩膀下面的胸側往外甩，舉手時胸口就變寬）；手垂下時跟鎖骨完全一樣 */
     {const m=M.mm(cR,M.rot([0,0,1],k*(-5+RS[s]*SIDE+br*1.1)*D)),t=V.sub(pt('cl'+s,Jw['ua'+s]),M.mv(m,Jw['ua'+s])),i=(k>0?36:37)*12;for(let c=0;c<3;c++)O.set([m[c*3],m[c*3+1],m[c*3+2],t[c]],i+c*4)}
+    /* 垂著的手碰到蓬裙、厚衣服：整隻手臂往外讓到剛好貼著布 */
+    if(P.side&&q.hip<1){const Hm=M.T(G.hip.r),lo=v=>M.mv(Hm,v),a1=V.len(V.sub(J['la'+s],J['ua'+s]))*AL[0],a2=V.len(V.sub(J['ha'+s],J['la'+s]))*AL[1],t=A.hip.clear(P.side,k,lo(V.sub(pt('cl'+s,Jw['ua'+s]),G.hip.t)),lo(u),lo(f),a1,a2,AL[2])*(1-q.hip);if(t){u=M.mv(G.hip.r,A.hip.turnZ(lo(u),k*t*A.hip.U_));f=M.mv(G.hip.r,A.hip.turnZ(lo(f),k*t*A.hip.F_))}}
     /* 叉腰：角度表對不準每種身材的腰，改成指定手腕貼到腰側的衣服表面（29zy5c 量好的），手肘自己往外、往後打開 */
     if(q.hip){const a1=V.len(V.sub(J['la'+s],J['ua'+s]))*AL[0],a2=V.len(V.sub(J['ha'+s],J['la'+s]))*AL[1],F=P.hipf&&P.hipf[s]||{x:.17,y:SH.Y[1]+.012,z:0,t:0},Sh=pt('cl'+s,Jw['ua'+s]),T=pt('spine',[k*F.x,F.y,F.z]);let d=V.sub(T,Sh),l=V.len(d);const mx=(a1+a2)*.985;if(l>mx){d=V.mul(d,mx/l);l=mx}const e=nz(d),x=(a1*a1-a2*a2+l*l)/(2*l),y=Math.sqrt(Math.max(0,a1*a1-x*x)),pole=M.mv(cR,[k,0,-.62]),n=nz(V.add(pole,e,-V.dot(pole,e))),El=V.add(V.add(Sh,e,x),n,y);
       u=nz(V.add(V.mul(u,1-q.hip),nz(V.sub(El,Sh)),q.hip));f=nz(V.add(V.mul(f,1-q.hip),nz(V.sub(V.add(Sh,d),El)),q.hip))}
