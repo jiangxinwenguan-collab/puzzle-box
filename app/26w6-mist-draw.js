@@ -1,6 +1,6 @@
 /* ===== 晨霧旅團（七）：把每一格畫出來 MDRAW =====
    鏡頭、主角與居民的動作圖、會動的東西、刀光與光柱、天氣。 */
-const MDRAW=(()=>{const {V,M,TAU,lerp,sm,wrap,rgb}=MG,{H,POI,TOW,BOS,RG}=MW,hyp=Math.hypot,TR=[92,84,70,84,96,760,1060,820,980,980,980,980,980,980],CR=56;
+const MDRAW=(()=>{const {V,M,TAU,lerp,sm,wrap,rgb}=MG,{H,POI,TOW,BOS,RG}=MW,hyp=Math.hypot,TR=[92,84,70,84,96,760,1060,820,980,980,980,980,980,980,980,980,980],CR=56;
 /* ---------- 人物：3D 動作先拍成圖，用過的留著 ---------- */
 const mk=(b,o)=>Object.assign(AV3_.motion.cyc(b,0),o);
 const RUN=u=>{const P=AV3_.motion.cyc('walk',u,4);P.l=P.l.slice();P.r=P.r.slice();P.l[3]*=1.9;P.r[3]*=1.9;P.l[4]=P.r[4]=1.65;P.gL=[P.gL[0]*1.55,P.gL[1]*2.5,P.gL[2]*1.3];P.gR=[P.gR[0]*1.55,P.gR[1]*2.5,P.gR[2]*1.3];return P};
