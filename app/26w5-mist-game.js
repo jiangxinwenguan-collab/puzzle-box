@@ -164,7 +164,7 @@ function start(n,el,ui){const S=MD.load();
   const near=L=>{let b=null,e=1e9;for(const q of L){const d=dist(q,P);if(d<e){e=d;b=q}}return b};G.qPos=()=>{const q=quest();return q&&qPos(q)};
   const recOf=q=>q.k==='tower'?q.i>7?[8600,9800,11000,12200,13200,14400][q.i-8]:RG[ME.rr(q.i)].rec*(q.i>4?1:.72):q.k==='boss'?(q.i===2?9200:q.i===0?260:(MD.BOSS[q.i].rec||RG[q.i].rec*1.15)):0;G.recOf=recOf;
   let gk='',g0=0;function plan(){const g=plan_();const k=g?g.k+Math.round(g.x/4)+'_'+Math.round(g.z/4):'';if(k!==gk){gk=k;g0=G.t}else if(g&&G.t-g0>14&&!G.fight&&['node','chest','ev','wild'].includes(g.k)){/* 走不到就先放棄，過一陣子再說 */const o=g.o||g.m;if(o)o.skip=G.t+150;if(g.k==='ev'&&G.ev)G.ev.t=0;gk=''}return g}
-  const okS=o=>!(o.skip>G.t)&&QH.can(o);function plan_(){if(MJ.T)return{x:P.x,z:P.z,r:9,k:'farm'};/* 自動冒險下一步要做什麼 */{const z=QH.I.plan();if(z&&!G.mark)return z}
+  const okS=o=>!(o.skip>G.t)&&QH.can(o);function plan_(){if(G.TI&&G.TI.on)return G.TI.plan();if(MJ.T)return{x:P.x,z:P.z,r:9,k:'farm'};/* 自動冒險下一步要做什麼 */{const z=QH.I.plan();if(z&&!G.mark)return z}
     if(G.mark)return{x:G.mark.x,z:G.mark.z,r:2,k:'mark'};if(G.ev&&!(G.ev.fall>0)&&(G.ev.k==='star'||G.ev.k==='wave'))return{x:G.ev.x,z:G.ev.z,r:G.ev.k==='star'?1:3,k:'ev'};
     if(G.wb&&!G.boss&&ST.pow>=recOf({k:'boss',i:G.wb.i})&&G.wb.t>40)return{x:G.wb.x,z:G.wb.z,r:4,k:'wb'};const w=near(G.mons.filter(m=>m.k==='wild'&&!m.dead&&okS(m)&&(m.st==='dizzy'||!S.pets.some(p=>p.k===m.pk_&&!!p.r===!!m.rare)||m.rare)));if(w&&dist(w,P)<24)return{x:w.x,z:w.z,r:w.st==='dizzy'?3:2.4,k:'wild',m:w};
     const c=near(G.chests.filter(c=>!c.o&&okS(c)));if(c&&dist(c,P)<20)return{x:c.x,z:c.z,r:1.5,k:'chest',o:c};const n=near(G.nodes.filter(n=>n.cd<=0&&okS(n)));if(n&&dist(n,P)<13)return{x:n.x,z:n.z,r:1.2,k:'node',o:n};
