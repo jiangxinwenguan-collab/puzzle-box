@@ -181,6 +181,7 @@ const nzS=(S,x,y)=>{const a=S(x,y-.03,1),b=S(x,y-.03,-1);return a===null||b===nu
 const inset=(P,k)=>{const c=[P.reduce((s,q)=>s+q[0],0)/P.length,P.reduce((s,q)=>s+q[1],0)/P.length];return P.map(q=>[c[0]+(q[0]-c[0])*k,c[1]+(q[1]-c[1])*k])};
 /* ---------- 手持物：原點＝拳頭中心，y 往上，z 往前 ---------- */
 function hand(h){const B=new Bag(),y1=(g,y,x=0,z=0)=>mv(g,M.I,[x,y,z]);
+  if(A.acc.more&&A.acc.more[h]){A.acc.more[h](B);return B.out(30)}/* 弓手等四職的武器在 29zy6b */
   switch(h){
   case 1:B.add(tube([[0,-.03,0],[.01,.16,0],[-.01,.34,0],[0,.50,0]],.0024),WH).add(y1(lathe([[.001,-.125],[.012,-.115],[.045,-.085],[.082,-.02],[.090,.03],[.078,.075],[.045,.105],[.001,.115]],{n:26}),.61),'#ff4d6d').add(y1(lathe([[.012,-.012],[.001,.004]],{n:10}),.492),'#d02a4a').add(mv(ball([0,0,0],[.012,.026,.005],8),mm(ry(-30),rz(18)),[-.050,.655,.062]),'#ffd0da');break;
   case 2:B.add(y1(lathe([[.001,-.075],[.030,.045],[.001,.046]],{n:18}),0),'#d8a050');for(let i=0;i<3;i++)B.add(ring([0,-.02+i*.022,0],[0,1,0],.014+i*.0055,.002),'#b07a30');B.add(ball([0,.068,0],.040,14),'#ffb0c8').add(ball([0,.118,0],.033,14),'#fff0b8').add(ball([.006,.156,0],.011,8),'#e02a3a');break;

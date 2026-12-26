@@ -6,7 +6,7 @@
    原本的動作留在 job.old，模擬頁拿來做前後對照。 */
 (()=>{
 const A=window.AV3_,{ss,V}=A,mv=A.moves,J=mv.job,PR=mv.pro,nz=V.nz,D=Math.PI/180,PI2=Math.PI*2,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),cs=t=>Math.cos(PI2*t),sn=t=>Math.sin(PI2*t);
-const JOBS=['sword','mage','guard','blade','star','weave'];J.old={};
+const JOBS=['sword','mage','guard','blade','star','weave','bow','trapb','dusk','bell','fist','gear','turret','forge'];J.old={};
 const nudge=(P,s,du,df)=>{const a=P.ar[s];P.ar[s]={u:nz(V.add(a.u,du)),f:nz(V.add(a.f,df)),c:a.c}};
 /* 走跑：k 的欄位＝骨盆扭、骨盆傾、左右移、胸口再扭、空手擺幅、武器手擺幅。左腳在 t＝.5 時踏到最前面 */
 function stride(P,t,k){const K=P.K=P.K.slice(),c=cs(t-.5),c2=cs(t-.55),s=cs(t-.72);K[5]-=k.hy*D*c;K[4]+=k.hr*D*s;K[0]+=k.hx*s;K[8]+=k.cy*D*cs(t-.52);K[7]-=k.hr*.7*D*s;K[11]-=k.cy*.5*D*c;K[10]+=k.hr*.35*D*s;
@@ -19,7 +19,7 @@ function stand(P,t,m){const K=P.K=P.K.slice(),w=u=>.40*Math.tanh(2.1*sn(u))/.97,
 function ready(P,t){const K=P.K=P.K.slice(),s=sn(t),q=sn(2*t-.1);K[2]+=.030*s;K[0]+=.022*sn(t+.25);K[1]-=.014*(1-q)*.5;K[5]+=2.6*D*sn(t+.2);K[8]-=2.4*D*sn(t+.12);K[7]+=1.2*D*sn(t+.25);K[3]+=1.0*D*s;nudge(P,'L',[0,.03*q,.03*s],[0,.045*sn(2*t-.16),0]);nudge(P,'R',[0,.03*q,-.02*s],[0,.045*sn(2*t-.2),0]);if(P.sd)P.sd=nz(V.add(P.sd,[.03*sn(t-.1),.04*sn(2*t-.22),0]));return P}
 for(const j of JOBS){const o=J[j],old=J.old[j]=Object.assign({},o,{T:Object.assign({},o.T)}),heavy=j==='mage'||j==='star';
  o.idle=(t,hd)=>stand(old.idle(2*t%1,hd),t,heavy?.72:1);o.guard=(t,hd)=>ready(old.guard(t,hd),t);
- o.walk=(t,hd)=>stride(old.walk(t,hd),t,Object.assign({hy:5.5,hr:2,hx:.022,cy:5},WK[j]));o.jog=(t,hd)=>stride(old.jog(t,hd),t,Object.assign({hy:8,hr:3.2,hx:.018,cy:9},JK[j]));
+ o.walk=(t,hd)=>stride(old.walk(t,hd),t,Object.assign({hy:5.5,hr:2,hx:.022,cy:5},WK[j]||O0));o.jog=(t,hd)=>stride(old.jog(t,hd),t,Object.assign({hy:8,hr:3.2,hx:.018,cy:9},JK[j]||O0));
  o.T.idle=old.T.idle*2}
 /* ---------- 播放器 ---------- */
 const NK=45,N=NK+18,ANG=new Set([3,4,5,6,7,8,9,10,11,15,16,23,24]);
