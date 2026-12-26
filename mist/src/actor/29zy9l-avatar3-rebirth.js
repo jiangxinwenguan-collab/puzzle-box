@@ -1,5 +1,5 @@
 /* ===== 可愛版人物（五）：轉生之後的外型 =====
-   cv 140 旅人、141 劍士、142 法師：白底燈紋的旅裝，剛轉生回來時穿的；
+   cv 140 旅人、141 劍士、142 法師（其他四職在 29zy9l2）：白底燈紋的旅裝，剛轉生回來時穿的；
    cv 150 曙城守護、151 曉天劍聖、152 天河星主、153 萬紋織師：40 級的進階二轉。
    進階二轉沿用二轉衣服的版型，用 dye() 整套換色，再加上各自的新東西。手上的武器是手持物 120～123。 */
 (()=>{
@@ -50,7 +50,8 @@ job(153,23,K=>{const TE='#1d6f74',TE2='#124a50';VAR[23].wear(dye(K,{'#eef0f4':'#
 const BASE={140:1,141:3,142:5,150:20,151:21,152:22,153:23};
 /* [我的顏色, 對應二轉那套的哪個顏色] */const SAME={140:[['#ee9a5a','#63b3a8'],['#c8703a','#3b4c78']],141:[['#5a8ad0','#35477a'],['#36599a','#35477a']],142:[['#a88ae0','#6f5ea6'],['#7a5cb8','#4f417e']],
  150:[['#c8553a','#2f4a8a'],['#93392c','#223668'],['#eadcc0','#b9c2d0'],['#c9a050','#8a94a8']],151:[['#fbf4e6','#ece6d6'],['#8e1f30','#c8402f'],['#5e1322','#9c2c22'],['#e8434a','#c8402f']],152:[['#3a2a86','#27336b'],['#231858','#1a2350'],['#bfe6ff','#9fd8e8'],['#8a7ae8','#9fd8e8'],['#5a4a98','#4a4f78'],['#fff0a8','#ffe89a']],153:[['#fdf4dc','#eef0f4'],['#1d6f74','#6f5ea6'],['#124a50','#4f417e'],['#ffd36a','#7ff0e0'],['#e8b04a','#58b0a6'],['#b8822a','#3f8a84'],['#3a4a58','#3c3f5c']]};
-const C_=A.chibi,oldG=C_.gear;C_.gear=(gx,of,cv)=>{const b=BASE[of];if(!b)return oldG(gx,of,cv);const r=oldG(of===152?Object.assign({},gx,{nh:1}):gx,b,b);if(r&&r.dye){r.dye=Object.assign({},r.dye);for(const[m,o]of SAME[of])if(r.dye[o])r.dye[m]=r.dye[o]}return r};
+/* 頭上已經有自己東西的，不再戴裝備的帽子 */const NH=new Set([152]);
+const C_=A.chibi,oldG=C_.gear;C_.gear=(gx,of,cv)=>{const b=BASE[of];if(!b)return oldG(gx,of,cv);const r=oldG(NH.has(of)?Object.assign({},gx,{nh:1}):gx,b,b);if(r&&r.dye){r.dye=Object.assign({},r.dye);for(const[m,o]of SAME[of])if(r.dye[o])r.dye[m]=r.dye[o]}return r};
 /* 收武器的位置跟原本的職業一樣 */{const L=A.moves&&A.moves.sheath;if(L)for(const k in BASE)L.HOL[k]=L.HOL[BASE[k]]}
 /* ---------- 進階的武器：握的東西不變，外面再加一層光 ---------- */
 const S=A.acc.shapes,{ball,ring,tube,mv,puff,lathe}=S,cache=new Map();A.reset.push(()=>cache.clear());
@@ -62,4 +63,5 @@ const MK={150:()=>swordG(.66,.036,'#ffe08a','#fff6d8').out(30,{flat:1,noline:1,n
 const outer=()=>{const B=new A.acc.Bag(),W=new A.acc.Bag(),J=window.AVD3.H.j.m,ha=J.haR,w=V.nz(V.sub(J.eR,ha)),td=V.nz(V.sub(J.thR,ha)),nn=V.nz(V.cr(w,td)),g=nn[0]*-1<0?1:-1,n=nn.map(v=>-v*g),x=V.nz(V.cr(w,n)),m=[x[0],n[0],w[0],x[1],n[1],w[1],x[2],n[2],w[2]],at=V.add(V.add(ha,w,-.050),n,.050),R=.205;B.add(mv(lathe([[R*1.02,-.020],[R*1.22,-.014],[R*1.26,0],[R*1.20,.010],[R*1.02,.004]],{n:44}),m,at),'#fdf8ec');B.add(mv(lathe([[R*1.24,-.010],[R*1.30,-.002],[R*1.24,.006]],{n:44}),m,at),'#e8bd58');for(let i=0;i<8;i++){const a=(i+.5)*Math.PI/4;W.add(mv(ball([Math.sin(a)*R*1.12,.010,Math.cos(a)*R*1.12],[.015,.010,.015],8),m,at),'#ffe89a')}const b=A.body.BI.haR;return[B.out(b),W.out(b,{flat:1,noline:1,nocast:1})].flat()};
 const up=cv=>{let r=cache.get(cv);if(!r){r=MK[cv]().map(q=>({g:A.mesh(q.m,q.o),flat:1,noline:1,nocast:1}));if(cv===150)outer().forEach((q,i)=>r.push(i?{g:A.mesh(q.m,q.o),flat:1,noline:1,nocast:1}:{g:A.mesh(q.m,q.o),shade:[.62,.52,.58],olc:[.28,.18,.16],thr:.46,recv:0}));cache.set(cv,r)}return r};
 const oldP=C_.person;C_.person=(a,pose,ph,T)=>{const r=oldP(a,pose,ph,T);if(MK[a.cv]&&a.hd&&!(r.P&&r.P.sh>.3))up(a.cv).forEach(q=>r.parts.push(q));return r};
+/* 給 29zy9l2 接著加 */C_.reb={white,halo,star,ribbon,BASE,SAME,MK,NH};
 })();
