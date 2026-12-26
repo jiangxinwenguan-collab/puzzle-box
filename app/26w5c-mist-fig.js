@@ -18,7 +18,7 @@ const LOOK={'':{cv:1,hd:90},sword:{cv:3,hd:90},mage:{cv:5,hd:91,z:1.12}},/* z：
 /* 走動時上半身施法：腿用跑步的，手和身體用施法的 */
 const legs=(P,Q)=>{const K=P.K.slice();for(let i=12;i<28;i++)K[i]=Q.K[i];return Object.assign({},P,{K})};
 /* 腿長照造型的數字算，造型改了步幅自己跟著變 */const leg=()=>.8625*AV3_.chibi.VAR[look().cv].ll*CK*SC;
-/* 鏡頭拉遠後人變小，圖也跟著算小一點：邊緣比較乾淨，手機也比較輕 */const sz=G=>[.9,.7,.55][G.S.zm===undefined?1:G.S.zm];
+/* 鏡頭拉遠後人變小，圖也跟著算小一點：邊緣比較乾淨，手機也比較輕 */const sz=G=>[.9,.7,.55][G.S.zm===undefined?1:G.S.zm]*Math.min(1.35,Math.max(1,MLX.scale()/2));
 function make(){let LEG=.8;let fw=null,vf=null,vt=0,ph=0,wv=0,tw0=0,dy0=0,f0=0,cvs=document.createElement('canvas'),tex=null,acc=1,out=null,g=.7,idle=0,ft=0;const SP={s:{p:[0,0,0],v:[0,0,0],K:42,C:8.5,w:1},h:{p:[0,0,0],v:[0,0,0],K:95,C:12,w:.6}};
  const spring=(dt,v,turn,P)=>{wv+=dt*(5+v*3);const tw=((P.K?P.K[8]:0)+(P.yaw||0)*Math.PI/180),rt=cl(wrap(tw-tw0)/Math.max(dt,.008),-9,9),y=P.K?P.K[1]*.38:0,vy=cl((y-dy0)/Math.max(dt,.008),-3,3);tw0=tw;dy0=y;const O={};for(const k in SP){const q=SP[k],b=cl(v/2.4),T=[(-turn*.22-rt*.07)*q.w+.03*Math.sin(wv*.3),(.40*b-vy*.20)*q.w,(-.80*b-.06-.05*Math.sin(wv*.35))*q.w];for(let i=0;i<3;i++){q.v[i]+=((T[i]-q.p[i])*q.K-q.v[i]*q.C)*dt;q.p[i]=cl(q.p[i]+q.v[i]*dt,-.9,i===2?.05:.9)}const A={s:.010+.022*b,h:.004+.008*b}[k];O[k]=[[...q.p,A],k==='s'?[.55,.42,wv,1.3]:[.72,.42,wv,1.3]]}return O};
  /* 現在該做哪個動作：[名字, 姿勢] */
@@ -44,7 +44,7 @@ function make(){let LEG=.8;let fw=null,vf=null,vt=0,ph=0,wv=0,tw0=0,dy0=0,f0=0,c
  return{step(G,dt){const P=G.P;ft=Math.max(0,ft-dt);LEG=leg();const [n,Q]=pick(G,P,dt);/* 轉身也要時間，不會一格就轉到底 */if(vf===null)vf=P.f;const df=wrap(P.f-vf),k=P.st==='dodge'||P.at||P.st==='skill'?22:13,dv=df*(1-Math.exp(-dt*k));vf=wrap(vf+dv);vt+=(cl(dv/Math.max(dt,.008),-6,6)-vt)*Math.min(1,dt*10);
    fw=fw||AV3_.moves.flow();let p=fw.step(dt,n,Q,{v:n==='roll'?0:(P.mvd||0)/LEG,turn:vt,noStep:/m$/.test(n)});if((!p.ex||p.ex==='normal')&&G.t%3.7<.13)p=Object.assign({},p,{ex:'blink'});out=p;acc+=dt;P.fd=dt},
   draw(G,v,eye){if(!out)return;const P=G.P,c=MJ.cur().job,L=look(),Z=L.z||CZ,y=P.y+(P.air||0)*(P.st==='skill'&&P.si===2?.25:1)+(P.mt||0)*.62;const th=Math.atan2(eye[0]-P.x,eye[2]-P.z),ang=(((wrap(vf-th)*180/Math.PI+(out.yaw||0))%360)+360)%360;
-   /* 省電時一秒少畫幾張 */if(!tex||acc>(G.S.eco?.055:.018)){const d=Math.min(acc,.034);acc=0;const s=AV.poseTo(AV3.PRE[0].a,out,ang,cvs,SW*sz(G)*Math.sqrt(Z/CZ),SH*sz(G)*Math.sqrt(Z/CZ),FIT,QG.q<.8?1.3:2,{sway:spring(d,Math.min(4,(P.mvd||0)/LEG),wrap(vf-f0)/Math.max(d,.008),out),view:'cb',z:Z,ch:1,cv:L.cv,hd:L.hd,rim:.5});f0=vf;if(s)tex=v.tex(s,tex)}
+   /* 省電時一秒少畫幾張 */if(!tex||acc>(MLX.eco()?.055:.018)){const d=Math.min(acc,.034);acc=0;const s=AV.poseTo(AV3.PRE[0].a,out,ang,cvs,SW*sz(G)*Math.sqrt(Z/CZ),SH*sz(G)*Math.sqrt(Z/CZ),FIT,MLX.lo()?1.3:2,{sway:spring(d,Math.min(4,(P.mvd||0)/LEG),wrap(vf-f0)/Math.max(d,.008),out),view:'cb',z:Z,ch:1,cv:L.cv,hd:L.hd,rim:.5});f0=vf;if(s)tex=v.tex(s,tex)}
    if(!tex)return;const h=HW*Z/CZ,w=h*SW/SH,o={},p=(x,z)=>[x,y-h*(.5-.66/(1.6*Z)),z];if(P.hurt>0)o.tint=[1.5,.75,.7];else if(P.buff>0){const k=1.15+.12*Math.sin(G.t*12);o.tint=[k,k,k*.85]}if(P.tk){/* 鏡中影：比主角大一點、顏色像影子 */const s=P.s;o.tint=P.tk;v.board(tex,[P.x,y-h*s*(.5-.66/(1.6*Z)),P.z],w*s,h*s,[0,0,1,1],o);return}/* 站在鏡面上，映出倒影 */if(G.QH&&G.QH.I.refl()){const dx=eye[0]-P.x,dz=eye[2]-P.z,d=Math.hypot(dx,dz)||1,u=[dx/d,0,dz/d],q=d/Math.max(2,eye[1]-P.y),k=h*(.5-.66/(1.6*Z))*q;v.board(tex,[P.x-u[0]*k,Math.max(.05,P.y+.05),P.z-u[2]*k],w,h*q,[0,0,1,1],{up:u,a:.42,nz:1,tint:[.72,.90,1.1]})}
    if(P.st==='dodge')for(let i=3;i>0;i--){const b=Math.min(P.t,.12*i)*9;v.board(tex,p(P.x-P.dx*b*.35*i*.5,P.z-P.dz*b*.35*i*.5),w,h,[0,0,1,1],{a:.18/i,nz:1,tint:[.7,1.1,1.4]})}
    v.board(tex,p(P.x,P.z),w,h,[0,0,1,1],o)}}}
@@ -52,7 +52,7 @@ function make(){let LEG=.8;let fw=null,vf=null,vt=0,ph=0,wv=0,tw0=0,dy0=0,f0=0,c
 const FW=600,FHH=540,one=document.createElement('canvas'),cvOf=(G,q)=>MN.cv(G,q);let fl=-1;
 const shotF=(cv,t,ang,ss,k=.7,lk)=>AV.poseTo(AV3.PRE[0].a,AV3_.chibi.folk.idle(cv<10?10+cv%7:cv,t),ang,one,FW*k,FHH*k,FIT,ss,Object.assign({view:'cb',z:CZ,ch:1,cv,rim:.5},AV3_.chibi.folk.lk[cv],lk));
 /* 進遊戲前先把營地的人準備好，走近才不會頓一下 */const warm=cv=>{for(const t of[1,3,.05])shotF(cv,t,0,1)};
-function folk(G,v,q,eye){const d=Math.hypot(eye[0]-q.x,eye[2]-q.z),ang=((wrap(q.f-Math.atan2(eye[0]-q.x,eye[2]-q.z))*180/Math.PI)%360+360)%360,/* 人多的時候每個人少畫幾張 */gap=(G.S.eco?.3:QG.q<.8?.16:.085)*(d>9?1.8:1)*(d>32?4:1),da=Math.abs(wrap((ang-(q.an||0))*Math.PI/180));
- if(!q.tx||fl!==G.t&&(G.t-q.dr>gap||G.t<q.dr||da>.10)){fl=G.t;const s=shotF(cvOf(G,q),G.t,ang,QG.q<.8?1.3:2,sz(G),q.lk);if(s){q.tx=v.tex(s,q.tx);q.dr=G.t;q.an=ang}}
+function folk(G,v,q,eye){const d=Math.hypot(eye[0]-q.x,eye[2]-q.z),ang=((wrap(q.f-Math.atan2(eye[0]-q.x,eye[2]-q.z))*180/Math.PI)%360+360)%360,/* 人多的時候每個人少畫幾張 */gap=(MLX.eco()?.3:MLX.lo()?.16:.085)*(d>9?1.8:1)*(d>32?4:1),da=Math.abs(wrap((ang-(q.an||0))*Math.PI/180));
+ if(!q.tx||fl!==G.t&&(G.t-q.dr>gap||G.t<q.dr||da>.10)){fl=G.t;const s=shotF(cvOf(G,q),G.t,ang,MLX.lo()?1.3:2,sz(G),q.lk);if(s){q.tx=v.tex(s,q.tx);q.dr=G.t;q.an=ang}}
  if(q.tx)v.board(q.tx,[q.x,q.y-HW*(1-FOOT),q.z],HW*FW/FHH,HW,[0,0,1,1],{})}
 return{make,HIT,folk,warm}})();
