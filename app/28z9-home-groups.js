@@ -10,7 +10,8 @@ const GROUPS=[
 ['動腦邏輯','light stroke sudoku link mine crown nono bridge lumen loop tents akari takuzu plots skyline kakuro hexcell nuri domino codebox'],
 ['機關拼圖','knot park pipe box tiles screw arrow tangram bot rail pin ring fly roll iceslide rollblock hellpush pegs jigsaw spotdiff'],
 ['牌桌棋盤','mahjong bigtwo darkchess tricity jokerhand slotrent'],
-['經營冒險','diver pawn maze dreamgate islandtown hexlands hiddentown']];
+['經營冒險','diver pawn maze dreamgate islandtown hexlands hiddentown'],
+['家庭聚會','party psing psong pline pmj pbig2 holdem thirteen pcolor psevens poldmaid predten psnap pliar pdraw pspy pact pbingo pnum pbomb']];
 /* 主打：用第一批「已經在合輯裡」的遊戲輪流當門面，每天換一款 */
 const MAINS=[
 'drift hills pong rush dragon golf bump carve ten shift sports beast',
