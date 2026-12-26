@@ -57,6 +57,6 @@ const sites=site=>{for(const q of L){const P=(u,v)=>[q.x+u,q.z+v];if(M.X[q.k])M.
 /* 名稱：島上不同地方 */const zone=(q,x,z)=>{const u=x-q.x,v=z-q.z;if(M.X[q.k])return M.X[q.k].zone(q,u,v);if(q.k==='tang')return hyp(u,v)<78?'湯煙島　半山溫泉':'湯煙島';if(q.k==='lan')return q.n;return q.n+(hyp(u,v)>104?'':'　'+['南灘','西灘','北灘','東灘','鏡中央'][sec(u,v)])};
 /* 站在哪座島：-1 不在島上 */const M={X:{},L,at,box,Y,col,wet,plant,sites,blk,zone,sec,POOL,GATE,TURN,SPR,SR,SY,ARN,spr,RW,here:-1,
  mir:()=>M.here===0||M.here===1,cur:()=>M.here>3?L[M.here].k:['mir','mir','tang','lan'][M.here]||'',
- /* 倒影裡永遠是黃昏後，河燈嶼永遠是晚上 */day:d=>M.here===3?.86:M.here===1?.68:d,
+ /* 倒影裡永遠是黃昏後，河燈嶼永遠是晚上 */day:d=>M.here===3||M.here===10?.86:M.here===1?.68:d,
  env(E){if(M.here>3)M.X[L[M.here].k].env(E,E.nt||0);else if(M.here===0){const d=1-E.nt,k=.72*d;E.a=mixc(E.a,'#3c98e0',k);E.b=mixc(E.b,'#bdeaf6',k);E.fog=mixc(E.fog,'#cfeef8',k*.9);E.sc=mixc(E.sc,mulc('#fff2d8',Math.max(...E.sc)*1.06),k);E.up=mixc(E.up,mulc('#d8f0ff',Math.max(...E.up)*1.04),k);E.fd=[.0016,.05,320,760]}else if(M.here===1){const t=(k,c,q)=>E[k]=mixc(E[k],c,q);t('a','#1c1a52',.8);t('b','#d88ac0',.75);t('fog','#8878c8',.75);t('up','#9ca4d8',.7);t('dn','#5a5090',.5);E.sc=mulc(mixc(E.sc,'#ffd8e8',.6),.92);E.st=1;E.fd=[.0032,.10,260,620]}else if(M.here===2){E.fog=mixc(E.fog,mulc('#f6e6d8',1-E.nt*.62),.45);E.fd=[.0026,.10,300,700]}else if(M.here===3){E.fd=[.0050,.14,140,420];E.up=mulc(E.up,1.15);E.st=1}}};
 return M})();
