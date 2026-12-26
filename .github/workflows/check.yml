@@ -1,5 +1,12 @@
 name: 檢查檔案指紋
-on: [push, pull_request]
+# 只在 PR 上跑：推分支、合併到 main 都不另外跑（網站發布是 GitHub Pages 自己的流程，不受影響）
+on:
+  pull_request:
+    paths-ignore: ['**.md']   # 只改說明文字不用檢查
+# 同一個 PR 有新版本時，取消還在跑的舊檢查
+concurrency:
+  group: check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 jobs:
   check:
     runs-on: ubuntu-latest
