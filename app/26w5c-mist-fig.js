@@ -9,12 +9,12 @@ const map=(x,q)=>{for(let i=1;i<q.length;i++)if(x<=q[i][0])return q[i-1][1]+(q[i
 const HIT=.34,SEG=[[.05,.17,.27],[.27,.36,.48],[.48,.62,.86]],BIG=[.44,.62,.92];
 const SK={0:['spin',[[0,.12],[.28,.36],[.79,.69],[1.05,1]]],1:['wave',[[0,.08],[.34,.47],[.75,1]]],2:['leap',[[0,.12],[.5,.545],[.95,1]]],
  6:['fire',[[0,.12],[.40,.57],[.75,1]]],3:['frost',[[0,.10],[.40,.49],[.8,1]]],4:['bolt',[[0,.10],[.40,.54],[.8,1]]],13:['bolt',[[0,.42],[.12,.54],[.5,.9]]],14:['frost',[[0,.12],[.35,.49],[.7,1]]],15:['frost',[[0,.05],[.3,.34]]],
- 7:['wave',[[0,.1],[.12,.3],[.4,.36]]],8:['jog',[[0,.1],[.42,.7]]],9:['wave',[[0,.1],[.2,.36],[.5,.5]]],10:['combo',[[0,.44],[.55,.62],[1.0,.88]]],11:['spin',[[0,.18],[.26,.40],[.72,.92]]],12:['leap',[[0,.05],[.4,.16]]]};
+ 7:['wave',[[0,.1],[.12,.3],[.4,.36]]],8:['jog',[[0,.1],[.42,.7]]],9:['wave',[[0,.1],[.2,.36],[.5,.5]]],10:['combo',[[0,.44],[.55,.62],[1.0,.88]]],11:['spin',[[0,.18],[.26,.40],[.72,.92]]],12:['leap',[[0,.05],[.4,.16]]],19:['wave',[[0,.1],[.12,.3],[.7,.40]]],20:['spin',[[0,.12],[.35,.36],[.9,.95]]],21:['wave',[[0,.2],[.18,.47],[.5,1]]],22:['bolt',[[0,.42],[.15,.54],[.6,.9]]],23:['frost',[[0,.10],[.12,.49],[.7,1]]]};
 /* 二轉自己的三招，還有星霧、織紋改過放法的一轉三招 */
 const REL=['release',[[0,.10],[.40,.40],[.8,.95]]];
-const S2={guard:{7:['wall',[[0,.14],[.12,.42],[.4,.70]]],8:['rush',0],9:['vigil',[[0,.12],[.2,.36],[.5,.66]]]},blade:{10:['dawn',[[0,.12],[.55,.545],[1,.90]]],11:['sweep',[[0,.08],[.26,.36],[.72,.95]]],12:['firm',[[0,.16],[.10,.42],[.4,.62]]]},
- star:{3:REL,4:REL,6:REL,13:['starfall',[[0,.24],[.12,.52],[.5,.82]]],14:['mist',[[0,.10],[.35,.46],[.7,.95]]],15:['still',[[0,.10],[.10,.40],[.3,.68]]]}};
-const LOOK={'':{cv:1,hd:90},sword:{cv:24,hd:90,px:1},mage:{cv:5,hd:91,z:1.12}},/* z：武器長的，畫布多留一點空間 */RL={guard:{cv:20,hd:92,z:1.02},blade:{cv:21,hd:93,z:1.32},star:{cv:22,hd:94,z:1.32},weave:{cv:23,hd:95}},look=()=>{const c=MJ.cur();return RL[c.rt]||LOOK[c.job]};
+const S2={guard:{7:['wall',[[0,.14],[.12,.42],[.4,.70]]],8:['rush',0],9:['vigil',[[0,.12],[.2,.36],[.5,.66]]],19:['wall',[[0,.14],[.15,.42],[.7,.70]]],20:['vigil',[[0,.10],[.35,.36],[.9,.80]]]},blade:{10:['dawn',[[0,.12],[.55,.545],[1,.90]]],11:['sweep',[[0,.08],[.26,.36],[.72,.95]]],12:['firm',[[0,.16],[.10,.42],[.4,.62]]],21:['sweep',[[0,.10],[.17,.36],[.5,.95]]]},
+ star:{3:REL,4:REL,6:REL,13:['starfall',[[0,.24],[.12,.52],[.5,.82]]],14:['mist',[[0,.10],[.35,.46],[.7,.95]]],15:['still',[[0,.10],[.10,.40],[.3,.68]]],22:['starfall',[[0,.24],[.15,.52],[.6,.82]]],23:['still',[[0,.10],[.12,.40],[.7,.72]]]}};
+const LOOK={'':{cv:1,hd:90},sword:{cv:24,hd:90,px:1},mage:{cv:5,hd:91,z:1.12}},/* z：武器長的，畫布多留一點空間 */RL={guard:{cv:20,hd:92,z:1.02},blade:{cv:21,hd:93,z:1.32},star:{cv:22,hd:94,z:1.32},weave:{cv:23,hd:95}},/* 轉生後：白色旅裝、進階二轉 */NW={'':{cv:140,hd:90},sword:{cv:141,hd:90},mage:{cv:142,hd:91,z:1.12}},AD={guard:{cv:150,hd:92,z:1.12},blade:{cv:151,hd:93,z:1.32},star:{cv:152,hd:94,z:1.38},weave:{cv:153,hd:95,z:1.05}},look=()=>{const c=MJ.cur(),n=MJ.nova();return n===2?AD[c.rt]:n&&!c.rt?NW[c.job]:RL[c.rt]||LOOK[c.job]};
 /* 走動時上半身施法：腿用跑步的，手和身體用施法的 */
 const legs=(P,Q)=>{const K=P.K.slice();for(let i=12;i<28;i++)K[i]=Q.K[i];for(let i=0;i<3;i++)K[i]=Q.K[i];return Object.assign({},P,{K})};
 /* 點陣小人（樣板：劍士和墨燈街的人）：全身約 76 格高，一秒 14 張，轉身分 16 個方向，跟手繪的連續圖同一個節奏 *//* 樣板先固定穿這一套，只有武器跟著裝備換 */let gk='',gq=null;const only=()=>{const g=MGL.gx();if(g.wk!==gk){gk=g.wk;gq=MGL.make([g.w,null,null,null],1)}return gq};
@@ -38,7 +38,7 @@ function make(){let LEG=.8;let fw=null,vf=null,vt=0,ph=0,wv=0,tw0=0,dy0=0,f0=0,c
   if(P.st==='skill'&&SK[P.si]){const q=S_[P.si]||SK[P.si];if(q[0]==='rush'){PR().JG=1;ph=(ph+dt*Math.min(2.9,v/PR().gaitL(1)))%1;return['rush',j.rush(ph,hd)]};return['s'+P.si,A(q[0],map(P.t,q[1]))]}
   if(P.cast&&j.chant)return['cast',j.chant(P.cast.t/3,hd)];
   if(P.cast){const n=(SK[P.cast.i]||SK[3])[0],k={fire:.46,frost:.36,bolt:.44}[n]||.4;return['cast',A(n,k*Math.min(1,P.cast.t/Math.min(P.cast.T,.9))*(1+.02*Math.sin(P.cast.t*9)))]}
-  if(P.sf&&rt==='weave'){const n={16:'tri',17:'swap',18:'seal'}[P.sf.i]||'draw',a=j.at[n][0],Q=A(n,map(P.sf.t,[[0,n==='draw'?.12:a*.35],[.22,a],[.62,.96]]));return on('sf',Q,.8)}
+  if(P.sf&&rt==='weave'){const n={16:'tri',17:'swap',18:'seal',24:'tri'}[P.sf.i]||'draw',a=j.at[n][0],Q=A(n,map(P.sf.t,[[0,n==='draw'?.12:a*.35],[.22,a],[.62,.96]]));return on('sf',Q,.8)}
   if(P.sf){const n={3:'frost',4:'bolt',6:'fire',16:'bolt',18:'frost'}[P.sf.i]||'atk',Q=A(n==='frost'?'atk':n,map(P.sf.t,n==='atk'||n==='frost'?[[0,.2],[.15,.46],[.45,1]]:[[0,.3],[.15,.56],[.45,1]]));return on('sf',Q,.8)}
   if(P.at){const u=P.at.t/P.at.T;if(m){const Q=A(j.atk2&&P.at.n%2?'atk2':'atk',map(u,[[0,.05],[P.at.hf||HIT,.46],[1,1]]));return on('atk'+(P.at.n|0),Q,1.2)}if(j.sw0)return on('at'+(P.at.n|0),A('sw'+P.at.i,map(u,[[0,.10],[P.at.hf||HIT,.38],[1,.90]])),1);const s=P.at.bg!==undefined?BIG:SEG[P.at.i];return on('at'+(P.at.n|0),A('combo',map(u,[[0,s[0]],[P.at.hf||HIT,s[1]],[1,s[2]]])),1)}
   if(P.hold&&j.charge){const Q=j.charge(Math.min(1,P.chg/1.2)+(P.chg>1.35?.012*Math.sin(P.chg*55):0),hd);return on('hold',Q,.8)}
