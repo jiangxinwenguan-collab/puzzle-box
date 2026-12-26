@@ -1,7 +1,7 @@
 /* 6 齒輪工廠（v76 重做）：齒輪從 1 齒開始，同款合成齒數相加（最多 24 齒）；齒碰到旁邊轉動的齒輪才出手，其餘時間空轉 */
 const gears={id:'gears',cat:'act',name:'齒輪工廠',color:'#f8961e',desc:'每顆齒輪都從 1 齒開始。齒輪一轉，每一齒碰到旁邊正在轉的齒輪就出手攻擊一次，沒碰到東西就是空轉，所以每一齒都很重要。用金幣買齒輪，同款齒輪拖在一起合成，齒數相加（最多 24 齒）。齒輪要接上馬達那一串才會轉；放在越多顆齒輪中間，每一齒能碰到的鄰居越多。撥齒輪自己不打，它的齒撥到旁邊就讓那顆齒輪多出手一次；點馬達加速，但帶太多齒輪馬達會變慢。盾兵、猛兵齒輪會派兵出去擋住、砍倒敵人。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><circle cx="30" cy="44" r="12" fill="none" stroke="#f8961e" stroke-width="6" stroke-dasharray="5 3"/><circle cx="50" cy="28" r="9" fill="none" stroke="#ffd166" stroke-width="5" stroke-dasharray="4 3"/><circle cx="30" cy="44" r="4" fill="#f8961e"/>',
-  start(n,el,ui){const XA={};const nE=AE(n);
+  start(n0,el,ui){const n=hardN(n0,1.6);const XA={};const nE=AE(n);
     const pk=k=>PK('gears',k);
     /* 所有齒輪一樣大、相鄰格子互相咬住、整串一起轉（相鄰的方向相反）；齒照齒數平均分布在齒輪上 */
     const cs=56,GW=6,ox=32,GH=clamp(4+Math.floor((arenaH(el)-640)/cs),4,6),N=GW*GH,motor=2+GW*Math.floor((GH-1)/2);
@@ -15,12 +15,12 @@ const gears={id:'gears',cat:'act',name:'齒輪工廠',color:'#f8961e',desc:'每�
       gru:{k:'盾',nm:'盾兵齒輪',f:'#9fb4d0',cost:4,dmg:0,per:4,unit:1,note:'每碰 4 次齒派一名盾兵上前擋住敵人'},
       bru:{k:'斧',nm:'猛兵齒輪',f:'#ff8c5a',cost:5,dmg:0,per:5,unit:1,note:'每碰 5 次齒派一名猛兵，近戰重擊'}};
     const ICON={bow:'弓',can:'炸彈',spd:'速',gru:'盾',bru:'斧'};
-    const KINDS=['bow','can','spd'];if(n>=3)KINDS.push('gru');if(n>=8)KINDS.push('bru');if(n>=10)KINDS.push('ice');if(n>=30)KINDS.push('zap');
+    const KINDS=['bow','can','spd'];if(n>=3)KINDS.push('gru');if(n>=8)KINDS.push('bru');if(n0>=10)KINDS.push('ice');if(n0>=30)KINDS.push('zap');
     const nb=i=>[i-GW,i+GW,i%GW?i-1:-1,i%GW<GW-1?i+1:-1].filter(j=>j>=0&&j<N);
     const val=g=>TY[g.t].cost*g.n;
     const grid=Array(N).fill(null);
     let gold=10+Math.floor(nE*.6)+3*pk('gold'),fhp=10+2*pk('wall'),fmax=fhp,phase='plan',wave=0,drag=null,info=null,freeRf=1,shop=[],E=[],B=[],SO=[],spawnQ=[],spT=0,oc=0,occd=0,mlv=0,mth=0,spk=0;
-    const WAVES=Math.min(8,3+Math.floor(nE/15)),OC=n>=20,R0=.45*(1+.06*pk('rpm'));
+    const WAVES=Math.min(8,3+Math.floor(nE/15)),OC=n0>=20,R0=.45*(1+.06*pk('rpm'));
     const mk=(t,nn)=>({t,n:nn,tc:0,sh:0,o:Math.random()*6.2832});
     if(pk('start'))grid[motor-GW]=mk('bow',2);
     const cellXY=i=>[ox+(i%GW)*cs+cs/2,oy+Math.floor(i/GW)*cs+cs/2];

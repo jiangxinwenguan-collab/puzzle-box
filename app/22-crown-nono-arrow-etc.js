@@ -19,8 +19,8 @@ function crCount(N,reg,lim){let c=0;const col=new Array(N).fill(0),rg=new Array(
   const go=(y,pc)=>{if(y===N){c++;return c>=lim}
     for(let x=0;x<N;x++){const g=reg[y*N+x];if(col[x]||rg[g]||(y&&Math.abs(x-pc)<=1))continue;col[x]=rg[g]=1;const s=go(y+1,x);col[x]=rg[g]=0;if(s)return true}return false};
   go(0,-9);return c}
-function crGen(n){const N=n<8?5:n<25?6:n<60?7:n<130?8:n<210?9:10;let best=null;
-  for(let a=0;a<500;a++){const r=rng(n*7717+a*131+3);let q=null;
+function crGen(n0){const n=hardN(n0);const N=n<8?5:n<25?6:n<60?7:n<130?8:n<210?9:10;let best=null;
+  for(let a=0;a<500;a++){const r=rng(n0*7717+a*131+3);let q=null;
     for(let t=0;t<500&&!q;t++){const p=shuffle(r,[...Array(N).keys()]);if(p.every((v,i)=>!i||Math.abs(v-p[i-1])>1))q=p}
     if(!q)continue;
     const reg=new Array(N*N).fill(-1);q.forEach((c,y)=>reg[y*N+c]=y);let left=N*N-N;const w=q.map(()=>r()*r()+.04),ws=w.reduce((s,v)=>s+v,0);
@@ -35,8 +35,8 @@ const crownSvg=(s=1,c='#ffd166')=>`<g transform="scale(${s})"><path d="M-17 7L-1
 const crown={id:'crown',wing:'observatory',name:'星冠佈陣',color:'#ffd166',
   desc:'盤面分成好幾個彩色星區。每一橫列、每一直行、每一個色區都要剛好放一頂星冠，而且星冠彼此不能相鄰（斜角相鄰也不行）。點一下格子畫「×」標記不可能的位置，再點一下放星冠，第三下清掉；按住拖過去可以一次畫很多個「×」。衝突的星冠會變紅。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#a9def0"/><rect x="8" y="8" width="30" height="30" rx="8" fill="#f7b2bd"/><rect x="38" y="38" width="30" height="30" rx="8" fill="#bfeaa8"/><g transform="translate(23 25)">'+crownSvg(.62)+'</g><g transform="translate(53 55)">'+crownSvg(.62)+'</g><path d="M46 16l8 8M54 16l-8 8M16 46l8 8M24 46l-8 8" stroke="#3a4a6a" stroke-width="3" stroke-linecap="round"/>',
-  start(n,el,ui){
-    const {N,reg,q}=crGen(n),Z=64;let st=new Array(N*N).fill(0),hist=[],hints=0,won=false,bad=0;const doneReg=new Set();
+  start(n0,el,ui){const n=hardN(n0);
+    const {N,reg,q}=crGen(n0),Z=64;let st=new Array(N*N).fill(0),hist=[],hints=0,won=false,bad=0;const doneReg=new Set();
     let t='';for(let i=0;i<N*N;i++){const x=i%N,y=(i/N)|0;t+=`<rect class="nxcell" id="c${i}" x="${x*Z}" y="${y*Z}" width="${Z}" height="${Z}" fill="${CRC[reg[i]%10]}" stroke="#00000022" stroke-width="1"/>`}
     for(let i=0;i<N*N;i++){const x=i%N,y=(i/N)|0;
       if(x<N-1&&reg[i]!==reg[i+1])t+=`<path d="M${(x+1)*Z} ${y*Z}V${(y+1)*Z}" stroke="#2a1c3a" stroke-width="5" stroke-linecap="round"/>`;
@@ -97,8 +97,8 @@ function nnPass(S,R,C,g){let ch=false;
   for(let y=0;y<S;y++){const row=g.slice(y*S,y*S+S),o=nnLine(R[y],row);if(!o)return null;o.forEach((v,x)=>{if(v!==row[x]){g[y*S+x]=v;ch=true}})}
   for(let x=0;x<S;x++){const col=[];for(let y=0;y<S;y++)col.push(g[y*S+x]);const o=nnLine(C[x],col);if(!o)return null;o.forEach((v,y)=>{if(v!==col[y]){g[y*S+x]=v;ch=true}})}
   return ch}
-function nnGen(n){const S=n<8?5:n<30?8:n<80?10:n<160?12:15;
-  for(let a=0;;a++){const r=rng(n*9001+a*37+1);let g=Array.from({length:S*S},()=>r()<.52?1:0);
+function nnGen(n0){const n=hardN(n0);const S=n<8?5:n<30?8:n<80?10:n<160?12:15;
+  for(let a=0;;a++){const r=rng(n0*9001+a*37+1);let g=Array.from({length:S*S},()=>r()<.52?1:0);
     const PS=n<30?2:1+Math.floor(r()*2);for(let p=0;p<PS;p++){const h=g.slice();for(let y=0;y<S;y++)for(let x=0;x<S;x++){let c=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<S&&Y<S)c+=g[Y*S+X]}h[y*S+x]=c>=5?1:c<=3?0:g[y*S+x]}g=h}
     if(r()<.6)for(let y=0;y<S;y++)for(let x=0;x<S/2;x++)g[y*S+S-1-x]=g[y*S+x];
     const d=g.reduce((s,v)=>s+v,0)/(S*S);if((d<.36||d>.66)&&a<60)continue;
@@ -111,8 +111,8 @@ function nnGen(n){const S=n<8?5:n<30?8:n<80?10:n<160?12:15;
 const nono={id:'nono',wing:'observatory',name:'星圖數織',color:'#9cc8ff',
   desc:'照旁邊的數字把格子塗滿，拼出一張星圖。左邊的數字是那一橫列「連續塗色的格子各有幾格」，上面的數字是那一直行的，順序就是由左到右、由上到下，每段之間至少隔一格空白。切換「✕」模式可以標記確定空白的格子。可以點一格，也可以按住往橫或直拉一整排；不會自動打叉，空白要自己標。塗錯或標錯會扣一顆心，三顆心用完就失敗。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#0e1a36"/><g fill="#9cc8ff"><rect x="26" y="26" width="12" height="12" rx="2"/><rect x="40" y="26" width="12" height="12" rx="2"/><rect x="40" y="40" width="12" height="12" rx="2"/><rect x="54" y="40" width="12" height="12" rx="2"/><rect x="26" y="54" width="12" height="12" rx="2"/></g><g font-size="10" font-weight="800" fill="#ffd166" font-family="system-ui" text-anchor="middle"><text x="16" y="36">2</text><text x="16" y="50">2</text><text x="16" y="64">1</text><text x="32" y="20">1</text><text x="46" y="20">2</text><text x="60" y="20">1</text></g>',
-  start(n,el,ui){
-    const {S,g:sol,R,C,giv}=nnGen(n),Z=40,FS=15;let st=new Array(S*S).fill(0),hist=[],hints=0,won=false,lives=3,mode=1;
+  start(n0,el,ui){const n=hardN(n0);
+    const {S,g:sol,R,C,giv}=nnGen(n0),Z=40,FS=15;let st=new Array(S*S).fill(0),hist=[],hints=0,won=false,lives=3,mode=1;
     giv.forEach(i=>st[i]=1);
     const LW=Math.max(2,...R.map(c=>c.length))*17+10,TH=Math.max(2,...C.map(c=>c.length))*18+8;
     let t=`<rect x="${-LW}" y="${-TH}" width="${LW+S*Z}" height="${TH+S*Z}" rx="10" fill="#f6ecd2"/><rect x="0" y="0" width="${S*Z}" height="${S*Z}" fill="#fffaf0"/>`;
@@ -166,8 +166,8 @@ const nono={id:'nono',wing:'observatory',name:'星圖數織',color:'#9cc8ff',
   }};
 
 /* ========== 星箭脫軌（Arrows / 箭頭脫出類原創版）========== */
-function arGen(n){const [W,H]=n<8?[5,6]:n<25?[6,8]:n<60?[7,9]:n<120?[8,11]:n<200?[9,12]:[10,14];
-  const maxL=n<8?3:n<25?4:n<60?5:n<120?6:8,r=rng(n*6271+11),D=[[1,0],[0,1],[-1,0],[0,-1]];
+function arGen(n0){const n=hardN(n0);const [W,H]=n<8?[5,6]:n<25?[6,8]:n<60?[7,9]:n<120?[8,11]:n<200?[9,12]:[10,14];
+  const maxL=n<8?3:n<25?4:n<60?5:n<120?6:8,r=rng(n0*6271+11),D=[[1,0],[0,1],[-1,0],[0,-1]];
   const ray=c=>{const h=c[c.length-1],p=c[c.length-2],dx=h%W-p%W,dy=((h/W)|0)-((p/W)|0),o=[];let x=h%W+dx,y=((h/W)|0)+dy;while(x>=0&&y>=0&&x<W&&y<H){o.push(y*W+x);x+=dx;y+=dy}return o};
   let A=[];const occ=new Int16Array(W*H).fill(-1);
   for(const s of shuffle(r,[...Array(W*H).keys()])){if(occ[s]>=0)continue;const len=2+Math.floor(r()*(maxL-1)),c=[s];let d=Math.floor(r()*4);
@@ -185,8 +185,8 @@ function arGen(n){const [W,H]=n<8?[5,6]:n<25?[6,8]:n<60?[7,9]:n<120?[8,11]:n<200
 const arrow={id:'arrow',wing:'observatory',name:'星箭脫軌',color:'#ff9f43',
   desc:'盤面上塞滿彎彎曲曲的星箭。點一支箭，它會順著身體往箭頭指的方向整條滑出去。如果前方被別的箭擋住，它會撞上去再彈回原位，扣一顆心；三顆心用完就失敗。想好順序，把所有星箭都清出盤面。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#14224a"/><path d="M16 56V36H34" stroke="#ff9f43" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 28l9 8-9 8z" fill="#ff9f43"/><path d="M58 60V24" stroke="#4cc9f0" stroke-width="7" stroke-linecap="round"/><path d="M50 26l8-11 8 11z" fill="#4cc9f0"/><path d="M22 16H44" stroke="#b388ff" stroke-width="7" stroke-linecap="round"/><path d="M44 9l10 7-10 7z" fill="#b388ff"/>',
-  start(n,el,ui){
-    const {W,H,A,ray}=arGen(n),Z=56,K=A.length;let occ=new Int16Array(W*H).fill(-1);A.forEach((c,i)=>c.forEach(j=>occ[j]=i));
+  start(n0,el,ui){const n=hardN(n0);
+    const {W,H,A,ray}=arGen(n0),Z=56,K=A.length;let occ=new Int16Array(W*H).fill(-1);A.forEach((c,i)=>c.forEach(j=>occ[j]=i));
     let gone=new Array(K).fill(false),busy=new Array(K).fill(false),lives=3,crash=0,hints=0,won=false,hist=[],cnt=0;
     const ctr=j=>[j%W*Z+Z/2,((j/W)|0)*Z+Z/2];
     let t='';for(let j=0;j<W*H;j++){const [x,y]=ctr(j);t+=`<circle cx="${x}" cy="${y}" r="4" fill="#ffffff22"/>`}
@@ -222,8 +222,8 @@ const arrow={id:'arrow',wing:'observatory',name:'星箭脫軌',color:'#ff9f43',
   }};
 
 /* ========== 星橋連島（Hashiwokakero 類原創版）========== */
-function brGen(n){const [W,H]=n<8?[6,7]:n<25?[7,8]:n<60?[8,10]:n<130?[9,11]:[10,13];
-  const target=Math.round(W*H*(n<8?.17:n<60?.21:.25)),r=rng(n*5113+29),DD=[[1,0],[-1,0],[0,1],[0,-1]];
+function brGen(n0){const n=hardN(n0);const [W,H]=n<8?[6,7]:n<25?[7,8]:n<60?[8,10]:n<130?[9,11]:[10,13];
+  const target=Math.round(W*H*(n<8?.17:n<60?.21:.25)),r=rng(n0*5113+29),DD=[[1,0],[-1,0],[0,1],[0,-1]];
   for(let at=0;;at++){const isl=new Int16Array(W*H).fill(-1),occ=new Int8Array(W*H),I=[],B=[];
     const add=c=>{isl[c]=I.length;I.push(c)};add(Math.floor(r()*H)*W+Math.floor(r()*W));
     const near=c=>{const x=c%W,y=(c/W)|0;return DD.some(([dx,dy])=>{const a=x+dx,b=y+dy;return a>=0&&b>=0&&a<W&&b<H&&isl[b*W+a]>=0})};
@@ -240,8 +240,8 @@ function brGen(n){const [W,H]=n<8?[6,7]:n<25?[7,8]:n<60?[8,10]:n<130?[9,11]:[10,
 const bridge={id:'bridge',wing:'observatory',name:'星橋連島',color:'#4cc9f0',
   desc:'每座星島上的數字，代表它要連出幾條星橋。從一座島往上下左右拖到另一座島就搭一條橋，再拖一次變兩條，第三次拆掉（也可以直接點橋）。兩座島之間最多兩條橋，橋只能直走、不能互相交叉。數字都剛好、而且所有星島連成一片就過關。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#0d1c3a"/><path d="M22 22H54M22 22V54" stroke="#ffd98a" stroke-width="3"/><path d="M22 51H54M22 57H54" stroke="#ffd98a" stroke-width="3" transform="translate(0 -3)"/><g font-size="12" font-weight="900" font-family="system-ui" text-anchor="middle"><circle cx="22" cy="22" r="10" fill="#4cc9f0"/><circle cx="54" cy="22" r="10" fill="#4cc9f0"/><circle cx="22" cy="54" r="10" fill="#4cc9f0"/><circle cx="54" cy="54" r="10" fill="#ffd166"/><text x="22" y="26" fill="#0a1322">2</text><text x="54" y="26" fill="#0a1322">1</text><text x="22" y="58" fill="#0a1322">3</text><text x="54" y="58" fill="#0a1322">2</text></g>',
-  start(n,el,ui){
-    const {W,H,I,B:SOL,num,nb}=brGen(n),Z=52,NI=I.length;let cur=new Map(),hist=[],hints=0,won=false,mv=0;
+  start(n0,el,ui){const n=hardN(n0);
+    const {W,H,I,B:SOL,num,nb}=brGen(n0),Z=52,NI=I.length;let cur=new Map(),hist=[],hints=0,won=false,mv=0;
     const key=(a,b)=>a<b?a+'-'+b:b+'-'+a,solM=new Map(SOL.map(([a,b,c])=>[key(a,b),c]));
     const ctr=c=>[c%W*Z+Z/2,((c/W)|0)*Z+Z/2];
     const midOf=(a,b)=>{for(const o of nb[a])if(o&&o.j===b)return o.mid;return[]};
@@ -288,7 +288,7 @@ function luSolve(W,H,mask,m,s){const {idx,pos,nbr}=luMat(W,H,mask),N=idx.length,
   for(let col=0;col<N&&row<N;col++){let p=-1;for(let r=row;r<N;r++)if(A[r][col]){p=r;break}if(p<0)continue;[A[row],A[p]]=[A[p],A[row]];const iv=inv(A[row][col]);
     for(let k=col;k<=N;k++)A[row][k]=A[row][k]*iv%m;for(let r=0;r<N;r++)if(r!==row&&A[r][col]){const f=A[r][col];for(let k=col;k<=N;k++)A[r][k]=((A[r][k]-f*A[row][k])%m+m)%m}piv.push(col);row++}
   for(let r=row;r<N;r++)if(A[r][N])return null;const x=new Array(W*H).fill(0);piv.forEach((c,r)=>x[idx[c]]=A[r][N]);return x}
-function luGen(n){const [W,H]=n<5?[3,3]:n<15?[4,4]:n<40?[5,5]:n<90?[6,6]:n<170?[6,7]:[7,8];const m=n>=120&&n%2===0?3:2,r=rng(n*2333+17);
+function luGen(n0){const n=hardN(n0);const [W,H]=n<5?[3,3]:n<15?[4,4]:n<40?[5,5]:n<90?[6,6]:n<170?[6,7]:[7,8];const m=n>=120&&n0%2===0?3:2,r=rng(n0*2333+17);
   const mask=new Array(W*H).fill(1);if(n>=40){const k=Math.floor(W*H*(.06+r()*.08));for(let t=0;t<k;t++){const i=Math.floor(r()*W*H);mask[i]=0;mask[(H-1-((i/W)|0))*W+(W-1-i%W)]=0}}
   const {nbr}=luMat(W,H,mask);const P=Math.min(mask.reduce((a,b)=>a+b,0)-1,3+Math.floor(n/5)+(n<5?0:2));
   for(;;){const s=new Array(W*H).fill(0);let k=0;for(const i of shuffle(r,mask.map((v,i)=>v?i:-1).filter(i=>i>=0)).slice(0,P)){const v=1+Math.floor(r()*(m-1));nbr(i).forEach(j=>s[j]=(s[j]+v)%m);k++}
@@ -296,8 +296,8 @@ function luGen(n){const [W,H]=n<5?[3,3]:n<15?[4,4]:n<40?[5,5]:n<90?[6,6]:n<170?[
 const lumen={id:'lumen',wing:'observatory',name:'熄燈星陣',color:'#ffd98a',
   desc:'點一盞星燈，它和上下左右相鄰的星燈都會切換亮暗。把整片星陣的燈全部熄滅就過關。第 120 關起有些關卡是「三段亮度」：每點一下亮度往下一段（金→粉→熄→金），要算好每盞燈要按幾次。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#0e1636"/><g><rect x="12" y="12" width="16" height="16" rx="4" fill="#ffd166"/><rect x="30" y="12" width="16" height="16" rx="4" fill="#253a6a"/><rect x="48" y="12" width="16" height="16" rx="4" fill="#ffd166"/><rect x="12" y="30" width="16" height="16" rx="4" fill="#253a6a"/><rect x="30" y="30" width="16" height="16" rx="4" fill="#ffd166"/><rect x="48" y="30" width="16" height="16" rx="4" fill="#253a6a"/><rect x="12" y="48" width="16" height="16" rx="4" fill="#ffd166"/><rect x="30" y="48" width="16" height="16" rx="4" fill="#253a6a"/><rect x="48" y="48" width="16" height="16" rx="4" fill="#ff8fd0"/></g>',
-  start(n,el,ui){
-    const L=luGen(n),{W,H,m,mask}=L,Z=72,{nbr}=luMat(W,H,mask);let s=L.s.slice(),mv=0,hints=0,won=false,hist=[];
+  start(n0,el,ui){const n=hardN(n0);
+    const L=luGen(n0),{W,H,m,mask}=L,Z=72,{nbr}=luMat(W,H,mask);let s=L.s.slice(),mv=0,hints=0,won=false,hist=[];
     const x0=luSolve(W,H,mask,m,s),par=x0?x0.reduce((a,b)=>a+(b?1:0),0):9;
     let t='';for(let i=0;i<W*H;i++){if(!mask[i])continue;const x=i%W*Z,y=((i/W)|0)*Z;
       t+=`<g id="u${i}" class="nxcell" transform="translate(${x+Z/2} ${y+Z/2})"><circle class="gl" r="38" fill="#ffd16655" opacity="0"/><rect x="-31" y="-31" width="62" height="62" rx="14" stroke="#0a1322" stroke-width="3"/><path d="M0 -15L4.4 -4.6L15 -3.5L7 3.7L9.3 14.3L0 8.8L-9.3 14.3L-7 3.7L-15 -3.5L-4.4 -4.6Z" /></g>`}
@@ -318,7 +318,7 @@ const lumen={id:'lumen',wing:'observatory',name:'熄燈星陣',color:'#ffd98a',
   }};
 
 /* ========== 星環圍籬（Slitherlink 類原創版）========== */
-function lpGen(n){const [W,H]=n<6?[5,5]:n<20?[6,6]:n<45?[7,7]:n<90?[7,9]:n<160?[8,10]:[9,12];const r=rng(n*3301+7);
+function lpGen(n0){const n=hardN(n0);const [W,H]=n<6?[5,5]:n<20?[6,6]:n<45?[7,7]:n<90?[7,9]:n<160?[8,10]:[9,12];const r=rng(n0*3301+7);
   const inR=(R,x,y)=>x>=0&&y>=0&&x<W&&y<H&&R[y*W+x]===1;
   const ok=R=>{for(let y=-1;y<H;y++)for(let x=-1;x<W;x++){const a=inR(R,x,y),b=inR(R,x+1,y),c=inR(R,x,y+1),d=inR(R,x+1,y+1);if(a===d&&b===c&&a!==b)return false}
     const PW=W+2,PH=H+2,seen=new Uint8Array(PW*PH),st=[0];seen[0]=1;let cnt=1,tot=0;for(let y=0;y<PH;y++)for(let x=0;x<PW;x++)if(!inR(R,x-1,y-1))tot++;
@@ -334,8 +334,8 @@ function lpGen(n){const [W,H]=n<6?[5,5]:n<20?[6,6]:n<45?[7,7]:n<90?[7,9]:n<160?[
 const loop={id:'loop',wing:'observatory',name:'星環圍籬',color:'#7ae582',
   desc:'沿著星點之間畫線，圍出「一整圈」不分岔、不交叉的星環。格子裡的數字代表這一格的四條邊有幾條被星環經過，空白格不限制。點兩個星點中間畫線，再點一下打「×」標記不走，第三下清掉；也可以從星點拖著畫。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#0e1a30"/><path d="M18 18H44V32H58V58H18Z" fill="none" stroke="#7ae582" stroke-width="5" stroke-linejoin="round"/><g font-size="12" font-weight="900" fill="#ffd166" font-family="system-ui" text-anchor="middle"><text x="25" y="30">2</text><text x="38" y="44">0</text><text x="51" y="52">2</text><text x="25" y="52">1</text></g><g fill="#cfe6ff"><circle cx="18" cy="18" r="2.5"/><circle cx="44" cy="18" r="2.5"/><circle cx="58" cy="32" r="2.5"/><circle cx="58" cy="58" r="2.5"/><circle cx="18" cy="58" r="2.5"/></g>',
-  start(n,el,ui){
-    const P=lpGen(n),{W,H,clue,show}=P,Z=60;let hz=new Array((H+1)*W).fill(0),vt=new Array(H*(W+1)).fill(0),hist=[],hints=0,won=false,mv=0;
+  start(n0,el,ui){const n=hardN(n0);
+    const P=lpGen(n0),{W,H,clue,show}=P,Z=60;let hz=new Array((H+1)*W).fill(0),vt=new Array(H*(W+1)).fill(0),hist=[],hints=0,won=false,mv=0;
     let t=`<rect x="-14" y="-14" width="${W*Z+28}" height="${H*Z+28}" rx="16" fill="#0c1a30"/>`;
     for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(show[y*W+x])t+=`<text id="n${y*W+x}" x="${x*Z+Z/2}" y="${y*Z+Z/2+9}" text-anchor="middle" font-size="27" font-weight="900" font-family="system-ui" fill="#ffd166">${clue[y*W+x]}</text>`;
     t+='<g id="ed"></g>';

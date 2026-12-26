@@ -39,9 +39,9 @@ function rlSim(N,cells,tracks,act0,maxT,cb){
     cb&&cb({t,trains:trains.map(q=>({...q})),moves,act:act.slice(),need,left});
     if(!trains.length&&left.every(l=>!l||!l.length))break}
   const ok=!crash&&!trains.length&&need.every(q=>!q||!q.length);return{ok,crash,t,del}}
-function rlGen(n){
+function rlGen(n0){const n=hardN(n0);
   const N=n<4?4:n<15?5:n<60?6:7;
-  for(let a=0;a<3000;a++){const r=rng(n*6007+a*313+29);const cells=new Array(N*N).fill(null),tracks=new Array(N*N).fill(null),act=new Array(N*N).fill(0);
+  for(let a=0;a<3000;a++){const r=rng(n0*6007+a*313+29);const cells=new Array(N*N).fill(null),tracks=new Array(N*N).fill(null),act=new Array(N*N).fill(0);
     const free=i=>!cells[i]&&!tracks[i],nb=i=>[0,1,2,3].map(s=>{const x=i%N+RLDX[s],y=Math.floor(i/N)+RLDY[s];return x<0||y<0||x>=N||y>=N?-1:y*N+x});
     const side=(i,j)=>nb(i).indexOf(j);
     const walk=(from,len,avoid)=>{for(let tr=0;tr<60;tr++){const p=[from];const used=new Set([from]);let ok=true;
@@ -91,8 +91,8 @@ function rlGen(n){
 const rail={id:'rail',wing:'clockwork',name:'蒸氣調度場',color:'#ff9a2a',
   desc:'用手指從起點站拖到終點站畫出鐵軌，按「發車」後每座起點站會一班一班發出火車，要讓每台車開進同顏色的終點站。同一格畫兩條共用一端的軌道就成了「道岔」，每過一台車會自動切換方向（點一下可先切換）。兩台車同時從同一個方向開進同一格會合成一台，顏色相加：紅＋黃＝橘、黃＋藍＝綠、紅＋藍＝紫。後面還有染色格和分岔器。翻車沒關係，改一下軌道再發車。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#3a2a1a"/><path d="M14 52H34Q46 52 46 40V20" fill="none" stroke="#2a1608" stroke-width="10" stroke-linecap="round"/><path d="M14 52H34Q46 52 46 40V20" fill="none" stroke="#c9a46a" stroke-width="3" stroke-dasharray="2 4"/><rect x="8" y="44" width="16" height="16" rx="4" fill="#ff5a5a" stroke="#fff" stroke-width="2"/><circle cx="46" cy="16" r="9" fill="none" stroke="#ff5a5a" stroke-width="4"/><rect x="36" y="30" width="18" height="12" rx="4" fill="#ff5a5a" stroke="#2a1608" stroke-width="2"/><rect x="48" y="24" width="4" height="7" fill="#2a1608"/>',
-  start(n,el,ui){const VW={tr:[],ac:[],cr:null};
-    const G=rlGen(n)||rlGen(n+777),{N,cells,sol}=G,Z=64;
+  start(n0,el,ui){const n=hardN(n0);const VW={tr:[],ac:[],cr:null};
+    const G=rlGen(n0)||rlGen(n0+777),{N,cells,sol}=G,Z=64;
     let tracks=new Array(N*N).fill(null),act=new Array(N*N).fill(0),hist=[],running=false,won=false,hints=0,erase=false,crashes=0,anim=0;
     const cx=i=>i%N*Z+Z/2,cy=i=>Math.floor(i/N)*Z+Z/2,EX=[[0,-.5],[.5,0],[0,.5],[-.5,0]];
     const ep=(i,s)=>[cx(i)+EX[s][0]*Z,cy(i)+EX[s][1]*Z];
@@ -197,8 +197,8 @@ function fbRecipe(n,r){
 const fab={id:'fab',wing:'clockwork',cat:'act',name:'齒輪輸送線',color:'#ffd23a',
   desc:'左邊的採集機會一直吐出原料零件，用輸送帶把零件送進收貨站，交滿訂單上的數量就過關。訂單要的零件不一樣時，要在路上放加工機：切割機把零件切成左右兩半（左半往前、右半從右側出去）、旋轉機轉 90 度、刷漆機上色、組合機把兩半拼起來。選好工具點格子放下，按住拖曳可以一次鋪一長條輸送帶或決定機器方向；點已放好的機器會轉方向。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#2a2418"/><path d="M12 30H52V50" fill="none" stroke="#4a4a5a" stroke-width="12"/><path d="M14 30H50V48" fill="none" stroke="#ffd27a" stroke-width="2" stroke-dasharray="4 5"/><circle cx="22" cy="30" r="7" fill="#a8b0bc" stroke="#1a1a24" stroke-width="2"/><path d="M44 30L44 23A7 7 0 0 1 51 30Z" fill="#ff5a5a" stroke="#1a1a24" stroke-width="2"/><path d="M44 30L44 37A7 7 0 0 1 37 30Z" fill="#ff5a5a" stroke="#1a1a24" stroke-width="2"/><rect x="42" y="50" width="20" height="14" rx="4" fill="#d98a1a" stroke="#1a1a24" stroke-width="2"/>',
-  start(n,el,ui){const XA={};
-    const r=rng(n*9343+17),RC=fbRecipe(n,r),COLS=7,ROWS=n<8?7:9,Z=52,OX=(400-COLS*Z)/2,OY=n<8?110:66,NEED=Math.min(30,6+Math.floor(n/8)*2);
+  start(n0,el,ui){const n=hardN(n0);const XA={};
+    const r=rng(n0*9343+17),RC=fbRecipe(n,r),COLS=7,ROWS=n<8?7:9,Z=52,OX=(400-COLS*Z)/2,OY=n<8?110:66,NEED=Math.min(30,6+Math.floor(n/8)*2);
     const grid=new Array(COLS*ROWS).fill(null);const id=(x,y)=>y*COLS+x;const DX=[0,1,0,-1],DY=[-1,0,1,0];
     /* 收貨站 2x2 在右側中間，採集機在左邊 */
     const hy=Math.floor(ROWS/2)-1+(n>=10?Math.floor(r()*2)*(r()<.5?-1:1):0),hx=COLS-2;
@@ -292,7 +292,7 @@ const fab={id:'fab',wing:'clockwork',cat:'act',name:'齒輪輸送線',color:'#ff
    原作規則：點銷子把它拉出來，上面的珠子就會掉下去；彩色珠要掉進最下面的杯子；
    灰色珠碰到彩色珠才會變色，直接掉進杯子不算數；炸彈碰到珠子會引爆，炸到杯子就失敗，要先把炸彈從側門倒掉。 */
 const PNCOL=['#ff5a8a','#4cc9f0','#ffd23a','#7ae582','#b388ff','#ff9f43'];
-function pnGen(n){const r=rng(n*5113+41);
+function pnGen(n0){const n=hardN(n0);const r=rng(n0*5113+41);
   const k=n<3?1:n<10?2:n<30?(r()<.5?2:3):3,rowsN=n<2?1:2,W0=50,W1=350,w=(W1-W0)/k;
   const types=[];
   for(let j=0;j<k;j++){const edge=j===0||j===k-1;const o=[];
@@ -301,12 +301,12 @@ function pnGen(n){const r=rng(n*5113+41);
   let ne=0;types.forEach((t,j)=>{if(t==='e'||t==='B'){ne++;if(ne>1)types[j]='cg'}});
   if(!types.some(t=>t==='c'||t==='cg'||t==='bc'||t==='cb'||t==='c2'||t==='gc')){types[0]=rowsN===1?'c':'cg'}
   if(n>=5&&k>1&&!types.some(t=>t==='bc'||t==='cb'||t==='B')){const j=r()<.5?0:k-1;types[j]=pick(r,['bc','cb'])}
-  return{k,rowsN,w,types,col:PNCOL[n%PNCOL.length]}}
+  return{k,rowsN,w,types,col:PNCOL[n0%PNCOL.length]}}
 const pin={id:'pin',wing:'clockwork',name:'拔銷落珠',color:'#ff5a8a',
   desc:'點一下黃銅銷子就會把它拔出來，上面擋住的珠子會掉下去。要讓足夠的彩色珠掉進最下面的杯子才過關。灰色珠直接掉下去不算，要先讓彩色珠砸在它身上把它染色。黑色炸彈一碰到珠子就會點燃，炸掉旁邊的珠子；在杯子附近爆炸會把杯子炸破。外側有側門的格子，可以先拔側門把炸彈倒出去。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1a1428"/><path d="M14 12V40M62 12V40M38 12V40" stroke="#6a5a8a" stroke-width="4"/><circle cx="21" cy="30" r="4" fill="#ff5a8a"/><circle cx="29" cy="30" r="4" fill="#ff5a8a"/><circle cx="25" cy="23" r="4" fill="#ff5a8a"/><circle cx="46" cy="30" r="4" fill="#a8b0bc"/><circle cx="54" cy="30" r="4" fill="#a8b0bc"/><rect x="12" y="36" width="30" height="5" rx="2.5" fill="#ffd27a" stroke="#6a3a08" stroke-width="1.5"/><circle cx="12" cy="38.5" r="4.5" fill="none" stroke="#ffd27a" stroke-width="2.5"/><path d="M26 50H50V64H26Z" fill="none" stroke="#e8f0ff" stroke-width="3"/>',
-  start(n,el,ui){const X9={};
-    const L=pnGen(n),r=rng(n*77+5),{k,rowsN,w,types,col}=L,R=8,BR=12,WR=4;
+  start(n0,el,ui){const n=hardN(n0);const X9={};
+    const L=pnGen(n0),r=rng(n0*77+5),{k,rowsN,w,types,col}=L,R=8,BR=12,WR=4;
     const segs=[],pins=[],balls=[];let ended=false,hints=0,settle=0,hold=0,lost=0,booms=[],quake=0,pulls=0,tgt=0,lastAct=0,hl=-1;
     const S=(x1,y1,x2,y2)=>segs.push([x1,y1,x2,y2]);
     /* 漏斗＋杯子 */

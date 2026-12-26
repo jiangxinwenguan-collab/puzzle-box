@@ -14,10 +14,10 @@ function mnDeduce(L,st,f){
   }
   for(let i=0;i<N;i++)if(!mine[i]&&st[i]!==1)return false;return true;
 }
-function mnGen(n,f){
+function mnGen(n0,f){const n=hardN(n0);
   const [W,H,M]=mnSize(n),NB=mnNb(W,H),N=W*H;let last;
   for(let a=0;a<600;a++){
-    const r=rng(n*9137+f*131+a*7+1),safe=new Set([f,...NB[f]]),mine=new Uint8Array(N);
+    const r=rng(n0*9137+f*131+a*7+1),safe=new Set([f,...NB[f]]),mine=new Uint8Array(N);
     shuffle(r,[...Array(N).keys()].filter(i=>!safe.has(i))).slice(0,M).forEach(i=>mine[i]=1);
     last={W,H,M,NB,mine,num:[...Array(N)].map((_,i)=>NB[i].filter(j=>mine[j]).length)};
     if(mnDeduce(last,new Int8Array(N),f))return last;
@@ -27,10 +27,10 @@ function mnGen(n,f){
 const MNC=['','#4cc9f0','#8ac926','#ff6f61','#b388ff','#f8961e','#2ec4b6','#eaf4ff','#8fa6c4'];
 const mines={id:'mine',name:'踩地雷',color:'#ff6f61',desc:'點格子挖開，數字代表周圍八格有幾顆地雷。長按或切換成「插旗」標記地雷。挖開所有安全的格子就過關，每關都能靠推理解開，不用猜。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#2c4570"/><rect x="8" y="38" width="30" height="30" fill="#16233a"/><text x="23" y="60" font-size="20" font-weight="800" text-anchor="middle" fill="#4cc9f0" font-family="system-ui">1</text><circle cx="52" cy="24" r="9" fill="#0a1322"/><path d="M52 11V37M39 24H65" stroke="#0a1322" stroke-width="3"/><path d="M46 46V62M46 46L58 51L46 56" fill="#ff6f61" stroke="#ff6f61" stroke-width="3" stroke-linejoin="round"/>',
-  start(n,el,ui){
+  start(n0,el,ui){const n=hardN(n0);
     const [W,H,M]=mnSize(n),N=W*H,Z=100;let L=null,st=new Int8Array(N),flagMode=false,hints=0,won=false,dead=false,taps=0;const TRE=new Set(),treGot=new Set();
     // v18：第2章起星光護盾（誤踩一次地雷只會碎盾），第4章起藍水晶礦脈（挖到水晶自動掃描周圍 3×3）
-    let shield=n>=10?1:0;const CRY=new Set(),cryGot=new Set();
+    let shield=n0>=10?1:0;const CRY=new Set(),cryGot=new Set();
     let t='';for(let i=0;i<N;i++){const x=i%W*Z,y=Math.floor(i/W)*Z;t+=`<g id="m${i}" transform="translate(${x} ${y})"><rect x="4" y="4" width="92" height="92" rx="14"/><text x="50" y="54" text-anchor="middle" dominant-baseline="middle" font-size="56" font-weight="800"></text></g>`}
     el.innerHTML=`<div class="bk" style="gap:10px"><button class="mnf" style="min-height:42px;padding:0 22px;border-radius:999px;background:var(--ucard);box-shadow:0 0 0 1px #2c4570 inset;font-weight:700"></button><svg class="board" style="flex:1;min-height:0" viewBox="-6 -6 ${W*Z+12} ${H*Z+12}" preserveAspectRatio="xMidYMid meet">${t}</svg></div>`;
     const svg=el.querySelector('svg'),fb=el.querySelector('.mnf');const X3=TOYG.mine(el,svg,()=>({W,H,st,L,TRE,CRY}));
@@ -51,8 +51,8 @@ const mines={id:'mine',name:'踩地雷',color:'#ff6f61',desc:'點格子挖開，
       if(won||dead)return;
       if(flag||flagMode){if(st[i]===1)return;st[i]=st[i]===3?0:3;beep(st[i]?620:420,0.05);draw();return}
       if(st[i]===3)return;
-      if(!L){L=mnGen(n,i);shuffle(Math.random,[...Array(N).keys()].filter(k=>!L.mine[k]&&L.num[k])).slice(0,3).forEach(k=>TRE.add(k));
-        if(n>=30)shuffle(Math.random,[...Array(N).keys()].filter(k=>!L.mine[k]&&L.num[k]&&!TRE.has(k)&&k!==i)).slice(0,2).forEach(k=>CRY.add(k))}
+      if(!L){L=mnGen(n0,i);shuffle(Math.random,[...Array(N).keys()].filter(k=>!L.mine[k]&&L.num[k])).slice(0,3).forEach(k=>TRE.add(k));
+        if(n0>=30)shuffle(Math.random,[...Array(N).keys()].filter(k=>!L.mine[k]&&L.num[k]&&!TRE.has(k)&&k!==i)).slice(0,2).forEach(k=>CRY.add(k))}
       const before=st.filter(v=>v===1).length;
       let todo=[i];
       if(st[i]===1){if(!L.num[i])return;const nb=L.NB[i];if(nb.filter(j=>st[j]===3).length!==L.num[i])return;todo=nb.filter(j=>st[j]===0);if(!todo.length)return}
@@ -89,12 +89,12 @@ const mines={id:'mine',name:'踩地雷',color:'#ff6f61',desc:'點格子挖開，
   }};
 
 /* ========== 遊戲：數字連線 ========== */
-function nlGen(n){
-  const S=n<6?5:n<18?6:n<32?7:n<46?8:n<130?9:n<220?10:11,r=rng(n*2203+77),N=S*S;
+function nlGen(n0){const n=hardN(n0);
+  const S=n<6?5:n<18?6:n<32?7:n<46?8:n<130?9:n<220?10:11,r=rng(n0*2203+77),N=S*S;
   const nbr=i=>{const x=i%S,y=(i/S)|0,o=[];if(x)o.push(i-1);if(x<S-1)o.push(i+1);if(y)o.push(i-S);if(y<S-1)o.push(i+S);return o};
   let path=[];for(let y=0;y<S;y++)for(let x=0;x<S;x++)path.push(y*S+(y%2?S-1-x:x));
   for(let it=0;it<N*30;it++){if(r()<0.5)path.reverse();const e=path[N-1],pv=path[N-2],c=pick(r,nbr(e).filter(v=>v!==pv)),k=path.indexOf(c);path=path.slice(0,k+1).concat(path.slice(k+1).reverse())}
-  const K=S===5?4+(n%2):S===6?5+(n%2):S===7?6+(n%3>0):S===8?8:S;
+  const K=S===5?4+(n0%2):S===6?5+(n0%2):S===7?6+(n0%3>0):S===8?8:S;
   const len=Array(K).fill(3);for(let k=3*K;k<N;k++)len[Math.floor(r()*K)]++;
   const paths=[];let o=0;for(const l of len){paths.push(path.slice(o,o+l));o+=l}
   return{S,paths};
@@ -103,15 +103,15 @@ function nlGen(n){
 const NLC=['#cf293f','#fff700','#4086ff','#3cc983','#7800c1','#ffffff','#ed7f03','#292929','#f980b9','#6f3c0b','#00d7f6'];
 const numlink={id:'link',name:'數字連線',color:'#b388ff',desc:'從一個圓點拖到另一個同數字、同顏色的圓點，把每一對都連起來。線不能交叉，而且要把所有格子都填滿才算過關。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><path d="M20 20H56V32" stroke="#b388ff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 56H44V44" stroke="#ffd166" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g font-size="11" font-weight="800" text-anchor="middle" font-family="system-ui"><circle cx="20" cy="20" r="9" fill="#b388ff"/><circle cx="56" cy="32" r="9" fill="#b388ff"/><circle cx="20" cy="56" r="9" fill="#ffd166"/><circle cx="44" cy="44" r="9" fill="#ffd166"/></g>',
-  start(n,el,ui){
-    const {S,paths:sol}=nlGen(n),K=sol.length,N=S*S,Z=100;
+  start(n0,el,ui){const n=hardN(n0);
+    const {S,paths:sol}=nlGen(n0),K=sol.length,N=S*S,Z=100;
     const endC=new Array(N).fill(-1);sol.forEach((p,c)=>{endC[p[0]]=c;endC[p[p.length-1]]=c});
     let cur=sol.map(()=>[]),act=-1,strokes=0,hints=0,won=false,hist=[];
     const adj=(a,b)=>(Math.abs(a-b)===1&&Math.floor(a/S)===Math.floor(b/S))||Math.abs(a-b)===S;
     // v18：第2章起中繼星站（同色的線一定要經過它），第4章起立體天橋（兩條線可以在天橋上一橫一直交叉）
-    const rl=rng(n*919+5),RELAY={},BR=new Set();
-    if(n>=10){const c=[];sol.forEach((p,ci)=>{for(let q=1;q<p.length-1;q++)c.push([p[q],ci])});shuffle(rl,c).slice(0,Math.min(4,2+Math.floor((n-10)/15))).forEach(([i,ci])=>RELAY[i]=ci)}
-    if(n>=30){const c=[];sol.forEach(p=>{for(let q=1;q<p.length-1;q++)if(p[q]-p[q-1]===p[q+1]-p[q]&&RELAY[p[q]]===undefined)c.push(p[q])});shuffle(rl,c).slice(0,n<45?1:2).forEach(i=>BR.add(i))}
+    const rl=rng(n0*919+5),RELAY={},BR=new Set();
+    if(n0>=10){const c=[];sol.forEach((p,ci)=>{for(let q=1;q<p.length-1;q++)c.push([p[q],ci])});shuffle(rl,c).slice(0,Math.min(4,2+Math.floor((n-10)/15))).forEach(([i,ci])=>RELAY[i]=ci)}
+    if(n0>=30){const c=[];sol.forEach(p=>{for(let q=1;q<p.length-1;q++)if(p[q]-p[q-1]===p[q+1]-p[q]&&RELAY[p[q]]===undefined)c.push(p[q])});shuffle(rl,c).slice(0,n<45?1:2).forEach(i=>BR.add(i))}
     const axis=(p,i)=>{const k=p.indexOf(i);if(k<0)return-1;const o=k>0?p[k-1]:p[k+1];return o===undefined?-1:Math.abs(o-i)===1?0:1};
     const done=c=>{const p=cur[c];return p.length>1&&endC[p[0]]===c&&endC[p[p.length-1]]===c&&Object.keys(RELAY).every(i=>RELAY[i]!==c||p.includes(+i))};
     // 星星屬於哪一號：'ok' 本號線走過、'bad' 被別號線走過、'miss' 本號兩頭接好了卻沒經過
@@ -127,7 +127,7 @@ const numlink={id:'link',name:'數字連線',color:'#b388ff',desc:'從一個圓�
     // 第一次遇到星星、天橋時說明一次（第 11、31 關另有「本章新機關」卡，不重複跳）
     const tell=(key,has,ch,title,msg)=>{let m={};try{m=JSON.parse(localStorage.getItem('puzzlebox.linkseen'))||{}}catch(_){}
       if(!has||m[key])return;const mark=()=>{m[key]=1;try{localStorage.setItem('puzzlebox.linkseen',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('puzzlebox.linkseen'))||{},{[key]:1})))}catch(_){}};
-      if(n===ch*10){mark();return}
+      if(n0===ch*10){mark();return}
       timers.push(setTimeout(()=>{if(el.isConnected&&svg.isConnected){mark();JOY.note(title,msg,numlink.color,'規則說明')}},700))};
     const timers=[];
     let t='';for(let i=0;i<N;i++)t+=`<rect class="tile" id="q${i}" x="${i%S*Z+3}" y="${Math.floor(i/S)*Z+3}" width="94" height="94" rx="12"/>`;
@@ -176,8 +176,8 @@ const numlink={id:'link',name:'數字連線',color:'#b388ff',desc:'從一個圓�
   }};
 
 /* ========== 遊戲：滑動拼圖 ========== */
-function tlGen(n){
-  const N=n<15?3:n<40?4:5,len=N===3?8+Math.floor(n*1.4):N===4?16+(n-15):Math.min(30+(n-40),160),r=rng(n*4441+13);
+function tlGen(n0){const n=hardN(n0);
+  const N=n<15?3:n<40?4:5,len=N===3?8+Math.floor(n*1.4):N===4?16+(n-15):Math.min(30+(n-40),160),r=rng(n0*4441+13);
   let b=Array.from({length:N*N},(_,i)=>(i+1)%(N*N)),e=N*N-1,prev=-1,par=0;const seen=new Set([b.join()]);
   for(let t=0;par<len&&t<len*30;t++){
     const opts=[e-N,e+N,e%N?e-1:-1,e%N<N-1?e+1:-1].filter(j=>j>=0&&j<N*N&&j!==prev),j=pick(r,opts),nb=b.slice();nb[e]=nb[j];nb[j]=0;
@@ -196,10 +196,10 @@ function tlSolve(b0,N,cap){
 const TLC=['#4cc9f0','#8ac926','#ffd166','#f8961e','#ff6f61'];
 const tiles={id:'tiles',name:'滑動拼圖',color:'#2ec4b6',desc:'點空格同一排或同一列的方塊，它就會往空格滑過去。把數字排回 1、2、3…的順序，空格留在右下角。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#0a1322"/><g font-size="14" font-weight="800" text-anchor="middle" font-family="system-ui" fill="#0a1322"><rect x="12" y="12" width="16" height="16" rx="3" fill="#4cc9f0"/><text x="20" y="25">1</text><rect x="30" y="12" width="16" height="16" rx="3" fill="#4cc9f0"/><text x="38" y="25">2</text><rect x="48" y="12" width="16" height="16" rx="3" fill="#4cc9f0"/><text x="56" y="25">3</text><rect x="12" y="30" width="16" height="16" rx="3" fill="#8ac926"/><text x="20" y="43">4</text><rect x="30" y="30" width="16" height="16" rx="3" fill="#8ac926"/><text x="38" y="43">5</text><rect x="48" y="48" width="16" height="16" rx="3" fill="#ffd166"/><text x="56" y="61">8</text><rect x="12" y="48" width="16" height="16" rx="3" fill="#ffd166"/><text x="20" y="61">7</text></g>',
-  start(n,el,ui){
-    const T=tlGen(n),{N}=T,Z=100;let b=T.b.slice(),moves=0,hints=0,won=false,hist=[];
+  start(n0,el,ui){const n=hardN(n0);
+    const T=tlGen(n0),{N}=T,Z=100;let b=T.b.slice(),moves=0,hints=0,won=false,hist=[];
     // v18：第2章起星砂連線（橫排出現連續三個數字就收集星砂，集滿 3 顆自動歸位 3 步），第4章起星座鎖列（排好的上排會鎖住，不怕弄亂）
-    const DUST=n>=10,LOCK=n>=30;let dust=0;const trip=new Set();const locked=new Set();
+    const DUST=n0>=10,LOCK=n0>=30;let dust=0;const trip=new Set();const locked=new Set();
     let t='';for(let i=0;i<N*N;i++)t+=`<rect x="${i%N*Z+3}" y="${Math.floor(i/N)*Z+3}" width="94" height="94" rx="14" fill="#0a1322"/>`;
     for(let v=1;v<N*N;v++)t+=`<g class="sbm tl" id="v${v}"><rect x="5" y="5" width="90" height="90" rx="14" fill="${TLC[Math.floor((v-1)/N)%5]}"/><text x="50" y="54" text-anchor="middle" dominant-baseline="middle" font-size="${N===5?44:50}" font-weight="800" fill="#0a1322">${v}</text></g>`;
     el.innerHTML=`<svg class="board" viewBox="-6 -6 ${N*Z+12} ${N*Z+12}" preserveAspectRatio="xMidYMid meet">${t}</svg>`;
@@ -728,7 +728,7 @@ const S3=(()=>{const S3={};
     parts.forEach((pt,k)=>{if(k===own)return;if(rays.some(q=>rayHit(q,d,pt)))out.push(k)});return out}
 
   /* ---- 產生關卡：保證有解（照拆的順序配色） ---- */
-  function gen(n){
+  function gen(n0){const n=hardN(n0,1.6);
     const seq=[];{const r=rng(9173);const base=LIB.map((_,i)=>i);for(let k=0;k<80;k++){const s=base.slice();for(let i=s.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[s[i],s[j]]=[s[j],s[i]]}seq.push(...s)}}
     const easy=['apple','orange','gift','cube','icecream','drum'],intro={7:'basket',13:'house',19:'fridge'};
     const LK=k=>LIB.findIndex(L=>L.k===k);
@@ -736,10 +736,10 @@ const S3=(()=>{const S3={};
     const objN=r=>{const q=r();return n<10?1:n<40?(q<.45?2:1):n<100?(q<.3?3:2):n<200?(q<.55?3:2):(q<.35?4:3)};
     const LAY={2:[[-1.42,0,0],[1.42,0,0]],3:[[-1.42,-.75,.35],[1.42,-.75,-.35],[0,1.5,0]],4:[[-1.42,-1.42,.3],[1.42,-1.42,-.3],[-1.42,1.42,-.3],[1.42,1.42,.3]]};
     for(let att=0;att<30;att++){
-      const r=rng(n*7919+att*131+17),c=Math.min(1,n<6?n*.06:.25+n/160)*R2(r,.75,1);
-      const no=intro[n]?1:objN(r),kis=[n<6?LK(easy[n]):intro[n]?LK(intro[n]):seq[n%seq.length]];
-      for(let o=1;o<no;o++){let ki,g=0;do ki=seq[(n*7+o*13+att+(g++))%seq.length];while(kis.includes(ki)&&g<50);kis.push(ki)}
-      const Ls=kis.map(k=>LIB[k]),ps=[],offs=no>1?LAY[no]:[[0,0,0]];DEN=n>=20?1:0;
+      const r=rng(n0*7919+att*131+17),c=Math.min(1,n<6?n*.06:.25+n/160)*R2(r,.75,1);
+      const no=intro[n0]?1:objN(r),kis=[n0<6?LK(easy[n0]):intro[n0]?LK(intro[n0]):seq[n0%seq.length]];
+      for(let o=1;o<no;o++){let ki,g=0;do ki=seq[(n0*7+o*13+att+(g++))%seq.length];while(kis.includes(ki)&&g<50);kis.push(ki)}
+      const Ls=kis.map(k=>LIB[k]),ps=[],offs=no>1?LAY[no]:[[0,0,0]];DEN=n0>=20?1:0;
       Ls.forEach((L,o)=>{const parts=[];L.f(parts,r,c*(no>1?.85:1));const q=parts.filter(p=>p.P.length&&p.A.length);q.forEach(prep);
         /* 每個物件置中、縮到半徑約 1.3，再擺到自己的位置 */
         let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];q.forEach(p=>{for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],p.mn[k]);mx[k]=Math.max(mx[k],p.mx[k])}});
@@ -777,7 +777,7 @@ const S3=(()=>{const S3={};
       const L=Ls[0],name=Ls.map(x=>x.n).join('＋'),emo=Ls.map(x=>x.e).join('');
       return{L,Ls,name,emo,fit,parts:ps,sc,order,...jamPlan(r,order,K,2,5,40+sc.length*3,2+Math.floor(n/12),n<10?2:n<40?3:4)};
     }
-    return gen(n+100000);
+    return gen(n0+100000);
   }
 
   /* ---- WebGL ---- */
@@ -815,12 +815,12 @@ const screws={id:'screw',endless:true,name:'立體拆螺絲',color:'#9fb4d0',
       `<section class="chap"><h3><div><span>小訣竅</span>怎麼拆</div></h3><p class="dxp">一根手指拖曳可以把物件轉到任何角度，兩根手指可以放大縮小，兩指一起拖可以移動畫面（一關有好幾個物件時很好用）。螺絲要沿著自己的方向往外拔，前面有零件擋住會抖一下、擋路的零件會閃紅色。先看清楚上面兩個箱子的顏色，優先拆能直接裝箱的螺絲，暫存格留著救急。</p></section>`;
     box.onclick=e=>{const b=e.target.closest('[data-n]');if(b)play(screws,+b.dataset.n)};
   },
-  start(n,el,ui){
-    const G=S3.gen(n),{L,parts,sc,boxes}=G,T=boxes.length,{M,V}=S3,SS=.2;
+  start(n0,el,ui){const n=hardN(n0,1.6);
+    const G=S3.gen(n0),{L,parts,sc,boxes}=G,T=boxes.length,{M,V}=S3,SS=.2;
     let rem=new Set(sc.map((_,i)=>i)),alive=new Set(parts.map((_,k)=>k)),Q=jamNew(boxes,2),hints=0,taps=0,won=false,dead=false,hist=[],BUF=5;
-    let streak=0,boost=0,furnace=n>=30?3:0;const MAGX=n>=10;
+    let streak=0,boost=0,furnace=n0>=30?3:0;const MAGX=n0>=10;
     /* 機關：關卡越後面，冰凍越多、炸彈越多顆、引信越短、鎖與鑰匙越多組 */
-    let ICE=new Map(),BOMB=new Map(),LOCK=new Map(),KEYN=new Map();{const ord=G.order,rr=rng(n*29+3),busy=id=>ICE.has(id)||BOMB.has(id)||LOCK.has(id)||KEYN.has(id);
+    let ICE=new Map(),BOMB=new Map(),LOCK=new Map(),KEYN=new Map();{const ord=G.order,rr=rng(n0*29+3),busy=id=>ICE.has(id)||BOMB.has(id)||LOCK.has(id)||KEYN.has(id);
       const iceP=n<6?0:Math.min(.18,.1+n/1500),iceT=n<80?3:n<200?4:5;
       if(iceP)ord.forEach((id,i)=>{if(i>=4&&rr()<iceP)ICE.set(id,iceT)});
       const nb=n<12?0:n<60?1:n<150?2:n<300?3:4,fuse=Math.max(7,12-Math.floor(n/60));
@@ -899,7 +899,7 @@ const screws={id:'screw',endless:true,name:'立體拆螺絲',color:'#9fb4d0',
       for(let k=0;k<BUF;k++){const x=200+(k-(BUF-1)/2)*(BUF>5?52:60);s+=`<rect x="${x-24}" y="96" width="48" height="48" rx="13" fill="#0a1322" stroke="${k>=5?'#ffd166':Q.buf.length>=BUF-1?'#ff6f61':'#2c4570'}" stroke-width="2"/>`;if(Q.buf[k]!==undefined)s+=screwHead(x,120,JC[Q.buf[k]],16)}
       svg.innerHTML=s;ui.moves(taps);
       const lay=Math.min(...[...alive].map(k=>parts[k].lay).concat([maxLay]));
-      tag.innerHTML=`<b>${G.emo} ${G.name}</b><span>第 ${Math.min(maxLay,lay)+1}/${maxLay+1} 層・還有 ${T-Q.next} 箱・暫存 ${Q.buf.length}/${BUF}${n>=30?`・🔥熔爐 ${furnace}`:''}</span>`;
+      tag.innerHTML=`<b>${G.emo} ${G.name}</b><span>第 ${Math.min(maxLay,lay)+1}/${maxLay+1} 層・還有 ${T-Q.next} 箱・暫存 ${Q.buf.length}/${BUF}${n0>=30?`・🔥熔爐 ${furnace}`:''}</span>`;
       ui.tip(n===0&&taps<2?'拖曳可以轉動物件，點螺絲把它拆下來。':`剩 ${rem.size} 顆螺絲`)}
     function loop(t){raf=0;const dt=Math.min(.05,(t-(lastT||t))/1000);lastT=t;let busy=false;
       if(spin>0){spin-=dt;Rm=M.mul(M.R([0,1,0],dt*1.6),Rm);busy=true}
