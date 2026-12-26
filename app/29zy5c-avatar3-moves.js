@@ -49,21 +49,47 @@ function key(id,u){const c=clip(id),n=c.n,o=new Array(CW);u=c.loop?fr(u)*n:Math.
 const ANG=[3,4,5,6,7,8,9,10,11,15,16,23,24];
 function mixK(a,b,w){const o=a.map((v,k)=>v+(b[k]-v)*w);for(const k of ANG){const d=b[k]-a[k];o[k]=a[k]+(d-PI2*Math.round(d/PI2))*w}return o}
 /* 一格 → 姿勢。o.sd 指定劍的方向（胸口座標）、o.two 另一隻手握住劍柄幾成、o.arm 拿劍的手自然下垂幾成 */
-function fromKey(K,hd,o={}){const P=base(hd),v=i=>[K[i],K[i+1],K[i+2]],P2=i=>[-K[i],K[i+1],K[i+2]];P.K=K;P.ar={L:{u:v(28),f:v(31),c:1},R:{u:P2(34),f:P2(37),c:o.c===undefined?.55:o.c}};P.sd=o.sd||v(40);P.two=o.two||0;P.tw=K[8]/D;P.hy=0;P.dy=-K[1]*80;return P}
+function fromKey(K,hd,o={}){K=raise(K,o.up||0);const P=base(hd),v=i=>[K[i],K[i+1],K[i+2]],P2=i=>[-K[i],K[i+1],K[i+2]];P.K=K;P.ar={L:{u:v(28),f:v(31),c:1},R:{u:P2(34),f:P2(37),c:o.c===undefined?.55:o.c}};P.sd=o.sd||v(40);P.two=o.two||0;P.tw=K[8]/D;P.hy=0;P.dy=-K[1]*80;return P}
 /* 拿劍的手自然垂在身側，劍尖朝前下方；手只跟著步伐小幅擺動，劍才不會晃到臉前面。w 是垂下幾成 */
 const E3=(p,r,y)=>A.M.mm(A.M.rot([1,0,0],p),A.M.mm(A.M.rot([0,0,1],r),A.M.rot([0,1,0],y)));
 function carry(P,w=1,o={}){const K=P.K,low=o.low||0,sw=P.ar.L.u[2]*(o.k===undefined?.42:o.k),W=o.sd||[.14,-.64,.76],C=A.M.T(E3(K[6],K[7],K[8])),nz=A.V.nz,ch=v=>A.M.mv(C,v),u=nz(ch([.30,-.95,.02+sw])),f=nz(ch([.12,-.95,.24+sw*1.2])),d=nz(ch([W[0],W[1]-.10*sw,W[2]+.5*sw]));P.ar.L={u:nz(la(P.ar.L.u,u,w)),f:nz(la(P.ar.L.f,f,w)),c:1};P.sd=nz(la(P.sd,d,w));return P}
-/* 走路和跑步之間可以連續調：g 0 走、1 全速跑，步伐和節奏一起變 */
-const gait=(t,g)=>g<=0?key('walk',t):mixK(key('walk',t),key('jog',t),g),gaitT=g=>lp(clip('walk').t,clip('jog').t,g);
-/* 前進速度（腿長的倍數／秒）：量腳貼地時往後推多快 */
-const GV={};function gaitV(g){const k=g.toFixed(2);if(GV[k])return GV[k];const F=[],n=40;for(let i=0;i<n;i++)F.push(gait(i/n,g));const lo=Math.min(...F.map(K=>K[13]));let a=0,c=0;for(let i=0;i<n;i++)if(F[i][13]<lo+.03&&F[(i+1)%n][13]<lo+.03){a+=(F[i][14]-F[(i+1)%n][14])*n;c++}return GV[k]=a/Math.max(1,c)/gaitT(g)}
-const JG=.42,pro={JG,gait,gaitT,gaitV,carry,
+/* ---------- 走和跑的步伐 ----------
+   動作庫的慢跑是給長腿寫實比例跳著跑用的：一步之間骨盆上下差了腿長的四分之一、膝蓋最多彎到 60 幾度，
+   套在短腿大頭的人身上，再配遊戲裡的速度，看起來就是一直往下蹲、慢動作。所以腿改成照下面的數字算：
+   膝蓋角度參考跑者的量測（著地約 11 度、撐地時最多約 40 度，PMC7872453），骨盆上下起伏不超過腿長的 6%。
+   d 一隻腳著地佔幾成、a／b 著地時腳底從前面多遠踩到後面多遠、pc／pt 著地和離地時腳尖抬多少、h 骨盆高度（著地、撐地、離地、騰空）、
+   K 離地後那隻腳的路線 [離地到著地的幾成, 前後, 高度, 腳尖往下幾度]。長度都是腿長的倍數 */
+const GP={w:{d:.60,a:.30,b:.50,pc:-12,pt:38,h:[.962,.984,.968,.960],K:[[.25,-.32,.15,46],[.50,-.02,.13,18],[.77,.25,.065,-8]]},
+ j:{d:.42,a:.25,b:.42,pc:-7,pt:38,h:[.958,.955,.978,.990],K:[[.24,-.36,.24,60],[.50,-.05,.24,34],[.77,.23,.12,4]]},
+ r:{d:.29,a:.29,b:.60,pc:-8,pt:46,h:[.955,.948,.984,1.004],K:[[.24,-.58,.38,82],[.50,-.10,.40,56],[.77,.33,.24,10]]}};
+/* 鞋底最低點：腳尖往下（或往上）p 度時，腳踝要抬多高鞋子才剛好貼地；tz 是用前腳掌踮起來時腳踝往前移多少 */
+const SOLE=(p,k=.45)=>{const c=Math.cos(p*D),s=Math.sin(p*D);return(.060*c+.0275*s+Math.hypot(.0946*s,.0095*c)-.0695)/k},SHIFT=(p,k=.45)=>p>0?(.085-.085*Math.cos(p*D)+.070*Math.sin(p*D))/k:0;
+const herm=(p0,p1,m0,m1,h,u)=>{const u2=u*u,u3=u2*u;return(2*u3-3*u2+1)*p0+(u3-2*u2+u)*m0*h+(-2*u3+3*u2)*p1+(u3-u2)*m1*h};
+const mixG=(a,b,w)=>w<=0?a:w>=1?b:{d:lp(a.d,b.d,w),a:lp(a.a,b.a,w),b:lp(a.b,b.b,w),pc:lp(a.pc,b.pc,w),pt:lp(a.pt,b.pt,w),h:la(a.h,b.h,w),K:a.K.map((q,i)=>la(q,b.K[i],w))};
+function stepFoot(G,p){p=fr(p);const pit=u=>u<.16?G.pc*(1-A.ss(0,.16,u)):G.pt*A.ss(.48,1.06,u)/A.ss(.48,1.06,1),gr=u=>{const q=pit(u);return[lp(G.a,-G.b,u)+SHIFT(q),SOLE(q),q]};if(p<G.d)return gr(p/G.d);
+  const T=1-G.d,u=(p-G.d)/T,e=.02,o0=gr(1),oa=gr(1-e),c0=gr(0),ca=gr(e),v0=o0.map((v,i)=>(v-oa[i])/(e*G.d)*T),v1=c0.map((v,i)=>(ca[i]-v)/(e*G.d)*T),L=[[0,...o0],...G.K,[1,...c0]];/* 落地前腳先跟著地面往後走一點，落下去才不會頓 */v0[1]=Math.min(v0[1],1.6);v1[1]=-.25;v0[2]=Math.min(v0[2],220);v1[2]=0;
+  let i=0;while(i<L.length-2&&u>=L[i+1][0])i++;const tan=j=>j===0?v0:j===L.length-1?v1:[1,2,3].map(k=>(L[j+1][k]-L[j-1][k])/(L[j+1][0]-L[j-1][0])),h=L[i+1][0]-L[i][0],w=(u-L[i][0])/h,m=tan(i),n=tan(i+1),r=[1,2,3].map(k=>herm(L[i][k],L[i+1][k],m[k-1],n[k-1],h,w));r[1]=Math.max(r[1],SOLE(r[2])+.004);return r}
+/* 骨盆高度：半輪一次，著地後微微下沉、推出去時升起來 */
+const hipY=(G,t)=>{const p=fr(t*2)/2,q=G.d<.5?[[0,G.h[0]],[G.d*.40,G.h[1]],[G.d,G.h[2]],[(G.d+.5)/2,G.h[3]]]:[[0,G.h[0]],[.14,lp(G.h[0],G.h[1],.62)],[.30,G.h[1]],[.42,G.h[2]]];return loop(q.map(([a,b])=>[a*2,b]),p*2)[0]-1};
+const FX=.030;/* 跑的時候兩腳往中線靠一點 */
+function gait(t,g){const G=g<=0?GP.w:mixG(GP.j,GP.r,g),w=g<=0?0:g,K=new Array(CW).fill(0),run=g>0;K[1]=hipY(G,t);K[2]=run?.02+.03*w:.01;K[3]=(run?3+3*w:1)*D;K[6]=(run?7+6*w:2.5)*D;K[9]=-(run?6+4*w:2)*D;
+  for(const[o,k,q]of[[12,1,t+.5],[20,-1,t]]){const[z,y,p]=stepFoot(G,q),yw=k*(run?.05:.12);K[o]=-k*(run?FX:FX*.5);K[o+1]=y;K[o+2]=z+K[2];K[o+3]=p*D;K[o+4]=yw;K[o+5]=Math.sin(yw);K[o+7]=Math.cos(yw)}
+  /* 手臂先給空手自然擺動，職業再改 */const P=swing({K,ar:{L:{},R:{}}},t,run?{}:WALK);for(const[o,s,k]of[[28,'L',1],[34,'R',-1]])for(let i=0;i<3;i++){K[o+i]=P.ar[s].u[i]*(i?1:k);K[o+3+i]=P.ar[s].f[i]*(i?1:k)}K[41]=-.6;K[42]=.8;return K}
+/* 走跑的手：th 上臂平均往前幾度、am 前後擺幾度、el 手肘彎幾度、ea 往前擺時再多彎幾度、o 往外張、i 前臂往內收。方向以人的前方為準，再換成胸口座標 */
+const WALK={th:3,am:15,el:22,ea:8,o:.24,i:.10},RUNA={th:-14,am:31,el:84,ea:12,o:.26,i:.40};
+function swing(P,t,q={},side='LR'){q=Object.assign({},RUNA,q);const C=A.M.T(E3(P.K[6],P.K[7],P.K[8]));for(const s of side){const k=s==='L'?1:-1,c=k*cos(t-.03),c2=k*cos(t-.07),th=q.th+q.am*c,e=th+q.el+q.ea*c2,v=x=>{const r=A.M.mv(C,nz3([x[0]*k,x[1],x[2]]));return[r[0]*k,r[1],r[2]]};P.ar[s]={u:v([q.o,-Math.cos(th*D),Math.sin(th*D)]),f:v([q.o-q.i*(.75+.45*Math.max(0,c2)),-Math.cos(e*D),Math.sin(e*D)]),c:q.c===undefined?.75:q.c}}return P}
+const nz3=v=>A.V.nz(v);
+/* 一輪前進幾個腿長、一輪幾秒、每秒前進幾個腿長。人越矮步子越快，不會慢動作 */
+const gaitL=g=>{const G=g<=0?GP.w:mixG(GP.j,GP.r,g);return(G.a+G.b)/G.d},gaitT=g=>g<=0?1.10:lp(.74,.54,g),gaitV=g=>gaitL(g)/gaitT(g);
+/* 站太低就扶起來：在兩腳不動的前提下，算骨盆最高能到哪裡（膝蓋留約 20 度），往上靠 up 成 */
+const UP=.982;function raise(K,up){if(!up)return K;const r=o=>K[o+1]+Math.sqrt(Math.max(.05,UP*UP-(Math.abs(K[o]-K[0])+.03)**2-(K[o+2]-K[2])**2))-1,a=r(12),b=r(20),m=-Math.log(Math.exp(-24*a)+Math.exp(-24*b))/24+.026,e=m-K[1];if(e<=0)return K;K=K.slice();K[1]+=up*Math.min(.34,e);return K}
+const JG=.62,pro={JG,WALK,gait,gaitL,gaitT,gaitV,swing,raise,carry,
  walk:(t,hd)=>hd?carry(fromKey(gait(t,0),hd),1):fromKey(gait(t,0),0),
  jog:(t,hd)=>hd?carry(fromKey(gait(t,JG),hd),1,{k:.55}):fromKey(gait(t,JG),0),
  idle:(t,hd)=>hd?carry(fromKey(key('idle',t),hd),1,{k:.2}):fromKey(key('idle',t),0),
- guard:(t,hd)=>fromKey(key('guard',t),hd),
+ guard:(t,hd)=>fromKey(key('guard',t),hd,{up:.95}),
  /* 三連斬：第三下（一整段的四成到八成）兩隻手一起握 */
- combo:(t,hd)=>{const two=A.ss(.36,.42,t)*(1-A.ss(.70,.80,t)),K=key('combo',t),P=fromKey(K,hd,{two});if(two>0){const a=P.ar.L,q=.35*two;a.u=A.V.nz(la(a.u,[-.25,a.u[1],a.u[2]+.25],q));a.f=A.V.nz(la(a.f,[-.55,a.f[1],a.f[2]+.2],q))}const e=A.ss(.84,1,t);return e?carry(P,e,{k:.2}):P},
- roll:(t,hd)=>fromKey(key('roll',t),hd),hit:(t,hd)=>carry(fromKey(key('hit',t),hd),.6),down:(t,hd)=>fromKey(key('down',t),hd),cast:(t,hd)=>fromKey(key('cast',t),hd),dash:(t,hd)=>fromKey(key('dash',t),hd)};
+ combo:(t,hd)=>{const two=A.ss(.36,.42,t)*(1-A.ss(.70,.80,t)),K=key('combo',t),P=fromKey(K,hd,{two,up:.75});if(two>0){const a=P.ar.L,q=.35*two;a.u=A.V.nz(la(a.u,[-.25,a.u[1],a.u[2]+.25],q));a.f=A.V.nz(la(a.f,[-.55,a.f[1],a.f[2]+.2],q))}const e=A.ss(.84,1,t);return e?carry(P,e,{k:.2}):P},
+ roll:(t,hd)=>fromKey(key('roll',t),hd),hit:(t,hd)=>carry(fromKey(key('hit',t),hd,{up:.5}),.6),down:(t,hd)=>fromKey(key('down',t),hd),cast:(t,hd)=>fromKey(key('cast',t),hd),dash:(t,hd)=>fromKey(key('dash',t),hd)};
 A.moves={pro,clip,key,mixK,fromKey,mix,combo,CEND,walk,jog,idle,c1,c2,c3,roll,STEP,T:{walk:GA.walk.T,jog:GA.jog.T,idle:3.4,c1:TT.c1,c2:TT.c2,c3:TT.c3,roll:.66},cyc:{walk:1,jog:1,idle:1}};
 })();
