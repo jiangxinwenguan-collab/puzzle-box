@@ -316,8 +316,9 @@ async function lbFetch(d,force){const u=lbUrl();if(!u)return null;const c=LB.cac
     const nRep=id=>rep&&rep[id]&&typeof rep[id]==='object'?Object.keys(rep[id]).length:0;
     const list=Object.entries(j).filter(([k,v])=>v&&typeof v.s==='number'&&v.s<=LBMAX&&!(ban&&ban[k])&&nRep(k)<3).map(([k,v])=>({id:k,n:cleanName(v.n)||'玩家',s:v.s|0,k:v.k|0,g:typeof v.g==='string'?v.g:''})).sort((a,b)=>b.s-a.s);
     LB.cache[d]={at:Date.now(),list};return list}catch(e){return c?c.list:null}finally{LB.busy[d]=null}})();return LB.busy[d]}
-async function lbPost(d,e){const u=lbUrl();if(!u||!lbCanWrite()||d!==today()||!(e.s>0&&e.s<=LBMAX)||!e.g||e.g.length<40)return false;
-  try{const r=await fetch(`${u}/serp/${d}/${pid()}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:cleanName(e.n)||'神秘玩家',s:e.s|0,k:e.k|0,g:e.g||'',t:{'.sv':'timestamp'}})});
+async function lbPost(d,e){if(window.META){if(!META.nickOk())await META.nickCheck();if(!META.nickOk())return false}
+  const u=lbUrl();if(!u||!lbCanWrite()||d!==today()||!(e.s>0&&e.s<=LBMAX)||!e.g||e.g.length<40)return false;
+  try{const r=await fetch(`${u}/serp/${d}/${pid()}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:META.nickClean(myName()),s:e.s|0,k:e.k|0,g:e.g||'',t:{'.sv':'timestamp'}})});
     if(r.ok){delete LB.cache[d];return true}}catch(e){}return false}
 function lbHtml(list,d){if(!lbUrl())return'';const me=pid();
   if(list===null)return`<p class="dxp">連不上排行榜（需要網路）。</p>`;if(!list)return`<p class="dxp">排行榜載入中…</p>`;
@@ -400,7 +401,6 @@ function inviteHtml(r){return`<button class="x" data-k="close" aria-label="關�
     <p>${esc(r.h.n)} 在 ${r.h.d} 的今日挑戰長到 <b style="color:#ffd166">${r.h.s} 節</b>、吞掉 ${r.h.k} 條蛇。走位錄成了半透明影子，在同一張地圖比比看。${r.h.d===today()?'成績已加進你的今日好友榜。':''}</p>
     <div class="row"><button class="b p" data-k="race">跟影子比賽</button></div><div class="row"><button class="b" data-k="close">先不要</button></div>`}
 box.addEventListener('click',async e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
-  const nmIn=$('nnm');if(nmIn){const s=nLoad();s.nm=cleanName(nmIn.value);nSave(s)}
   beep(660,0.06);
   if(k==='close'){if(NET.state==='idle'||view==='daily'||view==='invite'){view='menu';hidePanel()}}
   else if(k==='create')createRoom();

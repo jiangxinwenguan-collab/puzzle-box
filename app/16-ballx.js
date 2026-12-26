@@ -226,6 +226,9 @@ function getTok(interactive){return new Promise((ok,no)=>{if(SYNC.tok&&Date.now(
   loadGIS().then(()=>{if(!(window.google&&google.accounts&&google.accounts.oauth2))throw new Error('Google 登入元件載入失敗');const c=google.accounts.oauth2.initTokenClient({client_id:SYNC.cid,scope:'https://www.googleapis.com/auth/drive.appdata',login_hint:(SLOT.own()||{}).e,callback:r=>{if(r.access_token){SYNC.tok=r.access_token;SYNC.exp=Date.now()+(r.expires_in-60)*1000;try{localStorage.setItem('puzzlebox.sync.on','1')}catch(e){}ok(SYNC.tok)}else no(new Error('授權失敗')) },error_callback:e=>no(new Error(e&&e.type==='popup_failed_to_open'?'登入彈窗被擋住（iPhone 主畫面模式常見），請改按「改用跳轉登入」':'授權被取消或彈窗被關閉'))});
     c.requestAccessToken({prompt:interactive?'':'none'})}).catch(no)})}
 async function drive(path,opt,tok){const r=await fetch('https://www.googleapis.com'+path,Object.assign({},opt,{headers:Object.assign({Authorization:'Bearer '+tok},opt&&opt.headers)}));if(!r.ok)throw new Error('雲端硬碟錯誤 '+r.status);return r}
+/* 同一個雲端存檔＝同一個人：第二台手機沿用雲端那份的玩家編號和暱稱，才不會被當成別人搶了自己的名字。was 是合併前本機那份，暱稱用改名時間比較新的 */
+function sameId(r,was){try{const c=JSON.parse(r.data['puzzlebox.net']),l=JSON.parse(was||'{}');if(!c.nm||!/^[a-z0-9]{12}$/.test(c.pid||''))return;
+  if(c.pid!==l.pid||(c.nt||0)>(l.nt||0))localStorage.setItem('puzzlebox.net',JSON.stringify({...JSON.parse(localStorage.getItem('puzzlebox.net')||'{}'),pid:c.pid,nm:c.nm,nt:c.nt||0,nk:c.nk||''}))}catch(e){}}
 let syncing=false;
 async function syncNow(interactive){
   if(syncing)return;syncing=true;
@@ -235,7 +238,7 @@ async function syncNow(interactive){
     if(own&&who!==own.e){SYNC.tok=null;SYNC.exp=0;throw new Error('這份進度是 '+own.e+' 的，剛才選到 '+who+'。請重新選 '+own.e)}
     const fname=own?SYNC.owned:SYNC.legacy,find=async n=>{const l=await(await drive('/drive/v3/files?spaces=appDataFolder&fields=files(id)&q='+encodeURIComponent("name='"+n+"'"),{},tok)).json();return l.files&&l.files[0]&&l.files[0].id},load=async i=>(await drive('/drive/v3/files/'+i+'?alt=media',{},tok)).json();
     const id=await find(fname);
-    if(id){const r=await load(id);if(own&&r.own!==own.u)throw new Error('雲端這份存檔不是這個帳號的，先不動它');applySnap(r)}
+    if(id){const r=await load(id);if(own&&r.own!==own.u)throw new Error('雲端這份存檔不是這個帳號的，先不動它');const was=localStorage.getItem('puzzlebox.net');applySnap(r);sameId(r,was)}
     else if(own){const o=await find(SYNC.legacy);if(o){const r=await load(o);
       if(own.cl)applySnap(r);
       else{if(!interactive)throw new Error('第一次要請你按「同步」確認');let nm='';try{nm=JSON.parse(r.data['puzzlebox.net']).nm||''}catch(e){}

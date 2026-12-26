@@ -10,7 +10,7 @@
     ],
     "$p": {
      ".write": "$p.length == 12 && $p.matches(/^[a-z0-9]+$/) && $d.matches(/^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/) && newData.exists() && !root.child('ban').child($p).exists() && (!data.exists() || now - data.child('t').val() >= 60000)",
-     ".validate": "newData.hasChildren(['n', 's', 'k', 'g', 't']) && (!data.exists() || newData.child('s').val() >= data.child('s').val())",
+     ".validate": "newData.hasChildren(['n', 's', 'k', 'g', 't']) && (!data.exists() || newData.child('s').val() >= data.child('s').val()) && (root.child('nick').child(newData.child('n').val().toLowerCase().replace(' ','')).child('p').val() === $p || root.child('nick').child(newData.child('n').val().toLowerCase().replace(' ','')).child('x').child($p).val() === true)",
      "n": {
       ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 8"
      },
@@ -52,7 +52,7 @@
      ],
      "$pid": {
       ".write": "newData.exists() && !root.child('ban').child($pid).exists() && (!data.exists() || now - data.child('t').val() > 20000)",
-      ".validate": "newData.hasChildren(['n','s','t']) && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= ($wk === 'ALL' ? 20000000 : $wk.matches(/-M/) ? 900000 : $g === 'all' ? 200000 : 50000) && (!data.exists() || newData.child('s').val() >= data.child('s').val()) && newData.child('n').isString() && newData.child('n').val().length <= 8 && newData.child('t').val() === now && $wk.matches(/^(20[0-9][0-9]-(W[0-5][0-9]|M(0[1-9]|1[0-2]))|ALL)$/) && $pid.matches(/^[a-z0-9]{12}$/) && (!newData.child('ti').exists() || (newData.child('ti').isString() && newData.child('ti').val().length <= 8))"
+      ".validate": "newData.hasChildren(['n','s','t']) && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= ($wk === 'ALL' ? 20000000 : $wk.matches(/-M/) ? 900000 : $g === 'all' ? 200000 : 50000) && (!data.exists() || newData.child('s').val() >= data.child('s').val()) && newData.child('n').isString() && newData.child('n').val().length <= 8 && newData.child('t').val() === now && $wk.matches(/^(20[0-9][0-9]-(W[0-5][0-9]|M(0[1-9]|1[0-2]))|ALL)$/) && $pid.matches(/^[a-z0-9]{12}$/) && (!newData.child('ti').exists() || (newData.child('ti').isString() && newData.child('ti').val().length <= 8)) && (root.child('nick').child(newData.child('n').val().toLowerCase().replace(' ','')).child('p').val() === $pid || root.child('nick').child(newData.child('n').val().toLowerCase().replace(' ','')).child('x').child($pid).val() === true)"
      }
     }
    }
@@ -177,6 +177,25 @@
        ".validate": false
       }
      }
+    }
+   }
+  },
+  "nick": {
+   "$k": {
+    ".read": true,
+    ".write": "!data.exists() && newData.exists()",
+    ".validate": "newData.hasChildren(['n','p','t']) && $k.length >= 1 && $k === newData.child('n').val().toLowerCase().replace(' ','')",
+    "n": {
+     ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 8 && !newData.val().beginsWith(' ') && !newData.val().endsWith(' ') && !newData.val().contains('\\n') && !newData.val().contains('\\r') && !newData.val().contains('\\u2028') && !newData.val().contains('\\u2029') && !newData.val().matches(/[<>\u0001-\t\u000b\f\u000e-\u001f\u007f-\u00a0\u00ad\u115f\u1160\u1680\u2000-\u200f\u2027\u202a-\u202f\u205f-\u206f\u2800\u3000\u3164\ufe00-\ufe0f\ufeff\uff01-\uff5e]/)"
+    },
+    "p": {
+     ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{12}$/)"
+    },
+    "t": {
+     ".validate": "newData.val() === now"
+    },
+    "$x": {
+     ".validate": false
     }
    }
   }
