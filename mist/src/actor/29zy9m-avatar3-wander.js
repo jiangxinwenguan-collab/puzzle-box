@@ -13,7 +13,7 @@ function hair(K){const {sph,tuft,shell,qa,loft,pony,ell,B,C,lerp,cloth}=K,H=tone
  /* 順著髮流一條深一條淺；頭頂亮、髮尾和脖子邊暗 */
  hc=(sd,k=0)=>(x,y,z)=>{const dx=x-C[0],dy=y-C[1],dz=z-C[2],r=Math.hypot(dx,dy,dz)||1,el=Math.asin(cl(dy/r,-1,1))/Math.PI*180,az=Math.atan2(dx,dz)/Math.PI*180;return H(1.45+k*1.5+.85*Math.exp(-Math.pow((el-46)/17,2))-.75*ss(12,-50,el)+.20*Math.sin(az*.20+sd*2.1))};
  const T=(a0,e0,a1,e1,W,l,b,th,k=0,s=0)=>tuft(a0,e0,a1,e1,W,l,b,th,hc(s||a1*.05,k));
- K.hair.add(K.grid(40,14,(u,v)=>{const az=u*360,th=(54+44*ss(20,80,qa(az))+30*ss(100,150,qa(az)))*v;return sph(az,90-th,1.07)},1),hc(0,-.75),B.head);
+ /* 髮際線從鬢角往下、繞過耳朵後面到脖子 */K.hair.add(K.grid(90,16,(u,v)=>{const az=u*360,th=(54+40*ss(20,80,qa(az))+38*ss(99,118,qa(az)))*v;return sph(az,90-th,1.07)},1),hc(0,-.75),B.head);
  /* 後面和兩側的頭髮全部往後腦的馬尾根部收 */
  for(const [a,e,w,k] of[[66,58,.050,.1],[84,40,.052,-.2],[104,22,.050,.15],[120,2,.046,-.35],[134,-20,.042,-.55],[-66,58,.050,-.1],[-84,40,.052,.2],[-104,22,.050,-.15],[-120,2,.046,-.35],[-134,-20,.042,-.55]]){const s=a<0?-1:1;T(a,e,s*176,16+e*.10,w,-.008,1.075,.42,k,a)}
  for(const [a,k] of[[34,.25],[-4,-.1],[-38,.3],[14,.1]])T(a,60,a<0?-172:172,30,.056,0,1.09,.40,k,a);
@@ -65,7 +65,10 @@ function wear(K){const {cloth,flow,cloak,gear,grid,ell,loft,cap,tube,B,J,sd,TW,T
  K.legs({thigh:'#33384a',tr:.070,boot:'#6e432a',cuffc:'#8a5836',shoe:'#5a3422',strap:'#2e1a14'});
  for(const s of['L','R']){const ul=J['ul'+s],ll=J['ll'+s],d=V.nz(V.sub(ll,ul)),Lg=V.len(V.sub(ll,ul));const c=(x,y,z)=>{const t=V.dot(V.sub([x,y,z],ul),d)/Lg;return D(1.5+.75*Math.sin(t*13+x*60)-.8*ss(.9,1.15,t))};cloth.add(tube(V.add(ul,d,-.01),V.add(ll,d,.0),[[0,.066],[.55,.072],[.85,.074],[1,.060]],18),c,B['ul'+s]);
   const ft=J['ft'+s],e=V.nz(V.sub(ft,ll));cloth.add(ell(V.add(ll,e,.010),[.066,.040,.066],14),c,B['ll'+s])}}
-VAR[24]=Object.assign({},VAR[3],{tw:.60,hd:.91,nl:-.047,jaw:[[0,-.94,-.342,.119,22],[.814,-.58,0,.128,13]],eye:{s:'iris',w:49,h:64,az:27,el:-16,c:'#9a4a1c',bw:1.25,bi:-3,r:-.05},hc:'#d9a548',sk:'#f6cfae',hs:24,tail:1,hair,wear});
+VAR[24]=Object.assign({},VAR[3],{tw:.60,hd:.91,nl:-.057,
+ /* 臉的輪廓：額頭鼓、眼窩收、鼻尖翹、嘴往後斜到小下巴。比例是看 VRoid 官方範例角色的正面和側面量的，數字自己排 */
+ face:{zm:.012,row:[[.06,.138,.124,-.134],[.02,.146,.131,-.144],[-.015,.144,.130,-.143],[-.045,.137,.124,-.136],[-.075,.137,.110,-.124],[-.100,.136,.091,-.108],[-.120,.126,.068,-.092],[-.138,.122,.047,-.075],[-.154,.106,.020,-.055]],under:[-.945,-.327,.108,14],nose:[-28.5,.015,6.5],mouth:-37.5,neck:.037},
+ eye:{s:'iris',w:49,h:64,az:27,el:-16,c:'#9a4a1c',bw:1.25,bi:-3,r:-.05},hc:'#d9a548',sk:'#f6cfae',hs:24,tail:1,hair,wear});
 /* 紅劍鞘斜插在腰後，跑的時候橫著往後伸 */
 A.moves.sheath.HOL[24]={sc:'#a8322c',b:'hip',p:[-.145,.060,.060],d:[-.16,-.42,-.89],n:[1,0,-.16],r:{u:[.05,-.80,.60],f:[-.92,-.22,.30]}};
 })();

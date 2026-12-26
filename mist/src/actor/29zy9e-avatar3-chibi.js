@@ -62,13 +62,24 @@ function faceTex(T,X,cf){const c=document.createElement('canvas');c.width=FW;c.h
   if(E.wr){/* 眼角和臉頰的笑紋 */x.strokeStyle='rgba(170,100,80,.55)';x.lineWidth=4;x.lineCap='round';for(const s of[-1,1]){for(const q of[-1,0,1]){x.beginPath();x.moveTo(px(s*(E.az+15)),py(E.el-1+q*3));x.lineTo(px(s*(E.az+20)),py(E.el+q*6));x.stroke()}x.beginPath();x.moveTo(px(s*13),py(-35));x.quadraticCurveTo(px(s*19),py(-41),px(s*17),py(-48));x.stroke()}}
   x.strokeStyle=E.bc||'rgba(90,56,44,.8)';x.lineWidth=E.nb?.01:(cf.eye.s==='dot'?0.01:ex==='normal'?6:8)*(E.bw||1);x.lineCap='round';{const BI=({angry:-10,cast:-6,sad:8,hurt:7,surprised:8,smile:3}[ex]||0)+(E.bi||0),BO=({angry:4,cast:2,sad:-4,hurt:-2,surprised:8,smile:3}[ex]||0)+(E.bo||0);for(const s of[-1,1]){x.beginPath();x.moveTo(px(s*(E.az-10)),py(E.el+24+BI));x.quadraticCurveTo(px(s*E.az),py(E.el+27+(BI+BO)/2),px(s*(E.az+10)),py(E.el+23+BO));x.stroke()}}
   if(E.s==='iris'||E.s==='calm'){x.strokeStyle='rgba(190,110,90,.55)';x.lineWidth=4;x.lineCap='round';x.beginPath();x.moveTo(px(1.5),py(-30));x.lineTo(px(0),py(-33));x.stroke()}
-  {const mx=px(0),my=py(-45);x.lineCap='round';if(ex==='smile'){x.fillStyle='#a8463c';x.strokeStyle='#7a3a30';x.lineWidth=4;x.beginPath();x.moveTo(mx-22,my-6);x.lineTo(mx+22,my-6);x.quadraticCurveTo(mx+18,my+22,mx,my+22);x.quadraticCurveTo(mx-18,my+22,mx-22,my-6);x.fill();x.stroke()}
+  {const mx=px(0),my=py(cf.face?cf.face.mouth:-45);x.lineCap='round';if(ex==='smile'){x.fillStyle='#a8463c';x.strokeStyle='#7a3a30';x.lineWidth=4;x.beginPath();x.moveTo(mx-22,my-6);x.lineTo(mx+22,my-6);x.quadraticCurveTo(mx+18,my+22,mx,my+22);x.quadraticCurveTo(mx-18,my+22,mx-22,my-6);x.fill();x.stroke()}
    else if(ex==='angry'||ex==='sad'){x.strokeStyle='#9a5246';x.lineWidth=5.5;x.beginPath();x.moveTo(mx-14,my+7);x.quadraticCurveTo(mx,my-5,mx+14,my+7);x.stroke()}
    else if(ex==='hurt'){x.strokeStyle='#9a5246';x.lineWidth=5.5;x.lineJoin='round';x.beginPath();x.moveTo(mx-18,my+4);x.lineTo(mx-9,my-3);x.lineTo(mx,my+4);x.lineTo(mx+9,my-3);x.lineTo(mx+18,my+4);x.stroke()}
    else if(ex==='surprised'||ex==='cast'){x.fillStyle='#a8463c';x.beginPath();x.ellipse(mx,my+4,ex==='cast'?11:10,ex==='cast'?9:14,0,0,7);x.fill()}
    else if(X&&X.open){x.fillStyle='#a8463c';x.beginPath();x.ellipse(mx,my+4,13,11,0,0,7);x.fill()}
    else{x.strokeStyle='#9a5246';x.lineWidth=5;x.lineCap='round';x.beginPath();if(E.mo==='grin'){x.fillStyle='#a8463c';x.moveTo(mx-27,my-7);x.lineTo(mx+27,my-7);x.quadraticCurveTo(mx+22,my+22,mx,my+22);x.quadraticCurveTo(mx-22,my+22,mx-27,my-7);x.fill();x.fillStyle='#fff';x.fillRect(mx-21,my-6,42,8);x.beginPath();x.lineWidth=4.5;x.moveTo(mx-28,my-7);x.lineTo(mx+28,my-7)}else if(E.mo==='cat'){x.moveTo(mx-17,my-2);x.quadraticCurveTo(mx-8,my+10,mx,my);x.quadraticCurveTo(mx+8,my+10,mx+17,my-2)}else if(E.mo==='soft'){x.moveTo(mx-19,my-3);x.quadraticCurveTo(mx,my+13,mx+19,my-3)}else if(E.mo==='smirk'){x.moveTo(mx-11,my+2);x.quadraticCurveTo(mx+2,my+8,mx+14,my-4)}else if(E.s==='dot'){x.moveTo(mx-16,my-2);x.quadraticCurveTo(mx,my+12,mx+16,my-2)}else if(E.s==='calm'){x.moveTo(mx-9,my+2);x.lineTo(mx+9,my+2)}else{x.moveTo(mx-11,my);x.quadraticCurveTo(mx,my+7,mx+11,my)}x.stroke()}}
   return c}
+/* ---------- 有起伏的臉（VAR 的 face） ----------
+   原本的頭是兩顆球疊起來，側面沒有額頭、鼻子、下巴的高低。這裡改成照高度排的輪廓：
+   row 每列 [高度 y, 正中間往前 z, 半寬, 往後 z]，最寬的地方在 zm；under 是下巴底到耳後的斜面 [往上, 往前, 距離, 圓滑度]；
+   nose [仰角, 高, 半寬度數]。座標從頭中心算起，單位公尺。頭頂以上照舊，髮型才合 */
+function faceR(d,t,F){const R=F.row,n=R.length,at=y=>{let i=0;while(i<n-2&&y<R[i+1][0])i++;const a=R[i],b=R[i+1],u=Math.max(0,Math.min(1,(a[0]-y)/(a[0]-b[0]))),p=R[Math.max(0,i-1)],q=R[Math.min(n-1,i+2)];
+    return[1,2,3].map(k=>{const m=(p[0]===a[0]?(b[k]-a[k]):(b[k]-p[k])/(p[0]-b[0])*(a[0]-b[0])),w=(q[0]===b[0]?(b[k]-a[k]):(q[k]-a[k])/(a[0]-q[0])*(a[0]-b[0])),u2=u*u,u3=u2*u;return(2*u3-3*u2+1)*a[k]+(u3-2*u2+u)*m+(3*u2-2*u3)*b[k]+(u3-u2)*w})},
+  out=r=>{const[f,w,b]=at(d[1]*r),x=d[0]*r/Math.max(.004,w),z=d[2]*r-F.zm,k=z>0?z/(f-F.zm):z/(b-F.zm);return x*x+k*k>1};
+  let lo=.02,hi=.24;for(let i=0;i<22;i++){const m=(lo+hi)/2;if(out(m))hi=m;else lo=m}
+  let r=lo;const[uy,uz,h,p]=F.under,e=d[1]*uy+d[2]*uz;if(e>.02)r=Math.pow(Math.pow(r,-p)+Math.pow(h/e,-p),-1/p);
+  const el=Math.asin(d[1])/D,az=Math.atan2(d[0],d[2])/D,N=F.nose;r+=N[1]*Math.exp(-(az/N[2])*(az/N[2]))*(el>N[0]?1-ss(0,15,el-N[0]):1-ss(0,5,N[0]-el));
+  const w=ss(.10,-.06,d[1]);return t+(r-t)*w}
 /* ---------- 建模型（休息姿勢的骨架座標） ---------- */
 const CACHE=new Map();A.reset.push(()=>CACHE.clear());
 /* 各項可以各自選：chs 髮型、chc 髮色、cey 眼睛、cof 服裝、cbd 體型和臉型、csk 膚色、ex 表情；沒給就用 cv 那一組的 */
@@ -84,13 +95,11 @@ function build(a,T,X){const K=pick(a),cv=K.cv,hs=K.hs,of=K.of,cf=Object.assign({
   {const cadd=cloth.add.bind(cloth),MET=new Set([GO,'#b9c2d0','#9aa2ae','#c8d0dc','#c9a050','#dfe6f0']);cloth.add=(s,col,bone)=>{if(SKIP&&SKIP(s,bone))return cloth;if(typeof col==='string'&&MET.has(col))gear.add(s,dye(col),bone);else cadd(s,typeof col==='string'?dye(col):col,bone);return cloth}}
   /* --- 頭：圓的頭蓋加往前下的臉頰和下巴 --- */
   const C=[0,J.head[1]+.152,J.head[2]-.036],R1=cf.R1,C2=cf.C2,R2=cf.R2;
-  const rad=d=>{const t1=1/Math.hypot(d[0]/R1[0],d[1]/R1[1],d[2]/R1[2]);let a=0,b=0,c=-1;for(let q=0;q<3;q++){a+=d[q]*d[q]/R2[q]/R2[q];b+=-2*C2[q]*d[q]/R2[q]/R2[q];c+=C2[q]*C2[q]/R2[q]/R2[q]}const t2=(-b+Math.sqrt(Math.max(0,b*b-4*a*c)))/(2*a);const t=Math.pow(Math.pow(t1,9)+Math.pow(t2,9),1/9);if(!cf.jaw)return t;
-    /* 有下顎的臉（VAR 的 jaw）：兩顆球疊起來下半張臉是鼓的，這裡再用幾個斜面切出下巴。每面 [往外, 往上, 往前, 離頭中心多遠, 稜角多利] */
-    let r=t;for(const[nx,ny,nz_,h,p]of cf.jaw){const e=Math.abs(d[0])*nx+d[1]*ny+d[2]*nz_;if(e>.02)r=Math.pow(Math.pow(r,-p)+Math.pow(h/e,-p),-1/p)}return r};
+  const rad=d=>{const t1=1/Math.hypot(d[0]/R1[0],d[1]/R1[1],d[2]/R1[2]);let a=0,b=0,c=-1;for(let q=0;q<3;q++){a+=d[q]*d[q]/R2[q]/R2[q];b+=-2*C2[q]*d[q]/R2[q]/R2[q];c+=C2[q]*C2[q]/R2[q]/R2[q]}const t2=(-b+Math.sqrt(Math.max(0,b*b-4*a*c)))/(2*a);const t=Math.pow(Math.pow(t1,9)+Math.pow(t2,9),1/9);return cf.face&&d[1]<.16?faceR(d,t,cf.face):t};
   const dir=(az,el)=>[Math.sin(az*D)*Math.cos(el*D),Math.sin(el*D),Math.cos(az*D)*Math.cos(el*D)],TILT=(a.tilt==null?0:a.tilt)*D,ct=Math.cos(TILT),st=Math.sin(TILT),sph=(az,el,k=1)=>{const d=dir(az,el),r=rad(d)*k,y=d[1]*r,z=d[2]*r;return[C[0]+d[0]*r,C[1]+y*ct+z*st,C[2]-y*st+z*ct]};
-  skin.add(grid(48,36,(u,v)=>sph(u*360,lerp(-89.9,89.9,v)),1),SK,B.head);for(const s of[-1,1])skin.add(ell(sph(s*88,-16,.99),[.016,.030,.024],10),SK,B.head);
-  /* 有下顎的臉脖子會露出來：細一點、顏色壓暗，當作下巴底下的影子 */const nr=cf.jaw?.029:.036;skin.add(cap([0,.53,-.002],[0,J.head[1]+.03,J.head[2]-.040],nr/TW,(nr-(cf.jaw?0:.002))/TW,cf.jaw?20:12),cf.jaw?mixh(SK,'#a8604a',.34):SK,B.neck);
-  const fg=grid(29,23,(u,v)=>sph(lerp(-AZ,AZ,u),lerp(E1,E0,v),1.005)),uv=[];for(let i=0;i<29;i++)for(let j=0;j<23;j++)uv.push(i/28,j/22);
+  skin.add(grid(cf.face?120:48,cf.face?90:36,(u,v)=>sph(u*360,lerp(-89.9,89.9,v)),1),SK,B.head);for(const s of[-1,1])if(cf.face){/* 看得到的耳朵：外圈加一塊暗的耳窩 */skin.add(ell(sph(s*95,-15,1.02),[.013,.035,.023],16),SK,B.head);skin.add(ell(sph(s*93,-14,1.095),[.004,.021,.012],12),mixh(SK,'#a8604a',.40),B.head)}else skin.add(ell(sph(s*88,-16,.99),[.016,.030,.024],10),SK,B.head);
+  /* 有起伏的臉脖子會露出來：顏色壓暗，當作下巴底下的影子 */const nr=cf.face?cf.face.neck:.036;skin.add(cap([0,.53,-.002],[0,J.head[1]+(cf.face?.075:.03),J.head[2]-(cf.face?.030:.040)],nr/TW,(nr-(cf.face?0:.002))/TW,cf.face?24:12),cf.face?mixh(SK,'#a8604a',.34):SK,B.neck);
+  const fu=cf.face?65:29,fv=cf.face?51:23,fg=grid(fu,fv,(u,v)=>sph(lerp(-AZ,AZ,u),lerp(E1,E0,v),1.005)),uv=[];for(let i=0;i<fu;i++)for(let j=0;j<fv;j++)uv.push(i/(fu-1),j/(fv-1));
   const fp=new Float32Array(fg.p),ff=new Uint16Array(fg.f),faceOf=(T,X)=>{const g=A.mesh({p:fp,n:A.normals(fp,ff),uv:new Float32Array(uv),f:ff},{bone:B.head});g.tex=A.texOf(faceTex(T,X,cf));return{g,flat:1,blend:1,noline:1,nocast:1}};
   /* --- 頭髮工具 --- */
   /* 髮色不是單色：頭頂往下一圈亮帶（斷成幾段）、髮尾和靠脖子的地方深一點；垂下來的馬尾有順著髮流的深淺條 */
