@@ -21,7 +21,7 @@ const mat=([x,y,z,w])=>{const n=1/Math.hypot(x,y,z,w);x*=n;y*=n;z*=n;w*=n;return
 const get=(O,b)=>{const m=[],t=[];for(let k=0;k<3;k++){m.push(O[b*12+k*4],O[b*12+k*4+1],O[b*12+k*4+2]);t.push(O[b*12+k*4+3])}const s=Math.hypot(m[0],m[3],m[6]);return{m,t,s}},put=(O,b,m,t)=>{for(let k=0;k<3;k++)O.set([m[k*3],m[k*3+1],m[k*3+2],t[k]],b*12+k*4)};
 const unit=m=>{const y=nz([m[1],m[4],m[7]]),x0=[m[0],m[3],m[6]],x=nz(V.add(x0,y,-V.dot(x0,y)));return cols(x,y,V.cr(x,y))};
 /* 掛著的位置：跟著胸口或骨盆走。c、L 是東西自己的中心和方向 */
-function holster(S,O,h,a,time){const J=window.AVD3.H.j.m,B=unit(get(O,BI[h.b]).m),o=h.p.slice();if(h.b==='chest'&&C.backOff)o[2]-=C.backOff(a)+.02;let d=h.d;if(h.k){o[1]+=.018*Math.sin(time*1.9);o[0]+=.010*Math.sin(time*1.3);d=V.add(d,[.05*Math.sin(time*1.3+.6),0,0])}
+function holster(S,O,h,a,time){const J=window.AVD3.H.j.m,B=unit(get(O,BI[h.b]).m),o=h.p.slice();{const q=h.b==='chest'&&C.backOff?C.backOff(a):0;if(q)o[2]-=q+.02}let d=h.d;if(h.k){o[1]+=.018*Math.sin(time*1.9);o[0]+=.010*Math.sin(time*1.3);d=V.add(d,[.05*Math.sin(time*1.3+.6),0,0])}
  return{m:M.mm(B,frame(d,h.n)),t:V.add(S.pt(h.b,J[h.b]),M.mv(B,o))}}
 function move(O,b,G,H,w,c,L,s1){if(w>=1){const m=M.mm(H.m,tr(L)).map(v=>v*s1);put(O,b,m,V.add(H.t,M.mv(m,c),-1));return}/* 從手上 G 換到掛著的 H，w 0～1；大小也跟著接起來 */const q=mat(slerp(quat(unit(G.m)),quat(M.mm(H.m,tr(L))),w)),s=G.s+(s1-G.s)*w,c0=V.add(M.mv(G.m,c),G.t),at=V.mix(c0,H.t,w),m=q.map(v=>v*s);at[2]-=.10*Math.sin(Math.PI*w)*(H.t[2]<c0[2]?.5:0);put(O,b,m,V.add(at,M.mv(m,c),-1))}
 const I3=[1,0,0,0,1,0,0,0,1],Z0=[0,0,0];const SCB={};A.reset.push(()=>{for(const k in SCB)delete SCB[k]});
