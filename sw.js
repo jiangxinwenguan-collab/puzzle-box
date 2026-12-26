@@ -1,7 +1,7 @@
 const C='puzzlebox-v138';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"7cddf4836327",
+/*FILES*/const FILES={"index.html":"21b969b81365",
  "net.js":"7835b76a26e1",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
@@ -88,7 +88,7 @@ const C='puzzlebox-v138';
  "app/26t4-party-data.js":"25a503ad9189",
  "app/26t5-party-quiz.js":"02098f77ad35",
  "app/26t5a-party-sing.js":"1c2329671bcc",
- "app/26t6-party-games.js":"d6919f5ea4ed",
+ "app/26t6-party-games.js":"93016784d090",
  "app/26t7-party-hub.js":"5ad5366d3d18",
  "app/26v-baha-kit.js":"43f2d106937f",
  "app/26v1-baha-sling.js":"81f091ad1abc",
