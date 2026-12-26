@@ -10,7 +10,7 @@ const PRE={eco:{res:0,sh:0,gr:0,fx:0,df:0,fps:0},std:{res:1,sh:1,gr:1,fx:1,df:1,
 const MN=[['auto','自動'],['eco','省電'],['std','標準'],['fine','精緻'],['max','極致']];
 const TX={auto:'先從標準開始，跑得順就慢慢往上加，不順就往下降。你自己指定的項目不會被改。',eco:'最省電、最不燙，適合舊手機或快沒電的時候。',std:'大部分手機都適合。',fine:'岩石、草、霧、光影都打開，建議近三年的手機。',max:'全部開到最高，用手機原生解析度。手機會比較熱、比較耗電。'};
 /* 自動的階梯：每一階只多開一兩樣 */
-const LAD=[{res:0,sh:0,gr:0,fx:0,df:0,fps:1},{res:0,sh:1,gr:0,fx:0,df:0,fps:1},{res:1,sh:1,gr:1,fx:0,df:0,fps:1},{res:1,sh:1,gr:1,fx:1,df:1,fps:1},{res:1,sh:2,gr:1,fx:1,df:1,fps:1},{res:1,sh:2,gr:2,fx:2,df:2,fps:1},{res:2,sh:2,gr:2,fx:2,df:2,fps:1},{res:2,sh:3,gr:3,fx:2,df:2,fps:1},{res:3,sh:3,gr:3,fx:3,df:2,fps:1}];
+const LAD=[{res:0,sh:0,gr:0,fx:0,df:0,fps:1},{res:0,sh:1,gr:0,fx:1,df:0,fps:1},{res:1,sh:1,gr:0,fx:1,df:0,fps:1},/* 寧可先降解析度和草，也要留住石頭、木頭的紋路 */{res:1,sh:1,gr:1,fx:1,df:1,fps:1},{res:1,sh:2,gr:1,fx:1,df:1,fps:1},{res:1,sh:2,gr:2,fx:2,df:2,fps:1},{res:2,sh:2,gr:2,fx:2,df:2,fps:1},{res:2,sh:3,gr:3,fx:2,df:2,fps:1},{res:3,sh:3,gr:3,fx:3,df:2,fps:1}];
 let A={i:3,cap:LAD.length-1,ema:16.7,n:0,ok:0,bad:0,last:0,tip:0,fps:60,acc:0,cnt:0,dn:0,pe:0,lk:0,i0:3,wt:120000},old=false;
 /* 每台手機各記各的，不跟著存檔走 */const KEY='mist.gfx';let Q=null;
 const cfg=()=>{if(Q)return Q;try{Q=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!Q||!MN.some(m=>m[0]===Q.m))Q={m:MD.S&&MD.S.eco?'eco':'auto',c:{},i:3};Q.c=Q.c||{};for(const k in Q.c)if(!O[k]||!O[k][Q.c[k]])delete Q.c[k];return Q},put=()=>{try{localStorage.setItem(KEY,JSON.stringify(Q))}catch(e){}};

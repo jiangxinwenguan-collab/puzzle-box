@@ -35,7 +35,7 @@ try {
   if (arg === '--check') { if (m.html !== rd('index.html').toString() || m.sw !== rd('sw.js').toString()) throw new Error('旅團的指紋不是最新的：請執行 node mist/tools/build.js 後再提交'); console.log('OK，旅團的指紋都是最新的'); }
   else if (arg === '--bundle') {
     let code = m.code; if (test === '--test') code += '\nwindow.__E1=s=>eval(s);\n';
-    const data = Object.fromEntries(m.assets.map(f => [f.slice(7), 'data:application/octet-stream;base64,' + rd(f).toString('base64')]));
+    const data = Object.fromEntries(m.assets.map(f => [f.slice(7), (/\.webp$/.test(f) ? 'data:image/webp' : 'data:application/octet-stream') + ';base64,' + rd(f).toString('base64')]));
     const a = m.html.indexOf('<script id="loader">'), b = m.html.indexOf('</script>', a) + 9;
     let s = m.html.slice(0, a) + `<script>window.MIST_URL=(d=>f=>d[f])(${JSON.stringify(data)})</script>\n<script>` + code.replace(/<\/script/g, '<\\/script') + '</script>' + m.html.slice(b);
     s = s.replace(/url\(title\.webp\)/g, 'url(data:image/webp;base64,' + rd('title.webp').toString('base64') + ')').replace(/<link rel="(manifest|apple-touch-icon)"[^>]*>\n?/g, '');

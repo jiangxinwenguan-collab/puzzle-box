@@ -20,7 +20,7 @@ function hair(K){const {sph,tuft,shell,qa,loft,pony,ell,B,C,lerp,cloth}=K,H=tone
  /* 瀏海：從右邊的分線往左掃，尖端長短不一；兩側各一撮長鬢髮 */
  for(const [a0,e0,a1,e1,w,l,k] of[[22,66,-58,-6,.050,.03,-.15],[24,68,-38,-2,.046,.05,.25],[26,68,-20,6,.044,.06,-.05],[28,66,-3,2,.038,.06,.30],[34,64,20,10,.036,.05,-.1],[36,62,42,4,.044,.05,.2],[40,58,60,-4,.044,.04,-.15]])T(a0,e0,a1,e1,w,l,1.10,.36,k,a1);
  for(const s of[-1,1]){T(s*62,40,s*76,-44,.034,.05,1.09,.40,s>0?.1:-.2);T(s*74,34,s*92,-34,.030,.09,1.09,.40,-.4)}
- for(const [a,e] of[[150,62],[-150,56],[172,72]])T(a*.4,84,a,e-20,.024,.20,1.10,.4,.35);
+ for(const [a,e] of[[150,62],[-150,56],[172,72]])T(a*.4,84,a,e-20,.024,.05,1.10,.4,.35);
  /* 髮帶和長馬尾：五束，長短不同，尾端散開 */
  const o=sph(180,22,1.12);cloth.add(ell(o,[.040,.034,.030],10),tone(CORAL)(1.6).reduce((h,v)=>h+v.toString(16).padStart(2,'0'),'#'),B.head);
  for(const [dx,L,w,ph,k] of[[0,.54,.060,0,.15],[-.062,.46,.050,1.2,-.45],[.062,.49,.050,2.3,-.35],[-.026,.42,.046,3.1,.5],[.034,.37,.044,4.2,.4],[.010,.50,.040,5.2,-.7]]){const P=[];for(let i=0;i<14;i++){const t=i/13;P.push([o[0]+dx*(.3+1.5*t)+.018*Math.sin(t*5+ph),o[1]+.030*Math.sin(Math.PI*Math.min(1,t*2.4))-L*Math.pow(t,1.15),o[2]-.034-dx*dx*9-.085*Math.sin(Math.PI*Math.min(1,t*1.1)*.62)-(k>0?.020:0)])}
@@ -65,7 +65,7 @@ function wear(K){const {cloth,flow,cloak,gear,grid,ell,loft,cap,tube,B,J,sd,TW,T
  K.legs({thigh:'#33384a',tr:.070,boot:'#6e432a',cuffc:'#8a5836',shoe:'#5a3422',strap:'#2e1a14'});
  for(const s of['L','R']){const ul=J['ul'+s],ll=J['ll'+s],d=V.nz(V.sub(ll,ul)),Lg=V.len(V.sub(ll,ul));const c=(x,y,z)=>{const t=V.dot(V.sub([x,y,z],ul),d)/Lg;return D(1.5+.75*Math.sin(t*13+x*60)-.8*ss(.9,1.15,t))};cloth.add(tube(V.add(ul,d,-.01),V.add(ll,d,.0),[[0,.066],[.55,.072],[.85,.074],[1,.060]],18),c,B['ul'+s]);
   const ft=J['ft'+s],e=V.nz(V.sub(ft,ll));cloth.add(ell(V.add(ll,e,.010),[.066,.040,.066],14),c,B['ll'+s])}}
-VAR[24]=Object.assign({},VAR[3],{tw:.60,hd:.91,eye:{s:'ro',w:47,h:62,az:28,el:-17,bw:1.2,bi:-3},hc:'#d9a548',sk:'#f6cfae',hs:24,tail:1,hair,wear});
+VAR[24]=Object.assign({},VAR[3],{tw:.60,hd:.91,eye:{s:'iris',w:49,h:64,az:27,el:-16,c:'#9a4a1c',bw:1.25,bi:-3,r:-.05},hc:'#d9a548',sk:'#f6cfae',hs:24,tail:1,hair,wear});
 /* 紅劍鞘斜插在腰後，跑的時候橫著往後伸 */
 A.moves.sheath.HOL[24]={sc:'#a8322c',b:'hip',p:[-.145,.060,.060],d:[-.16,-.42,-.89],n:[1,0,-.16],r:{u:[.05,-.80,.60],f:[-.92,-.22,.30]}};
 })();

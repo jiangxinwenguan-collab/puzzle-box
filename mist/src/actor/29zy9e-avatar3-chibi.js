@@ -322,13 +322,13 @@ function build(a,T,X){const K=pick(a),cv=K.cv,hs=K.hs,of=K.of,cf=Object.assign({
   if(GR){DYE=null;GR.wear(KT)}DYE=null;
   const soft=of===4&&cv===4;
   M={y0:cloth.y0,parts:[
-    {g:skin.mesh(),shade:[.90,.72,.66],olc:[.42,.22,.16],thr:.40,recv:0,noline:soft},
-    {g:cloth.mesh(),shade:[.66,.54,.58],olc:[.30,.17,.14],thr:.46,noline:soft,recv:0},
+    {g:skin.mesh(),ink:[4,0,0,0],shade:[.90,.72,.66],olc:[.42,.22,.16],thr:.40,recv:0,noline:soft},
+    {g:cloth.mesh(),ink:[2,0,0,0],shade:[.66,.54,.58],olc:[.30,.17,.14],thr:.46,noline:soft,recv:0},
     ...(gear.p.length?[{g:gear.mesh(),shade:[.60,.46,.40],olc:[.30,.17,.14],thr:.46,spec:.90,recv:0,noline:soft}]:[]),
-    {g:hair.mesh(),shade:[.66,.52,.56],olc:[.30,.16,.14],thr:.48,spec:hs===5?2:.955,recv:0,noline:soft}]};
-  if(cloak.f.length)M.parts.push({g:cloak.mesh({sway:VAR[of].tail?'a':'c'}),shade:[.66,.54,.58],olc:[.30,.17,.14],thr:.46,recv:0,cloak:1});
+    {g:hair.mesh(),ink:[1,...C],shade:[.66,.52,.56],olc:[.30,.16,.14],thr:.48,spec:hs===5?2:.955,recv:0,noline:soft}]};
+  if(cloak.f.length)M.parts.push({g:cloak.mesh({sway:VAR[of].tail?'a':'c'}),ink:[2,0,0,0],shade:[.66,.54,.58],olc:[.30,.17,.14],thr:.46,recv:0,cloak:1});
   if(glow.f.length)M.parts.push({g:glow.mesh(),flat:1,noline:1,nocast:1});
-  if(flow.f.length)M.parts.splice(2,0,{g:flow.mesh({sway:'s'}),shade:[.66,.54,.58],olc:[.30,.17,.14],thr:.46,noline:soft,recv:0});if(pony.f.length)M.parts.splice(3,0,{g:pony.mesh({sway:'h'}),shade:[.66,.52,.56],olc:[.30,.16,.14],thr:.48,noline:soft,recv:0});
+  if(flow.f.length)M.parts.splice(2,0,{g:flow.mesh({sway:'s'}),ink:[2,0,0,0],shade:[.66,.54,.58],olc:[.30,.17,.14],thr:.46,noline:soft,recv:0});if(pony.f.length)M.parts.splice(3,0,{g:pony.mesh({sway:'h'}),ink:[3,...C],shade:[.66,.52,.56],olc:[.30,.16,.14],thr:.48,noline:soft,recv:0});
   M.base=M.parts;M.FC=new Map();{const v=new Map();M.look=(T,X)=>{const k=faceKey(X);let r=v.get(k);if(!r){const f=faceOf(T,X);M.FC.set(k,f);v.set(k,r={y0:M.y0,parts:[...M.base,f]})}return r}}
   CACHE.set(key,M);if(CACHE.size>24){const k=CACHE.keys().next().value,o=CACHE.get(k);CACHE.delete(k);dropM(o)}return M.look(T,X)}
 /* 骨架的比例（給 A.body.skel 用），每個版本一份 */
