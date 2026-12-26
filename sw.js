@@ -1,7 +1,7 @@
-const C='puzzlebox-v138';
+const C='puzzlebox-v139';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"083e9dd7baa2",
+/*FILES*/const FILES={"index.html":"625fd4eabcff",
  "net.js":"e0db1ab1a7b0",
  "acct-slot.js":"c1f60518e5ef",
  "manifest.webmanifest":"4a38a523fc93",
@@ -37,7 +37,7 @@ const C='puzzlebox-v138';
  "app/23-tangram-brew-trio-etc.js":"69518f738e6f",
  "app/24-pixshot-sand-bubble-etc.js":"eb8fb72e1ec1",
  "app/25-rail-fab-pin.js":"c0fe943f1ca5",
- "app/26-ring-fly-roll-etc.js":"de0608722e67",
+ "app/26-ring-fly-roll-etc.js":"3dd8a59b5f6e",
  "app/26b-new43-kit.js":"19d3d3a8ec64",
  "app/26bz-free-lobby.js":"c6db3a7c5fc8",
  "app/26c-new43-logic.js":"31e7e95d008b",
@@ -82,15 +82,15 @@ const C='puzzlebox-v138';
  "app/26s-race-spo2.js":"5fe5c70932ac",
  "app/26s-race-ten1.js":"090b2b8d8fe6",
  "app/26s-race-ten2.js":"bfaa8087490b",
- "app/26t0-party-kit.js":"9081fa0fba41",
+ "app/26t0-party-kit.js":"b30c875d2d91",
  "app/26t1-party-cards.js":"25365600c875",
  "app/26t2-party-cards2.js":"2eda5fbf92d9",
  "app/26t3-party-mahjong.js":"75cafdbf2ac5",
- "app/26t4-party-data.js":"25a503ad9189",
- "app/26t5-party-quiz.js":"02098f77ad35",
+ "app/26t4-party-data.js":"40166cef34d6",
+ "app/26t5-party-quiz.js":"6430f94439d6",
  "app/26t5a-party-sing.js":"1c2329671bcc",
  "app/26t6-party-games.js":"93016784d090",
- "app/26t7-party-hub.js":"5ad5366d3d18",
+ "app/26t7-party-hub.js":"869c99cb2269",
  "app/26v-baha-kit.js":"43f2d106937f",
  "app/26v1-baha-sling.js":"81f091ad1abc",
  "app/26v2-baha-push.js":"374dc67a991c",

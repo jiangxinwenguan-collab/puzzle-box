@@ -97,31 +97,55 @@ const poemQ=(p,all)=>{const k=R();if(p.l.length>2&&k<.72){const i=Math.floor(R()
 const quizQ=(x,all)=>Object.assign({ty:'問答',c:'',L:[[x.q,'']],inf:x.a,by:x.by,bn:x.bn},x.x.length>2?four(x.a,x.x):four(x.a,x.x.concat(all.map(y=>y.a))));
 /* 最近出過的先不出，存最近 160 題 */
 const fresh=(k,L,key,n)=>{const h=(load().seen||{})[k]||[],a=shuf(L.filter(x=>!h.includes(key(x)))),b=shuf(L.filter(x=>h.includes(key(x)))),r=a.concat(b).slice(0,n);const all=load().seen||{};all[k]=r.map(key).concat(h).slice(0,Math.min(160,Math.floor(L.length*.7)));save({seen:all});return r};
+/* 電影題：港片、國片當主菜，外語片最多一成五。star 是周星馳專場，tv 是電影台專場（全部華語） */
+const STAR=['九品芝麻官','唐伯虎點秋香','喜劇之王','食神','功夫','少林足球','國產凌凌漆','齊天大聖東遊記','齊天大聖西遊記','威龍闖天關','鹿鼎記','武狀元蘇乞兒','逃學威龍','破壞之王','賭聖','賭俠','家有囍事'];
+const film=(k,n)=>{const Z=PD.movies.filter(x=>!x.z),L=k==='star'?Z.filter(x=>STAR.includes(x.w)):Z,F=PD.movies.filter(x=>x.z),key=x=>x.t.slice(0,14),w=k==='movie'?Math.min(3,Math.floor(n*.15)):0,s=k==='star'?0:Math.ceil((n-w)*.6);
+  /* 周星馳佔華語題六成，其他重播片四成 */
+  const take=(h,P,m)=>m>0?fresh(h,P,key,m):[];const out=k==='star'?take('ms',L,n):take('ms',Z.filter(x=>STAR.includes(x.w)),s).concat(take('mh',Z.filter(x=>!STAR.includes(x.w)),n-w-s));
+  return out.map(l=>lineQ(l,k==='star'?L:Z)).concat(take('mf',F,w).map(l=>lineQ(l,F)))};
 const makeLines=(opt,n)=>{const K=opt.src||'mix',use=opt.bank!==0,M=PD.movies,A=PD.anime,P=PD.POEMS,out=[],B=use?BANK:{line:[],quiz:[]};
-  const add=(t,m)=>{if(m<1)return;if(t==='movie')fresh('mv',M,x=>x.t.slice(0,14),m).forEach(l=>out.push(lineQ(l,M)));if(t==='anime')fresh('an',A,x=>x.t.slice(0,14),m).forEach(l=>out.push(lineQ(l,A)));if(t==='poem')for(let i=0;i<m;i++)out.push(poemQ(one(P),P))};
-  const mine=shuf(B.line.map(l=>['l',l]).concat(B.quiz.map(q=>['q',q]))).slice(0,K==='bank'?n:Math.ceil(n*.4));mine.forEach(([t,x])=>out.push(t==='l'?lineQ(x,B.line.concat(M),B.line.length+M.length>3?0:'w'):quizQ(x,B.quiz)));
-  const left=n-out.length;if(K==='mix'){const a=Math.ceil(left*.4),b=Math.ceil((left-a)*.6);add('movie',a);add('anime',b);add('poem',left-a-b)}else add(K==='bank'?'movie':K,left);return shuf(out.filter(q=>q.op.length>1)).slice(0,n)};
+  const add=(t,m)=>{if(m<1)return;if(t==='movie'||t==='tv'||t==='star')out.push(...film(t,m));if(t==='anime')fresh('an',A,x=>x.t.slice(0,14),m).forEach(l=>out.push(lineQ(l,A)));if(t==='poem')for(let i=0;i<m;i++)out.push(poemQ(one(P),P))};
+  const mine=shuf(B.line.map(l=>['l',l]).concat(B.quiz.map(q=>['q',q]))).slice(0,K==='bank'?n:Math.ceil(n*.4));mine.forEach(([t,x])=>out.push(t==='l'?lineQ(x,B.line.concat(M.filter(m=>lang(m.t)===lang(x.t))),B.line.length+M.length>3?0:'w'):quizQ(x,B.quiz)));
+  const left=n-out.length;if(K==='mix'){const a=Math.ceil(left*.6),b=Math.ceil((left-a)*.6);add('movie',a);add('anime',b);add('poem',left-a-b)}else add(K==='bank'?'movie':K,left);return shuf(out.filter(q=>q.op.length>1)).slice(0,n)};
 const pts=(s,i,ok,l,d)=>{if(!ok){s.st[i]=0;s.gain[i]=0;return}const g=50+Math.round(50*Math.max(0,Math.min(1,l/d)))+Math.min(5,s.st[i])*10;s.st[i]++;s.gain[i]=g;s.sc[i]+=g;s.ok[i]++};
 const fin=(s,X)=>({rank:s.sc.map((v,i)=>({i,sc:v,tx:`${v} 分・對 ${s.ok[i]} 題`})).sort((a,b)=>b.sc-a.sc)});
 const uid=(X,i)=>X.seats[i].uid||'';
 const block=(s,i,X)=>{const q=s.Q[s.r];return i===s.dj||!!(q&&q.by&&uid(X,i)===q.by)};
 const base=X=>({sc:Array(X.n).fill(0),ok:Array(X.n).fill(0),st:Array(X.n).fill(0),gain:Array(X.n).fill(0),r:0,dj:-1});
-const ask=(s,X,d)=>{s.ph='q';s.an=Array(X.n).fill(-1);s.gain=Array(X.n).fill(0);s.d=d*1000*(window.__ptfast||1);s.until=X.wait(d*1000)};
-const reveal=(s,X,ms)=>{s.ph='show';s.sh=s.until=X.wait(ms);X.snd('win')};
-const answer=(s,i,a,X)=>{const q=s.Q[s.r],v=a.v|0;if(s.ph!=='q'||s.an[i]>=0||block(s,i,X)||v<0||v>=q.op.length)return false;s.an[i]=v;pts(s,i,v===q.a,s.until-Date.now(),s.d);if(s.hum&&v===q.a)s.sc[s.dj]+=25};
+const ask=(s,X,d)=>{s.ph='q';s.or=[];s.an=Array(X.n).fill(-1);s.gain=Array(X.n).fill(0);s.d=d*1000*(window.__ptfast||1);s.until=X.wait(d*1000)};
+/* 公布答案時大家的反應：搶第一、獨得、連勝、斷掉、全倒 */
+const SAY={first:['搶第一！','這題我會！','背到爛了！','想都不用想'],only:['只有我會！','你們都沒看電視喔'],hot:n=>one([`連對 ${n} 題！`,`${n} 連勝，誰來擋我`,'今天手氣很好']),cold:['我的連勝啊…','剛剛太得意了'],no:['手滑，真的手滑','我剛剛在吃東西','題目有問題吧','我是故意讓你們的','這部我睡著了','差一點點啦']};
+const cheer=(s,X)=>{if(X.n<2)return;const ok=(s.or||[]).filter(i=>s.gain[i]>0),no=(s.or||[]).filter(i=>!s.gain[i]);
+  if(!ok.length){X.snd('bad');X.cast({k:'pop',t:'全軍覆沒',d:one(['沒關係，喝口水再來','題目贏了這一回合','這題回去問阿公']),c:'#ff9d8a'});return}
+  if(ok.length===X.n&&X.n>2)X.cast({k:'pop',t:'全員答對',d:'根本就是一家人',c:'#9be7a8'});
+  const hot=ok.filter(i=>s.st[i]>=3).sort((a,b)=>s.st[b]-s.st[a])[0],f=ok[0];
+  X.say(f,ok.length===1&&X.n>2?one(SAY.only):s.st[f]>=3?SAY.hot(s.st[f]):one(SAY.first));if(hot!=null&&hot!==f)X.say(hot,SAY.hot(s.st[hot]));
+  const c=no.find(i=>(s.bk||{})[i]>=3),l=c!=null?c:no.length&&R()<.7?one(no):-1;if(l>=0)X.say(l,one(c!=null?SAY.cold:SAY.no))};
+const reveal=(s,X,ms)=>{s.ph='show';s.sh=s.until=X.wait(ms);X.snd('win');if(s.or&&s.or.length)cheer(s,X)};
+const answer=(s,i,a,X)=>{const q=s.Q[s.r],v=a.v|0;if(s.ph!=='q'||s.an[i]>=0||block(s,i,X)||v<0||v>=q.op.length)return false;s.an[i]=v;s.or.push(i);s.bk=s.bk||{};s.bk[i]=s.st[i];pts(s,i,v===q.a,s.until-Date.now(),s.d);if(s.hum&&v===q.a)s.sc[s.dj]+=25};
 const allIn=(s,X)=>X.seats.every((q,i)=>s.an[i]>=0||block(s,i,X)||q.off);
 const botAns=(s,i,X)=>{const q=s.Q[s.r];return{k:'ans',v:R()<[.3,.52,.74][X.lv(i)]?q.a:rng2(0,q.op.length-1)}};
 const opts=(v,q)=>`<div class="op${q.w1||q.op.some(o=>o.length>13)?' w1':''}">${q.op.map((o,k)=>{const c=v.ph==='show'?k===q.a?'ok':k===v.my?'no':'dim':k===v.my?'me':v.my>=0?'dim':'';return`<button data-a="ans" data-v="${k}" class="${c}"${v.ph==='q'&&v.my<0&&!v.bl?'':' disabled'}>${o}${q.sm&&q.sm[k]?`<small>${q.sm[k]}</small>`:''}</button>`}).join('')}</div>`;
 const stripQ=v=>strip(v,i=>({c:v.ph==='show'?v.gain[i]>0?'ok':v.did[i]?'no':'':i===v.dj?'on':'',em:v.ph==='show'?v.gain[i]>0?`+${v.gain[i]}`:null:v.did[i]?'✓':null,sub:i===v.dj?v.hum?'哼歌':'放歌':v.sc[i]}));
 
+/* 換你演：每 4 題插一段，輪流把剛剛那句演出來，其他人給掌聲。不用懂電影，長輩小孩都能拿分 */
+const STY=['用嬰兒的聲音','用新聞主播的語氣','像在罵小孩','像在菜市場叫賣','用機器人的聲音','像剛睡醒','像在跟偶像告白','用氣音，像在講祕密','像中了頭獎','用阿公阿嬤的語氣','一邊打噴嚏一邊說','用唱的','用最慢的速度','像在哭又像在笑','配上一個誇張的動作','用你最帥的樣子'];
+const CLAP=[['笑死',3],['有像',2],['再練練',1]];
+const real=(X,i)=>!X.seats[i].bot&&!X.seats[i].off;
+const goAct=(s,X)=>{const P=X.seats.map((_,i)=>i).filter(i=>real(X,i));if(!X.online||X.opt.act===0||P.length<2)return false;s.ac=s.ac||Array(X.n).fill(0);const m=Math.min(...P.map(i=>s.ac[i])),L=P.filter(i=>s.ac[i]===m),q=s.Q[s.r];s.pf=L.sort((a,b)=>s.sc[a]-s.sc[b])[0];s.ac[s.pf]++;
+  /* 外文句子演中文版；問答題沒有台詞，改抽一句華語電影 */
+  const t=q.ty==='問答'?one(PD.movies.filter(x=>!x.z)).t.replace(/／/g,'　'):q.ty==='補上這一句'||q.ty==='接下一句'?(q.sm&&q.sm[q.a])||q.op[q.a]:q.L.map(l=>l[1]||l[0]).join('　');s.at={t,s:one(STY)};s.ph='act';s.vt=Array(X.n).fill(0);s.gain=Array(X.n).fill(0);s.an=Array(X.n).fill(-1);s.d=45000*(window.__ptfast||1);s.until=X.wait(45000);X.say(s.pf,'換我演！');return true};
+const endAct=(s,X)=>{const V=s.vt.filter(Boolean),a=V.length?V.reduce((x,y)=>x+y,0)/V.length:0,g=Math.round(a*30);s.gain[s.pf]=g;s.sc[s.pf]+=g;s.ph='clap';s.until=X.wait(2800);X.snd(a>=2?'win':'coin');X.cast({k:'pop',t:a>2.5?'影帝等級':a>=1.8?'有兩下子':a?'精神可嘉':'大家看傻了',d:`${X.nm(s.pf)} +${g}`,c:'#ffd166'})};
+const nextL=(s,X)=>{if(s.r+1>=s.Q.length)s.over=fin(s,X);else{s.r++;ask(s,X,20)}};
 def('pline',{min:1,max:12,fill:4,plain:1,tl:0,keep:1,seat:0,tip:'先看情境再看台詞，越快答對分數越高',
-  init(X){const s=base(X);s.Q=makeLines(X.opt,X.opt.rd||12);ask(s,X,20);return s},
+  init(X){const s=base(X);s.Q=makeLines(X.opt,X.opt.rd||12);ask(s,X,X.online?30:20);return s},
   wait:(s,X)=>s.ph==='q'?X.seats.map((_,i)=>i).filter(i=>s.an[i]<0&&!block(s,i,X)):[],
   think:()=>2500+R()*11000,bot:botAns,
-  act(s,i,a,X){return a.k==='ans'?answer(s,i,a,X):false},
-  tick(s,X,t){if(s.over)return;if(s.ph==='q'&&(t>=s.until||allIn(s,X))){reveal(s,X,X.opt.slow?7000:4200);return true}if(s.ph==='show'&&t>=s.until){if(s.r+1>=s.Q.length){s.over=fin(s,X);return true}s.r++;ask(s,X,20);return true}},
-  view(s,i,X){const q=s.Q[s.r],sh=s.ph==='show';return{ph:s.ph,r:s.r,n:s.Q.length,q:{ty:q.ty,c:q.c,L:q.L,op:q.op,sm:q.sm,w1:q.w1,bn:q.bn,a:sh?q.a:-1,inf:sh?q.inf:''},my:s.an[i],did:s.an.map(x=>x>=0?1:0),gain:sh?s.gain:s.gain.map(()=>0),sc:s.sc,dj:-1,bl:block(s,i,X)?1:0,l:Math.max(0,s.until-Date.now()),d:s.d}},
-  paint(v){const q=v.q,long=q.L.reduce((a,l)=>a+l[0].length,0)>46;return{mid:`<div class="pg">${head(v,q.ty)}${stripQ(v)}<div class="qs">${q.c?`<div class="c">${q.c}</div>`:''}${q.L.map(([t,z])=>`<div class="t${long?' l':''}">${t}</div>${z?`<div class="z">${z}</div>`:''}`).join('')}${q.bn?`<div class="sp">${q.bn} 出的題目</div>`:''}${v.bl?'<div class="k">這題是你出的，這次換大家答</div>':v.ph==='show'?`<div class="k">${q.inf}</div>`:''}</div>${v.ph==='q'?bar(v.l,v.d):'<div class="pgt"></div>'}${opts(v,q)}</div>`}}});
+  act(s,i,a,X){if(a.k==='clap'){if(s.ph!=='act'||i===s.pf||s.vt[i]||![1,2,3].includes(a.v|0))return false;s.vt[i]=a.v|0;X.say(i,CLAP.find(c=>c[1]===s.vt[i])[0]);return}if(a.k==='pass'){if(s.ph!=='act'||i!==s.pf)return false;X.say(i,'我害羞，下次');nextL(s,X);return}return a.k==='ans'?answer(s,i,a,X):false},
+  tick(s,X,t){if(s.over)return;if(s.ph==='q'&&(t>=s.until||allIn(s,X))){reveal(s,X,X.opt.slow?7000:4200);return true}if(s.ph==='show'&&t>=s.until){if((s.r+1)%4||!goAct(s,X))nextL(s,X);return true}if(s.ph==='act'){if(X.seats[s.pf].off){nextL(s,X);return true}if(t>=s.until||X.seats.every((_,i)=>i===s.pf||s.vt[i]||!real(X,i))){endAct(s,X);return true}}if(s.ph==='clap'&&t>=s.until){nextL(s,X);return true}},
+  view(s,i,X){if(s.ph==='act'||s.ph==='clap')return{ph:s.ph,r:s.r,n:s.Q.length,pf:s.pf,at:s.at,my:s.vt[i],did:s.vt.map(x=>x?1:0),gain:s.gain,sc:s.sc,l:s.ph==='act'?Math.max(0,s.until-Date.now()):0,d:s.d};const q=s.Q[s.r],sh=s.ph==='show';return{ph:s.ph,r:s.r,n:s.Q.length,q:{ty:q.ty,c:q.c,L:q.L,op:q.op,sm:q.sm,w1:q.w1,bn:q.bn,a:sh?q.a:-1,inf:sh?q.inf:''},my:s.an[i],did:s.an.map(x=>x>=0?1:0),gain:sh?s.gain:s.gain.map(()=>0),sc:s.sc,dj:-1,bl:block(s,i,X)?1:0,l:Math.max(0,s.until-Date.now()),d:s.d}},
+  paint(v){if(v.at){const me=v.pf===v.me,D=nm(v.pf),on=v.ph==='act';return{mid:`<div class="pg">${head(v,'換你演')}${strip(v,i=>({c:i===v.pf?'on':'',em:on?v.did[i]?'✓':null:v.gain[i]?`+${v.gain[i]}`:null,sub:v.sc[i]}))}<div class="qs"><div class="c">${me?'站起來，把這句演給大家看':`看 ${D} 表演`}</div><div class="t">${v.at.t}</div><div class="k">${v.at.s}</div></div>${on?bar(v.l,v.d):'<div class="pgt"></div>'}<div class="row">${!on?'':me?btn('pass','我害羞，跳過'):CLAP.map(([t,n])=>`<button class="bt${n===3?' g':''}" data-a="clap" data-v="${n}"${v.my?' disabled':''}>${t}</button>`).join('')}</div></div>`}}
+    const q=v.q,long=q.L.reduce((a,l)=>a+l[0].length,0)>46;return{mid:`<div class="pg">${head(v,q.ty)}${stripQ(v)}<div class="qs">${q.c?`<div class="c">${q.c}</div>`:''}${q.L.map(([t,z])=>`<div class="t${long?' l':''}">${t}</div>${z?`<div class="z">${z}</div>`:''}`).join('')}${q.bn?`<div class="sp">${q.bn} 出的題目</div>`:''}${v.bl?'<div class="k">這題是你出的，這次換大家答</div>':v.ph==='show'?`<div class="k">${q.inf}</div>`:''}</div>${v.ph==='q'?bar(v.l,v.d):'<div class="pgt"></div>'}${opts(v,q)}</div>`}}});
 
 /* ---------- 猜歌大會 ---------- */
 const songPool=opt=>{let L=PD.songs();const c=opt.cat;if(c&&c!=='all')L=L.filter(x=>x.c===c);return L};
