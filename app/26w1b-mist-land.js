@@ -70,7 +70,7 @@ function chunk(a,b){const t=tile(a,b),D=new Float32Array((289+68)*14),x0=a*CS,z0
   const st=sm(.86,.68,nn[1]);if(!K.col)col=mixc(col,mulc(RK,.9+.2*fb(X,Z,.2,343,2)),st);const p=y>1.1&&y<15?pad(X+1e-4,Z+1e-4):0;if(p>.5){if(dy===0)pd[j*17+i]=1;col=mixc(col,'#5d8a5a',.75);gr=.2}else if(p>.4){col=mixc(col,'#a08a5c',.42);gr*=.6}
   if(te>.4&&st<.5){const r=Math.sin((y*2.1+fb(X,Z,.02,345,2)*3)*2.2);col=mixc(col,r>0?'#3f7f42':'#8aa458',.55*te)}
   const be=K.col&&K.col.bare&&K.col.bare(X,Z-OZ)?0:sm(1.5,.4,y)*(wd>5?1:.0);if(be>0){col=mixc(col,'#dccb9c',be);gr*=1-be;pa=Math.max(pa,be)}
-  const T_=inTown(X,Z),r=rdAt(X,Z)+(fb(X,Z,.4,99,2)-.5)*1.4,pr=Math.max(sm(3,1.7,r),T_?sm(T_[0].r+2,T_[0].r-5,T_[1]+(fb(X,Z,.15,347,2)-.5)*9)*(T_[0].k==='zhu'||T_[0].k==='dao'?.55:K.pave?.94*sm(.34,.60,fb(X,Z,.055,346,2)+sm(20,4,T_[1])*.3):.92):0,/* 草原的營地是踩出來的土，不鋪石板 */wd<2.6&&wd>-.5&&T_?.9:0);if(pr>0){const c=K.pave?rgb(K.pave):T_?PV:rgb('#b7a785');col=mixc(col,mulc(c,.9+.2*fb(X,Z,.5,349,2)),pr*.94);gr*=1-pr;pa=Math.max(pa,K.pave?pr*.12:pr)}
+  const T_=inTown(X,Z),r=rdAt(X,Z)+(fb(X,Z,.4,99,2)-.5)*1.4,pr=Math.max(sm(3,1.7,r),T_?sm(T_[0].r+2,T_[0].r-5,T_[1]+(fb(X,Z,.15,347,2)-.5)*9)*(T_[0].k==='zhu'||T_[0].k==='dao'?.55:K.pave?.94*sm(.34,.60,fb(X,Z,.055,346,2)+sm(20,4,T_[1])*.3):.92):0,/* 草原的營地是踩出來的土，不鋪石板 */wd<2.6&&wd>-.5&&T_?.9:0);if(pr>0){const c=K.pave?rgb(K.pave):T_?PV:rgb('#b7a785');col=mixc(col,mulc(c,.9+.2*fb(X,Z,.5,349,2)),pr*.94);gr*=1-pr;pa=Math.max(pa,K.pave?pr*.12:/* 大於 1 的部分＝鋪石板 */T_&&T_[0].k!=='zhu'&&T_[0].k!=='dao'?pr*2:pr)}
   if(wd<0){col=mixc(col,'#6f8f7c',.8);gr=0;pa=Math.max(pa,.6)}else if(wd<1.7&&!T_){col=mixc(col,'#a9a58f',.45);gr*=.5}
   {const q=MI.at(X,Z);if(q){const e=MI.col(q,X,Z,y,nn[1]);col=typeof e[0]==='string'?rgb(e[0]):e[0];gr=e[1];pa=e[2];if(dy===0&&MI.wet(q,X,Z)&&nn[1]>.985)pd[j*17+i]=1}}
   lo=Math.min(lo,y);hi=Math.max(hi,y);D.set([X,y-dy,Z,nn[0],nn[1],nn[2],col[0],col[1],col[2],1,gr,st*.3,pa,0],n);n+=14};
@@ -107,11 +107,11 @@ function plant(c){const r=rng(((c.a+300)*7919+(c.b+300)*104729)>>>0),fresh=!T.do
 /* ---------- 事先擺好的東西 ---------- */
 const SITE=new Map();let SL=[];const site=(t,x,z,f=0,o={})=>{const q=Object.assign({t,x,z,f},o),k=TK(Math.floor(x/CS),Math.floor(z/CS));let L=SITE.get(k);if(!L)SITE.set(k,L=[]);L.push(q);SL.push(q);return q};
 function towns(){const r=rng(88);for(const b of T.br)site('bridge',b.x,b.z,b.f,{y:b.y});T.dock=[];if(K.towns){K.towns({T,SL,site,wat,rdAt,land,raw,r,POI,TOWN});return}
- const free=(x,z,R)=>wat(x,z)>R*.75+1.2&&rdAt(x,z)>R*.62+2.4&&SL.every(q=>q.R===undefined||hyp(q.x-x,q.z-z)>q.R+R)&&land(x,z)>R+4;
- for(const t of TOWN){const s=Math.sin(t.a),c=Math.cos(t.a),P=(u,v)=>[t.x+u*c+v*s,t.z-u*s+v*c],big=(k,u,v,f,R,o)=>{const p=P(u,v);site(k,p[0],p[1],t.a+f,Object.assign({R},o))};t.P=P;
+ const free=(x,z,R)=>wat(x,z)>R*.75+1.2&&rdAt(x,z)>R*.62+2.4&&SL.every(q=>q.R===undefined||hyp(q.x-x,q.z-z)>q.R+R)&&land(x,z)>R+4&&!MST.hit(x,z,R);
+ MST.on(TOWN);for(const t of TOWN){const s=Math.sin(t.a),c=Math.cos(t.a),P=(u,v)=>[t.x+u*c+v*s,t.z-u*s+v*c],big=(k,u,v,f,R,o)=>{const p=P(u,v);site(k,p[0],p[1],t.a+f,Object.assign({R},o))};t.P=P;
   /* 每個鎮先放自己的地標 */
   if(t.k==='jing'){big('palace',0,-40,0,17);big('pagoda',34,-30,0,8);big('gate',0,22,0,3);[-1,1].forEach(q=>{big('hallL',q*24,-12,-q*Math.PI/2,8.5);big('lampT',q*5,8,0,1);big('lampT',q*5,-8,0,1)});big('well',0,0,0,4)}
-  if(t.k==='mo'){big('hallL',0,-24,0,11,{s:1.25});big('hallL',-22,-8,Math.PI/2,8);big('gate',0,14,0,3);big('inkp',0,-4,0,7);big('pagoda',26,-20,0,8,{s:.72})}
+  if(t.k==='mo'){big('hallL',0,-24,0,11,{s:1.25});big('hallL',-22,-8,Math.PI/2,8);big('gate',0,14,0,3);big('inkp',0,-4,0,7);big('pagoda',26,-20,0,8,{s:.72});MST.place(big)}
   if(t.k==='shi'){big('fort',0,-30,0,16);[-1,1].forEach(q=>{big('wallS',q*21,-30,0,10);big('wallS',q*37,-30,0,10)});big('hallL',-20,-4,Math.PI/2,8.5);big('drum',19,-6,0,6)}
   if(t.k==='dao'){big('barn',-18,-14,.2,7);big('barn',-6,-20,-.1,7);big('hallL',16,-16,0,8.5);big('well',0,0,0,3)}
   if(t.k==='bai'){big('hallL',4,-24,0,8.5);big('gate',2,8,0,3);big('beacon',-26,-14,0,4)}

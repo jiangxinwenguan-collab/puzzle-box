@@ -3,7 +3,7 @@
    特效等級 0 時整個不啟動，走原本的畫法。
    MLUX.G：著色器片段（26w-mist-gl 用 #ifdef HQ 接進去）；MLUX.post(gl,...)：開後製。 */
 const MLUX=(()=>{
-const HP='precision highp float;';
+const HP='precision highp float;',lerp=(a,b,t)=>a+(b-a)*t;
 /* ---------- 接進場景著色器的片段（都要用到 vW、uCam、uSun…） ---------- */
 const G={
 /* 細節圖、點光源、影子 */
@@ -54,9 +54,13 @@ up:HP+'varying vec2 vU;uniform sampler2D uS;uniform vec2 uPx;uniform float uT;vo
 /* 光束：從月亮或太陽往外拉 */
 sm:HP+'varying vec2 vU;uniform sampler2D uS;uniform vec4 uL2;'+ZL+'void main(){float z=texture2D(uZ,vU).r;vec3 c=min(texture2D(uS,vU).rgb,vec3(3.));vec2 e=(vU-uL2.xy)*vec2(uO.x/uO.y,1.);gl_FragColor=vec4(c*step(.99999,z)*smoothstep(.62,.0,length(e)),1.);}',
 sf:HP+'varying vec2 vU;uniform sampler2D uS;uniform vec4 uL2;uniform float uT;void main(){vec2 d=(uL2.xy-vU)*uT/12.;vec2 u=vU+d*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));vec3 o=vec3(0.);float w=1.,t=0.;for(int i=0;i<12;i++){o+=texture2D(uS,u).rgb*w;t+=w;w*=.93;u+=d;}gl_FragColor=vec4(o/t,1.);}',
+/* 前後模糊（模型感）：a 存這一點有多模糊，主角附近是 0 */
+fd:HP+'varying vec2 vU;uniform sampler2D uS;uniform vec4 uC;/* 對焦距離、遠處從哪開始、多遠最糊、近處從哪開始 */uniform vec2 uPx;'+ZL+'float cz(vec2 u){float d=lz(texture2D(uZ,u).r)-uC.x;return d>0.?clamp((d-uC.y)/uC.z,0.,1.):clamp((-d-uC.w)/(uC.w*1.1),0.,1.);}void main(){vec2 e=uPx*.25;vec3 c=min((texture2D(uS,vU+e).rgb+texture2D(uS,vU-e).rgb+texture2D(uS,vU+vec2(e.x,-e.y)).rgb+texture2D(uS,vU+vec2(-e.x,e.y)).rgb)*.25,vec3(6.));gl_FragColor=vec4(c,cz(vU));}',
+fb:HP+'varying vec2 vU;uniform sampler2D uS;uniform vec2 uPx;uniform float uT;void main(){vec4 c=texture2D(uS,vU);float k=c.a;for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.)*uPx*uT*.45;k=max(k,texture2D(uS,vU+o).a*.75);}vec3 s=c.rgb*.6;float w=.6,t=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*.9;for(int i=0;i<TAPS;i++){float f=float(i)+.5,a=t+f*2.39996,r=sqrt(f/float(TAPS));vec4 q=texture2D(uS,vU+vec2(cos(a),sin(a))*r*uT*k*uPx);/* 清楚的東西不可以暈出來；亮的燈多算一點，會變成一顆顆光點 */float g=smoothstep(r*k*.75-.10,r*k*.75+.06,q.a)+.015;g*=1.+max(q.r,max(q.g,q.b))*.6;s+=q.rgb*g;w+=g;}gl_FragColor=vec4(s/w,k);}',
 /* 最後合成 */
-fi:HP+'varying vec2 vU;uniform sampler2D uS,uA,uB,uG,uH;uniform vec4 uK;/* 角落陰影、發光、立體霧、光束 */uniform vec4 uW;/* 夜晚、銳利、時間、暗角 */uniform vec2 uPx;'+FIN+
+fi:HP+'varying vec2 vU;uniform sampler2D uS,uA,uB,uG,uH,uF;uniform float uDf;uniform vec4 uK;/* 角落陰影、發光、立體霧、光束 */uniform vec4 uW;/* 夜晚、銳利、時間、暗角 */uniform vec2 uPx;'+FIN+
 'void main(){vec4 s=texture2D(uS,vU);vec3 c=s.rgb;if(uW.y>0.){vec3 n=(texture2D(uS,vU+vec2(uPx.x,0.)).rgb+texture2D(uS,vU-vec2(uPx.x,0.)).rgb+texture2D(uS,vU+vec2(0.,uPx.y)).rgb+texture2D(uS,vU-vec2(0.,uPx.y)).rgb)*.25;c=max(vec3(0.),c+clamp((c-n)*uW.y,-.06,.06));}'+
+'if(uDf>0.){vec4 q=texture2D(uF,vU);c=mix(c,q.rgb,smoothstep(.02,.22,q.a));}'+
 'if(uK.x>0.){float a=texture2D(uA,vU).r;c*=mix(vec3(1.),mix(vec3(.10,.10,.18),vec3(1.),a),uK.x*mix(.35,1.,s.a));}'+
 'if(uK.z>0.){vec4 f=texture2D(uG,vU);c=c*mix(1.,f.a,uK.z)+f.rgb*uK.z;}if(uK.w>0.)c+=texture2D(uH,vU).rgb*uK.w;vec3 b=uK.y>0.?texture2D(uB,vU).rgb*uK.y:vec3(0.);vec3 o=mix(c+b*.6,fin(c+b),s.a);'+
 /* 調色：暗處偏冷、亮處偏暖，四角稍暗 */
@@ -69,15 +73,15 @@ function make(gl,prog,quad){const PR={};const hf=gl.getExtension('EXT_color_buff
  const kill=o=>{if(!o)return;if(o.t)gl.deleteTexture(o.t);if(o.z)gl.deleteTexture(o.z);if(o.b)gl.deleteFramebuffer(o.b);if(o.rc)gl.deleteRenderbuffer(o.rc);if(o.rz)gl.deleteRenderbuffer(o.rz)};
  let S=null,MS=null,L={},key='';
  /* 依尺寸和等級準備畫布；沒變就不動 */
- function size(w,h,fx,sam){sam=Math.min(sam,gl.getParameter(gl.MAX_SAMPLES)|0);const k=[w,h,fx,sam].join();if(k===key)return;key=k;kill(S);kill(MS);for(const i in L)kill(L[i]);L={};const F=fx&&HDR?'h':'b',IF=F==='h'?gl.RGBA16F:gl.RGBA8;S=rt(w,h,F);S.z=mkT(w,h,'z');gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,S.z,0);MS=null;
+ function size(w,h,fx,sam,df){sam=Math.min(sam,gl.getParameter(gl.MAX_SAMPLES)|0);const k=[w,h,fx,sam,df?1:0].join();if(k===key)return;key=k;kill(S);kill(MS);for(const i in L)kill(L[i]);L={};const F=fx&&HDR?'h':'b',IF=F==='h'?gl.RGBA16F:gl.RGBA8;S=rt(w,h,F);S.z=mkT(w,h,'z');gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,S.z,0);MS=null;
   if(sam>1){MS={b:gl.createFramebuffer(),rc:gl.createRenderbuffer(),rz:gl.createRenderbuffer()};gl.bindFramebuffer(gl.FRAMEBUFFER,MS.b);gl.bindRenderbuffer(gl.RENDERBUFFER,MS.rc);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,sam,IF,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,MS.rc);gl.bindRenderbuffer(gl.RENDERBUFFER,MS.rz);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,sam,gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,MS.rz);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){kill(MS);MS=null}}
-  if(fx){let a=w/2,b=h/2;for(let i=0;i<5;i++){L['d'+i]=rt(a,b,F);a/=2;b/=2}if(fx>1){L.a=rt(w/2,h/2,'b');L.a2=rt(w/2,h/2,'b');const q=fx>2?2.5:3.5;L.g=rt(w/q,h/q,F);L.s=rt(w/4,h/4,F);L.s2=rt(w/4,h/4,F)}}
+  if(fx){let a=w/2,b=h/2;for(let i=0;i<5;i++){L['d'+i]=rt(a,b,F);a/=2;b/=2}if(df){L.f=rt(w/2,h/2,F);L.f2=rt(w/2,h/2,F)}if(fx>1){L.a=rt(w/2,h/2,'b');L.a2=rt(w/2,h/2,'b');const q=fx>2?2.5:3.5;L.g=rt(w/q,h/q,F);L.s=rt(w/4,h/4,F);L.s2=rt(w/4,h/4,F)}}
   gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
  const bind=(u,n,t,i)=>{if(!u[n])return;gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(u[n],i)};
  const pass=(k,o,set,df)=>{const p=pg(k,df),u=p.u;gl.useProgram(p.p);gl.bindFramebuffer(gl.FRAMEBUFFER,o?o.b:null);gl.viewport(0,0,o?o.w:gl.drawingBufferWidth,o?o.h:gl.drawingBufferHeight);set(u);quad()};
  return{hdr:HDR,size,target(){gl.bindFramebuffer(gl.FRAMEBUFFER,MS?MS.b:S.b)},get w(){return S.w},get h(){return S.h},mem(){let n=0;const f=S.w*S.h;n+=f*12;if(MS)n+=f*12*4;for(const k in L)n+=L[k].w*L[k].h*8;return n},
   /* c：{cam,R,U,F,tx,ty,near,far,sun,sc,fog,nt,tm,vf:[濃度,高,薄],pp,pc,tD,k:[...]} */
-  finish(fx,c){if(MS){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,MS.b);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,S.b);gl.blitFramebuffer(0,0,S.w,S.h,0,0,S.w,S.h,gl.COLOR_BUFFER_BIT|(fx>1?gl.DEPTH_BUFFER_BIT:0),gl.NEAREST);if(gl.invalidateFramebuffer)gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER,[gl.COLOR_ATTACHMENT0,gl.DEPTH_ATTACHMENT])}
+  finish(fx,c){if(MS){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,MS.b);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,S.b);gl.blitFramebuffer(0,0,S.w,S.h,0,0,S.w,S.h,gl.COLOR_BUFFER_BIT|(fx>1||L.f?gl.DEPTH_BUFFER_BIT:0),gl.NEAREST);if(gl.invalidateFramebuffer)gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER,[gl.COLOR_ATTACHMENT0,gl.DEPTH_ATTACHMENT])}
    gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.depthMask(false);
    if(!fx){pass('cp',null,u=>bind(u,'uS',S.t,0));done();return}
    const zu=u=>{bind(u,'uZ',S.z,1);u.uCam&&gl.uniform3fv(u.uCam,c.cam);u.uR&&gl.uniform3fv(u.uR,c.R);u.uU&&gl.uniform3fv(u.uU,c.U);u.uF&&gl.uniform3fv(u.uF,c.F);u.uO&&gl.uniform4f(u.uO,c.tx,c.ty,c.near,c.far)},px=(u,o)=>u.uPx&&gl.uniform2f(u.uPx,1/o.w,1/o.h);
@@ -85,7 +89,8 @@ function make(gl,prog,quad){const PR={};const hf=gl.getExtension('EXT_color_buff
    let kA=0,kG=0,kS=0;if(fx>1){kA=c.ao===undefined?.85:c.ao;pass('ao',L.a,u=>{zu(u);px(u,L.a)});pass('ab',L.a2,u=>{zu(u);bind(u,'uS',L.a.t,0);px(u,L.a)});
     if(c.vf[0]>0){kG=1;pass('fg',L.g,u=>{zu(u);bind(u,'uD',c.tD,2);gl.uniform3fv(u.uSun,c.sun);gl.uniform3fv(u.uSC,c.sc);gl.uniform3fv(u.uFog,c.fog);gl.uniform4f(u.uV,c.vf[0],c.vf[1],c.vf[2],c.tm);gl.uniform4fv(u.uPp,c.pp);gl.uniform3fv(u.uPc,c.pc)},'#define STEPS '+(fx>2?18:11)+'\n')}
     /* 月亮或太陽在畫面前方才算光束 */const d=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],fz=d(c.sun,c.F);if(fz>.12){const x=d(c.sun,c.R)/fz/c.tx*.5+.5,y=d(c.sun,c.U)/fz/c.ty*.5+.5,m=Math.max(Math.abs(x-.5),Math.abs(y-.5));kS=.5*Math.max(0,Math.min(1,(1.25-m)*2));if(kS>.01){pass('sm',L.s,u=>{zu(u);bind(u,'uS',S.t,0);gl.uniform4f(u.uL2,x,y,0,0)});pass('sf',L.s2,u=>{bind(u,'uS',L.s.t,0);gl.uniform4f(u.uL2,x,y,0,0);gl.uniform1f(u.uT,.55)});pass('sf',L.s,u=>{bind(u,'uS',L.s2.t,0);gl.uniform4f(u.uL2,x,y,0,0);gl.uniform1f(u.uT,.35)})}}}
-   pass('fi',null,u=>{bind(u,'uS',S.t,0);bind(u,'uA',fx>1?L.a2.t:S.t,1);bind(u,'uB',L.d0.t,2);bind(u,'uG',fx>1?L.g.t:S.t,3);bind(u,'uH',fx>1?L.s.t:S.t,4);gl.uniform4f(u.uK,kA,c.bl,kG,kS);gl.uniform4f(u.uW,c.nt,c.shp||0,c.tm%7,.42+.25*c.nt);px(u,S)});done()},
+   const DF=L.f&&c.df?1:0;if(DF){const q=c.dw||0;pass('fd',L.f,u=>{zu(u);bind(u,'uS',S.t,0);px(u,L.f);gl.uniform4f(u.uC,c.fo,lerp(6,22,q),lerp(34,70,q),lerp(8.5,16,q))});pass('fb',L.f2,u=>{bind(u,'uS',L.f.t,0);px(u,L.f);gl.uniform1f(u.uT,L.f.h*(c.df>1?.0145:.0085))},'#define TAPS '+(fx>1?26:14)+'\n')}
+   pass('fi',null,u=>{bind(u,'uF',DF?L.f2.t:S.t,5);u.uDf&&gl.uniform1f(u.uDf,DF);bind(u,'uS',S.t,0);bind(u,'uA',fx>1?L.a2.t:S.t,1);bind(u,'uB',L.d0.t,2);bind(u,'uG',fx>1?L.g.t:S.t,3);bind(u,'uH',fx>1?L.s.t:S.t,4);gl.uniform4f(u.uK,kA,c.bl,kG,kS);gl.uniform4f(u.uW,c.nt,c.shp||0,c.tm%7,.42+.25*c.nt);px(u,S)});done()},
   end(){key='';kill(S);kill(MS);for(const i in L)kill(L[i]);S=MS=null;L={}}};
  function done(){gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.depthMask(true);gl.activeTexture(gl.TEXTURE0)}}
 /* 算細節圖：k 0 岩石 1 地面 */

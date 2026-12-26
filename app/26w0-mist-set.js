@@ -4,13 +4,13 @@
    MLX.now() → 這一格要用的值。 */
 const MLX=(()=>{
 /* 每一項的選項：[名稱, 值] */
-const O={res:[['低',1.25],['中',2],['高',2.5],['原生',3]],sh:[['關',0],['普通',1],['柔和',2],['完整',3]],gr:[['稀疏',0],['普通',1],['茂密',2],['最密',3]],fx:[['關',0],['基本',1],['精緻',2],['完整',3]],fps:[['30',30],['60',60],['不限',0]]};
-const N={res:['解析度','越高越清楚，也最吃力'],sh:['陰影','選柔和，影子邊緣比較自然；選完整，遠處也有影子'],gr:['草的密度','草多，畫面更滿'],fx:['光影特效','基本：岩石紋理、發光。精緻：加流動的霧、角落陰影、光束。完整：最細'],fps:['每秒張數','30 比較省電、不燙；60 比較順']};
-const PRE={eco:{res:0,sh:0,gr:0,fx:0,fps:0},std:{res:1,sh:1,gr:1,fx:1,fps:1},fine:{res:2,sh:2,gr:2,fx:2,fps:1},max:{res:3,sh:3,gr:3,fx:3,fps:2}};
+const O={res:[['低',1.25],['中',2],['高',2.5],['原生',3]],sh:[['關',0],['普通',1],['柔和',2],['完整',3]],gr:[['稀疏',0],['普通',1],['茂密',2],['最密',3]],fx:[['關',0],['基本',1],['精緻',2],['完整',3]],df:[['關',0],['淡',1],['明顯',2]],fps:[['30',30],['60',60],['不限',0]]};
+const N={res:['解析度','越高越清楚，也最吃力'],sh:['陰影','選柔和，影子邊緣比較自然；選完整，遠處也有影子'],gr:['草的密度','草多，畫面更滿'],fx:['光影特效','基本：岩石紋理、發光。精緻：加流動的霧、角落陰影、光束。完整：最細'],df:['鏡頭模糊','前面和後面糊一點，畫面像小模型；主角附近永遠清楚。光影特效關掉時沒有作用'],fps:['每秒張數','30 比較省電、不燙；60 比較順']};
+const PRE={eco:{res:0,sh:0,gr:0,fx:0,df:0,fps:0},std:{res:1,sh:1,gr:1,fx:1,df:1,fps:1},fine:{res:2,sh:2,gr:2,fx:2,df:2,fps:1},max:{res:3,sh:3,gr:3,fx:3,df:2,fps:2}};
 const MN=[['auto','自動'],['eco','省電'],['std','標準'],['fine','精緻'],['max','極致']];
 const TX={auto:'先從標準開始，跑得順就慢慢往上加，不順就往下降。你自己指定的項目不會被改。',eco:'最省電、最不燙，適合舊手機或快沒電的時候。',std:'大部分手機都適合。',fine:'岩石、草、霧、光影都打開，建議近三年的手機。',max:'全部開到最高，用手機原生解析度。手機會比較熱、比較耗電。'};
 /* 自動的階梯：每一階只多開一兩樣 */
-const LAD=[{res:0,sh:0,gr:0,fx:0,fps:1},{res:0,sh:1,gr:0,fx:0,fps:1},{res:1,sh:1,gr:1,fx:0,fps:1},{res:1,sh:1,gr:1,fx:1,fps:1},{res:1,sh:2,gr:1,fx:1,fps:1},{res:1,sh:2,gr:2,fx:2,fps:1},{res:2,sh:2,gr:2,fx:2,fps:1},{res:2,sh:3,gr:3,fx:2,fps:1},{res:3,sh:3,gr:3,fx:3,fps:1}];
+const LAD=[{res:0,sh:0,gr:0,fx:0,df:0,fps:1},{res:0,sh:1,gr:0,fx:0,df:0,fps:1},{res:1,sh:1,gr:1,fx:0,df:0,fps:1},{res:1,sh:1,gr:1,fx:1,df:1,fps:1},{res:1,sh:2,gr:1,fx:1,df:1,fps:1},{res:1,sh:2,gr:2,fx:2,df:2,fps:1},{res:2,sh:2,gr:2,fx:2,df:2,fps:1},{res:2,sh:3,gr:3,fx:2,df:2,fps:1},{res:3,sh:3,gr:3,fx:3,df:2,fps:1}];
 let A={i:3,cap:LAD.length-1,ema:16.7,n:0,ok:0,bad:0,last:0,tip:0,fps:60,acc:0,cnt:0,dn:0,pe:0,lk:0,i0:3,wt:120000},old=false;
 /* 每台手機各記各的（puzzlebox.sync 開頭的不會跟著雲端存檔跑到別台），換帳號時照樣分開 */const KEY='puzzlebox.sync.mistgq';let Q=null;
 const cfg=()=>{if(Q)return Q;try{Q=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!Q||!MN.some(m=>m[0]===Q.m))Q={m:MD.S&&MD.S.eco?'eco':'auto',c:{},i:3};Q.c=Q.c||{};for(const k in Q.c)if(!O[k]||!O[k][Q.c[k]])delete Q.c[k];return Q},put=()=>{try{localStorage.setItem(KEY,JSON.stringify(Q))}catch(e){}};
