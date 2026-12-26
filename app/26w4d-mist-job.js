@@ -14,7 +14,7 @@ const SOON=[['風羽弓手','抓準放箭的瞬間','遠'],['暮影刺客','繞�
 let T=null;/* 轉生後照等級一步一步拿回來 */const cur=()=>{if(T)return T;const s=S(),j=s.job||'',r=s.rt[j]||'';return s.rn&&s.lv<LV1?{job:'',rt:''}:{job:j,rt:s.rn&&s.lv<LV2?'':r}},/* 0 還沒轉生、1 轉生了、2 進階二轉 */nova=()=>{const s=S();return!s.rn||T?0:s.lv>=LV3&&cur().rt&&(s.jb[s.job]||{}).ad?2:1},adv=()=>nova()===2?route().ad:null,job=()=>JOB[cur().job]||JOB[''],route=()=>{const c=cur();return c.rt?JOB[c.job].rt[c.rt]:null},is=(j,r)=>{const c=cur();return c.job===j&&(r===undefined||c.rt===r)};
 const name=()=>(adv()||route()||job()).n,list=()=>{const a=adv();return job().sk.concat(route()?route().sk:[],a?a.s.filter((q,i)=>q&&(i===0||S().lv>=LV4)):[])},slots=()=>S().rn&&!T?4:3;
 const key=()=>{const c=cur();return c.job+(c.rt?'.'+c.rt:'')};
-const eq=()=>{if(T)return T.eq;const s=S(),k=key(),L=list();let e=(s.je[k]||[]).filter(i=>L.includes(i));if(!e.length&&route())e=route().sk.slice(0,2);for(const i of L)if(e.length<slots()&&!e.includes(i))e.push(i);return s.je[k]=e.slice(0,slots())};
+const eq=()=>{if(T)return T.eq;const s=S(),k=key(),L=list();let e=(s.je[k]||[]).filter(i=>L.includes(i));if(!e.length&&route())e=route().sk.slice(0,2).concat(route().ad.s.filter(i=>i&&L.includes(i)));for(const i of L)if(e.length<slots()&&!e.includes(i))e.push(i);return s.je[k]=e.slice(0,slots())};
 const swapSk=i=>{const e=eq();if(!list().includes(i)||e.includes(i))return false;e.shift();e.push(i);return true};
 /* 熟練度：每個職業分開練，最高 10 */
 const book=j=>S().jb[j]=S().jb[j]||{x:0,l:1,tr:0,t:{},r:[]},mNeed=l=>Math.round(14*Math.pow(l,1.5)),ml=j=>{const b=S().jb[j===undefined?cur().job:j];return b?b.l:0};
