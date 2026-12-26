@@ -13,13 +13,14 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const rid=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'abcdefghijklmnopqrstuvwxyz012345'[b&31]).join('');
 const ekey=e=>String(e||'').trim().toLowerCase().replace(/\./g,','),email=k=>k.replace(/,/g,'.');
 const nick=()=>{let s='';try{s=JSON.parse(localStorage.getItem('puzzlebox.net')||'{}').nm||''}catch(e){}return String(s).replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,8)||'玩家'};
-/* S：{uid,e,rt,p:{代號:true},adm,ok}；ok＝至少跟資料庫確認過一次 */
+/* S：{uid,e,rt,p:{代號:true},own,adm,ok}；ok＝至少跟資料庫確認過一次。
+   own＝最高管理者（資料庫 gate/own，只能在 Firebase 主控台改，後台移除不了）；adm＝主管理者（gate/adm，只有 own 能新增取消），own 也算 adm */
 let S=null,tok='',exp=0,tokP=null,off=0,seen=false,last='',err='';const fns=new Set();
 try{const s=JSON.parse(localStorage.getItem(SK));if(s&&s.uid&&s.rt)S=s}catch(e){}
 const store=()=>{try{S?localStorage.setItem(SK,JSON.stringify(S)):localStorage.removeItem(SK)}catch(e){}};
 const has=k=>!!(S&&S.ok&&(S.adm||S.p&&S.p[k]===true));
 const state=(k='party')=>!S?'out':!S.ok?'wait':has(k)?'yes':'no';
-const sig=()=>S?[S.uid,S.ok,S.adm,...Object.keys(S.p||{}).sort()].join():'';
+const sig=()=>S?[S.uid,S.ok,S.own,S.adm,...Object.keys(S.p||{}).sort()].join():'';
 const emit=()=>{const s=sig();if(s===last)return;last=s;fns.forEach(f=>{try{f(state())}catch(e){console.error(e)}});draw()};last=sig();
 const wipe=()=>{S=null;tok='';exp=0;seen=false;store();emit()};
 
@@ -39,7 +40,7 @@ async function back(){const h=new URLSearchParams(location.hash.slice(1)),st=h.g
     const pl=JSON.parse(atob(it.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));if(st!==q[0]||pl.nonce!==q[1])throw new Error('登入逾時，請再按一次登入');
     err='登入中…';draw();
     const j=await post('https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp',{postBody:new URLSearchParams({id_token:it,providerId:'google.com'}).toString(),requestUri:location.origin,returnSecureToken:true});
-    S={uid:j.localId,e:String(j.email).toLowerCase(),rt:j.refreshToken,p:{},adm:false,ok:false};tok=j.idToken;exp=Date.now()+(+j.expiresIn-120)*1000;seen=false;store();err='';emit();draw();await check()}
+    S={uid:j.localId,e:String(j.email).toLowerCase(),rt:j.refreshToken,p:{},own:false,adm:false,ok:false};tok=j.idToken;exp=Date.now()+(+j.expiresIn-120)*1000;seen=false;store();err='';emit();draw();await check()}
   catch(e){err='登入沒有成功：'+e.message;draw()}}
 function token(){if(tok&&Date.now()<exp)return Promise.resolve(tok);if(!S)return Promise.reject(new Error('還沒登入'));if(tokP)return tokP;const me=S;
   return tokP=post('https://securetoken.googleapis.com/v1/token',{grant_type:'refresh_token',refresh_token:S.rt}).then(j=>{if(S!==me)throw new Error('帳號已切換');tok=j.id_token;exp=Date.now()+(+j.expires_in-120)*1000;S.rt=j.refresh_token;store();return tok})
@@ -53,10 +54,10 @@ const NOW={'.sv':'timestamp'},now=()=>Date.now()+off;
 /* ---------- 權限檢查：開機、切回畫面、每 30 秒 ---------- */
 let chk=null;
 const check=()=>chk||(chk=(async()=>{if(!S||!FKEY)return;const me=S,k=encodeURIComponent(ekey(S.e));
-  try{const[p,a]=await Promise.all([api('perm/'+k),api('adm/'+k)]);if(S!==me)return;
-    S.p={};for(const x in p||{})if(p[x]===true)S.p[x]=true;S.adm=a===true;S.ok=true;store();emit();
+  try{const[p,a,o]=await Promise.all([api('perm/'+k),api('adm/'+k),api('own/'+k)]);if(S!==me)return;
+    S.p={};for(const x in p||{})if(p[x]===true)S.p[x]=true;S.own=o===true;S.adm=S.own||a===true;S.ok=true;store();emit();
     if(!seen){seen=true;const u=await api('users/'+S.uid,'PUT',{e:S.e,n:nick(),t:NOW});if(u&&typeof u.t==='number')off=u.t-Date.now()}}
-  catch(e){if(S===me&&e.denied){S.p={};S.adm=false;S.ok=true;store();emit()}}
+  catch(e){if(S===me&&e.denied){S.p={};S.own=S.adm=false;S.ok=true;store();emit()}}
 })().finally(()=>{chk=null}));
 setInterval(()=>{if(S&&!document.hidden)check()},30000);
 document.addEventListener('visibilitychange',()=>{if(S&&!document.hidden)check()});
@@ -112,22 +113,22 @@ function draw(){$('cfgacct').textContent=S?'帳號與權限':'帳號登入';if(!
   if(!S){B.innerHTML=`${e}<p>登入後，管理者就能幫你開通限定的遊戲。只會取得你的 Email，不會動到雲端硬碟或通訊錄。沒登入也能玩其他所有遊戲。</p><button class="go w" data-a="in">用 Google 帳號登入</button>`;return}
   const my=Object.keys(APPS).filter(has);
   B.innerHTML=`${e}<div class="bx"><small>目前登入</small><div class="em">${esc(S.e)}</div></div>`+
-    (S.adm?'<div class="bx">你是管理者，所有限定項目都能用。</div><button class="go w" data-a="adm">打開管理後台</button>':
+    (S.adm?`<div class="bx">你是${S.own?'最高管理者':'主管理者'}，所有限定項目都能用。</div>`+'<button class="go w" data-a="adm">打開管理後台</button>':
      !S.ok?'<p>正在確認權限…</p>':my.length?`<div class="bx"><small>已開通</small>${my.map(k=>`<b>${APPS[k][0]}</b><small>${APPS[k][1]}</small>`).join('')}</div>`:
      '<p>這個帳號還沒有開通的項目。把上面的 Email 傳給管理者，開通後大約半分鐘就會生效。</p><button class="go w" data-a="cp">複製我的 Email</button>')+
     '<button class="w" data-a="re">重新檢查權限</button><button class="w t" data-a="out">登出</button>'}
 
 /* ---------- 畫面：管理後台 ---------- */
 const KN={lyric:'歌詞題',line:'台詞題',song:'歌單',quiz:'問答題'};
-async function load(){try{const[u,p,m,...b]=await Promise.all([api('users'),api('perm'),api('memo'),...Object.keys(APPS).map(k=>api('bank/'+k))]);
+async function load(){try{const[u,p,m,ad,ow,...b]=await Promise.all([api('users'),api('perm'),api('memo'),api('adm'),api('own'),...Object.keys(APPS).map(k=>api('bank/'+k))]);
     const L={},g=k=>L[k]||(L[k]={k,us:[],p:{},m:''});
     for(const i in u||{}){const x=g(ekey(u[i].e));x.us.push(i);if(!x.t||u[i].t>x.t){x.t=u[i].t;x.n=u[i].n}}
-    for(const k in p||{})g(k).p=p[k];for(const k in m||{})g(k).m=m[k];
+    for(const k in p||{})g(k).p=p[k];for(const k in m||{})g(k).m=m[k];for(const k in ad||{})g(k).ad=true;for(const k in ow||{})g(k).ow=true;
     /* 題庫只留「誰、哪一種、什麼時候」，標題和內容不留在後台，免得管理者先看到答案 */
     const bk=[];Object.keys(APPS).forEach((a,i)=>{for(const id in b[i]||{}){const q=b[i][id];bk.push({a,id,nm:q.nm,by:q.by,kind:q.kind,t:q.t})}});
     D={l:Object.values(L).sort((a,b)=>(b.t||0)-(a.t||0)),bk:bk.sort((a,b)=>b.t-a.t)};err=''}
   catch(e){err='讀不到名單：'+e.message;if(e.denied)check()}draw()}
-const any=x=>Object.keys(APPS).some(k=>x.p[k]===true);
+const any=x=>x.ad||x.ow||Object.keys(APPS).some(k=>x.p[k]===true);
 function admin(){H.textContent='管理後台';const keep={};B.querySelectorAll('input').forEach(i=>keep[i.id]=i.value);const y=B.scrollTop,e=err?`<p class="er">${esc(err)}</p>`:'';
   if(!D){B.innerHTML=e+(err?'<button class="w" data-a="ld">再試一次</button>':'<p>讀取名單中…</p>');return}
   const me=ekey(S.e),l=D.l.filter(x=>x.k!==me),y1=l.filter(any),n1=l.filter(x=>!any(x)),v=flt==='yes'?y1:flt==='no'?n1:l,ks=Object.keys(APPS);
@@ -135,8 +136,9 @@ function admin(){H.textContent='管理後台';const keep={};B.querySelectorAll('
     <input id="pmE" type="email" inputmode="email" autocapitalize="off" autocomplete="off" placeholder="對方的 Google Email" aria-label="對方的 Google Email" style="margin-top:8px"><input id="pmM" maxlength="20" placeholder="備註（例如：大姊），可不填" aria-label="備註">
     ${ks.map(k=>`<button class="go w" style="margin-top:2px" data-a="add" data-g="${k}">開通${APPS[k][0]}</button>`).join('')}</div>
     <h3>帳號</h3><div class="pmfl">${[['all','全部',l],['yes','已開通',y1],['no','未開通',n1]].map(q=>`<button data-a="fl" data-g="${q[0]}" class="${flt===q[0]?'on':''}">${q[1]} ${q[2].length}</button>`).join('')}</div>`+
-    (v.map(x=>`<div class="bx"><div class="hd"><div><b>${esc(x.m||x.n||'還沒登入過')}</b><small>${esc(email(x.k))}</small><small>${x.t?(x.m?'暱稱 '+esc(x.n)+'，':'')+when(x.t):'對方登入後就會生效'}</small></div><button class="t" data-a="mm" data-k="${esc(x.k)}">備註</button><button class="t" data-a="rm" data-k="${esc(x.k)}">刪除</button></div>
-      ${ks.map(k=>`<button class="sw" role="switch" aria-checked="${x.p[k]===true}" data-a="sw" data-k="${esc(x.k)}" data-g="${k}"><span>${APPS[k][0]}<small>${APPS[k][1]}</small></span><i></i></button>`).join('')}</div>`).join('')||'<p>這裡還沒有帳號。親友登入過就會出現，也可以先用 Email 開通。</p>')+
+    (v.map(x=>`<div class="bx"><div class="hd"><div><b>${esc(x.m||x.n||'還沒登入過')}</b><small>${esc(email(x.k))}</small><small>${x.t?(x.m?'暱稱 '+esc(x.n)+'，':'')+when(x.t):'對方登入後就會生效'}</small></div><button class="t" data-a="mm" data-k="${esc(x.k)}">備註</button>${x.ow||x.ad&&!S.own?'':`<button class="t" data-a="rm" data-k="${esc(x.k)}">刪除</button>`}</div>
+      ${x.ow||x.ad?`<p style="margin:8px 0 0">${x.ow?'最高管理者':'主管理者'}，全部項目都能用。</p>`:''}${S.own&&!x.ow?`<button class="sw" role="switch" aria-checked="${!!x.ad}" data-a="ad" data-k="${esc(x.k)}"><span>主管理者<small>可以進後台、幫親友開關權限</small></span><i></i></button>`:''}
+      ${x.ow||x.ad?'':ks.map(k=>`<button class="sw" role="switch" aria-checked="${x.p[k]===true}" data-a="sw" data-k="${esc(x.k)}" data-g="${k}"><span>${APPS[k][0]}<small>${APPS[k][1]}</small></span><i></i></button>`).join('')}</div>`).join('')||'<p>這裡還沒有帳號。親友登入過就會出現，也可以先用 Email 開通。</p>')+
     `<h3>親友加的題目</h3><p>為了不讓你先看到答案，這裡只顯示誰加的、哪一種。</p>${D.bk.length?`<div class="bx">${D.bk.map((q,i)=>`<div class="rw"><div>${esc(q.nm)}<small>${esc(KN[q.kind]||'其他')}，${new Date(q.t).toLocaleDateString('zh-TW')}</small></div><button class="t" data-a="bd" data-i="${i}">刪除</button></div>`).join('')}</div>`:'<p>還沒有人加題目。</p>'}<button class="w" data-a="ld">重新整理</button><button class="w t" data-a="me">回帳號頁</button>`;
   B.querySelectorAll('input').forEach(i=>{if(keep[i.id])i.value=keep[i.id]});B.scrollTop=y}
 const P=k=>encodeURIComponent(k);
@@ -150,9 +152,11 @@ const ACT={x:close,in:goGoogle,me:()=>{page='me';err='';draw()},adm:()=>{page='a
   add:async b=>{const e=$('pmE').value.trim().toLowerCase(),m=$('pmM').value.trim();if(!/^[^\s@#$[\]\/,]+@[^\s@#$[\]\/,]+\.[a-z]{2,}$/.test(e)){err='Email 格式不對，請再看一次。';draw();B.scrollTop=0;return}
     const k=ekey(e);await setP({k,us:[],p:{}},b.dataset.g,true);if(m)await api('memo/'+P(k),'PUT',m);$('pmE').value=$('pmM').value='';say('已開通 '+e);await load()},
   sw:async b=>{const x=D.l.find(q=>q.k===b.dataset.k),on=x.p[b.dataset.g]!==true;await setP(x,b.dataset.g,on);say(on?'已開通':'已關掉');draw()},
+  ad:async b=>{const x=D.l.find(q=>q.k===b.dataset.k),on=!x.ad;if(on&&!confirm(`要把 ${email(x.k)} 設成主管理者嗎？\n\n這個帳號可以進後台、看到所有人的 Email，也能開關親友的權限。只有你能取消。`))return;
+    await api('adm/'+P(x.k),on?'PUT':'DELETE',on?true:undefined);x.ad=on;say(on?'已設成主管理者':'已取消主管理者');draw()},
   mm:async b=>{const x=D.l.find(q=>q.k===b.dataset.k),t=prompt('幫這個帳號取個備註，例如「大姊」。清空就是拿掉。',x.m);if(t===null)return;const m=t.trim().slice(0,20);await api('memo/'+P(x.k),m?'PUT':'DELETE',m||undefined);x.m=m;draw()},
   rm:async b=>{const x=D.l.find(q=>q.k===b.dataset.k);if(!confirm(`要刪除 ${email(x.k)} 嗎？\n\n權限會全部收回，名單也會拿掉。對方再登入會重新出現在「未開通」。`))return;
-    for(const g in x.p)await setP(x,g,false);await api('memo/'+P(x.k),'DELETE');await Promise.all(x.us.map(u=>api('users/'+u,'DELETE')));await load()},
+    if(x.ad)await api('adm/'+P(x.k),'DELETE');for(const g in x.p)await setP(x,g,false);await api('memo/'+P(x.k),'DELETE');await Promise.all(x.us.map(u=>api('users/'+u,'DELETE')));await load()},
   bd:async b=>{const q=D.bk[+b.dataset.i];if(!confirm(`要刪掉 ${q.nm} 加的這份${KN[q.kind]||'題目'}嗎？刪了救不回來。`))return;await app(q.a).bank.del(q.id);await load()}};
 O.addEventListener('click',async e=>{if(e.target===O)return close();const b=e.target.closest('button[data-a]');if(!b||busy)return;busy=true;b.disabled=true;
   try{await ACT[b.dataset.a](b)}catch(x){err='沒有完成：'+x.message;draw();B.scrollTop=0}finally{busy=false;b.disabled=false}});

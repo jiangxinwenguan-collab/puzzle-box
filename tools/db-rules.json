@@ -68,33 +68,42 @@
    ".read": true
   },
   "gate": {
-   "adm": {
+   "own": {
+    ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (root.child('gate/own').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true || root.child('gate/adm').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true)",
     "$ek": {
      ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && $ek === auth.token.email.toLowerCase().replace('.', ',')"
     }
    },
-   "perm": {
-    ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && root.child('gate/adm').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true",
+   "adm": {
+    ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (root.child('gate/own').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true || root.child('gate/adm').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true)",
     "$ek": {
      ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && $ek === auth.token.email.toLowerCase().replace('.', ',')",
-     ".write": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && root.child('gate/adm').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true",
+     ".write": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && root.child('gate/own').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true",
+     ".validate": "newData.val() === true"
+    }
+   },
+   "perm": {
+    ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (root.child('gate/own').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true || root.child('gate/adm').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true)",
+    "$ek": {
+     ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && $ek === auth.token.email.toLowerCase().replace('.', ',')",
+     ".write": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (root.child('gate/own').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true || root.child('gate/adm').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true)",
      "$app": {
       ".validate": "$app.matches(/^[a-z0-9]{2,16}$/) && newData.val() === true"
      }
     }
    },
    "memo": {
-    ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && root.child('gate/adm').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true",
+    ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (root.child('gate/own').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true || root.child('gate/adm').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true)",
     "$ek": {
-     ".write": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && root.child('gate/adm').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true",
+     ".write": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (root.child('gate/own').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true || root.child('gate/adm').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true)",
      ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
     }
    },
    "users": {
-    ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && root.child('gate/adm').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true",
+    ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (root.child('gate/own').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true || root.child('gate/adm').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true)",
     "$uid": {
      ".read": "auth != null && auth.uid === $uid",
-     ".write": "(auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.uid === $uid) || (auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && root.child('gate/adm').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && !newData.exists())",
+     ".write": "(auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && auth.uid === $uid) || (auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (root.child('gate/own').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true || root.child('gate/adm').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true) && !newData.exists())",
      ".validate": "newData.hasChildren(['e','n','t'])",
      "e": {
       ".validate": "newData.val() === auth.token.email.toLowerCase()"
@@ -112,9 +121,9 @@
    },
    "rooms": {
     "$app": {
-     ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (root.child('gate/adm').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true || root.child('gate/perm').child(auth.token.email.toLowerCase().replace('.', ',')).child($app).val() === true)",
+     ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && ((root.child('gate/own').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true || root.child('gate/adm').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true) || root.child('gate/perm').child(auth.token.email.toLowerCase().replace('.', ',')).child($app).val() === true)",
      "$uid": {
-      ".write": "(auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (root.child('gate/adm').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true || root.child('gate/perm').child(auth.token.email.toLowerCase().replace('.', ',')).child($app).val() === true) && auth.uid === $uid) || (auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && root.child('gate/adm').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true && !newData.exists())",
+      ".write": "(auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && ((root.child('gate/own').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true || root.child('gate/adm').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true) || root.child('gate/perm').child(auth.token.email.toLowerCase().replace('.', ',')).child($app).val() === true) && auth.uid === $uid) || (auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (root.child('gate/own').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true || root.child('gate/adm').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true) && !newData.exists())",
       ".validate": "$app.matches(/^[a-z0-9]{2,16}$/) && newData.hasChildren(['id','code','nm','gid','n','t'])",
       "id": {
        ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{16,40}$/)"
@@ -142,9 +151,9 @@
    },
    "bank": {
     "$app": {
-     ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (root.child('gate/adm').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true || root.child('gate/perm').child(auth.token.email.toLowerCase().replace('.', ',')).child($app).val() === true)",
+     ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && ((root.child('gate/own').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true || root.child('gate/adm').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true) || root.child('gate/perm').child(auth.token.email.toLowerCase().replace('.', ',')).child($app).val() === true)",
      "$id": {
-      ".write": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (root.child('gate/adm').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true || root.child('gate/perm').child(auth.token.email.toLowerCase().replace('.', ',')).child($app).val() === true) && (newData.exists() ? newData.child('by').val() === auth.uid && (!data.exists() || data.child('by').val() === auth.uid) : (data.child('by').val() === auth.uid || root.child('gate/adm').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true))",
+      ".write": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && ((root.child('gate/own').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true || root.child('gate/adm').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true) || root.child('gate/perm').child(auth.token.email.toLowerCase().replace('.', ',')).child($app).val() === true) && (newData.exists() ? newData.child('by').val() === auth.uid && (!data.exists() || data.child('by').val() === auth.uid) : (data.child('by').val() === auth.uid || (root.child('gate/own').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true || root.child('gate/adm').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true)))",
       ".validate": "$app.matches(/^[a-z0-9]{2,16}$/) && $id.matches(/^[a-z0-9]{12}$/) && newData.hasChildren(['kind','title','text','by','nm','t'])",
       "kind": {
        ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{1,12}$/)"
