@@ -1,8 +1,8 @@
 /* 14 卡片輸送帶 */
 const conveyor={id:'conveyor',cat:'act',name:'卡片輸送帶',color:'#ffd166',desc:'點每一疊最上面的卡片送出。顏色和目前的箱子一樣就裝箱，不一樣會先放到暫存區；暫存區滿了就塞住輸了。沒有時間限制，慢慢想。後面會出現冰凍卡（再送出幾張才會融化）、問號神秘卡（送出才知道顏色）、上鎖的卡堆（送出帶鑰匙的卡才打開）。裝完所有箱子就過關。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><rect x="24" y="12" width="28" height="18" rx="3" fill="#f8961e"/><rect x="14" y="36" width="48" height="6" rx="3" fill="#3e5575"/><g><rect x="14" y="48" width="12" height="16" rx="2" fill="#4cc9f0"/><rect x="32" y="48" width="12" height="16" rx="2" fill="#ff6f61"/><rect x="50" y="48" width="12" height="16" rx="2" fill="#4cc9f0"/></g>',
-  start(n,el,ui){const XA={};const nE=AE(n);
-    const r=rng(n*719+3),K=Math.min(3+Math.floor(n/8),8),NB=Math.min(5+Math.floor(n/3),24+lvI(n,0,12)),COLS=n<10?4:5;let DK=n<20?6:5,chain=0;
+  start(n0,el,ui){const n=hardN(n0,1.6);const XA={};const nE=AE(n);
+    const r=rng(n0*719+3),K=Math.min(3+Math.floor(n/8),8),NB=Math.min(5+Math.floor(n/3),24+lvI(n,0,12)),COLS=n<10?4:5;let DK=n<20?6:5,chain=0;
     const boxes=[];for(let i=0;i<NB;i++)boxes.push(Math.floor(r()*K));
     const order=[],rem=boxes.map(()=>3);let dock=0;const sim=[];
     for(let b=0;b<NB;b++){
@@ -16,10 +16,10 @@ const conveyor={id:'conveyor',cat:'act',name:'卡片輸送帶',color:'#ffd166',d
     /* v21 企劃①：連鎖閃電郵箱（第 2 章起）：連續 3 張直送，下一個箱子只要 2 張 */
     let need=3,short=0;
     // v18：第3章起神秘萬用星卡（金色卡片一定能直接裝進目前的箱子）
-    const WILD=new Set();if(n>=20){const rw=rng(n*7+1);cols.forEach((col,i)=>col.forEach((_,j)=>{if(j>0&&rw()<.07)WILD.add(i+','+j)}))}
+    const WILD=new Set();if(n0>=20){const rw=rng(n0*7+1);cols.forEach((col,i)=>col.forEach((_,j)=>{if(j>0&&rw()<.07)WILD.add(i+','+j)}))}
     const isW=(i,j)=>WILD.has(i+','+(j+(cols[i].shifted|0)));
     /* 對照原作 Card Factory!：冰凍卡、神秘卡、鎖與鑰匙 */
-    const ICE=new Map(),MYS=new Set(),KEY=new Set();let LOCK=-1;{const rm=rng(n*13+5);cols.forEach((col,i)=>col.forEach((_,j)=>{if(j>0&&n>=4&&rm()<.08)ICE.set(i+','+j,2+Math.floor(rm()*2));else if(j>0&&n>=7&&rm()<.1)MYS.add(i+','+j)}));
+    const ICE=new Map(),MYS=new Set(),KEY=new Set();let LOCK=-1;{const rm=rng(n0*13+5);cols.forEach((col,i)=>col.forEach((_,j)=>{if(j>0&&n>=4&&rm()<.08)ICE.set(i+','+j,2+Math.floor(rm()*2));else if(j>0&&n>=7&&rm()<.1)MYS.add(i+','+j)}));
       if(n>=11&&COLS>=4){LOCK=Math.floor(rm()*COLS);const others=[...Array(COLS).keys()].filter(i=>i!==LOCK&&cols[i].length>2);if(others.length){const k=pick(rm,others);KEY.add(k+','+(1+Math.floor(rm()*2)))}else LOCK=-1}}
     const ab=(i,j=0)=>i+','+(j+(cols[i].shifted|0));
     const tapOK=i=>cols[i].length&&i!==LOCK&&!(ICE.get(ab(i))>0);
@@ -33,7 +33,7 @@ const conveyor={id:'conveyor',cat:'act',name:'卡片輸送帶',color:'#ffd166',d
         ICE.forEach((v,kk)=>{if(v>0)ICE.set(kk,v-1)});
         const wild=isW(i,0);let c=cols[i].shift();cols[i].shifted=(cols[i].shifted|0)+1;moves++;
         if(wild&&cur<NB&&c!==boxes[cur]){const want=boxes[cur],k=cols.findIndex(col=>col.includes(want));if(k>=0){const j=cols[k].indexOf(want);cols[k][j]=c;c=want;PX.txt(200,250,'萬用星卡！','#ffd166',22)}}
-        if(c===boxes[cur]){fill++;PX.burst(130+fill*46,105,CC(c),8,120,3);beep(620,0.05);if(++chain%5===0){PX.txt(200,250,`直送 ×${chain}！`,'#ffd166',22);beep(1175,0.1,'sine',0.05)}if(n>=10&&chain%3===0&&!short){short=1;PX.txt(200,280,'閃電郵箱：下一箱只要 2 張','#7dd8ff',18)}}else{dk.push(c);chain=0;beep(380,0.05)}
+        if(c===boxes[cur]){fill++;PX.burst(130+fill*46,105,CC(c),8,120,3);beep(620,0.05);if(++chain%5===0){PX.txt(200,250,`直送 ×${chain}！`,'#ffd166',22);beep(1175,0.1,'sine',0.05)}if(n0>=10&&chain%3===0&&!short){short=1;PX.txt(200,280,'閃電郵箱：下一箱只要 2 張','#7dd8ff',18)}}else{dk.push(c);chain=0;beep(380,0.05)}
         while(fill>=need){cur++;fill=0;need=short?2:3;short=0;beep(880,0.1,'sine',0.06);if(cur>=NB)break;for(let k=0;k<dk.length&&fill<need;)if(dk[k]===boxes[cur]){dk.splice(k,1);fill++}else k++}
         if(cur<NB&&!cols.some((_,q)=>tapOK(q))&&cols.some(q=>q.length)){ICE.clear();LOCK=-1;PX.txt(200,300,'卡住了，自動解凍解鎖','#bfefff',16)}
         if(cur>=NB)A.end(ui,true,lvStars(DK-dk.length,DK-1,2),`裝完 ${NB} 箱`);else if(dk.length>DK)A.end(ui,false,0,`裝了 ${cur} / ${NB} 箱`,'暫存區塞滿了');
@@ -149,9 +149,9 @@ function sdSolve(a,N,bx,limit,r){
     return false})();
   return{cnt,sol};
 }
-function sdGen(n){
+function sdGen(n0){const n=hardN(n0);
   const [N,bw,bh]=n<10?[4,2,2]:n<25?[6,3,2]:[9,3,3];
-  const r=rng(n*6007+31),bx=[...Array(N*N)].map((_,i)=>Math.floor(((i/N)|0)/bh)*(N/bw)+Math.floor(i%N/bw));
+  const r=rng(n0*6007+31),bx=[...Array(N*N)].map((_,i)=>Math.floor(((i/N)|0)/bh)*(N/bw)+Math.floor(i%N/bw));
   const sol=sdSolve(Array(N*N).fill(0),N,bx,1,r).sol;
   const givens=N===4?Math.max(5,9-Math.floor(n/2)):N===6?Math.max(13,21-Math.floor((n-10)/2)):Math.max(n<60?25:lvI(n,24,20),38-Math.floor((n-25)/2.6));
   const g=sol.slice();let left=N*N;
@@ -164,18 +164,18 @@ function sdGen(n){
 }
 const sudoku={id:'sudoku',name:'數獨',color:'#ffd166',desc:'點一格再按下方數字填入。每一橫列、每一直行、每個粗框區塊裡，數字都不能重複。填錯的數字會變紅色。按「✎」切換筆記模式，可以在格子裡寫小小的候選數字；填對一格時，同排、同列、同宮的筆記會自動擦掉。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><path d="M28 8V68M48 8V68M8 28H68M8 48H68" stroke="#2c4570" stroke-width="3"/><g font-size="15" font-weight="800" text-anchor="middle" font-family="system-ui"><text x="18" y="24" fill="#eaf4ff">3</text><text x="58" y="44" fill="#eaf4ff">1</text><text x="38" y="64" fill="#ffd166">2</text><text x="38" y="24" fill="#ffd166">4</text></g>',
-  start(n,el,ui){
-    const S=sdGen(n),{N,bw,bh,bx,sol}=S,g=S.g.slice(),giv=S.g.map(v=>v>0),Z=100,T=N*Z;
+  start(n0,el,ui){const n=hardN(n0);
+    const S=sdGen(n0),{N,bw,bh,bx,sol}=S,g=S.g.slice(),giv=S.g.map(v=>v>0),Z=100,T=N*Z;
     let sel=giv.indexOf(false),moves=0,miss=0,hints=0,won=false,hist=[];
     /* 對照原作經典數獨 App：筆記（候選數字）模式＋自動清除筆記 */let noteM=false;const NT=[...Array(N*N)].map(()=>new Set());
     let cells='',lines='';
     for(let i=0;i<N*N;i++){const x=i%N*Z,y=Math.floor(i/N)*Z;cells+=`<rect id="r${i}" x="${x}" y="${y}" width="${Z}" height="${Z}"/><text id="t${i}" x="${x+50}" y="${y+53}" text-anchor="middle" dominant-baseline="middle" font-size="${N===9?60:64}" font-weight="700"></text><g id="n${i}" font-size="26" font-weight="700" fill="#2f6fd0" text-anchor="middle" dominant-baseline="middle" pointer-events="none"></g>`}
     for(let k=0;k<=N;k++){lines+=`<line x1="${k*Z}" y1="0" x2="${k*Z}" y2="${T}" stroke="${k%bw?'#2c4570':'#8fa6c4'}" stroke-width="${k%bw?2:6}"/><line x1="0" y1="${k*Z}" x2="${T}" y2="${k*Z}" stroke="${k%bh?'#2c4570':'#8fa6c4'}" stroke-width="${k%bh?2:6}"/>`}
     // v18：第2章起鍊金珍珠（兩格之間的白珍珠＝兩數差 1），第4章起殺手求和框（虛線框裡的數字加起來等於角落的數）
-    let extra='';const rx=rng(n*131+17),PL3=[],CG3=[];
-    if(n>=10){const pr=[];for(let i=0;i<N*N;i++){if(i%N<N-1&&Math.abs(sol[i]-sol[i+1])===1)pr.push([i,i+1]);if(i+N<N*N&&Math.abs(sol[i]-sol[i+N])===1)pr.push([i,i+N])}
+    let extra='';const rx=rng(n0*131+17),PL3=[],CG3=[];
+    if(n0>=10){const pr=[];for(let i=0;i<N*N;i++){if(i%N<N-1&&Math.abs(sol[i]-sol[i+1])===1)pr.push([i,i+1]);if(i+N<N*N&&Math.abs(sol[i]-sol[i+N])===1)pr.push([i,i+N])}
       shuffle(rx,pr.filter(([a,b])=>!giv[a]||!giv[b])).slice(0,Math.min(pr.length,Math.round(N*1.2))).forEach(([a,b])=>{PL3.push([a,b]);const h=b===a+1,cx=(a%N+(h?1:.5))*Z,cy=(Math.floor(a/N)+(h?.5:1))*Z;extra+=`<circle class="prl" cx="${cx}" cy="${cy}" r="11"/>`})}
-    if(n>=30){const used=new Set(),cg=[];for(const i of shuffle(rx,[...Array(N*N).keys()])){if(cg.length>=Math.min(6,3+Math.floor((n-30)/10)))break;if(used.has(i)||giv[i])continue;
+    if(n0>=30){const used=new Set(),cg=[];for(const i of shuffle(rx,[...Array(N*N).keys()])){if(cg.length>=Math.min(6,3+Math.floor((n-30)/10)))break;if(used.has(i)||giv[i])continue;
         const nb=[i+1,i+N].filter(j=>j<N*N&&(j!==i+1||i%N<N-1)&&!used.has(j)&&!giv[j]);if(!nb.length)continue;const c=[i,pick(rx,nb)];
         const nb2=[c[1]+1,c[1]+N].filter(j=>j<N*N&&(j!==c[1]+1||c[1]%N<N-1)&&!used.has(j)&&!giv[j]&&!c.includes(j));if(nb2.length&&rx()<.5)c.push(pick(rx,nb2));c.forEach(j=>used.add(j));cg.push(c)}
       cg.forEach(c=>{const m=Math.min(...c);c.forEach(j=>{const x=j%N*Z,y=Math.floor(j/N)*Z;extra+=`<rect class="cage" x="${x+7}" y="${y+7}" width="${Z-14}" height="${Z-14}" rx="8"/>`});
@@ -210,17 +210,17 @@ const sudoku={id:'sudoku',name:'數獨',color:'#ffd166',desc:'點一格再按下
       hint(){if(won)return;let i=sel>=0&&!giv[sel]&&g[sel]!==sol[sel]?sel:g.findIndex((v,k)=>v!==sol[k]);if(i<0)return;g[i]=sol[i];giv[i]=true;sel=i;hints++;beep(660,0.12);draw();check()},
       gift(){if(won)return'';
       /* v21 企劃③：透視鏡（第 2 章起）：一次揭開還沒填完的一整個宮格 */
-      if(n>=10){const bs=[...new Set(bx)].filter(b=>[...Array(N*N).keys()].some(i=>bx[i]===b&&g[i]!==sol[i]));if(bs.length){const b=pick(Math.random,bs),e=[...Array(N*N).keys()].filter(i=>bx[i]===b&&g[i]!==sol[i]);e.forEach(i=>{g[i]=sol[i];JOY.sparkEl(q('#r'+i),'#ffd166')});draw();check();return`透視鏡：揭開一整個宮格（${e.length} 格）`}}
+      if(n0>=10){const bs=[...new Set(bx)].filter(b=>[...Array(N*N).keys()].some(i=>bx[i]===b&&g[i]!==sol[i]));if(bs.length){const b=pick(Math.random,bs),e=[...Array(N*N).keys()].filter(i=>bx[i]===b&&g[i]!==sol[i]);e.forEach(i=>{g[i]=sol[i];JOY.sparkEl(q('#r'+i),'#ffd166')});draw();check();return`透視鏡：揭開一整個宮格（${e.length} 格）`}}
       const e=reveal(3);check();return e.length?`幫你填好 ${e.length} 格`:''},destroy(){X3&&X3.destroy()}};
   }};
 
 /* ========== 遊戲：接水管 ========== */
 const rot4=(m,k)=>{k=((k%4)+4)%4;for(;k>0;k--)m=((m<<1)|(m>>3))&15;return m};
-function ppGen(n){
+function ppGen(n0){const n=hardN(n0);
   const [W,H]=n<6?[4,5]:n<18?[5,6]:n<32?[5,7]:n<46?[6,8]:n<130?[7,9]:n<220?[8,10]:[9,11],N=W*H;
   const step=(i,d)=>{const x=i%W,y=(i/W)|0;if(d===0)return y?i-W:-1;if(d===1)return x<W-1?i+1:-1;if(d===2)return y<H-1?i+W:-1;return x?i-1:-1};
   for(let a=0;;a++){
-    const r=rng(n*1777+a*31+3),m=new Array(N).fill(0),src=Math.floor(H/2)*W+Math.floor(W/2),inT=new Set([src]),fr=[];
+    const r=rng(n0*1777+a*31+3),m=new Array(N).fill(0),src=Math.floor(H/2)*W+Math.floor(W/2),inT=new Set([src]),fr=[];
     const add=i=>{for(let d=0;d<4;d++){const j=step(i,d);if(j>=0&&!inT.has(j))fr.push([i,d,j])}};
     add(src);
     while(inT.size<N){const k=Math.floor(r()*fr.length),[i,d,j]=fr[k];fr.splice(k,1);if(inT.has(j))continue;
@@ -234,22 +234,22 @@ function ppGen(n){
 }
 const pipes={id:'pipe',name:'接水管',color:'#4cc9f0',desc:'點水管讓它轉 90 度。把所有水管接成一整片，讓水從中間的水龍頭流到每一格，而且沒有任何開口漏水。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><path d="M8 38H38V8M38 38V68M38 38H68" stroke="#4cc9f0" stroke-width="10" fill="none"/><circle cx="38" cy="38" r="10" fill="#ffd166"/>',
-  start(n,el,ui){
-    const P=ppGen(n),{W,H,src,step}=P,N=W*H,rot=P.rot.slice(),fix=new Array(N).fill(false),m=P.m.slice();
+  start(n0,el,ui){const n=hardN(n0);
+    const P=ppGen(n0),{W,H,src,step}=P,N=W*H,rot=P.rot.slice(),fix=new Array(N).fill(false),m=P.m.slice();
     // v18：第2章起水車渦輪（水流到渦輪會自動修好旁邊的管子），第4章起雙源匯流（太陽泉、月光泉各自成一片，不能混流）
-    const rv=rng(n*577+3);let moon=-1;
-    if(n>=30){const par=new Array(N).fill(-1),dep=new Array(N).fill(0),ord=[src],sz=new Array(N).fill(1);const seen=new Set([src]);
+    const rv=rng(n0*577+3);let moon=-1;
+    if(n0>=30){const par=new Array(N).fill(-1),dep=new Array(N).fill(0),ord=[src],sz=new Array(N).fill(1);const seen=new Set([src]);
       for(let q=0;q<ord.length;q++){const i=ord[q];for(let d=0;d<4;d++)if(m[i]>>d&1){const j=step(i,d);if(j>=0&&!seen.has(j)){seen.add(j);par[j]=i;dep[j]=dep[i]+1;ord.push(j)}}}
       for(let q=ord.length-1;q>0;q--)sz[par[ord[q]]]+=sz[ord[q]];
       const c=ord.filter(j=>j!==src&&dep[j]>=2&&sz[j]>=N*.3&&sz[j]<=N*.65&&pc(m[par[j]])>=2&&pc(m[j])>=2);
       if(c.length){moon=pick(rv,c);const i=par[moon];for(let d=0;d<4;d++)if(step(i,d)===moon){m[i]&=~(1<<d);m[moon]&=~(1<<((d+2)%4))}}}
-    const TURB=new Set();if(n>=10){const c=shuffle(rv,[...Array(N).keys()].filter(i=>i!==src&&i!==moon));c.slice(0,n<30?2:3).forEach(i=>TURB.add(i))}
+    const TURB=new Set();if(n0>=10){const c=shuffle(rv,[...Array(N).keys()].filter(i=>i!==src&&i!==moon));c.slice(0,n<30?2:3).forEach(i=>TURB.add(i))}
     const turbDone=new Set();
     let moves=0,hints=0,won=false,hist=[];
     let t='';
     for(let i=0;i<N;i++){const cx=i%W*100+50,cy=Math.floor(i/W)*100+50;
       t+=`<rect class="tile" x="${cx-46}" y="${cy-46}" width="92" height="92" rx="14"/><g class="pp" id="p${i}" style="transform:translate(${cx}px,${cy}px) rotate(${rot[i]*90}deg)">${[0,1,2,3].filter(d=>m[i]>>d&1).map(d=>`<rect class="pq" x="-14" y="-52" width="28" height="66" rx="6" transform="rotate(${d*90})"/>`).join('')}<circle class="pq" r="${pc(m[i])===1?20:16}"/></g>${i===src?`<circle cx="${cx}" cy="${cy}" r="17" fill="#ffd166" stroke="#fff" stroke-width="4"/>`:i===moon?`<circle cx="${cx}" cy="${cy}" r="17" fill="#c4b5fd" stroke="#fff" stroke-width="4"/><path d="M${cx+3} ${cy-9}a9 9 0 100 18 7 7 0 010-18z" fill="#4c1d95"/>`:''}${TURB.has(i)?`<g class="turb" id="tb${i}" transform="translate(${cx+28} ${cy-28})"><circle r="15" fill="#3a2a10" stroke="#ffd98a" stroke-width="3"/><path d="M0-11V11M-11 0H11M-8-8L8 8M8-8L-8 8" stroke="#ffd98a" stroke-width="3" stroke-linecap="round"/></g>`:''}`}
-    const FISH=(src+1+Math.floor(rng(n*29+5)()*(N-1)))%N;let fishOk=false,best=1;
+    const FISH=(src+1+Math.floor(rng(n0*29+5)()*(N-1)))%N;let fishOk=false,best=1;
     t+=`<g class="fish" style="pointer-events:none;opacity:0;transition:opacity .4s,transform .5s cubic-bezier(.3,1.8,.5,1);transform:translate(${FISH%W*100+50}px,${Math.floor(FISH/W)*100+50}px) scale(.3)"><ellipse rx="22" ry="14" fill="#f8961e" stroke="#0a1322" stroke-width="3"/><path d="M18 0L34 -12V12Z" fill="#ff6f61" stroke="#0a1322" stroke-width="3" stroke-linejoin="round"/><circle cx="-10" cy="-3" r="4" fill="#0a1322"/><circle cx="-11" cy="-4.5" r="1.4" fill="#fff"/></g>`;
     el.innerHTML=`<svg class="board" viewBox="-6 -6 ${W*100+12} ${H*100+12}" preserveAspectRatio="xMidYMid meet">${t}</svg>`;
     const svg=el.firstChild,q=s=>svg.querySelector(s);let FL=null;const X3=TOYG.pipe(el,svg,()=>({W,H,m,rot,fix,src,moon,TURB,turbDone,FISH,fishOk,F:FL||(FL=flow())}));
@@ -300,11 +300,11 @@ function sbSolve(g,W,goals,boxes,p0,cap){
   }
   return null;
 }
-function sbGen(n){
+function sbGen(n0){const n=hardN(n0);
   const [W,H,nb]=n<5?[6,7,1]:n<16?[6,7,2]:n<30?[7,8,2]:n<46?[7,8,3]:n<120?[8,9,3]:n<210?[9,10,3]:[9,10,4];
   const want=n<60?Math.min(4+Math.floor(n*0.45),28):lvI(n,28,44),D0=[-W,1,W,-1];let best=null;
   for(let a=0;a<(nb>=4?30:70)||!best;a++){
-    const r=rng(n*3301+a*7919+5),N=W*H,g=new Array(N).fill(1);
+    const r=rng(n0*3301+a*7919+5),N=W*H,g=new Array(N).fill(1);
     for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)g[y*W+x]=0;
     const nw=Math.floor((W-2)*(H-2)*(0.14+r()*0.12));
     for(let k=0;k<nw;k++)g[(1+Math.floor(r()*(H-2)))*W+1+Math.floor(r()*(W-2))]=1;
@@ -326,8 +326,8 @@ function sbGen(n){
 }
 const sokoban={id:'box',name:'推箱子',color:'#f8961e',desc:'滑動或點旁邊的格子移動小人。只能用推的，不能拉箱子，把每個箱子都推到圓圈上。點遠一點的空地會自動走過去。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><rect x="36" y="30" width="24" height="24" rx="4" fill="#f8961e"/><path d="M40 34L56 50M56 34L40 50" stroke="#0004" stroke-width="3"/><circle cx="22" cy="42" r="10" fill="#4cc9f0"/><circle cx="48" cy="18" r="6" fill="none" stroke="#ffd166" stroke-width="3" stroke-dasharray="4 3"/>',
-  start(n,el,ui){
-    const L=sbGen(n),{W,H,g,goals}=L,N=W*H,Z=100,GS=new Set(goals),D=[-W,1,W,-1];
+  start(n0,el,ui){const n=hardN(n0);
+    const L=sbGen(n0),{W,H,g,goals}=L,N=W*H,Z=100,GS=new Set(goals),D=[-W,1,W,-1];
     let bs=L.boxes.slice(),p=L.p,moves=0,pushes=0,hints=0,won=false,hist=[];
     const nearFloor=i=>{const x=i%W,y=(i/W)|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<W&&Y<H&&!g[Y*W+X])return true}return false};
     let t='';
@@ -335,11 +335,11 @@ const sokoban={id:'box',name:'推箱子',color:'#f8961e',desc:'滑動或點旁�
       if(g[i]){if(nearFloor(i))t+=`<rect class="wall" x="${x+3}" y="${y+3}" width="94" height="94" rx="12"/>`}
       else{t+=`<rect class="tile" x="${x+3}" y="${y+3}" width="94" height="94" rx="12"/>`;if(GS.has(i))t+=`<circle cx="${x+50}" cy="${y+50}" r="22" fill="none" stroke="#ffd166" stroke-width="6" stroke-dasharray="9 7"/>`}}
     const reach0=[];{const seen=new Set([p]),qq=[p];while(qq.length){const c=qq.shift();for(const d of D){const a=c+d;if(g[a]||seen.has(a)||bs.includes(a))continue;seen.add(a);qq.push(a);if(!GS.has(a))reach0.push(a)}}}
-    const COIN=new Set(shuffle(rng(n*43+1),reach0).slice(0,n<3?2:3));let coinGot=0;
+    const COIN=new Set(shuffle(rng(n0*43+1),reach0).slice(0,n<3?2:3));let coinGot=0;
     COIN.forEach(i=>{t+=`<g class="coin" id="k${i}" style="transition:transform .35s,opacity .35s;transform-origin:${i%W*Z+50}px ${Math.floor(i/W)*Z+50}px"><circle cx="${i%W*Z+50}" cy="${Math.floor(i/W)*Z+50}" r="17" fill="#ffc93c" stroke="#a86b00" stroke-width="4"/><circle cx="${i%W*Z+50}" cy="${Math.floor(i/W)*Z+50}" r="8" fill="none" stroke="#a86b00" stroke-width="3"/></g>`});
     // v18：第2章起磁力手套（每關可以把箱子往回拉），第4章起傳送陣（站在一個傳送陣上點另一個就瞬移）
-    let pulls=n>=10?(n<30?1:2):0,pullOn=false;const PAD=[];
-    if(n>=30){const c=shuffle(rng(n*53+7),reach0.filter(i=>!COIN.has(i)&&i!==p));for(const i of c){if(PAD.length===2)break;if(!PAD.length||Math.abs(i%W-PAD[0]%W)+Math.abs(((i/W)|0)-((PAD[0]/W)|0))>=4)PAD.push(i)}if(PAD.length<2)PAD.length=0}
+    let pulls=n0>=10?(n<30?1:2):0,pullOn=false;const PAD=[];
+    if(n0>=30){const c=shuffle(rng(n0*53+7),reach0.filter(i=>!COIN.has(i)&&i!==p));for(const i of c){if(PAD.length===2)break;if(!PAD.length||Math.abs(i%W-PAD[0]%W)+Math.abs(((i/W)|0)-((PAD[0]/W)|0))>=4)PAD.push(i)}if(PAD.length<2)PAD.length=0}
     PAD.forEach(i=>{t+=`<g class="pad2"><circle cx="${i%W*Z+50}" cy="${Math.floor(i/W)*Z+50}" r="36"/><circle cx="${i%W*Z+50}" cy="${Math.floor(i/W)*Z+50}" r="22"/></g>`});
     t+=bs.map((_,k)=>`<g class="sbm sbx" id="b${k}"><rect x="10" y="10" width="80" height="80" rx="12"/><path d="M24 24L76 76M76 24L24 76" stroke="#0003" stroke-width="7"/></g>`).join('');
     t+=`<g class="sbm" id="pl"><circle cx="50" cy="50" r="34" fill="#4cc9f0" stroke="#fff" stroke-width="4"/><circle cx="39" cy="44" r="6" fill="#0a1322"/><circle cx="61" cy="44" r="6" fill="#0a1322"/></g>`;

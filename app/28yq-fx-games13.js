@@ -197,7 +197,7 @@ vec3 scn(vec2 p){p.y*=346.4/346.;float py=346.4;vec2 pp=vec2(p.x,p.y*400./py);fl
      else if(id<1.5){vec2 e=vec2(p.x-.27,abs(p.y)-.29);float r=length(e);m=M(vec3(1.),.08,0.,.2,.10);m.al=mix(m.al,A>.5?vec3(.80,.10,.06):vec3(.12,.30,.34),S(.004,-.004,r-.135));m.al=mix(m.al,vec3(.015,.01,.02),S(.004,-.004,length(e*vec2(1.,A>.5?2.2:1.))-.095));m.al=mix(m.al,vec3(1.),S(.004,-.004,length(e-vec2(-.045,-.05))-.040));m.em=.12;}
      else if(id<2.5)m=M(C*.22,.4,0.,.1,.03);else if(id<3.5)m=M(vec3(.05,.02,.03),.5,0.,0.,0.);else if(id<4.5)m=M(vec3(1.,.74,.22),.16,.9,0.,.10);else m=M(vec3(.92,.06,.12),.08,.1,.5,.16);`];
   const HS={},shead=(a,b,k)=>HS[a+b+k]||(HS[a+b+k]=SOLID.strip('t13hd',HD[0],HD[1],1,190,{light:'studio',ext:.96,k:.82,C:a,C2:b,id:'t13hd'+a+b+k,u:()=>({A:k})}));
-  function serp(c,o){const {S,F,PZ,cam,me,tal,rage,boostBtn,left,gold,C3,ar,rad,eatT,TS,t,WW,WH}=o,z=cam.z;SOLID.warm(5);
+  function serp(c,o){const {S,F,PZ,cam,me,tal,rage,boostBtn,sta,left,gold,C3,ar,rad,eatT,TS,t,WW,WH}=o,z=cam.z;SOLID.warm(5);
     c.fillStyle='#060914';c.fillRect(0,BGY,400,BGH);c.save();c.beginPath();c.rect(0,BGY,400,BGH);c.clip();c.translate(200-cam.x*z,330-cam.y*z);c.scale(z,z);
     const vx0=cam.x-215/z,vx1=cam.x+215/z,vy0=cam.y-(345-BGY)/z,vy1=cam.y+(BGH+BGY-315)/z,im=SOLID.scene('spf'+ar,346,SFL(ar)),vis=(x,y,r)=>x>vx0-r&&x<vx1+r&&y>vy0-r&&y<vy1+r;
     c.save();c.beginPath();c.rect(0,0,WW,WH);c.clip();if(im)for(let y=Math.floor(Math.max(0,vy0)/346)*346;y<Math.min(WH,vy1);y+=346)for(let x=Math.floor(Math.max(0,vx0)/400)*400;x<Math.min(WW,vx1);x+=400)c.drawImage(im,x,y,400.6,346.6);
@@ -221,7 +221,8 @@ vec3 scn(vec2 p){p.y*=346.4/346.;float py=346.4;vec2 pp=vec2(p.x,p.y*400./py);fl
     c.save();c.translate(0,Math.min(0,BGY));const rk=[...L].sort((a,b)=>b.len-a.len).slice(0,5);pane(c,8,8,186,16+rk.length*17);rk.forEach((s,i)=>txt(c,`${i+1}. ${s.nm} ${s.len}`,20,25+i*17,12.5,s.me?'#7affa0':i?'#e4ebfa':'#ffe27a','left'));
     pane(c,296,8,96,46);txt(c,`${Math.ceil(Math.max(0,left))} 秒`,344,23,17,left<15?'#ff9aa8':'#ffe0a8');txt(c,`✦ ${gold+Math.floor(me.len/6)}`,344,43,13,'#ffd447');
     txt(c,`${STAL[tal][0]}${me.shield?`・星盾 ${me.shield}`:''}${rage>0?'・狂暴中':''}${tal===1&&t<25?`・隱身 ${Math.ceil(25-t)}`:''}`,16,38+rk.length*17,12,'#d8ccff','left');c.restore();
-    if(boostBtn){plaque(c,132,596,136,32,rage>0?'#ff5a6e':'#3ac86a',rage>0?'#8a1428':'#0e6a30','#fff');txt(c,rage>0?'免費衝刺中':'衝刺中',200,613,14,'#fff')}
+    if(boostBtn){plaque(c,132,596,136,32,rage>0?'#ff5a6e':'#3ac86a',rage>0?'#8a1428':'#0e6a30','#fff');txt(c,rage>0?'免費衝刺中':sta>0?'衝刺中':'沒體力了',200,613,14,'#fff')}
+    if(sta<1)bar(c,132,630,136,8,cl(sta,0,1),sta>.3?'#b8ff8a':'#ff9a8a',sta>.3?'#1f9a34':'#d02a2a');
     if(TS.st&&serpCtl()!=='finger'){const s=TS.st,dx=s.x-s.sx,dy=s.y-s.sy,l=Math.hypot(dx,dy)||1,d=Math.min(32,l)/l;c.globalAlpha=.75;c.fillStyle='rgba(10,14,34,.5)';c.beginPath();c.arc(s.sx,s.sy,36,0,7);c.fill();c.strokeStyle='rgba(220,232,255,.7)';c.lineWidth=2;c.stroke();spr(TOY7.orb('#8ab0ff'),c,0,s.sx+dx*d,s.sy+dy*d,16);c.globalAlpha=1}
     if(t<4)txt(c,C3?'經典規則：頭別碰到任何蛇身！繞到別人前面讓牠撞你':'按住往想去的方向拖；綠色名字的蛇比你短，撞上去吞掉！',200,500,13,'#fff');else if(t<7)txt(c,'轉向時另一隻手指點畫面任何地方就衝刺！',200,500,13,'#fff3b0')}
 

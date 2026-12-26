@@ -9,8 +9,8 @@ function tgXf(Q,rot,flip){let p=Q.map(([x,y,q])=>TGQ(x,y,q));if(flip)p=p.map(([a
 const tgKey=(x,y,q)=>x+','+y+','+q;
 const tgNb=(x,y,q)=>q===0?[[x,y,1],[x,y,3],[x,y-1,2]]:q===1?[[x,y,0],[x,y,2],[x+1,y,3]]:q===2?[[x,y,1],[x,y,3],[x,y+1,0]]:[[x,y,0],[x,y,2],[x-1,y,1]];
 const tgPoly=(x,y,q,Z,ox=0,oy=0)=>{const c=[[x,y],[x+1,y],[x+1,y+1],[x,y+1]],a=c[q],b=c[(q+1)%4];return[[x+.5,y+.5],a,b].map(([u,v])=>`${(ox+u*Z).toFixed(1)},${(oy+v*Z).toFixed(1)}`).join(' ')};
-function tgGen(n){const K=n<5?3:n<15?4:n<35?5:n<70?6:7,G=8;
-  for(let at=0;;at++){const r=rng(n*4243+at*97+5);const ids=K===7?[0,1,2,3,4,5,6]:shuffle(r,[0,1,2,3,4,5,6]).slice(0,K);const occ=new Map(),out=[];let fail=false;
+function tgGen(n0){const n=hardN(n0);const K=n<5?3:n<15?4:n<35?5:n<70?6:7,G=8;
+  for(let at=0;;at++){const r=rng(n0*4243+at*97+5);const ids=K===7?[0,1,2,3,4,5,6]:shuffle(r,[0,1,2,3,4,5,6]).slice(0,K);const occ=new Map(),out=[];let fail=false;
     for(const id of ids){let best=null;
       for(let t=0;t<(out.length?140:1);t++){const rot=Math.floor(r()*4),flip=r()<.5?1:0,Q=tgXf(TGT[id],rot,flip),ox=out.length?Math.floor(r()*(G-1)):3,oy=out.length?Math.floor(r()*(G-1)):3;
         const S=Q.map(([x,y,q])=>[x+ox,y+oy,q]);if(S.some(([x,y])=>x<0||y<0||x>=G||y>=G)||S.some(z=>occ.has(tgKey(...z))))continue;
@@ -23,8 +23,8 @@ function tgGen(n){const K=n<5?3:n<15?4:n<35?5:n<70?6:7,G=8;
 const tangram={id:'tangram',wing:'observatory',name:'七巧星座',color:'#ff8fa3',
   desc:'把下方的拼片拖進上面的星座剪影裡，全部拼片剛好填滿剪影就過關。點一下拼片轉 90 度；選好拼片後按「翻面」可以左右翻轉（平行四邊形一定會用到）。拼片要完整放在剪影裡、不能重疊才放得進去，放不進去會彈回下方。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#16163a"/><path d="M14 14H62L38 38Z" fill="#ff8fa3"/><path d="M14 14V62L38 38Z" fill="#4cc9f0"/><path d="M62 14V38L50 26Z" fill="#7ae582"/><path d="M38 38L50 26L62 38L50 50Z" fill="#ff9f43"/><path d="M14 62H38L50 50H26Z" fill="#5eead4"/><path d="M62 38V62H38Z" fill="#ffd166"/><path d="M26 50L38 38L50 50Z" fill="#b388ff"/>',
-  start(n,el,ui){
-    const T=tgGen(n),pcs=T.pcs;let sil;{const all=[...T.sil].map(k=>k.split(',').map(Number)),x0=Math.min(...all.map(z=>z[0])),x1=Math.max(...all.map(z=>z[0])),y0=Math.min(...all.map(z=>z[1])),y1=Math.max(...all.map(z=>z[1]));
+  start(n0,el,ui){const n=hardN(n0);
+    const T=tgGen(n0),pcs=T.pcs;let sil;{const all=[...T.sil].map(k=>k.split(',').map(Number)),x0=Math.min(...all.map(z=>z[0])),x1=Math.max(...all.map(z=>z[0])),y0=Math.min(...all.map(z=>z[1])),y1=Math.max(...all.map(z=>z[1]));
       const G0=Math.max(x1-x0,y1-y0)+3,dx=1-x0+Math.floor((G0-2-(x1-x0+1))/2),dy=1-y0+Math.floor((G0-2-(y1-y0+1))/2);pcs.forEach(p=>{p.ox+=dx;p.oy+=dy});sil=new Set(all.map(([x,y,q])=>tgKey(x+dx,y+dy,q)));T.G=G0}
     const G=T.G,Z=Math.min(80,Math.floor(400/G)),BW=G*Z,TY=BW+16,SW=BW/4,SH=Math.max(96,Math.min(130,BW/3.2));const K=pcs.length,rows=Math.ceil(K/4),VH=TY+rows*SH+8;
     const P=pcs.map((p,k)=>({id:p.id,k,rot:Math.floor(((p.rot+1+k)%4)),flip:0,at:null}));let sel=-1,hints=0,won=false,mv=0,hist=[];
@@ -100,8 +100,8 @@ const brItem=(c,l,s=1)=>{const C=BRCH[c],sc=(.62+l*.07)*s;let o=`<circle r="${22
 const brew={id:'brew',wing:'alchemy',name:'魔藥合成鍋',color:'#7ae582',
   desc:'點一下材料爐（有＋號的）會花 1 點能量產出一級材料。把兩個「同種同級」的材料拖在一起，就會合成高一級（最高 8 級）。上方是客人的訂單，需要的材料都在盤面上時訂單會發亮，點它交貨。完成目標數量的訂單就過關；能量用完又沒東西能合、能交就失敗。合出 4 級以上偶爾會冒出免費的「泡泡分身」，點它收下，不然一會兒就破掉。用不到的材料拖到右下角垃圾桶。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#123a2e"/><path d="M16 36H60L56 60H20Z" fill="#2c1a40" stroke="#ffd98a" stroke-width="3" stroke-linejoin="round"/><ellipse cx="38" cy="36" rx="22" ry="6" fill="#7ae582"/><circle cx="30" cy="28" r="5" fill="#7ae582" opacity=".8"/><circle cx="42" cy="22" r="3.5" fill="#7ae582" opacity=".7"/><circle cx="48" cy="14" r="2.5" fill="#7ae582" opacity=".6"/>',
-  start(n,el,ui){
-    const r=rng(n*8101+3),CW=7,CH=7,Z=56,NCH=n<10?2:n<40?3:4,GOAL=Math.min(8,3+Math.floor(n/35)),minL=Math.min(4,2+Math.floor(n/40)),maxL=Math.min(6,3+Math.floor(n/30));
+  start(n0,el,ui){const n=hardN(n0);
+    const r=rng(n0*8101+3),CW=7,CH=7,Z=56,NCH=n<10?2:n<40?3:4,GOAL=Math.min(8,3+Math.floor(n/35)),minL=Math.min(4,2+Math.floor(n/40)),maxL=Math.min(6,3+Math.floor(n/30));
     const chains=shuffle(r,[0,1,2,3]).slice(0,NCH);
     const mkOrder=()=>{const k=r()<.35+n/300?2:1,need=[];for(let i=0;i<k;i++)need.push({c:pick(r,chains),l:minL+Math.floor(r()*(maxL-minL+1))});return{need,rw:need.reduce((s,z)=>s+(1<<z.l),0)}};
     const ORD=[];for(let i=0;i<GOAL;i++)ORD.push(mkOrder());
@@ -175,7 +175,7 @@ const brew={id:'brew',wing:'alchemy',name:'魔藥合成鍋',color:'#7ae582',
 function trCfg(n){const at=P=>{let i=1;while(i<P.length-1&&n>P[i][0])i++;const [a,u]=P[i-1],[b,v]=P[i];return Math.round(u+(v-u)*Math.min(1,(n-a)/(b-a)))};
   return{B:n<40?2:3,D:3,spots:at([[0,8],[9,16],[29,22],[59,25],[149,29],[299,33],[499,35]]),K:at([[0,5],[9,9],[29,10],[99,11],[199,12],[499,12]]),
     pile:at([[0,3],[9,5],[59,7],[299,8],[499,9]]),open:n<3?2:3,p:at([[0,20],[9,45],[29,65],[149,85],[499,95]])/100}}
-function trGen(n){const C=trCfg(n),r=rng(n*6007+19),{B,D,K}=C;let T=[],left=C.spots;
+function trGen(n0){const n=hardN(n0,1.6);const C=trCfg(n),r=rng(n0*6007+19),{B,D,K}=C;let T=[],left=C.spots;
   for(let b=0;b<B&&left>0;b++){const off=b%2,half=[];for(let y=0;y<6-off;y++)for(let x=0;x<Math.ceil((7-off)/2);x++)half.push([x*2+off,y*2+off]);
     let rest=0;for(let j=b;j<B;j++)rest+=B+1-j;let q=Math.ceil(left*(B+1-b)/rest);
     for(const [x,y] of shuffle(r,half)){if(q<=0)break;const xs=x===6?[x]:[x,12-x];
@@ -194,8 +194,8 @@ function trGen(n){const C=trCfg(n),r=rng(n*6007+19),{B,D,K}=C;let T=[],left=C.sp
 const trio={id:'trio',wing:'alchemy',name:'三消收集槽',color:'#ffd166',
   desc:'桌上的材料牌一層壓一層，拿走上面那張，底下還有下一張；只有沒被壓住的亮牌能點，左下和右下兩疊只能拿最上面那張。點一張牌，它會飛進下方的 7 格收集槽，槽裡湊齊 3 張一樣的就會消掉。把桌上的牌全部消光就過關；收集槽 7 格塞滿還沒湊成三張就失敗。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#2a2040"/><rect x="14" y="14" width="22" height="24" rx="5" fill="#f6ecd2" stroke="#7a5a2a" stroke-width="2"/><rect x="26" y="22" width="22" height="24" rx="5" fill="#f6ecd2" stroke="#7a5a2a" stroke-width="2"/><rect x="40" y="14" width="22" height="24" rx="5" fill="#d8ccb0" stroke="#7a5a2a" stroke-width="2"/><g transform="translate(37 34)">'+'<path d="M0 -8L2.4 -2.7L8 -2.4L3.8 1.6L5 7.5L0 4.5L-5 7.5L-3.8 1.6L-8 -2.4L-2.4 -2.7Z" fill="#ffd166"/></g><rect x="12" y="52" width="52" height="12" rx="4" fill="#4a3a1a"/>',
-  start(n,el,ui){
-    const {T,B,D,order}=trGen(n),TS=52,HS=26,HY=32,LH=7,BH=8,OX=19,OY=6+(D-1)*LH+(B-1)*BH,PY=OY+10*HY+TS+24,PF=13,TRY=PY+TS+20,SL=7;
+  start(n0,el,ui){const n=hardN(n0,1.6);
+    const {T,B,D,order}=trGen(n0),TS=52,HS=26,HY=32,LH=7,BH=8,OX=19,OY=6+(D-1)*LH+(B-1)*BH,PY=OY+10*HY+TS+24,PF=13,TRY=PY+TS+20,SL=7;
     /* 每張牌在盤面上的左上角 */const at=t=>t.q===undefined?[OX+t.x*HS,OY+t.y*HY-t.d*LH-t.b*BH]:[t.q?400-12-(TS-2)-t.d*PF:12+t.d*PF,PY-t.d*2];
     const zs=T.slice().sort((a,b)=>a.l-b.l||(a.y||0)-(b.y||0));let tray=[],won=false,hints=0,hist=[],mv=0,undos=0;
     T.forEach((t,i)=>{t.i=i;t.st=0});
@@ -243,8 +243,8 @@ function shSolve(s0,limit){const seen=new Set(),path=[];let nodes=0;const DM=s0.
   const rec=s=>{if(shWin(s))return true;if(++nodes>limit||path.length>DM)return false;const k=s.map(L=>L.map(a=>a.slice().sort().join('.')).join('|')).join('/');if(seen.has(k))return false;seen.add(k);
     for(const m of shMoves(s).slice(0,8)){path.push(m);if(rec(shApply(s,m)))return true;path.pop()}return false};
   return rec(s0)?path.slice():null}
-function shGen(n){const S=n<8?4:n<25?5:n<60?6:n<120?7:n<200?8:9,D=n<5?1:n<30?2:n<100?3:4,K=Math.min(12,4+Math.floor(n/20)),E=n<30?4:3;
-  for(let at=0;;at++){const r=rng(n*1777+at*31+9);const cap=[];for(let i=0;i<S;i++){const c=[3];for(let d=1;d<D;d++)c.push(r()<.3?2:3);cap.push(c)}
+function shGen(n0){const n=hardN(n0);const S=n<8?4:n<25?5:n<60?6:n<120?7:n<200?8:9,D=n<5?1:n<30?2:n<100?3:4,K=Math.min(12,4+Math.floor(n/20)),E=n<30?4:3;
+  for(let at=0;;at++){const r=rng(n0*1777+at*31+9);const cap=[];for(let i=0;i<S;i++){const c=[3];for(let d=1;d<D;d++)c.push(r()<.3?2:3);cap.push(c)}
     for(let e=0;e<E+at%3;e++){const i=Math.floor(r()*S);cap[i][0]=Math.max(0,cap[i][0]-1)}
     let M=cap.flat().reduce((a,b)=>a+b,0);for(let g=0;M%3&&g<99;g++){const i=Math.floor(r()*S),d=D>1?1+Math.floor(r()*(D-1)):0;if(cap[i][d]>1){cap[i][d]--;M--}}
     if(M%3||M<6)continue;const items=[];for(let g=0;g<M/3;g++){const k=Math.floor(r()*K);items.push(k,k,k)}shuffle(r,items);
@@ -255,8 +255,8 @@ function shGen(n){const S=n<8?4:n<25?5:n<60?6:n<120?7:n<200?8:9,D=n<5?1:n<30?2:n
 const shelf={id:'shelf',wing:'alchemy',name:'藥櫃三同歸位',color:'#d6b26e',
   desc:'藥櫃每一格可以放 3 件材料。拖動（或先點再點空位）把材料移到別格的空位，同一格湊齊 3 件一樣的就會收進倉庫消失。最前排清空時，後面那一排會往前推出來（上方淡淡的是後排預覽）。把所有藥櫃清空就過關；如果每格都塞滿、又湊不出三件就卡住了。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#3a2414"/><rect x="12" y="14" width="52" height="22" rx="4" fill="#6a4426" stroke="#d6b26e" stroke-width="2"/><rect x="12" y="42" width="52" height="22" rx="4" fill="#6a4426" stroke="#d6b26e" stroke-width="2"/><g transform="translate(22 27) scale(.4)">'+'<path d="M-14 -4L-7 -13H7L14 -4L0 14Z" fill="#4cc9f0"/></g><g transform="translate(38 27) scale(.4)"><path d="M-14 -4L-7 -13H7L14 -4L0 14Z" fill="#4cc9f0"/></g><g transform="translate(54 27) scale(.4)"><path d="M-14 -4L-7 -13H7L14 -4L0 14Z" fill="#4cc9f0"/></g><g transform="translate(22 55) scale(.4)"><path d="M0 -15C5 -6 11 0 11 6A11 10 0 01-11 6C-11 0 -5 -6 0 -15Z" fill="#60a5fa"/></g><g transform="translate(38 55) scale(.4)"><path d="M0 -15L4.4 -5L15 -4.5L7 3L9.3 14L0 8.5L-9.3 14L-7 3L-15 -4.5L-4.4 -5Z" fill="#ffd166"/></g>',
-  start(n,el,ui){
-    const G=shGen(n),S=G.S;let plan=G.sol?G.sol.slice():null,s=shClone(G.s),hist=[],hints=0,won=false,mv=0,sel=null,combo=0,lastClr=0;const rows=Math.ceil(S/3),SW=128,SH=124;
+  start(n0,el,ui){const n=hardN(n0);
+    const G=shGen(n0),S=G.S;let plan=G.sol?G.sol.slice():null,s=shClone(G.s),hist=[],hints=0,won=false,mv=0,sel=null,combo=0,lastClr=0;const rows=Math.ceil(S/3),SW=128,SH=124;
     const X=j=>6+(j%3)*(SW+4),Y=j=>8+Math.floor(j/3)*(SH+8);
     let t='';for(let j=0;j<S;j++){const x=X(j),y=Y(j);t+=`<g transform="translate(${x} ${y})"><rect width="${SW}" height="${SH}" rx="12" fill="#3a2414" stroke="#d6b26e" stroke-width="3"/><rect x="6" y="6" width="${SW-12}" height="44" rx="8" fill="#24160c"/><rect x="6" y="54" width="${SW-12}" height="62" rx="8" fill="#5a3a20"/><rect x="4" y="${SH-12}" width="${SW-8}" height="8" rx="3" fill="#8a6038"/></g>`}
     t+='<rect id="dc" width="'+SW+'" height="'+SH+'" rx="12" fill="#ffd16618" stroke="#ffd166" stroke-width="4" opacity="0" style="pointer-events:none"/><g id="it"></g><g id="dg" style="pointer-events:none"></g>';
@@ -304,7 +304,7 @@ const shelf={id:'shelf',wing:'alchemy',name:'藥櫃三同歸位',color:'#d6b26e'
 function okHex(L,a,b){const l_=L+.3963377774*a+.2158037573*b,m_=L-.1055613458*a-.0638541728*b,s_=L-.0894841775*a-1.291485548*b,l=l_**3,m=m_**3,s=s_**3;
   const R=4.0767416621*l-3.3077115913*m+.2309699292*s,G=-1.2684380046*l+2.6097574011*m-.3413193965*s,B=-.0041960863*l-.7034186147*m+1.707614701*s;
   const f=x=>{x=Math.max(0,Math.min(1,x));return Math.round(255*(x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055))};return'#'+[f(R),f(G),f(B)].map(v=>v.toString(16).padStart(2,'0')).join('')}
-function hueGen(n){const [W,H]=n<10?[4,5]:n<30?[5,6]:n<70?[5,7]:n<130?[6,8]:n<200?[7,9]:[7,10];const r=rng(n*4999+23);
+function hueGen(n0){const n=hardN(n0);const [W,H]=n<10?[4,5]:n<30?[5,6]:n<70?[5,7]:n<130?[6,8]:n<200?[7,9]:[7,10];const r=rng(n0*4999+23);
   const h0=r()*Math.PI*2,sp=(n<60?1.6:lvU(n,1.3,.8,60,299))*(r()<.5?1:-1),Cc=.11+r()*.06;
   const cor=[[.9,h0],[.72,h0+sp*.5],[.62,h0+sp],[.45,h0+sp*1.5]].map(([L,h])=>[L+(r()-.5)*.06,Math.cos(h)*Cc,Math.sin(h)*Cc]);
   const col=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const u=x/(W-1),v=y/(H-1),m=(a,b,t)=>a.map((z,i)=>z+(b[i]-z)*t),top=m(cor[0],cor[1],u),bot=m(cor[2],cor[3],u);col.push(okHex(...m(top,bot,v)))}
@@ -315,8 +315,8 @@ function hueGen(n){const [W,H]=n<10?[4,5]:n<30?[5,6]:n<70?[5,7]:n<130?[6,8]:n<20
 const hue={id:'hue',wing:'alchemy',name:'調色漸層',color:'#ff8fd0',
   desc:'煉金師把一整片漸層色卡打亂了！拖動一塊色卡到另一塊上面就會交換位置（也可以先點一塊再點另一塊）。有小圓點的色卡是固定的，可以當作參考。把每一塊都排回平順的漸層就過關。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1a1030"/><rect x="12" y="12" width="17" height="17" rx="3" fill="#ffd1dc"/><rect x="30" y="12" width="17" height="17" rx="3" fill="#f6a8d0"/><rect x="48" y="12" width="17" height="17" rx="3" fill="#c98ae0"/><rect x="12" y="30" width="17" height="17" rx="3" fill="#ffc29a"/><rect x="30" y="30" width="17" height="17" rx="3" fill="#7fb7f0"/><rect x="48" y="30" width="17" height="17" rx="3" fill="#a77ee0"/><rect x="12" y="48" width="17" height="17" rx="3" fill="#f0b870"/><rect x="30" y="48" width="17" height="17" rx="3" fill="#d89a8a"/><rect x="48" y="48" width="17" height="17" rx="3" fill="#6f7fd8"/><circle cx="20.5" cy="20.5" r="2" fill="#0008"/>',
-  start(n,el,ui){
-    const {W,H,col,fix,perm:p0}=hueGen(n);let perm=p0.slice(),mv=0,hints=0,won=false,hist=[],sel=-1;const TW=Math.floor(392/W),TH=Math.floor(Math.min(560/H,TW*1.35));
+  start(n0,el,ui){const n=hardN(n0);
+    const {W,H,col,fix,perm:p0}=hueGen(n0);let perm=p0.slice(),mv=0,hints=0,won=false,hist=[],sel=-1;const TW=Math.floor(392/W),TH=Math.floor(Math.min(560/H,TW*1.35));
     const misp=()=>{let m=0,c=0;const seen=new Set();for(let i=0;i<perm.length;i++){if(perm[i]!==i)m++;if(seen.has(i)||perm[i]===i)continue;c++;let j=i;while(!seen.has(j)){seen.add(j);j=perm[j]}}return m-c};const par=misp();
     let t='';for(let k=0;k<W*H;k++)t+=`<g id="h${k}" data-h="${k}" style="transition:transform .2s ease"><rect x="1.5" y="1.5" width="${TW-3}" height="${TH-3}" rx="7" fill="${col[k]}"/>${fix[k]?`<circle cx="${TW/2}" cy="${TH/2}" r="3.5" fill="#0008"/>`:''}</g>`;
     el.innerHTML=`<svg class="board" viewBox="-6 -6 ${W*TW+12} ${H*TH+12}" preserveAspectRatio="xMidYMid meet"><rect x="-4" y="-4" width="${W*TW+8}" height="${H*TH+8}" rx="12" fill="#0b0a18"/>${t}<rect id="hs" width="${TW-3}" height="${TH-3}" rx="7" fill="none" stroke="#fff" stroke-width="4" opacity="0" style="pointer-events:none"/></svg>`;

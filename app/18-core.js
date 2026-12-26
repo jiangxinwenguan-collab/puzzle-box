@@ -1,4 +1,4 @@
-/* ===== v18 星軌奇工坊 ===== */
+/* ===== v18 星軌工坊 ===== */
 .L .who h1 small{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;letter-spacing:.15em;color:#ffd98a;vertical-align:middle;padding:2px 7px;border-radius:99px;box-shadow:0 0 0 1px #ffd98a66 inset}
 .L h3.wsh{padding-left:12px;position:relative}
 .L h3.wsh::before{content:"";position:absolute;left:0;top:3px;bottom:3px;width:5px;border-radius:4px;background:linear-gradient(var(--w1),#ffd98a)}
@@ -77,7 +77,7 @@
 @media (prefers-reduced-motion:reduce){#amb .wd,.mbx *{animation:none!important}.mbx i{display:none}}
 </style>`);
 
-/* ========== v18 星軌奇工坊：四大分館、全域視覺、結算音樂盒 ========== */
+/* ========== v18 星軌工坊：四大分館、全域視覺、結算音樂盒 ========== */
 const WINGS={
   observatory:{name:'星象測繪館',short:'星象館',tag:'空間拓撲・連線・數字邏輯',c1:'#3d5cff',c2:'#101a52',gl:'#9cc8ff',
     chap:['晨星羅盤','銀河航圖','月蝕暗室','極光天穹','黃道迷宮','星核深淵'],
@@ -102,14 +102,14 @@ function registerWing(g){
   if(!g.chap)g.chap=WINGS[g.wing].chap;
   if(!g.subtitle)g.subtitle=WINGS[g.wing].name+'・第 '+(GAMES.indexOf(g)+1)+' 號儀器';
   return g}
-const RANKS=['見習調律者','星軌學徒','黃銅技師','煉金工匠','星象術士','發條大師','奇工坊主'];
+const RANKS=['見習調律者','星軌學徒','黃銅技師','煉金工匠','星象術士','發條大師','工坊主'];
 const rankOf=lv=>RANKS[Math.min(RANKS.length-1,Math.floor((lv-1)/4))];
 const home0=home;
 home=function(){
   GAMES.forEach(registerWing);
   home0();
   const lv=+$('lvnum').textContent||1;$('sumdone').textContent=rankOf(lv)+'・'+$('sumdone').textContent;
-  document.querySelector('.L .who h1').innerHTML='星軌奇工坊';
+  document.querySelector('.L .who h1').innerHTML='星軌工坊';
 };
 /* 進入遊戲：掛上分館與章節（章節換膚） */
 const WAMB={
@@ -274,12 +274,12 @@ light.twists=[{ch:1,title:'傳送蟲洞',desc:'光射進一個蟲洞，會從另
 
 crowd.twists=[{ch:2,title:'翻轉門・護盾門・加速墊',desc:'翻轉門每 2.5 秒在 ×2 和 -3 之間翻面；藍色護盾門讓小兵多 1 點血；踩過藍色加速墊跑更快。敵方多了盾兵和會補血的祭司'},{ch:3,title:'巨人門・寶箱鎖門・彈跳柱',desc:'巨人門把小兵變成小巨人；寶箱鎖門要灌滿指定人數才爆開送一大群人；橘色彈跳柱會把小兵彈歪。敵方多了快腿和左右閃的騎兵'},{ch:4,title:'火焰門・減半門・旋轉刀片・砲塔',desc:'火焰門讓小兵著火；紅色 ÷2 門會砍掉一半人；旋轉刀片碰到就沒了；敵方基地有砲塔會轟你的人群。新敵人：自爆兵、分裂史萊姆、投石手'},{ch:5,title:'移動牆・空降兵・三座基地',desc:'紫色牆會左右移動；空降兵會在紅圈處降落偷襲；攻城戰要連破三座基地'}];
 hole.twists=[{ch:2,title:'長腳寶箱怪',desc:'會逃跑的寶箱怪，追上吞掉 +10 秒、黑洞變大'}];
-blast.twists=[{ch:2,title:'隕石掉寶',desc:'打爆大隕石會掉道具：綠色三向散射、藍色時間凍結'}];
+blast.twists=[{ch:1,title:'培養路線・帶刺掉落物',desc:'打爆球集能量挑強化卡，8 條路線練到第 3 級會進化；帶刺的掉落物會強迫砲台變大'},{ch:2,title:'隕石掉寶',desc:'打爆大隕石更常掉道具：散射、凍結、縮小、火力'}];
 survivor.twists=[{ch:2,title:'星辰磁石祭壇',desc:'碰到藍色祭壇，全地圖的經驗寶石一口氣吸過來'}];
 gears.twists=[{ch:1,title:'冰霜齒輪',desc:'商店開始賣冰霜齒輪：打中的敵人會變慢；新敵人快腿、坦克陸續出現'},{ch:2,title:'過載超頻',desc:'戰鬥中點馬達，5 秒內全部齒輪轉速 ×2，之後要冷卻；盾兵出現，砲台比弓箭有效'},{ch:3,title:'雷電齒輪',desc:'商店開始賣雷電齒輪：碰兩次齒放一道雷，連鎖打 3 隻'}];
 plane.twists=[{ch:2,title:'上升氣流柱',desc:'飛進綠色螺旋氣流會被免費往上抬'}];
 slide.twists=[{ch:1,title:'大碗公',desc:'滑進大碗裡轉圈圈，從中間的洞掉到下面的滑道；往裡面拖轉得比較快，往外拖會繞遠路'},{ch:2,title:'飛躍跳台',desc:'衝上黃色跳台會飛起來，空中可以拖動，落在前面或下層的滑道'},{ch:3,title:'大迴圈',desc:'衝進去整個人翻一圈，再接著往下滑'},{ch:4,title:'斷軌',desc:'滑道中間斷開一截，速度夠快才飛得過去，太慢就會掉下去'},{ch:5,title:'扭轉水道',desc:'扭轉段的滑道會左右翻轉傾斜，水流會把你往低的那邊推，要一直修正'},{ch:6,title:'強弱對手',desc:'強敵比較重、會抄捷徑；加速中從側面撞才擠得動他'}];
-archery.twists=[{ch:2,title:'移動靶標',desc:'治療蘋果會在空中飄來飄去，射中回 1 血'}];
+archery.twists=[{ch:2,title:'空投補給',desc:'每隔幾回合會掉下蘋果或補給箱，走過去或射中就能拿'}];
 conveyor.twists=[{ch:2,title:'萬用星卡',desc:'金色星卡送出去一定能直接裝進目前的箱子'}];
 kings.twists=[{ch:2,title:'部位破壞',desc:'沒被打中的情況下連續打 8 下，打碎星角讓巨獸暈眩 3 秒'}];
 
@@ -289,7 +289,7 @@ hole.twists=[{ch:1,title:'城市大亂鬥',desc:'電腦黑洞一起搶食，比�
 _tw(draft,[{ch:2,title:'站位換位',desc:'開戰前點兩張卡就能互換前後排'},{ch:3,title:'神器附魔',desc:'選完四人後再三選一神器：吸血劍、守護盾、疾風弓'},{ch:1,title:'職業羈絆',desc:'湊兩個同職業觸發羈絆：雙法流星雨、雙盾荊棘反傷、雙弓齊射'}]);
 _tw(plane,[{ch:2,title:'星環連擊',desc:'連續穿過 3 個星環觸發超音速衝刺'},{ch:3,title:'雷雨雲',desc:'灰色雷雨雲會把你往下壓、掉速，繞過去'}]);
 _tw(paint,[{ch:2,title:'巨型染缸',desc:'6 能量派出大染缸，走到中線爆開塗滿一大片'},{ch:3,title:'中立圖騰',desc:'先把中央圖騰四周塗成自己顏色，圖騰會往敵陣噴一整條'},{ch:4,title:'冰封領域',desc:'佔領上方角落，那一區凍結 10 秒，敵人塗不掉'}]);
-_tw(archery,[{ch:2,title:'元素箭',desc:'有時拿到分裂箭（一次三支）、火焰箭（傷害加倍）或磁力箭（自動追頭）'}]);
+_tw(archery,[{ch:2,title:'元素箭',desc:'有時拿到分裂箭（一次三支）、火焰箭（命中爆炸）或磁力箭（自動追頭）'}]);
 _tw(kings,[{ch:2,title:'完美閃避',desc:'怪物出手前最後一刻閃開，額外充能'},{ch:4,title:'舉盾彈反',desc:'怪物蓄力時往上滑，擋下攻擊還反彈傷害'}]);
 _tw(survivor,[{ch:2,title:'武器進化',desc:'武器升到 5 級、又有對應被動，開精英或頭目寶箱就會進化'}]);
 _tw(blast,[{ch:2,title:'金屬護甲球＋閃現',desc:'有些隕石包著鐵甲要先破甲；連點兩下可以閃現衝刺、短暫無敵'}]);

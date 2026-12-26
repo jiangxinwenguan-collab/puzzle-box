@@ -11,10 +11,10 @@ function kCross(S,E,col){
     if(segX(S[i],S[j],S[k],S[l])){c++;bad.add(a);bad.add(b)}}
   return{c,bad};
 }
-function kGen(n){
+function kGen(n0){const n=hardN(n0);
   const N=n<60?Math.min(5+Math.floor(n*0.35),25):lvI(n,25,38),maxDeg=n<12?3:4;
   for(let a=0;a<500;a++){
-    const r=rng(n*977+a*31+3),P=[];
+    const r=rng(n0*977+a*31+3),P=[];
     for(let tr=0;P.length<N&&tr<6000;tr++){const p=[80+r()*840,80+r()*840];if(P.every(q=>Math.hypot(q[0]-p[0],q[1]-p[1])>560/Math.sqrt(N)))P.push(p)}
     if(P.length<N)continue;
     const cand=[];for(let i=0;i<N;i++)for(let j=i+1;j<N;j++)cand.push([i,j,Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1])]);
@@ -34,15 +34,15 @@ function kGen(n){
 }
 const knot={id:'knot',name:'解開繩結',color:'#7ee0c3',desc:'拖動圓點，讓所有線都不再交叉。紅色的線代表還有交叉。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><g stroke-width="4" stroke-linecap="round"><path d="M20 22L56 54" stroke="#ff6f61"/><path d="M56 22L20 54" stroke="#ff6f61"/><path d="M20 22L56 22M20 54L56 54" stroke="#7ee0c3"/></g><g fill="#dfeaf7"><circle cx="20" cy="22" r="6"/><circle cx="56" cy="22" r="6"/><circle cx="20" cy="54" r="6"/><circle cx="56" cy="54" r="6"/></g>',
-  start(n,el,ui){
-    const K=kGen(n);let S=K.S.map(p=>p.slice()),moves=0,hist=[],hints=0,won=false,drag=-1,start=null;
+  start(n0,el,ui){const n=hardN(n0);
+    const K=kGen(n0);let S=K.S.map(p=>p.slice()),moves=0,hist=[],hints=0,won=false,drag=-1,start=null;
     // v18：第2章起引力行星（固定不動的點，已在正確位置）；第4章起雙層相位線（藍線只怕藍線、金線只怕金線）
-    const rk=rng(n*313+7),PIN=new Set();
-    if(n>=10){const np=Math.min(3,1+Math.floor((n-10)/15));shuffle(rk,[...Array(K.N).keys()]).slice(0,np).forEach(i=>{PIN.add(i);S[i]=K.P[i].slice()})}
-    let COL=n>=30?K.E.map(()=>rk()<.5?0:1):null;
+    const rk=rng(n0*313+7),PIN=new Set();
+    if(n0>=10){const np=Math.min(3,1+Math.floor((n-10)/15));shuffle(rk,[...Array(K.N).keys()]).slice(0,np).forEach(i=>{PIN.add(i);S[i]=K.P[i].slice()})}
+    let COL=n0>=30?K.E.map(()=>rk()<.5?0:1):null;
     if(COL&&kCross(S,K.E,COL).c===0)COL=null;
     /* v21 企劃③：彈性橡皮筋（第 3 章起）：部分連線有長度上限，拉太長會變紅、不算解開 */
-    const EL=new Map();if(n>=20){const len=k=>{const [i,j]=K.E[k];return Math.hypot(K.P[i][0]-K.P[j][0],K.P[i][1]-K.P[j][1])};shuffle(rk,[...K.E.keys()]).slice(0,Math.min(3,1+Math.floor((n-20)/15))).forEach(k=>EL.set(k,Math.max(300,len(k)*1.5)))}
+    const EL=new Map();if(n0>=20){const len=k=>{const [i,j]=K.E[k];return Math.hypot(K.P[i][0]-K.P[j][0],K.P[i][1]-K.P[j][1])};shuffle(rk,[...K.E.keys()]).slice(0,Math.min(3,1+Math.floor((n-20)/15))).forEach(k=>EL.set(k,Math.max(300,len(k)*1.5)))}
     el.innerHTML=`<svg class="board" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet"><g class="es">${K.E.map((_,k)=>`<line class="ed${COL?(COL[k]?' pg':' pb'):''}"/>`).join('')}</g><g class="ns">${S.map((_,i)=>`<circle class="nd${PIN.has(i)?' pin':''}" r="30"/>`).join('')}</g></svg>`;
     const svg=el.firstChild,ls=[...svg.querySelectorAll('line')],cs=[...svg.querySelectorAll('circle')];let BAD=new Set();const X3=TOYG.knot(el,svg,()=>({S,E:K.E,COL,EL,PIN,drag,won,bad:BAD}));
     function draw(){
@@ -94,15 +94,15 @@ const knot={id:'knot',name:'解開繩結',color:'#7ee0c3',desc:'拖動圓點，�
 const GEMS=['<circle cx="20" cy="20" r="15"/>','<path d="M20 3L37 20L20 37L3 20Z"/>','<rect x="6" y="6" width="28" height="28" rx="6"/>','<path d="M20 4L37 34H3Z"/>','<path d="M20 3L35 11.5V28.5L20 37L5 28.5V11.5Z"/>','<path d="M20 3L25 15L38 15L27.5 23L31.5 36L20 28L8.5 36L12.5 23L2 15L15 15Z"/>'];
 const match3={id:'match',name:'寶石三連',color:'#b388ff',desc:'交換相鄰的兩顆寶石，讓三顆以上同色連成一線就會消除。四顆一線變條紋寶石（清整排）、L 或 T 形變爆彈寶石（炸 3×3 兩次）、五顆一線變彩虹寶石（和任何寶石交換就清掉那個顏色）。兩顆特殊寶石互換還有組合技。在步數用完前消除足夠的寶石就過關。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><g transform="translate(12 26) scale(.55)" fill="#b388ff">'+GEMS[0]+'</g><g transform="translate(29 26) scale(.55)" fill="#b388ff">'+GEMS[0]+'</g><g transform="translate(46 26) scale(.55)" fill="#b388ff">'+GEMS[0]+'</g><g transform="translate(29 44) scale(.55)" fill="#ffd166">'+GEMS[1]+'</g><g transform="translate(12 44) scale(.55)" fill="#4cc9f0">'+GEMS[3]+'</g><g transform="translate(46 44) scale(.55)" fill="#ff6f61">'+GEMS[2]+'</g>',
-  start(n,el,ui){
+  start(n0,el,ui){const n=hardN(n0,1.6);
     /* 對照原作 Candy Crush 類：4 連生條紋寶石（清整排）、L/T 生爆彈寶石（3×3 爆兩次）、5 連生彩虹寶石（清同色）、特殊寶石互換組合技 */
-    const r=rng(n*613+1),N=8,K=n<30?5:6,need=n<60?Math.round(18+n*1.5):lvI(n,110,190),M=n<60?Math.max(18,28-Math.floor(n/6)):lvI(n,18,16),CB=9;
+    const r=rng(n0*613+1),N=8,K=n<30?5:6,need=n<60?Math.round(18+n*1.5):lvI(n,110,190),M=n<60?Math.max(18,28-Math.floor(n/6)):lvI(n,18,16),CB=9;
     let g=[],sp=Array(N*N).fill(0),left=M,got=0,busy=false,sel=-1,over=false;
     const col=k=>COLORS[[0,1,2,3,4,7][k]];
     const rnd=()=>Math.floor(r()*K);
     function fill(){g=[];for(let i=0;i<N*N;i++){let c;do c=rnd();while((i%N>=2&&g[i-1]===c&&g[i-2]===c)||(i>=2*N&&g[i-N]===c&&g[i-2*N]===c));g.push(c)}}
     // v18：第2章起星座圖騰（L、T、十字形消除召喚流星），第4章起暗影史萊姆（在旁邊消除就淨化並噴出彩虹石）
-    const TOTEM=n>=10,SLIME=n>=30?Math.min(4+lvI(n,0,5),2+Math.floor((n-30)/15)):0;let cross=false;
+    const TOTEM=n0>=10,SLIME=n0>=30?Math.min(4+lvI(n,0,5),2+Math.floor((n-30)/15)):0;let cross=false;
     const ok=v=>v!=null&&v>=0&&v!==CB;
     function runs(){const R=[];
       for(let y=0;y<N;y++)for(let x=0;x<N;){let e=x;while(e<N&&ok(g[y*N+x])&&g[y*N+e]===g[y*N+x])e++;if(e-x>=3)R.push({d:'h',c:[...Array(e-x)].map((_,k)=>y*N+x+k)});x=e>x?e:x+1}
@@ -327,10 +327,10 @@ function pFar(cars,limit,want){
   while(f.length){const nf=[];for(const k of f)for(const j of adj.get(k)||[])if(!dist.has(j)){dist.set(j,dist.get(k)+1);nf.push(j)}if(nf.length)lay.push(nf);f=nf}
   const L=lay[Math.min(lay.length-1,want||1e9)],p=seen.get(L[(L.length*0.37)|0]);return cars.map((c,i)=>c.h?{...c,x:p[i]}:{...c,y:p[i]});
 }
-function pGen(n){
+function pGen(n0){const n=hardN(n0);
   const need=n<60?Math.min(2+Math.floor(n/3),18):lvI(n,15,27),count=Math.min(5+Math.floor(n/5),n<60?13:14);let best=null;
   for(let a=0;a<(n<60?70:100)||(!best&&a<300);a++){
-    const r=rng(n*3301+a*13+7),N=6,occ=Array(N*N).fill(false),cars=[];
+    const r=rng(n0*3301+a*13+7),N=6,occ=Array(N*N).fill(false),cars=[];
     const put=c=>{for(let t=0;t<c.len;t++){const i=c.h?c.y*N+c.x+t:(c.y+t)*N+c.x;if(occ[i])return false}for(let t=0;t<c.len;t++)occ[c.h?c.y*N+c.x+t:(c.y+t)*N+c.x]=true;cars.push(c);return true};
     put({x:Math.floor(r()*2),y:2,len:2,h:true});
     for(let tr=0;cars.length<count&&tr<200;tr++){
@@ -347,11 +347,11 @@ function pGen(n){
 }
 const parking={id:'park',name:'停車場脫困',color:'#ff6f61',desc:'車子只能沿著自己的方向前後滑動。把路讓開，讓紅色的車從右邊出口開出去。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><rect x="13" y="31" width="26" height="13" rx="4" fill="#ff6f61"/><rect x="44" y="14" width="13" height="34" rx="4" fill="#4cc9f0"/><rect x="13" y="50" width="38" height="13" rx="4" fill="#ffd166"/><path d="M66 31V44" stroke="#ffcf8a" stroke-width="4"/>',
-  start(n,el,ui){
-    const P=pGen(n);let cars=P.cars.map(c=>({...c})),moves=0,hist=[],hints=0,won=false,drag=null;
+  start(n0,el,ui){const n=hardN(n0);
+    const P=pGen(n0);let cars=P.cars.map(c=>({...c})),moves=0,hist=[],hints=0,won=false,drag=null;
     // v18：第2章起金補給艇（開到右邊會從星門飛走，騰出空間＋驚喜），第4章起幽靈飛艇（可以穿過別的車）
-    let gold=-1,ghost=-1;{const rp=rng(n*97+1);if(n>=10){const c=cars.map((c,i)=>i&&c.h&&c.y!==2&&c.x<6-c.len?i:-1).filter(i=>i>0);if(c.length)gold=pick(rp,c)}
-      if(n>=30){const c=cars.map((c,i)=>i&&i!==gold?i:-1).filter(i=>i>0);if(c.length)ghost=pick(rp,c)}}
+    let gold=-1,ghost=-1;{const rp=rng(n0*97+1);if(n0>=10){const c=cars.map((c,i)=>i&&c.h&&c.y!==2&&c.x<6-c.len?i:-1).filter(i=>i>0);if(c.length)gold=pick(rp,c)}
+      if(n0>=30){const c=cars.map((c,i)=>i&&i!==gold?i:-1).filter(i=>i>0);if(c.length)ghost=pick(rp,c)}}
     const N=6,cols=['#ff6f61','#4cc9f0','#ffd166','#8ac926','#b388ff','#ff9fd2','#2ec4b6','#f8961e','#f1f1f1','#5d7fbf'];
     el.innerHTML=`<svg class="board" viewBox="-6 -6 640 612" preserveAspectRatio="xMidYMid meet"><rect x="0" y="0" width="600" height="600" rx="18" fill="#0a1322"/>${[...Array(36)].map((_,i)=>`<rect class="tile" x="${i%6*100+5}" y="${Math.floor(i/6)*100+5}" width="90" height="90" rx="12"/>`).join('')}<path d="M604 210H628V290H604" fill="none" stroke="#ffcf8a" stroke-width="8" stroke-linecap="round"/><g class="cars">${cars.map((c,i)=>`<g data-i="${i}"${i===gold?' class="gold"':i===ghost?' class="ghost"':''}><rect rx="18" fill="${i===gold?'#f5c542':i===ghost?'#c9d6ff':i?cols[1+(i%9)]:cols[0]}"/></g>`).join('')}</g>${gold>0?`<path d="M604 ${cars[gold].y*100+20}H628V${cars[gold].y*100+80}H604" fill="none" stroke="#f5c542" stroke-width="8" stroke-linecap="round" class="ggate"/>`:''}</svg>`;
     const svg=el.firstChild,gs=[...svg.querySelectorAll('.cars g')];const X3=TOYG.park(el,svg,()=>({cars,gs,gold,ghost,drag,won}));
@@ -400,10 +400,10 @@ const parking={id:'park',name:'停車場脫困',color:'#ff6f61',desc:'車子只�
   }};
 
 /* ========== 遊戲：一筆畫 ========== */
-function sGen(n,portal){
+function sGen(n0,portal){const n=hardN(n0);
   const [W,H]=n<10?[4,5]:n<25?[5,6]:n<42?[6,7]:n<110?[7,8]:n<200?[8,9]:[9,10],maxHoles=Math.min(1+Math.floor(n/6),Math.floor(W*H*0.2));
   for(let a=0;a<3000;a++){
-    const r=rng(n*541+a*97+2),vis=new Set(),path=[];
+    const r=rng(n0*541+a*97+2),vis=new Set(),path=[];
     let c=Math.floor(r()*W*H);vis.add(c);path.push(c);
     const nb=i=>{const x=i%W,y=Math.floor(i/W),o=[];if(x>0)o.push(i-1);if(x<W-1)o.push(i+1);if(y>0)o.push(i-W);if(y<H-1)o.push(i+W);return o};
     // 蟲洞：走進一端會立刻跳到另一端
@@ -423,15 +423,15 @@ function sGen(n,portal){
 }
 const stroke={id:'stroke',name:'一筆畫',color:'#2ec4b6',desc:'從亮起的起點出發，用手指一筆走過所有格子，每格只能走一次。往回拖可以收回。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><path d="M20 20H56V38H20V56H56" fill="none" stroke="#2ec4b6" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20" cy="20" r="6" fill="#fff"/>',
-  start(n,el,ui){
+  start(n0,el,ui){const n=hardN(n0);
     // v18：第2章起單向風向標（箭頭格只能順著方向通過），第4章起蟲洞跳躍格（踩進藍色傳送陣會跳到另一個）
-    const S=sGen(n,n>=30),{W,H,hole}=S,total=W*H-hole.size;let p=[S.path[0]],strokes=0,hints=0,won=false,drawing=false;
+    const S=sGen(n0,n0>=30),{W,H,hole}=S,total=W*H-hole.size;let p=[S.path[0]],strokes=0,hints=0,won=false,drawing=false;
     const PP=S.PA>=0?{[S.PA]:S.PB,[S.PB]:S.PA}:{},ARW={};
-    if(n>=10){const ra=rng(n*71+9),c=[];for(let k=1;k<S.path.length-1;k++){const a=S.path[k-1],b=S.path[k],d=S.path[k+1];if(PP[a]!==undefined||PP[b]!==undefined||PP[d]!==undefined)continue;if(b-a===d-b)c.push([b,b-a])}
+    if(n0>=10){const ra=rng(n0*71+9),c=[];for(let k=1;k<S.path.length-1;k++){const a=S.path[k-1],b=S.path[k],d=S.path[k+1];if(PP[a]!==undefined||PP[b]!==undefined||PP[d]!==undefined)continue;if(b-a===d-b)c.push([b,b-a])}
       shuffle(ra,c).slice(0,Math.min(4+lvI(n,0,6),2+Math.floor((n-10)/20))).forEach(([i,dd])=>ARW[i]=dd)}
     const dirOk=(a,b)=>(ARW[a]===undefined||b-a===ARW[a])&&(ARW[b]===undefined||b-a===ARW[b]);
     const arwRot=d=>d===1?0:d===-1?180:d>0?90:-90;
-    const STAR=shuffle(rng(n*17+3),S.path.slice(2)).slice(0,3),gotS=new Set();
+    const STAR=shuffle(rng(n0*17+3),S.path.slice(2)).slice(0,3),gotS=new Set();
     el.innerHTML=`<svg class="board" viewBox="-6 -6 ${W*100+12} ${H*100+12}" preserveAspectRatio="xMidYMid meet">${[...Array(W*H)].map((_,i)=>hole.has(i)?'':`<rect class="tile sc" data-i="${i}" x="${i%W*100+5}" y="${Math.floor(i/W)*100+5}" width="90" height="90" rx="16"/>`).join('')} <path class="sl" fill="none" stroke="#2ec4b6" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>${STAR.map(i=>`<path class="sst" data-s="${i}" d="M0 -26L7.6 -10.5L24.7 -8L12.4 4L15.3 21L0 13L-15.3 21L-12.4 4L-24.7 -8L-7.6 -10.5Z" transform="translate(${i%W*100+50} ${Math.floor(i/W)*100+50})" fill="#ffd166" stroke="#0a1322" stroke-width="3" style="transition:transform .3s,opacity .3s"/>`).join('')}${Object.keys(ARW).map(i=>`<path class="arw" d="M-22 -10H4V-24L28 0L4 24V10H-22Z" transform="translate(${i%W*100+50} ${Math.floor(i/W)*100+50}) rotate(${arwRot(ARW[i])})"/>`).join('')}${Object.keys(PP).map(i=>`<g class="ptl" transform="translate(${i%W*100+50} ${Math.floor(i/W)*100+50})"><circle r="34"/><circle r="22"/><circle r="10"/></g>`).join('')}<circle class="s0" r="20" fill="#fff"/><circle class="s1" r="14" fill="#0a1322"/></svg>`;
     const svg=el.firstChild,q=s=>svg.querySelector(s),ctr=i=>[i%W*100+50,Math.floor(i/W)*100+50];const X3=TOYG.stroke(el,svg,()=>({W,H,hole,p,STAR,ARW,PP}));
     function draw(){

@@ -276,7 +276,7 @@ const crType=n=>n%10===9?'boss':n%10===4?'def':n%10===7?'loot':'siege';
 const crNS=n=>crType(n)!=='siege'?1:n<6?1:n<40?2:3;
 function crInfo(n){const t=crType(n),ns=crNS(n);
   if(t==='boss'){const b=CRB[Math.floor(n/10)%CRB.length];return{t,title:`頭目戰：${b.n}`,goal:`${b.d}。在它走到底之前打倒它！小兵撞上去會把它往回推。`}}
-  if(t==='def')return{t,title:'守城戰',goal:`敵軍從傳送門一波波湧出，撐過 ${40+Math.min(20,Math.round(AE(n)/3))} 秒就贏。`};
+  if(t==='def')return{t,title:'守城戰',goal:`敵軍從傳送門一波波湧出，撐過 ${40+Math.min(20,Math.round(AE(hardN(n,1.6))/3))} 秒就贏。`};
   if(t==='loot')return{t,title:'限時掠奪',goal:'35 秒內打爆敵方金庫，破 2 座過關、破 4 座三星，每座都掉金幣。'};
   return{t,title:ns>1?`攻城戰（${ns} 座基地）`:'攻城戰',goal:ns>1?`推倒一座基地後砲台會往前推進，連破 ${ns} 座才算贏。基地血剩一半時會反攻！`:'衝垮上方的敵方基地，基地血剩一半時會反攻！'}}
 function crStat(k,c,lv){if(k==='can')return`射速 ${(1/c.rate*Math.pow(1/.97,lv-1)).toFixed(1)} 發/秒・每發 ${c.k} 隻`;
@@ -311,7 +311,7 @@ function crPrep(s,n,go){bCss();crCss();let tab='can';const I=crInfo(n);
 const crowd={id:'crowd',cat:'act',name:'人潮大砲',color:'#4cc9f0',desc:'按住螢幕發射小人，左右滑動瞄準（手指放哪都行，不用蓋住砲台），穿過「×2」「+5」門變多，衝垮敵方基地。出戰前可以換砲台、兵種、冠軍和大招，打贏開寶箱拿卡片升級。關卡有多座基地的攻城戰、守城戰、限時掠奪和頭目戰；路上有牆、彈跳柱、旋轉刀片、加速墊和各種特殊門。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><rect x="26" y="12" width="24" height="10" rx="3" fill="#ff6f61"/><rect x="14" y="34" width="22" height="9" rx="3" fill="#8ac926"/><text x="25" y="41.5" font-size="8" font-weight="700" text-anchor="middle" fill="#132">×2</text><g fill="#4cc9f0"><circle cx="40" cy="28" r="2.5"/><circle cx="46" cy="32" r="2.5"/><circle cx="30" cy="48" r="2.5"/><circle cx="36" cy="52" r="2.5"/></g><rect x="30" y="56" width="16" height="9" rx="3" fill="#4cc9f0"/>',
   start(n,el,ui){const XA={};
-    const pk=k=>PK('crowd',k),s=crLoad(),nE=AE(n),TY=crType(n),NS=crNS(n),R=Math.random;
+    const pk=k=>PK('crowd',k),s=crLoad(),nE=AE(hardN(n,1.6)),TY=crType(n),NS=crNS(n),R=Math.random;
     let CAN,MOB,CH,ULT,lvC,lvM,lvH,lvUl,chM,ulM,mHp,mDmg,mSp;
     const cfg=()=>{CAN=crCard('can',s.sel.can);MOB=crCard('mob',s.sel.mob);CH=crCard('ch',s.sel.ch);ULT=crCard('ult',s.sel.ult);
       lvC=crLv(s,'can');lvM=crLv(s,'mob');lvH=crLv(s,'ch');lvUl=crLv(s,'ult');chM=1+.15*(lvH-1);ulM=1+.12*(lvUl-1);

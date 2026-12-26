@@ -2,10 +2,10 @@
 function buOpen(W,H,cell){const o=new Uint8Array(W*H),st=[];for(let x=0;x<W;x++)if(!cell[x]){o[x]=1;st.push(x)}
   while(st.length){const i=st.pop(),x=i%W;for(const j of [i-W,i+W,x?i-1:-1,x<W-1?i+1:-1]){if(j<0||j>=W*H||o[j]||cell[j])continue;o[j]=1;st.push(j)}}return o}
 const buCan=(W,H,cell,o,i)=>{if(cell[i]!==1)return false;if(i<W)return true;const x=i%W;return [i-W,i+W,x?i-1:-1,x<W-1?i+1:-1].some(j=>j>=0&&j<W*H&&o[j])};
-function buGen(n){
+function buGen(n0){const n=hardN(n0);
   const [W,H]=n<10?[5,5]:n<30?[6,6]:[6,7],K=n<8?3:n<25?4:n<45?5:6,N=W*H;
   for(let a=0;;a++){
-    const r=rng(n*6421+a*13+9),cell=new Array(N).fill(1),nw=n<5?0:Math.min(1+Math.floor(n/10),6);
+    const r=rng(n0*6421+a*13+9),cell=new Array(N).fill(1),nw=n<5?0:Math.min(1+Math.floor(n/10),6);
     for(let k=0;k<nw;k++)cell[W+Math.floor(r()*(N-W))]=2;
     let M=cell.filter(v=>v===1).length;
     while(M%3){const i=W+Math.floor(r()*(N-W));if(cell[i]===1){cell[i]=0;M--}}
@@ -18,13 +18,13 @@ function buGen(n){
 const person=(x,y,c,s=1,op=1)=>`<g transform="translate(${x} ${y}) scale(${s})" opacity="${op}"><ellipse cy="21" rx="15" ry="4" fill="#000" opacity=".35"/><path d="M-16 21Q-17 1 0 1Q17 1 16 21Z" fill="${c}" stroke="${shade(c,-.55)}" stroke-width="2.5"/><path d="M-9 9Q0 14 9 9" stroke="#fff" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"/><circle cy="-10" r="11.5" fill="#ffe0c2" stroke="#7a4a2a" stroke-width="2"/><path d="M-12.5 -11Q-13 -25 0 -25Q13 -25 12.5 -11Q6 -16 0 -16Q-6 -16 -12.5 -11Z" fill="${c}" stroke="${shade(c,-.55)}" stroke-width="2"/><circle cx="0" cy="-26" r="3.5" fill="${shade(c,.45)}"/><circle cx="-4" cy="-8" r="1.9" fill="#2a1a10"/><circle cx="4" cy="-8" r="1.9" fill="#2a1a10"/><circle cx="-7.5" cy="-4" r="2.2" fill="#ff8a8a" opacity=".6"/><circle cx="7.5" cy="-4" r="2.2" fill="#ff8a8a" opacity=".6"/></g>`;
 const busjam={id:'bus',name:'排隊上車',color:'#8ac926',desc:'點乘客讓他走出去。前面有路通到最上排的乘客才走得出來。顏色跟公車一樣就上車，不一樣先坐候車位。公車坐滿三人就開走，候車位滿了就輸。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><rect x="14" y="12" width="48" height="20" rx="5" fill="#8ac926"/><rect x="19" y="16" width="10" height="8" rx="2" fill="#0a1322"/><rect x="33" y="16" width="10" height="8" rx="2" fill="#0a1322"/><rect x="47" y="16" width="10" height="8" rx="2" fill="#0a1322"/><g fill="#8ac926"><circle cx="24" cy="44" r="5"/><path d="M16 60Q16 50 24 50Q32 50 32 60Z"/></g><g fill="#ff6f61"><circle cx="48" cy="44" r="5"/><path d="M40 60Q40 50 48 50Q56 50 56 60Z"/></g>',
-  start(n,el,ui){
-    const G=buGen(n),{W,H,boxes}=G,T=boxes.length,Z=60,x0=(400-W*Z)/2,y0=212;
+  start(n0,el,ui){const n=hardN(n0);
+    const G=buGen(n0),{W,H,boxes}=G,T=boxes.length,Z=60,x0=(400-W*Z)/2,y0=212;
     let cell=G.cell.slice(),Q=jamNew(boxes,1),hints=0,taps=0,won=false,dead=false,hist=[],BUF=5;
     const vh=y0+H*Z+12;
     // v18：第2章起神秘斗篷客（走不到的乘客先蓋著，前面清空才揭曉顏色），第4章起星靈快車（連續 4 位直接上車，候車位 +1）
-    const MYS=new Set();if(n>=10){const rm=rng(n*83+1);for(let i=W;i<W*H;i++)if(cell[i]===1&&rm()<Math.min(.6,.3+(n-10)*.006))MYS.add(i)}
-    let streak=0,boost=0;const FAST=n>=30;
+    const MYS=new Set();if(n0>=10){const rm=rng(n0*83+1);for(let i=W;i<W*H;i++)if(cell[i]===1&&rm()<Math.min(.6,.3+(n-10)*.006))MYS.add(i)}
+    let streak=0,boost=0;const FAST=n0>=30;
     el.innerHTML=`<svg class="board" viewBox="0 0 400 ${vh}" preserveAspectRatio="xMidYMid meet"></svg>`;
     const svg=el.firstChild,cx=i=>x0+i%W*Z+Z/2,cy=i=>y0+Math.floor(i/W)*Z+Z/2;let op3=null;const X3=TOYG.bus(el,svg,()=>({W,H,cell,Q,boxes,col:G.col,BUF,MYS,x0,y0,buf:Q.buf.length,can:i=>buCan(W,H,cell,op3||buOpen(W,H,cell),i)}));
     function draw(){
@@ -63,8 +63,8 @@ const busjam={id:'bus',name:'排隊上車',color:'#8ac926',desc:'點乘客讓他
 
 /* ========== 遊戲：六角疊色 ========== */
 const HXD=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]],HXC=['#ff6f61','#ffd166','#4cc9f0','#8ac926','#b388ff','#ff9fd2'];
-function hxGen(n){
-  const R=n<15?2:3,K=n<8?3:n<22?4:n<40?5:6,goal=(n<60?3+Math.floor(n/5):lvI(n,15,26))*10,r=rng(n*811+3),cells=[];
+function hxGen(n0){const n=hardN(n0,1.6);
+  const R=n<15?2:3,K=n<8?3:n<22?4:n<40?5:6,goal=(n<60?3+Math.floor(n/5):lvI(n,15,26))*10,r=rng(n0*811+3),cells=[];
   for(let q=-R;q<=R;q++)for(let s=-R;s<=R;s++)if(Math.abs(q+s)<=R)cells.push([q,s]);
   const idx=new Map(cells.map(([q,s],i)=>[q+','+s,i])),NB=cells.map(([q,s])=>HXD.map(([a,b])=>idx.get((q+a)+','+(s+b))).filter(v=>v!==undefined));
   const blk=R===3?Math.min(Math.max(0,Math.floor((n-12)/10)),4+lvI(n,0,3)):0;
@@ -84,12 +84,12 @@ function hxSettle(st,start,NB,log){
 }
 const hexsort={id:'hexa',name:'六角疊色',color:'#ff9fd2',desc:'點下方一疊六角片，再點空的格子放上去。相鄰的疊子最上面顏色一樣會自動合在一起，同色疊到 10 片就消除。消除夠多片就過關，格子全滿就輸。卡住時可以用道具：鎚子敲掉盤面上一疊、刷新換掉下方三疊（每關各 2 次）。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><g stroke="#0a1322" stroke-width="2"><path d="M26 52l10-6 10 6v12l-10 6-10-6z" fill="#4cc9f0"/><path d="M26 46l10-6 10 6v12l-10 6-10-6z" fill="#4cc9f0"/><path d="M26 40l10-6 10 6v12l-10 6-10-6z" fill="#ff9fd2"/><path d="M46 30l10-6 10 6v12l-10 6-10-6z" fill="#ffd166"/><path d="M10 26l10-6 10 6v12l-10 6-10-6z" fill="#ff9fd2"/></g>',
-  start(n,el,ui){
-    const G=hxGen(n),{cells,NB,blocked,goal}=G,Zs=G.R===2?54:40,S3=Math.sqrt(3);
+  start(n0,el,ui){const n=hardN(n0,1.6);
+    const G=hxGen(n0),{cells,NB,blocked,goal}=G,Zs=G.R===2?54:40,S3=Math.sqrt(3);
     let st=cells.map((_,i)=>blocked.has(i)?null:[]),tray=[G.get(0),G.get(1),G.get(2)],ptr=3,sel=0,cleared=0,placed=0,hints=0,won=false,dead=false,hist=[];
     // v18：第2章起彩虹萬用晶片（放下去自動變成旁邊最多的顏色），第4章起冰封晶座（旁邊消除一次才會解凍）
-    const RB=n>=10,FZ=new Set();
-    if(n>=30){const c=shuffle(rng(n*29+3),cells.map((_,i)=>i).filter(i=>st[i]&&(cells[i][0]||cells[i][1])));c.slice(0,n<45?2:3).forEach(i=>{FZ.add(i);st[i]=null})}
+    const RB=n0>=10,FZ=new Set();
+    if(n0>=30){const c=shuffle(rng(n0*29+3),cells.map((_,i)=>i).filter(i=>st[i]&&(cells[i][0]||cells[i][1])));c.slice(0,n<45?2:3).forEach(i=>{FZ.add(i);st[i]=null})}
     const P=cells.map(([q,s])=>[Zs*S3*(q+s/2),Zs*1.5*s]),maxY=Math.max(...P.map(p=>p[1])),minY=Math.min(...P.map(p=>p[1])),maxX=Math.max(...P.map(p=>p[0]));
     const trayY=maxY+Zs*2.9,TX=[-Zs*3.4,0,Zs*3.4],hex=rad=>[...Array(6)].map((_,k)=>{const a=Math.PI/180*(60*k-90);return `${(rad*Math.cos(a)).toFixed(1)},${(rad*Math.sin(a)).toFixed(1)}`}).join(' ');
     const HX=hex(Zs*0.93),HS=hex(Zs*0.86),vx=-maxX-Zs*1.2,vy=minY-Zs*1.6,vw=(maxX+Zs*1.2)*2,vh=trayY+Zs*1.9-vy;
@@ -123,7 +123,7 @@ const hexsort={id:'hexa',name:'六角疊色',color:'#ff9fd2',desc:'點下方一�
         const c=ks.length?+ks[0]:Math.floor(Math.random()*G.K);tray[k]=[c,c,c,c];JOY.sparkAt(svg,P[i][0],P[i][1],HXC[c],1);JOY.pop('彩虹晶片！','#a855f7','變成旁邊最多的顏色')}
       st[i]=tray[k];tray[k]=null;placed++;const pre=st.map(x=>x&&x.slice()),preTray=tray.map(x=>x&&x.slice()),LG=[];const g=hxSettle(st,i,NB,LG);cleared+=g;
       /* v21 企劃②：連鎖震盪波（第 3 章起）：一次消除 15 片以上，周圍每疊再震掉最上面 2 片 */
-      if(n>=20&&g>=15){let k2=0;NB[i].forEach(j=>{if(st[j]&&st[j].length){const m=Math.min(2,st[j].length);st[j]=st[j].slice(0,st[j].length-m);k2+=m;JOY.sparkAt(svg,P[j][0],P[j][1],'#ffd166',1)}});if(k2){cleared+=k2;JOY.pop('連鎖震盪波！','#ffd166',`周圍再震掉 ${k2} 片`)}}
+      if(n0>=20&&g>=15){let k2=0;NB[i].forEach(j=>{if(st[j]&&st[j].length){const m=Math.min(2,st[j].length);st[j]=st[j].slice(0,st[j].length-m);k2+=m;JOY.sparkAt(svg,P[j][0],P[j][1],'#ffd166',1)}});if(k2){cleared+=k2;JOY.pop('連鎖震盪波！','#ffd166',`周圍再震掉 ${k2} 片`)}}
       if(g&&FZ.size){[...FZ].forEach(f=>{if(NB[f].some(j=>st[j]&&(j===i||NB[i].includes(j)||NB[j].includes(i)))){FZ.delete(f);st[f]=[];JOY.sparkAt(svg,P[f][0],P[f][1],'#7dd3fc',2);JOY.pop('冰封晶座解凍！','#7dd3fc','多出一個空格')}})}
       if(tray.every(x=>!x)){tray=[G.get(ptr),G.get(ptr+1),G.get(ptr+2)];ptr+=3;if(RB&&Math.random()<.22)tray[Math.floor(Math.random()*3)]=[-1]}
       sel=tray.findIndex(x=>x);beep(g?880:420,g?0.15:0.05);
