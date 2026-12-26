@@ -74,4 +74,4 @@ MW.BOS.push([MI.L[4].x+MI.X.jel.JAR[0],MI.L[4].z+MI.X.jel.JAR[1],20],[MI.L[5].x+
 /* 霜峽領是第 9 區；燈塔編號 17～19，王是 18（島上的王先占了 11～17） */
 MW.RG.push({n:"霜峽領",c:[0,28800],lv:61,rec:21500,g:"#c8d4dc",rk:"#7f8790",col:"#9fd8f4"});MW.TOW.push(ML.F.POI.tw17,ML.F.POI.tw18,ML.F.POI.tw19);MW.BOS.push(ML.F.POI.b18,[MI.L[13].x+MI.X.thu.ARN[0],MI.L[13].z+MI.X.thu.ARN[1],20]);
 /* 炎翠聯邦是第 10 區；燈塔編號 20～22，王是 20（21 是巨獸島的王） */
-MW.RG.push({n:"炎翠聯邦",c:[0,36000],lv:71,rec:27000,g:"#5a9a4c",rk:"#8b8f7d",col:"#ff9a5a"});MW.TOW.push(ML.Y.POI.tw20,ML.Y.POI.tw21,ML.Y.POI.tw22);MW.BOS.push(ML.Y.POI.b20);
+MW.RG.push({n:"炎翠聯邦",c:[0,36000],lv:71,rec:27000,g:"#5a9a4c",rk:"#8b8f7d",col:"#ff9a5a"});MW.TOW.push(ML.Y.POI.tw20,ML.Y.POI.tw21,ML.Y.POI.tw22);MW.BOS.push(ML.Y.POI.b20,[MI.L[15].x+MI.X.bst.ARN[0],MI.L[15].z+MI.X.bst.ARN[1],24]);

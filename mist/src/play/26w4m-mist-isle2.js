@@ -4,7 +4,7 @@
    從 MIS.bind 之後接上去，做法一樣是把 Q 的入口包一層。存檔在 S.isl.jp（連跳紀錄）、S.isl.top、S.isl.cmb。 */
 const MIT=(()=>{const {V,M,TAU,lerp,sm,mixc,mulc,wrap,mb}=MG,hyp=Math.hypot,R=Math.random,pick=a=>a[R()*a.length|0];
 /* 從哪裡出發：國家、聚落、坐什麼 */
-const ST={4:{on:3,o:'J',n:'日環城',ti:0,b:'會飄的果凍',lv:[45,50],d:'它說它不會破。它的意思是，到目前為止不會。'},5:{on:4,o:'X',n:'玫瑰港城',ti:1,b:'蝸牛渡船',lv:[60,64],d:'船長說很快就到。船長是蝸牛。'},6:{on:2,o:'C',n:'氈花村',ti:5,b:'載人的風箏',lv:[35,40],c:'#ffb0a0'},7:{on:2,o:'C',n:'湛月湖鎮',ti:3,b:'敲鐘的渡船',lv:[40,46],c:'#a8f0e8'}};ST[4].c='#ffc8e0';ST[5].c='#d0f0a8';Object.assign(ST,{8:{on:4,o:'X',n:'鐘樓鎮',ti:2,b:'倒著飛的熱氣球',lv:[50,56],c:'#d8b8ff'},9:{on:4,o:'X',n:'玫瑰港城',ti:1,b:'發條小船',lv:[52,58],c:'#ffd890'},10:{on:4,o:'X',n:'獵月村',ti:5,b:'海上的綠燈',lv:[56,60],c:'#a0ffd8'}});const SI=[4,5,6,7,8,9,10,11,12,13,14];
+const ST={4:{on:3,o:'J',n:'日環城',ti:0,b:'會飄的果凍',lv:[45,50],d:'它說它不會破。它的意思是，到目前為止不會。'},5:{on:4,o:'X',n:'玫瑰港城',ti:1,b:'蝸牛渡船',lv:[60,64],d:'船長說很快就到。船長是蝸牛。'},6:{on:2,o:'C',n:'氈花村',ti:5,b:'載人的風箏',lv:[35,40],c:'#ffb0a0'},7:{on:2,o:'C',n:'湛月湖鎮',ti:3,b:'敲鐘的渡船',lv:[40,46],c:'#a8f0e8'}};ST[4].c='#ffc8e0';ST[5].c='#d0f0a8';Object.assign(ST,{8:{on:4,o:'X',n:'鐘樓鎮',ti:2,b:'倒著飛的熱氣球',lv:[50,56],c:'#d8b8ff'},9:{on:4,o:'X',n:'玫瑰港城',ti:1,b:'發條小船',lv:[52,58],c:'#ffd890'},10:{on:4,o:'X',n:'獵月村',ti:5,b:'海上的綠燈',lv:[56,60],c:'#a0ffd8'}});const SI=[4,5,6,7,8,9,10,11,12,13,14,15];
 const GUM=['gumr','gumy','gumb'],GN={gumr:'草莓凍',gumy:'檸檬凍',gumb:'藍莓凍'};
 const QS=['「我不是矮，我是小份的！」','「各位子民，集合！排好！不要黏在一起！」','「那是我的下半身！還來！」'],BS=['「全軍，衝鋒！」（全軍只有他一個）','「本將軍從不看路，路要看本將軍！」','「撤退是不可能的，因為我煞不住！」'];
 const YUM=['你變小了，還是世界變大了？牠們說是你變小了。','一顆露珠從頭上掉下來，差點把你砸昏。','遠處有打呼聲。是一顆蘑菇。'];
@@ -17,7 +17,7 @@ function bind(G,Q){const S=G.S,P=()=>G.P,L=MI.L,I=Q.I,o={},J={};for(const k of['
  I.st=ST;I.home2=()=>{const s=ST[MI.here];if(!s)return 0;const p=s.p||pos[MI.here]||(()=>{const T=ML[s.o].TOWN[s.ti];return[T.x+T.r*.4,T.z+T.r*.4]})();I.go(-1,p[0]+2,p[1]+2);G.ln='回'+s.n;return 1};
  /* 主線要去的島在別國：先帶去出發的地方 */I.far=q=>{const i=q.k==='isle'?q.i:q.k==='boss'&&q.i>10&&q.i<18?q.i-7:q.k==='kill'&&MD.MON[q.m]&&MD.MON[q.m].isl==='mus'?5:0;if(i&&here()===i)return null;/* 在特色島上、主線卻在別的國家：先當作在度假，箭頭指碼頭，自動冒險就在島上打怪 */if(here()>3&&q.k!=='end'){const a=W(here(),...L[here()].pier);return{x:a[0],z:a[1]-4,r:2.4,k:'stn',i:0,away:2}}if(i<4)return null;const s=spot(i);return{x:s[0],z:s[1],r:2.4,k:'stn',i}};
  Q.arrive=g=>{if(g.k==='stn'){if(g.i&&near()===g.i)go(g.i);return 1}if(g.k==='lady'){ride();return 1}return o.arrive(g)};
- const go=i=>{G.goal=null;I.go(i);G.ln=['抓緊，它會晃','蝸牛渡船全速前進','抓好橫桿，腳離地了','船頭的鐘敲了一下','氣球往上掉了','發條上緊了，出發','跟著綠燈，不要出聲','海螺響了，牠慢慢游過來','紙船比想像中穩','雲打了一個噴嚏，出發了','鯨群在前面，一閃一閃的'][i-4]};
+ const go=i=>{G.goal=null;I.go(i);G.ln=['抓緊，它會晃','蝸牛渡船全速前進','抓好橫桿，腳離地了','船頭的鐘敲了一下','氣球往上掉了','發條上緊了，出發','跟著綠燈，不要出聲','海螺響了，牠慢慢游過來','紙船比想像中穩','雲打了一個噴嚏，出發了','鯨群在前面，一閃一閃的','不要站起來。真的，不要站起來'][i-4]};
  /* ---------- 果凍島：走路會彈、跳床 ---------- */let jump=null,combo=0,win=0,air=0;
  const PW=()=>X.jel.PADS.map(p=>W(4,...p));
  const pad=()=>{const p=P();return here()===4&&!jump&&!p.hop&&p.st===''?PW().findIndex(q=>hyp(q[0]-p.x,q[1]-p.z)<3.0):-1};
@@ -43,7 +43,7 @@ function bind(G,Q){const S=G.S,P=()=>G.P,L=MI.L,I=Q.I,o={},J={};for(const k of['
   /* 同色的果凍被打飛、撞到就合體 */if(m.d.gum&&!m.dead&&(m.gt||1)<3&&!m.E){const v=hyp(m.kx||0,m.kz||0);if(v>1.6)for(const e of G.mons)if(e!==m&&e.k===m.k&&!e.dead&&!e.mini&&!e.E&&(e.gt||1)+(m.gt||1)<=3&&hyp(e.x-m.x,e.z-m.z)<(m.r+e.r)*1.05+.35){merge(e,m);return 1}}
   return o.mon(m,dt)};
  Q.hit=(m,q,num)=>{if(m.B&&m.B.k==='beeK')return m.um?1.7:.62;if(m.B&&m.B.k==='jelQ')return m.um?1.6:1;if(m.d.snail&&m.um){if(!(m.nt>G.t)){m.nt=G.t+.7;num(m.x,m.y+1.9,m.z,'叩叩','#f0e0c0',1)}return .12}return o.hit(m,q,num)};
- const idl=I.idle;I.idle=p=>p.away===2||idl(p);I.canB=i=>i===19?here()===13:i>10&&i<18?here()===i-7:op.canB(i);
+ const idl=I.idle;I.idle=p=>p.away===2||idl(p);I.canB=i=>i===21?here()===15:i===19?here()===13:i>10&&i<18?here()===i-7:op.canB(i);
  I.killed=m=>{if(m.gone)return;if(m.B&&m.bi>10&&m.bi<18){const k=m.bi===11?'jel':'mus';S.fm[k]=(S.fm[k]|0)+6;G.num_(P().x,P().y+2.6,P().z,MIS.FM[k].n+' +6',MIS.FM[k].c,1);if(m.bi===11)G.mons.forEach(e=>{if(e.mini){e.dead=1;e.dt=0;e.gone=1}});return}if(m.mini)return;if(m.d.gum&&m.gt>1){const k=Math.min(3,m.gt),n=[0,0,2,5][k];S.fm.jel=(S.fm.jel|0)+n;S.gold+=MD.mgold(m.lv)*k*3|0;G.num_(m.x,m.y+3,m.z,'彈力膠 +'+n,'#ffb0d0',1.1);if(k>2)G.drop_&&G.drop_(MD.roll(m.lv+1,5,1.6),m.x,m.z);S.isl.cmb=(S.isl.cmb|0)+1}op.killed(m)};
  /* 將軍衝過來時，站到蘑菇前面引他撞 */I.lure=()=>{const m=G.boss;/* 女王分身的時候先追最快回到她身邊的那顆 */if(m&&!m.dead&&m.cl){let b=null,e=1e9;for(const q of G.mons)if(q.mini===m&&!q.dead){const d=hyp(q.x-P().x,q.z-P().z);if(d<e){e=d;b=q}}if(b)return e>2.6?{x:b.x,z:b.z,r:1.2}:null}if(m&&!m.dead&&m.B&&here()===5&&m.B.k==='beeK'&&!m.um&&m.st!=='rise'){let b=null,e=1e9;for(const p of X.mus.POST){const [x,z]=W(5,...p),d=hyp(x-m.x,z-m.z),q=hyp(x-P().x,z-P().z);if(d<6||d>17)continue;const w=q+(m.lp===p?-6:0);if(w<e){e=w;b=[p,x,z,d]}}if(b){m.lp=b[0];const k=2.4/b[3];/* 站在蘑菇和將軍中間，靠蘑菇這邊 */const g={x:b[1]+(m.x-b[1])*k,z:b[2]+(m.z-b[2])*k,r:1.1};if(hyp(g.x-P().x,g.z-P().z)>1.2&&m.st!=='wind')return g}}return op.lure()};
  I.plan=()=>{if(here()===5&&!G.lad&&!G.fight&&!G.boss){const q=LW()[0];if(hyp(q[0]-P().x,q[1]-P().z)<26)return{x:q[0],z:q[1],r:2.6,k:'lady'}}return op.plan()};
