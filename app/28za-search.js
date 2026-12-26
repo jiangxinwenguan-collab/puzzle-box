@@ -20,7 +20,7 @@ const find=q=>{
   return{near:true,list:items.map(it=>{const k=it.n+it.a.join('');return[it.g,ch.filter(c=>k.includes(c)).length+ch.filter(c=>it.n.includes(c)).length*.1]}).filter(x=>x[1]>=Math.max(2,ch.length*.6)).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0])};
 };
 const home$=$('home'),L=home$.querySelector('.L');
-L.querySelector('header').insertAdjacentHTML('afterend',`<div id="gsearch" role="search"><label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="gq" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="搜尋遊戲名稱或玩法" aria-label="搜尋遊戲"></label><button id="gqx" type="button" aria-label="清除搜尋">✕</button></div><div id="gres" aria-live="polite"></div>`);
+$('shop').insertAdjacentHTML('afterend',`<div id="gsearch" role="search"><label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="gq" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="搜尋遊戲名稱或玩法" aria-label="搜尋遊戲"></label><button id="gqx" type="button" aria-label="清除搜尋">✕</button></div><div id="gres" aria-live="polite"></div>`);
 document.head.insertAdjacentHTML('beforeend',`<style id="searchcss">
 #gsearch{display:flex;align-items:center;gap:8px;margin:14px 16px 0}
 #gsearch label{flex:1;display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border-radius:14px;background:var(--k-card,#1b2239)}
@@ -37,8 +37,7 @@ document.head.insertAdjacentHTML('beforeend',`<style id="searchcss">
 #gres b,#gres small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #gres small{color:var(--k-dim,#a3abc6);font-size:12px;font-weight:500}
 .L.typing #gqx{display:block}
-.L.finding>:not(header):not(#gsearch):not(#gres){display:none!important}
-.L.finding>header{display:none!important}
+.L.finding>:not(#gsearch):not(#gres){display:none!important}
 .L.finding>#gsearch{margin-top:0}
 .L.finding>#gres{display:block;padding-bottom:45vh}
 </style>`);

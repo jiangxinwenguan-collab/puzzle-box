@@ -2,8 +2,8 @@
    原作規則：兩個（或更多）互相交疊的圓環，交點的珠子同時屬於兩個環；
    轉動一個環會帶動交點的珠子跑到另一個環，目標是把各色珠子排回連續的同色段。 */
 const RGC=['#ff4d4d','#3fa9ff','#ffd23a','#5ad06a','#b06ae8','#ff9a2a','#f2f2f2'];
-function rgBuild(n){
-  const three=n>=60&&(n<120||n%3!==0),big=n>=150;const M=big?20:16,j=big?3:2,R=three?100:132,th=j*2*Math.PI/M,d=2*R*Math.cos(th);
+function rgBuild(n0){const n=hardN(n0);
+  const three=n>=60&&(n<120||n0%3!==0),big=n>=150;const M=big?20:16,j=big?3:2,R=three?100:132,th=j*2*Math.PI/M,d=2*R*Math.cos(th);
   const cs=three?[[0,-d],[0,0],[0,d]]:[[0,-d/2],[0,d/2]];
   const nodes=[],rings=[];const find=(x,y)=>{for(let i=0;i<nodes.length;i++)if(Math.hypot(nodes[i][0]-x,nodes[i][1]-y)<1)return i;nodes.push([x,y]);return nodes.length-1};
   cs.forEach(([cx,cy])=>{const L=[];for(let k=0;k<M;k++){const a=Math.PI/2+k*2*Math.PI/M;L.push(find(cx+Math.cos(a)*R,cy+Math.sin(a)*R))}rings.push(L)});
@@ -16,8 +16,8 @@ function rgBuild(n){
 const ring={id:'ring',wing:'clockwork',name:'轉盤歸位',color:'#b388ff',
   desc:'幾個互相交疊的黃銅轉盤，交叉點上的珠子同時屬於兩個轉盤。手指沿著轉盤畫圈就能轉動它（也可以按下方按鈕一格一格轉），交叉點的珠子會被帶到另一個轉盤。把每顆珠子轉回和底座同顏色的位置就過關。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1e1430"/><circle cx="38" cy="28" r="15" fill="none" stroke="#c9a24a" stroke-width="4"/><circle cx="38" cy="48" r="15" fill="none" stroke="#c9a24a" stroke-width="4"/><circle cx="38" cy="13" r="4" fill="#ff5a6e"/><circle cx="25" cy="21" r="4" fill="#ff5a6e"/><circle cx="51" cy="21" r="4" fill="#ff5a6e"/><circle cx="27.5" cy="38" r="4" fill="#e8f0ff"/><circle cx="48.5" cy="38" r="4" fill="#e8f0ff"/><circle cx="38" cy="63" r="4" fill="#4cc9f0"/><circle cx="25" cy="55" r="4" fill="#4cc9f0"/><circle cx="51" cy="55" r="4" fill="#4cc9f0"/>',
-  start(n,el,ui){
-    const B=rgBuild(n),{nodes,rings,col,R,cs,M}=B,r=rng(n*3301+7);
+  start(n0,el,ui){const n=hardN(n0);
+    const B=rgBuild(n0),{nodes,rings,col,R,cs,M}=B,r=rng(n0*3301+7);
     let tok=nodes.map((_,i)=>i);const tcol=col.slice();let stack=[],moves=0,hints=0,won=false;
     const rot=(ri,dir)=>{const L=rings[ri],nt=tok.slice();for(let k=0;k<M;k++){const a=L[k],b=L[(k+dir+M)%M];nt[b]=tok[a]}tok=nt};
     const solved=()=>tok.every((t,i)=>tcol[t]===col[i]);
@@ -62,9 +62,9 @@ const ring={id:'ring',wing:'clockwork',name:'轉盤歸位',color:'#b388ff',
    前面被別的方塊擋住就飛不出去；手指拖曳可以 360 度轉動形狀，從各個角度找出能先飛的方塊。 */
 const FLD=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 const FLPAL=['#ffb3c1','#ffd6a5','#fdffb6','#caffbf','#9bf6ff','#a0c4ff','#bdb2ff','#ffc6ff'];
-function flGen(n){
+function flGen(n0){const n=hardN(n0);
   const dims=n<4?[2,2,2]:n<12?[3,2,3]:n<25?[3,3,3]:n<50?[4,3,4]:n<90?[4,4,4]:n<150?[5,4,5]:n<220?[5,5,5]:[6,5,6];
-  for(let a=0;a<200;a++){const r=rng(n*1777+a*91+3),[X,Y,Z]=dims;const key=(x,y,z)=>x+','+y+','+z;const cells=new Map();
+  for(let a=0;a<200;a++){const r=rng(n0*1777+a*91+3),[X,Y,Z]=dims;const key=(x,y,z)=>x+','+y+','+z;const cells=new Map();
     const shape=n<20?0:Math.floor(r()*4);
     for(let x=0;x<X;x++)for(let y=0;y<Y;y++)for(let z=0;z<Z;z++){const cx=x-(X-1)/2,cy=y-(Y-1)/2,cz=z-(Z-1)/2;let ok=true;
       if(shape===1)ok=cx*cx+cy*cy*1.2+cz*cz<=(Math.max(X,Z)/2+.3)**2;
@@ -86,8 +86,8 @@ function flGen(n){
 const fly={id:'fly',wing:'clockwork',name:'立體飛塊',color:'#9bf6ff',
   desc:'一堆小方塊疊成一個立體零件，每塊都畫著箭頭。點一下方塊，它就會往箭頭的方向飛走；如果那個方向前面還有別的方塊擋著，就會撞一下飛不出去。手指在空白處拖曳可以 360 度轉動零件，從不同角度找出可以先飛的方塊，全部飛光就過關。箭頭變成圓點，代表它是往你的方向飛。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#16243a"/><path d="M24 30L38 22L52 30L38 38Z" fill="#c4f4ff" stroke="#16243a" stroke-width="2"/><path d="M24 30V46L38 54V38Z" fill="#7ac8e0" stroke="#16243a" stroke-width="2"/><path d="M52 30V46L38 54V38Z" fill="#5aa8c8" stroke="#16243a" stroke-width="2"/><path d="M33 30h10l-3-3M43 30l-3 3" stroke="#16243a" stroke-width="2" fill="none"/><path d="M58 18l6-4M60 22l6 0" stroke="#ffd23a" stroke-width="2.5" stroke-linecap="round"/>',
-  start(n,el,ui){const XA={};
-    const G=flGen(n)||flGen(n+500),{X,Y,Z,cells,order}=G;const key=(x,y,z)=>x+','+y+','+z;
+  start(n0,el,ui){const n=hardN(n0);const XA={};
+    const G=flGen(n0)||flGen(n0+500),{X,Y,Z,cells,order}=G;const key=(x,y,z)=>x+','+y+','+z;
     const occ=new Map();cells.forEach(c=>occ.set(key(c.x,c.y,c.z),c));
     let yaw=.65,pitch=.5,miss=0,hints=0,ended=false,flying=[],bump=null,hl=null,taps=0;const total=cells.length;
     const SC=Math.min(70,330/Math.hypot(X,Y,Z)),CX=200;let CY=330;
@@ -147,9 +147,9 @@ const fly={id:'fly',wing:'clockwork',name:'立體飛塊',color:'#9bf6ff',
    原作規則：盤面上有一個空格，把旁邊的軌道板滑進空格，接出一條從起點到終點的路讓珠子滾過去；
    有鉚釘的板子不能動；路上若經過星星板可以拿星星。 */
 const RLM={N:1,E:2,S:4,W:8},RDX=[0,1,0,-1],RDY=[-1,0,1,0],RBIT=[1,2,4,8];
-function roGen(n){
+function roGen(n0){const n=hardN(n0);
   const N=n<5?4:n<40?5:n<160?6:7;const NE=n<70?1:2;
-  for(let a=0;a<2000;a++){const r=rng(n*2203+a*57+9);const T=new Array(N*N).fill(null);
+  for(let a=0;a<2000;a++){const r=rng(n0*2203+a*57+9);const T=new Array(N*N).fill(null);
     const s=Math.floor(r()*N*N);const p=[s],used=new Set([s]);const want=Math.min(N*N-NE-2,Math.floor(N*(n<10?1:1.3)+r()*N*(n<60?.8:1.4)));
     while(p.length<want){const c=p[p.length-1],x=c%N,y=Math.floor(c/N);const o=[0,1,2,3].map(d=>[d,x+RDX[d],y+RDY[d]]).filter(([d,X,Y])=>X>=0&&Y>=0&&X<N&&Y<N&&!used.has(Y*N+X));
       if(!o.length)break;const [d,X,Y]=pick(r,o);p.push(Y*N+X);used.add(Y*N+X)}
@@ -180,8 +180,8 @@ const roSolved=(N,T)=>{const t=roTrace(N,T);return t&&t.ok};
 const roll={id:'roll',wing:'clockwork',name:'滾珠鋪路',color:'#ffd27a',
   desc:'盤面上有空格，點一下空格旁邊的軌道板（或往空格方向滑）就能把它推進空格。把板子排好，接出一條從鋼珠起點到終點洞口的完整軌道，鋼珠就會滾過去過關。釘著鉚釘的板子和石頭不能動。軌道經過全部的星星板可以拿到三顆星。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#3a2410"/><rect x="11" y="11" width="17" height="17" rx="3" fill="#c98a4a"/><rect x="30" y="11" width="17" height="17" rx="3" fill="#c98a4a"/><rect x="49" y="11" width="17" height="17" rx="3" fill="#2a1608"/><rect x="11" y="30" width="17" height="17" rx="3" fill="#c98a4a"/><rect x="30" y="30" width="17" height="17" rx="3" fill="#c98a4a"/><rect x="49" y="30" width="17" height="17" rx="3" fill="#c98a4a"/><path d="M19.5 19.5H38.5V38.5H57" stroke="#6a3a10" stroke-width="6" fill="none"/><circle cx="19.5" cy="19.5" r="5" fill="#e8f0ff" stroke="#2a1608" stroke-width="1.5"/><circle cx="57" cy="38.5" r="5" fill="#1a0e04" stroke="#ffd27a" stroke-width="2"/>',
-  start(n,el,ui){
-    const G=roGen(n)||roGen(n+999),{N}=G;let T=G.T.map(t=>t&&{...t,id:Math.random().toString(36).slice(2,8)}),stack=G.stack.slice(),moves=0,hints=0,won=false,umoves=[];
+  start(n0,el,ui){const n=hardN(n0);
+    const G=roGen(n0)||roGen(n0+999),{N}=G;let T=G.T.map(t=>t&&{...t,id:Math.random().toString(36).slice(2,8)}),stack=G.stack.slice(),moves=0,hints=0,won=false,umoves=[];
     const Z=72,nStar=T.filter(t=>t&&t.star).length;
     const groove=(m,cx,cy,w,c)=>[0,1,2,3].filter(d=>m&RBIT[d]).map(d=>`<path d="M${cx} ${cy}L${cx+RDX[d]*Z/2} ${cy+RDY[d]*Z/2}" stroke="${c}" stroke-width="${w}" stroke-linecap="${'round'}"/>`).join('');
     const tileSvg=t=>{const h=Z/2-3;let s=`<rect x="${-h}" y="${-h}" width="${2*h}" height="${2*h}" rx="9" fill="${t.rock?'#6a6058':t.fix?'#a8743c':'#d49a5a'}" stroke="#2a1608" stroke-width="2.5"/>`;
@@ -351,7 +351,7 @@ GAMES.push(bot);GAMES.push(rail);GAMES.push(fab);GAMES.push(pin);GAMES.push(ring
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);GAMES.push(brawl);window.__BRX={brLoad,brSave,brLvCost,BRF,BRSTAR,brSlots,brPow,BRMAP,brFoes};
 home();
 function toastR(t){let d=$('toastr');if(!d){d=document.createElement('div');d.id='toastr';d.style.cssText='position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:80;padding:10px 16px;border-radius:999px;background:#172640;color:#e8f0ff;box-shadow:0 4px 16px #0008;font-size:14px';document.body.appendChild(d)}d.textContent=t;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>d.style.display='none',2500)}
-const APP_VER='v142';
+const APP_VER='v137';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;

@@ -305,7 +305,6 @@ const recentIds=()=>{try{const r=JSON.parse(localStorage.getItem(RKEY));return A
 const touchRecent=id=>{try{localStorage.setItem(RKEY,JSON.stringify([id,...recentIds().filter(x=>x!==id)].slice(0,8)))}catch(e){}};
 const gIc=(g,c='gi')=>`<svg class="${c}" viewBox="0 0 76 76" aria-hidden="true">${g.icon}</svg>`;
 const nextLv=g=>{const b=best(g);for(let n=0;n<TOTAL;n++)if(b[n]===undefined&&unlocked(g,n))return n;return -1};
-const goLabel=g=>{if(g.free)return'進去玩';if(g.endless)return'進入大廳';const p=prog(g),n=nextLv(g);return n<0?'全部通關！':p.done?`繼續第 ${n+1} 關`:'開始第 1 關'};
 const subText=g=>{if(g.prog)return g.prog();const p=prog(g);return p.done?`★ ${p.stars} · ${p.done}/${TOTAL}`:''};
 const quick=g=>{if(g.endless||g.free){levels(g);return}const n=nextLv(g);play(g,n<0?TOTAL-1:n)};
 (()=>{let h='';const r=rng(7);for(let i=0;i<18;i++)h+=`<i style="left:${(r()*100).toFixed(1)}%;top:${(r()*100).toFixed(1)}%;animation-delay:${(r()*3).toFixed(2)}s"></i>`;$('sky').innerHTML=h})();
@@ -318,7 +317,6 @@ function home(){
   $('cards').classList.toggle('ed',editing);$('edbar').classList.toggle('on',editing);
   sndUI();show('home');
 }
-$('car').addEventListener('click',e=>{const b=e.target.closest('[data-go]'),h=e.target.closest('.hx');if(b){e.stopPropagation();quick(GAMES.find(g=>g.id===b.dataset.go))}else if(h)levels(GAMES.find(g=>g.id===h.dataset.id))});
 $('recent').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)quick(GAMES.find(g=>g.id===b.dataset.go))});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b){tab=b.dataset.c;home()}});
 $('cards').addEventListener('click',e=>{const b=e.target.closest('.gc');if(b&&!editing)levels(GAMES.find(g=>g.id===b.dataset.id))});
