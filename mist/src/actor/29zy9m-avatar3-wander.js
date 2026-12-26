@@ -26,7 +26,7 @@ function hair(K){const {sph,tuft,shell,qa,loft,pony,ell,B,C,lerp,cloth}=K,H=tone
  for(const [dx,L,w,ph,k] of[[0,.54,.060,0,.15],[-.062,.46,.050,1.2,-.45],[.062,.49,.050,2.3,-.35],[-.026,.42,.046,3.1,.5],[.034,.37,.044,4.2,.4],[.010,.50,.040,5.2,-.7]]){const P=[];for(let i=0;i<14;i++){const t=i/13;P.push([o[0]+dx*(.3+1.5*t)+.018*Math.sin(t*5+ph),o[1]+.030*Math.sin(Math.PI*Math.min(1,t*2.4))-L*Math.pow(t,1.15),o[2]-.034-dx*dx*9-.085*Math.sin(Math.PI*Math.min(1,t*1.1)*.62)-(k>0?.020:0)])}
   pony.add(loft(P,t=>{const q=w*Math.pow(Math.sin(Math.PI*(.20+.79*t)),.75);return[q,q*.85]},()=>[0,0,-1],10),(x,y,z)=>{const t=(o[1]-y)/L;return H(1.65+k+.55*Math.exp(-Math.pow((t-.22)/.16,2))-.85*ss(.45,1,t)+.35*Math.sin(x*210+ph))},B.head)}}
 
-function wear(K){const {cloth,flow,cloak,gear,grid,ell,loft,cap,tube,B,J,sd,TW,TS,zc,body,prof,lathe,FULL,ringY,lerp,onS,SK,strap}=K,N=tone(NAVY),R=tone(CORAL),D=tone(DARK),BO=tone(BOOT),W=tone(CREAM),G='#d9a94e',hexs=c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');
+function wear(K){const {cloth,flow,cloak,gear,grid,ell,loft,cap,tube,B,J,sd,TW,TS,zc,body,prof,lathe,FULL,ringY,lerp,onS,SK,strap}=K,/* 泥染過的上衣 */N=tone(A.chibi.coat?[.36,.66,1,1.42].map(k=>'#'+px(hx(A.chibi.coat).map(v=>k>1?v+(255-v)*(k-1):v*k)).map(v=>v.toString(16).padStart(2,'0')).join('')):NAVY),R=tone(CORAL),D=tone(DARK),BO=tone(BOOT),W=tone(CREAM),G='#d9a94e',hexs=c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');
  const Az=(x,y,z)=>Math.atan2(x*TW,(z-zc(y))*TW/.82);
  /* 上衣：胸口亮、腋下和腰帶上緣暗，兩側各三道斜褶 */
  const top=(x,y,z)=>{const a=Az(x,y,z),f=Math.sin(Math.abs(a)*5.2+y*21);return N(1.75+.75*ss(.30,.50,y)-1.1*ss(.22,.10,y)-.55*Math.exp(-Math.pow((Math.abs(a)-1.57)/.34,2))+.62*f*ss(.55,.30,y)-(Math.cos(a)<0?.15:0))};
