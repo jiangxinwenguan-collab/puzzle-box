@@ -62,7 +62,7 @@ function prep(O,C,g,id){const G=C.grip||GRIP[window.COS_B(id)];if(!G)return null
 /* ---------- 姿勢 ---------- */
 /* 手垂著的時候，改成適合拿那樣東西的手臂；舉手、出拳等動作照原本的手臂 */
 const ARM={r:[15,33,0,.08,.92,0,.3,1,0],k:[15,33,0,.08,.92,0,.3,1,0],c:[13,58,0,.04,1.5,0,.6,1,0],C:[13,58,0,.04,1.5,0,.6,1,0],p:[17,20,0,.04,.45,0,.1,0,0],h:[15,3,0,.0,.14,0,0,0,0]};
-function arm(q,sp,canon){q=canon(q);const T=sp&&ARM[sp.k];if(!T)return q;const w=(1-ss(42,66,Math.abs(q[0])))*(1-ss(16,48,Math.abs(q[1])));if(!w)return q;const t=T.slice();t[0]=Math.max(t[0],q[0]*(sp.k==='h'?1:.75));t[3]+=(q[3]>.03||q[3]<-.07?q[3]:0)*.22;t[4]+=(q[3]>.03||q[3]<-.07?q[3]:0)*.25;return q.map((v,i)=>v+(t[i]-v)*w)}
+function arm(q,sp,canon){q=canon(q);const T=sp&&ARM[sp.k];if(!T)return q;const w=(1-ss(42,66,Math.abs(q[0])))*(1-ss(16,48,Math.abs(q[1])));if(!w)return q;const t=T.slice();t[0]=Math.max(t[0],q[0]*(sp.k==='h'?1:.75));t[3]+=(q[3]>.03||q[3]<-.07?q[3]:0)*.22;t[4]+=(q[3]>.03||q[3]<-.07?q[3]:0)*.25;return q.map((v,i)=>t[i]===undefined?v:v+(t[i]-v)*w)}
 /* 決定手腕：f 前臂方向、kn 原本的虎口方向、cR 身體。回傳 [指尖方向, 虎口方向, 桿子方向] */
 function wrist(sp,f,kn,cR,k,dv){const up=M.mv(cR,[0,1,0]);
   if(sp.k==='c'||sp.k==='C'){let e=V.add(f,up,-V.dot(f,up));e=nz(V.add(e,M.mv(cR,[k*.3,0,1]),Math.max(0,.4-V.len(e))));const a=Math.acos(cl(V.dot(f,e),-1,1)),t=Math.min(1,62*D/Math.max(a,1e-4)),w=nz(V.mix(f,e,t)),p=nz(V.add(up,w,-V.dot(up,w)));return[w,V.mul(cr(p,w),k),p]}

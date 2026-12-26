@@ -17,8 +17,8 @@ function rest(g,SH){const key=g+(SH?SH.id:'');if(REST[key])return REST[key];cons
     R[s]={k,u,f,h,w,kn,ca:cr(w,n0),t:nz(V.sub(J['ll'+s],J['ul'+s])),q:nz(V.sub(J['ft'+s],J['ll'+s])),a1:V.len(V.sub(J['ll'+s],J['ul'+s])),a2:V.len(V.sub(J['ft'+s],J['ll'+s]))}}if(Object.keys(REST).length>80)for(const q in REST)delete REST[q];return REST[key]=R}
 /* 2D 動作表 → 立體：手的角度從正下方算、往外為正；第三個數字越大手越在身體前面 */
 /* 先換成連續的數字，兩個姿勢之間才能慢慢轉：[上臂角, 前臂相對上臂的角, 0, 上臂往前, 前臂往前, 手指彎, 有沒有彎肘, 是不是在身體前面, 是不是自然垂手] */
-function canon(q){if(q.length===9)return q;const z=q[2]||0,d=q[1]-q[0],bent=Math.abs(d)>70,uz=q[3]!==undefined?q[3]:z>=8?.42:bent?.16:.05,fr=z>=8?.62+(z-8)*.05:z>0?.3:0;let r=d;while(r<=-200)r+=360;while(r>160)r-=360;
-  return[q[0],r,0,uz,q[4]!==undefined?q[4]:fr||(bent?.30:.22),q[5]!==undefined?q[5]:Math.acos(-nz([Math.sin(q[0]*D),-Math.cos(q[0]*D),uz])[1])/D>100?-.22:q===IDLE?.14:.05,bent?1:0,z>=8?1:0,q===IDLE?1:0]}
+function canon(q){if(q.length===10)return q;const z=q[2]||0,d=q[1]-q[0],bent=Math.abs(d)>70,uz=q[3]!==undefined?q[3]:z>=8?.42:bent?.16:.05,fr=z>=8?.62+(z-8)*.05:z>0?.3:0;let r=d;while(r<=-200)r+=360;while(r>160)r-=360;
+  return[q[0],r,0,uz,q[4]!==undefined?q[4]:fr||(bent?.30:.22),q[5]!==undefined?q[5]:Math.acos(-nz([Math.sin(q[0]*D),-Math.cos(q[0]*D),uz])[1])/D>100?-.22:q===IDLE?.14:.05,bent?1:0,z>=8?1:0,q===IDLE?1:0,q[6]?1:0]}
 function armDir(q,s){const d=(a,f)=>nz([s*Math.sin(a*D),-Math.cos(a*D),f]);return{u:d(q[0],q[3]),f:d(q[0]+q[1],q[4]),c:q[5]}}
 const IDLE=[7,2,0,-.06,.2];
 /* 手上拿東西時垂著的手改成彎起來拿 */
@@ -49,21 +49,26 @@ function skel(g,SH,P,floor){const R=rest(g,SH),J=R.J,Jw=R.Jw,AG=SH.arm,LG=SH.leg
   const ln=P.ln||0;set('hip',M.mm(rz(ln*.25),M.rot(up,(P.wk||0)*5*D)),V.add(Jw.hip,[-ln*.002+(P.sx||0),dy+floor,0]));set('spine',M.mm(rz(ln*.65),M.I),pt('hip',Jw.spine));const cR=M.mm(rz(ln),M.rot(up,-(P.wk||0)*6*D));const br=P.br||0;set('chest',cR,V.add(pt('spine',Jw.chest),[0,br*.0035,br*.0012]));
   /* 手舉多高（0 垂下～1 舉過頭），肩膀、上身、衣服下襬都跟著動 */
   /* 身材變寬變厚時，手讓開身體 */
-  const GP=P.grip||{},aD=(q,k)=>{q=A.grip.arm(q,GP[k>0?'L':'R'],canon);const o=SH.out*(1-ss(35,80,Math.abs(q[0])));if(o){q=q.slice();q[0]+=o;q[1]-=o*.6*q[6]}const r=armDir(q,k);if(SH.fwd&&q[7])r.f=nz(V.add(r.f,[0,0,1],SH.fwd*3.2*q[7]));r.id=q[8];return r};
+  const GP=P.grip||{},aD=(q,k)=>{q=canon(q);/* 自己選了手持物的那隻手不叉腰，照舊拿著；盾、彩球這種綁在手上的照樣握拳叉腰 */if(q[9]&&((gs=>gs&&(gs.k!=='f'||gs.stay))(GP[k>0?'L':'R'])||q[9]&&k>0&&P.hd)){const w=q[9],i=canon(k>0&&P.hd?HOLD:IDLE);q=q.map((v,j)=>v+(i[j]-v)*w)}q=A.grip.arm(q,GP[k>0?'L':'R'],canon);const o=SH.out*(1-ss(35,80,Math.abs(q[0])));if(o){q=q.slice();q[0]+=o;q[1]-=o*.6*q[6]}const r=armDir(q,k);if(SH.fwd&&q[7])r.f=nz(V.add(r.f,[0,0,1],SH.fwd*3.2*q[7]));r.id=q[8];r.hip=q[9];return r};
   const RS={};for(const s of['L','R']){const q=aD(s==='L'?P.r:P.l,1);RS[s]=ss(50,160,Math.acos(Math.max(-1,Math.min(1,-q.u[1])))/D)}
   G.lift=(RS.L+RS.R)*.5;
   const tl=P.tl||0;set('neck',rz(ln*.8+tl*.45),pt('chest',J.neck),SH.nk*NECKW,up,1+SH.nl/(J.head[1]-J.neck[1]));set('head',rz(ln*.6+tl),pt('neck',J.head));
-  for(const s of['L','R']){const Q=R[s],k=Q.k,q=aD(k>0?P.r:P.l,k),u=M.mv(cR,q.u),f=M.mv(cR,q.f),raise=Math.acos(Math.max(-1,Math.min(1,-q.u[1])))/D;
+  for(const s of['L','R']){const Q=R[s],k=Q.k,q=aD(k>0?P.r:P.l,k);let u=M.mv(cR,q.u),f=M.mv(cR,q.f);const raise=Math.acos(Math.max(-1,Math.min(1,-q.u[1])))/D;
     set('cl'+s,M.mm(cR,M.rot([0,0,1],k*(-5+RS[s]*30+br*1.1)*D)),V.add(pt('chest',Jw['cl'+s]),M.mv(cR,[k*(.010*RS[s]+AL[3]),(g==='m'?.078:.066)*RS[s],0])));
     /* 36、37：胸側專用。跟著肩關節一起往上，但幾乎不轉（鎖骨轉 30 度會把肩膀下面的胸側往外甩，舉手時胸口就變寬）；手垂下時跟鎖骨完全一樣 */
     {const m=M.mm(cR,M.rot([0,0,1],k*(-5+RS[s]*SIDE+br*1.1)*D)),t=V.sub(pt('cl'+s,Jw['ua'+s]),M.mv(m,Jw['ua'+s])),i=(k>0?36:37)*12;for(let c=0;c<3;c++)O.set([m[c*3],m[c*3+1],m[c*3+2],t[c]],i+c*4)}
+    /* 垂著的手碰到蓬裙、厚衣服：整隻手臂往外讓到剛好貼著布 */
+    if(P.side&&q.hip<1){const Hm=M.T(G.hip.r),lo=v=>M.mv(Hm,v),a1=V.len(V.sub(J['la'+s],J['ua'+s]))*AL[0],a2=V.len(V.sub(J['ha'+s],J['la'+s]))*AL[1],t=A.hip.clear(P.side,k,lo(V.sub(pt('cl'+s,Jw['ua'+s]),G.hip.t)),lo(u),lo(f),a1,a2,AL[2])*(1-q.hip);if(t){u=M.mv(G.hip.r,A.hip.turnZ(lo(u),k*t*A.hip.U_));f=M.mv(G.hip.r,A.hip.turnZ(lo(f),k*t*A.hip.F_))}}
+    /* 叉腰：角度表對不準每種身材的腰，改成指定手腕貼到腰側的衣服表面（29zy5c 量好的），手肘自己往外、往後打開 */
+    if(q.hip){const a1=V.len(V.sub(J['la'+s],J['ua'+s]))*AL[0],a2=V.len(V.sub(J['ha'+s],J['la'+s]))*AL[1],F=P.hipf&&P.hipf[s]||{x:.17,y:SH.Y[1]+.012,z:0,t:0},Sh=pt('cl'+s,Jw['ua'+s]),T=pt('spine',[k*F.x,F.y,F.z]);let d=V.sub(T,Sh),l=V.len(d);const mx=(a1+a2)*.985;if(l>mx){d=V.mul(d,mx/l);l=mx}const e=nz(d),x=(a1*a1-a2*a2+l*l)/(2*l),y=Math.sqrt(Math.max(0,a1*a1-x*x)),pole=M.mv(cR,[k,0,-.62]),n=nz(V.add(pole,e,-V.dot(pole,e))),El=V.add(V.add(Sh,e,x),n,y);
+      u=nz(V.add(V.mul(u,1-q.hip),nz(V.sub(El,Sh)),q.hip));f=nz(V.add(V.mul(f,1-q.hip),nz(V.sub(V.add(Sh,d),El)),q.hip))}
     /* 手肘彎曲軸：上臂轉向前臂；幾乎打直時用身體前方當參考，手肘就不會反折 */
     let h=cr(u,f);const h0=cr(u,M.mv(cR,[-k*.15*(1-ss(138,162,raise)),0,1]));h=nz(V.add(h,nz(h0),Math.max(.02,.35-V.len(h))));
     const cl=G['cl'+s].r,R0=M.mm(M.aim(M.mv(cl,Q.u),u),cl),Ru=face2(Q.u,Q.h,u,h),tw=(Ra,Rb,ax)=>{const v=cr(ax,Math.abs(ax[1])>.9?[1,0,0]:[0,1,0]),w=M.mv(Rb,M.mv(M.T(Ra),v));const a=V.add(v,ax,-V.dot(v,ax)),b=V.add(w,ax,-V.dot(w,ax));return Math.atan2(V.dot(cr(a,b),ax),V.dot(a,b))};
     set('ua'+s,M.mm(M.rot(u,tw(R0,Ru,u)*.35),R0),pt('cl'+s,Jw['ua'+s]),AG,Q.u,AL[0]);set('ub'+s,Ru,pt('ua'+s,J['ub'+s]),AG,Q.u,AL[0]);
     const Rf=face2(Q.f,nz(V.add(Q.h,Q.f,-V.dot(Q.h,Q.f))),f,h);set('la'+s,Rf,pt('ub'+s,J['la'+s]),FA,Q.f,AL[1]);
     /* 手掌：食指側朝手肘彎的方向（自然的虎口方向），垂手時掌心朝大腿 */
-    let kn=cr(h,f);kn=M.mv(M.rot(f,k*16*q.id*D),kn);if(P.kn)kn=M.mv(cR,[P.kn[0]*k,P.kn[1],P.kn[2]]);kn=nz(V.add(kn,f,-V.dot(kn,f)));/* 手上有東西：手腕轉到握得住的角度 */const gp=GP[s],W=gp&&A.grip.wrist(gp,f,kn,cR,k,gp.hd?M.mv(M.mm(rz(ln*.8+pose_atk(P)*38),M.rot([1,0,0],(pose_atk(P)*20+8)*D)),up):null);const Rh=face2(Q.w,Q.kn,W?W[0]:f,W?W[1]:kn);const t=tw(Rf,Rh,f);
+    let kn=cr(h,f);kn=M.mv(M.rot(f,k*16*q.id*D),kn);if(P.kn)kn=M.mv(cR,[P.kn[0]*k,P.kn[1],P.kn[2]]);kn=nz(V.add(kn,f,-V.dot(kn,f)));/* 手上有東西：手腕轉到握得住的角度 *//* 叉腰的手掌：貼著腰側，手指朝前下、虎口朝上 */let fh=f;if(q.hip){const m=(a,b)=>nz(V.add(V.mul(a,1-q.hip),nz(M.mv(cR,b)),q.hip));fh=m(f,[k*(P.hipf?P.hipf[s].t:0),A.hip.DY,A.hip.DZ]);kn=m(kn,[-k*.05,.71,.70]);kn=nz(V.add(kn,fh,-V.dot(kn,fh)))}const gp=GP[s],W=gp&&A.grip.wrist(gp,f,kn,cR,k,gp.hd?M.mv(M.mm(rz(ln*.8+pose_atk(P)*38),M.rot([1,0,0],(pose_atk(P)*20+8)*D)),up):null);const Rh=face2(Q.w,Q.kn,W?W[0]:fh,W?W[1]:kn);const t=tw(Rf,Rh,f);
     set('lb'+s,M.mm(M.rot(f,t*.5),Rf),pt('la'+s,J['lb'+s]),1+(FA-1)*.75,Q.f,AL[1]);set('ha'+s,Rh,pt('lb'+s,J['ha'+s]),AL[2],Q.w,AL[2]);
     if(gp&&!gp.fix){const h=G['ha'+s],[m,t]=A.grip.place(gp,s,R,p=>V.add(M.mv(h.m,p),h.t),W,cR),i=(gp.hd?HI:A.grip.GB[s])*12;for(let k=0;k<3;k++)O.set([m[k*3],m[k*3+1],m[k*3+2],t[k]],i+k*4)}const c=gp?0:q.c,cA=M.mv(Rh,Q.ca);set('f1'+s,M.mm(M.rot(cA,c*78*D),Rh),pt('ha'+s,J['f1'+s]),AL[2],Q.w,AL[2]);set('f2'+s,M.mm(M.rot(cA,c*178*D),Rh),pt('f1'+s,J['f2'+s]),AL[2],Q.w,AL[2]);set('th'+s,M.mm(M.rot(cA,Math.max(0,c)*42*D),Rh),pt('ha'+s,J['th'+s]),AL[2],Q.w,AL[2]);
     /* 腿：腳踝要到哪裡，膝蓋自己算 */
@@ -163,7 +168,7 @@ function person(a,pose,ph,T){if(a.cs&&A.costume){const r=A.costume.person(a,pose
 const sd_=CL.SD[a.sh];if(leg&&sd_){const an=J.ftL[1],tight=long&&!one;if(!(tight&&sd_.leg[1]<.01))parts.push({g:legShell(g,an+(J.llL[1]-an)*sd_.leg[0],sd_.leg[1]+(tight?.013:0),tight,sd_.leg[2]===0),col:cols([v4(['#f4f4f6',s1,s2][sd_.leg[2]]),W,W,W,W,W,W,W]),bias:.001})}}
   T.cov=a.ht?A.acc.COV[a.ht]:undefined;accOf(a,T,g,F,sk,m0).forEach(q=>parts.push(q.o.blend?{g:q}:{g:q}));
   hairOf(a,T).forEach(q=>parts.push(q.o.tie?{g:q,col:cols([v4(T.h2&&a.hs===0&&T.h2!=='#ff7aa8'?T.h2:'#ffc84a'),W,W,W,W,W,W,W])}:{g:q}));
-  let SH_=A.shape(a);if(/flar/.test(b0.g)&&SH_.leg>1)SH_=Object.assign({},SH_,{out:SH_.out+(SH_.leg-1)*26});const S=skel(g,SH_,P,-y0+(CL.UP[a.sh]||0));if(!one)parts.forEach(q=>{if(q.g===m0)q.lift=.030*S.lift});{const w=Math.max(0,SH_.leg-1)*.62+Math.max(0,SH_.X[0])*.10,w2=Math.max(0,SH_.arm-1)*.30;parts.forEach(q=>{if(q.g.o.hipx)q.wide=a.tp===26?w2:a.bt===20?w*1.5+Math.max(0,SH_.X[0])*.16:w})}S.U=A.shapeU(SH_);return{parts,sk:S,P,U1:SH_.Q[1]+SH_.H[1]*.6}}
+  let SH_=A.shape(a);if(/flar/.test(b0.g)&&SH_.leg>1)SH_=Object.assign({},SH_,{out:SH_.out+(SH_.leg-1)*26});A.hip.set(P,parts,g,SH_,'t'+a.tp);const S=skel(g,SH_,P,-y0+(CL.UP[a.sh]||0));if(!one)parts.forEach(q=>{if(q.g===m0)q.lift=.030*S.lift});{const w=Math.max(0,SH_.leg-1)*.62+Math.max(0,SH_.X[0])*.10,w2=Math.max(0,SH_.arm-1)*.30;parts.forEach(q=>{if(q.g.o.hipx)q.wide=a.tp===26?w2:a.bt===20?w*1.5+Math.max(0,SH_.X[0])*.16:w})}S.U=A.shapeU(SH_);return{parts,sk:S,P,U1:SH_.Q[1]+SH_.H[1]*.6}}
 /* 鏡頭：full 全身（跟舊圖同尺寸比例，腳底在 480/512）；其餘是近拍 */
 const VIEW={full:{hh:256/215,y:224/215},pv:{y:1.05,hh:1.13},head:{b:[0,1.468,-.005],hh:.205},face:{b:[0,1.425,.02],hh:.115},near:{b:[0,1.462,0],hh:.205},top:{j:'chest',d:[0,.02,0],hh:.40},leg:{y:.50,hh:.56},foot:{y:.11,hh:.20},bust:{b:[0,1.42,0],hh:.30},/* 用手捏身材時的上半身、下半身 */up:{j:'chest',d:[0,.09,0],hh:.47},low:{y:.50,hh:.56}};
 const fitOf=(a,S,v)=>{const J=H.j[a.gd?'f':'m'],y=Math.max(S.pt('f2L',J.f2L)[1],S.pt('f2R',J.f2R)[1])+.09*S.K;return Math.max(1,y/(v.y+v.hh)*1.005)};
