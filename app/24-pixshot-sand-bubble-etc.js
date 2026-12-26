@@ -2,8 +2,8 @@
 const PXC=['#ff6f91','#ffd166','#4cc9f0','#7ae582','#b388ff','#ff9f43'];
 function pxExpo(P,B){const e=new Set();for(let x=0;x<B;x++){for(let y=B-1;y>=0;y--)if(P[y*B+x]>=0){e.add(y*B+x);break}for(let y=0;y<B;y++)if(P[y*B+x]>=0){e.add(y*B+x);break}}
   for(let y=0;y<B;y++){for(let x=0;x<B;x++)if(P[y*B+x]>=0){e.add(y*B+x);break}for(let x=B-1;x>=0;x--)if(P[y*B+x]>=0){e.add(y*B+x);break}}return e}
-function pxGen(n){const B=n<10?10:n<30?12:n<70?14:n<140?16:n<220?18:20,K=n<10?2:n<30?3:n<70?4:n<150?5:6,C=n<30?3:4;
-  for(let at=0;;at++){const r=rng(n*3907+at*13+41);let m=Array.from({length:B*B},()=>r()<.66?1:0);
+function pxGen(n0){const n=hardN(n0);const B=n<10?10:n<30?12:n<70?14:n<140?16:n<220?18:20,K=n<10?2:n<30?3:n<70?4:n<150?5:6,C=n<30?3:4;
+  for(let at=0;;at++){const r=rng(n0*3907+at*13+41);let m=Array.from({length:B*B},()=>r()<.66?1:0);
     for(let y=0;y<B;y++)for(let x=0;x<B/2;x++)m[y*B+B-1-x]=m[y*B+x];
     const h=m.slice();for(let y=0;y<B;y++)for(let x=0;x<B;x++){let c=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<B&&Y<B)c+=m[Y*B+X]}h[y*B+x]=c>=5?1:c<=2?0:m[y*B+x]}m=h;
     const seeds=[];for(let k=0;k<K;k++){let i;do i=Math.floor(r()*B*B);while(!m[i]);seeds.push([i%B,(i/B)|0])}
@@ -18,8 +18,8 @@ function pxGen(n){const B=n<10?10:n<30?12:n<70?14:n<140?16:n<220?18:20,K=n<10?2:
 const pixshot={id:'pixshot',wing:'alchemy',cat:'act',name:'晶彈射色',color:'#ff6f91',
   desc:'上面是一幅晶石像素畫，四周繞著一條輸送帶。點下方隊伍最前面的晶靈，它會跳上輸送帶繞一圈，經過時自動朝「正前方第一顆、而且同顏色」的晶石發射，頭上的數字是剩下的彈藥。繞完一圈還有彈藥的晶靈會停到候補格，點它可以再出發。把整幅畫打光就過關；候補格 5 格都滿了還有晶靈回來就失敗。輸送帶上最多同時 5 隻。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1a1030"/><rect x="14" y="14" width="48" height="48" rx="6" fill="none" stroke="#4a3a6a" stroke-width="6"/><g><rect x="26" y="24" width="8" height="8" fill="#ff6f91"/><rect x="34" y="24" width="8" height="8" fill="#ff6f91"/><rect x="42" y="24" width="8" height="8" fill="#ffd166"/><rect x="26" y="32" width="8" height="8" fill="#4cc9f0"/><rect x="34" y="32" width="8" height="8" fill="#ff6f91"/><rect x="42" y="32" width="8" height="8" fill="#ffd166"/><rect x="34" y="40" width="8" height="8" fill="#4cc9f0"/></g><circle cx="38" cy="60" r="7" fill="#ff6f91" stroke="#fff" stroke-width="2"/><path d="M38 52V46" stroke="#fff" stroke-width="2.5"/>',
-  start(n,el,ui){const X9={};
-    const G=pxGen(n),{B}=G,pix=G.pix.slice(),cols=G.cols.map(c=>c.slice()),BW=240,cs=BW/B,bx=200-BW/2,by=84,M=24,x0=bx-M,y0=by-M,x1=bx+BW+M,y1=by+BW+M,SIDE=x1-x0,PER=SIDE*4,V=250,CAP=5,NS=5;
+  start(n0,el,ui){const n=hardN(n0);const X9={};
+    const G=pxGen(n0),{B}=G,pix=G.pix.slice(),cols=G.cols.map(c=>c.slice()),BW=240,cs=BW/B,bx=200-BW/2,by=84,M=24,x0=bx-M,y0=by-M,x1=bx+BW+M,y1=by+BW+M,SIDE=x1-x0,PER=SIDE*4,V=250,CAP=5,NS=5;
     const belt=[],slots=new Array(NS).fill(null),shots=[],pend=new Set(),total=pix.filter(v=>v>=0).length;let left=total,maxSlot=0,hints=0,ended=false,flash=0,hl=null,launched=0;
     const posOf=d=>{d=Math.max(0,d);if(d<SIDE)return[x0+d,y1,0];d-=SIDE;if(d<SIDE)return[x1,y1-d,1];d-=SIDE;if(d<SIDE)return[x1-d,y0,2];d-=SIDE;return[x0,y0+Math.min(SIDE,d),3]};
     const tgt=(x,y,side)=>{if(side===0||side===2){const c=Math.floor((x-bx)/cs);if(c<0||c>=B)return-1;for(let k=0;k<B;k++){const yy=side===0?B-1-k:k,i=yy*B+c;if(pix[i]>=0&&!pend.has(i))return i}}
@@ -119,8 +119,8 @@ const BBC=['#ff6f91','#ffd166','#4cc9f0','#7ae582','#b388ff','#ff9f43'];
 const bubble={id:'bubble',wing:'alchemy',cat:'act',name:'泡泡煉晶',color:'#4cc9f0',
   desc:'按住畫面拖動瞄準、放開把晶球射出去，可以靠牆反彈。同顏色 3 顆以上連在一起就會消掉，跟上面斷開的晶球會整串掉下來。點發射台上的晶球可以和下一顆交換。連續好幾發都沒消到，天花板會往下壓一排；晶球碰到底下的紅線就失敗，全部清光就過關。一次消掉很多顆會送你一顆「爆裂晶球」。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#0e1636"/><g stroke="#0a1322" stroke-width="2"><circle cx="20" cy="18" r="7" fill="#ff6f91"/><circle cx="34" cy="18" r="7" fill="#ff6f91"/><circle cx="48" cy="18" r="7" fill="#4cc9f0"/><circle cx="27" cy="30" r="7" fill="#ffd166"/><circle cx="41" cy="30" r="7" fill="#4cc9f0"/><circle cx="56" cy="18" r="0"/><circle cx="38" cy="58" r="7" fill="#4cc9f0"/></g><path d="M38 50L42 38" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/>',
-  start(n,el,ui){
-    const R=19,COLS=10,TOP=60,RH=R*1.732,DL=530,K=n<8?3:n<30?4:n<90?5:6,ROWS=Math.min(10,4+Math.floor(n/22)),MISS=n<20?7:n<80?6:5,r=rng(n*2711+3),SX=200,SY=590;
+  start(n0,el,ui){const n=hardN(n0,1.6);
+    const R=19,COLS=10,TOP=60,RH=R*1.732,DL=530,K=n<8?3:n<30?4:n<90?5:6,ROWS=Math.min(10,4+Math.floor(n/22)),MISS=n<20?7:n<80?6:5,r=rng(n0*2711+3),SX=200,SY=590;
     let par=0,grid=[],ended=false,shot=null,cur,nx,ga=-Math.PI/2,aim=null,miss=0,shots=0,falling=[],pops=[],bombNext=false,total=0,ft3=0,kick=0;const X3=SOLID.on(),fx3=X3?SOLID.fx():null;
     const cols=rw=>(rw+par)%2?COLS-1:COLS,px=(rw,c)=>5+R+c*2*R+((rw+par)%2?R:0),py=rw=>TOP+R+rw*RH;
     for(let y=0;y<ROWS;y++){grid.push(new Array(COLS).fill(-1));for(let c=0;c<cols(y);c++){grid[y][c]=r()<.55&&c>0&&grid[y][c-1]>=0?grid[y][c-1]:Math.floor(r()*K);total++}}
@@ -215,9 +215,9 @@ function botExec(T,start,prog,lim,onAct){
     else if(c==='S'){if(cur.L){const k=key(st.x,st.y);lit.set(k,!lit.get(k))}else ok=false}
     if(onAct&&onAct(c,at,{...st},ok,lit)===false)break}
   return{st,lit,steps}}
-function botGen(n){
+function botGen(n0){const n=hardN(n0);
   const useH=n>=6,useP1=n>=14,useP2=n>=48,key=(x,y)=>x+','+y;
-  for(let a=0;a<4000;a++){const r=rng(n*48271+a*977+11);
+  for(let a=0;a<4000;a++){const r=rng(n0*48271+a*977+11);
     const W={F:5,J:useH?2.6:0,L:1.2,R:1.2,S:1.5};const tot=Object.values(W).reduce((s,v)=>s+v,0);
     const cmd=()=>{let u=r()*tot;for(const k in W){u-=W[k];if(u<0)return k}return'F'};
     const seq=(len,first)=>{const o=[];while(o.length<len){const c=cmd();const p=o[o.length-1];
@@ -258,8 +258,8 @@ function botGen(n){
 const bot={id:'bot',wing:'clockwork',name:'發條人偶',color:'#ffb84a',
   desc:'把指令排進發條人偶的程式槽，按「上發條」它就照順序做：前進、跳（往上一階或往下跳）、左轉、右轉、點燈。把所有藍色燈座點亮就過關。後面的關卡有「副程式 P1、P2」：主程式裡放一顆 ① 就會跑一次 P1 裡的全部指令，用來重複同樣的動作，程式槽不夠就得靠它。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#2a1a0a"/><path d="M38 18L62 30L38 42L14 30Z" fill="#4cc9f0" stroke="#0a1322" stroke-width="2"/><path d="M14 30V40L38 52V42Z" fill="#1a5a7a"/><path d="M62 30V40L38 52V42Z" fill="#134a66"/><rect x="31" y="14" width="14" height="16" rx="5" fill="#ffd27a" stroke="#6a3a08" stroke-width="2"/><circle cx="35" cy="21" r="1.8" fill="#2a1a0a"/><circle cx="41" cy="21" r="1.8" fill="#2a1a0a"/><path d="M45 18h6M48 15v6" stroke="#c98a2a" stroke-width="3" stroke-linecap="round"/><rect x="14" y="56" width="12" height="9" rx="3" fill="#5a7ab8"/><rect x="29" y="56" width="12" height="9" rx="3" fill="#d98a1a"/><rect x="44" y="56" width="12" height="9" rx="3" fill="#4cc9f0"/>',
-  start(n,el,ui){let bmp=0;
-    const G=botGen(n)||botGen(n+1000),{T,start,sol,slots}=G,key=(x,y)=>x+','+y;
+  start(n0,el,ui){const n=hardN(n0);let bmp=0;
+    const G=botGen(n0)||botGen(n0+1000),{T,start,sol,slots}=G,key=(x,y)=>x+','+y;
     const TW=60,TH=30,HH=15;const P=(x,y,h)=>[(x-y)*TW/2,(x+y)*TH/2-h*HH];
     let prog={M:[],P1:[],P2:[]},sel='M',running=false,won=false,hints=0,runs=0,timer=0,hist=[],lit=new Map(),bs={...start};
     const tiles=[...T.entries()].map(([k,v])=>{const [x,y]=k.split(',').map(Number);return{x,y,h:v.h,L:!!v.L,k}}).sort((a,b)=>(a.x+a.y)-(b.x+b.y)||a.h-b.h);

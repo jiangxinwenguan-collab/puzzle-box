@@ -194,10 +194,10 @@ const bounce={id:'bounce',cat:'act',name:'萬球打磚塊',color:'#2ec4b6',desc:
       else if(s2.p>=D.price){s2.p-=D.price;s2.own[D.k]=1;s2.sel=D.k;bkSave(s2);[660,880,1175].forEach((f,q)=>beep(f,0.12,'sine',0.06,q*0.08));JOY.pop('解鎖：'+D.n,'#ffd98a',D.tag);re()}
       else{beep(220,0.12,'sawtooth',0.04);JOY.pop(`還差 ${D.price-s2.p} 積分`,'#ff9f80','過關就能賺積分')}};
   },
-  start(n,el,ui){const XA={};const nE=AE(n);
+  start(n0,el,ui){const n=hardN(n0,1.6);const XA={};const nE=AE(n);
     const sv=bkLoad(),own=BALLS.filter(q=>sv.own[q.k]);let BD=BALL[sv.sel];
-    const r=rng(n*263+1),PW=25,PH=15,BW=21,BHt=11,COLS=16,Y0=42,TOPW=38,AH=arenaH(el),ROWS=35+Math.floor((AH-640)/PH),LY=Y0+ROWS*PH,GY=AH-36,XR=Math.floor((ROWS-35)/4);
-    const IRON=n>=10,PT=n>=20?[{x:60,y:300},{x:340,y:200}]:null,REGEN=n>=30;
+    const r=rng(n0*263+1),PW=25,PH=15,BW=21,BHt=11,COLS=16,Y0=42,TOPW=38,AH=arenaH(el),ROWS=35+Math.floor((AH-640)/PH),LY=Y0+ROWS*PH,GY=AH-36,XR=Math.floor((ROWS-35)/4);
+    const IRON=n0>=10,PT=n0>=20?[{x:60,y:300},{x:340,y:200}]:null,REGEN=n0>=30;
     let G=[],turn=0,spawned=0,waves=Math.min(14,5+Math.floor(nE/6))+XR,nb=3+Math.floor(nE/6),extra=0,balls=[],toFire=0,fireT=0,aim=null,lx=200,nx0=null,phase='aim',flyT=0,coins=0,broken=0,shots=0,sy=0,bolts=[],idc=1,booms=[];
     const hpBase=k=>Math.max(1,Math.round((1+k*.45+nE*.06)*(.55+r()*.9)));
     const mkRow=k=>{const row=new Array(COLS).fill(null);const fill=Math.min(.75,.45+nE*.004);
