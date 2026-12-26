@@ -31,7 +31,7 @@ const ik=(h,p)=>{const a=.53,b=.47,l=Math.hypot(...h),r=cl(l,.22,.985),e=h.map(v
 /* 通過每一點都不停頓的曲線（頭尾速度是 0） */
 const curve=(T,Y)=>{const n=T.length,m=Y.map((y,i)=>y.map((v,k)=>{if(!i||i===n-1)return 0;const a=(v-Y[i-1][k])/(T[i]-T[i-1]),b=(Y[i+1][k]-v)/(T[i+1]-T[i]);return a*b<=0?0:2*a*b/(a+b)}));return t=>{let i=0;while(i<n-2&&t>T[i+1])i++;const h=T[i+1]-T[i],u=cl((t-T[i])/h),u2=u*u,u3=u2*u;return Y[i].map((v,k)=>v*(2*u3-3*u2+1)+h*m[i][k]*(u3-2*u2+u)+Y[i+1][k]*(3*u2-2*u3)+h*m[i+1][k]*(u3-u2))}};
 const trk=A=>{const T=A.map(q=>q[0]),h=curve(T,A.map(q=>q[1])),p=curve(T,A.map(q=>q[2])),d=A[0][3]&&curve(T,A.map(q=>q[3]));return t=>{const r=ik(h(t),p(t));if(d)r.d=nz(d(t));return r}};
-const G0=[[.15,-.45,.70],[.7,-.7,-.2],[-.18,.72,.66]],GR=[[.20,-.68,.42],[.6,-.4,-.7]],HIPH=[[.24,-.56,.06],[.55,-.1,-.85]];
+const G0=[[.20,-.52,.62],[.5,-.8,-.35],[.02,.52,.85]],GR=[[.20,-.74,.30],[.45,-.35,-.8]],HIPH=[[.24,-.56,.06],[.55,-.1,-.85]];
 const CUT={
  /* 斜劈：劍從肩膀後上方，往前伸直，收到另一邊的腰前面 */
  sw0:{id:'mcut0',b:.30,L:trk([[0,...G0],[.18,[.46,.34,-.18],[1,-.35,-.1],[.30,.62,-.72]],[.28,[.42,.42,.28],[1,-.3,.0],[.22,.90,-.10]],[.38,[.06,.02,.96],[.8,-.6,0],[-.06,.22,.97]],[.53,[-.52,-.40,.56],[.5,-.7,.3],[-.84,-.26,.22]],[.82,[-.40,-.54,.58],[.5,-.7,.3],[-.74,-.46,.40]],[1,...G0]]),
@@ -47,7 +47,7 @@ for(const n in CUT){const q=CUT[n];ON(n,(t,hd,o)=>{const P=o(t,hd),k=mv.key(q.id
  const L=q.L(t),R=q.R(t),Q=Object.assign({},P,{K,mc:1});Q.ar={L:{u:L.u,f:L.f,c:1},R:{u:R.u,f:R.f,c:.85}};Q.sd=L.d;Q.tw=K[8]/D;return Q})}
 /* 三個招式：腰、腳步、跳起來的高度和打中的時間照原本的（特效和傷害對著它放），兩隻手和劍重排。
    以前轉圈時兩手平舉不動、放劍氣時空手往前直直伸著、跳起來時兩手擋住臉 */
-const L0=[[.24,-.92,.18],[.6,-.3,-.75],[.14,-.62,.77]],R0=[[.20,-.94,.12],[.6,-.3,-.75]],bump=(t,a,b,c,d)=>ss(a,b,t)*(1-ss(c,d,t));
+const L0=[[.16,-.96,.14],[.6,-.3,-.75],[.14,-.62,.77]],R0=[[.16,-.96,.14],[.6,-.3,-.75]],bump=(t,a,b,c,d)=>ss(a,b,t)*(1-ss(c,d,t));
 const SKL={
  /* 旋風斬：反手收到另一邊，放開後手臂帶著劍甩出去，劍尖慢半拍；空手先縮在胸前轉得快，要停的時候才張開 */
  spin:{L:trk([[0,...L0],[.13,[-.10,-.62,.58],[.7,-.6,.2],[-.60,-.20,.72]],[.21,[-.50,-.34,.50],[.6,-.7,.3],[-.88,.10,-.25]],[.30,[.42,-.22,.80],[.5,-.85,0],[.35,.00,.93]],[.40,[.84,-.20,.36],[.2,-.95,-.2],[.80,-.14,.56]],[.72,[.84,-.26,.28],[.2,-.95,-.2],[.84,-.20,.46]],[.86,[.66,-.42,-.28],[.5,-.7,-.4],[.60,-.66,-.44]],[1,...L0]]),
@@ -64,11 +64,15 @@ const SKL={
 for(const n in SKL){const q=SKL[n];ON(n,(t,hd,o)=>{const P=o(t,hd),K=P.K.slice(),L=q.L(t),R=q.R(t);const up=q.b(K,t)||0;const Q=Object.assign({},P,{K,mc:1,rise:up});Q.ar={L:{u:L.u,f:L.f,c:1},R:{u:R.u,f:R.f,c:.85}};Q.sd=L.d;Q.tw=K[8]/D;return Q})}
 /* 站：兩腳平均踩、骨盆和肩膀放正，只留真人站著時的細小晃動和左右看。以前重心全壓一隻腳，小人看起來像歪一邊 */
 const feet=(K,x,zL,zR,y)=>{for(const[o,k,z]of[[12,1,zL],[20,-1,zR]]){K[o]=k*x;K[o+1]=0;K[o+2]=z;K[o+3]=0;K[o+4]=k*y;K[o+5]=k*Math.sin(y);K[o+6]=0;K[o+7]=Math.cos(y)}return K};
-const HANG={u:[.23,-.97,.03],f:[.11,-.96,.24]};
-ON('idle',(t,hd)=>{const m=mv.key('mstill',t),K=feet(mv.key('idle',0).slice(),.080,.018,-.018,12*D);for(let i=0;i<12;i++)K[i]=0;K[0]=cl(m[0]*.8,-.035,.035);K[1]=-.006;K[2]=.02+cl(m[2]*.6,-.02,.02);for(const i of[4,7,10])K[i]=m[i]*.6;for(const i of[5,8])K[i]=m[i]*.6;K[6]=1.5*D+m[6]*.7;K[9]=-1*D+m[9]*.5;K[11]=cl(m[11]*.55,-.42,.42);
+const HANG={u:[.19,-.97,-.14],f:[.05,-.99,.10]};
+ON('idle',(t,hd)=>{const m=mv.key('mstill',t),K=feet(mv.key('idle',0).slice(),.036,.022,-.022,4*D);for(let i=0;i<12;i++)K[i]=0;K[0]=cl(m[0]*.8,-.035,.035);K[1]=0;K[2]=.015+cl(m[2]*.6,-.02,.02);for(const i of[4,7,10])K[i]=m[i]*.6;for(const i of[5,8])K[i]=m[i]*.6;/* 挺胸、頭收回來：這個身體的脖子本來就往前伸，胸口要往後帶一點，看起來才是直的 */K[3]=2*D;K[6]=-8*D+m[6]*.6;K[9]=-1*D+m[9]*.5;K[11]=cl(m[11]*.55,-.42,.42);
  const P=mv.fromKey(K,hd,{c:.35});P.mc=1;const b=.018*Math.sin(t*Math.PI*6);P.br=1.1*Math.sin(t*Math.PI*6);P.ar={L:{u:nz([HANG.u[0]+b,HANG.u[1],HANG.u[2]]),f:nz(HANG.f),c:hd?1:.3},R:{u:nz([HANG.u[0]+b,HANG.u[1],HANG.u[2]]),f:nz(HANG.f),c:.3}};P.sd=nz([.14,-.62,.77]);P.ex='normal';return P});
-/* 備戰：前後腳站開沒變，身體不再往旁邊倒 */
-ON('guard',(t,hd,o)=>{const P=o(t,hd),K=P.K=P.K.slice();K[0]=(K[12]+K[20])/2+(K[0]-(K[12]+K[20])/2)*.3;for(const i of[4,7,10])K[i]*=.2;return P});
+/* 備戰：上身挺直，前後腳小小站開、膝蓋微彎，後腳尖只往外一點。以前彎腰、翹屁股、腳尖外轉四十度，看起來像駝背。
+   gm 是原本備戰一輪的平均，只留「和平均差多少」當呼吸和墊步 */
+let gm=null;ON('guard',(t,hd,o)=>{if(!gm){gm=new Array(45).fill(0);for(let i=0;i<16;i++)o(i/16,hd).K.forEach((v,k)=>gm[k]+=v/16)}const P=o(t,hd),K=P.K.slice(),d=K.map((v,i)=>v-gm[i]);
+ const put=(o,x,z,y)=>{K[o]=x;K[o+1]=0;K[o+2]=z;K[o+3]=0;K[o+4]=y;K[o+5]=Math.sin(y);K[o+6]=0;K[o+7]=Math.cos(y)};put(12,.062,-.115,22*D);put(20,-.058,.115,-4*D);
+ K[0]=d[0]*.6;K[1]=-.030+d[1]*.8;K[2]=.012+d[2]*.8;K[3]=d[3]*.6;K[4]=d[4]*.4;K[5]=9*D+d[5]*.7;K[6]=-2*D+d[6];K[7]=d[7]*.4;K[8]=13*D+d[8]*.7;K[9]=1*D+d[9];K[10]=d[10]*.4;K[11]=3*D+d[11]*.7;
+ const b=.012*Math.sin(t*Math.PI*4),L=ik([G0[0][0],G0[0][1]+b,G0[0][2]],G0[1]),R=ik([GR[0][0],GR[0][1]+b*.7,GR[0][2]],GR[1]);const Q=Object.assign({},P,{K,mc:1});Q.ar={L:{u:L.u,f:L.f,c:1},R:{u:R.u,f:R.f,c:.7}};Q.sd=nz([G0[2][0],G0[2][1]+b,G0[2][2]]);Q.tw=K[8]/D;return Q});
 {const T=S.T.idle,G=C('mstill').t;Object.defineProperty(S.T,'idle',{get:()=>REAL.on?G:T,enumerable:true,configurable:true})}
 /* 騎：坐在鞍上、兩腿跨開、膝蓋往前、雙手拉韁繩。ph 是坐騎的步伐，跑的時候屁股會離開鞍一點，上身往前壓、頭保持穩。low 是腳要多抬高（矮的坐騎腳才不會插進地裡） */
 S.ride=(ph,go,low,hd)=>{const s=Math.abs(Math.sin(ph)),c=Math.sin(ph*2),K=new Array(45).fill(0);K[1]=(.02+.055*s)*go;K[2]=-.02+.03*c*go;K[3]=(3+7*go+2*c*go)*D;K[6]=(4+11*go-3*c*go)*D;K[9]=-(2+7*go-1.5*c*go)*D;
