@@ -33,7 +33,7 @@ function bind(G,Q,K){const S=G.S,P=()=>G.P,L=MI.L,o={};let mdl=null,shd=null,sG=
  const face=(x,z,n)=>{for(let i=0;i<40;i++){const a=i*2.4,d=i*.2,X=x+Math.cos(a)*d,Z=z+Math.sin(a)*d,p=ML.push(X,Z,1.1);if(ML.free(X,Z)&&ML.H(X,Z)>.5&&hyp(p[0]-X,p[1]-Z)<.02&&G.npc.every(o=>o===n||hyp(o.x-X,o.z-Z)>3.2))return[X,Z]}return[x,z]};
  I.place=()=>{const q=L[MI.here];if(!q)return;const a=pier(MI.here);G.npc.forEach(n=>{if(n.t!==q.t)return;const s=face(a[0]+n.of[0],a[1]+n.of[1],n);n.x=s[0];n.z=s[1];n.pz=1;n.f0=n.f=Math.atan2(a[0]-s[0],a[1]-3-s[1])})};
  Q.enter=(x,z)=>{const J=o.enter(x,z);J.unshift([null,()=>{const q=MI.at(x,z);MI.here=q?L.indexOf(q):-1;MI.blk.length=0}]);J.push(['準備上岸',()=>{const n=MI.here;MI.here=-2;where();I.place();if(n>=0&&n!==1&&!S.isl.vis[n]){S.isl.vis[n]=1;S.amber+=5;if(n===2)S.isl.er=S.play-ERL-90;G.big=null;G.bigT('第一次來到'+L[n].n,n===3?'放出去的河燈，都漂到這裡來了':n===0?'水面照出另一座島，跳得進去':'山在冒煙，泡個湯再走','#ffe08a');G.xp(600)}const q=G.quest();if(q&&q.k==='isle'&&q.i===n)G.ev1('isle')}]);return J};
- I.go=(i,x,z)=>{const p=i>=0?pier(i):[x,z];MUI.close(G);P().boat=null;G.fol=null;G.jobs=[...(G.Z.land?[]:G.Z.landJobs()),...Q.enter(p[0],p[1]-(i>=0?3:0))];G.jn=G.jobs.length;G.load=0;G.ln=i>=0?'開船囉':'回青禾國';beep(520,.12,'sine',.05);beep(660,.16,'sine',.05,.1)};
+ I.go=(i,x,z)=>{const p=i>=0?pier(i):[x,z];MUI.close(G);P().boat=null;G.fol=null;G.jobs=[...G.Z.landJobs(1),...Q.enter(p[0],p[1]-(i>=0?3:0))];G.jn=G.jobs.length;G.load=0;G.ln=i>=0?'開船囉':'回青禾國';beep(520,.12,'sine',.05);beep(660,.16,'sine',.05,.1)};
  const back=()=>{const k=(INFO[MI.here===1?0:MI.here]||{from:'mo'}).from,d=MW.T.dock.find(d=>d.k===k);I.go(-1,d.x,d.z)};
  /* 跳進鏡子：同一個位置，換到另一座 */
  const jump=()=>{const p=P(),[u,v]=loc(p),n=1-MI.here,q=L[n];if(lock>0)return;lock=1.2;[1320,990,660].forEach((f,i)=>beep(f,.25,'sine',.05,i*.09));const J=Q.enter(q.x+u,q.z+v);J.push([null,()=>{G.big=null;G.area={n:n?'倒影裡的鏡潮島':'鏡潮島',s:n?'沙和水都反過來了，石門也反過來':'回到水面上',t:3}}]);G.jobs=J;G.jn=J.length;G.load=0;G.ln=n?'潛進倒影':'浮出水面'};
@@ -66,7 +66,7 @@ function bind(G,Q,K){const S=G.S,P=()=>G.P,L=MI.L,o={};let mdl=null,shd=null,sG=
   /* 鏡片靈剩一半體力時，旁邊多一個假的 */if(m.d.img&&!m.sp&&!m.tr&&m.hp<m.mhp*.55){m.sp=1;for(const s of[-1,1]){const e=G.mon(m.k,m.x+Math.cos(m.f)*1.8*s,m.z-Math.sin(m.f)*1.8*s,m.lv,{ag:1,st:'chase',tr:1,al2:1,sp:1});e.hp=e.mhp*=.05;e.atk*=.3}G.num_(m.x,m.y+2.4,m.z,'分身','#cfeefa',1)}return o.mon(m,dt)};
  /* 殼還硬的時候，站到最近的溫泉裡等牠過來 */
  I.lure=()=>{const m=G.boss;if(!m||m.dead||!m.B||m.B.k!=='lcrab'||here()!==2||m.st==='rise'||m.heat>2)return null;const [u,v]=loc(m);if(m.lq===undefined||m.heat>0&&m.heat<.2)m.lq=null;const q=m.lq||(m.lq=MI.spr(u,v)[0]),p=W(q.u,q.v);return{x:p[0],z:p[1],r:1.3}};
- I.spawnB=(i,b)=>i===6?Object.assign({},b,{mv:SHD[S.job]||SHD.sword}):b;I.canB=i=>i<6||i===6&&here()===0||i===7&&here()===2&&era>0;
+ I.spawnB=(i,b)=>i===6?Object.assign({},b,{mv:SHD[S.job]||SHD.sword}):b;I.canB=i=>i<6||i===8||i===6&&here()===0||i===7&&here()===2&&era>0;
  /* ---------- 每一格 ---------- */
  Q.tick=(dt,now)=>{where();o.tick(dt,now);const p=P();if(S.bath&&S.bath.t>0){S.bath.t-=dt;if(S.bath.t<=0){G.say_(S.bath.n+'的效果結束了','#c8d2e0');S.bath=null;G.re()}}const e=S.inl[1];if(e&&!p.die&&p.hp>0&&p.hp<G.ST().hp)p.hp=Math.min(G.ST().hp,p.hp+G.ST().hp*[.004,.006,.008][e.l-1]*dt);follow(dt);lock-=dt;const h=here();if(h<0)return;
   if(MI.mir())MI.GATE.forEach((g,i)=>door[i]=lerp(door[i],open(i,h)?1:0,Math.min(1,dt*2.4)));

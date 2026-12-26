@@ -116,10 +116,10 @@ function mapImg(){const n=N*2,c=document.createElement('canvas');c.width=c.heigh
 /* 建世界：分幾步做，中間可以畫載入進度 */
 const steps=()=>{if(T&&T.ok)return[];T={};return[['攤開地圖',heights],['鋪路',shape],['堆出山谷',chunks],['種花種樹',()=>{plants();}],['放好地標',()=>{const s=(k,r)=>solid(POI[k][0],POI[k][1],r);TOW.forEach(q=>solid(q[0],q[1],1.7));s('elder',2.6);s('mill',2.4);[[-6,-7,2.1],[7.5,-6,2.1],[-9.5,3,2.1],[9.5,4.5,1.7]].forEach(q=>solid(POI.camp[0]+q[0],POI.camp[1]+q[1],q[2]));solid(POI.camp[0],POI.camp[1]-2.5,.9);nav()}],['畫地圖',()=>{mapImg();T.ok=1}]]};
 /* 草木模型：每種幾個樣子，近的細、遠的粗 */
-const protoCache={};const protos=ld=>Object.keys(PT).filter(t=>!!PT[t].ld===!!ld).flatMap(t=>Array.from({length:PT[t].v},(_,i)=>[t,i]));
+const protoCache={};const protos=ld=>Object.keys(PT).filter(t=>(PT[t].ld||0)===(ld||0)).flatMap(t=>Array.from({length:PT[t].v},(_,i)=>[t,i]));
 const proto=(t,i)=>{const k=t+i;if(protoCache[k])return protoCache[k];const d=PT[t],mk=far=>{const B=mb();d.f(B,rng(1000+i*77+t.length*13),far);return{D:new Float32Array(B.D),L:new Float32Array(B.L)}};return protoCache[k]={n:mk(0),f:d.far?mk(1):null,far:d.far||0,cut:d.cut||150}};
 /* 青禾國在同一張座標的南邊（z 超過 1000），走到那裡就改問 26w1b 的 ML；on＝主角現在在大陸 */
-const L=z=>z>1000;let on=0;
-return{N,C,CS,NC,RG,POI,TOW,BOS,TUFT,tube,crown,TREE,flower,fb,PT,steps,protos,proto,land:L,use(k){on=k?1:0},get on(){return on},get S(){return on?ML.S:S},get HS(){return on?ML.HS:HS},get OZ(){return on?ML.OZ:0},get T(){return on?ML.T:T},
-H:(x,z)=>L(z)?ML.H(x,z):H(x,z),bio:(x,z)=>L(z)?ML.bio():bio(x,z),region:(x,z)=>L(z)?ML.RI:region(x,z),push:(x,z,r)=>L(z)?ML.push(x,z,r):push(x,z,r),step:(x,z,a,b,r)=>L(z)?ML.step(x,z,a,b,r):step(x,z,a,b,r),path:(a,b,c,d)=>L(b)?ML.path(a,b,c,d):path(a,b,c,d),rd:(x,z)=>L(z)?ML.rd(x,z):T.rAt(x,z),
+/* 0 曦嶼、1 青禾國和特色島嶼、2 蒼原汗國 */const L=z=>z>7000?2:z>1000?1:0;let on=0;
+return{N,C,CS,NC,RG,POI,TOW,BOS,TUFT,tube,crown,TREE,flower,fb,PT,steps,protos,proto,land:L,/* 0 曦嶼、1 青禾國（和旁邊的島）、2 蒼原汗國 */use(k){on=k|0},get on(){return on},get S(){return on?ML.S:S},get HS(){return on?ML.HS:HS},get OZ(){return on?ML.OZ:0},get T(){return on?ML.T:T},
+H:(x,z)=>L(z)?ML.H(x,z):H(x,z),bio:(x,z)=>L(z)?ML.bio(z):bio(x,z),region:(x,z)=>L(z)?ML.region(z):region(x,z),push:(x,z,r)=>L(z)?ML.push(x,z,r):push(x,z,r),step:(x,z,a,b,r)=>L(z)?ML.step(x,z,a,b,r):step(x,z,a,b,r),path:(a,b,c,d)=>L(b)?ML.path(a,b,c,d):path(a,b,c,d),rd:(x,z)=>L(z)?ML.rd(x,z):T.rAt(x,z),
 walk:(x,z)=>L(z)?ML.free(x,z):T.nv[Math.floor((z+192)/3.2)*120+Math.floor((x+192)/3.2)]}})();

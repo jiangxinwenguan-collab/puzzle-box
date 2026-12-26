@@ -9,8 +9,9 @@ const G=[
  ['沙棘果',3,0,50,'#ffa04a'],['赤岩鐵',3,1,58,'#d0704a'],['滾岩甲',3,2,55,'#b88a68'],
  ['雪絨花',4,0,74,'#eef4ff'],['冰心晶',4,1,86,'#9cd8ff'],['霜牙',4,2,80,'#d4e0f4'],
  ['草編帽',0,3,46,'#e4c878'],['螢燈',1,3,84,'#ffd870'],['櫻茶',2,3,125,'#f490b4'],['赤陶杯',3,3,180,'#e07850'],['雪鈴',4,3,260,'#c8e4ff'],
- ['竹節',5,0,92,'#a8d06a'],['墨玉',5,1,108,'#6a7a94'],['蠶絲',5,2,100,'#f4f0e4'],['青瓷',5,3,330,'#8ad0c4'],['新茶',5,3,290,'#8fd47a']].map((q,i)=>({i,n:q[0],rg:q[1],k:q[2],p:q[3],c:q[4]}));
-const of=(rg,k)=>rg>4?20+k:k===3?15+rg:rg*3+k,/* 聚落在哪一區 */tr=t=>t<5?t:5,KN=['植物','礦石','魔物素材','特產'];
+ ['竹節',5,0,92,'#a8d06a'],['墨玉',5,1,108,'#6a7a94'],['蠶絲',5,2,100,'#f4f0e4'],['青瓷',5,3,330,'#8ad0c4'],['新茶',5,3,290,'#8fd47a'],
+ ['長羊毛',6,0,136,'#f8f0e0'],['黑曜石',6,1,158,'#4a4264'],['鷹羽',6,2,148,'#c89a5a'],['織毯',6,3,430,'#e07a6a'],['奶酪',6,3,380,'#ffe9a8']].map((q,i)=>({i,n:q[0],rg:q[1],k:q[2],p:q[3],c:q[4]}));
+const of=(rg,k)=>rg>5?25+k:rg>4?20+k:k===3?15+rg:rg*3+k,/* 聚落在哪一區 */tr=t=>t<5?t:t>13?6:5,/* 燈塔和王的編號在哪一區；那一區名聲記在哪個聚落 */rr=i=>i<5?i:i<8?5:6,rt=r=>r>5?14:r,/* 有沒有商店（島上沒有） */tn=t=>t<11||t>13,KN=['採集物','礦石','魔物素材','特產'];
 /* 五個聚落：npc 是在遊戲裡的編號（0 露婆婆 1 阿鎚 2 布布，之後是各地商人） */
 const TOWN=[
  {n:'旅團營地',f:'晨霧旅團',npc:2,who:'布布',pre:0,say:'今天想帶什麼走？越遠的地方賣得越貴喔。'},
@@ -20,9 +21,10 @@ const TOWN=[
  {n:'聽雪祠',f:'聽雪人',npc:6,who:'白榆',pre:11,say:'雪下得慢，價錢也不急。坐一下再走。'},
  /* 青禾國六個城鎮，名聲算同一份 */
  {n:'白鷺渡',f:'渡口',who:'鷺伯',say:'船到了就卸貨，價錢好商量。'},{n:'竹音村',f:'竹笛坊',who:'小篁',say:'竹節挑直的，笛聲才乾淨。'},{n:'臨燈京',f:'紙燈行',who:'明瓦',say:'京城什麼都收，好東西不怕貴。'},{n:'稻香鎮',f:'茶行',who:'禾伯',say:'新茶剛炒好，聞聞看。'},{n:'墨溪城',f:'書院',who:'墨言',say:'讀書人也要吃飯，請自便。'},{n:'石屏關',f:'守關隊',who:'石敢',say:'關外的貨進不來，你帶什麼我都要。'},
- /* 特色島嶼：沒有店，只有幾位居民 */{n:'鏡潮島',f:'',who:'',say:''},{n:'湯煙島',f:'',who:'',say:''},{n:'河燈嶼',f:'',who:'',say:''}],LAND=11;
-/* 青瓷產在臨燈京、新茶產在稻香鎮，離產地越遠越貴 */const HF={23:[1.05,1.15,.62,.95,1.18,1.40],24:[1.18,1.10,1.02,.62,1.05,1.40]};
-const live=t=>!t||(t>10?MW.on&&!!MI.L[MI.here]&&MI.here!==1&&MI.L[MI.here].t===t:0)||t<11&&(t<5?!!S().tow[t]:!!S().tv[t-5]);
+ /* 特色島嶼：沒有店，只有幾位居民 */{n:'鏡潮島',f:'',who:'',say:''},{n:'湯煙島',f:'',who:'',say:''},{n:'河燈嶼',f:'',who:'',say:''},
+ /* 蒼原汗國，名聲也算同一份 */{n:'長風王帳',f:'王帳商隊',who:'駝鈴',say:'王帳明天在哪裡沒人知道，今天的價錢倒是很清楚。'},{n:'千馬集',f:'馬市',who:'巴圖',say:'馬蹄聲就是我們的叫賣聲。'},{n:'黑曜坑鎮',f:'礦行',who:'黑石',say:'坑裡挖的，亮的才算錢。'},{n:'湛月湖鎮',f:'冰湖行',who:'藍冰',say:'湖面結冰，貨才好運。'},{n:'鷹嘴崖鎮',f:'鷹羽行',who:'青羽',say:'羽毛輕，價錢不輕。'},{n:'氈花村',f:'織坊',who:'朵蘭',say:'每一條毯子都有自己的花。'}];
+/* 青瓷產在臨燈京、新茶產在稻香鎮，離產地越遠越貴 */const HF={23:[1.05,1.15,.62,.95,1.18,1.40],24:[1.18,1.10,1.02,.62,1.05,1.40],28:[1.04,1.20,1.16,1.24,1.10,.62],29:[.62,.98,1.18,1.06,1.22,1.12]},hf=(t,i)=>HF[i]&&tr(t)===G[i].rg&&t>4?HF[i][t>13?t-14:t-5]:0;
+const live=t=>!t||(t>10?MW.on&&!!MI.L[MI.here]&&MI.here!==1&&MI.L[MI.here].t===t:0)||t>13&&!!S().tv[t-8]||t<11&&(t<5?!!S().tow[t]:!!S().tv[t-5]);
 /* 聚落之間多遠：0 本地 1 隔壁 2 遠方 */
 const AD=[[0,1],[0,2],[0,3],[1,2],[2,3],[2,4]],far=(a,b)=>(a=tr(a))===b?0:a>4||b>4?2:AD.some(q=>q[0]===a&&q[1]===b||q[0]===b&&q[1]===a)?1:2,FF=[.62,1.04,1.40];
 const S=()=>MD.S,RL=[0,60,180,420,850,1600],rl=t=>{const v=S().rep[tr(t)]|0;let l=0;while(l<5&&v>=RL[l+1])l++;return l};
@@ -31,23 +33,23 @@ const mk=()=>{const s=S();if(!s.mk||s.mk.e!==ep())s.mk={e:ep(),b:{},s:{}};return
 /* 今天的行情：.82～1.22；每個聚落每次有一樣外地貨缺貨，高價收 */
 const want=t=>{const L=G.filter(g=>g.rg!==tr(t)&&(S().tow[g.rg]||g.rg===0));return L.length?L[Math.floor(hs(ep(),t,77)*L.length)].i:-1};
 const wave=(t,i)=>.82+.40*hs(ep(),t*31+7,i);
-const mid=(t,i)=>G[i].p*(t>4&&HF[i]?HF[i][t-5]:FF[far(t,G[i].rg)])*wave(t,i);
+const mid=(t,i)=>G[i].p*(hf(t,i)?hf(t,i):FF[far(t,G[i].rg)])*wave(t,i);
 const buyP=(t,i)=>Math.max(1,Math.round(mid(t,i)*(1-.02*rl(t))));
 const sellP=(t,i)=>Math.max(1,Math.round(mid(t,i)*(want(t)===i?1.35:.86)*(1+.02*rl(t))*Math.pow(.965,mk().s[t+'_'+i]|0)));
 const stock=(t,i)=>Math.max(0,(G[i].k===3?6+rl(t)*2:8+rl(t))-(mk().b[t+'_'+i]|0));
-const goods=t=>t>4?[t===8?24:23,20,21,22]:[of(t,3),of(t,0),of(t,1),of(t,2)];
+const goods=t=>t>13?[t===19?28:29,25,26,27]:t>4?[t===8?24:23,20,21,22]:[of(t,3),of(t,0),of(t,1),of(t,2)];
 const have=i=>S().mat[i]|0,add=(i,n=1)=>{S().mat[i]=Math.min(CAP,have(i)+n)};
 const rep=(t,n)=>{t=tr(t);const a=rl(t);S().rep[t]=(S().rep[t]|0)+n;const b=rl(t);if(b>a){S().amber+=2+b;return b}return 0};
 /* 一趟能背的特產有限，名聲越高背越多 */
 const cargo=()=>12+S().rep.reduce((a,_,t)=>a+rl(t)*2,0),load=()=>G.reduce((a,g)=>a+(g.k===3?have(g.i):0),0);
 const buy=(t,i,n=1)=>{const s=S();let c=0,up=0;for(;c<n;c++){const p=buyP(t,i);if(!stock(t,i))return{c,up,why:c?'':'賣完了，下次行情再來'};if(s.gold<p)return{c,up,why:c?'':'曦幣不夠'};if(G[i].k===3?load()>=cargo():have(i)>=CAP)return{c,up,why:c?'':'背不下了'};s.gold-=p;add(i);mk().b[t+'_'+i]=(mk().b[t+'_'+i]|0)+1;up=rep(t,1)||up}return{c,up,why:''}};
-const sell=(t,i,n=1)=>{const s=S();let c=0,g=0,up=0;for(;c<n&&have(i)>0;c++){const p=sellP(t,i);s.gold+=p;g+=p;s.mat[i]--;mk().s[t+'_'+i]=(mk().s[t+'_'+i]|0)+1;const far_=t>4&&HF[i]?(HF[i][t-5]>1.1?2:HF[i][t-5]>.7?1:0):far(t,G[i].rg);if(G[i].k===3&&far_)up=rep(t,2+far_)||up;else if(c%2===0)up=rep(t,1)||up}return{c,g,up}};
+const sell=(t,i,n=1)=>{const s=S();let c=0,g=0,up=0;for(;c<n&&have(i)>0;c++){const p=sellP(t,i);s.gold+=p;g+=p;s.mat[i]--;mk().s[t+'_'+i]=(mk().s[t+'_'+i]|0)+1;const far_=hf(t,i)?(hf(t,i)>1.1?2:hf(t,i)>.7?1:0):far(t,G[i].rg);if(G[i].k===3&&far_)up=rep(t,2+far_)||up;else if(c%2===0)up=rep(t,1)||up}return{c,g,up}};
 /* ---------- 製作：馬上做好，不用等 ---------- */
 const FOOD=[
  {k:'heal',n:'晨露湯',d:'10 分鐘內慢慢回復體力',m:[[0,2],[2,1]]},{k:'atk',n:'獵人燉鍋',d:'10 分鐘內攻擊 +15%',m:[[5,2],[6,2]],t:1},{k:'luck',n:'尋寶茶',d:'10 分鐘內更容易掉好東西',m:[[6,2],[9,1]],t:2},{k:'run',n:'暖身糖',d:'10 分鐘內移動 +12%、爆擊 +6%',m:[[9,1],[12,2]],t:3},{k:'snack',n:'靈獸點心',d:'下一次抓靈獸，成功率 +25%',m:[[3,2],[0,2]]}];
 const can=m=>m.every(([i,n])=>have(i)>=n),use=m=>m.forEach(([i,n])=>S().mat[i]-=n);
 const cook=f=>{if(!can(f.m))return false;use(f.m);const s=S();if(f.k==='snack')s.snack++;else s.buff={k:f.k,t:600,n:f.n};return true};
-const gearM=(rg)=>[[of(rg,1),4],[of(rg,2),4],[of(rg,0),2]],gearG=rg=>120+RG[rg].lv*45,tier=()=>{let b=0;S().tow.forEach((q,i)=>{i=tr(i);if(q&&RG[i].lv>RG[b].lv)b=i});return b};
+const gearM=(rg)=>[[of(rg,1),4],[of(rg,2),4],[of(rg,0),2]],gearG=rg=>120+RG[rg].lv*45,tier=()=>{let b=0;S().tow.forEach((q,i)=>{i=rr(i);if(q&&RG[i].lv>RG[b].lv)b=i});return b};
 const forge=(rg,s)=>{const m=gearM(rg),g=gearG(rg);if(!can(m)||S().gold<g)return null;use(m);S().gold-=g;const it=MD.roll(Math.max(RG[rg].lv+2,Math.min(S().lv,RG[rg].lv+4)),rg,2,s);S().made++;return it};
 /* 珍品櫃：只收霧珀 */
 const RARE=[{k:'gear',n:'指定部位的稀有裝備',a:12,r:1},{k:'snack',n:'靈獸點心 三份',a:4,r:0},{k:'ore',n:'晶石 二十顆',a:5,r:0},{k:'bm',n:'王的素材 兩個',a:14,r:2,d:'從已經打敗過的王裡隨機一種'},{k:'deer',n:'星角鹿的線索',a:10,r:2,d:'下一次遇到的靈獸一定是星角鹿'}];
@@ -75,6 +77,10 @@ const st=()=>S(),LORE=[
  [()=>st().river>0,'河燈','青禾國的人相信，說不出口的話寫在河燈上，水會替你送到。'],
  [()=>st().tow[7],'看不見的關外','石屏關的關門三十年沒開。守關人每天還是會把門軸上一次油。'],
  [()=>st().boss[5],'千燈鯉','牠不是把燈偷走，是怕燈在霧裡熄掉，才一盞一盞背在自己身上。'],
- [()=>rl(5)>=2,'兩本帳','墨溪城的書院收著一本舊帳：三十年前，曦嶼最後一船晶石就是送來青禾國的。那艘船，一直沒有到。']];
+ [()=>rl(5)>=2,'兩本帳','墨溪城的書院收著一本舊帳：三十年前，曦嶼最後一船晶石就是送來青禾國的。那艘船，一直沒有到。'],
+ [()=>st().tv.slice(6).some(q=>q),'會走路的都城','長風王帳每隔幾天就搬一次家。草要休息，人也要。跟著藍旗走，就找得到。'],
+ [()=>st().tow[8]&&st().tow[9]&&st().tow[10],'三座草原燈塔','牧民以前晚上趕馬，都看著塔走直線。燈滅以後，馬群學會了繞圈。'],
+ [()=>st().boss[8],'沒有影子的馬','蒼鬃馬王是守邊界那一年，第一匹沒有跑回來的馬。牠一直跑，是想把所有人帶回家。'],
+ [()=>S().can&&S().can.side,'兩份約書','石屏關兩邊各有一份停戰約書。青禾國那份寫「關外先借道」，蒼原那份寫「關內先關門」。日期是同一天。']];
 const lore=()=>LORE.filter(q=>q[0]()).length;
-return{G,KN,of,tr,live,LAND,TOWN,far,rl,RL,ep,left,want,wave,buyP,sellP,stock,goods,have,add,rep,cargo,load,buy,sell,FOOD,can,cook,gearM,gearG,tier,forge,RARE,LORE,lore,CAP}})();
+return{G,KN,of,tr,rr,rt,tn,live,TOWN,far,rl,RL,ep,left,want,wave,buyP,sellP,stock,goods,have,add,rep,cargo,load,buy,sell,FOOD,can,cook,gearM,gearG,tier,forge,RARE,LORE,lore,CAP}})();
