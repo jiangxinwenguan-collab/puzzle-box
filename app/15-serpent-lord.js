@@ -119,14 +119,14 @@ const SKEY='puzzlebox.serp';
 const sLoad=()=>{let s=null;try{s=JSON.parse(localStorage.getItem(SKEY))}catch(e){}if(!s||typeof s!=='object')s={};s.best=s.best|0;s.coin=s.coin|0;s.runs=s.runs|0;s.wins=s.wins|0;s.kills=s.kills|0;s.ar=s.ar|0;s.tal=s.tal|0;s.up=s.up||{};return s};
 const sSave=s=>{try{localStorage.setItem(SKEY,JSON.stringify(s))}catch(e){}};
 const SAR=[['新手草原','亂逛、膽小的蛇為主，混一條獵人',0,'#5ee07a'],['霓虹都市','加入圍堵蛇和會留毒霧的毒蛇',60,'#3ad0ff'],['蛇王競技場','獵人、圍堵蛇成群，還有巨大的蛇王',140,'#ff5a6e'],['經典規則場','原作規則：不比長短，頭撞到任何蛇身都出局，撞牆也出局',0,'#f4f4f4']];
-const SBR=[['獵殺系','#ff5a6e',[['fang','毒牙','碰到跟你差不多長的蛇也吞得下'],['dash','獵豹衝刺','衝刺更快、掉的長度更少'],['digest','飽餐消化','吞掉蛇時長得更多']]],
+const SBR=[['獵殺系','#ff5a6e',[['fang','毒牙','碰到跟你差不多長的蛇也吞得下'],['dash','獵豹衝刺','衝刺更快、體力消耗更慢'],['digest','飽餐消化','吞掉蛇時長得更多']]],
   ['生存系','#3ad0ff',[['shield','星盾','每場擋下致命一擊（3 級擋兩次）'],['len','壯碩開局','開局多 4 節'],['slim','滑溜鱗片','身體判定變小，不怕毒霧']]],
   ['收集系','#ffd447',[['mag','吸星','吃星屑的範圍變大'],['dbl','雙份星屑','星屑有機率算兩份'],['gold','招財','每場賺的星幣變多']]]];
 const STAL=[['狂暴','每吞一條蛇，免費衝刺 4 秒',s=>1,'#ff5a6e'],['幻影','開場 25 秒電腦蛇看不到你',s=>s.best>=40,'#b06bff','最長到 40 節解鎖'],['分裂','被吃掉一次會留一半長度復活',s=>s.wins>=1,'#5ee07a','拿下一次第一解鎖'],['磁暴','每 10 秒把附近星屑全吸過來',s=>s.kills>=15,'#ffd447','累計吞 15 條蛇解鎖']];
 const sCost=lv=>40+lv*45;
 const serpCtl=()=>{try{return localStorage.getItem('puzzlebox.serpctl')==='finger'?'finger':'joy'}catch(e){return'joy'}};
 const serpent={id:'serpent',cat:'act',endless:true,name:'星蛇大亂鬥',color:'#5ee07a',
-  desc:'控制星蛇吃星屑變長。碰到比你短的蛇（頭或身體都行）就整條吞掉；撞上比你長的蛇身就出局。電腦蛇個性各不相同：有的會獵殺你、有的會繞圈圍堵、有的留毒霧。星幣可以升級三條分支、搭配出戰天賦。另有原作規則的「經典規則場」：不比長短，頭碰到任何蛇身都出局；發光的星光會逃跑，衝刺才追得到。',
+  desc:'控制星蛇吃星屑變長。碰到比你短的蛇（頭或身體都行）就整條吞掉；撞上比你長的蛇身就出局；別的蛇用頭撞上你的身體，不管多長都是牠出局。衝刺會消耗體力，放開就快速恢復。電腦蛇個性各不相同：有的會獵殺你、有的會繞圈圍堵、有的留毒霧。星幣可以升級三條分支、搭配出戰天賦。另有原作規則的「經典規則場」：不比長短，頭碰到任何蛇身都出局；發光的星光會逃跑，衝刺才追得到。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><path d="M16 54c8-14 20 4 28-10s-6-22 8-26" stroke="#5ee07a" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="52" cy="18" r="6" fill="#5ee07a"/><circle cx="54" cy="16" r="2" fill="#fff"/><circle cx="22" cy="24" r="4" fill="#ffd447"/><circle cx="56" cy="50" r="3" fill="#ff5a6e"/><path d="M30 60c4-2 8-2 12 0" stroke="#ff9fd2" stroke-width="6" fill="none" stroke-linecap="round"/>',
   prog(){const s=sLoad();return`<span class="new">${s.best?`最長 ${s.best} 節`:'對戰模式'}</span>`},
   lobby(pg,go,box,run){
@@ -168,7 +168,7 @@ const serpent={id:'serpent',cat:'act',endless:true,name:'星蛇大亂鬥',color:
       S.push(mk(clamp(WW/2+Math.cos(a)*d,80,WW-80),clamp(WH/2+Math.sin(a)*d,80,WH-80),Math.random()*6.28,king?70:[6,11,15][t]+Math.floor(Math.random()*5),
         {nm:king?'蛇王・'+NMS[i]:`${BEH[b]}・${NMS[i]}`,beh:b,tier:t,sk:king?.72:sk,turn:king?2:tr,rg,c:king?['#ffd447','#ff9f40']:b==='poison'?['#8a4bd0','#c8a0ff']:COLS[i%COLS.length],think:0,tx:0,ty:0,orb:Math.random()*6,pz:0}))});
     const rad=s=>(s.beh==='king'?10:7)+Math.min(9,s.len/14);
-    let left=T,done=0,boostBtn=false,gold=0,rage=tal===0?2:0,magT=10;const cam={x:me.x,y:me.y,z:1};
+    let left=T,done=0,boostBtn=false,sta=1,tired=0,gold=0,rage=tal===0?2:0,magT=10;const cam={x:me.x,y:me.y,z:1};
     const scr=(x,y)=>[(x-cam.x)*cam.z+200,(y-cam.y)*cam.z+330];
     const eatT=s=>s.me?.95+.04*U('fang'):.95;
     function kill(v,by){
@@ -193,14 +193,17 @@ const serpent={id:'serpent',cat:'act',endless:true,name:'星蛇大亂鬥',color:
         if(!done)left-=dt;if(me.prot>0)me.prot-=dt;if(rage>0)rage-=dt;
         if(tal===3&&me.alive&&(magT-=dt)<=0){magT=10;for(const f of F){const d=hyp(f.x-me.x,f.y-me.y);if(d<220){f.x=me.x+(f.x-me.x)*.2;f.y=me.y+(f.y-me.y)*.2}}const [sx,sy]=scr(me.x,me.y);PX.ring(sx,sy,'#ffd447',120);beep(980,0.1,'sine',0.05)}
         if(me.alive&&TS.st){const t=TS.st;if(serpCtl()==='finger'){const [hx,hy]=scr(me.x,me.y),fx=t.x-hx,fy=t.y-hy;if(hyp(fx,fy)>20)steer(me,Math.atan2(fy,fx),dt)}else{const dx=t.x-t.sx,dy=t.y-t.sy;if(hyp(dx,dy)>8)steer(me,Math.atan2(dy,dx),dt)}}
-        me.boost=(boostBtn||rage>0&&boostBtn)&&me.len>8;
+        /* 衝刺體力：按住約 3 秒用完（獵豹衝刺可延長），放開約 1.2 秒回滿；用完要放開才能再衝。狂暴中免費 */
+        if(!boostBtn)tired=0;
+        me.boost=me.alive&&boostBtn&&(rage>0||!tired&&sta>0);
+        if(!boostBtn)sta=Math.min(1,sta+dt/1.2);else if(me.boost&&!(rage>0)){sta-=dt/3*(1-.2*U('dash'));if(sta<=0){sta=0;tired=1}}
         for(const s of S){
           if(!s.alive){if(s.respawn!==undefined&&(s.respawn-=dt)<=0){const x=80+Math.random()*(WW-160),y=80+Math.random()*(WH-160);Object.assign(s,mk(x,y,Math.random()*6.28,s.beh==='king'?50:[6,11,15][s.tier]+Math.floor(Math.random()*5),{}),{alive:1,respawn:undefined,think:0})}continue}
           if(!s.me){
             if((s.think-=dt)<=0){s.think=s.beh==='wander'?.6:.25;let best=-1;s.tx=s.x+Math.cos(s.a)*100;s.ty=s.y+Math.sin(s.a)*100;s.boost=0;
               for(const f of F){const d=Math.abs(f.x-s.x)+Math.abs(f.y-s.y);if(d<s.rg){const v=f.v/(d+30);if(v>best){best=v;s.tx=f.x;s.ty=f.y}}}
               for(const q of S)if(q!==s&&q.alive){const d=hyp(q.x-s.x,q.y-s.y);
-                if(q.len>s.len||C3){if(s.beh==='coward'&&d<220&&q.len>s.len){s.tx=s.x-(q.x-s.x)*2;s.ty=s.y-(q.y-s.y)*2;s.boost=s.len>9;break}
+                if(q.len>s.len||C3||q.me){if(s.beh==='coward'&&d<220&&q.len>s.len){s.tx=s.x-(q.x-s.x)*2;s.ty=s.y-(q.y-s.y)*2;s.boost=s.len>9;break}
                   for(let i=0;i<q.pts.length;i+=4){const p=q.pts[i];if(Math.abs(p[0]-s.x)<55&&Math.abs(p[1]-s.y)<55){s.tx=s.x-(p[0]-s.x)*3;s.ty=s.y-(p[1]-s.y)*3;break}}}
                 if((C3||q.len<s.len*.9)&&!(q.len>s.len&&!C3)&&d<s.rg&&A.t>8&&seen(q)){
                   if(s.beh==='hunter'){s.tx=q.x+Math.cos(q.a)*60;s.ty=q.y+Math.sin(q.a)*60;s.boost=d<170&&s.len>14;break}
@@ -209,8 +212,8 @@ const serpent={id:'serpent',cat:'act',endless:true,name:'星蛇大亂鬥',color:
             steer(s,Math.atan2(s.ty-s.y,s.tx-s.x),dt);
             if(s.beh==='poison'&&(s.pz-=dt)<=0){s.pz=.35;const p=s.pts[Math.min(s.pts.length-1,6)];if(p)PZ.push({x:p[0],y:p[1],t:6,by:s})}}
           const fast=s.me?1+.1*U('dash'):1;
-          const sp=(s.boost||(s.me&&rage>0&&boostBtn)?190*fast:105)*(s.sk||1)*(1+Math.min(.25,s.len/400));
-          if(s.boost&&!(s.me&&rage>0)){s.acc+=dt*(s.me?2.2*(1-.2*U('dash')):2.2);if(s.acc>=1){s.acc--;s.len--;const p=s.pts[s.pts.length-1];if(p)food(p[0],p[1],1,s.c[0])}}
+          const sp=(s.boost?190*fast:105)*(s.sk||1)*(1+Math.min(.25,s.len/400));
+          if(s.boost&&!s.me){s.acc+=dt*2.2;if(s.acc>=1){s.acc--;s.len--;const p=s.pts[s.pts.length-1];if(p)food(p[0],p[1],1,s.c[0])}}
           s.x+=Math.cos(s.a)*sp*dt;s.y+=Math.sin(s.a)*sp*dt;
           if(s.x<8||s.y<8||s.x>WW-8||s.y>WH-8){s.x=clamp(s.x,8,WW-8);s.y=clamp(s.y,8,WH-8);s.a+=Math.PI*.6;if(C3&&!(s.me&&me.prot>0)){kill(s,null);continue}}
           const h=s.pts[0];if(hyp(s.x-h[0],s.y-h[1])>=SPC)s.pts.unshift([s.x,s.y]);while(s.pts.length>s.len*1.2)s.pts.pop();
@@ -221,13 +224,23 @@ const serpent={id:'serpent',cat:'act',endless:true,name:'星蛇大亂鬥',color:
           /* 毒霧 */
           if(s.beh!=='poison'&&!(s.me&&U('slim')>=1))for(const z of PZ)if(Math.abs(z.x-s.x)<14&&Math.abs(z.y-s.y)<14){s.pzT=(s.pzT||0)+dt;if(s.pzT>.3){s.pzT=0;s.len--;if(s.me){const [sx,sy]=scr(s.x,s.y);PX.txt(sx,sy-20,'中毒 -1','#c8a0ff',13)}if(s.len<4)kill(s,z.by)}break}}
         for(let i=PZ.length-1;i>=0;i--)if((PZ[i].t-=dt)<=0)PZ.splice(i,1);
-        for(const s of S){if(!s.alive)continue;const r1=rad(s)*(s.me?1-.08*U('slim'):1);
-          for(const q of S){if(q===s||!q.alive)continue;const r2=rad(q)*(q.me?1-.08*U('slim'):1);if(Math.abs(q.x-s.x)>q.pts.length*SPC+40||Math.abs(q.y-s.y)>q.pts.length*SPC+40)continue;
-            for(let i=0;i<q.pts.length;i+=2){const p=q.pts[i];if(Math.abs(p[0]-s.x)<r1+r2&&Math.abs(p[1]-s.y)<r1+r2&&hyp(p[0]-s.x,p[1]-s.y)<(r1+r2)*.8){
-              if(C3){if(!(s.me&&me.prot>0))kill(s,q)}
-              else if(q.len<s.len*eatT(s)){if(!(q.me&&me.prot>0))kill(q,s)}else if(s.len<q.len*eatT(q)&&!(s.me&&me.prot>0))kill(s,q);
-              break}}
-            if(!s.alive)break}}
+        /* 相撞判定：兩條兩條看，誰的頭撞上對方身體就算誰撞的（不能照名單順序，不然你永遠先被判） */
+        const body=s=>rad(s)*(s.me?1-.08*U('slim'):1);
+        const touch=(a,b)=>{const rr=body(a)+body(b);if(Math.abs(b.x-a.x)>b.pts.length*SPC+40||Math.abs(b.y-a.y)>b.pts.length*SPC+40)return false;
+          for(let i=0;i<b.pts.length;i+=2){const p=b.pts[i];if(Math.abs(p[0]-a.x)<rr&&Math.abs(p[1]-a.y)<rr&&hyp(p[0]-a.x,p[1]-a.y)<rr*.8)return true}return false};
+        const faces=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y;return Math.cos(a.a)*dx+Math.sin(a.a)*dy>.5*hyp(dx,dy)};
+        const safe=s=>s.me&&me.prot>0;
+        /* h 的頭撞上 o 的身體 */
+        const bump=(h,o)=>{if(o.me){kill(h,o);return}/* 別人撞到你：不管多長都是牠出局 */
+          if(C3){if(!safe(h))kill(h,o)}
+          else if(o.len<h.len*eatT(h))kill(o,h);else if(h.len<o.len*eatT(o)&&!safe(h))kill(h,o)};
+        /* 兩顆頭正面對上（me 一定是 a） */
+        const headOn=(a,b)=>{if(C3){if(a.me)kill(b,a);else kill(a,b)}
+          else if(b.len<a.len*eatT(a))kill(b,a);else if(a.len<b.len*eatT(b)&&!safe(a))kill(a,b)};
+        for(let i=0;i<S.length;i++){const a=S[i];for(let j=i+1;j<S.length&&a.alive;j++){const b=S[j];if(!b.alive)continue;
+          let ab=touch(a,b),ba=touch(b,a);if(!ab&&!ba)continue;
+          if(ab&&ba){const fa=faces(a,b),fb=faces(b,a);if(fa!==fb){ab=fa;ba=fb}}
+          if(ab&&ba)headOn(a,b);else if(ab)bump(a,b);else bump(b,a)}}
         for(const f of F){f.t+=dt;if(f.ch){let nh=null,nd=150;for(const q of S)if(q.alive){const d=Math.abs(q.x-f.x)+Math.abs(q.y-f.y);if(d<nd){nd=d;nh=q}}if(nh){const dx=f.x-nh.x,dy=f.y-nh.y,d=hyp(dx,dy)||1;f.x=clamp(f.x+dx/d*120*dt,30,WW-30);f.y=clamp(f.y+dy/d*120*dt,30,WH-30)}}}
         if(F.filter(f=>f.ch).length<5&&Math.random()<dt*.3)chase();
         if(F.length<380&&Math.random()<.5)food(30+Math.random()*(WW-60),30+Math.random()*(WH-60));
@@ -235,7 +248,7 @@ const serpent={id:'serpent',cat:'act',endless:true,name:'星蛇大亂鬥',color:
         if(!done&&left<=0){done=1;const rk=[...S].filter(s=>s.alive).sort((a,b)=>b.len-a.len);finish(rk[0]===me,'時間到')}
       },
       draw(c){
-        if(GX13.on()){boostBtn=!!TS.bo;GX13.serp(c,{S,F,PZ,cam,me,tal,rage,boostBtn,left,gold,C3,ar,rad,eatT,TS,t:A.t,WW,WH});return}const z=cam.z;D.rr(c,0,0,400,640,0,'#0b1020');c.save();c.translate(200-cam.x*z,330-cam.y*z);c.scale(z,z);
+        if(GX13.on()){boostBtn=!!TS.bo;GX13.serp(c,{S,F,PZ,cam,me,tal,rage,boostBtn,sta,left,gold,C3,ar,rad,eatT,TS,t:A.t,WW,WH});return}const z=cam.z;D.rr(c,0,0,400,640,0,'#0b1020');c.save();c.translate(200-cam.x*z,330-cam.y*z);c.scale(z,z);
         c.fillStyle=pattern(c,'serpbg',90,78,(x,w,h)=>{x.fillStyle='#101830';x.fillRect(0,0,w,h);x.strokeStyle='#1f2c4f';x.lineWidth=2;const hx=(cx,cy)=>{x.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3+Math.PI/6;x.lineTo(cx+Math.cos(a)*24,cy+Math.sin(a)*24)}x.closePath();x.stroke()};hx(22,26);hx(67,65);hx(67,-13);x.fillStyle='#ffffff10';x.beginPath();x.arc(22,26,8,0,7);x.fill()});
         c.fillRect(0,0,WW,WH);c.lineWidth=10;c.strokeStyle='#ff5a6e88';c.strokeRect(0,0,WW,WH);
         const vx0=cam.x-220/z,vx1=cam.x+220/z,vy0=cam.y-350/z,vy1=cam.y+330/z;
@@ -257,7 +270,8 @@ const serpent={id:'serpent',cat:'act',endless:true,name:'星蛇大亂鬥',color:
         D.rr(c,300,8,90,40,12,'#0a1222cc');D.tx(c,`${Math.ceil(Math.max(0,left))} 秒`,345,22,16,left<15?'#ff8fa3':'#ffcf8a');D.tx(c,`✦ ${gold+Math.floor(me.len/6)}`,345,40,12,'#ffd447');
         D.tx(c,`${STAL[tal][0]}${me.shield?`・星盾 ${me.shield}`:''}${rage>0?'・狂暴中':''}${tal===1&&A.t<25?`・隱身 ${Math.ceil(25-A.t)}`:''}`,20,36+rk.length*16,11,'#c8b8ff','left');
         boostBtn=!!TS.bo;
-        if(boostBtn){D.rr(c,140,600,120,26,13,'#0a1222cc');D.tx(c,rage>0?'免費衝刺中':'衝刺中',200,613,13,rage>0?'#ff5a6e':'#5ee07a')}
+        if(boostBtn){D.rr(c,140,600,120,26,13,'#0a1222cc');D.tx(c,rage>0?'免費衝刺中':sta>0?'衝刺中':'沒體力了',200,613,13,rage>0||!(sta>0)?'#ff5a6e':'#5ee07a')}
+        if(sta<1){D.rr(c,140,630,120,8,4,'#0a1222cc');D.rr(c,140,630,Math.max(8,120*sta),8,4,sta>.3?'#5ee07a':'#ff5a6e')}
         if(TS.st&&serpCtl()!=='finger'){c.save();c.globalAlpha=.5;c.beginPath();c.arc(TS.st.sx,TS.st.sy,32,0,7);c.lineWidth=3;c.strokeStyle='#ffffff55';c.stroke();const dx=TS.st.x-TS.st.sx,dy=TS.st.y-TS.st.sy,d=Math.min(32,hyp(dx,dy))/(hyp(dx,dy)||1);D.ci(c,TS.st.sx+dx*d,TS.st.sy+dy*d,13,'#ffffff');c.restore()}
         if(A.t<4)D.tx(c,C3?'經典規則：頭別碰到任何蛇身！繞到別人前面讓牠撞你':'按住往想去的方向拖；綠色名字的蛇比你短，撞上去吞掉！',200,500,13,'#fff');
         else if(A.t<7)D.tx(c,'轉向時另一隻手指點畫面任何地方就衝刺！',200,500,13,'#fff3b0');
