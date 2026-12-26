@@ -66,7 +66,7 @@ function bind(G,Q,K){const S=G.S,P=()=>G.P,L=MI.L,o={};let mdl=null,shd=null,sG=
   /* 鏡片靈剩一半體力時，旁邊多一個假的 */if(m.d.img&&!m.sp&&!m.tr&&m.hp<m.mhp*.55){m.sp=1;for(const s of[-1,1]){const e=G.mon(m.k,m.x+Math.cos(m.f)*1.8*s,m.z-Math.sin(m.f)*1.8*s,m.lv,{ag:1,st:'chase',tr:1,al2:1,sp:1});e.hp=e.mhp*=.05;e.atk*=.3}G.num_(m.x,m.y+2.4,m.z,'分身','#cfeefa',1)}return o.mon(m,dt)};
  /* 殼還硬的時候，站到最近的溫泉裡等牠過來 */
  I.lure=()=>{const m=G.boss;if(!m||m.dead||!m.B||m.B.k!=='lcrab'||here()!==2||m.st==='rise'||m.heat>2)return null;const [u,v]=loc(m);if(m.lq===undefined||m.heat>0&&m.heat<.2)m.lq=null;const q=m.lq||(m.lq=MI.spr(u,v)[0]),p=W(q.u,q.v);return{x:p[0],z:p[1],r:1.3}};
- I.spawnB=(i,b)=>i===6?Object.assign({},b,{mv:SHD[S.job]||SHD.sword}):b;I.canB=i=>i<6||i===8||i===6&&here()===0||i===7&&here()===2&&era>0;
+ I.spawnB=(i,b)=>i===6?Object.assign({},b,{mv:SHD[S.job]||SHD.sword}):b;I.canB=i=>i<6||i===8||i===9||i===6&&here()===0||i===7&&here()===2&&era>0;
  /* ---------- 每一格 ---------- */
  Q.tick=(dt,now)=>{where();o.tick(dt,now);const p=P();if(S.bath&&S.bath.t>0){S.bath.t-=dt;if(S.bath.t<=0){G.say_(S.bath.n+'的效果結束了','#c8d2e0');S.bath=null;G.re()}}const e=S.inl[1];if(e&&!p.die&&p.hp>0&&p.hp<G.ST().hp)p.hp=Math.min(G.ST().hp,p.hp+G.ST().hp*[.004,.006,.008][e.l-1]*dt);follow(dt);lock-=dt;const h=here();if(h<0)return;
   if(MI.mir())MI.GATE.forEach((g,i)=>door[i]=lerp(door[i],open(i,h)?1:0,Math.min(1,dt*2.4)));
