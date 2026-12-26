@@ -57,7 +57,7 @@ function bind(G){const S=G.S,P=()=>G.P,C=()=>CT[MW.on||1],tw_=(c,i)=>c.ml.TOWN[c
  Q.home=()=>{let b=null,e=1e9;for(let i=0;i<6;i++){if(!S.tv[C().tv0+i])continue;const n=G.npc.find(q=>q.t===C().t0+i),d=hyp(n.x-P().x,n.z-P().z);if(d<e){e=d;b=[n.x+1.6,n.z+1.6]}}if(!b)b=MW.on===1?[PI.ferry[0]+3,PI.ferry[1]-6]:GT[MW.on-2].out[MW.on]();return b};
  Q.pet=g=>{const L=Object.keys(MD.PET).filter(k=>MD.PET[k].rg===g);return L[R()*L.length|0]};
  /* 坐騎：不打架又在走路時就騎上去，兩隻都能騎就騎快的那隻。大陸的路上也走得比較快 */
- const RIDE={buffalo:1.3,pony:1.55,camel:1.34,stag:1.50},/* 駱駝在沙海最快，馬蹄會陷進沙裡 */spd=k=>MW.on===3?{buffalo:1.2,pony:1.34,camel:1.62,stag:1.36}[k]:MW.on===4&&k==='stag'?1.68:RIDE[k],ride_=()=>G.pets.reduce((a,q)=>RIDE[q.p.k]&&(!a||spd(q.p.k)>spd(a.p.k))?q:a,null);Q.rides=k=>!!RIDE[k];
+ const RIDE={lady:1.75,buffalo:1.3,pony:1.55,camel:1.34,stag:1.50},/* 駱駝在沙海最快，馬蹄會陷進沙裡 */spd=k=>MW.on===3?{buffalo:1.2,pony:1.34,camel:1.62,stag:1.36}[k]:MW.on===4&&k==='stag'?1.68:RIDE[k],ride_=()=>G.pets.reduce((a,q)=>RIDE[q.p.k]&&(!a||spd(q.p.k)>spd(a.p.k))?q:a,null);Q.rides=k=>!!RIDE[k];
  Q.mount=(p,dt)=>{const q=P();if(p!==ride_())return 0;const go=(!G.fight||Q.C.chase())&&!G.cat&&!q.die&&q.st===''&&q.mv>.35&&!q.at&&!q.boat;q.mg=go?(q.mg||0)+dt:0;/* 長風四件：下馬後第一擊 */if(go){if(q.mt>.9)q.rd=1}else if(q.rd){q.rd=0;if(G.fight&&MX.has4(6))q.lng=1}if(!go&&!(q.mt>.02))return 0;const on=q.mg>.7;q.mt=clamp((q.mt||0)+(on?dt*4:-dt*6),0,1);if(!on&&q.mt<=0)return 0;const k=Math.min(1,dt*14)*(q.mt>.9?3:1);p.x=lerp(p.x,q.x,Math.min(1,k));p.z=lerp(p.z,q.z,Math.min(1,k));p.y=q.y;p.f+=wrap(q.f-p.f)*Math.min(1,dt*12);p.mv=q.mv;p.ph+=dt*(5+q.mv*7);return 1};
  Q.pace=()=>{const p=P();const r=p.mt>.5&&ride_();return(r?spd(r.p.k):1)*(MW.on&&ML.rd(p.x,p.z)<3?1.22:1)};
  /* ---------- 魔物的脾氣 ---------- */
@@ -100,5 +100,5 @@ function bind(G){const S=G.S,P=()=>G.P,C=()=>CT[MW.on||1],tw_=(c,i)=>c.ml.TOWN[c
   TT(c,K.n+'　探索 '+Q.explore()+'%',360,34,28,'#ffffff','center','#1a2438');TT(c,'點去過的城鎮或亮著的燈塔，可以直接過去',360,690,20,'#ffffff','center','#1a2438');
   c.save();c.translate(X(p.x),Y(p.z));c.rotate(Math.PI-p.f);c.beginPath();c.moveTo(0,-15);c.lineTo(10,11);c.lineTo(0,5);c.lineTo(-10,11);c.closePath();c.fillStyle='#ffffff';c.fill();c.lineWidth=3;c.strokeStyle='#1a2438';c.stroke();c.restore();
   cv.onclick=e=>{const r=cv.getBoundingClientRect(),a=(e.clientX-r.left)/r.width*2816-1408,b=(e.clientY-r.top)/r.height*2816-1408+ML.OZ;const i=K.ORD.findIndex((n,i)=>S.tv[K.tv0+i]&&hyp(town(i).x-a,town(i).z-b)<75);if(i>=0){const n=G.npc.find(q=>q.t===K.t0+i);o.close();G.tele_(n.x+1.6,n.z+1.6);return}for(let t=K.tw[0];t<K.tw[1];t++)if(S.tow[t]&&hyp(MW.TOW[t][0]-a,MW.TOW[t][1]-b)<60){o.close();G.tele_(MW.TOW[t][0],MW.TOW[t][1]+4.5);return}if(ML.H(a,b)<.3||ML.out(a,b)){o.miss(ML.out(a,b)?'那邊是別的國家，要從關口過去':'那裡是水，走不過去');return}G.mark={x:a,z:b};S.auto=1;p.man=0;G.goal=null;o.close()}};
- Q.I=MIS.bind(G,Q);Q.C=MCA.bind(G,Q);Q.J=MSA.bind(G,Q);Q.K=MOA.bind(G,Q);Q.F=MFUN.bind(G,Q);Q.R=MREB.bind(G,Q);return Q}
+ Q.I=MIS.bind(G,Q);Q.C=MCA.bind(G,Q);Q.J=MSA.bind(G,Q);Q.K=MOA.bind(G,Q);Q.F=MFUN.bind(G,Q);Q.R=MREB.bind(G,Q);Q.T=MIT.bind(G,Q);return Q}
 return{bind,lamp}})();
