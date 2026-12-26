@@ -85,3 +85,5 @@ MW.BOS.push([MI.L[17].x+MI.X.sky.ARN[0],MI.L[17].z+MI.X.sky.ARN[1],24]);
 MW.BOS.push([MI.L[18].x+MI.X.wbn.ARN[0],MI.L[18].z+MI.X.wbn.ARN[1],25]);
 /* 王 26 在千帆礁 */
 MW.BOS.push([MI.L[19].x+MI.X.sai.ARN[0],MI.L[19].z+MI.X.sai.ARN[1],26]);
+/* 王 27 在汐鳴諸島 */
+MW.BOS.push([MI.L[20].x+MI.X.xim.ARN[0],MI.L[20].z+MI.X.xim.ARN[1],27]);
