@@ -89,3 +89,5 @@ MW.BOS.push([MI.L[19].x+MI.X.sai.ARN[0],MI.L[19].z+MI.X.sai.ARN[1],26]);
 MW.BOS.push([MI.L[20].x+MI.X.xim.ARN[0],MI.L[20].z+MI.X.xim.ARN[1],27]);
 /* 王 28 在龜背島 */
 MW.BOS.push([MI.L[21].x+MI.X.tur.ARN[0],MI.L[21].z+MI.X.tur.ARN[1],28]);
+/* 王 29 在霧之裂縫 */
+MW.BOS.push([MI.L[22].x+MI.X.rft.BA[0],MI.L[22].z+MI.X.rft.BA[1],29]);
