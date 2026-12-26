@@ -17,7 +17,7 @@ const rd = f => fs.readFileSync(path.join(ROOT, f));
 const wr = (f, s) => fs.writeFileSync(path.join(ROOT, f), s);
 const h = buf => crypto.createHash('sha256').update(buf).digest('hex').slice(0, 12);
 /* 除了 app/*.js 之外也要離線快取的檔案（index.html 一定要第一個） */
-const STATIC = ['index.html', 'net.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const STATIC = ['index.html', 'net.js', 'acct-slot.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 /* 首頁預覽圖：poster/<遊戲id>.webp，清單寫進 app/19a-posters.js */
 const POSTER_JS = 'app/19a-posters.js';
 const posters = () => fs.existsSync(path.join(ROOT, 'poster')) ? fs.readdirSync(path.join(ROOT, 'poster')).filter(f => f.endsWith('.webp')).sort() : [];
@@ -39,7 +39,7 @@ function texFiles() {
 }
 
 function loaderScript(list) {
-  /* 依序抓完所有檔案、接成一段，用一個 <script> 執行（行為跟原本單一大段程式完全相同），再載入 net.js */
+  /* 先跑 acct-slot.js（換帳號時把整份存檔換好），再依序抓完所有檔案、接成一段，用一個 <script> 執行（行為跟原本單一大段程式完全相同），再載入 net.js */
   return `${LOADER_OPEN}
 /* APP_FILES：由 node tools/build.js 自動產生，不要手改 */
 const APP_FILES=${JSON.stringify(list)};
@@ -48,7 +48,7 @@ window.TEX_FILES=${JSON.stringify(Object.fromEntries(texFiles().map(f => [f, h(r
 (()=>{const s0=document.currentScript;
 const get=([f,v])=>fetch(f+'?h='+v).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.text()});
 const fail=e=>{console.error(e);const d=document.createElement('div');d.style.cssText='position:fixed;inset:auto 16px 40px;z-index:99999;padding:14px;border-radius:14px;background:#172640;color:#e8f0ff;font:16px/1.5 -apple-system,sans-serif;text-align:center';d.innerHTML='遊戲檔案沒有載入完整。<br>請連上網路後重新開啟。<br><button style="margin-top:8px;padding:8px 18px;border:0;border-radius:999px;background:#2f6fe0;color:#fff;font:inherit" onclick="location.reload()">重新載入</button>';document.body.appendChild(d)};
-Promise.all(APP_FILES.filter(x=>x[0]!=='net.js').map(get)).then(parts=>{
+Promise.all([get(['acct-slot.js','${h(rd('acct-slot.js'))}']).then(t=>{const s=document.createElement('script');s.textContent=t;s0.after(s);return SLOT.boot()}),...APP_FILES.filter(x=>x[0]!=='net.js').map(get)]).then(([,...parts])=>{
   const s=document.createElement('script');s.textContent=parts.join('');s0.after(s);
   const n=document.createElement('script');n.src='net.js?h='+APP_FILES.find(x=>x[0]==='net.js')[1];s.after(n);
 }).catch(fail)})();
@@ -95,7 +95,8 @@ function bundle(out) {
   const a = html.indexOf(LOADER_OPEN), b = html.indexOf('</script>', a) + 9;
   const code = appFiles().map(f => rd(f).toString()).join('');
   const cos = 'window.COS_FILES=' + JSON.stringify(Object.fromEntries(cosFiles().map(([n, f]) => [n, { src: rd(f).toString() }]))).replace(/<\//g, '<\\/') + ';\nwindow.TEX_DATA=' + JSON.stringify(Object.fromEntries(texFiles().map(f => [f, 'data:image/webp;base64,' + rd('tex/' + f).toString('base64')]))) + ';\n';
-  html = html.slice(0, a) + MAIN_OPEN + cos + code + '</script>\n<script src="net.js"></script>' + html.slice(b);
+  /* 單檔版（測試、試玩用）沒有換帳號的時間點，只載入 acct-slot.js 的介面 */
+  html = html.slice(0, a) + MAIN_OPEN + rd('acct-slot.js') + '</script>\n' + MAIN_OPEN + cos + code + '</script>\n<script src="net.js"></script>' + html.slice(b);
   fs.writeFileSync(out, html);
   console.log('已輸出單檔', out);
 }

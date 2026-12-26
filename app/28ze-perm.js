@@ -40,8 +40,16 @@ async function back(){const h=new URLSearchParams(location.hash.slice(1)),st=h.g
     const pl=JSON.parse(atob(it.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));if(st!==q[0]||pl.nonce!==q[1])throw new Error('登入逾時，請再按一次登入');
     err='登入中…';draw();
     const j=await post('https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp',{postBody:new URLSearchParams({id_token:it,providerId:'google.com'}).toString(),requestUri:location.origin,returnSecureToken:true});
-    S={uid:j.localId,e:String(j.email).toLowerCase(),rt:j.refreshToken,p:{},own:false,adm:false,ok:false};tok=j.idToken;exp=Date.now()+(+j.expiresIn-120)*1000;seen=false;store();err='';emit();draw();await check()}
+    const nx={uid:j.localId,e:String(j.email).toLowerCase(),rt:j.refreshToken,p:{},own:false,adm:false,ok:false};/* 先決定這支手機的進度要不要換，再記住登入 */
+    S=nx;tok=j.idToken;exp=Date.now()+(+j.expiresIn-120)*1000;seen=false;store();err='';emit();await slot()}
   catch(e){err='登入沒有成功：'+e.message;draw()}}
+/* 進度跟著帳號走：同一個帳號就繼續，不同帳號就整份換掉（acct-slot.js） */
+let ask=null;
+const same=()=>{const o=SLOT.own();return!!(S&&o&&o.u===S.uid)};
+async function slot(ans){if(!S)return;try{const r=await SLOT.pick(S.uid,S.e,ans);if(r==='go'){err='';H.textContent='換帳號';B.innerHTML='<p>正在換成這個帳號的進度…</p>';location.reload();return}
+    ask=r.ask?{k:r.ask,...await SLOT.info(r.ask)}:null}
+  catch(e){ask=null;const m=e.message;wipe();err='沒有換帳號，進度都沒有動。原因：'+m;draw();return}
+  draw();await check()}
 function token(){if(tok&&Date.now()<exp)return Promise.resolve(tok);if(!S)return Promise.reject(new Error('還沒登入'));if(tokP)return tokP;const me=S;
   return tokP=post('https://securetoken.googleapis.com/v1/token',{grant_type:'refresh_token',refresh_token:S.rt}).then(j=>{if(S!==me)throw new Error('帳號已切換');tok=j.id_token;exp=Date.now()+(+j.expires_in-120)*1000;S.rt=j.refresh_token;store();return tok})
     .catch(e=>{if(S===me&&e.code===400&&/TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN/.test(e.message))wipe();throw e}).finally(()=>{tokP=null})}
@@ -56,7 +64,7 @@ let chk=null;
 const check=()=>chk||(chk=(async()=>{if(!S||!FKEY)return;const me=S,k=encodeURIComponent(ekey(S.e));
   try{const[p,a,o]=await Promise.all([api('perm/'+k),api('adm/'+k),api('own/'+k)]);if(S!==me)return;
     S.p={};for(const x in p||{})if(p[x]===true)S.p[x]=true;S.own=o===true;S.adm=S.own||a===true;S.ok=true;store();emit();
-    if(!seen){seen=true;const u=await api('users/'+S.uid,'PUT',{e:S.e,n:nick(),t:NOW});if(u&&typeof u.t==='number')off=u.t-Date.now()}}
+    if(!seen&&same()){seen=true;const u=await api('users/'+S.uid,'PUT',{e:S.e,n:nick(),t:NOW});if(u&&typeof u.t==='number')off=u.t-Date.now()}}
   catch(e){if(S===me&&e.denied){S.p={};S.own=S.adm=false;S.ok=true;store();emit()}}
 })().finally(()=>{chk=null}));
 setInterval(()=>{if(S&&!document.hidden)check()},30000);
@@ -76,7 +84,8 @@ const app=k=>({
 
 /* ---------- 畫面：帳號 ---------- */
 document.head.insertAdjacentHTML('beforeend',`<style id="permcss">
-#permov{position:fixed;inset:0;z-index:62;background:#000a;display:none;align-items:flex-end;justify-content:center}
+#toastr{z-index:120!important}
+#permov{position:fixed;inset:0;z-index:97;background:#000a;display:none;align-items:flex-end;justify-content:center}
 #permov.on{display:flex}
 #permov .pm{width:100%;max-width:560px;max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;background:var(--k-bg);color:var(--k-ink);border-radius:22px 22px 0 0;font-size:16px;line-height:1.5}
 @media(min-width:600px){#permov{align-items:center}#permov .pm{border-radius:22px}}
@@ -111,12 +120,13 @@ const when=t=>{const d=Math.floor((now()-t)/864e5);return d<1?'今天來過':d<3
 function draw(){$('cfgacct').textContent=S?'帳號與權限':'帳號登入';if(!O.classList.contains('on'))return;if(page==='adm'&&!(S&&S.adm))page='me';if(page==='adm')return admin();
   H.textContent='帳號';const e=err?`<p class="er">${esc(err)}</p>`:'';
   if(!S){B.innerHTML=`${e}<p>登入後，管理者就能幫你開通限定的遊戲。只會取得你的 Email，不會動到雲端硬碟或通訊錄。沒登入也能玩其他所有遊戲。</p><button class="go w" data-a="in">用 Google 帳號登入</button>`;return}
+  if(ask){B.innerHTML=`${e}<div class="bx"><small>目前登入</small><div class="em">${esc(S.e)}</div></div><div class="bx"><b>這支手機上的進度是誰的？</b><p>${ask.k==='cloud'?'這支手機本來就有一份連過 Google 雲端的進度':'這支手機還收著一份沒有主人的進度'}${ask.nm?`，暱稱「${esc(ask.nm)}」`:''}。每個帳號的進度會完全分開，請選一次就好。</p></div><button class="go w" data-a="ky">是這個帳號的</button><button class="w" data-a="kn">不是，這個帳號從零開始</button><p>選「不是」的話，原本那份會收好，之後登入另一個帳號時可以領回去。</p>`;return}
   const my=Object.keys(APPS).filter(has);
-  B.innerHTML=`${e}<div class="bx"><small>目前登入</small><div class="em">${esc(S.e)}</div></div>`+
+  B.innerHTML=`${e}<div class="bx"><small>目前登入</small><div class="em">${esc(S.e)}</div><small>進度、暱稱、紙娃娃和收藏都只屬於這個帳號</small></div>`+
     (S.adm?`<div class="bx">你是${S.own?'最高管理者':'主管理者'}，所有限定項目都能用。</div>`+'<button class="go w" data-a="adm">打開管理後台</button>':
      !S.ok?'<p>正在確認權限…</p>':my.length?`<div class="bx"><small>已開通</small>${my.map(k=>`<b>${APPS[k][0]}</b><small>${APPS[k][1]}</small>`).join('')}</div>`:
      '<p>這個帳號還沒有開通的項目。把上面的 Email 傳給管理者，開通後大約半分鐘就會生效。</p><button class="go w" data-a="cp">複製我的 Email</button>')+
-    '<button class="w" data-a="re">重新檢查權限</button><button class="w t" data-a="out">登出</button>'}
+    '<button class="w" data-a="sw2">換另一個帳號</button><button class="w" data-a="re">重新檢查權限</button><button class="w t" data-a="bk">下載登入前的進度備份</button><button class="w t" data-a="out">登出</button>'}
 
 /* ---------- 畫面：管理後台 ---------- */
 const KN={lyric:'歌詞題',line:'台詞題',song:'歌單',quiz:'問答題'};
@@ -147,7 +157,11 @@ const setP=async(x,g,on)=>{await api(`perm/${P(x.k)}/${g}`,on?'PUT':'DELETE',on?
 const ACT={x:close,in:goGoogle,me:()=>{page='me';err='';draw()},adm:()=>{page='adm';D=null;err='';draw();return load()},ld:load,
   cp:async()=>{try{await navigator.clipboard.writeText(S.e);say('已複製')}catch(e){prompt('複製這個 Email',S.e)}},
   re:async()=>{await check();say(state()==='yes'?'已開通':'已重新檢查')},
-  out:()=>{if(confirm('要登出帳號嗎？遊戲進度不會不見。')){const u=S.uid;Object.keys(APPS).filter(has).forEach(k=>api(`rooms/${k}/${u}`,'DELETE').catch(()=>{}));err='';wipe();draw()}},
+  ky:()=>slot(true),kn:()=>slot(false),
+  sw2:()=>{if(confirm('要換另一個帳號嗎？\n\n目前這份進度會收好，換回來就會恢復。'))goGoogle()},
+  bk:async()=>{const r=await SLOT.backup(S.uid);if(!r)return say('這個帳號是從零開始的，沒有登入前的備份');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'puzzlebox',t:r.t,data:r.d})],{type:'application/json'}));a.download='益智合輯登入前備份.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},
+  out:()=>{if(confirm('要登出帳號嗎？\n\n畫面上的進度會留著，還是屬於這個帳號。登入另一個帳號時才會換掉。')){const u=S.uid;Object.keys(APPS).filter(has).forEach(k=>api(`rooms/${k}/${u}`,'DELETE').catch(()=>{}));err='';wipe();draw()}},
   fl:b=>{flt=b.dataset.g;draw()},
   add:async b=>{const e=$('pmE').value.trim().toLowerCase(),m=$('pmM').value.trim();if(!/^[^\s@#$[\]\/,]+@[^\s@#$[\]\/,]+\.[a-z]{2,}$/.test(e)){err='Email 格式不對，請再看一次。';draw();B.scrollTop=0;return}
     const k=ekey(e);await setP({k,us:[],p:{}},b.dataset.g,true);if(m)await api('memo/'+P(k),'PUT',m);$('pmE').value=$('pmM').value='';say('已開通 '+e);await load()},
@@ -162,5 +176,8 @@ O.addEventListener('click',async e=>{if(e.target===O)return close();const b=e.ta
   try{await ACT[b.dataset.a](b)}catch(x){err='沒有完成：'+x.message;draw();B.scrollTop=0}finally{busy=false;b.disabled=false}});
 $('cfgexp').insertAdjacentHTML('beforebegin','<button id="cfgacct" class="cfgb"></button>');
 $('cfgacct').onclick=()=>{$('cfgov').style.display='none';open();check()};
-draw();back().then(()=>check());
+draw();
+back().then(()=>{/* 上次沒問完、或換到一半失敗：再處理一次，不讓帳號和進度對不上 */
+  if(S&&!same()&&!ask){if(SLOT.err()){const m=SLOT.err();wipe();err='沒有換帳號，進度都沒有動。原因：'+m;open()}else return slot().then(()=>{if(ask)open()})}
+  else return check()});
 return{has,state,on:f=>{fns.add(f);return()=>fns.delete(f)},login:()=>{open();check()},uid:()=>S?S.uid:null,check,app,...app('party')}})();
