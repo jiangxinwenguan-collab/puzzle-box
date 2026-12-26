@@ -1,0 +1,10 @@
+// 居民、選單、地圖、鑲嵌、出發點、回程、舊存檔：node u.js 島(4|5)
+const {run}=require('../tools/mg.js'),h=+process.argv[2];
+run({width:390,height:760},1,async(p,shot,errs)=>{await require('../isle/lib.js')(p);const E=async(f,a)=>console.log(await p.evaluate(f,a));
+ await E(h=>{SET(h===4?48:62,'end');const S=G.S;S.tv.fill(1);S.boss=[...Array(11).fill(1),0,0];S.isl.vis={0:1,1:1,2:1,3:1};const s=G.QH.I.st[h],t=J('ML')[s.o].TOWN[s.ti];G.tele_(t.x+20,t.z+20);LD();const q=G.QH.I.t2.spot(h);G.P.x=q[0]+2;G.P.z=q[1]+2.4;st(.5);LD();G.cam.yaw=Math.PI+.5;st(.1);G.big=null;G.tq=[];const a=G.QH.act();return JSON.stringify([q,a&&a[0],J('MW').on])},h);
+ await p.evaluate(()=>{G.cam.d=11});await shot('u'+h+'0.jpg');
+ await E(()=>{G.QH.act()[1]();LD();st(1);G.S.fm.jel=60;G.S.fm.mus=60;G.S.gold=1e6;return INF()+JSON.stringify(G.npc.filter(n=>n.t>31&&n.t<40).map(n=>[n.n,n.t,n.x|0,n.z|0,n.y]))});
+ for(const j of [0,1,2]){await E(j=>{const n=G.npc.filter(n=>n.t===G.QH.I&&0||n.t===28+J('MI').here)[j];if(!n)return'沒有';G.P.x=n.x+1.4;G.P.z=n.z+1.8;G.S.auto=0;st(.3);G.cam.yaw=Math.PI;G.cam.d=8;st(.1);G.big=null;G.tq=[];G.toast=[];const a=G.act&&0;return n.n},j);await shot('u'+h+(j+1)+'.jpg')}
+ let c=4;for(const t of ['map','inlay','isle','book'])try{await p.evaluate(t=>{J('MUI').open(G,t)},t);await p.waitForTimeout(150);await shot('u'+h+(c++)+'.jpg');if(t==='inlay'){console.log(await p.evaluate(()=>{const b=[...document.querySelectorAll('[data-a="inlay"]')].filter(b=>!b.disabled).map(b=>b.dataset.k);const S=G.S;for(const k of b)G.QH.I.press&&0;return JSON.stringify([b,S.inl,S.il])}));for(const k of ['jel','mus']){const q=await p.$(`[data-a="inlay"][data-k="${k}"]:not([disabled])`);if(q)await q.click()}await E(()=>JSON.stringify([G.S.inl,G.S.il]))}}catch(e){console.log(t,(''+e).slice(0,300))}
+ await p.evaluate(()=>{const b=document.querySelector('.mClose,[data-a="close"]');b&&b.click()});await E(()=>{G.QH.I.home2();LD();st(.5);return INF()+J('MW').on});
+ console.log('ERR',[...new Set(errs)])},{nobuild:true}).then(()=>process.exit(),e=>{console.log(e);process.exit(1)});

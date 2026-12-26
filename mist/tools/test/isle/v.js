@@ -1,0 +1,4 @@
+// 走到定點看畫面：node v.js 時刻 圖名 島 u v 鏡頭角 遠近 [島 u v 角 遠]...
+const {run}=require('../tools/mg.js'),[,,day,nm,...a]=process.argv,A=a.map(Number);
+run({width:390,height:760},+process.env.SC||1,async(p,shot,errs)=>{await require('./lib.js')(p);await p.evaluate(()=>{SET(30,'end',undefined,'sword');G.S.isl.vis={0:1,1:1,2:1,3:1}});
+ for(let k=0;k<A.length;k+=5){console.log(await p.evaluate(([day,i,u,v,y,d])=>{const q=J('MI').L[i],S=G.S;G.jobs=[...(G.Z.land?[]:G.Z.landJobs()),...G.QH.enter(q.x+u,q.z+v)];G.jn=G.jobs.length;G.load=0;LD();G.P.x=q.x+u;G.P.z=q.z+v;G.P.f=y+2.4;G.big=null;G.tq=[];G.toast=[];G.Z.day=day;G.cam.yaw=y;for(let k=0;k<30;k++){st(1/20);G.cam.yaw=y;G.Z.day=day}G.big=null;G.area=null;G.cam.d=d;st(1/60);return INF()},[+day,...A.slice(k,k+5)]));await shot(nm+(k/5)+'.jpg')}console.log('ERR',errs)},{nobuild:true}).then(()=>process.exit(),e=>{console.log(e);process.exit(1)});
