@@ -1,7 +1,7 @@
 /* 晨霧旅團的離線快取。只管 /mist/ 底下，不碰益智合輯的快取（合輯的 sw.js 也不碰 mist- 開頭的）。
    發布新版：版本號 mist-vN 加一（和 src/app/zz-boot.js 的 MIST_VER 一起），再跑 node mist/tools/build.js。 */
 const C='mist-v1',AC='mist-assets';
-/*FILES*/const FILES={"index.html":"b694934c7072",
+/*FILES*/const FILES={"index.html":"32f1734e2a91",
  "manifest.webmanifest":"f8bf2edc17f9",
  "title.webp":"5a2b99c6de1a",
  "icon-180.png":"fd53643042d4",
@@ -22,7 +22,7 @@ const C='mist-v1',AC='mist-assets';
  "src/world/26w1a6-mist-isle6.js":"800db654a3c9",
  "src/world/26w1a7-mist-isle7.js":"e62566d9409b",
  "src/world/26w1a8-mist-isle8.js":"15985ea24185",
- "src/world/26w1a9-mist-isle9.js":"31a7a47f0aa8",
+ "src/world/26w1a9-mist-isle9.js":"6e6bbe4db8ac",
  "src/world/26w1a9b-mist-isle10.js":"ef6223733be9",
  "src/world/26w1b-mist-land.js":"c5604880b8fc",
  "src/view/26w1c-mist-build.js":"253cf82f692f",
@@ -42,7 +42,7 @@ const C='mist-v1',AC='mist-assets';
  "src/view/26w1h5-mist-flameprop.js":"6492955dcdaa",
  "src/view/26w1h6-mist-isle7prop.js":"faf6d194770d",
  "src/view/26w1h7-mist-isle8prop.js":"1c85870d821e",
- "src/view/26w1h8-mist-isle9prop.js":"d7550a357c65",
+ "src/view/26w1h8-mist-isle9prop.js":"7a869afcffa2",
  "src/view/26w1h9-mist-isle10prop.js":"78f8572568ab",
  "src/view/26w1i-mist-sandhouse.js":"40fdbf05d57b",
  "src/view/26w1i2-mist-oakhouse.js":"910d0baf2dbd",
@@ -101,8 +101,8 @@ const C='mist-v1',AC='mist-assets';
  "src/view/26w4zd-mist-isle8look.js":"5a6f20402f8d",
  "src/rules/26w4ze-mist-isle9.js":"37b9a6b650c5",
  "src/view/26w4zf-mist-isle9look.js":"7eeebfca2304",
- "src/rules/26w4zg-mist-isle10.js":"f0fde1405a38",
- "src/view/26w4zh-mist-isle10look.js":"a17a2008fc3b",
+ "src/rules/26w4zg-mist-isle10.js":"e46d642ccaa7",
+ "src/view/26w4zh-mist-isle10look.js":"f67bfc8b12b6",
  "src/play/26w5-mist-game.js":"815fbe75bb88",
  "src/play/26w5a-mist-jobfight.js":"5f405419bd1c",
  "src/play/26w5a2-mist-job4.js":"3ca47eea63a6",
