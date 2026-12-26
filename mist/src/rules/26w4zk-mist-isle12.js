@@ -28,7 +28,7 @@ function bind(G,Q){const S=G.S,P=()=>G.P,L=MI.L,ID=L.findIndex(q=>q.k==='xim'),T
  E.xi=Object.assign({n:0,sv:0,bt:0,kn:0,cl:0,cb:0,ms:0},E.xi);const C=E.xi;
  U={E,T,ID,C,GU,g:null,ho:T.HO.map(()=>({s:0,t:0})),sk:0,sp:[],say:null,up:null,cf:25,sl:null,wr:0,cl:0};
  const here=()=>MW.on&&MI.here===ID,W=p=>[L[ID].x+p[0],L[ID].z+p[1]],bp=(f,l=.14,t='triangle',v=.06,d=0)=>beep(f,l,t,v,d),chord=(a,l=.4,v=.05,g=.1)=>a.forEach((f,i)=>bp(f,l,'sine',v,i*g)),tip=(k,a,b)=>{if(!S.tip[k]){S.tip[k]=1;(G.tq=G.tq||[]).push([a,b])}},auto=()=>S.auto&&!(P().man>0),
-  king=()=>G.boss&&G.boss.bi===27&&!G.boss.dead?G.boss:null,bossUp=()=>{const m=king();return m&&m.st!=='wait'&&m.st!=='rise'},lv=()=>MD.wl(42),give=c=>{S.fm.xim=(S.fm.xim|0)+c;G.num_(P().x,P().y+3.1,P().z,'湯花 +'+c,'#fff0c8',.95)},num=(s,c='#ffffff',k=1.2)=>G.num_(P().x,P().y+2.5,P().z,s,c,k),dist=q=>hyp(q[0]-P().x,q[1]-P().z);
+  king=()=>G.boss&&G.boss.bi===27&&!G.boss.dead?G.boss:null,bossUp=()=>{const m=king();return m&&m.st!=='wait'&&m.st!=='rise'},lv=()=>MD.wl(42),give=c=>{S.fm.xim=(S.fm.xim|0)+c;G.num_(P().x,P().y+3.1,P().z,'香香皂 +'+c,'#ffc0d4',.95)},num=(s,c='#ffffff',k=1.2)=>G.num_(P().x,P().y+2.5,P().z,s,c,k),dist=q=>hyp(q[0]-P().x,q[1]-P().z);
  const BEG=[11.4,20.6];/* 灶旁邊，站著顧火的地方 */
  Object.assign(U,{here,king,bossUp,W,BEG,notes:()=>TX.filter((_,i)=>C.kn>>i&1).length});
  I.st[ID]={on:1,o:'Q',ti:4,n:'白鷺渡',b:'一艘掛著澡堂布簾的小船',c:'#ffd0d8',lv:[38,45],f:0};
@@ -87,7 +87,7 @@ function bind(G,Q){const S=G.S,P=()=>G.P,L=MI.L,ID=L.findIndex(q=>q.k==='xim'),T
  {const b=Q.C.busy,s=Q.C.stop;Q.C.busy=()=>b()||!!U.g;Q.C.stop=()=>{s();if(U.g)close()}}
  let was=0,hp0=0,qt=0;
  Q.tick=(dt,now)=>{o.tick(dt,now);const h=here(),p=P(),hp=p.hp;
-  /* 湯花鑲在衣甲：六秒沒被打到就慢慢回體力（到哪裡都有效） */if(hp<hp0-1)qt=0;else qt+=dt;const e=S.inl&&S.inl[1];U.hl=0;if(e&&e.k==='xim'&&qt>6&&!p.die){const M=G.ST().hp;if(p.hp<M){p.hp=Math.min(M,p.hp+M*[.012,.018,.026][e.l-1]*dt);U.hl=1}}
+  /* 香香皂鑲在衣甲：被打到有機會滑開，那一下還給你（到哪裡都有效） */const e=S.inl&&S.inl[1];qt-=dt;if(e&&e.k==='xim'&&hp<hp0-1&&!p.die&&R()<[.14,.20,.28][e.l-1]){p.hp=hp0;qt=.5;num(pick(['滑開了','滑～','抓不到']),'#ffd0e0',1.1);bp(900,.12,'sine',.05)}U.hl=qt>0?1:0;
   if(h&&hp<hp0-1&&!(U.wr>-6)){if(G.mons.some(m=>m.k==='towl'&&!m.dead&&hyp(m.x-p.x,m.z-p.z)<4)){U.wr=1.5;num('誰關燈？','#ffffff',1.2)}}hp0=p.hp;
   if(!!h!==!!was){was=h;if(U.g)close();U.up=null;U.sp=[];U.sl=null;U.sk=0;U.wr=-9;U.cf=22}if(!h)return;U.cf-=dt;if(U.wr>-9)U.wr-=dt;holes(dt);slip(dt);if(U.say&&(U.say.t-=dt)<=0)U.say=null;
   if(U.g){if(p.die||p.boat)close();else{bathStep(dt);if(U.g){const w=W([T.BA[0]-3.4,T.BA[1]+2.2]),c=G.cam;c.x=w[0];c.z=w[1];c.yaw=-1.0;c.pi=.60;c.d=18.5}}}

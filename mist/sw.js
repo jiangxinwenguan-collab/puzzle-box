@@ -1,7 +1,7 @@
 /* 晨霧旅團的離線快取。只管 /mist/ 底下，不碰益智合輯的快取（合輯的 sw.js 也不碰 mist- 開頭的）。
    發布新版：版本號 mist-vN 加一（和 src/app/zz-boot.js 的 MIST_VER 一起），再跑 node mist/tools/build.js。 */
 const C='mist-v1',AC='mist-assets';
-/*FILES*/const FILES={"index.html":"6b5e27846960",
+/*FILES*/const FILES={"index.html":"e9b6746102ab",
  "manifest.webmanifest":"f8bf2edc17f9",
  "title.webp":"5a2b99c6de1a",
  "icon-180.png":"fd53643042d4",
@@ -78,8 +78,8 @@ const C='mist-v1',AC='mist-assets';
  "src/rules/26w4c-mist-deep.js":"7fd8d6f3f3d8",
  "src/rules/26w4d-mist-job.js":"078fc6bc75ae",
  "src/play/26w4e-mist-qing.js":"2fdd58475cd5",
- "src/rules/26w4f-mist-folk.js":"2bfbd0a3d57e",
- "src/play/26w4g-mist-isle.js":"474cd130d5fd",
+ "src/rules/26w4f-mist-folk.js":"bbf2de30cbf2",
+ "src/play/26w4g-mist-isle.js":"71ce58740e91",
  "src/play/26w4h-mist-cang.js":"4714e1c5944f",
  "src/play/26w4i-mist-fun.js":"3638f579837f",
  "src/play/26w4j-mist-jin.js":"764a5a474c09",
@@ -111,8 +111,8 @@ const C='mist-v1',AC='mist-assets';
  "src/view/26w4zh-mist-isle10look.js":"f67bfc8b12b6",
  "src/rules/26w4zi-mist-isle11.js":"891a001c6a47",
  "src/view/26w4zj-mist-isle11look.js":"44a15ef53bdc",
- "src/rules/26w4zk-mist-isle12.js":"a9a681cd2e9a",
- "src/view/26w4zl-mist-isle12look.js":"cae17cf1725f",
+ "src/rules/26w4zk-mist-isle12.js":"10fa6311c97a",
+ "src/view/26w4zl-mist-isle12look.js":"90660e4d5da6",
  "src/play/26w5-mist-game.js":"815fbe75bb88",
  "src/play/26w5a-mist-jobfight.js":"5f405419bd1c",
  "src/play/26w5a2-mist-job4.js":"3ca47eea63a6",
