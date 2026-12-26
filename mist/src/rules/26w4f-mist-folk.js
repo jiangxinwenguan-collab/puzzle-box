@@ -193,6 +193,10 @@ const NEW=[
  ['boat','划烏龜的 坐好',55,61,-5,1,'要回鼓聲灣鎮？坐好。牠不喜歡有人站著，因為看不到電視。……牠沒有電視，牠只是不喜歡。'],
  ['inlay','鑲嵌師 骨頭姨',55,120,7,-5,'古獸骨鑲在武器上，打大隻的特別痛。骨頭是牠們自己掉的，乳牙。',['兩邊在吵架的時候，打其中一邊，另一邊就當你是朋友。','不想選邊的話，丟一顆大果子進去。牠們八成只是餓了。','山趴下來喘的時候可以爬。抖一下的時候抓緊，抓錯時間手會酸。']],
  ['tale','探險隊長 不怕',55,117,-8,-6,'我不怕。我只是站在這裡觀察。已經觀察三十年了。'],
+ /* 沉星島 */
+ ['boat','打撈員 慢慢',59,122,-5,1,'要回火羽鎮？慢慢來。這艘船是撈星星的，三十年撈到兩隻鞋。……不是一雙。'],
+ ['inlay','磨星的 亮晶',59,123,7,-5,'星砂鑲在武器上，敵人浮著、暈著的時候打，特別痛。磨的時候不要許願，會打噴嚏。',['多打幾下，牠就會浮起來，越靠近坑底越快。浮著打倒，會飛很遠。我們有在量。','流星沒接到也沒關係，讓它砸在魔物頭上。','阿重把東西吸過去再放手的時候，石頭會浮起來。拍回去。']],
+ ['tale','觀星村長 低頭',59,124,-8,-6,'歡迎，請低頭。……不是要你行禮，是星星在下面。'],
  /* 霧心：王睡著以後大家說的話寫在 26w4za 的 AWAKE */
  ['shop','古物行 拾光',56,91,-9,5,'歡迎光臨。這些都是昨天的東西。昨天是三百年前。……麵包還是軟的，我也不敢問它為什麼。'],
  ['lampx','點燈學徒 小芯',56,75,8,6,'噓，他們在睡覺。窗戶裡面，七百多戶，全部。',['一筆連起來，線不能走兩次。卡住的話，換一盞當開頭看看。','東邊第三家的爺爺會說夢話。昨天說的是「再五分鐘」。我聽他說了兩個月了。']],
@@ -214,7 +218,7 @@ const HH={10:2.40,11:2.45,12:2.32,13:2.60,14:2.45,15:2.68,16:2.45,32:2.75,33:2.6
 const cv=(G,q)=>q.cv||(q.t?12+q.t:10+G.npc.indexOf(q));
 function setup(G){const c=MW.POI.camp,near=(x,z,t)=>{/* 燈塔旁邊找一塊平地，離其他人遠一點 */for(let q=0;q<90;q++){const a=q*2.4,d=5.5+q*.09,X=x+Math.cos(a)*d,Z=z+Math.sin(a)*d,p=MW.push(X,Z,1.3);if(MW.H(X,Z)>.8&&Math.hypot(p[0]-X,p[1]-Z)<.1&&Math.abs(MW.H(X,Z)-MW.H(x,z))<1.2&&G.npc.every(n=>n.t!==t||Math.hypot(n.x-X,n.z-Z)>3.4)&&(!G.stall[t]||Math.hypot(G.stall[t].x-X,G.stall[t].z-Z)>3.2))return[X,Z]}return[x+5,z-4]};
  G.npc.forEach((n,i)=>{n.jb=OLD[i];n.say=SAY[i]||[ME.TOWN[n.t].say];if(n.t&&n.t<5)n.f0=G.stall[n.t].f;/* 赤鈴把生意交給岩生，專心打造 */if(i===5)n.n='工坊主 赤鈴'});
- for(const [jb,n,t,id,x,z,say,more] of NEW){const p=t>55?[ML.W.TOWN[t-56].x,ML.W.TOWN[t-56].z]:t>48&&t<55?[ML.Y.TOWN[t-49].x,ML.Y.TOWN[t-49].z]:t>46?[ML.TOWN[0].x,ML.TOWN[0].z]:t>40?[ML.F.TOWN[t-41].x,ML.F.TOWN[t-41].z]:t>31?[ML.TOWN[0].x,ML.TOWN[0].z]:t>25?[ML.X.TOWN[t-26].x,ML.X.TOWN[t-26].z]:t>19?[ML.J.TOWN[t-20].x,ML.J.TOWN[t-20].z]:t>13?[ML.C.TOWN[t-14].x,ML.C.TOWN[t-14].z]:t>4?[ML.TOWN[0].x,ML.TOWN[0].z]:t?near(MW.TOW[t][0],MW.TOW[t][1],t):[c[0]+x,c[1]+z],q={n,t,jb,cv:id,x:p[0],z:p[1],say:[say].concat(more||[]),c:t?(MW.RG[ME.tr(t)]||{}).col:'#ffe0c0'};if(t>4)q.of=[x,z];if(t&&t<5)q.f0=q.f=Math.atan2(MW.TOW[t][0]-p[0],MW.TOW[t][1]-p[1]);else if(!t)q.f0=q.f=Math.atan2(c[0]-p[0],c[1]+1-p[1]);G.npc.push(q)}
+ for(const [jb,n,t,id,x,z,say,more] of NEW){const p=t>55&&t<59?[ML.W.TOWN[t-56].x,ML.W.TOWN[t-56].z]:t>48&&t<55?[ML.Y.TOWN[t-49].x,ML.Y.TOWN[t-49].z]:t>46?[ML.TOWN[0].x,ML.TOWN[0].z]:t>40?[ML.F.TOWN[t-41].x,ML.F.TOWN[t-41].z]:t>31?[ML.TOWN[0].x,ML.TOWN[0].z]:t>25?[ML.X.TOWN[t-26].x,ML.X.TOWN[t-26].z]:t>19?[ML.J.TOWN[t-20].x,ML.J.TOWN[t-20].z]:t>13?[ML.C.TOWN[t-14].x,ML.C.TOWN[t-14].z]:t>4?[ML.TOWN[0].x,ML.TOWN[0].z]:t?near(MW.TOW[t][0],MW.TOW[t][1],t):[c[0]+x,c[1]+z],q={n,t,jb,cv:id,x:p[0],z:p[1],say:[say].concat(more||[]),c:t?(MW.RG[ME.tr(t)]||{}).col:'#ffe0c0'};if(t>4)q.of=[x,z];if(t&&t<5)q.f0=q.f=Math.atan2(MW.TOW[t][0]-p[0],MW.TOW[t][1]-p[1]);else if(!t)q.f0=q.f=Math.atan2(c[0]-p[0],c[1]+1-p[1]);G.npc.push(q)}
  /* 任務用名字找人的，換成編號 */for(const q of MD.Q)if(q.wn)q.w=G.npc.findIndex(n=>n.n.endsWith(q.wn))}
 const find=(G,t,jb)=>G.npc.find(n=>(n.t||0)===t&&n.jb===jb);
 /* 走到（傳到）這個人面前要站的位置 */
