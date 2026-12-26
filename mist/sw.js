@@ -1,7 +1,7 @@
 /* 晨霧旅團的離線快取。只管 /mist/ 底下，不碰益智合輯的快取（合輯的 sw.js 也不碰 mist- 開頭的）。
    發布新版：版本號 mist-vN 加一（和 src/app/zz-boot.js 的 MIST_VER 一起），再跑 node mist/tools/build.js。 */
 const C='mist-v1',AC='mist-assets';
-/*FILES*/const FILES={"index.html":"2591c931ad10",
+/*FILES*/const FILES={"index.html":"561d21768adf",
  "manifest.webmanifest":"f8bf2edc17f9",
  "title.webp":"5a2b99c6de1a",
  "icon-180.png":"fd53643042d4",
@@ -12,7 +12,7 @@ const C='mist-v1',AC='mist-assets';
  "src/view/26w-mist-gl.js":"a17339bf28bc",
  "src/view/26w-mist-tex.js":"8081fef35c53",
  "src/ui/26w0-mist-set.js":"11a68ef9e35e",
- "src/ui/26w0b-mist-view.js":"0984c0e7fa39",
+ "src/ui/26w0b-mist-view.js":"ed1d25084d49",
  "src/world/26w1-mist-world.js":"10e360cc199d",
  "src/world/26w1a-mist-isle.js":"870a64e43580",
  "src/world/26w1a2-mist-isle2.js":"9dd72712c139",
@@ -123,16 +123,17 @@ const C='mist-v1',AC='mist-assets';
  "src/view/26w4zn-mist-isle13look.js":"91ba50fbedd6",
  "src/rules/26w4zo-mist-rift.js":"9d7591b3769d",
  "src/view/26w4zp-mist-riftlook.js":"a848449fbcbb",
- "src/play/26w5-mist-game.js":"cb1353dd8759",
+ "src/play/26w5-mist-game.js":"95af971eaff3",
  "src/play/26w5a-mist-jobfight.js":"5f405419bd1c",
  "src/play/26w5a2-mist-job4.js":"3ca47eea63a6",
  "src/view/26w5c-mist-fig.js":"9090644f800c",
  "src/view/26w5c2-mist-job4view.js":"f773cff4faf3",
  "src/view/26w5d-mist-look.js":"858ea4d456e9",
- "src/play/26w5e-mist-swipe.js":"fd95e398d107",
+ "src/play/26w5e-mist-swipe.js":"9e31b26913a6",
  "src/view/26w6-mist-draw.js":"f50cb50b336a",
  "src/ui/26w6b-mist-icon4.js":"a1cee2134529",
- "src/ui/26w7-mist-ui.js":"3cab57ab8db8",
+ "src/ui/26w6c-mist-pc.js":"abee37328e63",
+ "src/ui/26w7-mist-ui.js":"9f0410d37a5c",
  "src/view/26w9-mist-titan.js":"6fbe2555e140",
  "src/actor/29zy1-avatar3-data.js":"b8d11bc85f35",
  "src/actor/29zy1b-avatar3-clips.js":"e0e47bdd07a3",
@@ -169,7 +170,7 @@ const C='mist-v1',AC='mist-assets';
  "src/actor/29zy9l-avatar3-rebirth.js":"5759470850f8",
  "src/actor/29zy9l2-avatar3-rebirth4.js":"75545ca19c1c",
  "src/actor/29zy9m-avatar3-wander.js":"e1c3dffd2f80",
- "src/app/zz-boot.js":"5654a6a97c7b"};/*FILES_END*/
+ "src/app/zz-boot.js":"744bd5645d5c"};/*FILES_END*/
 /*ASSETS*/const ASSETS={"assets/st-brick.webp":"720170125abf",
  "assets/st-cobble.webp":"2841c0a9dc5a",
  "assets/st-cobbn.webp":"40c68fa40189",
