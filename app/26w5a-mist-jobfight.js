@@ -31,7 +31,7 @@ const stage=()=>P.chg>2.05&&adv()?4:P.chg>1.35?3:P.chg>.75?2:P.chg>.32?1:0;
 const down=()=>{if(P.die||P.st==='talk'||G.say)return;if(is('sword','guard')){P.man=Math.max(P.man,2);P.bh=1;raise()}else if(is('sword','blade')){P.man=Math.max(P.man,2);if(P.st===''&&!P.at){P.hold=1;P.chg=0}P.tap=1}else G.dodgeBtn()};
 const up=ms=>{if(is('sword','guard')){P.bh=0;return}if(is('sword','blade')){if(ms<190){P.hold=0;P.chg=0;G.dodgeBtn()}else release();P.tap=0}};
 const raise=()=>{if(P.bl||P.st!==''||P.bcd>0)return;P.bl=1;P.blt=0;P.at=null;const m=nearest(7);if(m)P.f=ang(P,m);snd(420,.08,'triangle',.05)};
-const release=()=>{if(!P.hold)return;const m=nearest(6);if(m)P.f=ang(P,m);swing(stage())};
+const release=()=>{if(!P.hold)return;const m=P.aimM||nearest(6);if(m)P.f=ang(P,m);swing(stage())};
 /* ---------- 被打到時：回傳剩下的傷害，-1 代表完全擋掉 ---------- */
 /* 擋下來的都記著，三次就能還回去 */const keepB=d=>{if(!adv()||!is('sword','guard')||S.lv<MJ.LV4)return;P.rv=Math.min(3,(P.rv||0)+1);P.rvd=(P.rvd||0)+d;if(P.rv===3&&!P.rvs){P.rvs=1;num(P.x,P.y+2.8,P.z,'可以反擊了','#ffb070',1.1);snd(740,.14,'triangle',.06)}};
 function guard(d,t){const m=t&&t.m;if(P.cw>0){keepB(d);ring(P.x,P.z,6,'#fff0b0',.4);num(P.x,P.y+2.2,P.z,'擋下','#fff0b0',1.1);snd(990,.12,'triangle',.05);each(P.x,P.z,7.5,x=>hurtMon(x,(x===m?2.4:1.0)*k_()*P.cwk,{el:-1,kb:6}));return-1}if(P.wall>0||P.bl)keepB(d);
@@ -42,7 +42,7 @@ function guard(d,t){const m=t&&t.m;if(P.cw>0){keepB(d);ring(P.x,P.z,6,'#fff0b0',
   if(P.firm>0)d*=.6;else if(P.hold)d*=.75;return d}
 /* ---------- 技能 ---------- */
 const NEED=[5,13,13,6.2,10,99,11,99,8,9,13,5,99,13,11,99,99,99,99,99,7,11,14,99,99],SOLO=[5,7,12,15,16,17,18,19,23,24],CT={6:.65,3:.65,4:.65,13:3,14:1,22:1.2,23:.6};
-function skill(i){if(P.sk[i]>0||P.die||P.st!==''||!MJ.list().includes(i)||P.cast)return false;const m=nearest(NEED[i]),solo=SOLO.includes(i);if(!m&&!solo&&!P.man)return false;
+function skill(i){if(P.sk[i]>0||P.die||P.st!==''||!MJ.list().includes(i)||P.cast)return false;const m=P.aimM&&dist(P.aimM,P)-P.aimM.r<NEED[i]?P.aimM:nearest(NEED[i]),solo=SOLO.includes(i);if(!m&&!solo&&!P.man)return false;
   if(i===16&&G.runes.length<3){if(P.man)say('再走一段，還差 '+(3-G.runes.length)+' 個法陣','#c8f0e8');return false}if(i===17&&!G.runes.length){if(P.man)say('要先有法陣才能換位','#c8f0e8');return false}
   if(i===20&&!((P.rv||0)>2)){if(P.man)say('再擋下 '+(3-(P.rv||0))+' 次才能反擊','#ffd0a0');return false}if(i===21&&!(P.buff>0||P.yx>0)){if(P.man)say('先驚險閃過，或砍出一刀蓄力斬，才能用一線天','#ffd0a0');return false}if(i===24&&!(G.runes.length&&P.lastS!==undefined)){if(P.man)say('要先有法陣，也放過一招元素法術','#c8f0e8');return false}
   P.at=null;P.bl=0;P.hold=0;P.hn=0;if(m)P.f=ang(P,m);P.tm=m;
