@@ -27,16 +27,16 @@ const tangY=(u,v)=>{const n=fb(u+400,v+400,.026,411,3),d=hyp(u,v),e=d+(n-.5)*22*
  const [s,q]=spr(u,v);if(q<SR+1.6)y=lerp(SY,SY-.75,sm(SR+.4,SR-1.4,q));const p=hyp(u,v-108);if(p<18)y=lerp(y,1.45,sm(18,9,p));
  return lerp(y,-7,sm(114,144,e))};
 const lanY=(u,v)=>{const n=fb(u+200,v+200,.035,421,3),d=hyp(u,v),e=d+(n-.5)*16;let y=1.15+n*1.1+sm(30,46,d)*sm(66,50,d)*fb(u+200,v+200,.05,423,2)*2.2;y=lerp(-.46,y,sm(16,21,d+(n-.5)*6));const p=hyp(u,v-52);if(p<14)y=lerp(y,1.3,sm(14,7,p));return lerp(y,-7,sm(62,88,e))};
-const Y=(x,z,q=at(x,z))=>{const u=x-q.x,v=z-q.z;return q.k==='tang'?tangY(u,v):q.k==='lan'?lanY(u,v):mirY(u,v,q.k==='rev')};
+const Y=(x,z,q=at(x,z))=>{const u=x-q.x,v=z-q.z,E=M.X[q.k];if(E)return E.Y(u,v);return q.k==='tang'?tangY(u,v):q.k==='lan'?lanY(u,v):mirY(u,v,q.k==='rev')};
 /* ---------- 地面顏色：[顏色, 草多少, 光腳踩的地] ---------- */
-const col=(q,x,z,y,ny)=>{const u=x-q.x,v=z-q.z,n=fb(x,z,.08,431,2),k=.93+.14*n;
+const col=(q,x,z,y,ny)=>{const u=x-q.x,v=z-q.z,n=fb(x,z,.08,431,2),k=.93+.14*n;if(M.X[q.k])return M.X[q.k].col(u,v,x,z,y,ny);
  if(q.k==='mir'||q.k==='rev'){const rev=q.k==='rev',a=rev?'#c8b8d8':'#ffe6b4',w=rev?'#5c7ab0':'#6edcd2',r=Math.sin(v*1.1+fb(x,z,.05,433,2)*14);return[mulc(mixc(w,mixc(a,rev?'#ecd4dc':'#fff2d4',sm(.2,.9,r)*.6),sm(-.1,.55,y)),k),0,.55]}
  if(q.k==='lan'){const g=sm(.7,1.3,y);return[mulc(mixc('#cdbf98',mixc('#4f8a5c','#86b068',n),g),k),g,1-g]}
  const d=hyp(u,v);if(d<48){let c=mixc('#6a5a58','#3c3438',sm(44,22,d));const f=Math.abs(Math.sin(Math.atan2(u,v)*4.5+fb(x,z,.06,437,2)*5));if(d<34&&f<.13)c=mixc(c,'#ff6a24',sm(.13,.05,f)*sm(34,20,d));if(d<12)c='#ff7a2a';return[mulc(c,k),0,.4]}
  /* 石灰華：奶油色的階梯，外面是草地 */const g=sm(.50,.60,fb(x,z,.022,439,2))*sm(1.6,2.4,y)*(d>76?1:.25)*sm(.86,.94,ny);return[mulc(mixc(mixc('#f0d4a0','#c89460',sm(.95,.7,ny)*.8),mixc('#79a854','#a8bc62',n),g),k),g,(1-g)*.7]};
 /* 淺淺的池子：梯田上一格一格的藍綠色水 */const wet=(q,x,z)=>{if(q.k!=='tang')return 0;const u=x-q.x,v=z-q.z,d=hyp(u,v);return d>78&&d<104&&fb(x,z,.05,441,2)>.52&&hyp(u,v-100)>22};
 /* ---------- 種東西 ---------- */
-const plant=(q,c,put,r,Hg,CS,C)=>{const g=[],x0=c.a*CS,z0=c.b*CS,G=4.3,tn=q.k==='rev'?[.85,.80,1.12]:null,mir=q.k==='mir'||q.k==='rev';
+const plant=(q,c,put,r,Hg,CS,C)=>{if(M.X[q.k])return M.X[q.k].plant(q,c,put,r,Hg,CS,C);const g=[],x0=c.a*CS,z0=c.b*CS,G=4.3,tn=q.k==='rev'?[.85,.80,1.12]:null,mir=q.k==='mir'||q.k==='rev';
  const clear=(u,v,m)=>{if(hyp(u-q.pier[0],v-q.pier[1])<11+m)return 0;if(mir)return hyp(u,v)>RW+3&&Math.abs(Math.abs(u)-Math.abs(v))>5+m&&POOL.every(p=>hyp(u-p[0],v-p[1])>6+m)&&hyp(u-TURN[0],v-TURN[1])>4+m;if(q.k==='tang')return spr(u,v)[1]>SR+1.5+m&&hyp(u-ARN[0],v-ARN[1])>15;return hyp(u,v)>20};
  for(let j=0;j<6;j++)for(let i=0;i<6;i++){const X=x0+(i+r())*G,Z=z0+(j+r())*G,u=X-q.x,v=Z-q.z,y=Hg(X,Z),a=r(),b=r(),w=r(),yaw=r()*TAU,d=hyp(u,v);if(d>q.r-6)continue;
   if(mir){if(y<-.9)continue;if(!clear(u,v,1))continue;if(y<.15){if(a<.10)put('mshard',X,Z,.6+w*.8,yaw,tn,.2);else if(a<.16)put('mcoral',X,Z,.7+w*.5,yaw,tn,.1)}else if(a<.11)put('mcoral',X,Z,.8+w*.7,yaw,tn);else if(a<.20)put('mshell',X,Z,.7+w*.8,yaw,tn);else if(a<.27)put('mshard',X,Z,.8+w*1.1,yaw,tn);continue}
@@ -45,7 +45,7 @@ const plant=(q,c,put,r,Hg,CS,C)=>{const g=[],x0=c.a*CS,z0=c.b*CS,G=4.3,tn=q.k===
  if(!mir)for(let i=0;i<(q.k==='lan'?900:520);i++){const x=x0+r()*CS,z=z0+r()*CS,u=x-q.x,v=z-q.z;if(hyp(u,v)>q.r-8||q.k==='tang'&&(hyp(u,v)<48||spr(u,v)[1]<SR+2||wet(q,x,z)))continue;const y=Hg(x,z);if(y<1.0)continue;const f=q.k==='lan'?1:fb(x,z,.022,439,2);if(f<.53)continue;const m=.86+r()*.22,co=mixc('#5f9a50','#a9c458',fb(x,z,.05,443,2));g.push(x,y-.03,z,(.42+r()*.34),r()*6.28,co[0]*m,co[1]*m,co[2]*m)}
  return g};
 /* 事先擺好的東西：牆、門柱、碼頭、溫泉的石頭 */
-const sites=site=>{for(const q of L){const P=(u,v)=>[q.x+u,q.z+v];
+const sites=site=>{for(const q of L){const P=(u,v)=>[q.x+u,q.z+v];if(M.X[q.k])M.X[q.k].sites(q,site,P);
  if(q.k==='mir'||q.k==='rev'){const c=q.k==='rev'?[.84,.78,1.05]:undefined,W=(u,v,f)=>{const p=P(u,v);site('mwall',p[0],p[1],f,{y:Math.max(-.6,mirY(u,v,q.k==='rev')),c,sink:.5})};
   for(const [a,b] of[[-SQ,SQ],[-SQ,-SQ],[SQ,-SQ],[SQ,SQ]]){const f=Math.atan2(-b,a),gt=!(a>0&&b>0);if(gt){for(let k=0;;k++){const e=RG_-5.6-2.4-k*4.8;if(e<RW+.5)break;W(a*e,b*e,f)}for(let k=0;k<11;k++){const e=RG_+5.6+2.4+k*4.8;if(e>122)break;W(a*e,b*e,f)}}else for(let e=RW+2;e<122;e+=4.8)W(a*e,b*e,f)}
   const h=.19,n=17;for(const s of[1,-1])for(let i=0;i<n;i++){const t=h+.08+(Math.PI-2*h-.16)*i/(n-1);W(Math.sin(t)*RW*s,Math.cos(t)*RW,t*s)}
@@ -54,9 +54,9 @@ const sites=site=>{for(const q of L){const P=(u,v)=>[q.x+u,q.z+v];
  if(q.k==='lan'){for(let i=0;i<10;i++){const a=i/10*TAU+.3,p=P(Math.sin(a)*24,Math.cos(a)*24);site('lampS',p[0],p[1],0)}const p=P(0,-34);site('pavil',p[0],p[1],0,{y:lanY(0,-34)})}
  const [a,b]=q.pier,p=P(a,b+7);site('pier',p[0],p[1],0,{y:1.05});const s=P(a+3.2,b+14);if(q.k!=='rev')site('sampan',s[0],s[1],.3,{y:-.05})}};
 /* 會開關的石門放在這裡，走路和找路都會避開 */const blk=[];
-/* 名稱：島上不同地方 */const zone=(q,x,z)=>{const u=x-q.x,v=z-q.z;if(q.k==='tang')return hyp(u,v)<78?'湯煙島　半山溫泉':'湯煙島';if(q.k==='lan')return q.n;return q.n+(hyp(u,v)>104?'':'　'+['南灘','西灘','北灘','東灘','鏡中央'][sec(u,v)])};
-/* 站在哪座島：-1 不在島上 */const M={L,at,box,Y,col,wet,plant,sites,blk,zone,sec,POOL,GATE,TURN,SPR,SR,SY,ARN,spr,RW,here:-1,
- mir:()=>M.here===0||M.here===1,cur:()=>['mir','mir','tang','lan'][M.here]||'',
+/* 名稱：島上不同地方 */const zone=(q,x,z)=>{const u=x-q.x,v=z-q.z;if(M.X[q.k])return M.X[q.k].zone(q,u,v);if(q.k==='tang')return hyp(u,v)<78?'湯煙島　半山溫泉':'湯煙島';if(q.k==='lan')return q.n;return q.n+(hyp(u,v)>104?'':'　'+['南灘','西灘','北灘','東灘','鏡中央'][sec(u,v)])};
+/* 站在哪座島：-1 不在島上 */const M={X:{},L,at,box,Y,col,wet,plant,sites,blk,zone,sec,POOL,GATE,TURN,SPR,SR,SY,ARN,spr,RW,here:-1,
+ mir:()=>M.here===0||M.here===1,cur:()=>M.here>3?L[M.here].k:['mir','mir','tang','lan'][M.here]||'',
  /* 倒影裡永遠是黃昏後，河燈嶼永遠是晚上 */day:d=>M.here===3?.86:M.here===1?.68:d,
- env(E){if(M.here===0){const d=1-E.nt,k=.72*d;E.a=mixc(E.a,'#3c98e0',k);E.b=mixc(E.b,'#bdeaf6',k);E.fog=mixc(E.fog,'#cfeef8',k*.9);E.sc=mixc(E.sc,mulc('#fff2d8',Math.max(...E.sc)*1.06),k);E.up=mixc(E.up,mulc('#d8f0ff',Math.max(...E.up)*1.04),k);E.fd=[.0016,.05,320,760]}else if(M.here===1){const t=(k,c,q)=>E[k]=mixc(E[k],c,q);t('a','#1c1a52',.8);t('b','#d88ac0',.75);t('fog','#8878c8',.75);t('up','#9ca4d8',.7);t('dn','#5a5090',.5);E.sc=mulc(mixc(E.sc,'#ffd8e8',.6),.92);E.st=1;E.fd=[.0032,.10,260,620]}else if(M.here===2){E.fog=mixc(E.fog,mulc('#f6e6d8',1-E.nt*.62),.45);E.fd=[.0026,.10,300,700]}else if(M.here===3){E.fd=[.0050,.14,140,420];E.up=mulc(E.up,1.15);E.st=1}}};
+ env(E){if(M.here>3)M.X[L[M.here].k].env(E,E.nt||0);else if(M.here===0){const d=1-E.nt,k=.72*d;E.a=mixc(E.a,'#3c98e0',k);E.b=mixc(E.b,'#bdeaf6',k);E.fog=mixc(E.fog,'#cfeef8',k*.9);E.sc=mixc(E.sc,mulc('#fff2d8',Math.max(...E.sc)*1.06),k);E.up=mixc(E.up,mulc('#d8f0ff',Math.max(...E.up)*1.04),k);E.fd=[.0016,.05,320,760]}else if(M.here===1){const t=(k,c,q)=>E[k]=mixc(E[k],c,q);t('a','#1c1a52',.8);t('b','#d88ac0',.75);t('fog','#8878c8',.75);t('up','#9ca4d8',.7);t('dn','#5a5090',.5);E.sc=mulc(mixc(E.sc,'#ffd8e8',.6),.92);E.st=1;E.fd=[.0032,.10,260,620]}else if(M.here===2){E.fog=mixc(E.fog,mulc('#f6e6d8',1-E.nt*.62),.45);E.fd=[.0026,.10,300,700]}else if(M.here===3){E.fd=[.0050,.14,140,420];E.up=mulc(E.up,1.15);E.st=1}}};
 return M})();

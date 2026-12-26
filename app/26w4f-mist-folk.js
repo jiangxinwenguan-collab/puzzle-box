@@ -104,13 +104,20 @@ const NEW=[
  ['quest','葡萄園工人 小藤',30,124,3,-9,'幫忙一下！葡萄自己不會跳進籃子，我試過用講的。'],
  ['shop','皮貨行 樺皮',31,125,-8,5,'小聲一點，隔壁在睡白天覺。'],
  ['huntx','獵人 夜鴞',31,126,7,5,'……我一直都站在這裡，你沒有看到我，表示我很專業。',['腳印晚上才會發光。月圓的時候，追到的東西會更大隻。']],
- ['job','轉職教官 樹影',31,127,-6,-8,'想走新的路，先在森林裡迷路一次。']];
+ ['job','轉職教官 樹影',31,127,-6,-8,'想走新的路，先在森林裡迷路一次。'],
+ /* 果凍島、巨菇島 */
+ ['boat','看果凍的人 阿Q',32,58,-5,1,'它現在心情好，要回去就趁現在。'],
+ ['cook','點心師傅 布蕾',32,109,6,-3,'這座島不能吃。我試過了，只有旁邊那塊可以。',['跳床落地前一秒按「跳」，會越跳越高。我師父跳上去以後就沒下來過。','同一種顏色的果凍打在一起，會變成大份的。大份的料比較多。']],
+ ['inlay','鑲嵌師 軟糖',32,59,-6,-8,'彈力膠鑲在衣服裡，跌倒會彈回來。放心，我試過很多次。',['女王變小的時候，先打那些小的。讓她吃回去就白打了。']],
+ ['boat','渡船夥計 小觸',33,61,-5,1,'船長在睡覺。牠睡著和醒著的速度一樣。'],
+ ['cook','菇菇湯屋 傘嬸',33,113,6,-3,'放心，這鍋裡沒有我的親戚。'],
+ ['inlay','鑲嵌師 粉粉',33,120,-6,-8,'夢菇粉不要用力吸。上次吸的人現在還在……呼……',['將軍煞不住車。你站在大蘑菇前面，等他衝過來再閃開。','他躺著的時候比較好講話。']]];
 /* 名字牌的高度：看身材和帽子 */
 const HH={10:2.40,11:2.45,12:2.32,13:2.60,14:2.45,15:2.68,16:2.45,32:2.75,33:2.68,34:2.45,38:2.75,41:2.62,43:2.60,42:2.68};
 const cv=(G,q)=>q.cv||(q.t?12+q.t:10+G.npc.indexOf(q));
 function setup(G){const c=MW.POI.camp,near=(x,z,t)=>{/* 燈塔旁邊找一塊平地，離其他人遠一點 */for(let q=0;q<90;q++){const a=q*2.4,d=5.5+q*.09,X=x+Math.cos(a)*d,Z=z+Math.sin(a)*d,p=MW.push(X,Z,1.3);if(MW.H(X,Z)>.8&&Math.hypot(p[0]-X,p[1]-Z)<.1&&Math.abs(MW.H(X,Z)-MW.H(x,z))<1.2&&G.npc.every(n=>n.t!==t||Math.hypot(n.x-X,n.z-Z)>3.4)&&(!G.stall[t]||Math.hypot(G.stall[t].x-X,G.stall[t].z-Z)>3.2))return[X,Z]}return[x+5,z-4]};
  G.npc.forEach((n,i)=>{n.jb=OLD[i];n.say=SAY[i]||[ME.TOWN[n.t].say];if(n.t&&n.t<5)n.f0=G.stall[n.t].f;/* 赤鈴把生意交給岩生，專心打造 */if(i===5)n.n='工坊主 赤鈴'});
- for(const [jb,n,t,id,x,z,say,more] of NEW){const p=t>25?[ML.X.TOWN[t-26].x,ML.X.TOWN[t-26].z]:t>19?[ML.J.TOWN[t-20].x,ML.J.TOWN[t-20].z]:t>13?[ML.C.TOWN[t-14].x,ML.C.TOWN[t-14].z]:t>4?[ML.TOWN[0].x,ML.TOWN[0].z]:t?near(MW.TOW[t][0],MW.TOW[t][1],t):[c[0]+x,c[1]+z],q={n,t,jb,cv:id,x:p[0],z:p[1],say:[say].concat(more||[]),c:t?(MW.RG[ME.tr(t)]||{}).col:'#ffe0c0'};if(t>4)q.of=[x,z];if(t&&t<5)q.f0=q.f=Math.atan2(MW.TOW[t][0]-p[0],MW.TOW[t][1]-p[1]);else if(!t)q.f0=q.f=Math.atan2(c[0]-p[0],c[1]+1-p[1]);G.npc.push(q)}
+ for(const [jb,n,t,id,x,z,say,more] of NEW){const p=t>31?[ML.TOWN[0].x,ML.TOWN[0].z]:t>25?[ML.X.TOWN[t-26].x,ML.X.TOWN[t-26].z]:t>19?[ML.J.TOWN[t-20].x,ML.J.TOWN[t-20].z]:t>13?[ML.C.TOWN[t-14].x,ML.C.TOWN[t-14].z]:t>4?[ML.TOWN[0].x,ML.TOWN[0].z]:t?near(MW.TOW[t][0],MW.TOW[t][1],t):[c[0]+x,c[1]+z],q={n,t,jb,cv:id,x:p[0],z:p[1],say:[say].concat(more||[]),c:t?(MW.RG[ME.tr(t)]||{}).col:'#ffe0c0'};if(t>4)q.of=[x,z];if(t&&t<5)q.f0=q.f=Math.atan2(MW.TOW[t][0]-p[0],MW.TOW[t][1]-p[1]);else if(!t)q.f0=q.f=Math.atan2(c[0]-p[0],c[1]+1-p[1]);G.npc.push(q)}
  /* 任務用名字找人的，換成編號 */for(const q of MD.Q)if(q.wn)q.w=G.npc.findIndex(n=>n.n.endsWith(q.wn))}
 const find=(G,t,jb)=>G.npc.find(n=>(n.t||0)===t&&n.jb===jb);
 /* 走到（傳到）這個人面前要站的位置 */

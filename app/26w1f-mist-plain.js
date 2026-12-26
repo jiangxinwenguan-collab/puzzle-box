@@ -70,3 +70,4 @@ MW.RG.push({n:'蒼原汗國',c:[-110,8400],lv:33,rec:9400,g:'#b2b257',rk:'#8f8a8
 MW.RG.push({n:'金砂諸城',c:[-30,14400],lv:41,rec:12600,g:'#e3c184',rk:'#b9714a',col:'#ffc46a'});MW.TOW.push(ML.J.POI.tw11,ML.J.POI.tw12,ML.J.POI.tw13);MW.BOS.push(ML.J.POI.b9);
 /* 橡冠王國是第 8 區；燈塔編號 14～16，王是 10 */
 MW.RG.push({n:'橡冠王國',c:[50,21600],lv:49,rec:15800,g:'#8fbf55',rk:'#a9a59a',col:'#e8b84a'});MW.TOW.push(ML.X.POI.tw14,ML.X.POI.tw15,ML.X.POI.tw16);MW.BOS.push(ML.X.POI.b10);
+MW.BOS.push([MI.L[4].x+MI.X.jel.JAR[0],MI.L[4].z+MI.X.jel.JAR[1],20],[MI.L[5].x+MI.X.mus.ARE[0],MI.L[5].z+MI.X.mus.ARE[1],20]);
