@@ -16,7 +16,7 @@ const mePose=(G,P)=>{if(P.die)return'idle';if(P.st==='skill'){return P.si===0?(P
 /* 人物在畫面上要多大：看短的那一邊。直式螢幕人約佔寬度的五分之一，橫式約佔高度的六分之一
    （量過 6 款 RPG 的畫面：俯視的 14～21%，貼背視角的 40～50%；這裡走俯視那一種）。玩家自己的遠近在 MVIEW */
 const zoom=(G,v)=>{const a=v.tx&&v.ty?v.tx/v.ty:.5;return(a<1?Math.min(2.1,.98/a):.93)*MVIEW.mul()};
-function cam(G,W){const c=G.cam,P=G.P,k=G.tlt>0?sm(0,.8,Math.min(G.tlt,4.2-G.tlt)):0,t=G.tl_,p0=lerp(MVIEW.pitch(c.pi),.42,k),d0=lerp(c.d*zoom(G,G.v3||{}),34,k),yw=c.yaw+(k?k*.35*(4.2-G.tlt)*.4:0),sh=G.sh*G.sh*.28,sx=(Math.random()-.5)*sh,sy=(Math.random()-.5)*sh;const kt=G.TI?G.TI.cam():0;const at=[lerp(c.x,k?TOW[t][0]:c.x,k*.7)+sx,c.y+1.35+sy+k*4+kt*4.6,lerp(c.z,k?TOW[t][1]:c.z,k*.7)];
+function cam(G,W){const c=G.cam,P=G.P,k=G.tlt>0?sm(0,.8,Math.min(G.tlt,4.2-G.tlt)):0,t=G.tl_,p0=lerp(MVIEW.pitch(c.pi),.42,k),d0=lerp(c.d*zoom(G,G.v3||{}),34,k),yw=c.yaw+(k?k*.35*(4.2-G.tlt)*.4:0),sh=G.sh*G.sh*.28,sx=(Math.random()-.5)*sh,sy=(Math.random()-.5)*sh;const kt=G.TI?G.TI.cam():0;const at=[lerp(c.x,k?TOW[t][0]:c.x,k*.7)+sx,c.y+1.35+sy+k*4+kt*4.6+(P.up||0),lerp(c.z,k?TOW[t][1]:c.z,k*.7)];
   /* 不要鑽進房子和山 */const [pi,d]=k?[p0,d0]:MVIEW.clear(G,at,yw,p0,d0,!G.eye);G.cd=d;
   const f=[Math.sin(yw)*Math.cos(pi),Math.sin(pi),Math.cos(yw)*Math.cos(pi)],e=V.add(at,V.mul(f,d));for(let u=.35;u<=1;u+=.13){const x=at[0]+f[0]*d*u,z=at[2]+f[2]*d*u,need=H(x,z)+.9,y=at[1]+f[1]*d*u;if(y<need)e[1]=Math.max(e[1],e[1]+(need-y)/u)}/* 傳送後直接到位；鏡頭不可以鑽進山裡 */if(!G.eye||Math.hypot(e[0]-G.eye[0],e[2]-G.eye[2])>12)G.eye=e;else G.eye=[e[0],Math.max(lerp(G.eye[1],e[1],.18),H(e[0],e[2])+.5),e[2]];if(G.half)at[1]-=6.2*d/22;/* 調畫質時面板佔下半邊，鏡頭往下看，主角和地面才看得到 */return{eye:G.eye,at}}
 /* ---------- 一格 ---------- */

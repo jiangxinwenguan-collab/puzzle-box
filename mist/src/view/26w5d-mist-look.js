@@ -8,9 +8,9 @@ const PX=['木紋 新芽 晨露 草編','霧燈 苔石 林影 螢火','櫻瓣 �
 /* 一件裝備長什麼樣子 */const of=it=>{if(!it)return null;const o={t:0,v:0,s:0,r:it.r|0};if(it.e!==undefined)o.e=it.e;if(it.set!==undefined){o.t=10+it.set;return o}const p=(it.n||'').slice(0,2);PX.forEach((L,i)=>{const k=L.indexOf(p);if(k>=0){o.t=i;o.v=k}});const s=SX[it.s].findIndex(q=>(it.n||'').endsWith(q));o.s=s<0?0:s%3;return o};
 const lk=()=>{const S=MD.S;return S.lk&&typeof S.lk==='object'?S.lk:S.lk={}};
 /* 現在四個部位的造型。x：試穿用，{部位:裝備} */const cur=x=>[0,1,2,3].map(i=>x&&x[i]?of(x[i]):lk()[i]||of(MD.S.gear[i]));
-const make=(q,nh)=>{const [w,b,f,c]=q,full=q.every(z=>z&&z.t>9&&z.t===q[0].t)?1:0,o={w,b,f,c,full,nh:nh?1:0};o.wk=JSON.stringify(w);o.k=JSON.stringify([b,f,c,full,o.nh]);return o};
+const make=(q,nh)=>{const [w,b,f,c]=q,cap=MD.S.cap&&MD.S.cap.on?1:0,full=q.every(z=>z&&z.t>9&&z.t===q[0].t)?1:0,o={w,b,f,c,full,nh:nh?1:0,cap};o.wk=JSON.stringify(w);o.k=JSON.stringify([b,f,c,full,o.nh,cap]);return o};
 let k0='',g0=null,rs=0;
-/* 畫主角時每次都會問：沒變就用上次的 */const gx=()=>{const S=MD.S,q=cur(),k=JSON.stringify(q)+(S.nh?1:0);if(k!==k0){k0=k;g0=make(q,S.nh);rs=1}return g0};
+/* 畫主角時每次都會問：沒變就用上次的 */const gx=()=>{const S=MD.S,q=cur(),k=JSON.stringify(q)+(S.nh?1:0)+(S.cap&&S.cap.on?1:0);if(k!==k0){k0=k;g0=make(q,S.nh);rs=1}return g0};
 /* 剛換裝：把雙手握劍的那一份也先做好，打到一半才不會頓 */const warm=(cv,hd)=>{if(!rs)return;rs=0;const g=g0;setTimeout(()=>{try{if(g!==g0||hd>93||!AV3_.gl)return;const a=AV3.PRE[0].a,T=AV.look(AV.norm(a));AV3_.chibi.build(Object.assign(AV.norm(a),{ch:1,cv,hd,gx:g,gr:'LR'}),T,{})}catch(e){}},350)};
 const name=i=>{const q=lk()[i];return q&&q.n};
 const lock=i=>{const S=MD.S,L=lk();if(L[i]){delete L[i];return 0}if(!S.gear[i])return-1;L[i]=Object.assign(of(S.gear[i]),{n:S.gear[i].n});return 1};

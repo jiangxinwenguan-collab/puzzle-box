@@ -158,12 +158,15 @@ function boots(K,k,q){const p=look(q),r=p.r,{cloth,glow,J,B}=K;if(r<2)return;for
   const m=r>2?3:2,fe=t===3||t===13||t===4||t===14;for(let i=0;i<m;i++){const d=[x*.55,.9-.42*i,-.85];if(fe&&r>2)k.gem(cloth,c,d,.085-.012*i,.012,i%2?p.S:lt(p.A,.3),b);else k.leaf(cloth,c,d,[x,.1,.2],(r>2?.105:.070)-.014*i,.020,i%2?p.C:p.S,b,{f:.18,c:.1,v:p.M})}k.ball(cloth,c,[.012,.014,.014],p.M,b,8);
   if(r>2){/* 護膝 */const n=[ll[0],ll[1]+.006,ll[2]+.046];k.ball(cloth,n,[.034,.040,.018],p.M,b,12);k.ball(glow,add(n,[0,.002,.014]),[.014,.018,.010],p.G,b);k.leaf(cloth,add(n,[0,.028,0]),[0,1,.25],[0,-.2,1],.060,.018,p.A,b,{f:.4,k:.7});glow.add(K.ell([ft[0],ft[1]-.0605*.86,ft[2]+.0275],[.0640*.86,.0055,.1130*.86],14),p.G,B['ft'+s])}}}
 
+/* 船長的帽子：白頂、深藍帽圈、黑帽簷、金色船錨。無名島的老船長給的，跟裝備無關 */
+function captHat(K,k){const {cloth,glow,grid,C,FULL}=K,nv='#26365a',wh='#f4f0e6',gd='#e0b050',y0=C[1]+.070,rg=(y,R,a)=>[C[0]+Math.sin(a)*R,y+.022*Math.cos(a)*-1+.012,C[2]-.004+Math.cos(a)*R*1.03];cloth.add(grid(40,5,(u,v)=>rg(y0+.052*v,.162+.004*v,u*FULL),1),nv,k.Z);cloth.add(grid(40,10,(u,v)=>{const a=u*FULL,e=v*Math.PI*.5;return rg(y0+.052+.028*Math.sin(v*Math.PI*.9)+.050*v,.166+.034*Math.sin(Math.min(1,v*2.2)*Math.PI*.5)-.200*Math.pow(v,3.2),a)},1),wh,k.Z);cloth.add(grid(24,5,(u,v)=>{const a=(u-.5)*2.0,p=rg(y0+.004-.030*v,.163+.062*v*Math.cos(a*.75),a);return p},1),'#1c222e',k.Z);cloth.add(grid(24,5,(u,v)=>{const a=(.5-u)*2.0;return rg(y0-.002-.030*v,.163+.062*v*Math.cos(a*.75),a)},1),'#10141c',k.Z);const c=rg(y0+.030,.172,0);k.ball(glow,c,[.017,.020,.007],gd,k.Z);cloth.add(grid(32,4,(u,v)=>rg(y0+.004+.006*v,.1655,u*FULL),1),gd,k.Z)}
+
 /* ---------- 對外：建模型時叫這個 ---------- */
-C_.gear=(gx,of,cv)=>{const b=look(gx.b),f=look(gx.f),jobCape=of===21||of===22,r=b?b.r:0,hat=b&&!gx.nh&&r>1&&of!==22,cv_=hat&&covOf(b.t,Math.min(3,r));
+C_.gear=(gx,of,cv)=>{const b=look(gx.b),f=look(gx.f),jobCape=of===21||of===22,r=b?b.r:0,cap=gx.cap?1:0,hat=b&&!cap&&!gx.nh&&r>1&&of!==22,cv_=cap?[LINE(34,26,16),1.10]:hat&&covOf(b.t,Math.min(3,r));
  return{cape:b&&!jobCape&&(b.r>2||b.s===2&&b.t<10),dye:b?dyeOf(b,of):null,cov:cv_?{e:cv_[0],k:cv_[1],t:cv_[2]}:null,
   arms(o){if(!b)return o;o=Object.assign({},o);/* 手套：普通沒有，精良布手套，稀有皮手套加護腕，傳說以上金屬護手 */if(r>0)o.hand=r>2?mix(p2(b),'#ffffff',.12):r>1?b.L:mix(b.B,b.C,.25);if(r>1&&!o.wide)o.band=r>2?b.M:b.A;if(r>0)o.trim=b.M;return o},
   legs(o){if(!f)return o;o=Object.assign({},o);const q=f.r;o.shoe=f.L;o.strap=q?f.M:dk(f.L,.3);o.boot=o.wrap=null;if(f.t>=10||f.s===2){o.boot=q>2?mix(f.M,f.A,.35):q?f.A:f.L;o.cuffc=q?f.M:f.B;o.shoe=q?dk(f.A,.25):f.L}else if(f.s===1){o.wrap=q?f.C:mix(f.C,f.L,.4);o.cuffc=f.S;o.shoe=q?f.A:f.L}else{o.cuffc=q?f.A:f.L;if(q)o.shoe=f.B}return o},
-  wear(K){if(b){K.p=b;const k=kit(K);if(b&&of===22&&r>1&&!gx.nh)brimHat(K,k,Math.min(3,r));if(hat)HEAD[b.t]&&HEAD[b.t](K,k,Math.min(3,r));if(r>1||b.s===1&&b.t<10)shoulder(K,k,r,of);if(!jobCape&&(r>2||b.s===2&&b.t<10))mantle(K,k,r,of);garb(K,k,r,of,b.t>=10?of===3||of===21?1:0:b.s);if(gx.full)aura(K,k)}
+  wear(K){if(cap)captHat(K,kit(K));if(b){K.p=b;const k=kit(K);if(b&&!cap&&of===22&&r>1&&!gx.nh)brimHat(K,k,Math.min(3,r));if(hat)HEAD[b.t]&&HEAD[b.t](K,k,Math.min(3,r));if(r>1||b.s===1&&b.t<10)shoulder(K,k,r,of);if(!jobCape&&(r>2||b.s===2&&b.t<10))mantle(K,k,r,of);garb(K,k,r,of,b.t>=10?of===3||of===21?1:0:b.s);if(gx.full)aura(K,k)}
    if(f){K.p=f;boots(K,kit(K),gx.f)}if(gx.c){K.p=look(gx.c);charm(K,kit(K),gx.c,of)}}}};
 const p2=b=>mix(b.M,b.B,.35);
 /* 背後的布比身體多出多少（收武器用） */C_.backOff=a=>{const b=a.gx&&a.gx.b;return b&&(b.r>2||b.s===2&&b.t<10)?BACK:0};
