@@ -5,7 +5,7 @@ const A=window.AV3_,ss=A.ss,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const LV={m:{y:[.07,.20,.38,.487,.575],b:[.062,.385]},f:{y:[.0,.165,.30,.382,.455],b:[.066,.275]}};
 const KEYS=['wh','ww','wd','wn','wj','ws','wb','wy','wa','wp','wu','wr','we','wm','wk','wl','wc','wg','wf'],C=new Map();
 /* 拉桿（0～100，50 是原本的樣子）→ 變形參數 */
-function shape(a){const g=a.gd?'f':'m',v=KEYS.map(k=>cl(((a[k]===undefined?50:a[k])-50)/50,-1,1)),[hw,ho,qr,qw,qh,qt,qb]=['fw','fo','qr','qw','qh','qt','qb'].map(k=>cl(((a[k]===undefined?50:a[k])-50)/50,-1,1)),id=[g,...v,hw,ho,qr,qw,qh,qt,qb].join();let S=C.get(id);if(S)return S;const[h,w,hd,nk,nl,s,b,by,wa,hp,bu,ar,fa,al,hn,th,cf,ll,ft]=v,p=(x,lo,hi)=>x<0?x*lo:x*hi,L=LV[g],f=g==='f';
+function shape(a){const g=a.gd?'f':'m',v=KEYS.map(k=>cl(((a[k]===undefined?50:a[k])-50)/50,-1,1)),[hw,ho,qr,qw,qh,qt,qb]=['fw','fo','qr','qw','qh','qt','qb'].map(k=>cl(((a[k]===undefined?50:a[k])-50)/50,-1,1)),id=[g,...v,hw,ho,qr,qw,qh,qt,qb].join()+(a.cb?'c':'');let S=C.get(id);if(S)return S;const[h,w,hd,nk,nl,s,b,by,wa,hp,bu,ar,fa,al,hn,th,cf,ll,ft]=v,p=(x,lo,hi)=>x<0?x*lo:x*hi,L=LV[g],f=g==='f';
   S={id,g,Y:L.y,b:L.b,k:1+p(h,.12,.066),ll:1+p(ll,.12,.10),hd:1+p(hd,.17,.22),nk:1+p(nk,.20,.24)+p(w,.05,.10),nl:p(nl,.028,.034),
     X:[p(w,.14,.28)+p(hp,.18,f?.28:.24),p(w,.13,.44)+p(wa,f?.20:.21,.28)+p(by,.0,.05),p(w,.12,.21)+p(b,.07,.11),p(w,.006,.012)+p(s,.034,f?.036:.043)],
     Z:[p(w,.12,.24)+p(hp,.08,.12),p(w,.12,.34)+p(wa,.10,.16),p(w,.11,.20)+p(b,.08,.10),p(b,f?.032:.016,f?.034:.026)+p(w,.004,.008)],
@@ -19,6 +19,8 @@ function shape(a){const g=a.gd?'f':'m',v=KEYS.map(k=>cl(((a[k]===undefined?50:a[
   /* 好幾項一起拉到底時收斂，免得過頭 */
   S.arm=cl(S.arm,.66,1.55);S.fa=cl(S.fa,.68,1.5);S.leg=cl(S.leg,.72,1.38);S.cf=cl(S.cf,.72,1.38);for(let i=0;i<3;i++){S.X[i]=cl(S.X[i],-.27,.56);S.Z[i]=cl(S.Z[i],-.19,.46)}
   S.on=v.some(x=>x);
+  /* 可愛版（cb）：比例照 RO 角色圖量的（含頭髮約 3.6 頭身：頭 28%、軀幹 37%、腿 36%，肩寬約等於頭寬，靴子和手偏大）；骨架和動作都沿用同一套 */
+  if(a.cb){const C={hd:1.3,hw:1.2,ts:.78,tw:.84,ll:.53,leg:.88,cf:.95,ft:1.2,al:.72,arm:.86,fa:.98,hn:1.15,nk:.8,fx:.8,gs:.53};S.hw=C.hw;S.cb=1;S.hd*=C.hd;S.ts=C.ts;S.tw=C.tw;S.ll=C.ll;S.leg*=C.leg;S.cf*=C.cf;S.ft*=C.ft;S.al*=C.al;S.arm*=C.arm;S.fa*=C.fa;S.hn*=C.hn;S.nk*=C.nk;S.nl-=.03;S.fx=C.fx;S.gs=C.gs}
   /* 身體變寬時，垂下的手跟著張開；肚子胸部變厚時，放在身前的手往前 */
   const xo=y=>warp(S,[.15,y,.02])[0]-.15,sh=warp(S,[f?.141:.19,L.y[3],.015])[0]-(f?.141:.19);
   S.out=Math.max(0,Math.max(xo(L.y[0]),xo(L.y[1])*.6)-sh+(S.arm-1)*.03+(S.leg-1)*.03+(S.hn-1)*.03)/.42*57.3;S.fwd=Math.max(0,warp(S,[0,L.y[1]+.03,.115])[2]-.115,(warp(S,[L.b[0],L.b[1],.12])[2]-.12)*.8);
