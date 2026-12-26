@@ -72,4 +72,4 @@ MW.RG.push({n:'金砂諸城',c:[-30,14400],lv:41,rec:12600,g:'#e3c184',rk:'#b971
 MW.RG.push({n:'橡冠王國',c:[50,21600],lv:49,rec:15800,g:'#8fbf55',rk:'#a9a59a',col:'#e8b84a'});MW.TOW.push(ML.X.POI.tw14,ML.X.POI.tw15,ML.X.POI.tw16);MW.BOS.push(ML.X.POI.b10);
 MW.BOS.push([MI.L[4].x+MI.X.jel.JAR[0],MI.L[4].z+MI.X.jel.JAR[1],20],[MI.L[5].x+MI.X.mus.ARE[0],MI.L[5].z+MI.X.mus.ARE[1],20],[MI.L[6].x+MI.X.kit.CL[2][0],MI.L[6].z+MI.X.kit.CL[2][1],20],[MI.L[7].x,MI.L[7].z,20],[MI.L[8].x+MI.X.flp.FC[1][0],MI.L[8].z+MI.X.flp.FC[1][1],18],[MI.L[9].x,MI.L[9].z,20],[MI.L[10].x+MI.X.wrk.ARN[0],MI.L[10].z+MI.X.wrk.ARN[1],20]);
 /* 霜峽領是第 9 區；燈塔編號 17～19，王是 18（島上的王先占了 11～17） */
-MW.RG.push({n:"霜峽領",c:[0,28800],lv:61,rec:21500,g:"#c8d4dc",rk:"#7f8790",col:"#9fd8f4"});MW.TOW.push(ML.F.POI.tw17,ML.F.POI.tw18,ML.F.POI.tw19);MW.BOS.push(ML.F.POI.b18);
+MW.RG.push({n:"霜峽領",c:[0,28800],lv:61,rec:21500,g:"#c8d4dc",rk:"#7f8790",col:"#9fd8f4"});MW.TOW.push(ML.F.POI.tw17,ML.F.POI.tw18,ML.F.POI.tw19);MW.BOS.push(ML.F.POI.b18,[MI.L[13].x+MI.X.thu.ARN[0],MI.L[13].z+MI.X.thu.ARN[1],20]);
