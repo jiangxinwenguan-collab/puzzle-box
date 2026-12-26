@@ -1,10 +1,10 @@
 /* 11 彈球爆破 */
-const blast={id:'blast',cat:'act',name:'彈球爆破',color:'#ff9fd2',desc:'左右拖動砲台，會自動往上射擊。球上的數字打到 0 會裂成兩顆小球，全部打爆就過關；被球砸到會扣一條命。第 4 關起，清完場會出現頭目巨球，打爆後裂成三顆更快的球。',
+const blast={id:'blast',cat:'act',name:'彈球爆破',color:'#ff9fd2',desc:'左右拖動砲台，會自動往上射擊。球上的數字打到 0 會裂成兩顆小球，全部打爆就過關；被球砸到會扣一條命。開場先挑一條培養路線，打爆球集能量再挑強化卡，8 條路線練到第 3 級會進化。帶刺的掉落物會強迫砲台變大、增肥或生鏽，記得躲開。第 4 關起，清完場會出現頭目巨球。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><circle cx="30" cy="28" r="13" fill="#ff9fd2"/><text x="30" y="32" font-size="11" font-weight="700" text-anchor="middle" fill="#2a0f14">24</text><circle cx="54" cy="40" r="7" fill="#ffd166"/><rect x="30" y="56" width="18" height="9" rx="3" fill="#4cc9f0"/><path d="M39 52V44" stroke="#ffd166" stroke-width="3" stroke-dasharray="3 3"/>',
   start(n,el,ui){const XA={};const nE=AE(n);
     /* v24 工坊升級＋隕石種類（之字、治療、三裂） */const pk=k=>PK('blast',k);const LM=3+pk('lives');
     const r=rng(n*331+6);let cx=200,B=[],S=[],cd=0,lives=LM,inv=0,queue=[],laser=0,HT=[];
-    const cnt=Math.min(12,1+Math.floor(nE/8)),base=6+nE*1.6;
+    const cnt=Math.min(12,1+Math.floor(nE/8)),base=6+Math.min(nE,30)*1.6+Math.max(0,nE-30)*.7;
     for(let i=0;i<cnt;i++)queue.push({t:i*4,size:Math.min(4,1+Math.floor(r()*2)+Math.floor(nE/15)),hp:0,c:pick(r,['#ff9fd2','#ffd166','#4cc9f0','#8ac926','#b388ff','#f8961e'])});
     queue.forEach(q=>{q.hp=Math.round(base*q.size*(0.7+r()*0.6));const z=r();q.ty=n>=10&&z<.15?'zig':n>=20&&z<.27?'heal':n>=30&&z<.37?'tri':''});
     /* v21 企劃②：金屬護甲隕石（第 2 章起），要先打破護甲才會扣數字 */
@@ -12,51 +12,76 @@ const blast={id:'blast',cat:'act',name:'彈球爆破',color:'#ff9fd2',desc:'左�
     const rad=s=>10+s*9,bh=s=>200+s*60;
     // v18：第3章起打爆大隕石會掉道具：三向散射、時間凍結
     let PW=[],spread=pk('spread')*4,frz=0;
+    /* 培養路線：lv 每條路線的等級；en 目前能量、need(k) 第 k+1 張卡要的能量（前面給得快）；sz 體積、dm 每發傷害 */
+    const lv={},mass=queue.reduce((a,q)=>a+(q.ty==='tri'?(Math.pow(3,q.size)-1)/2:Math.pow(2,q.size)-1),0),cards=Math.min(12,2+cnt,1+Math.ceil(mass/2)),need=k=>mass*.85*Math.pow(k/cards,1.5);
+    let tm=0,en=0,got=0,ch=null,pt=0,re=pk('reroll'),big=0,fat=0,small=0,pow=0,rust=0,sh=0,shT=0,icT=10,air=9,wcd=0,sz=1,dm=1;
+    const L=k=>lv[k]|0,stat=()=>{sz=clamp(Math.pow(.82,L('tiny'))*Math.pow(1.15,L('giant'))*Math.pow(.95,pk('slim'))*(1+.12*fat)*(big>0?1.7:1)*(small>0?.6:1),.35,2.4);
+      dm=(1+.35*L('tiny')+.6*L('giant'))*(1+.12*pk('power'))*(1+.4*pk('needle')*Math.max(0,1-sz))*(big>0?1.3+.2*pk('bulk'):1)*(1+.06*fat)*(pow>0?2:1)*(laser>0?3:1);cx=clamp(cx,24*sz,400-24*sz)};
+    const ask=()=>{const q=BLB.offer(lv);if(q.length){ch=q;pt=performance.now()}else got=99};
+    const take=i=>{if(i==='r'){re--;ask();beep(520,.06);return}const q=ch[i];ch=null;got++;lv[q.k]=q.l;if(q.k==='guard'&&q.l===1)sh=1;inv=Math.max(inv,1);stat();const r=BLB.R[q.k];beep(784,.12,'sine',.06);if(q.l===3){beep(1175,.2,'sine',.06,.1);JOY.pop(`進化！${r.e}`,r.c,r.d[2].replace('進化：',''))}};
+    const drop=(x,y,k)=>PW.push({x,y,vy:-140,vx:(Math.random()-.5)*60,k,bad:BLB.ITEM[k].bad,life:9});
+    const eat={s(){spread=7;return'三向散射！'},f(){frz=3;return'時間凍結！'},small(){small=8;big=0;fat=Math.max(0,fat-1);return'縮小 8 秒！'},pow(){pow=6;return'火力兩倍 6 秒！'},
+      big(){big=8*(1-.2*pk('digest'));small=0;if(L('giant')===3)sh=1;return'被迫變大！'},fat(){fat=Math.min(4,fat+1);return'增肥 12%，到過關為止'},rust(){rust=5;return'砲管生鏽，射速變慢'}};
+    const hurt=(b,d)=>{if(b.arm>0){b.arm-=d;if(b.arm<=0){PX.burst(b.x,b.y,'#c9d2de',16,200,3);PX.txt(b.x,b.y-rad(b.size)-10,'破甲！','#c9d2de',16)}}else b.hp=Math.max(0,b.hp-d)};
+    const goodK=()=>{const z=Math.random();return z<.35?'small':z<.6?'pow':z<.8?'s':'f'},badK=()=>{const z=Math.random();return z<.5?'big':z<.8?'fat':'rust'};
     /* 對照原作 Ball Blast：數字球、裂球、彈跳、頭目巨球 */let bossSp=n>=3?0:1;
-    const A=arena(el,{
-      move(x,y,dx){cx=clamp(cx+dx*1.2,24,376)},
+    const CAP=14,wx=i=>clamp(cx+(i?1:-1)*(28*sz+14),10,390);const A=arena(el,{
+      move(x,y,dx){if(!ch)cx=clamp(cx+dx*1.2,24*sz,400-24*sz)},
       /* v22 企劃③：連點兩下閃現衝刺（第 2 章起）：往點的方向瞬移，0.6 秒無敵，冷卻 2 秒 */
-      down(x){if(n>=10&&A.t-(this.lt||-9)<.3&&A.t>=(this.dc||0)){const to=clamp(cx+(x<cx?-110:110),24,376);PX.burst(cx,600,'#9be7ff',14,200,3);cx=to;inv=Math.max(inv,.6);this.dc=A.t+2;PX.txt(cx,540,'閃現！','#9be7ff',18);beep(1400,0.08,'sine',0.05)}this.lt=A.t},
+      down(x,y){if(ch){if(performance.now()-pt>350){const i=BLB.hit(x,y,ch.length,re);if(i!==-1)take(i)}return}if(n>=10&&A.t-(this.lt||-9)<.3&&A.t>=(this.dc||0)){const to=clamp(cx+(x<cx?-110:110),24*sz,400-24*sz);PX.burst(cx,600,'#9be7ff',14,200,3);cx=to;inv=Math.max(inv,.6);this.dc=A.t+2;PX.txt(cx,540,'閃現！','#9be7ff',18);beep(1400,0.08,'sine',0.05)}this.lt=A.t},
       update(dt){
-        inv=Math.max(0,inv-dt);
-        queue=queue.filter(q=>{if(A.t>=q.t){const L=Math.random()<0.5;B.push({x:L?-30:430,y:140,vx:L?70:-70,vy:0,size:q.size,hp:q.hp,mhp:q.hp,c:q.ty==='heal'?'#5ee07a':q.c,arm:q.arm||0,ty:q.ty});return false}return true});
-        if((cd-=dt)<=0){cd=0.07*(1-.08*pk('rate'));S.push({x:cx,y:575,vx:0});if(spread>0){S.push({x:cx,y:575,vx:-160});S.push({x:cx,y:575,vx:160})}}
-        spread=Math.max(0,spread-dt);frz=Math.max(0,frz-dt);
-        for(const w of PW){w.vy+=300*dt;w.y+=w.vy*dt;if(!w.got&&w.y>555&&w.y<605&&Math.abs(w.x-cx)<32){w.got=1;if(w.k==='s'){spread=7;PX.txt(cx,520,'三向散射！','#7dffcf',20)}else{frz=3;PX.txt(cx,520,'時間凍結！','#9be7ff',20)}beep(1175,0.12,'sine',0.06)}}
-        PW=PW.filter(w=>!w.got&&w.y<660);
-        laser=Math.max(0,laser-dt);
-        for(const s of S){s.y-=700*dt;s.x+=s.vx*dt;for(const b of B)if(b.hp>0&&hyp(b.x-s.x,b.y-s.y)<rad(b.size)){if(b.arm>0){b.arm-=laser>0?3:1;if(b.arm<=0){PX.burst(b.x,b.y,'#c9d2de',16,200,3);PX.txt(b.x,b.y-rad(b.size)-10,'破甲！','#c9d2de',16)}}else b.hp=Math.max(0,b.hp-(laser>0?3:1));s.y=-10;break}}
-        for(const h of HT){h.vy+=300*dt;h.y+=h.vy*dt;if(!h.got&&h.y>560&&h.y<600&&Math.abs(h.x-cx)<30){h.got=1;lives=Math.min(LM,lives+1);PX.txt(cx,520,'接到愛心 +1 命','#ff9fd2',18);beep(1046,0.12,'sine',0.06)}}
+        if(ch)return;if(!got){ask();if(ch)return}
+        tm+=dt;inv=Math.max(0,inv-dt);
+        /* 場上太擠就先不放下一顆 */
+        queue=queue.filter(q=>{if(tm>=q.t&&B.reduce((a,b)=>a+b.size,0)+q.size<=CAP){const L=Math.random()<0.5;B.push({x:L?-30:430,y:140,vx:L?70:-70,vy:0,size:q.size,hp:q.hp,mhp:q.hp,c:q.ty==='heal'?'#5ee07a':q.c,arm:q.arm||0,ty:q.ty});return false}return true});
+        spread=Math.max(0,spread-dt);frz=Math.max(0,frz-dt);laser=Math.max(0,laser-dt);big=Math.max(0,big-dt);small=Math.max(0,small-dt);pow=Math.max(0,pow-dt);rust=Math.max(0,rust-dt);stat();
+        if(L('guard')&&!sh&&(shT+=dt)>=[16,12,8][L('guard')-1]){sh=1;shT=0;beep(880,.08,'sine',.04)}
+        if(L('frost')===3&&(icT-=dt)<=0){icT=10;frz=Math.max(frz,1.6);PX.ring(200,320,'#9be7ff',220)}
+        if(n>=2&&(air-=dt)<=0){air=9+Math.random()*5;const k=Math.random()<.6?badK():goodK();drop(40+Math.random()*320,-20,k)}
+        const my=600-48*sz,shot=(dx,vx,d,o)=>S.push(Object.assign({x:cx+dx,y:my,vx,d:dm*d},o));
+        if((cd-=dt)<=0){cd=.07*(1-.08*pk('rate'))*Math.pow(.82,L('rapid'))*(rust>0?1.8:1);const w=3*L('giant'),p=L('tiny')===3?1:0,b=L('giant')===3?1:0;
+          if(L('rapid')===3){shot(-5*sz,0,.75,{w,p,b});shot(5*sz,0,.75,{w,p,b})}else shot(0,0,1,{w,p,b});
+          if(spread>0){shot(0,-160,1,{});shot(0,160,1,{})}
+          const f=L('fan');if(f){const d=[.3,.5,.5][f-1];for(const v of f===3?[-200,-100,100,200]:[-120,120])shot(0,v,d,{})}}
+        const wg=L('wing');if(wg&&(wcd-=dt)<=0){wcd=.16;for(let i=0;i<Math.min(2,wg);i++)S.push({x:wx(i),y:552,vx:0,d:dm*(wg===3?1.1:.7),hm:wg===3})}
+        for(const w of PW){if(w.y<585){w.vy+=300*dt;w.y=Math.min(585,w.y+w.vy*dt)}else w.life=Math.min(w.life,w.bad?3.5:2.5);w.life-=dt;w.x+=(w.vx||0)*dt;if(w.x<18||w.x>382){w.x=clamp(w.x,18,382);w.vx*=-1}
+          if(w.y>600-45*sz&&Math.abs(w.x-cx)<16*sz+14){w.got=1;const s=eat[w.k]();stat();PX.txt(clamp(cx,90,310),510,s,w.bad?'#ff8a9a':'#7dffcf',20);if(w.bad)beep(196,.22,'sawtooth',.05);else beep(1175,0.12,'sine',0.06)}}
+        PW=PW.filter(w=>!w.got&&w.life>0);
+        for(const s of S){s.y-=700*dt;if(s.hm){let t=null,q=1e9;for(const b of B)if(b.hp>0&&b.y<s.y){const d=Math.abs(b.x-s.x);if(d<q){q=d;t=b}}if(t)s.vx=clamp((t.x-s.x)*5,-420,420)}s.x+=s.vx*dt;
+          for(const b of B)if(b.hp>0&&b!==s.hit&&hyp(b.x-s.x,b.y-s.y)<rad(b.size)+(s.w||0)){hurt(b,s.d);if(L('frost'))b.slow=.7;if(s.b)for(const o of B)if(o!==b&&o.hp>0&&hyp(o.x-b.x,o.y-b.y)<rad(o.size)+rad(b.size)+30)hurt(o,s.d*.35);if(s.p){s.p=0;s.hit=b}else{s.y=-99;break}}}
+        for(const h of HT){h.vy+=300*dt;h.y+=h.vy*dt;if(!h.got&&h.y>600-45*sz&&h.y<610&&Math.abs(h.x-cx)<14+16*sz){h.got=1;lives=Math.min(LM,lives+1);PX.txt(cx,520,'接到愛心 +1 命','#ff9fd2',18);beep(1046,0.12,'sine',0.06)}}
         HT=HT.filter(h=>!h.got&&h.y<660);
-        S=S.filter(s=>s.y>0);
+        S=S.filter(s=>s.y>-60&&s.x>-10&&s.x<410);
         const nb=[];
         for(const b of B){
-          if(b.hp<=0){beep(300+b.size*80,0.08,'sine',0.05);PX.burst(b.x,b.y,b.c,8+b.size*4,170,3);if(b.size>=2&&lives<LM&&Math.random()<0.3+.08*pk('drop'))HT.push({x:b.x,y:b.y,vy:-120});else if(n>=20&&b.size>=2&&Math.random()<.35)PW.push({x:b.x,y:b.y,vy:-140,k:Math.random()<.6?'s':'f'});if(b.boss){JOY.pop('巨球裂開了！','#ff4d6d','三顆快速球');const h=Math.max(1,Math.ceil(b.mhp/5));[-1,0,1].forEach(d=>nb.push({x:b.x,y:b.y,vx:(d||.5)*150,vy:-300,size:3,hp:h,mhp:h,c:'#ff4d6d'}))}else if(b.size>1){const h=Math.max(1,Math.ceil(b.mhp/2.4));(b.ty==='tri'?[-1,0,1]:[-1,1]).forEach(d=>nb.push({x:b.x,y:b.y,vx:d*90,vy:-260,size:b.size-1,hp:h,mhp:h,c:b.c}))}continue}
+          if(b.hp<=0){if(!b.boss&&!b.bs)en++;if(L('boom')){const l=L('boom'),q=[70,95,170][l-1]+rad(b.size),d=b.mhp*[.2,.35,.5][l-1];PX.ring(b.x,b.y,'#ff9a5a',q);for(const o of B)if(o!==b&&o.hp>0&&hyp(o.x-b.x,o.y-b.y)<q)hurt(o,d)}beep(300+b.size*80,0.08,'sine',0.05);PX.burst(b.x,b.y,b.c,8+b.size*4,170,3);if(b.size>=2&&lives<LM&&Math.random()<0.3+.08*pk('drop'))HT.push({x:b.x,y:b.y,vy:-120});else if(n>=2&&b.size>=2&&Math.random()<.3)drop(b.x,b.y,Math.random()<.45?badK():goodK());if(b.boss){JOY.pop('巨球裂開了！','#ff4d6d','三顆快速球');const h=Math.max(1,Math.ceil(b.mhp/5));[-1,0,1].forEach(d=>nb.push({x:b.x,y:b.y,vx:(d||.5)*150,vy:-300,size:3,hp:h,mhp:h,c:'#ff4d6d',bs:1}))}else if(b.size>1){const h=Math.max(1,Math.ceil(b.mhp/2.4));(b.ty==='tri'?[-1,0,1]:[-1,1]).forEach(d=>nb.push({x:b.x,y:b.y,vx:d*90,vy:-260,size:b.size-1,hp:h,mhp:h,c:b.c,bs:b.bs}))}continue}
           const R=rad(b.size);if(frz>0){nb.push(b);continue}
           if(b.ty==='zig'&&(b.zt=(b.zt||1.2)-dt)<=0){b.zt=1.2;b.vx*=-1}if(b.ty==='heal'&&(b.ht=(b.ht||3)-dt)<=0){b.ht=3;B.forEach(o=>{if(o!==b&&o.hp>0&&hyp(o.x-b.x,o.y-b.y)<120)o.hp=Math.min(o.mhp,o.hp+Math.ceil(o.mhp*.2))});PX.ring(b.x,b.y,'#7dff8a',120)}
-          b.vy+=420*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
+          const bt=(b.slow=Math.max(0,(b.slow||0)-dt))>0?dt*(1-[.14,.28,.4][L('frost')-1]):dt;b.vy+=420*bt;b.x+=b.vx*bt;b.y+=b.vy*bt;
           if(b.y>600-R){b.y=600-R;b.vy=-Math.sqrt(2*420*bh(b.size))}
           if((b.x<R&&b.vx<0)||(b.x>400-R&&b.vx>0))if(b.y>R)b.vx*=-1;
-          if(!inv&&Math.abs(b.x-cx)<R+16&&b.y>580-R){lives--;inv=1.5+.4*pk('shield');beep(120,0.3,'sine',0.07)}
+          if(!inv&&Math.abs(b.x-cx)<R+16*sz&&b.y>600-20*sz-R){inv=1.5+.4*pk('shield');if(sh){sh=0;shT=0;PX.ring(cx,580,'#ff9fd2',60);PX.txt(cx,520,'護盾擋下！','#ff9fd2',18);beep(660,.15,'triangle',.06);if(L('guard')===3){PX.ring(cx,560,'#ff9fd2',260);for(const o of B)if(o.hp>0){hurt(o,Math.max(4,o.mhp*.2));o.vy=Math.min(o.vy,-260)}}}else{lives--;beep(120,0.3,'sine',0.07)}}
           nb.push(b)}
         B=nb;
         if(lives<=0)A.end(ui,false,0,'貼著球底下移動比較安全','砲台壞了');
-        else if(!B.length&&!queue.length){if(!bossSp){bossSp=1;const h=Math.round(base*5);B.push({x:200,y:-40,vx:80,vy:0,size:5,hp:h,mhp:h,c:'#8c1a3a',boss:1,ty:''});JOY.pop('頭目巨球！','#ff4d6d','最後一顆，撐住！');beep(110,0.5,'sawtooth',0.06)}else A.end(ui,true,lives,`剩 ${lives} 條命`)}
+        else if(!B.length&&!queue.length){if(!bossSp){bossSp=1;const h=Math.round(base*5);B.push({x:200,y:-40,vx:80,vy:0,size:5,hp:h,mhp:h,c:'#8c1a3a',boss:1,ty:''});JOY.pop('頭目巨球！','#ff4d6d','最後一顆，撐住！');beep(110,0.5,'sawtooth',0.06)}else{const ev=BLB.KS.filter(k=>lv[k]===3).map(k=>BLB.R[k].e);A.end(ui,true,Math.min(3,lives),`剩 ${lives} 條命${ev.length?`・練成${ev.join('、')}`:''}`)}}
+        else if(got<cards&&en>=need(got))ask()
       },
-      draw(c){if(GX10.on()){GX10.blast(c,A,{x:XA,B,S,HT,PW,laser,frz,spread,cx,inv,lives,LM,rad});return}
+      draw(c){const over=c=>{if(sh)BLB.shield(c,cx,sz,A.t);BLB.hud(c,{lv,sz,dmg:dm,full:got>=cards,en:got>=cards?1:(en-need(got-1))/(need(got)-need(got-1))});if(ch)BLB.panel(c,{pick:ch,first:!got,re})};if(GX10.on()){GX10.blast(c,A,{x:XA,B,S,HT,PW,laser,frz,spread,cx,inv,lives,LM,rad,sz,big,small,pow,rust,wg:Array.from({length:Math.min(2,L('wing'))},(_,i)=>wx(i)),ice:L('frost')});over(c);return}
         D.rr(c,0,0,400,640,0,'#0f1a2b');
         S.forEach(s=>{if(laser>0){D.rr(c,s.x-5,s.y-14,10,22,5,'#ff4d6d88');D.rr(c,s.x-2.5,s.y-12,5,18,2.5,'#fff')}else{D.rr(c,s.x-3,s.y-10,6,16,3,'#ffd16666');D.rr(c,s.x-1.5,s.y-8,3,12,1.5,'#fff3b0')}});
         HT.forEach(h=>{SP.glow(c,h.x,h.y,20,'#ff9fd2',.6);SP.heart(c,h.x,h.y,12,'#ff6f61')});if(laser>0)D.tx(c,`雷射 ${Math.ceil(laser)} 秒`,378,22,15,'#ff9fd2','right');
-        PW.forEach(w=>{SP.glow(c,w.x,w.y,22,w.k==='s'?'#7dffcf':'#9be7ff',.6);D.ci(c,w.x,w.y,13,w.k==='s'?'#10b981':'#38bdf8');D.tx(c,w.k==='s'?'≡':'❄',w.x,w.y+1,15,'#fff')});
+        PW.forEach(w=>BLB.item(c,w,A.t));
         if(frz>0){c.save();c.globalAlpha=.18;c.fillStyle='#9be7ff';c.fillRect(0,0,400,640);c.restore()}if(spread>0)D.tx(c,`散射 ${Math.ceil(spread)} 秒`,378,42,14,'#7dffcf','right');
         B.forEach(b=>{const R=rad(b.size);SP.shadow(c,b.x,600,R*.8*Math.max(.3,1-(600-b.y)/500),4,.4);D.ci(c,b.x,b.y,R,b.c);if(b.ty)D.tx(c,b.ty==='zig'?'之':b.ty==='heal'?'+':'三',b.x,b.y,Math.max(10,R*.7),'#fff');if(b.arm>0){c.lineWidth=5;c.strokeStyle='#c9d2de';c.beginPath();c.arc(b.x,b.y,R+2,0,7);c.stroke();for(let k=0;k<6;k++){const a=k*1.047;D.ci(c,b.x+Math.cos(a)*(R+2),b.y+Math.sin(a)*(R+2),2.4,'#6a7488')}}
           if(b.boss){SP.poly(c,[[b.x-26,b.y-R+6],[b.x-20,b.y-R-18],[b.x-8,b.y-R-2],[b.x,b.y-R-22],[b.x+8,b.y-R-2],[b.x+20,b.y-R-18],[b.x+26,b.y-R+6]],'#ffd166')}if(R>=19){[-1,1].forEach(s=>{D.ci(c,b.x+s*R*.3,b.y-R*.42,R*.16,'#ffffff');D.ci(c,b.x+s*R*.3,b.y-R*.38,R*.08,'#0a1222')})}
-          c.save();c.font=`900 ${Math.max(12,R*0.75)}px -apple-system,system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=4;c.strokeStyle='#0a1222';c.strokeText(String(b.hp),b.x,b.y+R*(R>=19?.18:0));c.fillStyle='#fff';c.fillText(String(b.hp),b.x,b.y+R*(R>=19?.18:0));c.restore()});
-        if(!(inv&&Math.floor(A.t*16)%2)){SP.shadow(c,cx,602,26,5,.5);D.rr(c,cx-24,586,48,14,6,'#2a3448');for(let k=0;k<5;k++)D.ci(c,cx-18+k*9,593,3.5,'#5d6b7d');D.rr(c,cx-18,570,36,20,9,'#4cc9f0');D.rr(c,cx-5,552,10,22,3,'#9be7ff');D.rr(c,cx-7,550,14,6,2,'#3d4a60');SP.glow(c,cx,548,14,'#fff3b0',.7)}
-        for(let i=0;i<3;i++)SP.heart(c,22+i*20,22,8,i<lives?'#ff6f61':'#2c3f5c');
-        if(A.t<3)D.tx(c,'左右拖動移動砲台',200,330,18,'#fff');
+          c.save();c.font=`900 ${Math.max(12,R*0.75)}px -apple-system,system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=4;c.strokeStyle='#0a1222';c.strokeText(String(Math.ceil(b.hp)),b.x,b.y+R*(R>=19?.18:0));c.fillStyle='#fff';c.fillText(String(Math.ceil(b.hp)),b.x,b.y+R*(R>=19?.18:0));c.restore()});
+        for(let i=0;i<Math.min(2,L('wing'));i++)D.rr(c,wx(i)-6,552,12,16,4,'#b388ff');
+        if(!(inv&&Math.floor(A.t*16)%2)){c.save();c.translate(cx,602);c.scale(sz,sz);c.translate(-cx,-602);SP.shadow(c,cx,602,26,5,.5);D.rr(c,cx-24,586,48,14,6,'#2a3448');for(let k=0;k<5;k++)D.ci(c,cx-18+k*9,593,3.5,'#5d6b7d');D.rr(c,cx-18,570,36,20,9,'#4cc9f0');D.rr(c,cx-5,552,10,22,3,'#9be7ff');D.rr(c,cx-7,550,14,6,2,'#3d4a60');SP.glow(c,cx,548,14,'#fff3b0',.7);c.restore()}
+        for(let i=0;i<LM;i++)SP.heart(c,22+i*20,22,8,i<lives?'#ff6f61':'#2c3f5c');
+        if(A.t<3)D.tx(c,'左右拖動移動砲台',200,330,18,'#fff');over(c);
       }});
-    return{destroy:A.stop,gift(){if(A.done)return'';laser=6;return'雷射砲：6 秒內威力三倍'}};
+    return{_A:A,_s:()=>({B,cx,lives,HT,PW,rad,sz,pick:ch,lv,dm,en,fat,big}),_set:x=>{cx=clamp(x,24*sz,400-24*sz)},_pick:take,_drop:drop,destroy:A.stop,gift(){if(A.done)return'';laser=6;return'雷射砲：6 秒內威力三倍'}};
   }};
 /* 12 背包戰鬥（v46 大改：111 種道具、45 道熔鑄配方、14 系 105 種流派、6 位英雄、36 種魔物、6 區故事） */
 const BGK='puzzlebox.bag';
