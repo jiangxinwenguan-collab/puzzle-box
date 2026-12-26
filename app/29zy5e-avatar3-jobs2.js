@@ -12,7 +12,7 @@ const sw=t=>st('idle',0,5,.4),mg=t=>st('lidle',0,4,.4,-1);
 const GL={u:[.36,-.90,-.14],f:[.22,-.72,.55],c:1},GR={u:[.40,-.84,.32],f:[-.52,-.10,.88],c:.9},GU={u:[.20,-.46,.88],f:[-.84,.26,.50],c:.9},G0={L:GL,R:GR,d:[.20,-.50,.84]};
 const guard=Object.assign({},J.sword,{
  idle(t,hd){const b=S1(t);return act(stance(st('idle',t,6,.4),[.090,-.105,24],[.150,.110,14],.7),hd,o_(G0,{dy:2+.8*b,tw:8,R:{u:GR.u,f:[-.52,-.10+.02*b,.88],c:.9}}))},
- guard(t,hd){const b=S1(t);return act(rise(feet(st('guard',t,6,.6),.045,.10)),hd,o_({dy:6+1.0*b,hz:.02*S1(t+.25),pit:4,tw:16,look:-3,L:{u:[.60,-.66,-.40],f:[.36,.10,.62],c:1},R:{u:[.24,-.58,.78],f:[-.82,.10+.02*b,.56],c:.9},d:[-.10,.80,.58]}))},
+ guard(t,hd){const b=S1(t);return act(rise(feet(st('guard',t,6,.6),.045,.10)),hd,o_({up:.97,dy:6+1.0*b,hz:.02*S1(t+.25),pit:4,tw:16,look:-3,L:{u:[.60,-.66,-.40],f:[.36,.10,.62],c:1},R:{u:[.24,-.58,.78],f:[-.82,.10+.02*b,.56],c:.9},d:[-.10,.80,.58]}))},
  walk(t,hd){return hold(J.sword.walk(t,hd),{R:GR},.85)},
  jog(t,hd){const s=S1(t);return hold(J.sword.jog(t,hd),{R:{u:[.40,-.82,.34+.10*s],f:[-.56,-.02,.86],c:.9}},.9)},
  /* 三連斬：盾護在身前，劍從盾旁邊出去 */
@@ -34,7 +34,7 @@ const BS={L:{u:[.46,-.84,.28],f:[.12,.66,.74],c:1},R:{u:[.42,-.90,-.06],f:[.02,-
 const BC={dy:13,pit:8,tw:50,L:{u:[.40,-.78,-.42],f:[-.10,-.52,-.10],c:1},R:{u:[.10,-.62,.70],f:[-.70,-.50,.30],c:1},d:[.42,-.18,-.88],two:1};
 const blade=Object.assign({},J.sword,{
  idle(t,hd){const b=S1(t);return act(stance(st('idle',t,7,.4),[.080,-.080,18],[.170,.095,30],1.1),hd,o_(BS,{dy:1.4+.8*b,tw:-8,rl:-1.5,R:{u:[.42,-.90,-.06],f:[.02,-.86+.01*b,.42],c:.5}}))},
- guard(t,hd){const b=S1(t);return act(rise(feet(st('guard',t,6,.6),.05,.10)),hd,o_({dy:6+1*b,pit:3,tw:10,L:{u:[.22,-.76,.58],f:[-.35,-.22,.92],c:1},R:{u:[.10,-.70,.60],f:[-.5,-.2,.8],c:1},d:[-.12,.70,.70],two:1}))},
+ guard(t,hd){const b=S1(t);return act(rise(feet(st('guard',t,6,.6),.05,.10)),hd,o_({up:.97,dy:6+1*b,pit:3,tw:10,L:{u:[.22,-.76,.58],f:[-.35,-.22,.92],c:1},R:{u:[.10,-.70,.60],f:[-.5,-.2,.8],c:1},d:[-.12,.70,.70],two:1}))},
  walk(t,hd){return hold(J.sword.walk(t,hd),{L:BS.L,d:BS.d})},
  jog(t,hd){const s=S1(t);return hold(J.sword.jog(t,hd),{L:{u:[.40,-.84,.32],f:[.10,.62+.05*s,.76],c:1},d:[.34,.54+.04*s,-.76]})},
  /* 蓄力：u 是蓄了多久，越久扭得越深、壓得越低 */
@@ -57,7 +57,7 @@ const UP=[.02,1,.03],TL={u:[.52,-.80,.24],f:[.40,.02,.92],c:1},TR={u:[.32,-.93,.
 /* 離地：兩腳往下垂，腳尖朝下 */const float=(K,h)=>{K=K.slice();K[13]+=h*.55;K[21]+=h;K[15]+=h*3.2;K[23]+=h*5;K[14]-=h*.3;K[22]-=h*1.1;return K};
 const star=Object.assign({},J.mage,{
  idle(t,hd){const b=S1(t);return act(stance(st('lidle',t,4,.4,-1),[.045,-.060,12],[.105,.075,20],.8),hd,Object.assign({},T0,{dy:.4+.5*b,rl:.7*S1(t+.2),R:{u:TR.u,f:[.00,-.78+.03*b,.62],c:.1}}))},
- guard(t,hd){const b=S1(t);return act(feet(st('lidle',t,4,.4,-1),0,.05),hd,o_({dy:1+.7*b,tw:12,L:{u:[.60,-.62,.42],f:[.34,.16,.95],c:1},R:{u:[.52,-.72,.36],f:[.22,.18+.06*b,.96],c:-.1},sn:[.25,-.93,.25],d:[.08,.98,.16]}))},
+ guard(t,hd){const b=S1(t);return act(feet(st('lidle',t,4,.4,-1),0,.05),hd,o_({up:.97,dy:1+.7*b,tw:12,L:{u:[.60,-.62,.42],f:[.34,.16,.95],c:1},R:{u:[.52,-.72,.36],f:[.22,.18+.06*b,.96],c:-.1},sn:[.25,-.93,.25],d:[.08,.98,.16]}))},
  jog(t,hd){const s=S1(t);return hold(J.mage.jog(t,hd),{L:{u:[.60,-.76,.06+.08*s],f:[.40,-.05,.88],c:1},d:[.10,.94,.30],sn:[.90,.32,.30],R:{u:[.42,-.88,.12-.12*s],f:[-.06,-.40+.05*s,.90],c:.3}})},
  /* 詠唱：雙手往上張開、抬頭，慢慢浮起來；u 一直往前走都可以 */
  chant(u,hd){const k=ss(0,.35,u),b=S1(u*1.4),h=k*(.17+.03*b);const P=act(float(feet(mg(),-.03,0),h),hd,o_({dy:0,air:0,pit:-7*k,look:-13*k,tw:4,L:{u:[.76,-.40+.50*k,.36],f:[.32,.30+.62*k,.50],c:1},R:{u:[.80,-.55+.45*k,.26],f:[.52,.10+.62*k+.05*b,.62-.12*k],c:-.15},sn:[.62,-.75,-.10],d:[.05,1,.04]}));P.K[1]+=h;P.ex='cast';return P},
@@ -74,9 +74,9 @@ star.T=Object.assign({},J.mage.T,{idle:5.2,chant:3.0,release:.95,starfall:1.35,m
 const WL={u:[.36,-.84,.40],f:[-.10,.26,.96],c:1},WR={u:[.44,-.84,.30],f:[-.08,-.06,1],c:-.05},WD=[-.10,.46,.88],W0=o_({L:WL,R:WR,d:WD,tw:-6,dy:1});
 const weave=Object.assign({},J.mage,{
  idle(t,hd){/* 一邊想一邊在空中寫小字 */const a=t*Math.PI*8,b=S1(t);return act(stance(st('lidle',t,5,.4,-1),[.055,-.085,20],[.130,.060,26],1),hd,Object.assign({},W0,{dy:1+.6*b,L:{u:WL.u,f:[-.10+.10*Math.cos(a),.26+.08*Math.sin(a*1.5),.96],c:1},d:[-.10+.08*Math.cos(a),.46+.08*Math.sin(a*1.5),.88]}))},
- guard(t,hd){const b=S1(t);return act(rise(feet(st('guard',t,6,.6),.02,.07)),hd,o_({dy:4+1.2*b,pit:3,tw:-14,L:{u:[.50,-.50,.68],f:[.10,.50,.86],c:1},R:{u:[.56,-.70,-.10],f:[.24,.10,.90],c:-.1},d:[.05,.62,.78]}))},
+ guard(t,hd){const b=S1(t);return act(rise(feet(st('guard',t,6,.6),.02,.07)),hd,o_({up:.97,dy:4+1.2*b,pit:3,tw:-14,L:{u:[.50,-.50,.68],f:[.10,.50,.86],c:1},R:{u:[.56,-.70,-.10],f:[.24,.10,.90],c:-.1},d:[.05,.62,.78]}))},
  walk(t,hd){return hold(J.sword.walk(t,hd),{L:WL,d:WD})},
- jog(t,hd){const s=S1(t),K=tall(PR.gait(t,.46),3,.6,-2);return act(K,hd,o_({L:{u:[.44,-.78,.30+.10*s],f:[.02,.12+.08*s,.98],c:1},R:{u:[.50,-.80,-.32-.18*s],f:[.40,-.42,-.72],c:0},d:[.06,.36,.93]}))},
+ jog(t,hd){const s=S1(t),K=PR.gait(t,PR.JG*.9);return act(K,hd,o_({up:0,L:{u:[.44,-.78,.30+.10*s],f:[.02,.12+.08*s,.98],c:1},R:{u:[.50,-.80,-.32-.18*s],f:[.40,-.42,-.72],c:0},d:[.06,.36,.93]}))},
  /* 普攻：往前一撇，字就飛出去；兩個方向輪流 */
  atk:one(keys([[0,W0],[.24,{tw:20,dy:3,L:{u:[.86,-.10,.36],f:[.52,.72,.40],c:1},d:[.40,.90,.05]},'s'],[.45,{tw:-24,dy:6,hz:.06,pit:6,L:{u:[.16,-.36,.94],f:[-.34,-.02,.94],c:1},R:{u:[.60,-.70,-.40],f:[.40,-.30,-.60],c:0},d:[-.62,-.05,.78]},'i'],[.62,{tw:-27},'o'],[1,W0,'s']]),mg,t=>[.02,.03+.16*ss(.28,.45,t)*(1-ss(.72,1,t))],'cast'),
  atk2:one(keys([[0,W0],[.24,{tw:-28,dy:4,L:{u:[.12,-.42,.90],f:[-.48,.22,.85],c:1},d:[-.62,.42,.66]},'s'],[.45,{tw:16,dy:3,hz:.06,pit:3,L:{u:[.62,-.05,.86],f:[.55,.34,.80],c:1},R:{u:[.50,-.80,.10],f:[-.1,-.4,.9],c:0},d:[.62,.48,.62]},'i'],[.62,{tw:19},'o'],[1,W0,'s']]),mg,t=>[.02,.03+.16*ss(.28,.45,t)*(1-ss(.72,1,t))],'cast'),
@@ -92,6 +92,6 @@ const weave=Object.assign({},J.mage,{
 /* 右手永遠托著紋書：手肘貼近身側、前臂往前、掌心朝上。書跟著手走，不再浮在胸前。t 前後兩端接回站姿的托法 */
 const BK={idle:{u:[.44,-.88,.10],f:[.16,.10,.98]},guard:{u:[.46,-.84,.20],f:[.10,.26,.95]},walk:{u:[.44,-.88,.06],f:[.18,.02,.98]},jog:{u:[.52,-.80,-.16],f:[.20,.10,.97]},roll:{u:[.40,-.80,.10],f:[-.10,.24,.96]},atk:{u:[.62,-.76,-.18],f:[.46,.04,.89]},atk2:{u:[.50,-.84,.06],f:[.22,.14,.96]},draw:{u:[.60,-.78,-.12],f:[.44,.06,.90]},tri:{u:[.62,-.76,-.02],f:[.46,.12,.88]},swap:{u:[.60,-.70,.20],f:[.46,.24,.84]},seal:{u:[.64,-.66,.36],f:[.48,.22,.85]},hit:{u:[.54,-.78,.10],f:[.24,.22,.92]}},B0=BK.idle;
 for(const k of new Set([...Object.keys(J.mage),...Object.keys(weave)])){const q=weave[k],n=BK[k]||(k==='fire'||k==='frost'||k==='bolt'?BK.draw:null);if(typeof q!=='function'||!n)continue;const loop=k==='idle'||k==='guard'||k==='walk'||k==='jog';weave[k]=(t,hd)=>{const P=q(t,hd);if(!P||!P.ar)return P;const w=loop?1:ss(0,.24,t)*(1-ss(.72,1,t)),s=S1(t),y=k==='jog'||k==='walk'?.05*s:.015*s;P.two=0;return hold(P,{R:{u:V.mix(B0.u,n.u,w),f:V.add(V.mix(B0.f,n.f,w),[0,y,0]),c:0},sn:[.10,-.98,.12]})}}
-weave.T=Object.assign({},J.mage.T,{idle:4.4,guard:2.0,jog:PR.gaitT(.46),atk:.62,atk2:.62,draw:1.15,tri:1.2,swap:.95,seal:.95});weave.at=Object.assign({},J.mage.at,{atk2:[.46],draw:[.60],tri:[.55],swap:[.45],seal:[.50]});weave.fire=weave.frost=weave.bolt=weave.draw;
+weave.T=Object.assign({},J.mage.T,{idle:4.4,guard:2.0,jog:PR.gaitT(.5),atk:.62,atk2:.62,draw:1.15,tri:1.2,swap:.95,seal:.95});weave.at=Object.assign({},J.mage.at,{atk2:[.46],draw:[.60],tri:[.55],swap:[.45],seal:[.50]});weave.fire=weave.frost=weave.bolt=weave.draw;
 Object.assign(J,{guard,blade,star,weave});
 })();

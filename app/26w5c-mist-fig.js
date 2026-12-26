@@ -16,19 +16,21 @@ const S2={guard:{7:['wall',[[0,.14],[.12,.42],[.4,.70]]],8:['rush',0],9:['vigil'
  star:{3:REL,4:REL,6:REL,13:['starfall',[[0,.24],[.12,.52],[.5,.82]]],14:['mist',[[0,.10],[.35,.46],[.7,.95]]],15:['still',[[0,.10],[.10,.40],[.3,.68]]]}};
 const LOOK={'':{cv:1,hd:90},sword:{cv:3,hd:90},mage:{cv:5,hd:91,z:1.12}},/* z：武器長的，畫布多留一點空間 */RL={guard:{cv:20,hd:92,z:1.02},blade:{cv:21,hd:93,z:1.32},star:{cv:22,hd:94,z:1.32},weave:{cv:23,hd:95}},look=()=>{const c=MJ.cur();return RL[c.rt]||LOOK[c.job]};
 /* 走動時上半身施法：腿用跑步的，手和身體用施法的 */
-const legs=(P,Q)=>{const K=P.K.slice();for(let i=12;i<28;i++)K[i]=Q.K[i];return Object.assign({},P,{K})};
+const legs=(P,Q)=>{const K=P.K.slice();for(let i=12;i<28;i++)K[i]=Q.K[i];for(let i=0;i<3;i++)K[i]=Q.K[i];return Object.assign({},P,{K})};
 /* 腿長照造型的數字算，造型改了步幅自己跟著變 */const leg=()=>.8625*AV3_.chibi.VAR[look().cv].ll*CK*SC;
 /* 鏡頭拉遠後人變小，圖也跟著算小一點：邊緣比較乾淨，手機也比較輕 */const sz=G=>Math.min(.95,Math.max(.42,15/(G.cd||21.7)))*Math.min(1.35,Math.max(1,MLX.scale()/2));
-function make(){let LEG=.8;let fw=null,vf=null,vt=0,ph=0,wv=0,tw0=0,dy0=0,f0=0,cvs=document.createElement('canvas'),tex=null,acc=1,out=null,g=.7,idle=0,ft=0;const SP={s:{p:[0,0,0],v:[0,0,0],K:42,C:8.5,w:1},h:{p:[0,0,0],v:[0,0,0],K:95,C:12,w:.6}};
- const spring=(dt,v,turn,P)=>{wv+=dt*(5+v*3);const tw=((P.K?P.K[8]:0)+(P.yaw||0)*Math.PI/180),rt=cl(wrap(tw-tw0)/Math.max(dt,.008),-9,9),y=P.K?P.K[1]*.38:0,vy=cl((y-dy0)/Math.max(dt,.008),-3,3);tw0=tw;dy0=y;const O={};for(const k in SP){const q=SP[k],b=cl(v/2.4),T=[(-turn*.22-rt*.07)*q.w+.03*Math.sin(wv*.3),(.40*b-vy*.20)*q.w,(-.80*b-.06-.05*Math.sin(wv*.35))*q.w];for(let i=0;i<3;i++){q.v[i]+=((T[i]-q.p[i])*q.K-q.v[i]*q.C)*dt;q.p[i]=cl(q.p[i]+q.v[i]*dt,-.9,i===2?.05:.9)}const A={s:.010+.022*b,h:.004+.008*b}[k];O[k]=[[...q.p,A],k==='s'?[.55,.42,wv,1.3]:[.72,.42,wv,1.3]]}return O};
+function make(){let LEG=.8;let fw=null,vf=null,vt=0,ph=0,wv=0,tw0=0,dy0=0,f0=0,cvs=document.createElement('canvas'),tex=null,acc=1,out=null,g=0,rn=false,sh=0,far=0,wm=-1,idle=0,ft=0;const SP={s:{p:[0,0,0],v:[0,0,0],K:42,C:8.5,w:1},h:{p:[0,0,0],v:[0,0,0],K:95,C:12,w:.6}};
+ const spring=(dt,v,turn,P)=>{wv+=dt*(5+v*3);const tw=((P.K?P.K[8]:0)+(P.yaw||0)*Math.PI/180),rt=cl(wrap(tw-tw0)/Math.max(dt,.008),-9,9),y=P.K?P.K[1]*.38:0,vy=cl((y-dy0)/Math.max(dt,.008),-3,3);tw0=tw;dy0=y;const O={};for(const k in SP){const q=SP[k],b=cl(v/2.4),T=[(-turn*.22-rt*.07)*q.w+.03*Math.sin(wv*.3),(.40*b-vy*.20)*q.w,(-.80*b-.06-.05*Math.sin(wv*.35))*q.w];for(let i=0;i<3;i++){q.v[i]+=((T[i]-q.p[i])*q.K-q.v[i]*q.C)*dt;q.p[i]=cl(q.p[i]+q.v[i]*dt,-.9,i===2?.05:.9)}const A={s:.010+.022*b,h:.004+.008*b}[k];O[k]=[[...q.p,A],k==='s'?[.55,.42,wv,1.3]:[.72,.42,wv,1.3]]}/* 武器背在披風外面時會壓住披風，飄得比較小 */if(sh>0){const H_=AV3_.moves.sheath.HOL[look().cv];if(H_&&((H_.s||H_).b==='chest')){const k=1-.8*sh,q=O.s[0];for(let i=0;i<4;i++)q[i]*=k}}return O};
  /* 現在該做哪個動作：[名字, 姿勢] */
  function pick(G,P,dt){const c=MJ.cur().job,m=c==='mage',rt=MJ.cur().rt||'',j=J()[rt]||J()[m?'mage':'sword'],S_=S2[rt]||{},hd=look().hd,A=(n,u)=>j[n](cl(u,0,.999),hd);
-  const spd=P.mvd||0,run=()=>{const V=PR().gaitV(g)*LEG,T=PR().gaitT(g);return ph=(ph+dt*Math.min(2.2,spd/V)/T)%1};
-  const loco=()=>{const want=spd<1.7?0:cl((spd/LEG-1.2)/4.6,.25,m?.80:1);g+=(want-g)*Math.min(1,dt*6);const u=run();if(g<.12)return['walk',j.walk(u,hd)];const Q=j.jog(u,hd),K=PR().gait(u,g);/* 腿照速度跨步，上半身用職業自己的跑法 */const L=Q.K.slice();for(let i=12;i<28;i++)L[i]=K[i];L[1]=Q.K[1]*.5+K[1]*.5;return['jog',Object.assign({},Q,{K:L})]};
+  const spd=P.mvd||0,v=spd/LEG,jb=rt||c,kg=jb==='mage'||jb==='star'?.85:jb==='weave'?.9:1;
+  /* 走和跑：慢的用走，快的用跑，中間留一點緩衝才不會一直切換。一步跨多大由速度決定，腳踩在地上不會滑 */
+  const loco=()=>{rn=rn?v>1.45:v>1.75;g+=((rn?cl((v-1.7)/4.6,.02):0)-g)*Math.min(1,dt*7);const G_=rn?Math.max(.01,g):0;PR().JG=G_;ph=(ph+dt*Math.min(2.9,v/PR().gaitL(G_*kg)))%1;return rn?['jog',j.jog(ph,hd)]:['walk',j.walk(ph,hd)]};
+  /* 武器收著的時候，手改成空手的擺法 */const free=q=>sh>0?[q[0],AV3_.moves.sheath.arms(q[1],sh,q[0],ph,jb,look().cv)]:q;
   /* 邊走邊出招：腿照走，名字加 m，讓播放器知道要重新接 */const on=(n,Q,v)=>spd>v?[n+'m',legs(Q,loco()[1])]:[n,Q];
   if(P.die)return['down',A('down',P.die/1.4)];
   if(P.st==='dodge')return['roll',A('roll',map(P.t,m?[[0,.05],[.42,.95]]:[[0,.06],[.42,.84]]))];
-  if(P.st==='skill'&&SK[P.si]){const q=S_[P.si]||SK[P.si];if(q[0]==='rush')return['rush',j.rush(P.t/j.T.rush%1,hd)];return['s'+P.si,A(q[0],map(P.t,q[1]))]}
+  if(P.st==='skill'&&SK[P.si]){const q=S_[P.si]||SK[P.si];if(q[0]==='rush'){PR().JG=1;ph=(ph+dt*Math.min(2.9,v/PR().gaitL(1)))%1;return['rush',j.rush(ph,hd)]};return['s'+P.si,A(q[0],map(P.t,q[1]))]}
   if(P.cast&&j.chant)return['cast',j.chant(P.cast.t/3,hd)];
   if(P.cast){const n=(SK[P.cast.i]||SK[3])[0],k={fire:.46,frost:.36,bolt:.44}[n]||.4;return['cast',A(n,k*Math.min(1,P.cast.t/Math.min(P.cast.T,.9))*(1+.02*Math.sin(P.cast.t*9)))]}
   if(P.sf&&rt==='weave'){const n={16:'tri',17:'swap',18:'seal'}[P.sf.i]||'draw',a=j.at[n][0],Q=A(n,map(P.sf.t,[[0,n==='draw'?.12:a*.35],[.22,a],[.62,.96]]));return on('sf',Q,.8)}
@@ -39,12 +41,14 @@ function make(){let LEG=.8;let fw=null,vf=null,vt=0,ph=0,wv=0,tw0=0,dy0=0,f0=0,c
   if(P.bl&&j.block)return P.cnt>0?['cnt',A('counter',.16+(1-P.cnt/.4)*.6)]:['bl',j.block(G.t/j.T.block%1,hd)];
   if(P.bl)return[P.cnt>0?'cnt':'bl',A('wave',P.cnt>0?.5:.33)];
   if(P.hurt>0&&spd<1.2)return['hit',A('hit',1-P.hurt/.3)];
-  if(spd>.35&&!(P.mt>.5)){idle=0;return loco()}
-  idle+=dt;ph=0;const n=G.fight?'guard':'idle';return[n,j[n](G.t/j.T[n]%1,hd)]}
- return{step(G,dt){const P=G.P;ft=Math.max(0,ft-dt);LEG=leg();const [n,Q]=pick(G,P,dt);/* 轉身也要時間，不會一格就轉到底 */if(vf===null)vf=P.f;const df=wrap(P.f-vf),k=P.st==='dodge'||P.at||P.st==='skill'?22:13,dv=df*(1-Math.exp(-dt*k));vf=wrap(vf+dv);vt+=(cl(dv/Math.max(dt,.008),-6,6)-vt)*Math.min(1,dt*10);
-   fw=fw||AV3_.moves.flow();let p=fw.step(dt,n,Q,{v:n==='roll'?0:(P.mvd||0)/LEG,turn:vt,noStep:/m$/.test(n)});if((!p.ex||p.ex==='normal')&&G.t%3.7<.13)p=Object.assign({},p,{ex:'blink'});out=p;acc+=dt;P.fd=dt},
+  if(spd>.35&&!(P.mt>.5)){idle=0;return free(loco())}
+  idle+=dt;ph=0;rn=false;g=0;const n=G.fight?'guard':'idle';return free([n,j[n](G.t/j.T[n]%1,hd)])}
+ /* 收劍、拔劍：附近沒有怪、跑了一小段就收起來；怪靠近先拔出來；按攻擊或技能就在起手時一起拔，不會慢 */
+ function sheath(G,P,dt){const S=AV3_.moves.sheath,act=P.at||P.hold||P.bl||P.sf||P.cast||P.st==='skill';if(act||G.fight){far=0;sh=Math.max(0,sh-dt/(act?S.NOW:S.OUT));return}if(P.die||P.st==='dodge')return;far=(P.mvd||0)/LEG>2?far+dt:sh>0?far:0;if(sh>0||far>.6)sh=Math.min(1,sh+dt/S.IN)}
+ return{step(G,dt){const P=G.P;ft=Math.max(0,ft-dt);LEG=leg();sheath(G,P,dt);const [n,Q]=pick(G,P,dt);/* 轉身也要時間，不會一格就轉到底 */if(vf===null)vf=P.f;const df=wrap(P.f-vf),k=P.st==='dodge'||P.at||P.st==='skill'?22:13,dv=df*(1-Math.exp(-dt*k));vf=wrap(vf+dv);vt+=(cl(dv/Math.max(dt,.008),-6,6)-vt)*Math.min(1,dt*10);
+   fw=fw||AV3_.moves.flow();let p=fw.step(dt,n,Q,{v:n==='roll'?0:(P.mvd||0)/LEG,turn:vt,noStep:/m$/.test(n)});if((!p.ex||p.ex==='normal')&&G.t%3.7<.13)p=Object.assign({},p,{ex:'blink'});p.sh=sh;p.sht=G.t;out=p;acc+=dt;P.fd=dt},
   draw(G,v,eye){if(!out)return;const P=G.P,c=MJ.cur().job,L=look(),Z=L.z||CZ,y=P.y+(P.air||0)*(P.st==='skill'&&P.si===2?.25:1)+(P.mt||0)*.62;const th=Math.atan2(eye[0]-P.x,eye[2]-P.z),ang=(((wrap(vf-th)*180/Math.PI+(out.yaw||0))%360)+360)%360;
-   /* 省電時一秒少畫幾張 */if(!tex||acc>(MLX.eco()?.055:.018)){const d=Math.min(acc,.034);acc=0;const s=AV.poseTo(AV3.PRE[0].a,out,ang,cvs,SW*sz(G)*Math.sqrt(Z/CZ),SH*sz(G)*Math.sqrt(Z/CZ),FIT,MLX.lo()?1.3:2,{sway:spring(d,Math.min(4,(P.mvd||0)/LEG),wrap(vf-f0)/Math.max(d,.008),out),view:'cb',z:Z,ch:1,cv:L.cv,hd:L.hd,rim:.5,gx:MGL.gx()});MGL.warm(L.cv,L.hd);f0=vf;if(s)tex=v.tex(s,tex)}
+   /* 跟遊戲畫面同一個速度重畫，動作才順；省電或手機跟不上時一秒少畫幾張 */if(!tex||acc>(MLX.eco()?.030:MLX.lo()?.024:.012)){const d=Math.min(acc,.05);acc=0;/* 空手的身體先做好一份，第一次收劍才不會頓一下 */if(wm!==L.cv){wm=L.cv;AV.poseTo(AV3.PRE[0].a,Object.assign({},out,{sh:1}),0,cvs,8,8,FIT,1,{view:'cb',z:Z,ch:1,cv:L.cv,hd:L.hd,gx:MGL.gx()})}const s=AV.poseTo(AV3.PRE[0].a,out,ang,cvs,SW*sz(G)*Math.sqrt(Z/CZ),SH*sz(G)*Math.sqrt(Z/CZ),FIT,MLX.lo()?1.3:2,{sway:spring(d,Math.min(4,(P.mvd||0)/LEG),wrap(vf-f0)/Math.max(d,.008),out),view:'cb',z:Z,ch:1,cv:L.cv,hd:L.hd,rim:.5,gx:MGL.gx()});MGL.warm(L.cv,L.hd);f0=vf;if(s)tex=v.tex(s,tex)}
    if(!tex)return;const h=HW*Z/CZ,w=h*SW/SH,o={},p=(x,z)=>[x,y-h*(.5-.66/(1.6*Z)),z];if(P.hurt>0)o.tint=[1.5,.75,.7];else if(P.buff>0){const k=1.15+.12*Math.sin(G.t*12);o.tint=[k,k,k*.85]}if(P.tk){/* 鏡中影：比主角大一點、顏色像影子 */const s=P.s;o.tint=P.tk;v.board(tex,[P.x,y-h*s*(.5-.66/(1.6*Z)),P.z],w*s,h*s,[0,0,1,1],o);return}/* 站在鏡面上，映出倒影 */if(G.QH&&G.QH.I.refl()){const dx=eye[0]-P.x,dz=eye[2]-P.z,d=Math.hypot(dx,dz)||1,u=[dx/d,0,dz/d],q=d/Math.max(2,eye[1]-P.y),k=h*(.5-.66/(1.6*Z))*q;v.board(tex,[P.x-u[0]*k,Math.max(.05,P.y+.05),P.z-u[2]*k],w,h*q,[0,0,1,1],{up:u,a:.42,nz:1,tint:[.72,.90,1.1]})}
    if(P.st==='dodge')for(let i=3;i>0;i--){const b=Math.min(P.t,.12*i)*9;v.board(tex,p(P.x-P.dx*b*.35*i*.5,P.z-P.dz*b*.35*i*.5),w,h,[0,0,1,1],{a:.18/i,nz:1,tint:[.7,1.1,1.4]})}
    v.board(tex,p(P.x,P.z),w,h,[0,0,1,1],o)}}}

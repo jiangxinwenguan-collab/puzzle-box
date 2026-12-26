@@ -11,7 +11,7 @@ const nudge=(P,s,du,df)=>{const a=P.ar[s];P.ar[s]={u:nz(V.add(a.u,du)),f:nz(V.ad
 /* 走跑：k 的欄位＝骨盆扭、骨盆傾、左右移、胸口再扭、空手擺幅、武器手擺幅。左腳在 t＝.5 時踏到最前面 */
 function stride(P,t,k){const K=P.K=P.K.slice(),c=cs(t-.5),c2=cs(t-.55),s=cs(t-.72);K[5]-=k.hy*D*c;K[4]+=k.hr*D*s;K[0]+=k.hx*s;K[8]+=k.cy*D*cs(t-.52);K[7]-=k.hr*.7*D*s;K[11]-=k.cy*.5*D*c;K[10]+=k.hr*.35*D*s;
  nudge(P,'R',[0,.04*Math.abs(c)*k.r,.34*c*k.r],[.16*Math.max(0,c2)*k.r,.30*c2*k.r,.20*c2*k.r]);nudge(P,'L',[0,0,-.30*c*k.l],[0,-.16*c2*k.l,-.30*c2*k.l]);if(P.sd)P.sd=nz(V.add(P.sd,[0,-.10*c2*k.l,-.22*c2*k.l]));return P}
-const WK={sword:{r:.55,l:.45},mage:{r:.5,l:.12},guard:{r:.12,l:.45},blade:{r:.6,l:.12},star:{r:.35,l:.10},weave:{r:.55,l:.3}},JK={sword:{r:1.1,l:.55},mage:{r:.35,l:.2},guard:{r:.22,l:.5},blade:{r:1.15,l:.14},star:{r:.6,l:.15},weave:{r:.9,l:.4}};
+/* 走跑的手已經在 29zy5c 的 swing 擺好，這裡只有扛杖、托書那種固定姿勢的手才再加一點擺動 */const O0={r:0,l:0},WK={sword:O0,mage:{r:.3,l:.12},guard:{r:.10,l:0},blade:{r:0,l:.12},star:{r:.25,l:.10},weave:{r:0,l:.2}},JK={sword:O0,mage:{r:.3,l:.2},guard:{r:.16,l:0},blade:{r:0,l:.14},star:{r:.4,l:.15},weave:{r:0,l:.25}};
 /* 站著：重心在兩腳之間慢慢換，換到哪邊那邊的胯就高一點，肩膀往反方向補回來，頭最後才跟上 */
 function stand(P,t,m){const K=P.K=P.K.slice(),w=u=>.40*Math.tanh(2.1*sn(u))/.97,/* 站姿本來就把重心放在一隻腳上：這裡只在「全放上去」和「放掉大半」之間慢慢來回，不會盪到另一邊 */s=w(t),h=w(t-.05),a=sn(t-.13);K[0]+=.115*m*s;K[1]-=.03*m*s*s;K[4]+=5*m*D*s;K[5]+=5*m*D*s;K[7]-=4*m*D*h;K[8]-=4*m*D*h;K[10]+=2.2*m*D*w(t-.10);K[11]+=(5.5*sn(t-.20)+2*sn(2*t+.1))*m*D;K[9]+=1.6*m*D*sn(2*t-.1);
  nudge(P,'L',[-.035*m*h,0,.030*m*a],[-.03*m*h,.02*m*a,.045*m*w(t-.09)]);nudge(P,'R',[.035*m*h,0,-.030*m*a],[.03*m*h,.02*m*a,-.045*m*w(t-.09)]);return P}
@@ -19,7 +19,7 @@ function stand(P,t,m){const K=P.K=P.K.slice(),w=u=>.40*Math.tanh(2.1*sn(u))/.97,
 function ready(P,t){const K=P.K=P.K.slice(),s=sn(t),q=sn(2*t-.1);K[2]+=.030*s;K[0]+=.022*sn(t+.25);K[1]-=.014*(1-q)*.5;K[5]+=2.6*D*sn(t+.2);K[8]-=2.4*D*sn(t+.12);K[7]+=1.2*D*sn(t+.25);K[3]+=1.0*D*s;nudge(P,'L',[0,.03*q,.03*s],[0,.045*sn(2*t-.16),0]);nudge(P,'R',[0,.03*q,-.02*s],[0,.045*sn(2*t-.2),0]);if(P.sd)P.sd=nz(V.add(P.sd,[.03*sn(t-.1),.04*sn(2*t-.22),0]));return P}
 for(const j of JOBS){const o=J[j],old=J.old[j]=Object.assign({},o,{T:Object.assign({},o.T)}),heavy=j==='mage'||j==='star';
  o.idle=(t,hd)=>stand(old.idle(2*t%1,hd),t,heavy?.72:1);o.guard=(t,hd)=>ready(old.guard(t,hd),t);
- o.walk=(t,hd)=>stride(old.walk(t,hd),t,Object.assign({hy:5.5,hr:1.8,hx:.022,cy:3},WK[j]));o.jog=(t,hd)=>stride(old.jog(t,hd),t,Object.assign({hy:8,hr:3.2,hx:.022,cy:-2},JK[j]));
+ o.walk=(t,hd)=>stride(old.walk(t,hd),t,Object.assign({hy:5.5,hr:2,hx:.022,cy:5},WK[j]));o.jog=(t,hd)=>stride(old.jog(t,hd),t,Object.assign({hy:8,hr:3.2,hx:.018,cy:9},JK[j]));
  o.T.idle=old.T.idle*2}
 /* ---------- 播放器 ---------- */
 const NK=45,N=NK+18,ANG=new Set([3,4,5,6,7,8,9,10,11,15,16,23,24]);
