@@ -81,3 +81,5 @@ MW.RG.push({n:"霧心",c:[0,43200],lv:74,rec:33500,g:"#c4ad62",rk:"#a87a62",col:
 MW.BOS.push([MI.L[16].x+MI.X.sta.C[0],MI.L[16].z+MI.X.sta.C[1],24]);
 /* 王 24 在雲上嶼 */
 MW.BOS.push([MI.L[17].x+MI.X.sky.ARN[0],MI.L[17].z+MI.X.sky.ARN[1],24]);
+/* 王 25 在鯨骨島 */
+MW.BOS.push([MI.L[18].x+MI.X.wbn.ARN[0],MI.L[18].z+MI.X.wbn.ARN[1],25]);
