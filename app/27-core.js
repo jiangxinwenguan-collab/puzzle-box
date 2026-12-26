@@ -26,7 +26,7 @@
 #pz .pzb{display:block;width:100%;margin:10px 0 0;min-height:46px;border-radius:999px;font-weight:900;font-size:16px;color:#ffe9b8;background:linear-gradient(180deg,#2e3478,#1a1d4a);box-shadow:0 0 0 2px #ffd98a,0 4px 0 #0a0c26}
 #pz .pzb.go{background:linear-gradient(180deg,#ffe78a,#ffab1f);color:#4a2600;box-shadow:0 0 0 2px #fff8,0 4px 0 #a35c08}
 `;document.head.appendChild(st)})();
-/* ===== v36 星軌復興計畫：全遊戲共同目標（星塵、連鎖、四館共鳴、天文台修復、委託、奇物收藏、成就、排行榜） ===== */
+/* ===== v36 星軌工坊：全遊戲共同目標（星塵、連鎖、四館共鳴、天文台修復、委託、奇物收藏、成就、排行榜） ===== */
 const META=(()=>{
   const {WINGS,WING_IDS,registerWing}=window.__W;
   const MK='puzzlebox.meta',DAY=864e5;
@@ -96,7 +96,7 @@ const META=(()=>{
       if(c.r>=2)try{FX.confetti([RAR[c.r][1],'#fff','#ffd166'])}catch(e){}}return true}
 
   /* ---------- 天文台 12 階星座（共同目標） ---------- */
-  const CONS0=['羅盤座','試管座','齒輪座','城堡座','望遠鏡座','熔爐座','鐘樓座','巨龍座','星蛇座','音樂盒座','王冠座','奇工坊座'];
+  const CONS0=['羅盤座','試管座','齒輪座','城堡座','望遠鏡座','熔爐座','鐘樓座','巨龍座','星蛇座','音樂盒座','王冠座','工坊座'];
   /* v70：天文台擴成 5 個星域共 60 階，修完可以重啟星域（轉生），一輪比一輪難 */
   const MAXS=60,DOM=['初光星域','銀河星域','星雲星域','極光星域','永恆星域'],CONS=Array.from({length:MAXS},(_,i)=>i<12?CONS0[i]:DOM[Math.floor(i/12)].slice(0,2)+'・'+CONS0[i%12]);
   const rbM=()=>1+0.5*(M.reb|0),pk=k=>(M.reb|0)>0||M.stage>=k;
@@ -317,7 +317,7 @@ const META=(()=>{
       if(i===0)M.sand+=20;else if(i===1)szPack(1);else{M.fk[F.id]={e:F.e,nm:F.nm,y:F.y};S.fkN=(S.fkN|0)+1;setTimeout(()=>toast(`得到節慶紀念物「${F.e} ${F.nm}」`,'放進回憶館了','#ffd166'),400)}}});
     return{F,t:M.fs.t,got}}
   function annGift(){const F=fest();if(!F||F.k!=='ann'||M.anv===F.y)return;M.anv=F.y;const n=F.y-new Date(M.born).getFullYear(),t=`${n} 週年玩家`;if(!M.xt.includes(t))M.xt.push(t);
-    M.dust+=3000;M.life+=3000;grant(WS()[n%4],3,[0,0,0,1],5);sv();setTimeout(()=>{toast(`謝謝你陪伴星軌奇工坊 ${n} 年！`,`稱號「${t}」・星塵 3000・傳說碎片`,'#ffd166');try{FX.confetti(['#ffd166','#fff','#ff9fd2'])}catch(e){}},1200)}
+    M.dust+=3000;M.life+=3000;grant(WS()[n%4],3,[0,0,0,1],5);sv();setTimeout(()=>{toast(`謝謝你陪伴星軌工坊 ${n} 年！`,`稱號「${t}」・星塵 3000・傳說碎片`,'#ffd166');try{FX.confetti(['#ffd166','#fff','#ff9fd2'])}catch(e){}},1200)}
 
   /* ---------- 每週活動（每週一換） ---------- */
   function evt(){const wk=wkInfo().id,h=hsh('evt'+wk),k=['frag','sticker','dust','wing','pass'][h%5],w=WS()[(h>>>4)%4];
@@ -472,13 +472,6 @@ const META=(()=>{
   /* ---------- 介面：首頁面板 ---------- */
   document.head.insertAdjacentHTML('beforeend',`<style id="metacss">
 #mhub{position:relative;margin:6px 16px 18px;padding:14px 14px 12px;border-radius:24px;background:radial-gradient(120% 90% at 85% 0%,#4b2fa0 0%,#251a5c 45%,#160f3a 100%);box-shadow:0 0 0 2px #ffd98a,0 0 0 4px #7a4a0e,0 12px 30px #0009;color:#f4ecff;overflow:hidden}
-#mhub .hd{display:flex;align-items:center;gap:10px}
-#mhub .hd svg{width:54px;height:54px;flex:none}
-#mhub .mt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-#mhub .mt b{font-size:18px;color:#ffe9b8;letter-spacing:.04em;white-space:nowrap}
-#mhub .mt span{font-size:12px;color:#c9b8ff;font-weight:600}
-#mhub .dz{margin-left:auto;text-align:right;font-weight:900;color:#ffd166;font-size:18px;white-space:nowrap}
-#mhub .dz small{display:block;font-size:11px;color:#c9b8ff;font-weight:600}
 .mbars{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:10px 0 8px}
 .mbars div{font-size:11px;color:#d8cfff}
 .mbars i{display:block;height:7px;border-radius:9px;background:#ffffff1c;margin-top:3px;overflow:hidden}
@@ -570,9 +563,11 @@ const META=(()=>{
 .mlvc{grid-column:1/-1;width:100%;box-sizing:border-box;display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:10px 12px;border-radius:16px;background:#ffffff0d;box-shadow:0 0 0 1px #ffd98a55 inset;font-size:12.5px;color:#e6dcff;text-align:left}
 .mlvc span{flex:1}.mlvc b{color:#ffd166}.mlvc button{flex:none;padding:8px 12px;border-radius:999px;background:#ffd166;color:#4a2600;font-weight:900;font-size:13px}
 </style>`);
-  document.body.insertAdjacentHTML('beforeend',`<section id="meta" class="scr"><div class="in top"><button id="mback" class="rb" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="t">星軌復興計畫<small id="msub"></small></div><div class="mv" id="mdust"></div></div><div class="tabs2" id="mtabs"></div><div class="scroll" style="flex:1"><div class="in" id="mbody"></div></div></section><div id="mtoast"></div>`);
+  document.body.insertAdjacentHTML('beforeend',`<section id="meta" class="scr"><div class="in top"><button id="mback" class="rb" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="t">星軌工坊<small id="msub"></small></div><div class="mv" id="mdust"></div></div><div class="tabs2" id="mtabs"></div><div class="scroll" style="flex:1"><div class="in" id="mbody"></div></div></section><div id="mtoast"></div>`);
   $('op').insertAdjacentHTML('afterend','<div id="orw"></div>');
-  document.getElementById('tabs').insertAdjacentHTML('beforebegin','<div id="mhub"></div>');
+  /* 星軌工坊：角色列和天文台面板合成一張卡 */
+  {const hd=document.querySelector('.L>header'),sh=document.createElement('div');sh.id='shop';hd.before(sh);sh.append(hd);sh.insertAdjacentHTML('beforeend','<div id="mhub"></div>');
+    hd.querySelector('.who').insertAdjacentHTML('beforeend','<button id="mhinfo"><span></span><b></b></button>');$('mhinfo').onclick=()=>open('main')}
 
   const consPts=k=>{const r=rng(hsh('cons'+k)),n=5+k%3,p=[];for(let i=0;i<n;i++)p.push([8+r()*64,8+r()*44]);return p};
   function skySvg(full){const cols=4,W=80,H=60;let s='';
@@ -589,9 +584,8 @@ const META=(()=>{
       ['ach','成就','<circle cx="12" cy="9" r="5.5"/><path d="M8.7 13.6L7.5 21l4.5-2.4 4.5 2.4-1.2-7.4"/>'],
       ['lb','排行','<path d="M5 20v-7M12 20V5M19 20v-10"/>']];
     const ch=M.ch,live=Date.now()-ch.t<45*60e3&&ch.c;
-    el.innerHTML=`<div class="hd"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" fill="#120c34" stroke="#ffd98a" stroke-width="3"/>${consPts(Math.min(11,M.stage)).map((q,i,a)=>`${i?`<line x1="${(a[i-1][0]/80*56+12).toFixed(1)}" y1="${(a[i-1][1]/60*46+17).toFixed(1)}" x2="${(q[0]/80*56+12).toFixed(1)}" y2="${(q[1]/60*46+17).toFixed(1)}" stroke="#ffd98a" stroke-width="1.5"/>`:''}<circle cx="${(q[0]/80*56+12).toFixed(1)}" cy="${(q[1]/60*46+17).toFixed(1)}" r="2.6" fill="#fff6d0"/>`).join('')}</svg>
-      <div class="mt"><b>星軌復興計畫</b><span>${M.stage>=MAXS?'天文台全部修復！可以重啟星域':`天文台 ${M.stage} / ${MAXS} 階${M.reb?`（第 ${M.reb+1} 輪）`:''}・下一座：${CONS[M.stage]}`}</span></div><div class="dz">✦ ${Math.floor(M.dust)}<small>星塵</small></div></div>
-      ${lgCan()?`<button class="mlg" id="mlg">🎁 領取登入禮・第 ${(M.lg.n|0)%7+1} 天：${LGR[(M.lg.n|0)%7][0]}</button>`:''}
+    $('mhinfo').firstChild.textContent=M.stage>=MAXS?'天文台全部修復！可以重啟星域':`天文台 ${M.stage} / ${MAXS} 階${M.reb?`（第 ${M.reb+1} 輪）`:''}・下一座：${CONS[M.stage]}`;$('mhinfo').lastChild.textContent=`✦ ${Math.floor(M.dust)} 星塵`;
+    el.innerHTML=`${lgCan()?`<button class="mlg" id="mlg">🎁 領取登入禮・第 ${(M.lg.n|0)%7+1} 天：${LGR[(M.lg.n|0)%7][0]}</button>`:''}
       <div class="mbtn">${HB.map(([t,n,p,hot])=>`<button data-t="${t}" class="${hot?'hot':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>${n}</button>`).join('')}</div>
       <details class="mmore" ${hubOpen?'open':''}><summary>今日進度<span>委託 ${Q.list.filter(q=>q.ok).length} / ${Q.list.length}・共鳴 ${rgInfo().got.length} / ${WING_IDS.length}</span></summary>
       <div class="mql">${[...Q.list,Q.week].map((q,i)=>`<div class="${q.ok?'ok':''}"><span>${i===Q.list.length?'【週】':''}${esc(q.t)}</span><i><b style="width:${(q.p/q.goal*100).toFixed(0)}%"></b></i></div>`).join('')}${window.MAS?MAS.hubRow():''}</div>
@@ -696,7 +690,7 @@ const META=(()=>{
   const lbRows=L=>{lbLast=L.slice(0,40);const AVM=window.__LBAV||(window.__LBAV={});lbLast.forEach(x=>{if(x.a)AVM[x.id]=x.a});return lbLast.map((x,i)=>`<div class="${x.me?'me':''}" data-pi="${i}" data-pid="${esc(x.id)}"><b>${i+1}</b><span>${esc(x.n)}${x.me?'（你）':''}<small>${esc(x.ti||'')}</small></span><em>✦ ${x.s}</em></div>`).join('')};
 
   /* ---------- 暱稱：第一次進遊戲就要取，全合輯（排行榜、星蛇、好友房、影子賽）共用 ---------- */
-  document.body.insertAdjacentHTML('beforeend',`<div id="mnmov"><div class="mnmc"><div class="mnmi">✦</div><h2 id="mnmt">歡迎來到星軌奇工坊</h2><p id="mnmd">先取一個暱稱，排行榜、星蛇對戰、好友房間都會用這個名字。</p><input id="mnmin" maxlength="8" placeholder="暱稱（1～8 個字）" autocomplete="nickname"><p class="mnme" id="mnme"></p><button id="mnmgo" class="mgo">開始冒險</button><button id="mnmx" class="mnmx">取消</button></div></div>`);
+  document.body.insertAdjacentHTML('beforeend',`<div id="mnmov"><div class="mnmc"><div class="mnmi">✦</div><h2 id="mnmt">歡迎來到星軌工坊</h2><p id="mnmd">先取一個暱稱，排行榜、星蛇對戰、好友房間都會用這個名字。</p><input id="mnmin" maxlength="8" placeholder="暱稱（1～8 個字）" autocomplete="nickname"><p class="mnme" id="mnme"></p><button id="mnmgo" class="mgo">開始冒險</button><button id="mnmx" class="mnmx">取消</button></div></div>`);
   document.head.insertAdjacentHTML('beforeend',`<style>
 #mnmov{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:22px;background:#07051acc}
 #mnmov.on{display:flex}
@@ -712,7 +706,7 @@ const META=(()=>{
 </style>`);
   const BAD=/[\u0000-\u001f<>]/;
   function askName(first){const ov=$('mnmov'),inp=$('mnmin');const cur=myName();first=first||!cur;
-    $('mnmt').textContent=first?'歡迎來到星軌奇工坊':'修改暱稱';$('mnmd').textContent=first?'先取一個暱稱，排行榜、星蛇對戰、好友房間都會用這個名字。':'改完之後，排行榜、星蛇對戰、好友房間都會一起換成新名字。';
+    $('mnmt').textContent=first?'歡迎來到星軌工坊':'修改暱稱';$('mnmd').textContent=first?'先取一個暱稱，排行榜、星蛇對戰、好友房間都會用這個名字。':'改完之後，排行榜、星蛇對戰、好友房間都會一起換成新名字。';
     $('mnmgo').textContent=first?'開始冒險':'儲存';$('mnmx').hidden=first;inp.value=cur;$('mnme').textContent='';ov.classList.add('on');setTimeout(()=>{try{inp.focus()}catch(e){}},250)}
   $('mnmgo').onclick=()=>{const v=$('mnmin').value.trim();if(!v){$('mnme').textContent='請輸入暱稱';return}if(BAD.test(v)){$('mnme').textContent='暱稱不能有 < > 等符號';return}if([...v].length>8){$('mnme').textContent='最多 8 個字';return}
     const go=$('mnmgo');if(go.disabled)return;go.disabled=true;$('mnme').textContent='確認名稱中…';
@@ -733,7 +727,7 @@ const META=(()=>{
     box.querySelector('[data-lb]').onclick=()=>open('lb',g.id)};
   // 舊存檔補助：用現有星星換算初始能量與星塵（只做一次）
   if(!M.boot){M.boot=1;GAMES.forEach(registerWing);let tot=0;GAMES.forEach(g=>{const p=prog(g);if(!p.stars)return;tot+=p.stars;M.wE[g.wing]=(M.wE[g.wing]||0)+p.stars*5;S.g[g.id]=S.g[g.id]||{f:p.done,d:0,w:p.done}});
-    M.dust+=tot*3;M.life+=tot*3;sv();if(tot)setTimeout(()=>toast('星軌復興計畫開放！',`依你已拿到的 ${tot} 顆星，送 ${tot*3} 星塵與分館能量`,'#ffd166'),1200)}
+    M.dust+=tot*3;M.life+=tot*3;sv();if(tot)setTimeout(()=>toast('星軌工坊開放！',`依你已拿到的 ${tot} 顆星，送 ${tot*3} 星塵與分館能量`,'#ffd166'),1200)}
   setTimeout(()=>checkAch(true),0);
   if(!myName())setTimeout(()=>askName(true),600);
   window.addEventListener('online',()=>{lbQ.add('all');lbFlush()});

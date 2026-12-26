@@ -1,4 +1,4 @@
-/* ===== v18 星軌奇工坊 ===== */
+/* ===== v18 星軌工坊 ===== */
 .L .who h1 small{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;letter-spacing:.15em;color:#ffd98a;vertical-align:middle;padding:2px 7px;border-radius:99px;box-shadow:0 0 0 1px #ffd98a66 inset}
 .L h3.wsh{padding-left:12px;position:relative}
 .L h3.wsh::before{content:"";position:absolute;left:0;top:3px;bottom:3px;width:5px;border-radius:4px;background:linear-gradient(var(--w1),#ffd98a)}
@@ -77,7 +77,7 @@
 @media (prefers-reduced-motion:reduce){#amb .wd,.mbx *{animation:none!important}.mbx i{display:none}}
 </style>`);
 
-/* ========== v18 星軌奇工坊：四大分館、全域視覺、結算音樂盒 ========== */
+/* ========== v18 星軌工坊：四大分館、全域視覺、結算音樂盒 ========== */
 const WINGS={
   observatory:{name:'星象測繪館',short:'星象館',tag:'空間拓撲・連線・數字邏輯',c1:'#3d5cff',c2:'#101a52',gl:'#9cc8ff',
     chap:['晨星羅盤','銀河航圖','月蝕暗室','極光天穹','黃道迷宮','星核深淵'],
@@ -102,14 +102,14 @@ function registerWing(g){
   if(!g.chap)g.chap=WINGS[g.wing].chap;
   if(!g.subtitle)g.subtitle=WINGS[g.wing].name+'・第 '+(GAMES.indexOf(g)+1)+' 號儀器';
   return g}
-const RANKS=['見習調律者','星軌學徒','黃銅技師','煉金工匠','星象術士','發條大師','奇工坊主'];
+const RANKS=['見習調律者','星軌學徒','黃銅技師','煉金工匠','星象術士','發條大師','工坊主'];
 const rankOf=lv=>RANKS[Math.min(RANKS.length-1,Math.floor((lv-1)/4))];
 const home0=home;
 home=function(){
   GAMES.forEach(registerWing);
   home0();
   const lv=+$('lvnum').textContent||1;$('sumdone').textContent=rankOf(lv)+'・'+$('sumdone').textContent;
-  document.querySelector('.L .who h1').innerHTML='星軌奇工坊';
+  document.querySelector('.L .who h1').innerHTML='星軌工坊';
 };
 /* 進入遊戲：掛上分館與章節（章節換膚） */
 const WAMB={
