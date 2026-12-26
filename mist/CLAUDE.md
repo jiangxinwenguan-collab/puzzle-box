@@ -1,6 +1,6 @@
 # 晨霧旅團 改程式須知
 
-開放世界養成 RPG，獨立的網頁遊戲，網址在益智合輯底下的 `/mist/`。先讀 `docs/交接.md`，再讀 `docs/要求與退件.md`。
+開放世界養成 RPG，獨立的網頁遊戲，網址在益智合輯底下的 `/mist/`。先讀 `docs/交接.md`、`docs/要求與退件.md`；動手前查 `docs/設計現況.md` 和 `docs/工作筆記.md`。
 
 - 程式在 `src/<層>/*.js`，照**檔名**排序（不看資料夾）接成一整段執行。檔名不能重複。
 - 改完任何檔案都要跑 `node mist/tools/build.js`，再跑 `node mist/tools/test/rules.js`。CI 會擋沒跑 build 的提交。
