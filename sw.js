@@ -1,7 +1,7 @@
-const C='puzzlebox-v127';
+const C='puzzlebox-v139';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"fbd5ea2b597b",
+/*FILES*/const FILES={"index.html":"b5660ec40433",
  "net.js":"e0db1ab1a7b0",
  "acct-slot.js":"c1f60518e5ef",
  "manifest.webmanifest":"4a38a523fc93",
