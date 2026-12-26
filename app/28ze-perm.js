@@ -4,8 +4,8 @@
    遊戲用法：PERM.has('代號')、PERM.on(fn)、PERM.state('代號')、PERM.login()、PERM.app('代號').rooms／.bank */
 window.PERM=(()=>{
 const APPS={party:['家庭聚會','猜歌、歌詞、台詞，和連線房間']};
-/* Firebase 專案 puzzle-box-rank 的「網路 API 金鑰」。這是公開的專案代號，不是密碼。空的＝登入功能還沒開 */
-const FKEY='';
+/* Firebase 專案 puzzle-box-rank 的「網路 API 金鑰」。這是公開的專案代號，不是密碼，本來就要放在網頁裡（真正的門是資料庫規則）。空的＝登入功能還沒開 */
+const FKEY='AIzaSyBjcbkvvzfd37IywWdTrA-GllekWsM5-8o';
 const DB='https://puzzle-box-rank-default-rtdb.asia-southeast1.firebasedatabase.app/gate/';
 /* 鍵名用 puzzlebox.sync 開頭：匯出存檔、雲端備份都不會帶走登入資料（isSaveKey） */
 const SK='puzzlebox.sync.acct',NK='puzzlebox.sync.nonce';
