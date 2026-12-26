@@ -11,7 +11,7 @@ const YUM=['你變小了，還是世界變大了？牠們說是你變小了。',
 function bind(G,Q){const S=G.S,P=()=>G.P,L=MI.L,I=Q.I,o={},J={};for(const k of['tick','act','arrive','mon','hit','hud','fx','dyn','mount','pet','route','map'])o[k]=Q[k];const op={plan:I.plan,lure:I.lure,killed:I.killed,canB:I.canB,back:null};
  const here=()=>MW.on?MI.here:-1,W=(h,u,v)=>[L[h].x+u,L[h].z+v],loc=(h,p)=>[p.x-L[h].x,p.z-L[h].z],X=MI.X,snd=(f,l=.12,t='triangle',v=.05,d=0)=>beep(f,l,t,v,d);
  S.isl.jp=S.isl.jp|0;let say_=null;const says=(m,s,t=3)=>{say_={m,s,t}};
- /* ---------- 出發的地方 ---------- */const pos={};
+ /* ---------- 出發的地方 ---------- */const pos={8:[262.6,21089.7],9:[713.8,21614.9],10:[-600,20913.3]}/* 三個已經量好的空地；其他的進城時再找 */;
  const spot=i=>{const s=ST[i];if(pos[i])return pos[i];const T=ML[s.o].TOWN[s.ti];if(MW.on!==s.on)return[T.x,T.z];for(let k=0;k<240;k++){const a=k*2.4,r=T.r*.35+k*.16,x=T.x+Math.sin(a)*r,z=T.z+Math.cos(a)*r;if(ML.free(x,z)!==1&&ML.free(x,z)!==2||ML.H(x,z)<.7)continue;let ok=1;for(let q=0;q<8;q++){const b=q/8*TAU,e=x+Math.sin(b)*2.6,f=z+Math.cos(b)*2.6;if(!ML.free(e,f)||Math.abs(ML.H(e,f)-ML.H(x,z))>.6)ok=0}if(ok&&G.npc.every(n=>hyp(n.x-x,n.z-z)>4)&&SI.every(j=>j>=i||ST[j].o!==s.o||ST[j].ti!==s.ti||(q=>hyp(q[0]-x,q[1]-z)>9)(spot(j))))return pos[i]=[x,z]}return[T.x,T.z]};
  const near=()=>{for(const i of SI)if(MW.on===ST[i].on){const s=spot(i);if(hyp(s[0]-P().x,s[1]-P().z)<4.2)return i}return 0};
  I.st=ST;I.home2=()=>{const s=ST[MI.here];if(!s)return 0;const p=pos[MI.here]||(()=>{const T=ML[s.o].TOWN[s.ti];return[T.x+T.r*.4,T.z+T.r*.4]})();I.go(-1,p[0]+2,p[1]+2);G.ln='回'+s.n;return 1};
