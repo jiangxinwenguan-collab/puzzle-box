@@ -15,7 +15,7 @@ const TN=[['#dff0c8',.10],['#a8d8c4',.42],['#ffdfe8',.34],['#ffd2a4',.42],['#e2f
 function env(t,w){let i=0;while(i<KEY.length-2&&t>=KEY[i+1][0])i++;const [t0,A]=KEY[i],[t1,B]=KEY[i+1],u=sm(t0,t1,t),E={};for(const k of['a','b','fog','sc','up','dn'])E[k]=mixc(A[k],B[k],u);const it=lerp(A.i,B.i,u);E.st=lerp(A.st,B.st,u);E.nt=sm(.66,.76,t)*(1-sm(.93,1,t));const br=1-E.nt*.62;for(let q=0;q<8;q++){if(!w[q])continue;const [c,k]=TN[q];const f=w[q]*k;E.fog=mixc(E.fog,mulc(c,br),f);E.b=mixc(E.b,mulc(c,br),f*.5);E.up=mixc(E.up,mulc(mixc(E.up,c,.5),.95),f)}
   E.sc=mulc(E.sc,it*(1-w[1]*.22));E.up=mulc(E.up,.84);E.dn=mulc(E.dn,.80);
   const n=t>.70&&t<.985,d=n?(t-.70)/.285:((t+.015)%1)/.715,az=lerp(-1.25,1.25,d)+.35,el=.42+.42*Math.sin(d*Math.PI);E.sun=V.nrm([Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)*.75]);E.sc=mulc(E.sc,sm(0,.05,d)*(1-sm(.95,1,d))*.80+.02);
-  E.fd=[.0042+w[1]*.0045+w[4]*.002,.10+w[1]*.10,150,330];/* 青禾國看得比較遠，淡淡的水氣 */if(w[5]>.5){E.fd=[.0021,.10,300,640];E.zf=900}/* 草原最開闊，看得最遠 */if(w[6]>.5){E.fd=[.0014,.08,360,690];E.zf=900}/* 沙漠：遠處浮著一層熱氣 */if(w[7]>.5){E.fd=[.0017,.10,330,680];E.zf=900;E.a=mixc(E.a,mulc('#5a9ed8',br),.35)}return E}
+  E.fd=[.0042+w[1]*.0045+w[4]*.002,.10+w[1]*.10,150,330];/* 青禾國看得比較遠，淡淡的水氣 */if(w[5]>.5){E.fd=[.0021,.10,300,640];E.zf=900}/* 草原最開闊，看得最遠 */if(w[6]>.5){E.fd=[.0014,.08,360,690];E.zf=900;/* 草褪成枯黃，不要像雪 */E.mg=[.96,.98,.80,.64]}/* 沙漠：遠處浮著一層熱氣 */if(w[7]>.5){E.fd=[.0017,.10,330,680];E.zf=900;E.a=mixc(E.a,mulc('#5a9ed8',br),.35);/* 沙子褪成米灰，不要像雪 */E.mg=[1.02,.92,.80,.66]}return E}
 /* ---------- 地標模型 ---------- */
 const LM={
   tower(){const B=mb();B.mat(0).lathe(0,-.6,0,[[3.4,0],[3.4,.75],[3.1,.85],[2.7,.85],[2.7,1.25],[2.45,1.35],[2.0,1.35]],(i,j)=>mulc('#bdb6a8',j%2?1.02:.90),16,1);
