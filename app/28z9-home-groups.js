@@ -10,9 +10,11 @@ const GROUPS=[
 ['動腦邏輯','light stroke sudoku link mine crown nono bridge lumen loop tents akari takuzu plots skyline kakuro hexcell nuri domino codebox'],
 ['機關拼圖','knot park pipe box tiles screw arrow tangram bot rail pin ring fly roll iceslide rollblock hellpush pegs jigsaw spotdiff'],
 ['牌桌棋盤','mahjong bigtwo darkchess tricity jokerhand slotrent'],
-['經營冒險','diver pawn maze dreamgate islandtown hexlands hiddentown']];
+['經營冒險','diver pawn maze dreamgate islandtown hexlands hiddentown'],
+['家庭聚會','party psing psong pline pmj pbig2 holdem thirteen pcolor psevens poldmaid predten psnap pliar pdraw pspy pact pbingo pnum pbomb']];
 /* 新上架：只有最前面那一批「已經在合輯裡」的會標「新」 */
 const NEWS=[
+'party psing psong pline pmj pbig2 holdem thirteen pcolor psevens poldmaid predten psnap pliar pdraw pspy pact pbingo pnum pbomb',
 'drift hills pong rush dragon golf bump carve ten shift sports beast',
 'diver mahjong tactics maze ninth sling push cover tricity pawn'].map(s=>s.split(' '));
 const IDX={};GROUPS.forEach((g,i)=>g[1].split(' ').forEach(id=>IDX[id]=i));
