@@ -4,17 +4,20 @@
 (()=>{const {def,shuf,pickN,one,nm,btn,load,save}=PT,{strip}=PT.GK,Y=PT.Y,R=Math.random;
 document.body.insertAdjacentHTML('beforeend',`<style>
 .pty .lad{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}.pty .lad i{height:22px;border-radius:6px;background:#26314f;color:#a3abc6;font:800 12px/22px inherit;font-family:inherit;font-style:normal;text-align:center}.pty .lad i.s{box-shadow:inset 0 -3px 0 #7fb2ff}.pty .lad i.d{background:#2a8a5c;color:#fff}.pty .lad i.n{background:#ffd166;color:#3a2600}
-.pty .cat{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%}.pty .cat button{min-height:66px;border:0;border-radius:15px;background:#26314f;color:#f2f4fb;font:800 17px/1.3 inherit;font-family:inherit;padding:8px}.pty .cat small{display:block;font-size:13px;font-weight:600;color:#a3abc6}
+.pty .scat{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%}.pty .scat button{min-height:66px;border:0;border-radius:15px;background:#26314f;color:#f2f4fb;font:800 17px/1.3 inherit;font-family:inherit;padding:8px}.pty .scat small{display:block;font-size:13px;font-weight:600;color:#a3abc6}
 </style>`);
 const LAD=[100,200,400,800,1500,2500,4000,6000,8000,10000],SAFE=[2,5,8],safe=l=>l>=8?8:l>=5?5:l>=2?2:0,pt=l=>l?LAD[l-1]:0,sum=p=>pt(p.lv)+p.ok*50;/* 每唱對一首另外加 50，掉回保底也不會歸零 */
-const pool=X=>PD.songs().concat(X.opt.bank===0?[]:PT.BANK.song.map(x=>Object.assign({c:'親友出的歌',h:''},x)));
+/* 暫停秒數寫 -1 的，畫面會先露出下一句，不拿來接唱 */
+const pool=X=>PD.songs().filter(x=>x.pz>=0).concat(X.opt.bank===0?[]:PT.BANK.song.map(x=>Object.assign({c:'親友出的歌',h:''},x)));
 const THEME=L=>{const T=[],add=(n,f)=>{const l=L.filter(f);if(l.length)T.push([n,l])},cn=x=>/^[\u4e00-\u9fff]+$/.test(x.n);
   for(const[c,n]of[['國語','國語歌'],['台語','台語歌'],['韓語','韓國流行'],['日語','日本流行'],['動漫','動漫主題曲'],['英語','英文金曲'],['親友出的歌','親友出的歌']])add(n,x=>x.c===c);
   const by={};L.forEach(x=>{if(x.a)(by[x.a]=by[x.a]||[]).push(x)});for(const a in by)if(by[a].length>2)add(a,x=>x.a===a);
   add('歌名兩個字',x=>cn(x)&&x.n.length===2);add('歌名三個字',x=>cn(x)&&x.n.length===3);add('歌名四個字',x=>cn(x)&&x.n.length===4);add('歌名有英文',x=>/[A-Za-z]/.test(x.n)&&x.c!=='英語');add('影劇和動畫的歌',x=>/《/.test(x.h||''));
   [[0,1999,'2000 年以前的歌'],[2000,2009,'2000 年代'],[2010,2100,'2010 年以後']].forEach(([a,b,n])=>add(n,x=>+x.y>=a&&+x.y<=b));return T};
+/* 停的地方已經看著影片記好的，先出 */
+const pick1=l=>{const z=load().pz||{},a=l.filter(x=>x.pz||z[x.id]);return one(a.length&&Math.random()<.7?a:l)};
 const cats=(s,X)=>{const u=X.seats[s.at].uid||'';let L=pool(X).filter(x=>!s.used.includes(x.id)&&!(x.by&&x.by===u));if(L.length<6){s.used=[];L=pool(X).filter(x=>!(x.by&&x.by===u))}
-  s.ph='cat';s.q=null;s.cat=pickN(THEME(L),6).map(([n,l])=>({n,k:l.length,id:one(l).id}))};
+  s.ph='cat';s.q=null;s.cat=pickN(THEME(L),6).map(([n,l])=>({n,k:l.length,id:pick1(l).id}))};
 const songOf=(X,id)=>pool(X).find(x=>x.id===id);
 const setQ=(s,X,id)=>{const x=songOf(X,id);s.used.push(id);s.q={id,n:x.n,a:x.a,y:x.y||'',bn:x.bn||'',st:x.st||0,pz:(load().pz||{})[id]||x.pz||0};s.ph='load';s.try=(s.try|0)+1;s.hp=-1};
 const next=(s,X)=>{const live=i=>!X.seats[i].off&&s.p[i].life>0;if(s.p.some(p=>p.lv>=10)||s.k>=s.T||!s.p.some((p,i)=>live(i))){s.over={title:X.n===1?`${sum(s.p[0])} 分`:undefined,rank:s.p.map((p,i)=>({i,sc:sum(p),tx:`${sum(p)} 分・唱對 ${p.ok} 首`})).sort((a,b)=>b.sc-a.sc)};X.snd('win');return}
@@ -39,7 +42,7 @@ def('psing',{min:1,max:8,fill:1,plain:1,tl:0,keep:1,noFill:1,openHand:1,seat:0,s
   paint(v,S){const p=v.p[v.at],A=S.seats[v.at].nm,one1=v.p.length===1,q=v.q,you=v.on&&v.at===v.me?'你':A;
     const top=`<div class="hd"><b>${one1?`第 ${v.k} 首`:`第 ${Math.min(v.k,v.T)}／${v.T} 首`}</b><span>機會 ${p.life}</span></div>`+(one1?'':strip(v,i=>({c:i===v.at?'on':v.p[i].life?'':'no',sub:pt(v.p[i].lv)})))+`<div class="lad">${LAD.map((_,k)=>`<i class="${k<p.lv?'d':k===p.lv?'n':''}${SAFE.includes(k+1)?' s':''}">${k+1}</i>`).join('')}</div>`;
     const info=q?`<div class="t">${q.n}</div><div class="k">${[q.a,q.y].filter(Boolean).join('・')}</div>`:'';let b='',o='';
-    if(v.ph==='cat'){b=`<div class="t">${one1?'挑一個分類':`${you} 挑一個分類`}</div><div class="k">這關唱對拿 ${LAD[p.lv]} 分</div>${v.pick?`<div class="cat">${v.cat.map(([n,k],j)=>`<button data-a="cat" data-v="${j}">${n}<small>還有 ${k} 首</small></button>`).join('')}</div>`:''}`}
+    if(v.ph==='cat'){b=`<div class="t">${one1?'挑一個分類':`${you} 挑一個分類`}</div><div class="k">這關唱對拿 ${LAD[p.lv]} 分</div>${v.pick?`<div class="scat">${v.cat.map(([n,k],j)=>`<button data-a="cat" data-v="${j}">${n}<small>還有 ${k} 首</small></button>`).join('')}</div>`:''}`}
     else if(v.ph==='show')b=`<div class="big" style="color:${v.res.ok?'#7be0a8':'#ff9f9f'}">${v.res.ok?'唱對了！':'可惜！'}</div><div class="t">${v.res.t}</div>${info}`,o=v.dj?`<div class="row">${btn('next','下一首',{c:'g'})}</div>`:'';
     else if(v.dj){const T={load:['按影片上的播放鍵',`準備好就開始，唱到一半會停住`],sing:[q.n,q.pz?'快到了會自動停，也可以自己按停':'一句唱完就按停，下次會記得停在這裡'],wait:[v.hp>0?`大家幫 ${you} 唱下一句`:`${you} 唱下一句！`,'唱完按「對答案」，影片會接著播'],check:['唱對了嗎？','聽原唱、看影片上的歌詞，大家一起判定']}[v.ph];
       b=`<div class="yth"></div><div class="t">${T[0]}</div><div class="sp">${T[1]}</div>${q.bn?`<div class="sp">${q.bn} 出的題目</div>`:''}`;

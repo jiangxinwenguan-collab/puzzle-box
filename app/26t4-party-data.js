@@ -49,119 +49,119 @@ const TUNES=`小星星|法國民謠，莫札特拿來寫變奏曲|C|120|1 1 5 5 
 /* ---------- 流行歌：只有歌名、歌手、年份、提示與影片編號。歌名與頻道都查過 ----------
    歌名|歌手|年份|提示|YouTube 編號 */
 const SONGS={
-國語:`告白氣球|周杰倫||巴黎左岸拍的 MV|bu7nU9Mhpyo
-稻香|周杰倫||歌名是一種田裡的味道|sHD_z90ZKV0
-晴天|周杰倫||歌名是一種天氣|DYptgVvkVLQ
-青花瓷|周杰倫||歌名是一種瓷器|Z8Mqw0b9ADs
-七里香|周杰倫||歌名是一種植物|Bbp9ZaJD_eA
-簡單愛|周杰倫||歌名三個字，最後一個是愛|Y4xCVlyCvX4
-雙截棍|周杰倫||歌名是一種武器|OR-0wptI_u0
-說好不哭|周杰倫||和五月天阿信合唱|HK7SPnGSxLM
-突然好想你|五月天||歌名五個字，忽然想起一個人|GtDRcXtDg-4
-知足|五月天||歌名兩個字，後來也有人說常樂|_o0oeyCtoFA
-倔強|五月天||歌名兩個字，不肯認輸|R2s-H_crYkc
-戀愛ing|五月天||歌名有英文字|iSkRGgYSQfY
-溫柔|五月天||歌名兩個字，形容很體貼|mtAc_bMYBsM
-心太軟|任賢齊||歌名三個字，形容不忍心|ZSWeurc1yMw
-日不落|蔡依林||歌名說太陽不下山|1GA8z-Wliew
-舞孃|蔡依林||MV 有彩帶舞|0EN3MnGEBXk
-PLAY我呸|蔡依林||歌名是英文和中文的諧音|c86t8hoVw8E
-倒帶|蔡依林||歌名是錄音帶的動作|lYoQ-uxJ5V4
-遇見|孫燕姿||歌名兩個字，碰到一個人|m4nu_F_9dWU
-天黑黑|孫燕姿||歌名和一首台灣童謠一樣|zi8z6RPYGV0
-綠光|孫燕姿||歌名有一種顏色|pztQtHvZkRc
-勇氣|梁靜茹||歌名兩個字，不害怕|nDchQNPuA0k
-泡沫|G.E.M. 鄧紫棋||歌名兩個字，一碰就破|mGeiABBB5f8
-修煉愛情|林俊傑||歌名四個字，像在練功|LWV-f6dMN3Q
-朋友|周華健||畢業典禮常唱|6lbPgfKK7m4
-忽然之間|莫文蔚||歌名四個字，和「突然」同意思|cOe-xSZA8n4
-把悲傷留給自己|陳昇||歌名七個字，自己難過就好|f3QIl3iRCeA
-聽海|張惠妹||歌名有海|mLk61pfiHQ0
-姊妹|張惠妹||歌名是家人稱呼|OO60xtWjLRw
-三天三夜|張惠妹||歌名有兩個一樣的數字|NFHb0OwmE-0
-Super Star|S.H.E||歌名是英文，三人女團|gr5fNKK2FaA
-波斯貓|S.H.E||歌名是一種動物|wpq30k3cYFY
-100種生活|盧廣仲||歌名有數字 100|nPcByqGfxQo
+國語:`告白氣球|周杰倫|2016|巴黎左岸拍的 MV|bu7nU9Mhpyo
+稻香|周杰倫|2008|歌名是一種田裡的味道|sHD_z90ZKV0
+晴天|周杰倫|2003|歌名是一種天氣|DYptgVvkVLQ
+青花瓷|周杰倫|2007|歌名是一種瓷器|Z8Mqw0b9ADs|84.2
+七里香|周杰倫|2004|歌名是一種植物|Bbp9ZaJD_eA|83.3
+簡單愛|周杰倫|2001|歌名三個字，最後一個是愛|Y4xCVlyCvX4|80.2
+雙截棍|周杰倫|2001|歌名是一種武器|OR-0wptI_u0|81.5
+說好不哭|周杰倫|2019|和五月天阿信合唱|HK7SPnGSxLM
+突然好想你|五月天|2008|歌名五個字，忽然想起一個人|GtDRcXtDg-4
+知足|五月天|2005|歌名兩個字，後來也有人說常樂|_o0oeyCtoFA|85
+倔強|五月天|2004|歌名兩個字，不肯認輸|R2s-H_crYkc|82.4
+戀愛ing|五月天|2005|歌名有英文字|iSkRGgYSQfY
+溫柔|五月天|2000|歌名兩個字，形容很體貼|mtAc_bMYBsM
+心太軟|任賢齊|1996|歌名三個字，形容不忍心|ZSWeurc1yMw|84
+日不落|蔡依林|2007|歌名說太陽不下山|1GA8z-Wliew|82
+舞孃|蔡依林|2006|MV 有彩帶舞|0EN3MnGEBXk|86
+PLAY我呸|蔡依林|2014|歌名是英文和中文的諧音|c86t8hoVw8E
+倒帶|蔡依林|2004|歌名是錄音帶的動作|lYoQ-uxJ5V4
+遇見|孫燕姿|2003|歌名兩個字，碰到一個人|m4nu_F_9dWU
+天黑黑|孫燕姿|2000|歌名和一首台灣童謠一樣|zi8z6RPYGV0
+綠光|孫燕姿|2001|歌名有一種顏色|pztQtHvZkRc
+勇氣|梁靜茹|2000|歌名兩個字，不害怕|nDchQNPuA0k|81.5
+泡沫|G.E.M. 鄧紫棋|2012|歌名兩個字，一碰就破|mGeiABBB5f8
+修煉愛情|林俊傑|2013|歌名四個字，像在練功|LWV-f6dMN3Q|81
+朋友|周華健|1997|畢業典禮常唱|6lbPgfKK7m4|83.2
+忽然之間|莫文蔚|1999|歌名四個字，和「突然」同意思|cOe-xSZA8n4
+把悲傷留給自己|陳昇|1991|歌名七個字，自己難過就好|f3QIl3iRCeA
+聽海|張惠妹|1997|歌名有海|mLk61pfiHQ0|82
+姊妹|張惠妹|1996|歌名是家人稱呼|OO60xtWjLRw|84
+三天三夜|張惠妹|1999|歌名有兩個一樣的數字|NFHb0OwmE-0|82.2
+Super Star|S.H.E|2003|歌名是英文，三人女團|gr5fNKK2FaA|82
+波斯貓|S.H.E|2004|歌名是一種動物|wpq30k3cYFY
+100種生活|盧廣仲|2008|歌名有數字 100|nPcByqGfxQo
 大人中|盧廣仲||歌名三個字，正在長大|Q0W--O7aWBg
-以後別做朋友|周興哲||歌名六個字，關係變了|Ew4VvF0DPMc
-十年|陳奕迅||歌名是一段時間|JM9rx_hN1Ko
+以後別做朋友|周興哲|2014|歌名六個字，關係變了|Ew4VvF0DPMc
+十年|陳奕迅|2003|歌名是一段時間|JM9rx_hN1Ko
 愛很簡單|陶喆||歌名四個字，說愛不難|s1nlIafxVYQ
-浪人情歌|伍佰||歌名四個字，流浪的人唱的|OPkqtboFFYI
-Last Dance|伍佰||歌名是英文，最後一支舞|QwB-fwCOSgc
-雨一直下|張宇||歌名是一種天氣|JdDPVmfETy8
+浪人情歌|伍佰|1994|歌名四個字，流浪的人唱的|OPkqtboFFYI|86
+Last Dance|伍佰|1996|歌名是英文，最後一支舞|QwB-fwCOSgc|87.3
+雨一直下|張宇|1999|歌名是一種天氣|JdDPVmfETy8|88
 當|動力火車||歌名只有一個字|q4aPDcZXjGg
-年少有為|李榮浩||歌名四個字，年輕就有成就|Dnj5Tcpev0Q
-想見你想見你想見你|八三夭||歌名同一句講三次，也是電視劇主題曲|4iRupuNet3Q
+年少有為|李榮浩|2018|歌名四個字，年輕就有成就|Dnj5Tcpev0Q
+想見你想見你想見你|八三夭|2020|歌名同一句講三次，也是電視劇主題曲|4iRupuNet3Q
 自由|八三夭||歌名兩個字，沒有拘束|rIy3wr_FmV4
-曖昧|楊丞琳||歌名兩個字，還沒說破的關係|mebzXfWi87E
-月亮代表我的心|鄧麗君||歌名有月亮，長輩也會唱|eOtATMfvfg8
-愛我別走|張震嶽||歌名四個字，要人留下|rESSeWOnTnQ
-海闊天空|Beyond||粵語歌，香港樂團|V4GUy2EHMMs
-凡人歌|李宗盛||歌名三個字，唱普通人|mfQel3jxK-g
-愛人錯過|告五人||歌名四個字，擦身而過|6D79CYTxvOM
+曖昧|楊丞琳|2005|歌名兩個字，還沒說破的關係|mebzXfWi87E
+月亮代表我的心|鄧麗君|1977|歌名有月亮，長輩也會唱|eOtATMfvfg8
+愛我別走|張震嶽|1998|歌名四個字，要人留下|rESSeWOnTnQ|88
+海闊天空|Beyond|1993|粵語歌，香港樂團|V4GUy2EHMMs|-1
+凡人歌|李宗盛|1991|歌名三個字，唱普通人|mfQel3jxK-g|87.3
+愛人錯過|告五人|2019|歌名四個字，擦身而過|6D79CYTxvOM|83
 沒有人會為了我改變|告五人||電影《夜校女生》主題曲|rCfHR0VGCo4
-快樂崇拜|潘瑋柏||和張韶涵合唱|p3CBaikDft0
+快樂崇拜|潘瑋柏|2004|和張韶涵合唱|p3CBaikDft0
 生生|林俊傑||歌名是兩個一樣的字|xMiT_jlGNuk`,
-台語:`浪子回頭|茄子蛋||歌名四個字，改過自新|x3bDhtuC5yk
-浪流連|茄子蛋||歌名三個字，到處遊蕩|3Y0Ut5ozaKs
-這款自作多情|茄子蛋||歌名後四個字是成語|UocMW7BG0ls
-家後|江蕙||歌名是台語的太太|tABMGqXNMsI
+台語:`浪子回頭|茄子蛋|2017|歌名四個字，改過自新|x3bDhtuC5yk
+浪流連|茄子蛋|2019|歌名三個字，到處遊蕩|3Y0Ut5ozaKs
+這款自作多情|茄子蛋|2019|歌名後四個字是成語|UocMW7BG0ls
+家後|江蕙|2001|歌名是台語的太太|tABMGqXNMsI
 甲你攬牢牢|江蕙||歌名是抱緊你的意思|s8MKF5o6lco
-酒後的心聲|江蕙||歌名說喝完酒的話|Y1H22SMnS5M
-落雨聲|江蕙||歌名是下雨的聲音|pt_thWaDTVQ
+酒後的心聲|江蕙|1992|歌名說喝完酒的話|Y1H22SMnS5M|94
+落雨聲|江蕙|1999|歌名是下雨的聲音|pt_thWaDTVQ|-1
 下輩子|玖壹壹||歌名說來生|f2u9F-IT9wY
 嘻哈庄腳情|玖壹壹||歌名有鄉下|JvkqZrYJUe8
 用真心換絕情|陳雷||歌名六個字，付出沒回報|q2TdYcjTflk
-愛拼才會贏|葉啟田||歌名五個字，勉勵人打拚|aqnYzm4DhG4
+愛拼才會贏|葉啟田|1988|歌名五個字，勉勵人打拚|aqnYzm4DhG4
 世界第一等|伍佰||歌名說自己最厲害|jPu3u8kfxCw
-魚仔|盧廣仲||電視劇《花甲男孩轉大人》主題曲|ybfWYpYhTQQ
-志明與春嬌|五月天||歌名是一對男女的名字|5VUUGZ1-nlY
-放風吹|許富凱||歌名是放風箏，八點檔《生生世世》片尾曲|wLx33NTBBPM`,
-韓語:`江南Style|PSY||騎馬舞|9bZkp7q19f0
-Dynamite|BTS||歌名是炸藥，英文歌|gdZLi9oWNZg
-APT.|ROSÉ、Bruno Mars||歌名是公寓的縮寫|ekr2nIex040
-DDU-DU DDU-DU|BLACKPINK||歌名是連續的聲音|IHNzOHi8sJs
-BANG BANG BANG|BIGBANG||歌名同一個字講三次|2ips2mM7Zqw
-FANTASTIC BABY|BIGBANG||歌名兩個英文字|AAbokV76tkU
-TT|TWICE||歌名是哭臉的樣子|ePpPVE-GGJw
-Gee|少女時代||歌名三個英文字母|U7mPqycQ0tQ
-Sorry, Sorry|Super Junior||歌名是道歉，搓手舞|x6QA3m58DQw
-Nobody|Wonder Girls||歌名是「沒有人」，這是英文版 MV|BA7fdSkp8ds`,
-日語:`Lemon|米津玄師||歌名是一種水果|SX_ViT4Ra7k
-KICK BACK|米津玄師||動畫《鏈鋸人》片頭曲|M2cckDmNLMI
-First Love|宇多田光||歌名是初戀|o1sUaVJUeB0
-恋|星野源||歌名一個漢字，有一套出名的舞|jhOVibLEDhA
-夜に駆ける|YOASOBI||中文常叫「向夜晚奔去」|x8VYWazR5mE
-怪獣の花唄|Vaundy||歌名有怪獸|UM9XNpgrqVk`,
-動漫:`アイドル|YOASOBI||《我推的孩子》片頭曲|ZRtdQ81jPUQ
-残酷な天使のテーゼ|高橋洋子||《新世紀福音戰士》片頭曲|o6wtDPVkKqI
-前前前世|RADWIMPS||電影《你的名字。》歌曲|PDSkFeMVNFs
-ミックスナッツ|Official髭男dism||《SPY×FAMILY》片頭曲|CbH2F0kXgTY
-紅蓮華|LiSA||《鬼滅之刃》片頭曲|x1FV6IrjZCY
-ウィーアー!|きただにひろし||《航海王》片頭曲|r7n-L5B0bBw
-CHA-LA HEAD-CHA-LA|影山ヒロノブ||《七龍珠Z》片頭曲|pa5NaHzvlKw
-Bling-Bang-Bang-Born|Creepy Nuts||《肌肉魔法使》片頭曲|mLW35YMzELE
-世界が終るまでは…|WANDS||《灌籃高手》片尾曲，這是 THE FIRST TAKE 版|2dXwlykNemw`,
-英語:`Beat It|Michael Jackson||歌名是叫人走開|oRdxUFDoQe0
-Bohemian Rhapsody|Queen||也是一部電影的名字|fJ9rUzIMcZQ
-Dancing Queen|ABBA||歌名說跳舞的女王|xFrGuyw1V8s
-Shape of You|Ed Sheeran||歌名說你的身形|JGwWNGJdvx8
-I Want It That Way|Backstreet Boys||MV 在機場|4fndeDfaWCg
-Wannabe|Spice Girls||五人女團|gJLIiF15wjQ
-…Baby One More Time|Britney Spears||MV 在學校|C-u5WLJ9Yk4
-Poker Face|Lady Gaga||歌名說看不出表情|bESGLojNYSo
-Rolling in the Deep|Adele||歌名四個英文字，英國女歌手|rYEDA3JcQqw
-Someone Like You|Adele||歌名說像你的人|hLQl3WQQoQ0
-Shake It Off|Taylor Swift||歌名說甩掉它|nfWlot6h_JM
-I Will Always Love You|Whitney Houston||電影《終極保鑣》歌曲|3JWTaaS7LdU
-It's My Life|Bon Jovi||歌名說這是我的人生|vx2u5uUu3DE
-Take On Me|a-ha||MV 有鉛筆手繪動畫|djV11Xbc914
-Never Gonna Give You Up|Rick Astley||網路上常拿來惡作劇|dQw4w9WgXcQ
-Uptown Funk|Mark Ronson、Bruno Mars||兩個人合作，歌名有放克|OPf0YbXqDm0
-Despacito|Luis Fonsi、Daddy Yankee||西班牙文歌，歌名是「慢慢地」|kJQP7kiw5Fk
-Just the Way You Are|Bruno Mars||歌名說你原本的樣子|LjhCEhWiKXk
-Sugar|Maroon 5||歌名是糖，MV 去婚禮|09R8_2nJtjg
-Let It Go|Idina Menzel||電影《冰雪奇緣》歌曲|L0MK7qz13bU`};
+魚仔|盧廣仲|2017|電視劇《花甲男孩轉大人》主題曲|ybfWYpYhTQQ
+志明與春嬌|五月天|1999|歌名是一對男女的名字|5VUUGZ1-nlY
+放風吹|許富凱||歌名是放風箏，八點檔《生生世世》片尾曲|wLx33NTBBPM|84.3`,
+韓語:`江南Style|PSY|2012|騎馬舞|9bZkp7q19f0
+Dynamite|BTS|2020|歌名是炸藥，英文歌|gdZLi9oWNZg
+APT.|ROSÉ、Bruno Mars|2024|歌名是公寓的縮寫|ekr2nIex040
+DDU-DU DDU-DU|BLACKPINK|2018|歌名是連續的聲音|IHNzOHi8sJs
+BANG BANG BANG|BIGBANG|2015|歌名同一個字講三次|2ips2mM7Zqw
+FANTASTIC BABY|BIGBANG|2012|歌名兩個英文字|AAbokV76tkU
+TT|TWICE|2016|歌名是哭臉的樣子|ePpPVE-GGJw
+Gee|少女時代|2009|歌名三個英文字母|U7mPqycQ0tQ
+Sorry, Sorry|Super Junior|2009|歌名是道歉，搓手舞|x6QA3m58DQw
+Nobody|Wonder Girls|2008|歌名是「沒有人」，這是英文版 MV|BA7fdSkp8ds`,
+日語:`Lemon|米津玄師|2018|歌名是一種水果|SX_ViT4Ra7k
+KICK BACK|米津玄師|2022|動畫《鏈鋸人》片頭曲|M2cckDmNLMI
+First Love|宇多田光|1999|歌名是初戀|o1sUaVJUeB0
+恋|星野源|2016|歌名一個漢字，有一套出名的舞|jhOVibLEDhA
+夜に駆ける|YOASOBI|2019|中文常叫「向夜晚奔去」|x8VYWazR5mE
+怪獣の花唄|Vaundy|2020|歌名有怪獸|UM9XNpgrqVk`,
+動漫:`アイドル|YOASOBI|2023|《我推的孩子》片頭曲|ZRtdQ81jPUQ
+残酷な天使のテーゼ|高橋洋子|1995|《新世紀福音戰士》片頭曲|o6wtDPVkKqI
+前前前世|RADWIMPS|2016|電影《你的名字。》歌曲|PDSkFeMVNFs
+ミックスナッツ|Official髭男dism|2022|《SPY×FAMILY》片頭曲|CbH2F0kXgTY
+紅蓮華|LiSA|2019|《鬼滅之刃》片頭曲|x1FV6IrjZCY
+ウィーアー!|きただにひろし|1999|《航海王》片頭曲|r7n-L5B0bBw
+CHA-LA HEAD-CHA-LA|影山ヒロノブ|1989|《七龍珠Z》片頭曲|pa5NaHzvlKw
+Bling-Bang-Bang-Born|Creepy Nuts|2024|《肌肉魔法使》片頭曲|mLW35YMzELE
+世界が終るまでは…|WANDS|1994|《灌籃高手》片尾曲，這是 THE FIRST TAKE 版|2dXwlykNemw`,
+英語:`Beat It|Michael Jackson|1982|歌名是叫人走開|oRdxUFDoQe0
+Bohemian Rhapsody|Queen|1975|也是一部電影的名字|fJ9rUzIMcZQ
+Dancing Queen|ABBA|1976|歌名說跳舞的女王|xFrGuyw1V8s
+Shape of You|Ed Sheeran|2017|歌名說你的身形|JGwWNGJdvx8
+I Want It That Way|Backstreet Boys|1999|MV 在機場|4fndeDfaWCg
+Wannabe|Spice Girls|1996|五人女團|gJLIiF15wjQ
+…Baby One More Time|Britney Spears|1998|MV 在學校|C-u5WLJ9Yk4
+Poker Face|Lady Gaga|2008|歌名說看不出表情|bESGLojNYSo
+Rolling in the Deep|Adele|2010|歌名四個英文字，英國女歌手|rYEDA3JcQqw
+Someone Like You|Adele|2011|歌名說像你的人|hLQl3WQQoQ0
+Shake It Off|Taylor Swift|2014|歌名說甩掉它|nfWlot6h_JM
+I Will Always Love You|Whitney Houston|1992|電影《終極保鑣》歌曲|3JWTaaS7LdU
+It's My Life|Bon Jovi|2000|歌名說這是我的人生|vx2u5uUu3DE
+Take On Me|a-ha|1984|MV 有鉛筆手繪動畫|djV11Xbc914
+Never Gonna Give You Up|Rick Astley|1987|網路上常拿來惡作劇|dQw4w9WgXcQ
+Uptown Funk|Mark Ronson、Bruno Mars|2014|兩個人合作，歌名有放克|OPf0YbXqDm0
+Despacito|Luis Fonsi、Daddy Yankee|2017|西班牙文歌，歌名是「慢慢地」|kJQP7kiw5Fk
+Just the Way You Are|Bruno Mars|2010|歌名說你原本的樣子|LjhCEhWiKXk
+Sugar|Maroon 5|2014|歌名是糖，MV 去婚禮|09R8_2nJtjg
+Let It Go|Idina Menzel|2013|電影《冰雪奇緣》歌曲|L0MK7qz13bU`};
 const songs=()=>Object.entries(SONGS).flatMap(([c,s])=>s.split('\n').filter(Boolean).map(l=>{const[n,a,y,h,id,z]=l.split('|');return{c,n,a,y,h,id,pz:+z||0}}));
 
 /* ---------- 公有領域詩詞（作者過世都超過七百年）；很多句子後來被唱成流行歌 ----------
@@ -339,6 +339,9 @@ g:'https://news.gamme.com.tw/103246',t:'https://www.setn.com/news/166253',y:'htt
 /* t 台詞、z 中文、w 作品、r 角色、c 情境、s 來源網址 */
 const lines=s=>s.split('\n').map(l=>{const[a,w,r,c,q]=l.split('|'),[t,z]=a.split('｜');return{t,z:z||'',w,r,c,s:q.split(',').map(k=>SRC[k]||k)}});
 
+/* 作品年份：電影是上映年，動漫是原作開始連載或首播的年份（英文維基百科各作品條目，2026-12 查） */
+const WY={};`007 第七號情報員|1962|007 金手指|1964|2001 太空漫遊|1968|300 壯士|2006|E.T. 外星人|1982|九品芝麻官|1994|亂世佳人|1939|公主新娘|1987|刺激 1995|1994|功夫|2004|北非諜影|1942|哈利波特：神祕的魔法石|2001|唐伯虎點秋香|1993|喜劇之王|1999|回到未來|1985|夢幻成真|1989|大國民|1941|大白鯊|1975|小鬼當家|1990|少林足球|2001|征服情海|1996|愛是您．愛是我|2003|愛的故事|1970|捍衛戰士|1986|教父|1972|教父 2|1974|星際大戰|1977|星際大戰：帝國大反擊|1980|星際異攻隊|2014|春光乍洩|1997|春風化雨|1989|時空英豪|1986|梅爾吉勃遜之英雄本色|1995|洛基|1976|海底總動員|2003|海角七號|2008|熱舞十七|1987|玩具總動員|1995|現代啟示錄|1979|當哈利碰上莎莉|1989|疤面煞星|1983|神鬼戰士|2000|福爾摩斯冒險史|1939|科學怪人|1931|空前絕後滿天飛|1980|紅粉聯盟|1992|綠野仙蹤|1939|華爾街|1987|蜘蛛人|2002|蝙蝠俠|1989|計程車司機|1976|蹺課天才|1986|軍官與魔鬼|1992|返校|2019|那些年，我們一起追的女孩|2011|鋼鐵人|2008|鐵達尼號|1997|阿波羅 13 號|1995|阿甘正傳|1994|霸王別姬|1993|靈異第六感|1999|食神|1996|飢餓遊戲|2012|駭客任務|1999|驚魂記|1960|鬥陣俱樂部|1999|鬼哭神號|1982|鬼店|1980|魔戒首部曲|2001|魔戒：雙城奇謀|2002|魔鬼終結者|1984|魔鬼終結者 2|1991|黑暗騎士|2008|黑豹|2018|齊天大聖東遊記|1995|JOJO 的奇妙冒險|1987|七龍珠|1984|中二病也想談戀愛！|2011|中華一番|1995|北斗神拳|1983|反叛的魯路修|2006|名偵探柯南|1994|命運石之門|2009|咒術迴戰|2018|地獄少女|2005|天空之城|1986|我推的孩子|2020|排球少年|2012|新世紀福音戰士|1995|未聞花名|2011|死神 BLEACH|2001|海賊王|1997|灌籃高手|1990|火影忍者|1999|神劍闖江湖|1994|神奇寶貝|1997|網球王子|1999|美少女戰士|1991|聖鬥士星矢|1985|藍色監獄|2018|進擊的巨人|2009|遊戲王|1996|金田一少年事件簿|1992|銀魂|2003|靈能百分百|2012|鬼滅之刃|2016|魔法少女小圓|2011`.split('|').forEach((x,i,a)=>{if(i%2)WY[a[i-1]]=x});
+
 /* ---------- 你畫我猜、比手畫腳 ---------- */
 const WORDS={
 吃的:'珍珠奶茶 小籠包 臭豆腐 蚵仔煎 火鍋 漢堡 薯條 冰淇淋 西瓜 鳳梨 香蕉 雞排 粽子 月餅 湯圓 生日蛋糕 披薩 壽司 拉麵 玉米 棉花糖 糖葫蘆 荷包蛋 便當 甜甜圈',
@@ -354,4 +357,4 @@ const SPY='珍珠奶茶 布丁奶茶,小籠包 湯包,火鍋 麻辣燙,漢堡 �
 const BOMB='台灣的小吃,台灣的縣市,台灣的水果,夜市買得到的東西,便利商店買得到的東西,冰箱裡會有的東西,廚房裡的東西,廁所裡的東西,書包裡的東西,四隻腳的動物,會飛的動物,海裡的動物,紅色的東西,黃色的東西,圓的東西,會發出聲音的東西,要插電的東西,跟過年有關的東西,跟中秋節有關的東西,跟婚禮有關的東西,運動項目,樂器,交通工具,職業,國家,世界上的城市,捷運站或火車站的站名,飲料店的飲料,早餐店的東西,火鍋料,滷味攤的東西,冰品,麵的種類,三個字的食物,四字成語,有「一」的成語,有動物的成語,有「天」的歌名,台語歌,周杰倫的歌,五月天的歌,女歌手,男歌手,樂團,卡通人物,電影片名,電視節目,綜藝節目主持人,遊戲名稱,品牌,三國人物,西遊記的角色,親戚的稱呼,罵人不帶髒字的話,會讓人開心的事,媽媽常說的話,爸爸常說的話,老師常說的話,遲到的藉口,不想去上班的理由,身體的部位,衣服和配件,文具,化妝品,藥局買得到的東西,五金行買得到的東西,童年的零食,兒時玩過的遊戲,數學會用到的詞,天氣,花的名字,蔬菜,用「好」開頭的詞,用「大」開頭的詞'.split(',');
 /* ---------- 輸的人做什麼（適合全家的） ---------- */
 const PUN='用台語自我介紹一次,學三種動物的叫聲,唱一首歌的副歌,幫大家倒一輪飲料,模仿在場的一個人讓大家猜,說三個右手邊那位的優點,單腳站到下一局結束,用屁股寫自己的名字,做十下深蹲,講一個冷笑話,對左手邊的人說謝謝並說出理由,用新聞主播的語氣報導現在發生的事,接下來三分鐘只能用唱的說話,說一件小時候的糗事,跟大家輪流擊掌,學一段廣告詞,閉眼原地轉五圈再走直線,讓右手邊的人指定一個表情拍照,說出手機裡最後一張照片是什麼,幫長輩捶背一分鐘,用三個形容詞稱讚全場年紀最大的人,模仿一個家人的口頭禪,不笑看著對面的人二十秒,下一局要用左手玩,吃一口桌上你最不想吃的東西,跳十秒鐘的舞'.split(',');
-return{TUNES,songs,POEMS,movies:lines(MOVIES),anime:lines(ANIME),WORDS,SPY,BOMB,PUN}})();
+return{TUNES,WY,songs,POEMS,movies:lines(MOVIES),anime:lines(ANIME),WORDS,SPY,BOMB,PUN}})();

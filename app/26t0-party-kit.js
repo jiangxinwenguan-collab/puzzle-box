@@ -74,15 +74,18 @@ const peerLib=()=>window.Peer?Promise.resolve():lib||(lib=new Promise((ok,no)=>{
 const popt=()=>{const o={debug:0};try{const x=JSON.parse(localStorage.getItem('puzzlebox.peerhost')||'null');if(x&&typeof x==='object')Object.assign(o,x)}catch(e){}return o};
 const etx=e=>{const t=e&&e.type;return t==='peer-unavailable'?'找不到這個房號，可能打錯，或房主已經離開':['network','server-error','socket-error','socket-closed'].includes(t)?'連不上連線伺服器，請確認手機有網路':t==='browser-incompatible'?'這個瀏覽器不支援連線':'連線出了問題，請再試一次'};
 const ui=()=>{for(const f of UIF)f()},UIF=[];
-const tell=(c,m)=>{if(c&&c.open)try{c.send(m)}catch(e){}};
-const pub=()=>({t:'room',pl:N.pl.map(p=>({id:p.id,nm:p.nm,on:p.on,pt:p.pt|0,av:p.av})),gid:N.gid,opt:N.opt,playing:N.playing});
-let an=0;const push=()=>{const m=pub();cs.forEach(c=>tell(c,m));keepHost();clearTimeout(an);an=setTimeout(announce,900);ui()};
+/* 連線元件一則訊息最多約 16KB，頭像多就會超過、整條線斷掉：大的切成小段送，收到再拼回來 */
+const tell=(c,m)=>{if(!c||!c.open)return;try{const j=JSON.stringify(m);if(j.length<4000)c.send(m);else for(let i=0,n=Math.ceil(j.length/4000);i<n;i++)c.send({t:'~',i,n,s:j.slice(i*4000,i*4000+4000)})}catch(e){}};
+const whole=(c,m)=>{if(!m||m.t!=='~')return m;if(typeof m.s!=='string'||!(m.n>0&&m.n<200))return null;if(m.i===0)c.bf=[];if(!c.bf||c.bf.length!==m.i){c.bf=null;return null}c.bf.push(m.s);if(c.bf.length<m.n)return null;const j=c.bf.join('');c.bf=null;try{return JSON.parse(j)}catch(e){return null}};
+/* 頭像只在對方還沒有的時候才送 */
+const pub=c=>({t:'room',pl:N.pl.map(p=>{const q={id:p.id,nm:p.nm,on:p.on,pt:p.pt|0},h=c.sv||(c.sv={});if(h[p.id]!==p.av){h[p.id]=p.av;q.av=p.av}return q}),gid:N.gid,opt:N.opt,playing:N.playing});
+let an=0;const push=()=>{cs.forEach(c=>tell(c,pub(c)));keepHost();clearTimeout(an);an=setTimeout(announce,900);ui()};
 let kh=0;const keepHost=()=>{if(!N.host||kh)return;kh=setTimeout(()=>{kh=0;if(!N.host)return;try{localStorage.setItem(HK,JSON.stringify({at:now(),uid:myUid(),code:N.code,rid:N.rid,nid,gid:N.gid,opt:N.opt,pl:N.pl.map(p=>({id:p.id,nm:p.nm,tk:p.tk,uid:p.uid,pt:p.pt|0,av:p.av})),run:G&&!G.s.over?{id:N.gid,seats:G.seats,opt:G.X.opt,s:G.s}:null}))}catch(e){}},900)};
 const oldHost=()=>{try{const h=JSON.parse(localStorage.getItem(HK));if(h&&h.code&&h.rid&&h.uid===myUid()&&now()-h.at<18e5)return h}catch(e){}return null};
 async function awake(on){try{if(on&&!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}else if(!on&&lock){lock.release();lock=null}}catch(e){lock=null}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&N.st!=='idle')awake(true)});
-function shut(){clearTimeout(tm);clearInterval(hb);const p=peer;peer=null;try{con&&con.close()}catch(e){}cs.forEach(c=>{try{c.close()}catch(e){}});try{p&&p.destroy()}catch(e){}con=null;cs=new Map()}
-function leave(msg){clearInterval(rb);if(N.host){try{PERM.rooms.del(N.rid).catch(()=>{})}catch(e){}cs.forEach(c=>tell(c,{t:'bye'}));try{localStorage.removeItem(HK)}catch(e){}}if(G){G.stop();G=null}const inRoom=N.st!=='idle';shut();Object.assign(N,{st:'idle',host:false,code:'',rid:'',id:0,pl:[],gid:'',playing:false,err:msg||''});awake(false);if(S&&S.mode==='net'){const m=S.root;S=null;if(m&&$('play').classList.contains('on'))levels(GM('party'))}if(inRoom)ui();else ui()}
+function shut(slow){clearTimeout(tm);clearInterval(hb);const p=peer,o=con,l=[...cs.values()];peer=null;con=null;cs=new Map();const f=()=>{for(const c of[o,...l])try{c&&c.close()}catch(e){}try{p&&p.destroy()}catch(e){}};if(slow)setTimeout(f,400);else f()}/* slow：最後一句話（再見、離開）送得出去才關 */
+function leave(msg){clearInterval(rb);if(N.host){try{PERM.rooms.del(N.rid).catch(()=>{})}catch(e){}cs.forEach(c=>tell(c,{t:'bye'}));try{localStorage.removeItem(HK)}catch(e){}}if(G){G.stop();G=null}const inRoom=N.st!=='idle';shut(inRoom);Object.assign(N,{st:'idle',host:false,code:'',rid:'',id:0,pl:[],gid:'',playing:false,err:msg||''});awake(false);if(S&&S.mode==='net'){const m=S.root;S=null;if(m&&$('play').classList.contains('on'))levels(GM('party'))}if(inRoom)ui();else ui()}
 const myName=()=>{try{return nmOf(JSON.parse(localStorage.getItem('puzzlebox.net')||'{}').nm)}catch(e){return''}};
 const need=()=>{const nm=myName();if(!nm){if(window.META)META.askName();N.err='先取個暱稱，家人才認得你';ui();return''}return nm};
 const noNet=()=>{if(!window.TRIAL&&may())return false;if(!window.TRIAL){N.err='連線房間要先由管理者開通帳號';ui();return true}N.err='試玩頁不能連線，正式上線後才能開房';ui();return true};
@@ -96,7 +99,7 @@ async function create(gid,old){if(noNet())return;const nm=need();if(!nm)return;i
     p.on('connection',hostCon);p.on('disconnected',()=>{setTimeout(()=>{if(peer===p&&!p.destroyed&&p.disconnected)try{p.reconnect()}catch(e){}},1500)});
     p.on('error',e=>{if(peer!==p)return;if(e.type==='unavailable-id'&&k<(old?8:3)){p.destroy();setTimeout(()=>{if(peer===p)go(k+1)},old?4000:50)}else if(N.st==='conn')leave(old&&e.type==='unavailable-id'?'剛才的房號還沒釋放，請重新開一間':etx(e))})};go(0)}
 function hostCon(c){c.at=now();
-  c.on('data',m=>{c.at=now();if(!m||typeof m!=='object')return;
+  c.on('data',m=>{c.at=now();if(!m||typeof m!=='object')return;m=whole(c,m);if(!m)return;
     if(m.t==='hi'){if(c.pid)return;const tk=String(m.tk||'').slice(0,20);let p=N.pl.find(q=>q.tk===tk&&tk);
       if(!p){if(N.pl.length>=MAXP){tell(c,{t:'no',e:`房間滿了（最多 ${MAXP} 人）`});setTimeout(()=>c.close(),500);return}p={id:nid++,tk,pt:0};N.pl.push(p);let nm=nmOf(m.nm)||'玩家',k=2;while(N.pl.some(q=>q!==p&&q.nm===nm))nm=(nmOf(m.nm)||'玩家').slice(0,6)+k++;p.nm=nm;beep(880,.1)}
       p.av=okAv(m.av);p.uid=/^[\w-]{1,128}$/.test(m.uid||'')?m.uid:'';p.on=true;const o=cs.get(p.id);if(o&&o!==c){o.pid=0;try{o.close()}catch(e){}}c.pid=p.id;cs.set(p.id,c);tell(c,{t:'you',id:p.id});push();
@@ -119,7 +122,7 @@ async function join(code){if(noNet())return;const nm=need();if(!nm)return;code=S
 function dial(){const rid=N.rid,p=peer=new Peer(popt());clearTimeout(tm);tm=setTimeout(()=>{if(peer===p&&(N.st==='conn'||N.st==='re'))again('等太久沒回應，請確認房號，或請房主重新開房')},12000);
   p.on('open',()=>{if(peer!==p||con&&con.open)return;const c=con=p.connect('pbx-party-'+rid,{reliable:true,serialization:'json'});
     c.on('open',()=>{if(con!==c)return;clearTimeout(tm);tell(c,{t:'hi',nm:myName(),av:avMe(),tk:tok(),uid:myUid()})});
-    c.on('data',m=>{if(con!==c||!m||typeof m!=='object')return;seen=now();guest(m)});c.on('close',()=>{if(con===c)lost()})});
+    c.on('data',m=>{if(con!==c||!m||typeof m!=='object')return;seen=now();const w=whole(c,m);w&&typeof w==='object'&&guest(w)});c.on('close',()=>{if(con===c)lost()})});
   p.on('error',e=>{if(peer!==p)return;again(etx(e),e.type==='peer-unavailable')})}
 function again(msg,noRoom){const re=N.st==='re';if(!re){leave(msg);return}if(++tries>(noRoom?14:24)){leave('房主離開了，房間已關閉');return}shut();tm=setTimeout(dial,2500)}
 function lost(){if(N.host||N.st!=='room')return;N.st='re';tries=0;shut();ui();S&&S.mode==='net'&&draw();tm=setTimeout(dial,700)}
@@ -127,7 +130,7 @@ function guest(m0){const m=clean(m0);
   if(m.t==='p')return;
   if(m.t==='you'){N.id=m.id;const re=N.st==='re';N.st='room';N.err='';tries=0;beat();awake(true);if(re&&S)draw();ui()}
   else if(m.t==='no'){leave(m.e)}else if(m.t==='bye'){leave('房主關閉了房間')}
-  else if(m.t==='room'&&Array.isArray(m.pl)){N.pl=m.pl.map(p=>({id:p.id|0,nm:String(p.nm),on:!!p.on,pt:p.pt|0,av:okAv(p.av)}));N.gid=DEF[m.gid]?m.gid:'';N.opt=m.opt||{};N.playing=!!m.playing;ui()}
+  else if(m.t==='room'&&Array.isArray(m.pl)){const od=N.pl;N.pl=m.pl.map(p=>({id:p.id|0,nm:String(p.nm),on:!!p.on,pt:p.pt|0,av:p.av===undefined?(od.find(q=>q.id===p.id)||{}).av||'':okAv(p.av)}));N.gid=DEF[m.gid]?m.gid:'';N.opt=m.opt||{};N.playing=!!m.playing;ui()}
   else if(m.t==='go'&&DEF[m.gid]&&Array.isArray(m.seats)){N.gid=m.gid;N.playing=true;open({mode:'net',gid:m.gid,opt:m.opt||{},me:m.me|0,seats:m.seats.map(q=>({nm:String(q.nm),av:okAv(q.av),bot:!!q.bot})),send:a=>tell(con,{t:'a',a})})}
   else if(m.t==='v'&&S&&S.mode==='net'){S.got(m.v)}
   else if(m.t==='c'&&m.m){cast(m.m)}
@@ -176,11 +179,11 @@ document.body.insertAdjacentHTML('beforeend',`<style id="ptcss">
 .pty .bg::before{content:"";position:absolute;inset:12px;border-radius:10px;opacity:.5;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
 .pty .bg::after{content:"";position:absolute;left:14%;right:14%;top:23%;height:34%;border:1.5px solid #ffe2a02e;border-radius:50%;box-shadow:0 0 0 5px #ffe2a010}
 .pty.plain .bg{box-shadow:none;background:var(--k-bg)}.pty.plain .bg::before,.pty.plain .bg::after{display:none}
-.pty .top,.pty .mid,.pty .bot,.pty .fxl{position:absolute;left:0;right:0}
-.pty .top{top:0;height:0}.pty .mid{top:0;bottom:0;pointer-events:none}.pty .mid>*{pointer-events:auto}
+.pty .ptop,.pty .mid,.pty .bot,.pty .fxl{position:absolute;left:0;right:0}
+.pty .ptop{top:0;height:0}.pty .mid{top:0;bottom:0;pointer-events:none}.pty .mid>*{pointer-events:auto}
 .pty .bot{bottom:0;padding:0 14px 14px}
 .pty .fxl{top:0;bottom:0;pointer-events:none;z-index:8}
-.pty .st{position:absolute;width:64px;margin-left:-32px;text-align:center;transition:left .3s,top .3s}
+.pty .st{position:absolute;width:64px;margin-top:14px;margin-left:-32px;text-align:center;transition:left .3s,top .3s}
 .pty .st .a{position:relative;display:block;width:46px;height:46px;margin:0 auto;border-radius:50%;background:#20304c center/cover;box-shadow:0 0 0 2px #0b1220,0 4px 9px #0008}
 .pty .st.on .a{box-shadow:0 0 0 3px #ffd166,0 4px 12px #000a}
 .pty .st.out{opacity:.5}.pty .st.off .a::after{content:"代打";position:absolute;inset:auto 0 0;font-size:11px;background:#000b;border-radius:0 0 23px 23px}
@@ -228,13 +231,13 @@ document.body.insertAdjacentHTML('beforeend',`<style id="ptcss">
 const FEL={green:'radial-gradient(120% 80% at 50% 34%,#2f8a62,#14573d 55%,#07281d)',red:'radial-gradient(120% 80% at 50% 34%,#a03a48,#661c2c 55%,#300a14)',blue:'radial-gradient(120% 80% at 50% 34%,#3a6aa8,#1c3d70 55%,#0a1a38)',teal:'radial-gradient(120% 80% at 50% 34%,#2f8f94,#135a64 55%,#062a34)',plum:'radial-gradient(120% 80% at 50% 34%,#7a4a9c,#4a2868 55%,#200e34)',wood:'radial-gradient(120% 80% at 50% 34%,#b07a48,#7a4a26 55%,#3a200e)'};
 const ME=(k,x,y)=>`left:${x}%;top:${y}%`;
 /* 對手圍成半圈：回傳每個座位的位置（百分比） */
-const ringPos=(v,n)=>{const p=[];for(let j=1;j<n;j++){const a=Math.PI*j/n;p[(v.me+j)%n]=[50-41*Math.cos(a),n===2?6:22-16*Math.sin(a)]}return p};
+const ringPos=(v,n)=>{const p=[];for(let j=1;j<n;j++){const a=Math.PI*j/n;p[(v.me+j)%n]=[n>5?9+82*(j-1)/(n-2):50-41*Math.cos(a),n===2?6:n>5?j%2?9.5:4.5:22-16*Math.sin(a)]}return p};
 /* 一個座位：o.em 右上數字、o.red 變紅、o.sub 小字、o.out 出局、o.on 亮起來 */
 const seat=(i,pos,o={})=>{const q=S.seats[i],v=S.v;return`<div class="st${(o.on==null?v.w.includes(i):o.on)?' on':''}${o.out?' out':''}${v.off[i]?' off':''}" data-s="${i}" style="left:${pos[0].toFixed(1)}%;top:${pos[1].toFixed(1)}%"><span class="a" style="background-image:url(${q.av})"></span>${o.em!=null?`<em class="${o.red?'r':''}">${o.em}</em>`:''}<b>${q.nm}</b>${o.sub!=null?`<small>${o.sub}</small>`:''}${o.x||''}</div>`};
 const ring=(v,f)=>{const n=S.seats.length,p=ringPos(v,n);return S.seats.map((_,i)=>i===v.me?'':seat(i,p[i],f(i)||{})).join('')};
 const nm=i=>i===S.v.me&&S.mode!=='pass'?'你':S.seats[i].nm;
 function mount(root,ui0){S.root=root;S.ui0=ui0;const def=DEF[S.gid];root.className='pty'+(def.plain?' plain':'');root.style.setProperty('--fel',FEL[def.felt]||FEL.green);
-  root.innerHTML=`<div class="bg"></div><div class="top"></div><div class="mid"></div><div class="bot"></div><div class="fxl"></div>${S.mode==='net'?`<button class="qk" data-a="_q" aria-label="快速留言"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg></button>`:''}`;
+  root.innerHTML=`<div class="bg"></div><div class="ptop"></div><div class="mid"></div><div class="bot"></div><div class="fxl"></div>${S.mode==='net'?`<button class="qk" data-a="_q" aria-label="快速留言"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg></button>`:''}`;
   root._h={};root.onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||!S)return;const a=b.dataset.a,x=b.dataset.v,d=DEF[S.gid];
     if(a==='_q'){const o=root.querySelector('.qkl');if(o)o.remove();else root.insertAdjacentHTML('beforeend',`<div class="qkl">${QT.map((t,i)=>`<button data-a="_t" data-v="${i}">${t}</button>`).join('')}</div>`);return}
     if(a==='_t'){quick(+x);const o=root.querySelector('.qkl');o&&o.remove();return}
@@ -247,7 +250,7 @@ const again1=()=>{if(S.mode==='net'){if(N.host)begin()}else play(GM(S.gid),0)};
 function patch(root,h){let ch=false;for(const k of['top','mid','bot'])if((h[k]||'')!==root._h[k])ch=true;if(!ch)return;
   const old={};if(!S.fresh)root.querySelectorAll('[data-k]').forEach(e=>{old[e.dataset.k]=e.getBoundingClientRect()});
   const act=document.activeElement,ai=act&&root.contains(act)&&act.dataset.i,sel=ai?[act.selectionStart,act.selectionEnd]:0,sc={};root.querySelectorAll('[data-sc]').forEach(e=>sc[e.dataset.sc]=e.scrollTop);
-  for(const k of['top','mid','bot'])if((h[k]||'')!==root._h[k]){root._h[k]=h[k]||'';root.querySelector('.'+k).innerHTML=h[k]||''}
+  for(const k of['top','mid','bot'])if((h[k]||'')!==root._h[k]){root._h[k]=h[k]||'';root.querySelector(k==='top'?'.ptop':'.'+k).innerHTML=h[k]||''}
   root.querySelectorAll('[data-sc]').forEach(e=>{if(sc[e.dataset.sc]!=null)e.scrollTop=sc[e.dataset.sc]});
   if(ai){const e=root.querySelector(`[data-i="${ai}"]`);if(e){e.focus();try{e.setSelectionRange(...sel)}catch(x){}}}
   if(S.fresh){S.fresh=false;return}if(window.__ptfast)return;
@@ -293,7 +296,7 @@ const cardSvg=c=>{const W='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 
   let m;if(r===14)m=pip(s,52,74,s===3?62:54);else if(r>10)m=`<rect x="27" y="10" width="64" height="122" rx="4" fill="#fff8e4" stroke="${k}" stroke-opacity=".45"/><g transform="translate(18 7) scale(.82 .875)">${court(r,s)}<g transform="rotate(180 50 73)">${court(r,s)}</g></g>${pip(s,80,24,15)}${pip(s,38,118,15,1)}`;else m=PL[r].map(([x,y])=>pip(s,30+(x-30)*.98+(r===2||r===3?4:5),y,r>8?19:22,y>74)).join('');
   return W+F+m+idx+(r<11||r===14?`<g transform="rotate(180 50 71)">${idx}</g>`:'')+'</svg>'};
 const CSSC=new Set();let shc=null;
-const rule=(cls,u)=>{if(CSSC.has(cls))return cls;CSSC.add(cls);if(!shc){shc=document.createElement('style');document.head.appendChild(shc)}shc.sheet.insertRule(`.pty .${cls}{background-image:url("${u}")}`,shc.sheet.cssRules.length);return cls};
+const rule=(cls,u)=>{if(CSSC.has(cls))return cls;CSSC.add(cls);if(!shc){shc=document.createElement('style');document.head.appendChild(shc)}shc.sheet.insertRule(`.pty .${cls}.${cls}{background-image:url("${u}")}`,shc.sheet.cssRules.length);return cls};
 const svgU=s=>'data:image/svg+xml,'+encodeURIComponent(s);
 const cc=c=>rule('c'+(c<0?'b':c),CSSC.has('c'+(c<0?'b':c))?'':svgU(cardSvg(c)));
 /* o：cl 額外 class、k 動畫用的名字、f 從哪飛來、a 按了做什麼、v 值、st 樣式 */
