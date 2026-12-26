@@ -59,7 +59,7 @@ K.towns=({T,site,wat,rdAt,land,raw,r,POI,TOWN,SL})=>{T.cs=0;for(const b of T.br)
  {const g=POI.fly;site('glidp',g[0],g[1]+3,0,{R:4});const l=POI.land_;site('ringt',l[0],l[1],0,{R:4});for(const [x,z] of HOLES)site('iceh',x,z,0,{R:1.6})}
  /* 敖包和彩旗在路邊，每一段路至少一座 */T.road.forEach((R,q)=>{for(const f of[.34,.7]){const i=R.L.length*f|0,a=R.L[i],b=R.L[i+1]||R.L[i-1],d=hyp(b[0]-a[0],b[1]-a[1])||1;for(const s of[1,-1]){const x=a[0]-(b[1]-a[1])/d*8*s,z=a[1]+(b[0]-a[0])/d*8*s;if(wat(x,z)>5&&Math.abs(raw(x,z)-a[2])<1.4&&!TOWN.some(t=>hyp(t.x-x,t.z-z)<t.r+8)&&!CAMP.some(c=>hyp(c[0]-x,c[1]+OZ-z)<62)){site(f<.5?'ovoo':'flagl',x,z,Math.atan2(a[0]-x,a[1]-z),{s:f<.5?.8:1});break}}}});
  /* 幾戶散在草原上的人家 */for(let i=0,n=0;i<220&&n<16;i++){const x=-1100+r()*1700,z=-560+r()*1300,Z=z+OZ;if(land(x,Z)<50||ML_C.bord(x,Z)<70||wat(x,Z)<20||rdAt(x,Z)<16||mt(x,z)>.05||Object.values(POI).some(p=>hyp(p[0]-x,p[1]-Z)<p[2]+60)||SL.some(s=>s.fam&&hyp(s.x-x,s.z-Z)<170)||Math.abs(raw(x+5,Z)-raw(x-5,Z))>1.2||Math.abs(raw(x,Z+5)-raw(x,Z-5))>1.2)continue;n++;site('ger',x,Z,0,{fam:1,s:1});site('gerS',x+8.5,Z+1.5,.2,{});site(r()<.5?'hitch':'cart',x+3,Z+8,.4,{});site('hay',x-6,Z+3,0,{})}};
-const ML_C=MLK(K),Q=ML_Q,of=z=>z>18000?ML_X:z>12000?ML_S:z>SPL?ML_C:Q,cur=()=>[Q,Q,ML_C,ML_S,ML_X][+MW.on||0],o={C:ML_C,Q,J:ML_S,X:ML_X,ALL:[null,Q,ML_C,ML_S,ML_X],HOLE:HOLES[0],CAMP:CAMP.map(c=>[c[0],c[1]+OZ]),PIT:[PIT[0],PIT[1]+OZ,PIT[2]],ICE:[ICE[0],ICE[1]+OZ,ICE[2],ICE[3]],ice:(x,z)=>ice(x,z-OZ),mt:(x,z)=>mt(x,z-OZ),obs:(x,z)=>obs(x,z-OZ),SPL,FB:Q.FB,S:Q.S,HS:Q.HS,TK:Q.TK};
+const ML_C=MLK(K),Q=ML_Q,of=z=>z>39600?ML_W:z>32400?ML_Y:z>25200?ML_F:z>18000?ML_X:z>12000?ML_S:z>SPL?ML_C:Q,cur=()=>[Q,Q,ML_C,ML_S,ML_X,ML_F,ML_Y,ML_W][+MW.on||0],o={C:ML_C,Q,J:ML_S,X:ML_X,F:ML_F,Y:ML_Y,W:ML_W,ALL:[null,Q,ML_C,ML_S,ML_X,ML_F,ML_Y,ML_W],HOLE:HOLES[0],CAMP:CAMP.map(c=>[c[0],c[1]+OZ]),PIT:[PIT[0],PIT[1]+OZ,PIT[2]],ICE:[ICE[0],ICE[1]+OZ,ICE[2],ICE[3]],ice:(x,z)=>ice(x,z-OZ),mt:(x,z)=>mt(x,z-OZ),obs:(x,z)=>obs(x,z-OZ),SPL,FB:Q.FB,S:Q.S,HS:Q.HS,TK:Q.TK};
 /* 用座標問的，照 z 決定是哪一國；沒有座標的，看主角現在在哪一國 */
 for(const k of['H','Hg','wat','land','bord','out','rd','zone','bam','free','push','cols','step','path'])o[k]=(x,z,...a)=>of(z)[k](x,z,...a);
 o.tile=(a,b)=>of(b*MW.CS+1)['tile'](a,b);o.chunk=(a,b)=>of(b*MW.CS+1).chunk(a,b);o.farB=(a,b)=>of(b*Q.FB+1).farB(a,b);o.bio=z=>of(z||0).bio();o.steps=k=>o.ALL[k||1].steps();o.region=z=>of(z).RI;
@@ -70,4 +70,24 @@ MW.RG.push({n:'蒼原汗國',c:[-110,8400],lv:33,rec:9400,g:'#b2b257',rk:'#8f8a8
 MW.RG.push({n:'金砂諸城',c:[-30,14400],lv:41,rec:12600,g:'#e3c184',rk:'#b9714a',col:'#ffc46a'});MW.TOW.push(ML.J.POI.tw11,ML.J.POI.tw12,ML.J.POI.tw13);MW.BOS.push(ML.J.POI.b9);
 /* 橡冠王國是第 8 區；燈塔編號 14～16，王是 10 */
 MW.RG.push({n:'橡冠王國',c:[50,21600],lv:49,rec:15800,g:'#8fbf55',rk:'#a9a59a',col:'#e8b84a'});MW.TOW.push(ML.X.POI.tw14,ML.X.POI.tw15,ML.X.POI.tw16);MW.BOS.push(ML.X.POI.b10);
-MW.BOS.push([MI.L[4].x+MI.X.jel.JAR[0],MI.L[4].z+MI.X.jel.JAR[1],20],[MI.L[5].x+MI.X.mus.ARE[0],MI.L[5].z+MI.X.mus.ARE[1],20],[MI.L[6].x+MI.X.kit.CL[2][0],MI.L[6].z+MI.X.kit.CL[2][1],20],[MI.L[7].x,MI.L[7].z,20]);
+MW.BOS.push([MI.L[4].x+MI.X.jel.JAR[0],MI.L[4].z+MI.X.jel.JAR[1],20],[MI.L[5].x+MI.X.mus.ARE[0],MI.L[5].z+MI.X.mus.ARE[1],20],[MI.L[6].x+MI.X.kit.CL[2][0],MI.L[6].z+MI.X.kit.CL[2][1],20],[MI.L[7].x,MI.L[7].z,20],[MI.L[8].x+MI.X.flp.FC[1][0],MI.L[8].z+MI.X.flp.FC[1][1],18],[MI.L[9].x,MI.L[9].z,20],[MI.L[10].x+MI.X.wrk.ARN[0],MI.L[10].z+MI.X.wrk.ARN[1],20]);
+/* 霜峽領是第 9 區；燈塔編號 17～19，王是 18（島上的王先占了 11～17） */
+MW.RG.push({n:"霜峽領",c:[0,28800],lv:61,rec:21500,g:"#c8d4dc",rk:"#7f8790",col:"#9fd8f4"});MW.TOW.push(ML.F.POI.tw17,ML.F.POI.tw18,ML.F.POI.tw19);MW.BOS.push(ML.F.POI.b18,[MI.L[13].x+MI.X.thu.ARN[0],MI.L[13].z+MI.X.thu.ARN[1],20]);
+/* 炎翠聯邦是第 10 區；燈塔編號 20～22，王是 20（21 是巨獸島的王） */
+MW.RG.push({n:"炎翠聯邦",c:[0,36000],lv:71,rec:27000,g:"#5a9a4c",rk:"#8b8f7d",col:"#ff9a5a"});MW.TOW.push(ML.Y.POI.tw20,ML.Y.POI.tw21,ML.Y.POI.tw22);MW.BOS.push(ML.Y.POI.b20,[MI.L[15].x+MI.X.bst.ARN[0],MI.L[15].z+MI.X.bst.ARN[1],24]);
+/* 霧心是第 11 區；燈塔編號 23～25，王是 22 */
+MW.RG.push({n:"霧心",c:[0,43200],lv:74,rec:33500,g:"#c4ad62",rk:"#a87a62",col:"#d8d0ff"});MW.TOW.push(ML.W.POI.tw23,ML.W.POI.tw24,ML.W.POI.tw25);MW.BOS.push(ML.W.POI.b22);
+/* 王 23 在沉星島 */
+MW.BOS.push([MI.L[16].x+MI.X.sta.C[0],MI.L[16].z+MI.X.sta.C[1],24]);
+/* 王 24 在雲上嶼 */
+MW.BOS.push([MI.L[17].x+MI.X.sky.ARN[0],MI.L[17].z+MI.X.sky.ARN[1],24]);
+/* 王 25 在鯨骨島 */
+MW.BOS.push([MI.L[18].x+MI.X.wbn.ARN[0],MI.L[18].z+MI.X.wbn.ARN[1],25]);
+/* 王 26 在千帆礁 */
+MW.BOS.push([MI.L[19].x+MI.X.sai.ARN[0],MI.L[19].z+MI.X.sai.ARN[1],26]);
+/* 王 27 在汐鳴諸島 */
+MW.BOS.push([MI.L[20].x+MI.X.xim.ARN[0],MI.L[20].z+MI.X.xim.ARN[1],27]);
+/* 王 28 在龜背島 */
+MW.BOS.push([MI.L[21].x+MI.X.tur.ARN[0],MI.L[21].z+MI.X.tur.ARN[1],28]);
+/* 王 29 在霧之裂縫 */
+MW.BOS.push([MI.L[22].x+MI.X.rft.BA[0],MI.L[22].z+MI.X.rft.BA[1],29]);

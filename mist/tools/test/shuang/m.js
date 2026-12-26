@@ -1,0 +1,5 @@
+// 魔物脾氣：node m.js 種類 圖名
+const {run}=require('../tools/mg.js'),[,,k,nm]=process.argv;
+run({width:390,height:760},1,async(p,shot,errs)=>{await require('../isle/lib.js')(p);await p.evaluate(k=>{SET(64,'end');G.S.boss.fill(1);G.S.tow.fill(1);G.tele_(900,28800+470);LD();G.S.auto=0;G.big=G.area=null;G.toast=[];G.Z.day=.1;G.packs=[];G.wild=[];const P=G.P;window.M_=G.mon(k,P.x+5,P.z-3,66,{ev:1,mhp:J('MD').mhp(66)*14});window.L_=[];const n0=G.num_;},k);
+ let c=0;for(let i=0;i<16;i++){const r=await p.evaluate(()=>{const o=[];for(let j=0;j<30;j++){G.P.hp=G.ST().hp;G.P.die=0;if(!window.nohit&&j%14===0&&!M_.dead&&!M_.hidden&&M_.st!=='wind')G.hurtMon(M_,1.2,{nc:1});st(1/20);for(const n of G.nums)if(typeof n.s==='string'&&!n.lg){n.lg=1;o.push(n.s)}}window.shot();return o.concat([M_.st+(M_.stun>0?'暈':'')+' 隻'+G.mons.filter(m=>!m.dead).length+' 預警'+G.tele.length+' 血'+(M_.hp/M_.mhp*100|0)]).join()});console.log(r.slice(0,170));if([1,3,6,10].includes(i))await shot(nm+(c++)+'.jpg')}
+ console.log(k,'ERR',[...new Set(errs)].slice(0,5))},{nobuild:true}).then(()=>process.exit(),e=>{console.log(e);process.exit(1)});
