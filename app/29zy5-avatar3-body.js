@@ -90,7 +90,7 @@ function skel(g,SH,P,floor){const R=rest(g,SH),J=R.J,Jw=R.Jw,AG=SH.arm,LG=SH.leg
   return{B:O,K,pt:(b,p)=>V.mul(pt(b,(WB.test(b)&&Jw[b]&&p===J[b]?Jw[b]:p)),K),G,lift:G.lift,head:p=>[0,1,2].map(k=>{const i=HM*12+k*4;return O[i]*p[0]+O[i+1]*p[1]+O[i+2]*p[2]+O[i+3]})}}
 /* ---------- 模型快取 ---------- */
 const GC=new Map();A.reset.push(()=>{GC.clear();FC.clear();HC.clear()});
-const lim=(m,n)=>{while(m.size>n){const k=m.keys().next().value;const v=m.get(k);m.delete(k);(Array.isArray(v)?v:[v]).forEach(q=>A.free(q&&q.g||q))}};
+const lim=(m,n)=>{while(m.size>n){const k=m.keys().next().value;const v=m.get(k);m.delete(k);if(v&&v.skull)A.free(v.skull);(Array.isArray(v)?v:[v]).forEach(q=>A.free(q&&q.g||q))}};
 const hit=(m,k)=>{const v=m.get(k);if(v!==undefined){m.delete(k);m.set(k,v)}return v};
 /* 腋下：靠身體這側的點少跟著上臂跑，舉手時才不會拉出一片三角布 */
 function armpit(p,bi,bw,g){const J=H.j[g],bI=bi.slice(),bW=bw.slice(),ar=new Set(['ua','ub','la','lb','ha'].flatMap(b=>[BI[b+'L'],BI[b+'R']]));for(let i=0;i<bi.length;i+=3){if(p[i+1]>J.uaL[1]-.015||p[i+1]<J.uaL[1]-.24||Math.abs(p[i])>J.uaL[0]*1.25)continue;let w=0,c=-1,mn=-1;const cl=BI[p[i]>0?'clL':'clR'];for(let k=0;k<3;k++){if(ar.has(bi[i+k]))w+=bw[i+k]/255;else if(bi[i+k]===cl)c=k;if(mn<0||bw[i+k]<bw[i+mn])mn=k}
@@ -119,7 +119,7 @@ const FC=new Map(),HC=new Map();
 const pick=(a,k)=>k.map(x=>a[x]).join();
 /* 貼圖跟拉桿無關，分開存：拖拉桿時只重算形狀，才會順 */
 const TXC=new Map();A.reset.push(()=>TXC.clear());
-function faceOf(a,X,T){const k0=pick(a,['gd','fs','ey','ns','mo','lp','mk','bl','fh','ea'])+[a.br,X.e,X.b,X.m,T.sk,T.bcol,T.fcol,T.eyec],k=k0+'|'+pick(a,A.face.FK);let v=hit(FC,k);if(v)return v;const L=A.face.build(a,X,T);let n=0;/* 貼圖快取滿了要在組這張臉之前清：組到一半才清，會把剛掛上去的臉皮貼圖刪掉，臉就變成一片黑 */if(TXC.size>40){for(const x of TXC.values())A.gl.deleteTexture(x);TXC.clear();FC.forEach(l=>l.forEach(A.free));FC.clear()}v=L.map(q=>{const o=Object.assign({},q.o,{bone:HM}),tx=o.tx;delete o.tx;const g=A.mesh(q.m,o);if(typeof tx==='function'){const tk=k0+'#'+n++;let t=TXC.get(tk);if(!t){t=A.texOf(tx());TXC.set(tk,t)}g.tex=t;g.keep=1}else if(tx)g.tex=A.texOf(tx);return g});v.push(tube(a.gd?'f':'m',L.neck));v.sh=L.F.sh;v.eye=L.eye;v.ear=L.ear;FC.set(k,v);lim(FC,24);return v}
+function faceOf(a,X,T){const k0=pick(a,['gd','fs','ey','ns','mo','lp','mk','bl','fh','ea'])+[a.br,X.e,X.b,X.m,T.sk,T.bcol,T.fcol,T.eyec],k=k0+'|'+pick(a,A.face.FK);let v=hit(FC,k);if(v)return v;const L=A.face.build(a,X,T);let n=0;/* 貼圖快取滿了要在組這張臉之前清：組到一半才清，會把剛掛上去的臉皮貼圖刪掉，臉就變成一片黑 */if(TXC.size>40){for(const x of TXC.values())A.gl.deleteTexture(x);TXC.clear();FC.forEach(l=>{A.free(l.skull);l.forEach(A.free)});FC.clear()}v=L.map(q=>{const o=Object.assign({},q.o,{bone:HM}),tx=o.tx;delete o.tx;const g=A.mesh(q.m,o);if(typeof tx==='function'){const tk=k0+'#'+n++;let t=TXC.get(tk);if(!t){t=A.texOf(tx());TXC.set(tk,t)}g.tex=t;g.keep=1}else if(tx)g.tex=A.texOf(tx);return g});v.push(tube(a.gd?'f':'m',L.neck));v.skull=A.mesh(L.skull.m,Object.assign({},L.skull.o,{bone:HM}));v.sh=L.F.sh;v.eye=L.eye;v.ear=L.ear;FC.set(k,v);lim(FC,24);return v}
 function hairOf(a,T){const k=pick(a,['hf','hb','hs'])+T.hc+(a.hs?T.h2:'')+T.hsp+(T.cov||'');let v=hit(HC,k);if(v)return v;v=(A.hair.build(a,T)||[]).map(q=>A.mesh(q.m,Object.assign({},q.o,{bone:HM})));HC.set(k,v);lim(HC,30);return v}
 const mirror=B=>{const M2=new A.acc.Bag();for(const[g0,c]of B.o){const p=g0.p.map((v,i)=>i%3?v:-v);M2.add({p,f:g0.f,hard:g0.hard},c)}return M2};
 /* 小腿外面套一層：靴筒、襪子（腳踝到 y1 的皮膚往外撐） */
@@ -167,6 +167,7 @@ function person(a,pose,ph,T){if(a.cs&&A.costume){const r=A.costume.person(a,pose
     put('s'+[a.sh,g,s1,s2,y0,leg],()=>{const B=CL.shoeBits(a,g,J,T.CLO,y0,leg);return B.out(BI.ftL).concat(mirror(B).out(BI.ftR)).map(q=>A.mesh(q.m,q.o))});
 const sd_=CL.SD[a.sh];if(leg&&sd_){const an=J.ftL[1],tight=long&&!one;if(!(tight&&sd_.leg[1]<.01))parts.push({g:legShell(g,an+(J.llL[1]-an)*sd_.leg[0],sd_.leg[1]+(tight?.013:0),tight,sd_.leg[2]===0),col:cols([v4(['#f4f4f6',s1,s2][sd_.leg[2]]),W,W,W,W,W,W,W]),bias:.001})}}
   T.cov=a.ht?A.acc.COV[a.ht]:undefined;accOf(a,T,g,F,sk,m0).forEach(q=>parts.push(q.o.blend?{g:q}:{g:q}));
+  if(!a.hf&&!a.hb)parts.push({g:F.skull});
   hairOf(a,T).forEach(q=>parts.push(q.o.tie?{g:q,col:cols([v4(T.h2&&a.hs===0&&T.h2!=='#ff7aa8'?T.h2:'#ffc84a'),W,W,W,W,W,W,W])}:{g:q}));
   let SH_=A.shape(a);if(/flar/.test(b0.g)&&SH_.leg>1)SH_=Object.assign({},SH_,{out:SH_.out+(SH_.leg-1)*26});A.hip.set(P,parts,g,SH_,'t'+a.tp);const S=skel(g,SH_,P,-y0+(CL.UP[a.sh]||0));if(!one)parts.forEach(q=>{if(q.g===m0)q.lift=.030*S.lift});{const w=Math.max(0,SH_.leg-1)*.62+Math.max(0,SH_.X[0])*.10,w2=Math.max(0,SH_.arm-1)*.30;parts.forEach(q=>{if(q.g.o.hipx)q.wide=a.tp===26?w2:a.bt===20?w*1.5+Math.max(0,SH_.X[0])*.16:w})}S.U=A.shapeU(SH_);return{parts,sk:S,P,U1:SH_.Q[1]+SH_.H[1]*.6}}
 /* 鏡頭：full 全身（跟舊圖同尺寸比例，腳底在 480/512）；其餘是近拍 */
