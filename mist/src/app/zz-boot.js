@@ -15,7 +15,7 @@ $('go').onclick=()=>{const s=MSAVE.orphan();s?ask(s):play()};
 /* ---------- 說明、設定 ---------- */
 const sheet=(t,b)=>{const e=$('sheet');e.innerHTML=`<div><header><h2>${t}</h2><button class="b" data-x>關閉</button></header>${b}</div>`;e.hidden=false;e.scrollTop=0;e.querySelector('[data-x]').onclick=()=>{e.hidden=true};return e},msg=t=>{const m=$('msg');if(m)m.textContent=t};
 const HOW=['左下角的框拖著走。框外滑一下，就往那邊揮。','放開手 3 秒，旅團會自己冒險。','地上的紅色範圍快亮滿時，在走路框裡甩一下閃開，下一擊會加倍。','靈獸打累後按「抓」，圓圈剛好重疊時再按一次。','點亮晨燈塔，讓顏色回來。想先去哪裡都可以。','把特產帶到遠方的聚落賣，價錢更好。材料能做料理和裝備。'];
-const how=()=>sheet('怎麼玩',`<ul>${HOW.map(t=>`<li>${t}</li>`).join('')}</ul>`);
+const how=()=>sheet('怎麼玩',(MPC.fine()?`<h3>電腦操作</h3><ul>${MPC.HELP.map(q=>`<li><b>${q[0]}</b>：${q[1]}</li>`).join('')}</ul><h3>玩法</h3>`:'')+`<ul>${(MPC.fine()?HOW.slice(1).filter(t=>!t.includes('走路框')):HOW).map(t=>`<li>${t}</li>`).join('')}</ul>`);
 /* 登入後第一次進來，手機上有一份沒登入時的進度：一定要本人決定，不自動合併 */
 function ask(s){const e=sheet('這份進度是你的嗎？',`<p>這支手機上有一份還沒登入時玩的進度：${s.lv} 級。</p><button class="big" data-y>是我的，接著玩</button><button class="b" data-n>不是，我從頭開始</button>`);const go=y=>{MSAVE.claim(y);e.hidden=true;MD.load();play()};e.querySelector('[data-y]').onclick=()=>go(true);e.querySelector('[data-n]').onclick=()=>go(false)}
 function opt(){const own=MSAVE.own,e=sheet('存檔與設定',`<p id="msg" role="status"></p>
