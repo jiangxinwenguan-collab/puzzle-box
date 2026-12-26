@@ -326,7 +326,7 @@ function build(a,T,X){const K=pick(a),cv=K.cv,hs=K.hs,of=K.of,cf=Object.assign({
     {g:cloth.mesh(),shade:[.66,.54,.58],olc:[.30,.17,.14],thr:.46,noline:soft,recv:0},
     ...(gear.p.length?[{g:gear.mesh(),shade:[.60,.46,.40],olc:[.30,.17,.14],thr:.46,spec:.90,recv:0,noline:soft}]:[]),
     {g:hair.mesh(),shade:[.66,.52,.56],olc:[.30,.16,.14],thr:.48,spec:hs===5?2:.955,recv:0,noline:soft}]};
-  if(cloak.f.length)M.parts.push({g:cloak.mesh({sway:'c'}),shade:[.66,.54,.58],olc:[.30,.17,.14],thr:.46,recv:0,cloak:1});
+  if(cloak.f.length)M.parts.push({g:cloak.mesh({sway:VAR[of].tail?'a':'c'}),shade:[.66,.54,.58],olc:[.30,.17,.14],thr:.46,recv:0,cloak:1});
   if(glow.f.length)M.parts.push({g:glow.mesh(),flat:1,noline:1,nocast:1});
   if(flow.f.length)M.parts.splice(2,0,{g:flow.mesh({sway:'s'}),shade:[.66,.54,.58],olc:[.30,.17,.14],thr:.46,noline:soft,recv:0});if(pony.f.length)M.parts.splice(3,0,{g:pony.mesh({sway:'h'}),shade:[.66,.52,.56],olc:[.30,.16,.14],thr:.48,noline:soft,recv:0});
   M.base=M.parts;M.FC=new Map();{const v=new Map();M.look=(T,X)=>{const k=faceKey(X);let r=v.get(k);if(!r){const f=faceOf(T,X);M.FC.set(k,f);v.set(k,r={y0:M.y0,parts:[...M.base,f]})}return r}}
