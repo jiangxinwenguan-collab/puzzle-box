@@ -632,7 +632,7 @@ function moving(a,pose,h,o,me){a=norm(a);if(pose==='act')pose='act:'+a.po;if(pos
   if(me){const id=(o.key||'')+Math.round(h/8)+'|'+a.hd;let S=TRS.get(id);if(!S||now-S.t>400){S={c:at(1),t0:-1e9};if(TRS.size>40)TRS.clear();TRS.set(id,S)}S.t=now;if(S.c.p!==pose){/* 同一格裡畫了兩個不同姿勢的自己：分不出誰是誰，就直接切換不補格 */if(now-S.t0<12)S.nb=now;S.f=S.c;S.c=at(1);S.t0=now-(S.nb&&now-S.nb<600?1e4:0)}else if(loop)S.c=at(1);
     const w=(now-S.t0)/(pose==='atk'||pose==='hurt'?100:160);if(w<1){const f=S.f,c=S.c,i=1+Math.floor(w*4),e=i/5,q=e*e*(3-2*e);return spr3(a,f.k+'>'+c.k+'#'+i,()=>M.mix(f.P(),c.P(),q),()=>{const x=fit(f.p);return x+(fit(c.p)-x)*q},o.flash)}}
   const c=at(0);return spr3(a,c.k,c.P,()=>fit(c.p),o.flash)}
-function fig(c,x,y,h,o,a){o=o||{};const me=!a;a=wearable(a||mine());if(o.hold!=null)a=Object.assign({},a,{hd:o.hold});
+function fig(c,x,y,h,o,a){o=o||{};const me=!a;a=a?(o.raw?norm(a):wearable(a)):wearable(mine());if(o.hold!=null)a=Object.assign({},a,{hd:o.hold});
   let pose=o.pose||'idle';if(pose==='ko')pose='hurt';const ph=o.ph!=null?o.ph:((performance.now()/180+x*.1)|0)%2;
   let sp=on3()?moving(a,pose,h,o,me):sprite(a,pose,pose==='walk'||pose.startsWith('act')?ph:0,o.flash);let ax=192,ay=480,s=h/320;
   if(h<=60){const hq=Math.round(h),ck=sp.__id||(sp.__id=Math.random().toString(36).slice(2));const k2=ck+'|'+hq;let sm=SMC.get(k2);
@@ -640,6 +640,8 @@ function fig(c,x,y,h,o,a){o=o||{};const me=!a;a=wearable(a||mine());if(o.hold!=n
     sp=sm;ax=192*sm.__s;ay=480*sm.__s;s=h/(320*sm.__s)}
   if(!o.noShadow&&window.SP&&SP.shadow)SP.shadow(c,x,y,h*.3,h*.07,.35);
   const f=o.face<0?-1:1;c.save();c.translate(x,y);c.scale(f*s,s);c.drawImage(sp,-ax,-ay);c.restore();if(a.cs&&h>60&&!o.flash&&cosOn())window.COSFX(c,x,y,h,a.cs,performance.now()/1000)}
+/* 自己的角色畫成高度 h 時，頭（含半徑）和兩隻手相對腳底的位置；沒有立體人偶就回傳 null */
+window.AVAT=(pose,h,av)=>{if(!on3())return null;const a=av?norm(av):Object.assign({},wearable(mine()),{hd:0}),v=AV3.marks&&AV3.marks(a,lookT(a),pose);if(!v)return null;const s=h/320,p=q=>[q[0]*s,q[1]*s];return{head:p(v.head),r:v.r*s,front:p(v.front),back:p(v.back)}};
 const HEADC=new Map();
 function head(a,size,pose){a=norm(a||mine());const k=JSON.stringify(a)+size+(pose||'');let cv=HEADC.get(k);if(cv)return cv;cv=shot(a,'head',size,size,{pose:pose||'idle'});if(cv){if(HEADC.size>300)HEADC.clear();HEADC.set(k,cv);return cv}const sp=sprite(a,pose||'idle',0);
   cv=document.createElement('canvas');cv.width=cv.height=size;const q=cv.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(sp,124,112,136,136,0,0,size,size);if(HEADC.size>300)HEADC.clear();HEADC.set(k,cv);return cv}
