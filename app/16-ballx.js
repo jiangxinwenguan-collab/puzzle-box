@@ -198,7 +198,8 @@ let curG=null,curN=0,ctrl=null;
 
 /* ========== 存檔同步（Google 雲端硬碟 appDataFolder）與匯出/匯入 ========== */
 const DEFCID='45496618581-a2qt9g6dl5le9sd91t0ab2862i2rfb1h.apps.googleusercontent.com';
-const SYNC={cid:DEFCID,fname:'puzzlebox-save.json',tok:null,exp:0};
+/* 有登入帳號的進度存自己的檔（owned），舊檔 puzzlebox-save.json 只讀不寫，當作永久備份 */
+const SYNC={cid:DEFCID,legacy:'puzzlebox-save.json',owned:'puzzlebox-save-acct.json',tok:null,exp:0};
 try{SYNC.cid=localStorage.getItem('puzzlebox.sync.cid')||DEFCID}catch(e){}
 const isSaveKey=k=>k.indexOf('puzzlebox.')===0&&k.indexOf('puzzlebox.sync')!==0&&!/^puzzlebox\.(lburl|peerhost|netT)$/.test(k);
 const snapshot=()=>{const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(isSaveKey(k))d[k]=localStorage.getItem(k)}}catch(e){}return{app:'puzzlebox',t:Date.now(),data:d}};
@@ -222,19 +223,29 @@ function loadGIS(){return new Promise((ok,no)=>{if(window.google&&google.account
 function getTok(interactive){return new Promise((ok,no)=>{if(SYNC.tok&&Date.now()<SYNC.exp)return ok(SYNC.tok);
   if(!SYNC.cid)return no(new Error('尚未設定 Google 用戶端 ID'));
   if(!interactive)return no(new Error('登入已過期'));/* 自動備份不要主動叫 Google 授權：會跳出「已封鎖彈出式視窗」，改在使用者按雲朵時才授權 */
-  loadGIS().then(()=>{if(!(window.google&&google.accounts&&google.accounts.oauth2))throw new Error('Google 登入元件載入失敗');const c=google.accounts.oauth2.initTokenClient({client_id:SYNC.cid,scope:'https://www.googleapis.com/auth/drive.appdata',callback:r=>{if(r.access_token){SYNC.tok=r.access_token;SYNC.exp=Date.now()+(r.expires_in-60)*1000;try{localStorage.setItem('puzzlebox.sync.on','1')}catch(e){}ok(SYNC.tok)}else no(new Error('授權失敗')) },error_callback:e=>no(new Error(e&&e.type==='popup_failed_to_open'?'登入彈窗被擋住（iPhone 主畫面模式常見），請改按「改用跳轉登入」':'授權被取消或彈窗被關閉'))});
+  loadGIS().then(()=>{if(!(window.google&&google.accounts&&google.accounts.oauth2))throw new Error('Google 登入元件載入失敗');const c=google.accounts.oauth2.initTokenClient({client_id:SYNC.cid,scope:'https://www.googleapis.com/auth/drive.appdata',login_hint:(SLOT.own()||{}).e,callback:r=>{if(r.access_token){SYNC.tok=r.access_token;SYNC.exp=Date.now()+(r.expires_in-60)*1000;try{localStorage.setItem('puzzlebox.sync.on','1')}catch(e){}ok(SYNC.tok)}else no(new Error('授權失敗')) },error_callback:e=>no(new Error(e&&e.type==='popup_failed_to_open'?'登入彈窗被擋住（iPhone 主畫面模式常見），請改按「改用跳轉登入」':'授權被取消或彈窗被關閉'))});
     c.requestAccessToken({prompt:interactive?'':'none'})}).catch(no)})}
 async function drive(path,opt,tok){const r=await fetch('https://www.googleapis.com'+path,Object.assign({},opt,{headers:Object.assign({Authorization:'Bearer '+tok},opt&&opt.headers)}));if(!r.ok)throw new Error('雲端硬碟錯誤 '+r.status);return r}
+/* 同一個雲端存檔＝同一個人：第二台手機沿用雲端那份的玩家編號和暱稱，才不會被當成別人搶了自己的名字。was 是合併前本機那份，暱稱用改名時間比較新的 */
+function sameId(r,was){try{const c=JSON.parse(r.data['puzzlebox.net']),l=JSON.parse(was||'{}');if(!c.nm||!/^[a-z0-9]{12}$/.test(c.pid||''))return;
+  if(c.pid!==l.pid||(c.nt||0)>(l.nt||0))localStorage.setItem('puzzlebox.net',JSON.stringify({...JSON.parse(localStorage.getItem('puzzlebox.net')||'{}'),pid:c.pid,nm:c.nm,nt:c.nt||0,nk:c.nk||''}))}catch(e){}}
 let syncing=false;
 async function syncNow(interactive){
   if(syncing)return;syncing=true;
   try{const tok=await getTok(interactive);
-    const q=encodeURIComponent("name='"+SYNC.fname+"'");
-    const l=await(await drive('/drive/v3/files?spaces=appDataFolder&fields=files(id)&q='+q,{},tok)).json();
-    const id=l.files&&l.files[0]&&l.files[0].id;
-    if(id){const r=await(await drive('/drive/v3/files/'+id+'?alt=media',{},tok)).json();applySnap(r)}
-    const body=JSON.stringify(snapshot()),bd='pbx'+Date.now();
-    const meta=id?{name:SYNC.fname}:{name:SYNC.fname,parents:['appDataFolder']};
+    const own=SLOT.own(),who=String((await(await drive('/drive/v3/about?fields=user(emailAddress)',{},tok)).json()).user.emailAddress||'').toLowerCase();
+    /* 這份進度有主人時，只准存進同一個 Google 帳號的雲端 */
+    if(own&&who!==own.e){SYNC.tok=null;SYNC.exp=0;throw new Error('這份進度是 '+own.e+' 的，剛才選到 '+who+'。請重新選 '+own.e)}
+    const fname=own?SYNC.owned:SYNC.legacy,find=async n=>{const l=await(await drive('/drive/v3/files?spaces=appDataFolder&fields=files(id)&q='+encodeURIComponent("name='"+n+"'"),{},tok)).json();return l.files&&l.files[0]&&l.files[0].id},load=async i=>(await drive('/drive/v3/files/'+i+'?alt=media',{},tok)).json();
+    const id=await find(fname);
+    if(id){const r=await load(id);if(own&&r.own!==own.u)throw new Error('雲端這份存檔不是這個帳號的，先不動它');const was=localStorage.getItem('puzzlebox.net');applySnap(r);sameId(r,was)}
+    else if(own){const o=await find(SYNC.legacy);if(o){const r=await load(o);
+      if(own.cl)applySnap(r);
+      else{if(!interactive)throw new Error('第一次要請你按「同步」確認');let nm='';try{nm=JSON.parse(r.data['puzzlebox.net']).nm||''}catch(e){}
+        if(confirm('這個 Google 帳號的雲端有一份舊存檔'+(nm?'（暱稱「'+nm+'」）':'')+'，最後更新 '+new Date(r.t).toLocaleDateString('zh-TW')+'。\n\n如果兩個帳號以前用同一支手機備份過，裡面可能是另一個帳號的進度。\n\n要把它合併進目前這個帳號嗎？\n按「取消」＝不合併，舊存檔會留在雲端不動。'))applySnap(r)}}}
+    try{localStorage.setItem('puzzlebox.sync.cloud',who)}catch(e){}
+    const sn=snapshot();if(own)sn.own=own.u;const body=JSON.stringify(sn),bd='pbx'+Date.now();
+    const meta=id?{name:fname}:{name:fname,parents:['appDataFolder']};
     const mp='--'+bd+'\r\nContent-Type: application/json\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+bd+'\r\nContent-Type: application/json\r\n\r\n'+body+'\r\n--'+bd+'--';
     await drive('/upload/drive/v3/files'+(id?'/'+id:'')+'?uploadType=multipart',{method:id?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:mp},tok);
     cfgMsg('已同步 '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}));lastSyncedSig=dataSig();refreshLogout();home();
@@ -247,11 +258,11 @@ const REDIR=()=>location.origin+location.pathname;
 const GUIDE='還沒設定 Google 用戶端 ID，所以無法連線。請先做：<br>1. 到 console.cloud.google.com 建專案，啟用「Google Drive API」。<br>2. 「OAuth 同意畫面」選外部，把你的 Gmail 加到測試使用者。<br>3. 「憑證」→ 建立 OAuth 用戶端 ID →「網頁應用程式」。已授權的 JavaScript 來源填 <b>https://jiangxinwenguan-collab.github.io</b>；已授權的重新導向 URI 填 <b>'+REDIR()+'</b>。<br>4. 把產生的用戶端 ID 貼到下方「進階：Google 用戶端 ID」欄位，再按同步。<br><small>不想設定的話，用「匯出／匯入存檔」就能備份。</small>';
 function needCid(){$('cfgguide').innerHTML=GUIDE;$('cfgguide').style.display='block';$('cfgdet').open=true;cfgMsg('請先貼上 Google 用戶端 ID');try{$('cfgcid').focus()}catch(e){}}
 function redirLogin(){SYNC.cid=$('cfgcid').value.trim()||SYNC.cid||DEFCID;if(!SYNC.cid)return needCid();try{localStorage.setItem('puzzlebox.sync.cid',SYNC.cid)}catch(x){}
-  location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:SYNC.cid,redirect_uri:REDIR(),response_type:'token',scope:'https://www.googleapis.com/auth/drive.appdata',state:'pbx',prompt:'select_account'})}
+  location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:SYNC.cid,redirect_uri:REDIR(),response_type:'token',scope:'https://www.googleapis.com/auth/drive.appdata',state:'pbx',...(SLOT.own()?{login_hint:SLOT.own().e}:{prompt:'select_account'})})}
 $('cfgredir').onclick=redirLogin;
 try{const h=new URLSearchParams(location.hash.slice(1));if(h.get('state')==='pbx'){history.replaceState(null,'',location.pathname+location.search);
   if(h.get('access_token')){SYNC.tok=h.get('access_token');SYNC.exp=Date.now()+((+h.get('expires_in')||3600)-60)*1000;try{localStorage.setItem('puzzlebox.sync.on','1')}catch(e){}
-    setTimeout(()=>{$('cfgov').style.display='flex';cfgMsg('同步中…');syncNow(false)},300)}
+    setTimeout(()=>{$('cfgov').style.display='flex';cfgMsg('同步中…');syncNow(true)},300)}
   else setTimeout(()=>{$('cfgov').style.display='flex';cfgMsg('Google 登入失敗：'+(h.get('error')||'未知原因'));$('cfgredir').hidden=false},300)}}catch(e){}
 $('cfgsync').onclick=()=>{if(!($('cfgcid').value.trim()||SYNC.cid))return needCid();$('cfgguide').style.display='none';SYNC.cid=$('cfgcid').value.trim()||SYNC.cid||DEFCID;try{localStorage.setItem('puzzlebox.sync.cid',SYNC.cid)}catch(x){}cfgMsg('同步中…（若彈出 Google 視窗請登入並同意）');syncNow(true).catch(e=>cfgMsg('同步失敗：'+e.message))};
 let lastSyncedSig='',lastAuto=0,autoT=0;
@@ -278,7 +289,7 @@ window.addEventListener('online',()=>{if(localStorage.getItem('puzzlebox.sync.on
 const NEWHOST='puzzle.jiangxinlab.com';
 try{const m=location.hash.match(/^#mig=(.+)$/);if(m){history.replaceState(null,'',location.pathname+location.search);
   const sn=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));
-  if(applySnap(sn))setTimeout(()=>{try{home()}catch(e){}const t=document.createElement('div');t.textContent='已從舊網址搬來存檔 ✓';t.style.cssText='position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#2a8f5a;color:#fff;padding:10px 18px;border-radius:14px;z-index:99;font-size:15px';document.body.appendChild(t);setTimeout(()=>t.remove(),3500)},400)}}catch(e){}
+  if((!SLOT.own()||confirm('要把舊網址的進度合併進 '+SLOT.own().e+' 嗎？'))&&applySnap(sn))setTimeout(()=>{try{home()}catch(e){}const t=document.createElement('div');t.textContent='已從舊網址搬來存檔 ✓';t.style.cssText='position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#2a8f5a;color:#fff;padding:10px 18px;border-radius:14px;z-index:99;font-size:15px';document.body.appendChild(t);setTimeout(()=>t.remove(),3500)},400)}}catch(e){}
 if(/\.github\.io$/.test(location.hostname)){const b=document.createElement('div');b.style.cssText='position:fixed;left:10px;right:10px;bottom:10px;z-index:99;background:#172640;color:#e8f0ff;border-radius:16px;padding:12px 14px;box-shadow:0 0 0 1px #2c4570 inset,0 8px 24px #0008;font-size:14px;line-height:1.5';
   b.innerHTML='益智合輯搬新家了：<b>'+NEWHOST+'</b><br>按下面按鈕會帶著存檔過去，到新網址後請再「加入主畫面」。<br><button style="margin-top:8px;padding:8px 16px;border:0;border-radius:12px;background:#4aa3ff;color:#06121f;font-weight:700;font-size:15px">帶著存檔搬過去</button> <span style="opacity:.6;cursor:pointer;margin-left:8px">稍後</span>';
   b.querySelector('button').onclick=()=>{let h='';try{h='#mig='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(snapshot())))))}catch(e){}location.href='https://'+NEWHOST+'/'+h};
