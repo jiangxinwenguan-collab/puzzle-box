@@ -1,7 +1,7 @@
 /* 晨霧旅團的離線快取。只管 /mist/ 底下，不碰益智合輯的快取（合輯的 sw.js 也不碰 mist- 開頭的）。
    發布新版：版本號 mist-vN 加一（和 src/app/zz-boot.js 的 MIST_VER 一起），再跑 node mist/tools/build.js。 */
 const C='mist-v1',AC='mist-assets';
-/*FILES*/const FILES={"index.html":"bab1ad3c0d95",
+/*FILES*/const FILES={"index.html":"0371b3414785",
  "manifest.webmanifest":"f8bf2edc17f9",
  "title.webp":"5a2b99c6de1a",
  "icon-180.png":"fd53643042d4",

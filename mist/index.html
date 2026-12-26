@@ -38,7 +38,16 @@ button:focus-visible{outline:2px solid #f2f6ff;outline-offset:2px}
 #msg{min-height:1.6em;color:#ffcf6a!important}
 #upd{position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top));z-index:30;border-radius:999px;background:#f2f6ff;color:#14203a;font-weight:700;padding:10px 20px;white-space:nowrap}
 #err{position:fixed;inset:auto 16px 40px;z-index:99;padding:14px;border-radius:14px;background:#172640;text-align:center}
+/* iPhone 桌面圖示打開時，fixed 的東西會比螢幕短一截狀態列，底部露空。--gapb 量出差多少，往下補滿 */
+@media (display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}}
+#title,#sheet{bottom:calc(0px - var(--gapb,0px))!important}
+#stage{bottom:calc(0px - var(--gapb,0px))!important}
 </style>
+<script>
+(()=>{const de=document.documentElement,ios=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const fix=()=>{let g=0;if(ios&&document.body&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches)){const mk=c=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;'+c;document.body.appendChild(d);const h=d.getBoundingClientRect().height;d.remove();return h},a=screen.width,b=screen.height,full=innerWidth<=innerHeight?Math.max(a,b):Math.min(a,b),fx=mk('bottom:0');g=Math.round(Math.max(full-fx,full-innerHeight,0));if(g>100)g=0}de.style.setProperty('--gapb',g+'px')};
+for(const e of ['resize','load','pageshow'])addEventListener(e,fix);addEventListener('orientationchange',()=>setTimeout(fix,300));setTimeout(fix,600);setTimeout(fix,2000)})();
+</script>
 </head>
 <body>
 <div id="stage"></div>

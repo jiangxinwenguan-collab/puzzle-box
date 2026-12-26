@@ -6,7 +6,7 @@
  * 三條舊工作線都搬過來之後，這支和 pull-old.json 就可以刪掉。 */
 const cp=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),R=path.join(__dirname,'../..'),J=path.join(__dirname,'pull-old.json');
 const git=(a,o={})=>cp.execFileSync('git',a,{cwd:R,encoding:'utf8',maxBuffer:1<<28,stdio:['ignore','pipe','pipe'],...o}),show=(r,f,d=R)=>{try{return git(['show',r+':'+f],{cwd:d})}catch(e){return null}};
-const layer=f=>/^29zy/.test(f)?'actor':/^26w1(a\d?|b|e\d?|f)?-/.test(f)?'world':/^26w4[bcdf]?-/.test(f)?'rules':/^26w(4|5a?-|5e-)/.test(f)?'play':/^26w(0|7)/.test(f)?'ui':'view';
+const layer=f=>/^26w4o-/.test(f)?'view':/^29zy/.test(f)?'actor':/^26w1(a\d?|b|e\d?|f)?-/.test(f)?'world':/^26w4[bcdfnp]?-/.test(f)?'rules':/^26w(4|5a?-|5e-)/.test(f)?'play':/^26w(0|7)/.test(f)?'ui':'view';
 /* 程式一行很長，先在分號切開再合併，不然同一行兩邊都改就會撞 */
 const T=fs.mkdtempSync(path.join(os.tmpdir(),'mist-')),cut=s=>(s||'').replace(/;/g,';\n\x01'),join=s=>s.replace(/;\n\x01/g,';').replace(/\x01/g,'');
 function merge3(ours,base,theirs){const p=['o','b','t'].map(x=>path.join(T,x));[ours,base,theirs].forEach((s,i)=>fs.writeFileSync(p[i],cut(s)));const r=cp.spawnSync('git',['merge-file','-p',...p],{encoding:'utf8',maxBuffer:1<<28});if(r.status<0||r.status>127)throw new Error(r.stderr);return[join(r.stdout),r.status]}
