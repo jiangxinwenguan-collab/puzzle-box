@@ -2,6 +2,9 @@
 const $=id=>document.getElementById(id);
 /* v102：每款 500 關、難度一路往上。lvU：第 60 關以後從 a 線性升到 b（第 n1 關到 b；n1 是預設 299 的，第 300 關起再慢慢多升最多一成）；AE：動作類的強度等效關卡（60 關後放慢、300 關後更慢，但持續上升） */
 const LVN=500,lvU=(n,a,b,n0=60,n1=299)=>a+(b-a)*(Math.max(0,Math.min(1,(n-n0)/(n1-n0)))+(n1===299?.1*Math.max(0,Math.min(1,(n-299)/200)):0)),lvI=(n,a,b,n0,n1)=>Math.round(lvU(n,a,b,n0,n1)),AE=n=>n<60?n:n<300?60+(n-60)*.4:156+(n-300)*.15;
+/* 難度往前拉：第 n 關用「等效關卡」的難度（題目種子仍用原本的關號，所以不會重複）。前 5 關照舊，中段拉得最多，第 500 關跟以前一樣難。
+   p 越大拉越快：益智類 2.2（第 30 關≈以前第 57 關），會輸的動作、限步、限時類 1.6（第 30 關≈以前第 44 關） */
+const hardN=(n,p=2.2)=>n<=5||n>=499?n:Math.round(5+494*(1-Math.pow(1-(n-5)/494,p)));
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const pick=(r,a)=>a[Math.floor(r()*a.length)];
 function shuffle(r,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -131,12 +134,12 @@ function lTrace(L,orient,rec){
   }
   return{pts:segs[0],segs,lit};
 }
-function lGen(n){
+function lGen(n0){const n=hardN(n0);
   const size=n<8?5:n<22?6:n<40?7:n<120?8:9;
   const P={size,turns:Math.min(2+Math.floor(n*0.3),size*2+1),gems:Math.min(2+Math.floor(n/9),n<120?7:8),
     decoys:Math.min(Math.floor(n/4),size+2+lvI(n,0,6)),walls:n<4?0:Math.min(1+Math.floor(n/7),size+lvI(n,0,4)),fixed:n<10?0.45:n<30?0.3:n<60?0.18:lvU(n,.15,.04)};
   for(let a=0;a<2000;a++){
-    const r=rng(n*7919+a*104729+17);
+    const r=rng(n0*7919+a*104729+17);
     const W=P.size,H=P.size,cells=Array.from({length:W*H},()=>({t:'.'}));
     const side=Math.floor(r()*4);let x,y,d;
     if(side===0){x=0;y=Math.floor(r()*H);d=0}else if(side===1){x=W-1;y=Math.floor(r()*H);d=2}
@@ -170,11 +173,11 @@ function lGen(n){
     const nFixed=Math.min(Math.floor(mirrors.length*P.fixed),mirrors.length-1);
     mirrors.forEach((p,k)=>{cells[p.i]={t:'M',sol:p.sol,rot:p.sol,fixed:k<nFixed,path:true}});
     // v18 第2章起：傳送蟲洞（把一段直線換成兩個蟲洞，中間變成牆）
-    if(n>=10&&(n<30||r()<.6)){const runs=[];let st=-1;for(let k=0;k<=path.length;k++){const ok=k<path.length-1&&!path[k].m&&cells[path[k].i].t==='.';if(ok){if(st<0)st=k}else{if(st>=0&&k-st>=4)runs.push([st,k-1]);st=-1}}
+    if(n0>=10&&(n<30||r()<.6)){const runs=[];let st=-1;for(let k=0;k<=path.length;k++){const ok=k<path.length-1&&!path[k].m&&cells[path[k].i].t==='.';if(ok){if(st<0)st=k}else{if(st>=0&&k-st>=4)runs.push([st,k-1]);st=-1}}
       if(runs.length){const [s0,s1]=pick(r,runs),A=path[s0].i,B=path[s1].i;cells[A]={t:'P',to:B};cells[B]={t:'P',to:A};for(let k=s0+1;k<s1;k++)cells[path[k].i].t='W'}}
     // v18 第4章起：分光稜鏡（光經過時多分出一道側光，去照另一顆寶石）
     let extraGem=0;
-    if(n>=30){const rec={};lTrace({W,H,cells,ex,ey,ed},c=>c.sol>=0?c.sol:ori(c),rec);
+    if(n0>=30){const rec={};lTrace({W,H,cells,ex,ey,ed},c=>c.sol>=0?c.sol:ori(c),rec);
       for(const p of shuffle(r,path.filter(p=>!p.m&&cells[p.i].t==='.'&&rec[p.i]!==undefined))){const d0=rec[p.i],sd=pick(r,[(d0+1)%4,(d0+3)%4]);
         let x=p.i%W,y=Math.floor(p.i/W);const ray=[];for(;;){x+=DX[sd];y+=DY[sd];if(x<0||y<0||x>=W||y>=H)break;const j=y*W+x;if(cells[j].t!=='.'||vis.has(j))break;ray.push(j)}
         if(ray.length<2)continue;cells[p.i]={t:'S',sd};const gj=ray[1+Math.floor(r()*(ray.length-1))];cells[gj].t='G';extraGem=1;ray.forEach(j=>vis.add(j));break}}
@@ -197,8 +200,8 @@ function lGen(n){
 }
 const light={id:'light',name:'折光',color:'#ffcf8a',desc:'點鏡子讓它轉向，把光線折到每一顆寶石上。灰色鏡子是固定的，黑色方塊會擋光。',
   icon:'<rect x="10" y="10" width="56" height="56" rx="8" fill="#1f3150"/><path d="M16 52H38V24H60" fill="none" stroke="#ffcf8a" stroke-width="5" stroke-linejoin="round"/><path d="M32 58L44 46M32 18L44 30" stroke="#dfeaf7" stroke-width="5" stroke-linecap="round"/><path d="M60 16L66 24L60 32L54 24Z" fill="#ff6f61"/>',
-  start(n,el,ui){
-    const L=lGen(n);let moves=0,hist=[],hints=0,won=false;
+  start(n0,el,ui){const n=hardN(n0);
+    const L=lGen(n0);let moves=0,hist=[],hints=0,won=false;
     const {W,H,cells}=L;
     let t='',it='';
     cells.forEach((c,i)=>{
@@ -413,10 +416,10 @@ function wSolve(t0,limit){
     return false};
   return dfs(t0)?path:null;
 }
-function wGen(n){
+function wGen(n0){const n=hardN(n0);
   const k=Math.min(3+Math.floor(n/5),12),empt=k>=10&&n<150?3:2;
   for(let a=0;a<400;a++){
-    const r=rng(n*131+a*7907+5);
+    const r=rng(n0*131+a*7907+5);
     const balls=shuffle(r,[...Array(k*CAP)].map((_,i)=>(i%k).toString(36)));
     const tubes=[];for(let i=0;i<k;i++)tubes.push(balls.slice(i*CAP,i*CAP+CAP));
     if(tubes.some(x=>x.every(c=>c===x[0])))continue;
@@ -427,12 +430,12 @@ function wGen(n){
 }
 const water={id:'water',name:'倒水分色',color:'#ff9fd2',desc:'點一管再點另一管，把最上面的顏色倒過去。只能倒在同色上面或空管裡，把每種顏色各自集中到一管。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><g stroke="#ffffff66" stroke-width="2" fill="none"><rect x="15" y="14" width="14" height="48" rx="7"/><rect x="31" y="14" width="14" height="48" rx="7"/><rect x="47" y="14" width="14" height="48" rx="7"/></g><g><rect x="17" y="48" width="10" height="12" rx="4" fill="#ff9fd2"/><rect x="17" y="35" width="10" height="11" rx="3" fill="#4cc9f0"/><rect x="33" y="48" width="10" height="12" rx="4" fill="#4cc9f0"/><rect x="33" y="35" width="10" height="11" rx="3" fill="#ff9fd2"/><rect x="33" y="22" width="10" height="11" rx="3" fill="#ffd166"/><rect x="49" y="48" width="10" height="12" rx="4" fill="#ffd166"/></g>',
-  start(n,el,ui){
-    const G=wGen(n);let t=G.tubes.map(x=>x.slice()),sel=-1,moves=0,hist=[],hints=0,won=false;
+  start(n0,el,ui){const n=hardN(n0);
+    const G=wGen(n0);let t=G.tubes.map(x=>x.slice()),sel=-1,moves=0,hist=[],hints=0,won=false;
     const map=c=>COLORS[parseInt(c,36)];
     // v18：第2章起神秘藥層（下層先蓋住），第3章起軟木塞備用管（完成一管才彈開）
-    const HID=new Set();if(n>=10){const rh=rng(n*61+5),p=n<60?Math.min(.75,.35+(n-10)*.01):lvU(n,.76,.95);t.forEach((x,i)=>x.forEach((_,s)=>{if(s<x.length-1&&rh()<p)HID.add(i+','+s)}))}
-    let cork=n>=20?t.length:-1;if(cork>=0)t.push([]);
+    const HID=new Set();if(n0>=10){const rh=rng(n0*61+5),p=n<60?Math.min(.75,.35+(n-10)*.01):lvU(n,.76,.95);t.forEach((x,i)=>x.forEach((_,s)=>{if(s<x.length-1&&rh()<p)HID.add(i+','+s)}))}
+    let cork=n0>=20?t.length:-1;if(cork>=0)t.push([]);
     el.innerHTML='<div class="tubes"></div>';const box=el.firstChild;
     const X3=TUB.on();let dead=false,bk=null,T3=0,K3=1;/* 試管多的關卡自動縮小排好，不會被切掉 */const fit3=()=>{const W=el.clientWidth-8,H=el.clientHeight-8,m=t.length;if(W<50||H<50)return;let bk=0,bw=0;for(let q=5;q<9;q++){const w=q*54+(q-1)*15+16,rw=Math.ceil(m/q),h=rw*162+(rw-1)*40+50,k=Math.min(1,W/w,H/h);if(k>bk+.001){bk=k;bw=w}}K3=bk;const s=`width:${bw}px;max-width:none;flex:none;transform:scale(${bk.toFixed(4)})`;if(box._s!==s){box._s=s;box.style.width=bw+'px';box.style.maxWidth='none';box.style.flex='none';box.style.transform=`scale(${bk.toFixed(4)})`}};const fullT=new Map();if(X3){TUB.css();box.classList.add('x3');bk=TUB.back(el,box)}
     const isFull=x=>x.length===CAP&&x.every(c=>c===x[0]);let fullN=0,lastFull=-9,plan=null;

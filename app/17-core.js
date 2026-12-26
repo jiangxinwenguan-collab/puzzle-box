@@ -84,7 +84,7 @@ const GROW=(()=>{
   const lv=(id,k)=>(rec(id).up[k]|0);
   const cost=l=>5+l*5;
   function panel(g){const d=DEF[g.id];if(!d)return'';const r=rec(g.id);
-    return`<div class="grw"><h4>工坊升級<small>每贏一場賺星晶 ◆ ${r.c}，永久變強，三條路線自由搭配</small></h4>${d.map(([bn,bc,list])=>`<div class="gbr"><b style="color:${bc}">${bn}</b>${list.map(u=>{const l=lv(g.id,u[0]),mx=l>=3,c=cost(l);
+    return`<div class="grw"><h4>工坊升級<small>每贏一場賺星晶 ◆ ${r.c}，永久變強，${d.length} 條路線自由搭配</small></h4>${d.map(([bn,bc,list])=>`<div class="gbr"><b style="color:${bc}">${bn}</b>${list.map(u=>{const l=lv(g.id,u[0]),mx=l>=3,c=cost(l);
       return`<button data-gu="${u[0]}" ${mx||r.c<c?'disabled':''}><span>${u[1]} <i>${'●'.repeat(l)}${'○'.repeat(3-l)}</i></span><small>${u[2]}</small><em>${mx?'已滿':'◆ '+c}</em></button>`}).join('')}</div>`).join('')}</div>`}
   function buy(g,k){const r=rec(g.id),l=lv(g.id,k),c=cost(l);if(l<3&&r.c>=c){r.c-=c;r.up[k]=l+1;sv();[660,880].forEach((f,q)=>beep(f,0.1,'sine',0.06,q*0.07));return true}return false}
   function earn(id,n){const r=rec(id);r.c+=n;sv()}
@@ -97,7 +97,7 @@ GROW.DEF.hexdef=[['經濟系','#ffd447',[['coin','戰備金','開局多 8 金幣
 GROW.DEF.kings=[['攻擊系','#ff5a6e',[['atk','重拳','點擊傷害提高'],['ult','必殺奧義','必殺傷害 +4']]],['防禦系','#3ad0ff',[['hp','鐵壁','生命 +2'],['guard','反射格擋','沒閃開時有機率擋下']]],['能量系','#ffd447',[['charge','氣力循環','攻擊和閃避充能更多']]]];
 GROW.DEF.gears=[['經濟系','#ffd447',[['gold','開工資金','開局多 3 金幣'],['bounty','廢鐵回收','每波結束多 2 金幣']]],['齒輪系','#f8961e',[['start','傳家齒輪','開局送一顆 2 齒弓箭齒輪'],['lucky','幸運鑄模','商店更常出現 2 齒齒輪']]],['馬達系','#ff6f61',[['rpm','高轉速馬達','全部齒輪轉速 +6%'],['wall','強化工廠','工廠血量 +2']]]];
 GROW.DEF.crowd=[['火力系','#ff5a6e',[['rate','連發砲管','發射速度 +8%'],['charge','蓄力核心','王牌炮充得更快']]],['增幅系','#5ee07a',[['gate','門的祝福','穿過加成門時有機率多 1 個'],['goldg','點金','黃金門更常出現']]],['城防系','#3ad0ff',[['hp','加厚城門','生命 +2']]]];
-GROW.DEF.blast=[['火力系','#ff5a6e',[['rate','速射砲','射速 +8%'],['spread','開場散射','開局就有幾秒三向散射']]],['生存系','#3ad0ff',[['lives','備用砲台','多 1 條命'],['shield','防護罩','被打中後無敵時間更長']]],['道具系','#ffd447',[['drop','幸運星','愛心更常掉出來']]]];
+GROW.DEF.blast=[['火力系','#ff5a6e',[['rate','速射砲','射速 +8%'],['power','重彈頭','每發傷害 +12%'],['spread','開場散射','開局就有幾秒三向散射']]],['縮小系','#8fdcff',[['slim','精簡機身','砲台體積 -5%'],['needle','小身高壓','砲台越小，傷害加成越多']]],['巨大系','#ff8a3c',[['bulk','大塊頭','被迫變大時，傷害再 +20%'],['digest','消化快','被迫變大的時間縮短 20%']]],['生存系','#3ad0ff',[['lives','備用砲台','多 1 條命'],['shield','防護罩','被打中後無敵時間更長']]],['卡片系','#ffd447',[['reroll','重抽券','每關可以多重抽強化卡 1 次'],['drop','幸運星','愛心更常掉出來']]]];
 GROW.DEF.survivor=[['火力系','#ff5a6e',[['rate','連射訓練','開局攻速 +8%'],['pierce','穿甲彈','子彈多穿透 1 隻']]],['生存系','#3ad0ff',[['hp','強健體魄','血量上限 +1'],['regen','自癒','每隔一段時間回 1 格血']]],['成長系','#5ee07a',[['mag','寶石磁鐵','吸寶石範圍 +25%'],['start','老兵開局','開局先送 1 張能力卡']]]];
 
 {const W=ui.win;ui.win=function(s,text){W.call(ui,s,text);const g=curG;if(!g||!GROW.has(g.id)||g.endless)return;const gain=Math.max(2,Math.min(3,s||2))+1+Math.floor((g.free?Math.min(150,prog(g).done):curN)/15);GROW.earn(g.id,gain);setTimeout(()=>{const op=$('op');if(op&&!op.textContent.includes('星晶'))op.textContent+=`・工坊星晶 +${gain}`},560)}}

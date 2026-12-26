@@ -17,15 +17,6 @@ html,body{background:var(--k-bg)!important}
 .L .xp{background:var(--k-card2)}.L .xp i{background:var(--k-gold)}
 .L .xpt{color:var(--k-dim);font-size:12px}
 #mnmchip{background:var(--k-card2)!important;box-shadow:none!important;color:var(--k-ink)!important}
-.L .car{margin-top:18px}
-.L .hx>div{height:168px;border-radius:20px;background:var(--k-card);box-shadow:none}
-.L .hx>div::after{display:none}
-.L .hx .big{width:auto;right:0;top:0;bottom:0;height:100%;aspect-ratio:4/5;transform:none;filter:none}
-.L .hx .big img.po{width:100%;height:100%;object-fit:cover;border-radius:0;aspect-ratio:auto}
-.L .hx .tag{background:none;color:var(--k-dim);padding:0;font-size:13px;font-weight:600;letter-spacing:0}
-.L .hx h2{font-size:26px;text-shadow:none;margin-top:4px}
-.L .hx .go2{background:var(--k-gold);color:var(--k-goldink);box-shadow:none;font-size:15px;font-weight:800;padding:0 18px}
-.L .dots i{background:#ffffff2a}.L .dots i.on{background:var(--k-dim)}
 .L h3{margin:26px 16px 10px;font-size:18px}
 .L h3 small{color:var(--k-dim)}
 .L h3.wsh{padding-left:0}.L h3.wsh::before{display:none}
@@ -39,15 +30,20 @@ html,body{background:var(--k-bg)!important}
 .gc small.sb{position:static;display:block;padding:0;background:none;color:var(--k-dim);font-size:12px;font-weight:500}
 /* 名牌：看起來 26px 高，透明邊框把可以按的範圍補到 36px，不會壓到經驗條 */
 .L .bar.avg #mnmchip{min-height:36px!important;padding:0 11px!important;margin-top:-8px;margin-bottom:-8px;border:solid transparent!important;border-width:5px 0!important;background-clip:padding-box!important}
-/* 星軌復興計畫面板 */
-#mhub{margin:22px 16px 0;padding:16px;border-radius:20px;background:var(--k-card);box-shadow:none;color:var(--k-ink)}
-#mhub .hd{min-height:112px!important;padding-right:92px!important;flex-direction:column;align-items:flex-start!important;gap:6px}
-#mhub .hd>svg,#mhub .hd::after{display:none}
-#mhub .mt{flex:none}
-#mhub .mt b{color:var(--k-ink)}#mhub .mt span{color:var(--k-dim);font-size:13px;font-weight:500}
-#mhub .hd .dz{margin:2px 0 0!important;text-align:left;font-size:20px;color:var(--k-gold)}#mhub .dz small{display:inline;margin-left:5px;color:var(--k-dim);font-size:13px}
-#avhubfig{animation:none!important;filter:none!important;width:72px!important;height:118px!important;top:-6px!important;right:6px!important}
-#mhub .avtap{top:auto!important;bottom:-4px;right:12px!important;background:var(--k-card2)!important;color:var(--k-ink)!important;box-shadow:none!important;padding:3px 9px!important;font-size:11px!important}
+/* 星軌工坊：角色列＋天文台面板同一張卡 */
+#shop{margin:-8px 16px 0;padding:12px 14px 4px;border-radius:20px;background:var(--k-card);color:var(--k-ink)}
+#shop .bar.avg{grid-template-columns:84px 1fr auto auto auto auto;column-gap:4px;row-gap:0;padding:0;align-items:start}
+#shop .bar.avg>.av{margin:0 10px 0 0}
+#shop .bar .av.avp{width:84px;height:124px;border-radius:16px}
+#shop .bar .av.avp #avhubfig{inset:auto auto 11px 50%;margin-left:-41px;width:82px;height:135px;border-radius:0}
+#shop .bar .av .lvb{bottom:-6px}
+#shop .bar .who{padding:0 0 0 8px}
+#shop .bar .who h1{display:flex;align-items:center}
+#shop #mnmchip{flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#shop .bar h1{white-space:nowrap}
+#shop .xp{margin-top:9px}
+#mhinfo{display:block;width:100%;min-height:44px;margin:2px 0 0;padding:4px 0;background:none;box-shadow:none;color:var(--k-dim);text-align:left;font-size:13px;font-weight:500;line-height:1.35}
+#mhinfo span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mhinfo b{display:block;color:var(--k-gold);font-size:15px}
+#mhub{position:static;margin:0;padding:0;border-radius:0;background:none;box-shadow:none;color:var(--k-ink)}
 .mlg{min-height:44px;margin:12px 0 0;background:var(--k-gold);color:var(--k-goldink);animation:none;font-size:14px}
 .mbtn{margin-top:12px;gap:2px}
 .mbtn button{background:none;box-shadow:none;color:var(--k-dim);font-weight:600;font-size:12px;gap:4px}

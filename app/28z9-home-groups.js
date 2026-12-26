@@ -1,5 +1,5 @@
-/* ===== 首頁分類、主打名單、每日推薦抽法（畫面在 28zd-home.js） ===== */
-/* 新遊戲要做的事：在 GROUPS 填一個 id（沒填會自動猜一類）；要推的話放進 MAINS 最前面那一批 */
+/* ===== 首頁分類、新上架名單、每日推薦抽法（畫面在 28zd-home.js） ===== */
+/* 新遊戲要做的事：在 GROUPS 填一個 id（沒填會自動猜一類）；剛上架的放進 NEWS 最前面，卡片會標「新」 */
 const HOMEG=(()=>{
 const{WINGS}=window.__W;
 const GROUPS=[
@@ -11,8 +11,8 @@ const GROUPS=[
 ['機關拼圖','knot park pipe box tiles screw arrow tangram bot rail pin ring fly roll iceslide rollblock hellpush pegs jigsaw spotdiff'],
 ['牌桌棋盤','mahjong bigtwo darkchess tricity jokerhand slotrent'],
 ['經營冒險','diver pawn maze dreamgate islandtown hexlands hiddentown']];
-/* 主打：用第一批「已經在合輯裡」的遊戲輪流當門面，每天換一款 */
-const MAINS=[
+/* 新上架：只有最前面那一批「已經在合輯裡」的會標「新」 */
+const NEWS=[
 'drift hills pong rush dragon golf bump carve ten shift sports beast',
 'diver mahjong tactics maze ninth sling push cover tricity pawn'].map(s=>s.split(' '));
 const IDX={};GROUPS.forEach((g,i)=>g[1].split(' ').forEach(id=>IDX[id]=i));
@@ -42,9 +42,10 @@ function deal(s,all,skip,day,r){
   if(pick.length<PER){s.b.push(...mix(ids.filter(id=>!s.b.includes(id)&&!s.h.includes(id)),r));draw(s.b.filter(ok),1);draw(s.b.filter(ok),2);draw(s.b,PER);draw(ids,PER)}
   s.b=s.b.filter(id=>!pick.includes(id));s.h=[...pick,...s.h].slice(0,PER*KEEP);s.p=mix(pick,r);s.d=day;return s.p}
 const daily=skip=>{const s=load(),d=today(),old=s.d,p=deal(s,GAMES,skip,d,Math.random);if(old!==s.d||!s.saved){s.saved=1;try{localStorage.setItem(DKEY,JSON.stringify(s))}catch(e){}}return p.map(id=>GAMES.find(g=>g.id===id))};
-/* 主打每天換一款，一輪之內不重複，換輪也不會連續兩天同一款 */
-const main=()=>{const l=(MAINS.map(m=>m.map(id=>GAMES.find(g=>g.id===id)).filter(Boolean)).find(m=>m.length)||GAMES),n=l.length,d=today(),c=Math.floor(d/n),ord=k=>mix(l,rnd('main'+k)),o=ord(c);
-  if(n>1&&o[0]===ord(c-1)[n-1])o.push(o.shift());return o[d%n]};
-const isNew=g=>MAINS[0].includes(g.id)||(MAINS[1].includes(g.id)&&!GAMES.some(x=>MAINS[0].includes(x.id)));
-return{list:GROUPS.map(g=>g[0]),of,name:g=>GROUPS[of(g)][0]+' '+((WINGS[g.wing]||{}).name||''),today,main,daily,deal,isNew,shuffle:(l,k)=>mix(l,rnd(k+today()))};
+/* 隨機抽：跟每日推薦用同一套發牌法，但另外一副牌，可以一直抽；不動到今天的 6 款 */
+const hand={d:0,p:[],b:[],h:[],k:[]};let turn=0;
+const draw=skip=>deal(hand,GAMES,skip,++turn,Math.random).map(id=>GAMES.find(g=>g.id===id));
+/* 卡片左上角的「新」 */
+const isNew=g=>NEWS[0].includes(g.id)||(NEWS[1].includes(g.id)&&!GAMES.some(x=>NEWS[0].includes(x.id)));
+return{list:GROUPS.map(g=>g[0]),of,name:g=>GROUPS[of(g)][0]+' '+((WINGS[g.wing]||{}).name||''),today,daily,draw,deal,isNew,shuffle:(l,k)=>mix(l,rnd(k+today()))};
 })();
