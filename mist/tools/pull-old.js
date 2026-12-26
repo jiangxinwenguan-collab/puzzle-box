@@ -8,7 +8,7 @@ const cp=require('child_process'),fs=require('fs'),os=require('os'),path=require
 const git=(a,o={})=>cp.execFileSync('git',a,{cwd:R,encoding:'utf8',maxBuffer:1<<28,stdio:['ignore','pipe','pipe'],...o}),show=(r,f,d=R)=>{try{return git(['show',r+':'+f],{cwd:d})}catch(e){return null}};
 const layer=f=>/^29zy/.test(f)?'actor':/^26w1(a\d?|b|e\d?|f)?-/.test(f)?'world':/^26w4[bcdf]?-/.test(f)?'rules':/^26w(4|5a?-|5e-)/.test(f)?'play':/^26w(0|7)/.test(f)?'ui':'view';
 /* 程式一行很長，先在分號切開再合併，不然同一行兩邊都改就會撞 */
-const T=fs.mkdtempSync(path.join(os.tmpdir(),'mist-')),cut=s=>(s||'').replace(/;/g,';\n\x01'),join=s=>s.replace(/;\n\x01/g,';');
+const T=fs.mkdtempSync(path.join(os.tmpdir(),'mist-')),cut=s=>(s||'').replace(/;/g,';\n\x01'),join=s=>s.replace(/;\n\x01/g,';').replace(/\x01/g,'');
 function merge3(ours,base,theirs){const p=['o','b','t'].map(x=>path.join(T,x));[ours,base,theirs].forEach((s,i)=>fs.writeFileSync(p[i],cut(s)));const r=cp.spawnSync('git',['merge-file','-p',...p],{encoding:'utf8',maxBuffer:1<<28});if(r.status<0||r.status>127)throw new Error(r.stderr);return[join(r.stdout),r.status]}
 const S=JSON.parse(fs.readFileSync(J)),own=f=>/^app\/(26w|29zy)/.test(f)&&f!=='app/26w8-mist.js';
 function finish(M,ref){cp.execFileSync('node',[path.join(__dirname,'build.js')],{stdio:'inherit'});cp.execFileSync('node',[path.join(__dirname,'test/rules.js')],{stdio:'inherit'});fs.writeFileSync(J,JSON.stringify({at:M},null,1)+'\n');git(['add','mist']);git(['commit','-m','旅團：併入 '+ref+' 的新修改']);
