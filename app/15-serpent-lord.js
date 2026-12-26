@@ -126,7 +126,7 @@ const STAL=[['狂暴','每吞一條蛇，免費衝刺 4 秒',s=>1,'#ff5a6e'],['�
 const sCost=lv=>40+lv*45;
 const serpCtl=()=>{try{return localStorage.getItem('puzzlebox.serpctl')==='finger'?'finger':'joy'}catch(e){return'joy'}};
 const serpent={id:'serpent',cat:'act',endless:true,name:'星蛇大亂鬥',color:'#5ee07a',
-  desc:'控制星蛇吃星屑變長。碰到比你短的蛇（頭或身體都行）就整條吞掉；撞上比你長的蛇身就出局；別的蛇用頭撞上你的身體，不管多長都是牠出局。衝刺會消耗體力，放開就快速恢復。電腦蛇個性各不相同：有的會獵殺你、有的會繞圈圍堵、有的留毒霧。星幣可以升級三條分支、搭配出戰天賦。另有原作規則的「經典規則場」：不比長短，頭碰到任何蛇身都出局；發光的星光會逃跑，衝刺才追得到。',
+  desc:'控制星蛇吃星屑變長。碰到比你短的蛇（頭或身體都行）就整條吞掉；撞上比你長的蛇身就出局；別的蛇用頭撞上你的身體，不管多長都是牠出局。繞成一圈時身體會慢慢往內收，這時放開手指會自己越繞越小圈。衝刺會消耗體力，放開就快速恢復。電腦蛇個性各不相同：有的會獵殺你、有的會繞圈圍堵、有的留毒霧。星幣可以升級三條分支、搭配出戰天賦。另有原作規則的「經典規則場」：不比長短，頭碰到任何蛇身都出局；發光的星光會逃跑，衝刺才追得到。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><path d="M16 54c8-14 20 4 28-10s-6-22 8-26" stroke="#5ee07a" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="52" cy="18" r="6" fill="#5ee07a"/><circle cx="54" cy="16" r="2" fill="#fff"/><circle cx="22" cy="24" r="4" fill="#ffd447"/><circle cx="56" cy="50" r="3" fill="#ff5a6e"/><path d="M30 60c4-2 8-2 12 0" stroke="#ff9fd2" stroke-width="6" fill="none" stroke-linecap="round"/>',
   prog(){const s=sLoad();return`<span class="new">${s.best?`最長 ${s.best} 節`:'對戰模式'}</span>`},
   lobby(pg,go,box,run){
@@ -161,7 +161,7 @@ const serpent={id:'serpent',cat:'act',endless:true,name:'星蛇大亂鬥',color:
     for(let i=0;i<420;i++)food(30+Math.random()*(WW-60),30+Math.random()*(WH-60));
     /* 原作的「逃跑星光」：值很多，但會躲開靠近的蛇，要衝刺才追得到 */
     const chase=()=>{food(60+Math.random()*(WW-120),60+Math.random()*(WH-120),6,'#fff3b0');const f=F[F.length-1];f.ch=1;f.r=6};for(let i=0;i<5;i++)chase();
-    const mk=(x,y,a,len,o)=>{const s={x,y,a,len,pts:[],turn:3,alive:1,kills:0,boost:0,acc:0,...o};for(let i=0;i<len*1.2;i++)s.pts.push([x-Math.cos(a)*i*SPC,y-Math.sin(a)*i*SPC]);return s};
+    const mk=(x,y,a,len,o)=>{const s={x,y,a,len,spin:0,spinD:0,idle:0,om:0,pts:[],turn:3,alive:1,kills:0,boost:0,acc:0,...o};for(let i=0;i<len*1.2;i++)s.pts.push([x-Math.cos(a)*i*SPC,y-Math.sin(a)*i*SPC]);return s};
     const me=mk(WW/2,WH/2,-Math.PI/2,10+U('len')*4,{nm:'你',me:1,prot:5,shield:U('shield')>=3?2:U('shield')?1:0,split:tal===2?1:0,c:['#5ee07a','#c8ffd0'],turn:9,sk:1});
     const S=[me];shuffle(Math.random,NMS);
     roster.forEach(([b,t],i)=>{const [,sk,tr,rg]=TIER[t];const a=Math.random()*6.28,d=380+Math.random()*300;const king=b==='king';
@@ -169,6 +169,10 @@ const serpent={id:'serpent',cat:'act',endless:true,name:'星蛇大亂鬥',color:
         {nm:king?'蛇王・'+NMS[i]:`${BEH[b]}・${NMS[i]}`,beh:b,tier:t,sk:king?.72:sk,turn:king?2:tr,rg,c:king?['#ffd447','#ff9f40']:b==='poison'?['#8a4bd0','#c8a0ff']:COLS[i%COLS.length],think:0,tx:0,ty:0,orb:Math.random()*6,pz:0}))});
     const rad=s=>(s.beh==='king'?10:7)+Math.min(9,s.len/14);
     let left=T,done=0,boostBtn=false,sta=1,tired=0,gold=0,rage=tal===0?2:0,magT=10;const cam={x:me.x,y:me.y,z:1};
+    /* 繞圈內收：每秒往圓心收 10，收到貼著圓心就停 */
+    const COIL=5.8,squeeze=(s,dt)=>{const n=Math.min(s.pts.length,Math.ceil(s.spinD/SPC));if(n<4)return;let cx=0,cy=0;for(let i=0;i<n;i++){cx+=s.pts[i][0];cy+=s.pts[i][1]}cx/=n;cy/=n;
+      const min=rad(s)+8,pull=(x,y)=>{const d=hyp(x-cx,y-cy);if(d<=min)return[x,y];const k=Math.max(min,d-10*dt)/d;return[cx+(x-cx)*k,cy+(y-cy)*k]};
+      for(let i=0;i<n;i++){const p=s.pts[i];s.pts[i]=pull(p[0],p[1])}[s.x,s.y]=pull(s.x,s.y)};
     const scr=(x,y)=>[(x-cam.x)*cam.z+200,(y-cam.y)*cam.z+330];
     const eatT=s=>s.me?.95+.04*U('fang'):.95;
     function kill(v,by){
@@ -192,6 +196,7 @@ const serpent={id:'serpent',cat:'act',endless:true,name:'星蛇大亂鬥',color:
       update(dt){
         if(!done)left-=dt;if(me.prot>0)me.prot-=dt;if(rage>0)rage-=dt;
         if(tal===3&&me.alive&&(magT-=dt)<=0){magT=10;for(const f of F){const d=hyp(f.x-me.x,f.y-me.y);if(d<220){f.x=me.x+(f.x-me.x)*.2;f.y=me.y+(f.y-me.y)*.2}}const [sx,sy]=scr(me.x,me.y);PX.ring(sx,sy,'#ffd447',120);beep(980,0.1,'sine',0.05)}
+        const myA=me.a;
         if(me.alive&&TS.st){const t=TS.st;if(serpCtl()==='finger'){const [hx,hy]=scr(me.x,me.y),fx=t.x-hx,fy=t.y-hy;if(hyp(fx,fy)>20)steer(me,Math.atan2(fy,fx),dt)}else{const dx=t.x-t.sx,dy=t.y-t.sy;if(hyp(dx,dy)>8)steer(me,Math.atan2(dy,dx),dt)}}
         /* 衝刺體力：按住約 3 秒用完（獵豹衝刺可延長），放開約 1.2 秒回滿；用完要放開才能再衝。狂暴中免費 */
         if(!boostBtn)tired=0;
@@ -199,6 +204,7 @@ const serpent={id:'serpent',cat:'act',endless:true,name:'星蛇大亂鬥',color:
         if(!boostBtn)sta=Math.min(1,sta+dt/1.2);else if(me.boost&&!(rage>0)){sta-=dt/3*(1-.2*U('dash'));if(sta<=0){sta=0;tired=1}}
         for(const s of S){
           if(!s.alive){if(s.respawn!==undefined&&(s.respawn-=dt)<=0){const x=80+Math.random()*(WW-160),y=80+Math.random()*(WH-160);Object.assign(s,mk(x,y,Math.random()*6.28,s.beh==='king'?50:[6,11,15][s.tier]+Math.floor(Math.random()*5),{}),{alive:1,respawn:undefined,think:0})}continue}
+          const a0=s.a;
           if(!s.me){
             if((s.think-=dt)<=0){s.think=s.beh==='wander'?.6:.25;let best=-1;s.tx=s.x+Math.cos(s.a)*100;s.ty=s.y+Math.sin(s.a)*100;s.boost=0;
               for(const f of F){const d=Math.abs(f.x-s.x)+Math.abs(f.y-s.y);if(d<s.rg){const v=f.v/(d+30);if(v>best){best=v;s.tx=f.x;s.ty=f.y}}}
@@ -214,8 +220,15 @@ const serpent={id:'serpent',cat:'act',endless:true,name:'星蛇大亂鬥',color:
           const fast=s.me?1+.1*U('dash'):1;
           const sp=(s.boost?190*fast:105)*(s.sk||1)*(1+Math.min(.25,s.len/400));
           if(s.boost&&!s.me){s.acc+=dt*2.2;if(s.acc>=1){s.acc--;s.len--;const p=s.pts[s.pts.length-1];if(p)food(p[0],p[1],1,s.c[0])}}
+          /* 繞圈：同一方向轉滿一圈就算。放開手指會自己接著繞、越繞越緊；圈裡的身體慢慢往圓心收 */
+          if(s.me&&!TS.st&&Math.abs(s.spin)>=COIL){s.om=Math.min(s.turn,s.om*(1+.18*dt));s.a+=Math.sign(s.spin)*s.om*dt}
+          const da=Math.atan2(Math.sin(s.a-(s.me?myA:a0)),Math.cos(s.a-(s.me?myA:a0)));
+          if(Math.abs(da)<.4*dt){if((s.idle+=dt)>.35){s.spin=0;s.spinD=0}}
+          else{s.idle=0;const sg=s.spin*da<0;s.spin+=da;if(sg&&s.spin*da>0)s.spinD=0;s.om+=(Math.abs(da)/dt-s.om)*Math.min(1,dt*4)}
+          if(s.spin)s.spinD+=sp*dt;
           s.x+=Math.cos(s.a)*sp*dt;s.y+=Math.sin(s.a)*sp*dt;
-          if(s.x<8||s.y<8||s.x>WW-8||s.y>WH-8){s.x=clamp(s.x,8,WW-8);s.y=clamp(s.y,8,WH-8);s.a+=Math.PI*.6;if(C3&&!(s.me&&me.prot>0)){kill(s,null);continue}}
+          if(Math.abs(s.spin)>=COIL)squeeze(s,dt);
+          if(s.x<8||s.y<8||s.x>WW-8||s.y>WH-8){s.x=clamp(s.x,8,WW-8);s.y=clamp(s.y,8,WH-8);s.a+=Math.PI*.6;s.spin=0;s.spinD=0;if(C3&&!(s.me&&me.prot>0)){kill(s,null);continue}}
           const h=s.pts[0];if(hyp(s.x-h[0],s.y-h[1])>=SPC)s.pts.unshift([s.x,s.y]);while(s.pts.length>s.len*1.2)s.pts.pop();
           const R=rad(s)+(s.me?6+U('mag')*6:4);
           for(let i=F.length-1;i>=0;i--){const f=F[i];const dx=f.x-s.x,dy=f.y-s.y;if(Math.abs(dx)<R+20&&Math.abs(dy)<R+20){const d=hyp(dx,dy);
