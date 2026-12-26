@@ -41,7 +41,7 @@ const RUN={sword:{},'':{},mage:{am:23,el:76,o:.30},guard:{am:26,el:86,o:.36},bla
 const REST={u:[.24,-.97,.02],f:[.10,-.96,.22],c:.30};
 const mixA=(a,b,w)=>w<=0?a:{u:nz(V.mix(a.u,b.u,w)),f:nz(V.mix(a.f,b.f,w)),c:(a.c||0)+((b.c||0)-(a.c||0))*w};
 /* kind：jog walk 其他（站著）；t 這一輪走到哪；look 造型編號 */
-function arms(P,sh,kind,t,job,look){if(sh<=0||!P.ar)return P;const h=HOL[look]||HOL[3],Q=Object.assign({},P),f=ss(.35,1,sh),g=ss(0,.35,sh)*(1-ss(.58,1,sh)),F=kind==='jog'||kind==='walk'?PR.swing({K:P.K,ar:{}},t,kind==='jog'?RUN[job]||{}:PR.WALK).ar:{L:REST,R:REST};
+function arms(P,sh,kind,t,job,look){if(sh<=0||!P.ar)return P;const h=HOL[look]||HOL[3],Q=Object.assign({},P),f=ss(.35,1,sh),g=ss(0,.35,sh)*(1-ss(.58,1,sh)),F=P.free&&(kind==='jog'||kind==='walk')?P.free:kind==='jog'||kind==='walk'?PR.swing({K:P.K,ar:{}},t,kind==='jog'?RUN[job]||{}:PR.WALK).ar:{L:REST,R:REST};
  Q.ar={L:mixA(mixA(P.ar.L,F.L,f),Object.assign({c:1},h.r),g),R:mixA(P.ar.R,F.R,f)};if(h.s)Q.ar.R=mixA(Q.ar.R,Object.assign({c:.8},h.s.r),g);
  if(sh>.3){delete Q.sn;Q.wb=(Q.wb||0)*(1-f);if(Q.two)Q.two*=1-f}if(g>0){Q.K=P.K.slice();Q.K[8]+=(h.r===UP?-.10:.14)*g;Q.K[6]+=.05*g}Q.sh=sh;return Q}
 mv.sheath={arms,HOL,RUN,IN:.42,OUT:.28,NOW:.10};

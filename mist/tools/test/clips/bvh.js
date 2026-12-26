@@ -1,0 +1,6 @@
+// BVH → 與 fk.js 相同介面：{dur,at(t)->{joint:{p,q}}}；第 0 格是 T 姿勢
+const {qm,qi,qv}=require('./q.js'),fs=require('fs');
+module.exports=f=>{const L=fs.readFileSync(f,'utf8').split(/\r?\n/);let i=0;const J=[],st=[];let cur=null;for(;!/^MOTION/.test(L[i]);i++){const w=L[i].trim().split(/\s+/);if(w[0]==='ROOT'||w[0]==='JOINT'){const j={n:w[1],p:st.length?st[st.length-1]:-1};J.push(j);cur=J.length-1}else if(w[0]==='End')cur=-1;else if(w[0]==='{')st.push(cur);else if(w[0]==='}')st.pop();else if(w[0]==='OFFSET'&&st[st.length-1]>=0)J[st[st.length-1]].o=w.slice(1).map(Number);else if(w[0]==='CHANNELS')J[st[st.length-1]].c=w.slice(2)}
+ const N=+L[i+1].split(/\s+/)[1],dt=+L[i+2].match(/[\d.]+/)[0],F=[];for(let k=0;k<N;k++)F.push(Float64Array.from(L[i+3+k].trim().split(/\s+/).map(Number)));
+ const pose=k=>{const v=F[Math.max(0,Math.min(N-1,k))],W=[],o={};let c=0;for(const j of J){let t=j.o.slice(),q=[0,0,0,1];for(const ch of j.c||[]){const x=v[c++],a='XYZ'.indexOf(ch[0]);if(/pos/.test(ch))t[a]=x;else{const h=x*Math.PI/360,r=[0,0,0,Math.cos(h)];r[a]=Math.sin(h);q=qm(q,r)}}const P=W[j.p]||{p:[0,0,0],q:[0,0,0,1]};const w={p:qv(P.q,t).map((x,n)=>x+P.p[n]),q:qm(P.q,q)};W.push(w);o[j.n]=w}return o};
+ return{N,dt,pose,J}};
