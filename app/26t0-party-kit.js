@@ -45,7 +45,9 @@ function run(id,seats,opt,H,keep){
   const s=keep||def.init(X);
   const waits=()=>s.over?[]:def.wait(s,X)||[];
   const view=i=>{const v=def.view(s,i,X),w=waits(),tl=opt.tl&&!opt._free?opt.tl*1000:0;v.me=i;v.w=w;v.off=seats.map(p=>p.off?1:0);v.lf=tl&&w.includes(i)&&since[i]?Math.max(0,tl-(now()-since[i])):0;v.tl=tl;v.over=s.over||null;return v};
-  const flush=()=>{dirty=false;for(let i=0;i<seats.length;i++)if(!seats[i].bot&&!seats[i].off)H.view(i,view(i));H.saved&&H.saved(s)};
+  /* 連線打完，最後一名的真人抽一個好笑的小任務；終極密碼和傳炸彈自己就會罰，不重複 */
+  const forfeit=()=>{const o=s.over;if(!o||o.pun!==undefined||!opt.online||['pnum','pbomb'].includes(id))return;o.pun=null;const r=o.rank;if(!r||r.length<2||r[0].sc===r[r.length-1].sc||seats.filter(p=>!p.bot&&!p.off).length<2)return;const l=[...r].reverse().find(x=>!isBot(x.i));if(l&&l.sc!==r[0].sc)o.pun={i:l.i,t:PD.PUN[Math.floor(R()*PD.PUN.length)]}};
+  const flush=()=>{dirty=false;forfeit();for(let i=0;i<seats.length;i++)if(!seats[i].bot&&!seats[i].off)H.view(i,view(i));H.saved&&H.saved(s)};
   const act=(i,a)=>{if(dead||s.over||!a||typeof a!=='object')return;let r;try{r=def.act(s,i,a,X)}catch(e){console.error(e);return}if(r===false)return;if(typeof r==='string'){H.cast(i,{k:'err',t:r});return}if(!def.keep)since[i]=0;botT[i]=0;mark();flush()};
   /* 開始等一個人的時間要在送畫面之前記好，倒數才會對 */
   const mark=()=>{const w=waits(),t=now();for(const i in since)if(!w.includes(+i)){since[i]=0;botT[i]=0}for(const i of w)if(!since[i])since[i]=t};
@@ -206,6 +208,7 @@ document.body.insertAdjacentHTML('beforeend',`<style id="ptcss">
 .pty .cen{position:absolute;left:0;right:0;top:40%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .pty .cds{display:flex;justify-content:center;gap:4px}
 .pty .tag{display:inline-block;background:#0b1220b8;border-radius:11px;padding:3px 12px;font-size:14px;color:#ffe9b8}
+.pty .pun{margin-top:10px;padding:12px 14px;border-radius:12px;background:#2a3352;font-size:16px;line-height:1.45}.pty .pun b{display:block;font-size:14px;color:#ffe2a0}
 .pty .big{font-size:30px;font-weight:900;line-height:1.2}
 .pty .say{text-align:center;min-height:22px;font-size:15px;color:#ffe9b8;text-shadow:0 1px 2px #000a}
 .pty .tim{position:absolute;left:14px;right:14px;bottom:6px;height:4px;border-radius:2px;background:#0006;overflow:hidden;z-index:4}.pty .tim i{display:block;height:100%;background:#ffd166;transform-origin:left}
@@ -264,11 +267,11 @@ function draw(){if(!S||!S.root||!S.root.isConnected||!S.v)return;const root=S.ro
   else if(v.over&&S.mode!=='solo'&&!def.ownEnd)h=endHtml(v.over);
   if(!h){if(o)o.remove();S._o=''}else if(!o||S._o!==h){if(o)o.remove();S._o=h;root.insertAdjacentHTML('beforeend',`<div class="ovl">${h}</div>`)}
   timer()}
-const endHtml=o=>{let rk=0;return`<div class="big">${o.title||`${S.seats[o.rank[0].i].nm} 贏了！`}</div><div class="pn">${o.rank.map((r,k)=>{if(k&&r.sc!==o.rank[k-1].sc)rk=k;const q=S.seats[r.i];return`<div class="rw"><u>${rk+1}</u><i style="background-image:url(${q.av})"></i><b>${q.nm}</b><span>${r.tx||r.sc+' 分'}</span></div>`}).join('')}</div>${S.mode==='net'?N.host?'<button class="bt g" data-a="_again">再來一場</button><button class="bt" data-a="_room">回房間換別款</button>':'<p>等房主開下一場</p><button class="bt" data-a="_room">先回房間</button>':'<button class="bt g" data-a="_again">再來一場</button><button class="bt" data-a="_room">回大廳</button>'}`};
+const endHtml=o=>{let rk=0;return`<div class="big">${o.title||`${S.seats[o.rank[0].i].nm} 贏了！`}</div><div class="pn">${o.rank.map((r,k)=>{if(k&&r.sc!==o.rank[k-1].sc)rk=k;const q=S.seats[r.i];return`<div class="rw"><u>${rk+1}</u><i style="background-image:url(${q.av})"></i><b>${q.nm}</b><span>${r.tx||r.sc+' 分'}</span></div>`}).join('')}${o.pun?`<div class="pun"><b>${S.seats[o.pun.i].nm} 的小任務</b>${o.pun.t}</div>`:''}</div>${S.mode==='net'?N.host?'<button class="bt g" data-a="_again">再來一場</button><button class="bt" data-a="_room">回房間換別款</button>':'<p>等房主開下一場</p><button class="bt" data-a="_room">先回房間</button>':'<button class="bt g" data-a="_again">再來一場</button><button class="bt" data-a="_room">回大廳</button>'}`};
 let tmi=0;function timer(){const root=S&&S.root;if(!root)return;let t=root.querySelector('.tim');const v=S.v;if(!v.lf||!v.tl||v.over){if(t)t.remove();return}if(!t){root.insertAdjacentHTML('beforeend','<div class="tim"><i></i></div>');t=root.querySelector('.tim')}const u=clamp((v.lf-(now()-S.at))/v.tl,0,1);t.firstChild.style.transform=`scaleX(${u})`;t.classList.toggle('hot',u<.25);clearTimeout(tmi);tmi=setTimeout(()=>S&&S.v&&timer(),200)}
 /* 主機傳來的即時訊息：說話泡泡、錯誤提示、音效、遊戲自己的（def.cast） */
 function cast(m){if(!S||!S.root)return;const root=S.root,L=root.querySelector('.fxl');if(!L)return;
-  if(m.k==='say'){const s=root.querySelector(`[data-s="${m.i}"]`),a=root.getBoundingClientRect();let x=a.width/2,y=a.height*.62;if(s){const b=s.getBoundingClientRect();x=b.left-a.left+b.width/2;y=b.top-a.top+b.height-6}L.querySelectorAll(`[data-b="${m.i}"]`).forEach(e=>e.remove());const e=document.createElement('div');e.className='bub';e.dataset.b=m.i;e.textContent=m.t;L.appendChild(e);const w=e.offsetWidth/2+8;e.style.left=clamp(x,w,a.width-w)+'px';e.style.top=y+'px';setTimeout(()=>e.remove(),2100);beep(500+(m.i%5)*60,.06)}
+  if(m.k==='say'){const s=root.querySelector(`[data-s="${m.i}"]`),a=root.getBoundingClientRect();let x=a.width/2,y=a.height*.62;if(s){const b=s.getBoundingClientRect();x=b.left-a.left+b.width/2;y=b.top-a.top+b.height-6}L.querySelectorAll(`[data-b="${m.i}"]`).forEach(e=>e.remove());const e=document.createElement('div');e.className='bub';e.dataset.b=m.i;e.textContent=m.t;L.appendChild(e);const w=e.offsetWidth/2+8;e.style.left=clamp(x,w,a.width-w)+'px';for(let k=0;k<4;k++){const a=e.offsetWidth/2+4,x0=parseFloat(e.style.left);if(![...L.querySelectorAll('.bub')].some(o=>o!==e&&Math.abs(parseFloat(o.style.left)-x0)<o.offsetWidth/2+a&&Math.abs(parseFloat(o.style.top)-y)<32))break;y+=36}/* 泡泡撞在一起就往下排 */e.style.top=y+'px';setTimeout(()=>e.remove(),2100);beep(500+(m.i%5)*60,.06)}
   else if(m.k==='err'){root.querySelectorAll('.err').forEach(e=>e.remove());const e=document.createElement('div');e.className='err';e.textContent=m.t;root.appendChild(e);setTimeout(()=>e.remove(),2000);beep(190,.15)}
   else if(m.k==='snd')snd(m.t);
   else if(m.k==='pop')JOY.pop(m.t,m.c||'#ffd166',m.d||'');
