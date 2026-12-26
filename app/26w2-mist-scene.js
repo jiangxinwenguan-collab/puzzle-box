@@ -98,7 +98,7 @@ function open(cv,el){const v=MG.open(cv,el);if(!v)return null;const P={},I={},SI
     for(const p of Z.pl){const d=Math.hypot(p.x-C.eye[0],p.z-C.eye[2]);if(d<(p.m==='tower'||p.m==='elder'||p.m==='mill'?300:120)&&v.see(p.x,p.y+4,p.z,14)){lmDraw(Z.lm[p.m],p.mt);if(Z.lm[p.m].l)leafAt(Z.lm[p.m],p)}}
     C.dyn&&C.dyn(v,0);
     for(const k in I)if(k!=='_g'&&I[k].n){const p=P[k.slice(0,-1)],o=k.endsWith('f')&&p.f?p.f:p.n;o.s&&v.many(o.s,I[k]);o.l&&v.many(o.l,I[k])}
-    const gq=C.gq===undefined?1:C.gq;if(v.fx&&gq){/* 近處換成茂密的草，同一叢多種幾遍；遠處接回原本的草 */const R=[0,17,20,24][gq];Z.lush.r=R;Z.lush.r0=0;for(let j=0;j<[0,1,2,4][gq];j++){Z.lush.jt=j;v.many(Z.lush,g)}Z.tuft.r0=R;v.many(Z.tuft,g);Z.tuft.r0=0}else v.many(Z.tuft,g);v.terrain(list,Z.ib);if(Z.on)for(const q of Z.ch)if(q.wt&&q.d<260&&v.see(q.c.x,q.c.y,q.c.z,q.c.r))v.draw(q.wt);v.sky(C.gray||0);v.water();C.after&&C.after(v);v.flush();v.done()};
+    const gq=C.gq===undefined?1:C.gq;if(v.fx&&gq){/* 近處換成茂密的草，同一叢多種幾遍；遠處接回原本的草 */const R=[0,17,20,24][gq]+(C.ge||0)*.8;Z.lush.r=R;Z.lush.r0=0;for(let j=0;j<[0,1,2,4][gq];j++){Z.lush.jt=j;v.many(Z.lush,g)}Z.tuft.r0=R;v.many(Z.tuft,g);Z.tuft.r0=0}else v.many(Z.tuft,g);v.terrain(list,Z.ib);if(Z.on)for(const q of Z.ch)if(q.wt&&q.d<260&&v.see(q.c.x,q.c.y,q.c.z,q.c.r))v.draw(q.wt);v.sky(C.gray||0);v.water();C.after&&C.after(v);v.flush();v.done()};
   return Z}
 const CS_=MW.CS;
 return{open,env,LM}})();

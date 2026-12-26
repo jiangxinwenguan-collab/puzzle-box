@@ -81,11 +81,12 @@ function chunk(a,b){const t=tile(a,b),D=new Float32Array((289+68)*14),x0=a*CS,z0
 /* ---------- 種東西 ---------- */
 const colK=(x,z)=>Math.floor(x/4)*4096+Math.floor(z/4),solid=(x,z,r)=>{const R=Math.ceil((r+1)/4),a=Math.floor(x/4),b=Math.floor(z/4);for(let i=-R;i<=R;i++)for(let j=-R;j<=R;j++){const k=(a+i)*4096+b+j;let L=T.col.get(k);if(!L)T.col.set(k,L=[]);L.push([x,z,r])}};
 /* 房子是長方形的：中心、半寬、半深、方向 */
-const wall=(x,z,w,d,f)=>{const R=hyp(w,d)+1,s=Math.sin(f),c=Math.cos(f);for(let i=Math.floor((x-R)/4);i<=Math.floor((x+R)/4);i++)for(let j=Math.floor((z-R)/4);j<=Math.floor((z+R)/4);j++){const k=i*4096+j;let L=T.col.get(k);if(!L)T.col.set(k,L=[]);L.push([x,z,0,w,d,s,c])}};
+const wall=(x,z,w,d,f,pr)=>{/* pr＝[模型, 地面高, 大小]：鏡頭要知道牆多高 */const R=hyp(w,d)+1,s=Math.sin(f),c=Math.cos(f);for(let i=Math.floor((x-R)/4);i<=Math.floor((x+R)/4);i++)for(let j=Math.floor((z-R)/4);j<=Math.floor((z+R)/4);j++){const k=i*4096+j;let L=T.col.get(k);if(!L)T.col.set(k,L=[]);L.push([x,z,0,w,d,s,c,pr])}};
+const cols=(x,z)=>{const L=T.col.get(colK(x,z));return MI.blk.length&&MI.at(x,z)?(L||[]).concat(MI.blk):L};
 const push=(x,z,r)=>{let L=T.col.get(colK(x,z));if(MI.blk.length&&MI.at(x,z))L=(L||[]).concat(MI.blk);if(L)for(const q of L){const dx=x-q[0],dz=z-q[1];if(q[2]){const d=hyp(dx,dz),m=q[2]+r;if(d<m){const k=m/Math.max(d,.01);x=q[0]+(d<.01?m:dx*k);z=q[1]+(d<.01?0:dz*k)}}else{const s=q[5],c=q[6];let u=dx*c-dz*s,v=dx*s+dz*c;const a=q[3]+r,b=q[4]+r;if(Math.abs(u)<a&&Math.abs(v)<b){if(a-Math.abs(u)<b-Math.abs(v))u=u<0?-a:a;else v=v<0?-b:b;x=q[0]+u*c+v*s;z=q[1]-u*s+v*c}}}return[x,z]};
 const PT=MW.PT;
 function plant(c){const r=rng(((c.a+300)*7919+(c.b+300)*104729)>>>0),fresh=!T.done.has(TK(c.a,c.b)),x0=c.a*CS,z0=c.b*CS;T.done.add(TK(c.a,c.b));
- const put=(t,x,z,s,yaw,tint,sink=.05,y)=>{const d=PT[t],k=t+((r()*d.v)|0),q=tint||[1,1,1];y=(y===undefined?Hg(x,z):y)-sink*s;(c.P[k]||(c.P[k]=[])).push(x,y,z,s,yaw,q[0],q[1],q[2]);if(d.rad&&fresh)solid(x,z,d.rad*s);if(fresh){const W=d.walls||(d.box?[[0,0,d.box[0],d.box[1]]]:[]);for(const [u,v,a,b] of W)wall(x+(u*Math.cos(yaw)+v*Math.sin(yaw))*s,z+(v*Math.cos(yaw)-u*Math.sin(yaw))*s,a*s,b*s,yaw)}if(d.lit)T.lit.push([x,y+(d.ly||s*1.2),z,d.lit,.9,0])};
+ const put=(t,x,z,s,yaw,tint,sink=.05,y)=>{const d=PT[t],k=t+((r()*d.v)|0),q=tint||[1,1,1];y=(y===undefined?Hg(x,z):y)-sink*s;(c.P[k]||(c.P[k]=[])).push(x,y,z,s,yaw,q[0],q[1],q[2]);if(d.rad&&fresh)solid(x,z,d.rad*s);if(fresh){const W=d.walls||(d.box?[[0,0,d.box[0],d.box[1]]]:[]);for(const [u,v,a,b] of W)wall(x+(u*Math.cos(yaw)+v*Math.sin(yaw))*s,z+(v*Math.cos(yaw)-u*Math.sin(yaw))*s,a*s,b*s,yaw,[k,y,s])}if(d.lit)T.lit.push([x,y+(d.ly||s*1.2),z,d.lit,.9,0])};
  /* 事先擺好的東西：房子、橋、燈 */for(const o of SITE.get(TK(c.a,c.b))||[])if(o.cs===undefined||o.cs===T.cs)put(o.t,o.x,o.z,o.s||1,o.f||0,o.c,o.sink||0,o.y);
  const isl=MI.box(c.x,c.z,CS/2);if(isl){c.G=new Float32Array(MI.plant(isl,c,put,r,Hg,CS,C));for(const k in c.P)c.P[k]=new Float32Array(c.P[k]);return}const PLT=K.plant;
  const e=.8,ny=(x,z)=>1/hyp(1,(Hg(x+e,z)-Hg(x-e,z))/(2*e),(Hg(x,z+e)-Hg(x,z-e))/(2*e)),pin=(x,z,m)=>{for(const k in POI){const p=POI[k];if(hyp(x-p[0],z-p[1])<p[2]+m)return 1}return 0};
@@ -155,7 +156,7 @@ const FB=CS*4;function farB(a,b){const D=new Float32Array(81*14),x0=a*FB,z0=b*FB
  return{a,b,x:x0+FB/2,z:z0+FB/2,y:(lo+hi)/2,r:hyp(FB*.71,(hi-lo)/2),hi,D}}
 /* 會搬家的城：換到第 i 塊營地，附近的東西重新擺（26w2 會重畫那幾塊地） */
 const move=(k,i,p)=>{if(T.cs===i)return 0;T.cs=i;const t=TOWN[TI[k]];for(const [x,z] of[[t.x,t.z],p]){const a=Math.floor(x/CS),b=Math.floor(z/CS);for(let u=a-4;u<=a+4;u++)for(let v=b-4;v<=b+4;v++)T.done.delete(TK(u,v));const x0=(a-4)*CS,x1=(a+5)*CS,z0=(b-4)*CS,z1=(b+5)*CS;for(let u=Math.floor(x0/4);u<=x1/4;u++)for(let v=Math.floor(z0/4);v<=z1/4;v++)T.col.delete(u*4096+v);T.lit=T.lit.filter(l=>l[0]<x0||l[0]>x1||l[2]<z0||l[2]>z1)}t.x=p[0];t.z=p[1];POI[k][0]=p[0];POI[k][1]=p[1];return 1};
-return{S,HS,OZ,RI,move,TOWN,TI,POI,H,Hg,step,push,path,steps,chunk,farB,FB,tile,bio:()=>W5,site,SITE,near,region:()=>RI,rd:rdAt,wat,land,bord,out,zone,bam,free,TK,get T(){return T},get SL(){return SL}}};
+return{S,HS,OZ,RI,move,TOWN,TI,POI,H,Hg,step,push,cols,path,steps,chunk,farB,FB,tile,bio:()=>W5,site,SITE,near,region:()=>RI,rd:rdAt,wat,land,bord,out,zone,bam,free,TK,get T(){return T},get SL(){return SL}}};
 const ML_Q=MLK();/* 26w1f 再加上蒼原汗國，合成對外用的 ML */
 /* 青禾國是第 5 區；三座燈塔編號 5～7，王是 5 */
 MW.RG.push({n:'青禾國',c:[-60,2400],lv:26,rec:8600,g:'#79b355',rk:'#8d938c',col:'#7fd8c0'});MW.TOW.push(ML_Q.POI.tw5,ML_Q.POI.tw6,ML_Q.POI.tw7);MW.BOS.push(ML_Q.POI.b5,[MI.L[0].x,MI.L[0].z,20],[MI.L[2].x+MI.ARN[0],MI.L[2].z+MI.ARN[1],16]);

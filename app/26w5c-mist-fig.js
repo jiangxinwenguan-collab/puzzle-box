@@ -18,7 +18,7 @@ const LOOK={'':{cv:1,hd:90},sword:{cv:3,hd:90},mage:{cv:5,hd:91,z:1.12}},/* z：
 /* 走動時上半身施法：腿用跑步的，手和身體用施法的 */
 const legs=(P,Q)=>{const K=P.K.slice();for(let i=12;i<28;i++)K[i]=Q.K[i];return Object.assign({},P,{K})};
 /* 腿長照造型的數字算，造型改了步幅自己跟著變 */const leg=()=>.8625*AV3_.chibi.VAR[look().cv].ll*CK*SC;
-/* 鏡頭拉遠後人變小，圖也跟著算小一點：邊緣比較乾淨，手機也比較輕 */const sz=G=>[.9,.7,.55][G.S.zm===undefined?1:G.S.zm]*Math.min(1.35,Math.max(1,MLX.scale()/2));
+/* 鏡頭拉遠後人變小，圖也跟著算小一點：邊緣比較乾淨，手機也比較輕 */const sz=G=>Math.min(.95,Math.max(.42,15/(G.cd||21.7)))*Math.min(1.35,Math.max(1,MLX.scale()/2));
 function make(){let LEG=.8;let fw=null,vf=null,vt=0,ph=0,wv=0,tw0=0,dy0=0,f0=0,cvs=document.createElement('canvas'),tex=null,acc=1,out=null,g=.7,idle=0,ft=0;const SP={s:{p:[0,0,0],v:[0,0,0],K:42,C:8.5,w:1},h:{p:[0,0,0],v:[0,0,0],K:95,C:12,w:.6}};
  const spring=(dt,v,turn,P)=>{wv+=dt*(5+v*3);const tw=((P.K?P.K[8]:0)+(P.yaw||0)*Math.PI/180),rt=cl(wrap(tw-tw0)/Math.max(dt,.008),-9,9),y=P.K?P.K[1]*.38:0,vy=cl((y-dy0)/Math.max(dt,.008),-3,3);tw0=tw;dy0=y;const O={};for(const k in SP){const q=SP[k],b=cl(v/2.4),T=[(-turn*.22-rt*.07)*q.w+.03*Math.sin(wv*.3),(.40*b-vy*.20)*q.w,(-.80*b-.06-.05*Math.sin(wv*.35))*q.w];for(let i=0;i<3;i++){q.v[i]+=((T[i]-q.p[i])*q.K-q.v[i]*q.C)*dt;q.p[i]=cl(q.p[i]+q.v[i]*dt,-.9,i===2?.05:.9)}const A={s:.010+.022*b,h:.004+.008*b}[k];O[k]=[[...q.p,A],k==='s'?[.55,.42,wv,1.3]:[.72,.42,wv,1.3]]}return O};
  /* 現在該做哪個動作：[名字, 姿勢] */

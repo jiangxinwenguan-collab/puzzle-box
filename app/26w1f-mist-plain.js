@@ -61,7 +61,7 @@ K.towns=({T,site,wat,rdAt,land,raw,r,POI,TOWN,SL})=>{T.cs=0;for(const b of T.br)
  /* 幾戶散在草原上的人家 */for(let i=0,n=0;i<220&&n<16;i++){const x=-1100+r()*1700,z=-560+r()*1300,Z=z+OZ;if(land(x,Z)<50||ML_C.bord(x,Z)<70||wat(x,Z)<20||rdAt(x,Z)<16||mt(x,z)>.05||Object.values(POI).some(p=>hyp(p[0]-x,p[1]-Z)<p[2]+60)||SL.some(s=>s.fam&&hyp(s.x-x,s.z-Z)<170)||Math.abs(raw(x+5,Z)-raw(x-5,Z))>1.2||Math.abs(raw(x,Z+5)-raw(x,Z-5))>1.2)continue;n++;site('ger',x,Z,0,{fam:1,s:1});site('gerS',x+8.5,Z+1.5,.2,{});site(r()<.5?'hitch':'cart',x+3,Z+8,.4,{});site('hay',x-6,Z+3,0,{})}};
 const ML_C=MLK(K),Q=ML_Q,of=z=>z>12000?ML_S:z>SPL?ML_C:Q,cur=()=>[Q,Q,ML_C,ML_S][+MW.on||0],o={C:ML_C,Q,J:ML_S,ALL:[null,Q,ML_C,ML_S],HOLE:HOLES[0],CAMP:CAMP.map(c=>[c[0],c[1]+OZ]),PIT:[PIT[0],PIT[1]+OZ,PIT[2]],ICE:[ICE[0],ICE[1]+OZ,ICE[2],ICE[3]],ice:(x,z)=>ice(x,z-OZ),mt:(x,z)=>mt(x,z-OZ),obs:(x,z)=>obs(x,z-OZ),SPL,FB:Q.FB,S:Q.S,HS:Q.HS,TK:Q.TK};
 /* 用座標問的，照 z 決定是哪一國；沒有座標的，看主角現在在哪一國 */
-for(const k of['H','Hg','wat','land','bord','out','rd','zone','bam','free','push','step','path'])o[k]=(x,z,...a)=>of(z)[k](x,z,...a);
+for(const k of['H','Hg','wat','land','bord','out','rd','zone','bam','free','push','cols','step','path'])o[k]=(x,z,...a)=>of(z)[k](x,z,...a);
 o.tile=(a,b)=>of(b*MW.CS+1)['tile'](a,b);o.chunk=(a,b)=>of(b*MW.CS+1).chunk(a,b);o.farB=(a,b)=>of(b*Q.FB+1).farB(a,b);o.bio=z=>of(z||0).bio();o.steps=k=>o.ALL[k||1].steps();o.region=z=>of(z).RI;
 for(const k of['TOWN','TI','POI','OZ','RI','T','SL'])Object.defineProperty(o,k,{get:()=>cur()[k]});return o})();
 /* 蒼原汗國是第 6 區；燈塔編號 8～10，王是 8 */
