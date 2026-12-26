@@ -1,9 +1,9 @@
 /* ===== 晨霧旅團（五之六）：居民分工 MN =====
    一個人只管一件事。jb 是工作，介面照 jb 只打開那一頁（26w7 的 SV）。
-   人物編號 cv 對到 29zy9j；住在哪個聚落看 t（沒寫或 0＝營地，1～4 曦嶼，5～10 青禾國，14～19 蒼原汗國，20～25 金砂諸城，26～31 橡冠王國，41～46 霜峽領，49～54 炎翠聯邦）。
+   人物編號 cv 對到 29zy9j；住在哪個聚落看 t（沒寫或 0＝營地，1～4 曦嶼，5～10 青禾國，14～19 蒼原汗國，20～25 金砂諸城，26～31 橡冠王國，41～46 霜峽領，49～54 炎翠聯邦，56～58 霧心）。
    原本的 13 個人在 G.npc 前面，主線用編號找他們，所以新的人一定要接在後面。 */
 const MN=(()=>{
-const ROLE={tale:{n:'故事',c:'#ffd0e0'},old:{n:'說話',c:'#ffe8c0'},quest:{n:'委託',c:'#a8e0a0'},up:{n:'強化',c:'#ffb070'},make:{n:'打造',c:'#ff9a80'},cook:{n:'料理',c:'#ffe08a'},shop:{n:'買賣',c:'#8ad8ff'},rare:{n:'珍品',c:'#d8b0ff'},job:{n:'轉職',c:'#ffd0a0'},boat:{n:'渡船',c:'#a8f0f0'},inlay:{n:'鑲嵌',c:'#cfeefa'},wish:{n:'守燈',c:'#ffd890'},horse:{n:'馬販',c:'#e8b880'},race:{n:'賽馬',c:'#ffd070'},arch:{n:'射箭',c:'#ff9a80'},mine:{n:'下坑',c:'#b8a8e0'},fish:{n:'冰釣',c:'#a8e0ff'},glide:{n:'滑翔',c:'#a8d0ff'},weave:{n:'織毯',c:'#ffb8c8'},star:{n:'觀星',c:'#c8c0ff'},bid:{n:'喊價',c:'#ffc060'},escort:{n:'商隊',c:'#ffd890'},glass:{n:'吹玻璃',c:'#8ae8f0'},salt:{n:'鹽湖',c:'#e0f4ff'},ruin:{n:'古城',c:'#e8c890'},camel:{n:'駱駝',c:'#e8b880'},joust:{n:'比武',c:'#ff9a80'},shipx:{n:'造船',c:'#8ad8ff'},clockx:{n:'鐘樓',c:'#ffd070'},cookx:{n:'料理賽',c:'#ffe08a'},winex:{n:'釀酒',c:'#e0a0d0'},huntx:{n:'獵月',c:'#c8c0ff'},songx:{n:'戰歌',c:'#ffb0a0'},smithx:{n:'打鐵',c:'#ff9a50'},icebx:{n:'破冰',c:'#8ad8ff'},slidex:{n:'滑冰',c:'#bfe8ff'},aurax:{n:'極光',c:'#8af0c8'},gardx:{n:'織光',c:'#b8c8ff'},sledx:{n:'雪橇',c:'#e8d0a8'},stepx:{n:'石階',c:'#ffc070'},gemx:{n:'切玉',c:'#7af0c0'},dyex:{n:'泥染',c:'#ff9a80'},festx:{n:'鼓祭',c:'#ffb050'},swingx:{n:'盪藤',c:'#a8f080'},medix:{n:'配藥',c:'#d0b0ff'}};
+const ROLE={tale:{n:'故事',c:'#ffd0e0'},old:{n:'說話',c:'#ffe8c0'},quest:{n:'委託',c:'#a8e0a0'},up:{n:'強化',c:'#ffb070'},make:{n:'打造',c:'#ff9a80'},cook:{n:'料理',c:'#ffe08a'},shop:{n:'買賣',c:'#8ad8ff'},rare:{n:'珍品',c:'#d8b0ff'},job:{n:'轉職',c:'#ffd0a0'},boat:{n:'渡船',c:'#a8f0f0'},inlay:{n:'鑲嵌',c:'#cfeefa'},wish:{n:'守燈',c:'#ffd890'},horse:{n:'馬販',c:'#e8b880'},race:{n:'賽馬',c:'#ffd070'},arch:{n:'射箭',c:'#ff9a80'},mine:{n:'下坑',c:'#b8a8e0'},fish:{n:'冰釣',c:'#a8e0ff'},glide:{n:'滑翔',c:'#a8d0ff'},weave:{n:'織毯',c:'#ffb8c8'},star:{n:'觀星',c:'#c8c0ff'},bid:{n:'喊價',c:'#ffc060'},escort:{n:'商隊',c:'#ffd890'},glass:{n:'吹玻璃',c:'#8ae8f0'},salt:{n:'鹽湖',c:'#e0f4ff'},ruin:{n:'古城',c:'#e8c890'},camel:{n:'駱駝',c:'#e8b880'},joust:{n:'比武',c:'#ff9a80'},shipx:{n:'造船',c:'#8ad8ff'},clockx:{n:'鐘樓',c:'#ffd070'},cookx:{n:'料理賽',c:'#ffe08a'},winex:{n:'釀酒',c:'#e0a0d0'},huntx:{n:'獵月',c:'#c8c0ff'},songx:{n:'戰歌',c:'#ffb0a0'},smithx:{n:'打鐵',c:'#ff9a50'},icebx:{n:'破冰',c:'#8ad8ff'},slidex:{n:'滑冰',c:'#bfe8ff'},aurax:{n:'極光',c:'#8af0c8'},gardx:{n:'織光',c:'#b8c8ff'},sledx:{n:'雪橇',c:'#e8d0a8'},stepx:{n:'石階',c:'#ffc070'},gemx:{n:'切玉',c:'#7af0c0'},dyex:{n:'泥染',c:'#ff9a80'},festx:{n:'鼓祭',c:'#ffb050'},swingx:{n:'盪藤',c:'#a8f080'},medix:{n:'配藥',c:'#d0b0ff'},lampx:{n:'點燈',c:'#ffe08a'},guardx:{n:'守夜',c:'#a8c0ff'},echox:{n:'聽回聲',c:'#b8e0f0'},nightx:{n:'值夜班',c:'#d8c0ff'}};
 /* 原本的人：編號→工作 */
 const OLD=['quest','up','shop','shop','shop','make','shop','boat','shop','shop','shop','shop','shop'];
 const SAY={0:['顏色一回來，連湯都變好喝了。','跟著金色的光點走，就找得到下一座塔。','靈獸打累了才抓得到，圓圈縮到剛好的時候按！','聽說晚上比較容易遇到星角鹿。'],1:['爐子熱著，要敲哪一件？'],2:['今天想帶什麼走？越遠的地方賣得越貴喔。'],5:['石頭會說話。好石頭，才配得上好手藝。'],7:['水路比走路快，要去哪一鎮？']};
@@ -192,13 +192,29 @@ const NEW=[
  /* 巨獸島 */
  ['boat','划烏龜的 坐好',55,61,-5,1,'要回鼓聲灣鎮？坐好。牠不喜歡有人站著，因為看不到電視。……牠沒有電視，牠只是不喜歡。'],
  ['inlay','鑲嵌師 骨頭姨',55,120,7,-5,'古獸骨鑲在武器上，打大隻的特別痛。骨頭是牠們自己掉的，乳牙。',['兩邊在吵架的時候，打其中一邊，另一邊就當你是朋友。','不想選邊的話，丟一顆大果子進去。牠們八成只是餓了。','山趴下來喘的時候可以爬。抖一下的時候抓緊，抓錯時間手會酸。']],
- ['tale','探險隊長 不怕',55,117,-8,-6,'我不怕。我只是站在這裡觀察。已經觀察三十年了。']];
+ ['tale','探險隊長 不怕',55,117,-8,-6,'我不怕。我只是站在這裡觀察。已經觀察三十年了。'],
+ /* 霧心：王睡著以後大家說的話寫在 26w4za 的 AWAKE */
+ ['shop','古物行 拾光',56,91,-9,5,'歡迎光臨。這些都是昨天的東西。昨天是三百年前。……麵包還是軟的，我也不敢問它為什麼。'],
+ ['lampx','點燈學徒 小芯',56,75,8,6,'噓，他們在睡覺。窗戶裡面，七百多戶，全部。',['一筆連起來，線不能走兩次。卡住的話，換一盞當開頭看看。','東邊第三家的爺爺會說夢話。昨天說的是「再五分鐘」。我聽他說了兩個月了。']],
+ ['tale','掃街的 老帚',56,118,-5,-9,'今天灰塵怎麼這麼多。奇怪，我昨天才掃過。'],
+ ['up','配鑰匙的 鏽先生',56,107,9,-6,'我配過這座城每一把鑰匙。現在大家都沒有鎖門，因為睡著的時候沒有想到會睡這麼久。'],
+ ['nightx','看著母燈的 接手',56,111,-10,-5,'母燈台今天晚上誰顧？表上寫的是你。不要睡著喔，睡著的話它會學你打呼。'],
+ ['shop','合作社 有就好',57,86,-9,5,'六個國家的東西都有。為什麼？因為大家都說「您先賣」，最後全部都放在我這裡。'],
+ ['guardx','守夜隊長 半醒',57,113,8,6,'醒著醒著。我只是把眼睛閉起來聽。',['影子怕亮，火盆在，牠們就不敢進來。','六國的人都很想幫忙，就是需要有人先開口。你說「你們先」，他們就真的會先了。']],
+ ['make','打鐵的 六國錘',57,88,-6,-8,'這把鎚子是六個國家一起設計的。所以有六個柄。……我只用其中一個，不要跟他們說。'],
+ ['cook','煮湯的 湯婆',57,120,5,-9,'六國口味的湯。煮一次要吵六次，喝起來很熱鬧。'],
+ ['job','轉職教官 都教',57,98,10,-2,'我是六國聯合教官。每一國的招式我都會一點點，每一國都說那一點點是錯的。'],
+ ['shop','賣罐子的 聽嘸',58,87,-9,5,'蛤？你說什麼？……等一下，我聽後面那一句就好。（那一句就好。）喔，買罐子。'],
+ ['echox','回聲村的 阿回',58,112,8,6,'你好。（你好。）……後面那句不是我說的。'],
+ ['tale','記錄員 停停',58,116,-5,-9,'……。（她在本子上寫：三秒。）這是你走過來之前的安靜。還不錯。'],
+ ['rare','收藏家 隔壁',58,109,9,-7,'我收藏的東西都不是我的，是隔壁的。隔壁也說他收的是隔壁的。我們村子每一家都是隔壁。']
+];
 /* 名字牌的高度：看身材和帽子 */
 const HH={10:2.40,11:2.45,12:2.32,13:2.60,14:2.45,15:2.68,16:2.45,32:2.75,33:2.68,34:2.45,38:2.75,41:2.62,43:2.60,42:2.68};
 const cv=(G,q)=>q.cv||(q.t?12+q.t:10+G.npc.indexOf(q));
 function setup(G){const c=MW.POI.camp,near=(x,z,t)=>{/* 燈塔旁邊找一塊平地，離其他人遠一點 */for(let q=0;q<90;q++){const a=q*2.4,d=5.5+q*.09,X=x+Math.cos(a)*d,Z=z+Math.sin(a)*d,p=MW.push(X,Z,1.3);if(MW.H(X,Z)>.8&&Math.hypot(p[0]-X,p[1]-Z)<.1&&Math.abs(MW.H(X,Z)-MW.H(x,z))<1.2&&G.npc.every(n=>n.t!==t||Math.hypot(n.x-X,n.z-Z)>3.4)&&(!G.stall[t]||Math.hypot(G.stall[t].x-X,G.stall[t].z-Z)>3.2))return[X,Z]}return[x+5,z-4]};
  G.npc.forEach((n,i)=>{n.jb=OLD[i];n.say=SAY[i]||[ME.TOWN[n.t].say];if(n.t&&n.t<5)n.f0=G.stall[n.t].f;/* 赤鈴把生意交給岩生，專心打造 */if(i===5)n.n='工坊主 赤鈴'});
- for(const [jb,n,t,id,x,z,say,more] of NEW){const p=t>48&&t<55?[ML.Y.TOWN[t-49].x,ML.Y.TOWN[t-49].z]:t>46?[ML.TOWN[0].x,ML.TOWN[0].z]:t>40?[ML.F.TOWN[t-41].x,ML.F.TOWN[t-41].z]:t>31?[ML.TOWN[0].x,ML.TOWN[0].z]:t>25?[ML.X.TOWN[t-26].x,ML.X.TOWN[t-26].z]:t>19?[ML.J.TOWN[t-20].x,ML.J.TOWN[t-20].z]:t>13?[ML.C.TOWN[t-14].x,ML.C.TOWN[t-14].z]:t>4?[ML.TOWN[0].x,ML.TOWN[0].z]:t?near(MW.TOW[t][0],MW.TOW[t][1],t):[c[0]+x,c[1]+z],q={n,t,jb,cv:id,x:p[0],z:p[1],say:[say].concat(more||[]),c:t?(MW.RG[ME.tr(t)]||{}).col:'#ffe0c0'};if(t>4)q.of=[x,z];if(t&&t<5)q.f0=q.f=Math.atan2(MW.TOW[t][0]-p[0],MW.TOW[t][1]-p[1]);else if(!t)q.f0=q.f=Math.atan2(c[0]-p[0],c[1]+1-p[1]);G.npc.push(q)}
+ for(const [jb,n,t,id,x,z,say,more] of NEW){const p=t>55?[ML.W.TOWN[t-56].x,ML.W.TOWN[t-56].z]:t>48&&t<55?[ML.Y.TOWN[t-49].x,ML.Y.TOWN[t-49].z]:t>46?[ML.TOWN[0].x,ML.TOWN[0].z]:t>40?[ML.F.TOWN[t-41].x,ML.F.TOWN[t-41].z]:t>31?[ML.TOWN[0].x,ML.TOWN[0].z]:t>25?[ML.X.TOWN[t-26].x,ML.X.TOWN[t-26].z]:t>19?[ML.J.TOWN[t-20].x,ML.J.TOWN[t-20].z]:t>13?[ML.C.TOWN[t-14].x,ML.C.TOWN[t-14].z]:t>4?[ML.TOWN[0].x,ML.TOWN[0].z]:t?near(MW.TOW[t][0],MW.TOW[t][1],t):[c[0]+x,c[1]+z],q={n,t,jb,cv:id,x:p[0],z:p[1],say:[say].concat(more||[]),c:t?(MW.RG[ME.tr(t)]||{}).col:'#ffe0c0'};if(t>4)q.of=[x,z];if(t&&t<5)q.f0=q.f=Math.atan2(MW.TOW[t][0]-p[0],MW.TOW[t][1]-p[1]);else if(!t)q.f0=q.f=Math.atan2(c[0]-p[0],c[1]+1-p[1]);G.npc.push(q)}
  /* 任務用名字找人的，換成編號 */for(const q of MD.Q)if(q.wn)q.w=G.npc.findIndex(n=>n.n.endsWith(q.wn))}
 const find=(G,t,jb)=>G.npc.find(n=>(n.t||0)===t&&n.jb===jb);
 /* 走到（傳到）這個人面前要站的位置 */
