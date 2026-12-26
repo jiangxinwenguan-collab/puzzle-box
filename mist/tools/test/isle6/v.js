@@ -1,0 +1,12 @@
+// 兩座島的樣子：node v.js
+const {run}=require('../tools/mg.js');
+run({width:390,height:760},1,async(p,shot,errs)=>{await require('../isle/lib.js')(p);
+ await p.evaluate(()=>{SET(66,'end',undefined,'sword');const S=G.S;S.tp=0;S.auto=0;S.tale={aur:[3,0],thu:[3,0]};for(let k=0;k<19;k++)S.boss[k]=1;for(const k of[5,6,7,8,9])S.found[k]=1;S.frost.aura=1;S.glow={own:1,on:1,c:[3,4,5]};G.re();window.U=G.QH.I.Z6;window.E=S.isl;window.at=(u,v,y,k=0)=>{const M=J('MI'),L=M.here>=0?M.L[M.here]:{x:0,z:0};G.P.x=L.x+u;G.P.z=L.z+v;G.P.y=J('MW').H(G.P.x,G.P.z);G.P.hop=null;G.P.st='';G.cam.yaw=y;Object.assign(G.cam,{x:G.P.x,z:G.P.z,y:G.P.y});G.eye=null;for(let i=0;i<20;i++){if(!k)G.mons.length=0;G.cam.yaw=y;st(1/30)}G.area=null;G.big=null;G.tq=[]};window.zoo=(L,s=1)=>{G.mons.length=0;L.forEach((q,i)=>{const m=G.mon(q,G.P.x+(i-(L.length-1)/2)*2.2,G.P.z-3.5,66);m.st='wait';m.stun=99;m.f=.3;m.s=(m.s||1)*s})}});
+ const s=async(n,f)=>{await p.evaluate(f);await p.waitForTimeout(300);await shot('v6_'+n+'.jpg')};
+ await p.evaluate(()=>SAIL(13));
+ await s(0,()=>{at(20,70,0);zoo(['gotz','clud','hexs'],1.5);st(1/30)});await s(1,()=>{at(20,70,0);G.S.pets=[{k:'zlam',r:0,lv:66,xp:0,st:3},{k:'zlam',r:1,lv:66,xp:0,st:3}];G.S.team=[0,1];G.mkPets&&G.mkPets();G.re();at(20,70,0);G.boss=null;const b=G.mon('gotz',G.P.x-1,G.P.z-9,68,{m:'gotK'});b.st='wait';b.stun=99;b.f=.5;b.s=2.2;st(1/30)});await s(2,()=>{at(U.T.PIL[0][0],U.T.PIL[0][1],0);U.afro=9;st(.1)});await s(3,()=>{at(U.T.ORG[0],U.T.ORG[1]+5,0)});await s(4,()=>{U.calm=60;at(0,70,0);st(1)});
+ await p.evaluate(()=>SAIL(14));
+ await s(5,()=>{const b=U.A.BED[3];at(b[0]+.8,b[1]+2,0);st(1.4)});await s(6,()=>at(U.A.LOOM[0]+1,U.A.LOOM[1]+5,0));await s(7,()=>{E.own=1;at(U.A.OWN[0],U.A.OWN[1]+4,0)});await s(8,()=>{at(5,20,0);for(let i=0;i<12;i++){G.P.x-=.14;G.P.f=-1.57;st(1/30)}});
+ await p.evaluate(()=>{const q=G.QH.I.st[14];G.tele_(q.p[0],q.p[1]+3);LD();G.Z.day=G.S.day=.8});await s(9,()=>{const q=G.QH.I.st[14].p;at(q[0],q[1]+4,0)});
+ await p.evaluate(()=>{J('MUI').open(G,'bag')});await p.waitForTimeout(700);await p.evaluate(()=>{const c=document.querySelector('canvas[data-fig]'),r=c.getBoundingClientRect(),e=(t,x)=>c.dispatchEvent(new PointerEvent(t,{clientX:x,pointerId:1,bubbles:true}));try{e('pointerdown',100);e('pointermove',310);e('pointerup',310)}catch(x){console.log(x)}});await p.waitForTimeout(900);await shot('v6_10.jpg');
+},{nobuild:true}).then(()=>process.exit(),e=>{console.log(e);process.exit(1)});

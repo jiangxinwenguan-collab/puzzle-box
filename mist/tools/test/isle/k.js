@@ -1,0 +1,4 @@
+// 打王連拍：node k.js 王編號 職業 圖名
+const {run}=require('../tools/mg.js'),[,,bi,jb,nm]=process.argv;
+run({width:390,height:760},+process.env.SC||1,async(p,shot,errs)=>{await require('./lib.js')(p);await p.evaluate(([bi,jb])=>{SET(bi==6?29:34,'boss',+bi,jb);SAIL(bi==6?0:2);const S=G.S;S.up=[34,34,34,34];G.re();G.P.hp=G.ST().hp;if(bi==6){S.isl.g[2]=1}G.pp=0;S.auto=1;const b=J('MW').BOS[+bi];if(bi==7){S.isl.er=S.play}else S.isl.g=[1,1,1,1];G.tele_(b[0],b[1]+(bi==7?17:18));for(let k=0;k<200;k++)st(1/20)},[bi,jb]);
+ for(let k=0;k<8;k++){console.log(await p.evaluate(()=>{for(let i=0;i<60+Math.random()*30;i++){st(1/20)}const b=G.boss;return INF()+(b?b.st+' heat'+(b.heat||0).toFixed(1):'')}));await shot(nm+k+'.jpg')}console.log('ERR',errs)},{nobuild:true}).then(()=>process.exit(),e=>{console.log(e);process.exit(1)});

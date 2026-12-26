@@ -1,0 +1,3 @@
+const {go,sheet}=require('./lib.js');go(async(p,shot)=>{const n=[];await p.evaluate(()=>{const S=G.S;S.pets=[{k:'buffalo',r:0,lv:30,xp:0,st:2},{k:'koi',r:0,lv:30,xp:0,st:2}];S.team=[0,1];G.mkPets();S.flute=1;const q=tw('dao');go(q.x+45,q.z-20,1,.25);G.S.auto=1;st(6);G.big=null});await shot('k0.jpg');await p.evaluate(()=>{G.cam.yaw+=1.5;shot()});await shot('k1.jpg');
+ await p.evaluate(()=>{G.S.auto=0;const d=J('ML.T.dock')[0];go(d.x,d.z,.2,.25);G.S.auto=0;J('MUI.open')(G,'dock')});await shot('k2.jpg');
+ await p.evaluate(()=>{J('MUI.close')(G);G.ink=4});await shot('k3.jpg');sheet(['k0.jpg','k1.jpg','k2.jpg','k3.jpg'],4,'K.jpg')},{lit:1})

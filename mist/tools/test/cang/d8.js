@@ -1,0 +1,4 @@
+require('../tools/mg.js').run({width:390,height:760},1,async(p,shot,errs)=>{await require('../isle/lib.js')(p);
+await p.evaluate(()=>{SET(44,'end',undefined,'sword');G.S.can.side=1;const t=J('MW').TOW[10];const g=J('ML').C.POI.gA;G.tele_(g[0],g[1]-6);LD();window.shot();G.tele_(J('MW').TOW[10][0]+3,J('MW').TOW[10][1]+9);st(1);window.shot();st(3)});
+console.log(await p.evaluate(()=>{const t=J('MW').TOW[10],H=J('ML').H,o=[t[0],t[1],'P',G.P.x,G.P.y,G.P.z,'cam',JSON.stringify(G.cam)];for(let dz=-20;dz<=40;dz+=5)o.push('\n'+dz+': '+[-15,-10,-5,0,5,10,15].map(dx=>H(t[0]+dx,t[1]+dz).toFixed(1)).join(' '));return o.join(' ')}));await shot('g0.jpg');
+await p.evaluate(()=>{G.cam.yaw+=2;st(.5)});await shot('g1.jpg');await p.evaluate(()=>{G.cam.yaw+=2;st(.5)});await shot('g2.jpg');console.log(errs)},{nobuild:true}).then(()=>process.exit(),e=>{console.log(e);process.exit(1)});
