@@ -65,7 +65,7 @@ function wear(K){const {cloth,flow,cloak,gear,grid,ell,loft,cap,tube,B,J,sd,TW,T
  K.legs({thigh:'#33384a',tr:.070,boot:'#6e432a',cuffc:'#8a5836',shoe:'#5a3422',strap:'#2e1a14'});
  for(const s of['L','R']){const ul=J['ul'+s],ll=J['ll'+s],d=V.nz(V.sub(ll,ul)),Lg=V.len(V.sub(ll,ul));const c=(x,y,z)=>{const t=V.dot(V.sub([x,y,z],ul),d)/Lg;return D(1.5+.75*Math.sin(t*13+x*60)-.8*ss(.9,1.15,t))};cloth.add(tube(V.add(ul,d,-.01),V.add(ll,d,.0),[[0,.066],[.55,.072],[.85,.074],[1,.060]],18),c,B['ul'+s]);
   const ft=J['ft'+s],e=V.nz(V.sub(ft,ll));cloth.add(ell(V.add(ll,e,.010),[.066,.040,.066],14),c,B['ll'+s])}}
-VAR[24]=Object.assign({},VAR[3],{tw:.60,hd:.91,eye:{s:'iris',w:49,h:64,az:27,el:-16,c:'#9a4a1c',bw:1.25,bi:-3,r:-.05},hc:'#d9a548',sk:'#f6cfae',hs:24,tail:1,hair,wear});
+VAR[24]=Object.assign({},VAR[3],{tw:.60,hd:.91,nl:-.047,jaw:[[0,-.94,-.342,.119,22],[.814,-.58,0,.128,13]],eye:{s:'iris',w:49,h:64,az:27,el:-16,c:'#9a4a1c',bw:1.25,bi:-3,r:-.05},hc:'#d9a548',sk:'#f6cfae',hs:24,tail:1,hair,wear});
 /* 紅劍鞘斜插在腰後，跑的時候橫著往後伸 */
 A.moves.sheath.HOL[24]={sc:'#a8322c',b:'hip',p:[-.145,.060,.060],d:[-.16,-.42,-.89],n:[1,0,-.16],r:{u:[.05,-.80,.60],f:[-.92,-.22,.30]}};
 })();

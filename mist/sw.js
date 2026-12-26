@@ -1,7 +1,7 @@
 /* 晨霧旅團的離線快取。只管 /mist/ 底下，不碰益智合輯的快取（合輯的 sw.js 也不碰 mist- 開頭的）。
    發布新版：版本號 mist-vN 加一（和 src/app/zz-boot.js 的 MIST_VER 一起），再跑 node mist/tools/build.js。 */
 const C='mist-v1',AC='mist-assets';
-/*FILES*/const FILES={"index.html":"e527b2cc6e4f",
+/*FILES*/const FILES={"index.html":"aad7d23c0c1e",
  "manifest.webmanifest":"f8bf2edc17f9",
  "title.webp":"5a2b99c6de1a",
  "icon-180.png":"fd53643042d4",
@@ -149,7 +149,7 @@ const C='mist-v1',AC='mist-assets';
  "src/actor/29zy5e-avatar3-jobs2.js":"ef3b3ada6bea",
  "src/actor/29zy5e2-avatar3-jobs4.js":"90b2e913bd7b",
  "src/actor/29zy5f-avatar3-natural.js":"ba89c8fbfdb9",
- "src/actor/29zy5g-avatar3-real.js":"9e7e747aceec",
+ "src/actor/29zy5g-avatar3-real.js":"0a713aad2c37",
  "src/actor/29zy6-avatar3-acc.js":"5fffdc164d10",
  "src/actor/29zy6b-avatar3-wpn4.js":"d0d22a86c4f1",
  "src/actor/29zy7-avatar3-cloth.js":"66f65ff86d0d",
@@ -159,17 +159,17 @@ const C='mist-v1',AC='mist-assets';
  "src/actor/29zy9b-avatar3-costumes.js":"b8ff4e42d1f6",
  "src/actor/29zy9c-avatar3-tailor.js":"403134552ff2",
  "src/actor/29zy9d-avatar3-traveler.js":"6a5930e44a72",
- "src/actor/29zy9e-avatar3-chibi.js":"a269274a83a2",
+ "src/actor/29zy9e-avatar3-chibi.js":"7973dd6dea25",
  "src/actor/29zy9f-avatar3-folk.js":"32461535bf33",
  "src/actor/29zy9g-avatar3-job2.js":"f40f10920d21",
  "src/actor/29zy9h-avatar3-shield.js":"29c156ba0f68",
  "src/actor/29zy9h2-avatar3-offhand4.js":"b78672e9257a",
- "src/actor/29zy9i-avatar3-sheath.js":"51c726c4b671",
+ "src/actor/29zy9i-avatar3-sheath.js":"78d4e32d367e",
  "src/actor/29zy9j-avatar3-folk2.js":"296de098d517",
  "src/actor/29zy9k-avatar3-gear.js":"84cfc894e72d",
  "src/actor/29zy9l-avatar3-rebirth.js":"5759470850f8",
  "src/actor/29zy9l2-avatar3-rebirth4.js":"75545ca19c1c",
- "src/actor/29zy9m-avatar3-wander.js":"e1c3dffd2f80",
+ "src/actor/29zy9m-avatar3-wander.js":"8042d978f818",
  "src/app/zz-boot.js":"744bd5645d5c"};/*FILES_END*/
 /*ASSETS*/const ASSETS={"assets/st-brick.webp":"720170125abf",
  "assets/st-cobble.webp":"2841c0a9dc5a",

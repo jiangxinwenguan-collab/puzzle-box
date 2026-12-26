@@ -84,10 +84,12 @@ function build(a,T,X){const K=pick(a),cv=K.cv,hs=K.hs,of=K.of,cf=Object.assign({
   {const cadd=cloth.add.bind(cloth),MET=new Set([GO,'#b9c2d0','#9aa2ae','#c8d0dc','#c9a050','#dfe6f0']);cloth.add=(s,col,bone)=>{if(SKIP&&SKIP(s,bone))return cloth;if(typeof col==='string'&&MET.has(col))gear.add(s,dye(col),bone);else cadd(s,typeof col==='string'?dye(col):col,bone);return cloth}}
   /* --- 頭：圓的頭蓋加往前下的臉頰和下巴 --- */
   const C=[0,J.head[1]+.152,J.head[2]-.036],R1=cf.R1,C2=cf.C2,R2=cf.R2;
-  const rad=d=>{const t1=1/Math.hypot(d[0]/R1[0],d[1]/R1[1],d[2]/R1[2]);let a=0,b=0,c=-1;for(let q=0;q<3;q++){a+=d[q]*d[q]/R2[q]/R2[q];b+=-2*C2[q]*d[q]/R2[q]/R2[q];c+=C2[q]*C2[q]/R2[q]/R2[q]}const t2=(-b+Math.sqrt(Math.max(0,b*b-4*a*c)))/(2*a);return Math.pow(Math.pow(t1,9)+Math.pow(t2,9),1/9)};
+  const rad=d=>{const t1=1/Math.hypot(d[0]/R1[0],d[1]/R1[1],d[2]/R1[2]);let a=0,b=0,c=-1;for(let q=0;q<3;q++){a+=d[q]*d[q]/R2[q]/R2[q];b+=-2*C2[q]*d[q]/R2[q]/R2[q];c+=C2[q]*C2[q]/R2[q]/R2[q]}const t2=(-b+Math.sqrt(Math.max(0,b*b-4*a*c)))/(2*a);const t=Math.pow(Math.pow(t1,9)+Math.pow(t2,9),1/9);if(!cf.jaw)return t;
+    /* 有下顎的臉（VAR 的 jaw）：兩顆球疊起來下半張臉是鼓的，這裡再用幾個斜面切出下巴。每面 [往外, 往上, 往前, 離頭中心多遠, 稜角多利] */
+    let r=t;for(const[nx,ny,nz_,h,p]of cf.jaw){const e=Math.abs(d[0])*nx+d[1]*ny+d[2]*nz_;if(e>.02)r=Math.pow(Math.pow(r,-p)+Math.pow(h/e,-p),-1/p)}return r};
   const dir=(az,el)=>[Math.sin(az*D)*Math.cos(el*D),Math.sin(el*D),Math.cos(az*D)*Math.cos(el*D)],TILT=(a.tilt==null?0:a.tilt)*D,ct=Math.cos(TILT),st=Math.sin(TILT),sph=(az,el,k=1)=>{const d=dir(az,el),r=rad(d)*k,y=d[1]*r,z=d[2]*r;return[C[0]+d[0]*r,C[1]+y*ct+z*st,C[2]-y*st+z*ct]};
   skin.add(grid(48,36,(u,v)=>sph(u*360,lerp(-89.9,89.9,v)),1),SK,B.head);for(const s of[-1,1])skin.add(ell(sph(s*88,-16,.99),[.016,.030,.024],10),SK,B.head);
-  skin.add(cap([0,.53,-.002],[0,J.head[1]+.03,J.head[2]-.040],.036/TW,.034/TW,12),SK,B.neck);
+  /* 有下顎的臉脖子會露出來：細一點、顏色壓暗，當作下巴底下的影子 */const nr=cf.jaw?.029:.036;skin.add(cap([0,.53,-.002],[0,J.head[1]+.03,J.head[2]-.040],nr/TW,(nr-(cf.jaw?0:.002))/TW,cf.jaw?20:12),cf.jaw?mixh(SK,'#a8604a',.34):SK,B.neck);
   const fg=grid(29,23,(u,v)=>sph(lerp(-AZ,AZ,u),lerp(E1,E0,v),1.005)),uv=[];for(let i=0;i<29;i++)for(let j=0;j<23;j++)uv.push(i/28,j/22);
   const fp=new Float32Array(fg.p),ff=new Uint16Array(fg.f),faceOf=(T,X)=>{const g=A.mesh({p:fp,n:A.normals(fp,ff),uv:new Float32Array(uv),f:ff},{bone:B.head});g.tex=A.texOf(faceTex(T,X,cf));return{g,flat:1,blend:1,noline:1,nocast:1}};
   /* --- 頭髮工具 --- */
@@ -334,7 +336,7 @@ function build(a,T,X){const K=pick(a),cv=K.cv,hs=K.hs,of=K.of,cf=Object.assign({
   M.base=M.parts;M.FC=new Map();{const v=new Map();M.look=(T,X)=>{const k=faceKey(X);let r=v.get(k);if(!r){const f=faceOf(T,X);M.FC.set(k,f);v.set(k,r={y0:M.y0,parts:[...M.base,f]})}return r}}
   CACHE.set(key,M);if(CACHE.size>24){const k=CACHE.keys().next().value,o=CACHE.get(k);CACHE.delete(k);dropM(o)}return M.look(T,X)}
 /* 骨架的比例（給 A.body.skel 用），每個版本一份 */
-const SHC={},shape=cv=>{const c=VAR[cv]||VAR[1];return SHC[cv]||(SHC[cv]=Object.assign({},A.shape({gd:0}),{id:'chibi'+cv,ch:1,cb:2,k:1,hd:c.hd,hw:1/HEADW,nk:1,nl:-.06,ts:c.ts,tw:c.tw,ll:c.ll,al:c.al,hn:1.15,arm:1,fa:1,leg:1,cf:1,ft:1,fx:.62,gs:c.ll,out:0,fwd:0,on:0}))};
+const SHC={},shape=cv=>{const c=VAR[cv]||VAR[1];return SHC[cv]||(SHC[cv]=Object.assign({},A.shape({gd:0}),{id:'chibi'+cv,ch:1,cb:2,k:1,hd:c.hd,hw:1/HEADW,nk:1,nl:c.nl===undefined?-.06:c.nl,ts:c.ts,tw:c.tw,ll:c.ll,al:c.al,hn:1.15,arm:1,fa:1,leg:1,cf:1,ft:1,fx:.62,gs:c.ll,out:0,fwd:0,on:0}))};
 const HAND=new Map();A.reset.push(()=>HAND.clear());
 /* 手上的武器：裝備有自己的造型就用裝備的（29zy9k），沒有就用原本的手持物 */
 function weapon(a){const w=a.gx&&a.gx.w&&A.chibi.arm,k=w?a.hd+'|'+a.gx.wk:a.hd;let h=HAND.get(k);if(!h){h=w&&A.chibi.arm(a.hd,a.gx.w)||A.acc.hand(a.hd).map(q=>A.mesh(q.m,q.o));HAND.set(k,h);if(HAND.size>16)for(const o of HAND.keys())if(typeof o==='string'&&o!==k){HAND.get(o).forEach(q=>A.free(q.g||q));HAND.delete(o);break}}return h}

@@ -64,9 +64,10 @@ const SKL={
 for(const n in SKL){const q=SKL[n];ON(n,(t,hd,o)=>{const P=o(t,hd),K=P.K.slice(),L=q.L(t),R=q.R(t);const up=q.b(K,t)||0;const Q=Object.assign({},P,{K,mc:1,rise:up});Q.ar={L:{u:L.u,f:L.f,c:1},R:{u:R.u,f:R.f,c:.85}};Q.sd=L.d;Q.tw=K[8]/D;return Q})}
 /* 站：兩腳平均踩、骨盆和肩膀放正，只留真人站著時的細小晃動和左右看。以前重心全壓一隻腳，小人看起來像歪一邊 */
 const feet=(K,x,zL,zR,y)=>{for(const[o,k,z]of[[12,1,zL],[20,-1,zR]]){K[o]=k*x;K[o+1]=0;K[o+2]=z;K[o+3]=0;K[o+4]=k*y;K[o+5]=k*Math.sin(y);K[o+6]=0;K[o+7]=Math.cos(y)}return K};
-const HANG={u:[.19,-.97,-.14],f:[.05,-.99,.10]};
+/* 手垂在大腿外側。角度是跟著胸口算的，胸口往後帶 8 度，手臂就要往後補回來，不然會整條往前飄。收劍時也用這組（P.free），不然會被收劍那邊的預設手勢蓋掉 */
+const HANG={u:[.20,-.96,-.20],f:[.06,-.99,-.05]};
 ON('idle',(t,hd)=>{const m=mv.key('mstill',t),K=feet(mv.key('idle',0).slice(),.036,.022,-.022,4*D);for(let i=0;i<12;i++)K[i]=0;K[0]=cl(m[0]*.8,-.035,.035);K[1]=0;K[2]=.015+cl(m[2]*.6,-.02,.02);for(const i of[4,7,10])K[i]=m[i]*.6;for(const i of[5,8])K[i]=m[i]*.6;/* 挺胸、頭收回來：這個身體的脖子本來就往前伸，胸口要往後帶一點，看起來才是直的 */K[3]=2*D;K[6]=-8*D+m[6]*.6;K[9]=-1*D+m[9]*.5;K[11]=cl(m[11]*.55,-.42,.42);
- const P=mv.fromKey(K,hd,{c:.35});P.mc=1;const b=.018*Math.sin(t*Math.PI*6);P.br=1.1*Math.sin(t*Math.PI*6);P.ar={L:{u:nz([HANG.u[0]+b,HANG.u[1],HANG.u[2]]),f:nz(HANG.f),c:hd?1:.3},R:{u:nz([HANG.u[0]+b,HANG.u[1],HANG.u[2]]),f:nz(HANG.f),c:.3}};P.sd=nz([.14,-.62,.77]);P.ex='normal';return P});
+ const P=mv.fromKey(K,hd,{c:.35});P.mc=1;const b=.018*Math.sin(t*Math.PI*6);P.br=1.1*Math.sin(t*Math.PI*6);P.ar={L:{u:nz([HANG.u[0]+b,HANG.u[1],HANG.u[2]]),f:nz(HANG.f),c:hd?1:.3},R:{u:nz([HANG.u[0]+b,HANG.u[1],HANG.u[2]]),f:nz(HANG.f),c:.3}};P.free={L:Object.assign({},P.ar.L,{c:.3}),R:P.ar.R};P.sd=nz([.14,-.62,.77]);P.ex='normal';return P});
 /* 備戰：上身挺直，前後腳小小站開、膝蓋微彎，後腳尖只往外一點。以前彎腰、翹屁股、腳尖外轉四十度，看起來像駝背。
    gm 是原本備戰一輪的平均，只留「和平均差多少」當呼吸和墊步 */
 let gm=null;ON('guard',(t,hd,o)=>{if(!gm){gm=new Array(45).fill(0);for(let i=0;i<16;i++)o(i/16,hd).K.forEach((v,k)=>gm[k]+=v/16)}const P=o(t,hd),K=P.K.slice(),d=K.map((v,i)=>v-gm[i]);
