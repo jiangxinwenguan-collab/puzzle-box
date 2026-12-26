@@ -184,7 +184,7 @@ function camOf(a,T,o){const w=o.w||384,h=o.h||512,Q=person(a,o.pose||'idle',o.ph
   const hh=(v.hh+tall*.07)*(o.z||1)*fit,near=!!v.b,pm=h/2/hh;
   return{Q,S,c,hh,near,pm,w,h}}
 function render(a,T,o){if(!A.boot())return null;A.tqWant=o.tq||((o.h||512)<=200?.25:.5);const{Q,S,c,hh,near,pm,w,h}=camOf(a,T,o);/* 大頭版：臉和頭髮不接陰影，大臉上才不會有碎碎的影子 */if(a.cb)Q.parts=Q.parts.map(q=>q.g.o.bone===HM&&!q.g.at.bi?Object.assign({},q,{recv:0},q.g.o.face?{shade:[.95,.90,.90]}:{}):q);
-  if(o.out)o.out.S=S;return A.draw(Q.parts,S.B,{shape:S.U,ang:-(o.ang||0),c,hh,w,h,ss:o.ss||(h<=200?3:2),lw:o.flash?0:Math.max(.55,Math.min(3.2,pm*.0021+.35)),sr:near?.42:a.cb?.85:1.25,sc:near?c:a.cb?[0,.6,0]:[0,.95,0],white:o.flash,into:o.into,sway:o.sway,rim:o.rim!=null?o.rim:a.ch?.7:0/* 可愛版人物預設有一點邊緣光 */})}
+  if(o.out)o.out.S=S;return A.draw(Q.parts,S.B,{shape:S.U,ang:-(o.ang||0),c,hh,w,h,ss:o.ss||(h<=200?3:2),lw:o.flash?0:o.lw!=null?o.lw:Math.max(.55,Math.min(3.2,pm*.0021+.35)),sr:near?.42:a.cb?.85:1.25,sc:near?c:a.cb?[0,.6,0]:[0,.95,0],white:o.flash,into:o.into,sway:o.sway,rim:o.rim!=null?o.rim:a.ch?.7:0/* 可愛版人物預設有一點邊緣光 */})}
 /* 6 款畫風的一鍵套用（男、女各一）：臉型 眼 眉 鼻 嘴 前髮 後髮 髮色 瞳色 膚色 上衣(款,主,副) 下身(款,主) 鞋(款,主) */
 const PRE=[['熱血少年',0,[8,22,13,12,18,19,16,28,14,1],[9,9,0],[1,17],[0,5]],['熱血少女',1,[8,23,14,12,19,20,22,29,15,0],[15,26,24],[0,17],[0,10]],['銳利寫實・男',0,[9,24,15,13,20,21,17,0,11,1],[8,4,0],[17,4],[6,4]],['銳利寫實・女',1,[9,25,16,13,21,22,23,1,0,0],[9,2,0],[9,3],[2,4]],
   ['誇張大膽・男',0,[10,26,17,14,22,23,18,30,11,1],[4,11,0],[3,3],[1,16]],['誇張大膽・女',1,[10,27,18,15,23,24,24,31,11,0],[15,6,24],[3,6],[0,0]],['冷酷成熟・男',0,[11,28,19,16,24,25,19,32,3,1],[22,18,0],[17,3],[2,4]],['冷酷成熟・女',1,[11,29,20,16,25,26,25,33,16,0],[29,19,0],[7,4],[7,4]],
