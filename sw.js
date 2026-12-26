@@ -1,7 +1,7 @@
 const C='puzzlebox-v139';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"b5660ec40433",
+/*FILES*/const FILES={"index.html":"604fce50d021",
  "net.js":"e0db1ab1a7b0",
  "acct-slot.js":"c1f60518e5ef",
  "manifest.webmanifest":"4a38a523fc93",
@@ -119,7 +119,7 @@ const C='puzzlebox-v139';
  "app/26vc9-hub-maze.js":"4282ec2139d6",
  "app/26vd1-hub-ninth.js":"81f041b3f8c9",
  "app/26w-lux.js":"b4f0f4efef05",
- "app/26w-mist-gl.js":"23cbc274ae55",
+ "app/26w-mist-gl.js":"b843082e3b5c",
  "app/26w-mist-tex.js":"4d4f6685d74c",
  "app/26w0-mist-set.js":"f8d2f3d2888f",
  "app/26w0b-mist-view.js":"add1139b3b92",
@@ -158,7 +158,7 @@ const C='puzzlebox-v139';
  "app/26w4l-mist-reborn.js":"2a9d2e2639d6",
  "app/26w5-mist-game.js":"6407cb9c1d41",
  "app/26w5a-mist-jobfight.js":"838a5f1898c3",
- "app/26w5c-mist-fig.js":"66693ba08f63",
+ "app/26w5c-mist-fig.js":"73fcbd9faf26",
  "app/26w5d-mist-look.js":"5f69faff0033",
  "app/26w5e-mist-swipe.js":"5ef8fada0b8d",
  "app/26w6-mist-draw.js":"b21144abdbcf",
@@ -256,7 +256,7 @@ const C='puzzlebox-v139';
  "app/29zy9j-avatar3-folk2.js":"296de098d517",
  "app/29zy9k-avatar3-gear.js":"ef1a5b15b6b9",
  "app/29zy9l-avatar3-rebirth.js":"a17bc766671b",
- "app/29zy9m-avatar3-wander.js":"7f06632b1664",
+ "app/29zy9m-avatar3-wander.js":"d747d1239db3",
  "app/29zz-avatar-engine.js":"582dd916d2e3",
  "app/29zza-costume-ui.js":"298a7462af59",
  "app/29zzz-clean-ui.js":"acce8c4b13ff",

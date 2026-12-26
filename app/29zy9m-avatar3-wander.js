@@ -23,8 +23,8 @@ function hair(K){const {sph,tuft,shell,qa,loft,pony,ell,B,C,lerp,cloth}=K,H=tone
  for(const [a,e] of[[150,62],[-150,56],[172,72]])T(a*.4,84,a,e-20,.024,.20,1.10,.4,.35);
  /* 髮帶和長馬尾：五束，長短不同，尾端散開 */
  const o=sph(180,22,1.12);cloth.add(ell(o,[.040,.034,.030],10),tone(CORAL)(1.6).reduce((h,v)=>h+v.toString(16).padStart(2,'0'),'#'),B.head);
- for(const [dx,L,w,ph,k] of[[0,.52,.046,0,.15],[-.045,.45,.036,1.2,-.35],[.045,.47,.036,2.3,-.25],[-.018,.40,.034,3.1,.45],[.022,.36,.032,4.2,.35]]){const P=[];for(let i=0;i<14;i++){const t=i/13;P.push([o[0]+dx*(.3+1.5*t)+.018*Math.sin(t*5+ph),o[1]+.030*Math.sin(Math.PI*Math.min(1,t*2.4))-L*Math.pow(t,1.15),o[2]-.030-.075*Math.sin(Math.PI*Math.min(1,t*1.1)*.62)-(k>0?.020:0)])}
-  pony.add(loft(P,t=>{const q=w*Math.pow(Math.sin(Math.PI*(.20+.79*t)),.75);return[q,q*.62]},()=>[0,0,-1],10),(x,y,z)=>{const t=(o[1]-y)/L;return H(1.65+k+.55*Math.exp(-Math.pow((t-.22)/.16,2))-.85*ss(.45,1,t)+.35*Math.sin(x*210+ph))},B.head)}}
+ for(const [dx,L,w,ph,k] of[[0,.54,.060,0,.15],[-.062,.46,.050,1.2,-.45],[.062,.49,.050,2.3,-.35],[-.026,.42,.046,3.1,.5],[.034,.37,.044,4.2,.4],[.010,.50,.040,5.2,-.7]]){const P=[];for(let i=0;i<14;i++){const t=i/13;P.push([o[0]+dx*(.3+1.5*t)+.018*Math.sin(t*5+ph),o[1]+.030*Math.sin(Math.PI*Math.min(1,t*2.4))-L*Math.pow(t,1.15),o[2]-.034-dx*dx*9-.085*Math.sin(Math.PI*Math.min(1,t*1.1)*.62)-(k>0?.020:0)])}
+  pony.add(loft(P,t=>{const q=w*Math.pow(Math.sin(Math.PI*(.20+.79*t)),.75);return[q,q*.85]},()=>[0,0,-1],10),(x,y,z)=>{const t=(o[1]-y)/L;return H(1.65+k+.55*Math.exp(-Math.pow((t-.22)/.16,2))-.85*ss(.45,1,t)+.35*Math.sin(x*210+ph))},B.head)}}
 
 function wear(K){const {cloth,flow,cloak,gear,grid,ell,loft,cap,tube,B,J,sd,TW,TS,zc,body,prof,lathe,FULL,ringY,lerp,onS,SK,strap}=K,N=tone(NAVY),R=tone(CORAL),D=tone(DARK),BO=tone(BOOT),W=tone(CREAM),G='#d9a94e',hexs=c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');
  const Az=(x,y,z)=>Math.atan2(x*TW,(z-zc(y))*TW/.82);
@@ -50,7 +50,7 @@ function wear(K){const {cloth,flow,cloak,gear,grid,ell,loft,cap,tube,B,J,sd,TW,T
  /* 圍巾：厚厚一圈、前面塌一點，背後一長一短兩條尾巴 */
  for(const [y0,r,t,k] of[[.545,.076,.036,0],[.590,.066,.032,.35]])cloth.add(grid(36,10,(u,v)=>{const a=u*FULL,b=v*FULL,q=t*(1+.16*Math.cos(a*5+y0*40)),w=r+q*Math.cos(b);return[Math.sin(a)*w/TW,y0+q*1.05*Math.sin(b)/TS-.022*Math.cos(a)/TS,zc(.566)+.004+Math.cos(a)*w*.92/TW]},1),(x,y,z)=>{const a=Az(x,y,z);return R(1.35+k+.70*Math.sin(a*5+y*60)+.5*ss(y0-.02,y0+.03,y))},B.chest);
  for(const [s,L,wd,ph,k] of[[1,.60,.040,0,.2],[-1,.40,.034,1.6,-.3]]){const P=[];for(let i=0;i<14;i++){const t=i/13;P.push([(s*.040+s*.030*t+.012*Math.sin(t*6+ph))/TW,.585-L*t,-.020-(.085+.045*Math.sin(t*2.2)+.016*Math.sin(t*7+ph))/TW])}
-  flow.add(loft(P,t=>[wd*(.75+.55*t)/TW,.008/TW],()=>[0,0,-1],10),(x,y,z)=>R(1.6+k+.75*Math.sin((.585-y)/L*11+x*30+ph)-(y<.585-L*.93?.9:0)),B.chest)}
+  flow.add(loft(P,t=>[wd*(.75+.55*t)/TW,(.020-.006*t)/TW],()=>[0,0,-1],10),(x,y,z)=>R(1.6+k+.75*Math.sin((.585-y)/L*11+x*30+ph)-(y<.585-L*.93?.9:0)),B.chest)}
  /* 肩上一層沙灰色的短披肩，下緣金邊 */{const S=tone(['#4d4a55','#7f7a80','#b5aea6','#ddd5c4']),yb=a=>.405+.035*Math.cos(a*2)+.012*Math.cos(a*9),wd=(a,t)=>prof(Math.max(lerp(yb(a),.58,t),.42))+.020+.044*(1-t)*(1+.12*Math.cos(a*9)),pt=(a,t,o)=>{const y=lerp(yb(a),.58,t),w=wd(a,t)+o;return[Math.sin(a)*w*1.10/TW,y,zc(y)+Math.cos(a)*w*.86/TW]};cloth.add(grid(54,9,(u,v)=>pt(u*FULL,v,.004),1),(x,y,z)=>{const a=Az(x,y,z);return S(1.45+.9*Math.cos(a*9)*ss(.56,.42,y)+.4*ss(.44,.54,y))},body);cloth.add(grid(54,3,(u,v)=>pt(u*FULL,lerp(-.05,.07,v),.008),1),G,body)}
  /* 袖子：上臂有褶、寬大的反摺袖口 */
  for(const s of['L','R']){const sg=s==='L'?1:-1,ua0=J['ua'+s],ua=[ua0[0],ua0[1]-.030,ua0[2]-.014],la=J['la'+s],ha=J['ha'+s],u=V.nz(V.sub(la,ua)),f=V.nz(V.sub(ha,la)),along=(o,d)=>(x,y,z)=>V.dot(V.sub([x,y,z],o),d);
