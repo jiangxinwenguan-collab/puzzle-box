@@ -1,7 +1,7 @@
 /* 晨霧旅團的離線快取。只管 /mist/ 底下，不碰益智合輯的快取（合輯的 sw.js 也不碰 mist- 開頭的）。
    發布新版：版本號 mist-vN 加一（和 src/app/zz-boot.js 的 MIST_VER 一起），再跑 node mist/tools/build.js。 */
 const C='mist-v1',AC='mist-assets';
-/*FILES*/const FILES={"index.html":"f68c86d408d2",
+/*FILES*/const FILES={"index.html":"d654262b0831",
  "manifest.webmanifest":"f8bf2edc17f9",
  "title.webp":"5a2b99c6de1a",
  "icon-180.png":"fd53643042d4",
@@ -9,7 +9,7 @@ const C='mist-v1',AC='mist-assets';
  "icon-512.png":"546c313224ea",
  "src/base/00-base.js":"d5a00d173561",
  "src/view/26w-lux.js":"b4f0f4efef05",
- "src/view/26w-mist-gl.js":"f1ff1f632414",
+ "src/view/26w-mist-gl.js":"b843082e3b5c",
  "src/view/26w-mist-tex.js":"4d4f6685d74c",
  "src/ui/26w0-mist-set.js":"94b0998ed01e",
  "src/ui/26w0b-mist-view.js":"0984c0e7fa39",
@@ -57,18 +57,18 @@ const C='mist-v1',AC='mist-assets';
  "src/rules/26w4p-mist-tale.js":"d148b1d51118",
  "src/play/26w5-mist-game.js":"9ab31b4dad8f",
  "src/play/26w5a-mist-jobfight.js":"838a5f1898c3",
- "src/view/26w5c-mist-fig.js":"813f6b1f0d3e",
+ "src/view/26w5c-mist-fig.js":"73fcbd9faf26",
  "src/view/26w5d-mist-look.js":"5f69faff0033",
  "src/play/26w5e-mist-swipe.js":"5ef8fada0b8d",
- "src/view/26w6-mist-draw.js":"744455e56139",
+ "src/view/26w6-mist-draw.js":"b21144abdbcf",
  "src/ui/26w7-mist-ui.js":"5cd8f1f47839",
  "src/view/26w9-mist-titan.js":"6fbe2555e140",
  "src/actor/29zy1-avatar3-data.js":"b8d11bc85f35",
  "src/actor/29zy1b-avatar3-clips.js":"e0e47bdd07a3",
- "src/actor/29zy2-avatar3-core.js":"98dc466f054a",
+ "src/actor/29zy2-avatar3-core.js":"a71073fc4be2",
  "src/actor/29zy3-avatar3-face.js":"aaf044acf3bf",
  "src/actor/29zy4-avatar3-hair.js":"2e65e03fb889",
- "src/actor/29zy5-avatar3-body.js":"2bcf55e5a0ba",
+ "src/actor/29zy5-avatar3-body.js":"ef9d279b127b",
  "src/actor/29zy5a-avatar3-grip.js":"c3c838ec9973",
  "src/actor/29zy5b-avatar3-motion.js":"070c0b5b42e6",
  "src/actor/29zy5c-avatar3-moves.js":"e2a70417c177",
@@ -83,7 +83,7 @@ const C='mist-v1',AC='mist-assets';
  "src/actor/29zy9b-avatar3-costumes.js":"b8ff4e42d1f6",
  "src/actor/29zy9c-avatar3-tailor.js":"403134552ff2",
  "src/actor/29zy9d-avatar3-traveler.js":"6a5930e44a72",
- "src/actor/29zy9e-avatar3-chibi.js":"dcfbe26f80b9",
+ "src/actor/29zy9e-avatar3-chibi.js":"b9eb1194ee04",
  "src/actor/29zy9f-avatar3-folk.js":"32461535bf33",
  "src/actor/29zy9g-avatar3-job2.js":"f40f10920d21",
  "src/actor/29zy9h-avatar3-shield.js":"29c156ba0f68",
@@ -91,6 +91,7 @@ const C='mist-v1',AC='mist-assets';
  "src/actor/29zy9j-avatar3-folk2.js":"296de098d517",
  "src/actor/29zy9k-avatar3-gear.js":"ef1a5b15b6b9",
  "src/actor/29zy9l-avatar3-rebirth.js":"a17bc766671b",
+ "src/actor/29zy9m-avatar3-wander.js":"d747d1239db3",
  "src/app/zz-boot.js":"5654a6a97c7b"};/*FILES_END*/
 /*ASSETS*/const ASSETS={};/*ASSETS_END*/
 const hex=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12);
