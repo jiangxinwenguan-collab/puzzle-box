@@ -79,3 +79,5 @@ MW.RG.push({n:"炎翠聯邦",c:[0,36000],lv:71,rec:27000,g:"#5a9a4c",rk:"#8b8f7d
 MW.RG.push({n:"霧心",c:[0,43200],lv:74,rec:33500,g:"#c4ad62",rk:"#a87a62",col:"#d8d0ff"});MW.TOW.push(ML.W.POI.tw23,ML.W.POI.tw24,ML.W.POI.tw25);MW.BOS.push(ML.W.POI.b22);
 /* 王 23 在沉星島 */
 MW.BOS.push([MI.L[16].x+MI.X.sta.C[0],MI.L[16].z+MI.X.sta.C[1],24]);
+/* 王 24 在雲上嶼 */
+MW.BOS.push([MI.L[17].x+MI.X.sky.ARN[0],MI.L[17].z+MI.X.sky.ARN[1],24]);
