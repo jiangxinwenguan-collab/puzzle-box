@@ -1,5 +1,14 @@
 name: 檢查檔案指紋
-on: [push, pull_request]
+# 省用量：只在 PR 上跑（推分支、合併到 main 都不跑）；同一個 PR 有新版本就取消舊的；整個 PR 只改說明文字時不跑。
+# 開 PR 前先在自己這邊跑完下面三行。
+on:
+  pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'mist/docs/**'
+concurrency:
+  group: check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 jobs:
   check:
     runs-on: ubuntu-latest
