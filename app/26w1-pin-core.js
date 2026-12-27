@@ -30,6 +30,15 @@ const SH={
   gem:{n:'寶石機',need:12,dmg:0,p:45,ch:18,c:'#c07aff',w:0,d:'不攻擊，充滿就生出寶石'},
   hole:{n:'黑洞',need:11,dmg:1.6,p:45,ch:19,c:'#8a5aff',w:3,d:'把一群敵人吸進去、送回起點，頭目無效'},
   mark:{n:'引爆記號',need:5,dmg:2.2,p:40,ch:21,c:'#ff4a8a',w:3.4,d:'做記號的敵人倒下時會爆炸'}};
+/* 英雄：一場帶一位，站在城牆左邊，頭像轉一圈就自動放技能。cd 秒數、ch 第幾關開放 */
+const HR={
+  eng:{n:'老鐵',t:'鐵匠',k:'架護欄',cd:19,ch:1,c:'#ff9a3a',d:'在怪堆前面架兩座鐵護欄，把怪物卡住'},
+  ice:{n:'霜霜',t:'雪人教練',k:'急凍',cd:20,ch:3,c:'#7ad8ff',d:'往最擠的地方丟大雪球，一大片都結冰'},
+  gun:{n:'阿轟',t:'煙火師',k:'齊射',cd:18,ch:6,c:'#ff5a5a',d:'六發大煙火砸進怪堆'},
+  doc:{n:'補丁婆婆',t:'裁縫',k:'補牆',cd:20,ch:9,c:'#6ae0a0',d:'把城牆縫好幾點，再多一層擋傷害的布'},
+  mag:{n:'磁力博士',t:'發明家',k:'彈珠加速',cd:18,ch:13,c:'#c07aff',d:'幾秒內所有彈珠都跑得飛快，充能更多'},
+  roo:{n:'雞伯',t:'養雞的',k:'放大雞',cd:21,ch:17,c:'#ffd04a',d:'放一隻大公雞橫衝過去，把怪物往回撞'}};
+const HK=Object.keys(HR);
 const KS=Object.keys(SH),MUL=[0,1,1.9,3.7,7.3,14.5],MAXL=5,BLV=5;
 /* 敵人：hp 倍率、v 速度、a 打牆傷害、g 掉寶石機率、x 經驗、rg 站多遠就開始丟東西 */
 const EN={
@@ -54,7 +63,7 @@ const VN=Array.from({length:NC},(_,i)=>{const b=BD[i%12],a=Math.floor(i/4);retur
 const PK={
   dmg:{n:'全部傷害 +15%',mx:9},ball:{n:'彈珠 +1',mx:2},spd:{n:'彈珠速度 +12%',mx:4},crit:{n:'爆擊率 +8%',mx:5},cdm:{n:'爆擊傷害 +50%',mx:4},
   area:{n:'爆炸範圍 +20%',mx:3},boss:{n:'對頭目傷害 +35%',mx:3},gem:{n:'寶石掉落 +20%',mx:4},heal:{n:'修好 6 點城牆',mx:9},wall:{n:'城牆上限 +5',mx:4},
-  slow:{n:'敵人走慢 8%',mx:4},shop:{n:'武器打 9 折',mx:3},rr:{n:'重抽便宜 1 顆',mx:3},tri:{n:'送兩塊 2 級彈板',mx:3}};
+  slow:{n:'敵人走慢 8%',mx:4},shop:{n:'武器打 9 折',mx:3},rr:{n:'重抽便宜 1 顆',mx:3},ric:{n:'子彈彈跳機率 +15%',mx:4},hcd:{n:'英雄技能快 15%',mx:3},clr:{n:'清掉一個打叉的格子',mx:2},tri:{n:'送兩塊 2 級彈板',mx:3}};
 const pkN=k=>k[1]===':'?(k[0]==='w'?`${SH[k.slice(2)].n}傷害 +35%`:`${SH[k.slice(2)].n}打 75 折`):PK[k].n;
 const clampN=(v,a,b)=>v<a?a:v>b?b:v;
 const mul32=s=>{let h=s>>>0;return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
@@ -114,10 +123,10 @@ function lap(B,P){P=P||{};B.ra=railArms(B);const b=mkBall(B,railS(B,B.door[0],B.
 class Core{
   constructor(o){this.o=o;this.vn=VN[o.v|0];this.D=o.D===undefined?this.vn.D:o.D;this.R=mul32(o.sd||1);this.ev=[];this.t=0;this.rec=o.rec||{};this.deck=o.deck&&o.deck.length?o.deck:['gun','bomb','log'];this.end=o.endless?1e9:this.vn.wv;
     const v=this.vn,id=([x,y])=>y*v.w+x;this.B={w:v.w,h:v.h,door:v.door,g:Array(v.w*v.h).fill(null),ra:[],no:v.no.map(id),sl:v.sl.map(id)};
-    this.P={};this.mhp=20+(o.hp|0)*3;this.hp=this.mhp;this.c=150+(o.cash|0)*8;this.w=0;this.nb=1;this.bb=0;this.ph='shop';this.fed=0;this.xp=0;this.lv=1;this.E=[];this.S=[];this.Z=[];this.balls=[];this.hist=[];this.dmgBy={};this.give=[];this.q=[];
+    this.P={};this.mhp=20+(o.hp|0)*3;this.hp=this.mhp;this.c=150+(o.cash|0)*8;this.w=0;this.nb=1;this.bb=0;this.ph='shop';this.fed=0;this.xp=0;this.lv=1;this.E=[];this.S=[];this.Z=[];this.balls=[];this.hist=[];this.dmgBy={};this.give=[];this.q=[];this.W=[];this.hk=HR[o.hero]?o.hero:null;this.hl=o.hl|0;this.hc=6;this.sd=0;this.mg=0;
     if(o.save)this.load(o.save);else this.roll(1)}
-  save(){const s={g:this.B.g,P:this.P,mhp:this.mhp,hp:this.hp,c:this.c,w:this.w,nb:this.nb,bb:this.bb,fed:this.fed,xp:this.xp,lv:this.lv,of:this.of,give:this.give,sd:Math.floor(this.R()*1e9)};return JSON.parse(JSON.stringify(s))}
-  load(s){s=JSON.parse(JSON.stringify(s));this.B.g=s.g;['P','mhp','hp','c','w','nb','bb','fed','xp','lv','of','give'].forEach(k=>this[k]=s[k]);this.R=mul32(s.sd||1)}
+  save(){const s={g:this.B.g,P:this.P,mhp:this.mhp,hp:this.hp,c:this.c,w:this.w,nb:this.nb,bb:this.bb,fed:this.fed,xp:this.xp,lv:this.lv,of:this.of,give:this.give,no:this.B.no,hc:this.hc,sh:this.sd,sd:Math.floor(this.R()*1e9)};return JSON.parse(JSON.stringify(s))}
+  load(s){s=JSON.parse(JSON.stringify(s));this.B.g=s.g;['P','mhp','hp','c','w','nb','bb','fed','xp','lv','of','give'].forEach(k=>this[k]=s[k]);if(s.no)this.B.no=s.no;if(s.hc!==undefined)this.hc=s.hc;this.sd=s.sh||0;this.R=mul32(s.sd||1)}
   /* ----- 商店 ----- */
   price(q){if(q.k==='tri')return 5;return Math.max(5,Math.round(SH[q.k].p*(1-.1*(this.P.shop|0))*(this.P['c:'+q.k]?.75:1)))}
   /* 一次三件：武器撥桿只有一根、彈板四種方向隨機，買了不能轉 */
@@ -145,8 +154,8 @@ class Core{
     for(let i=0;i<n;i++){const u=r();let k='sl';if(u<.20+.01*w)k='rn';else if(u<.20+.05*Math.min(8,w)&&v.pool.includes('tk'))k='tk';if(v.pool.includes('gh')&&w>1&&r()<.09)k='gh';L.push(k)}
     if(v.pool.includes('bg')&&w>1)for(let i=0;i<1+Math.floor((w-1)/2);i++)L.splice(Math.floor(r()*L.length),0,'bg');
     if(last)L.splice(Math.floor(L.length*.4),0,this.o.endless?'b'+Math.floor(w/v.wv)%4:v.boss);return L}
-  hpOf(w){return (w>1?.44:w?.40:.22)*Math.pow(1.68,Math.min(w,10))*Math.pow(1.2,Math.max(0,w-10))*(1+.17*this.D*Math.min(1,w*w*.028))}
-  start(){if(this.ph!=='shop')return;this.ph='fight';this.hist=[];this.wt=0;this.q=this.list(this.w);this.nq=this.q.length;this.gap=clampN(16/this.nq,.09,.7);this.sp=.3;this.E=[];this.S=[];this.Z=[];this.balls=[];this.B.ra=railArms(this.B);this.B.g.forEach(q=>{if(q)delete q.n});
+  hpOf(w){return (w>1?.44:w?.38:.17)*Math.pow(1.68,Math.min(w,10))*Math.pow(1.2,Math.max(0,w-10))*(1+.15*this.D*Math.min(1,w*w*.028))}
+  start(){if(this.ph!=='shop')return;this.ph='fight';this.hist=[];this.wt=0;this.q=this.list(this.w);this.nq=this.q.length;this.gap=clampN(16/this.nq,.09,.7);this.sp=.3;this.E=[];this.S=[];this.Z=[];this.W=[];this.mg=0;this.hc=Math.min(this.hc,8);this.balls=[];this.B.ra=railArms(this.B);this.B.g.forEach(q=>{if(q)delete q.n});
     const ds=railS(this.B,...this.B.door),P=per(this.B);for(let i=0;i<this.nb;i++){const b=mkBall(this.B,((ds-1-i*P/this.nb)%P+P)%P);b.run=1;[b.x,b.y]=railXY(this.B,b.s);this.balls.push(b)}}
   left(){return this.q.length+this.E.length}
   spawn(k,x,y,m){const e=EN[k],hp=this.hpOf(this.w)*e.hp*(m||1);const z={k,e,x:x===undefined?.4+this.R()*9.2:x,y:y===undefined?-.4-this.R()*.8:y,hp,mx:hp,v:e.v*(.88+this.R()*.24)*(1+.008*Math.min(24,this.D)),r:e.r,at:.3,fr:0,gl:0,iv:0,bn:0,wk:1,kb:0,t:this.R()*9,cd:4,id:this.nid=(this.nid|0)+1};this.E.push(z);return z}
@@ -157,8 +166,24 @@ class Core{
   xpN(){return Math.round(36*Math.pow(1.32,this.lv-1))}
   ar(){return 1+.2*(this.P.area|0)}
   /* 升級：戰鬥暫停，三選一 */
-  offer(){const r=this.R,on=[...new Set(this.B.g.filter(q=>q&&q.k!=='tri').map(q=>q.k))],L=Object.keys(PK).filter(k=>(this.P[k]|0)<PK[k].mx&&!(k==='heal'&&this.hp>this.mhp-3)&&!(k==='ball'&&this.nb>=8)&&!(k==='ball'&&r()<.5));on.filter(k=>SH[k].w).forEach(k=>L.push('w:'+k));this.deck.forEach(k=>{if(!this.P['c:'+k]&&r()<.35)L.push('c:'+k)});const o=[];while(o.length<3&&L.length)o.push(L.splice(Math.floor(r()*L.length),1)[0]);this.pks=o;this.ph='perk'}
-  perk(i){const k=this.pks[i];this.P[k]=(this.P[k]|0)+1;if(k==='ball'){this.nb++;const b=mkBall(this.B,railS(this.B,...this.B.door)-1);b.run=1;this.balls.push(b)}else if(k==='wall'){this.mhp+=5;this.hp+=5}else if(k==='heal')this.hp=Math.min(this.mhp,this.hp+6);else if(k==='tri')for(let j=0;j<2;j++)this.give.push({k:'tri',l:2,o:Math.floor(this.R()*4)});this.pks=null;this.up--;this.ph='fight';return k}
+  offer(){const r=this.R,on=[...new Set(this.B.g.filter(q=>q&&q.k!=='tri').map(q=>q.k))],L=Object.keys(PK).filter(k=>(this.P[k]|0)<PK[k].mx&&!(k==='heal'&&this.hp>this.mhp-3)&&!(k==='ball'&&this.nb>=8)&&!(k==='ball'&&r()<.5)&&!(k==='clr'&&!this.B.no.length)&&!(k==='hcd'&&!this.hk));on.filter(k=>SH[k].w).forEach(k=>L.push('w:'+k));this.deck.forEach(k=>{if(!this.P['c:'+k]&&r()<.35)L.push('c:'+k)});const o=[];while(o.length<3&&L.length)o.push(L.splice(Math.floor(r()*L.length),1)[0]);this.pks=o;this.ph='perk'}
+  perk(i){const k=this.pks[i];this.P[k]=(this.P[k]|0)+1;if(k==='ball'){this.nb++;const b=mkBall(this.B,railS(this.B,...this.B.door)-1);b.run=1;this.balls.push(b)}else if(k==='wall'){this.mhp+=5;this.hp+=5}else if(k==='clr')this.B.no=this.B.no.slice(1);else if(k==='heal')this.hp=Math.min(this.mhp,this.hp+6);else if(k==='tri')for(let j=0;j<2;j++)this.give.push({k:'tri',l:2,o:Math.floor(this.R()*4)});this.pks=null;this.up--;this.ph='fight';return k}
+  /* ----- 英雄技能 ----- */
+  hcd(){return this.hk?HR[this.hk].cd*(1-.15*(this.P.hcd|0))*(1-.01*this.hl):1}
+  hw(){return 1+.10*this.hl}
+  /* 值不值得現在放：不要對著空地放（原作玩家抱怨最多的一點） */
+  want(){const n=this.E.length;if(!n)return false;const f=this.front(1)[0];if(!f)return false;const bs=this.E.some(e=>e.e.boss&&e.y>1.5);if(this.hk==='doc')return this.hp<this.mhp*.7||f.y>7.5;if(this.hk==='mag')return n>10||bs;return bs||n>7&&f.y>2.8||f.y>7}
+  /* 牆要倒了才放、或玩家自己點頭像，都走這裡 */
+  cast(){if(!this.hk||this.hc>0||this.ph!=='fight'||!this.front(1).length)return false;const k=this.hk,p=this.hw(),h=this.hpOf(this.w),o={t:'cast',k};this.hc=this.hcd();
+    if(k==='eng'){const e=this.crowd(1.6),y=clampN(e.y+1.1,3,8.7);[-1.15,1.15].forEach(d=>{const x=clampN(e.x,2.3,7.7)+d,H=9*p;this.W.push({x,y,w:1.05,hp:H,mx:H,t:15,bt:.25})});o.x=e.x;o.y=y}
+    else if(k==='ice'){const e=this.crowd(2.4);o.x=e.x;o.y=e.y;this.boom(e.x,e.y,2.9*this.ar(),h*.8*p,'hero',e=>e.fr=Math.max(e.fr,e.e.boss?1.2*p:2.8*p))}
+    else if(k==='gun'){for(let i=0;i<6;i++)this.S.push({k:'hgun',x:.7,y:9.6,i:-1,dl:.35+i*.16,d:h*1.7*p,l:1,t:0,lob:1,r:1.25*this.ar()})}
+    else if(k==='doc'){const g=2.5*p;this.hp=Math.min(this.mhp,this.hp+g);this.sd=Math.max(this.sd,3*p);o.g=g}
+    else if(k==='mag')this.mg=5.5*p;
+    else if(k==='roo'){const f=this.front(1)[0];this.S.push({k:'hroo',ck:1,x:-1.2,y:clampN(f.y,2.5,8.4),v:8.5,w:1.25,d:h*1.5*p,l:1,t:0,dl:.3,i:-1,h:new Set()})}
+    this.ev.push(o);return true}
+  /* 打到城牆：先扣布，再扣牆 */
+  bang(e,a){const u=Math.min(this.sd,a);this.sd-=u;const d=a-u;this.hp-=d;this.ev.push({t:'bang',e,a:d,u});if(this.hp<=0){this.hp=0;this.ph='lose';this.ev.push({t:'lose'});return true}return false}
   /* ----- 充能與開火 ----- */
   hit(i,b,w,d){const q=this.B.g[i];if(!q)return;if(w==='tri'){this.ev.push({t:'tri',i,l:q.l});return}if(w==='face'){this.ev.push({t:'tok',i});return}
     q.n=(q.n||0)+b.e;this.ev.push({t:'hit',i,d,e:b.e});const nd=SH[q.k].need;while(q.n>=nd-1e-6){/* 場上沒有敵人就先存著 */if(SH[q.k].w&&!this.front(1).length){q.n=nd;return}q.n-=nd;this.fire(i,q)}}
@@ -182,12 +207,14 @@ class Core{
     else if(k==='gem'){const g=Math.floor((1+l)*(1+.12*(this.rec.gem|0))+this.R());this.c+=g;this.ev.push({t:'coin',i,g})}}
   /* ----- 每一格時間 ----- */
   step(dt){if(this.ph!=='fight')return;if(this.up>0){this.offer();return}this.t+=dt;this.wt+=dt;this.dw=(this.dw||0)+dt;if(this.dw>1){this.dps=(this.dps||0)*.5+(this.dn||0)/this.dw*.5;this.dn=0;this.dw=0}
-    for(const b of this.balls)move(this.B,b,spOf(b,this.P)*dt,(i,q,w,d)=>this.hit(i,q,w,d));
+    for(const b of this.balls)move(this.B,b,spOf(b,this.P)*dt*(this.mg>0?1.8:1),(i,q,w,d)=>this.hit(i,q,w,d));
+    if(this.mg>0)this.mg-=dt;if(this.hk){if(this.hc>0)this.hc-=dt;else if(this.want())this.cast()}for(const b of this.W){b.t-=dt;if(b.bt>0)b.bt-=dt}this.W=this.W.filter(b=>b.t>0&&b.hp>0||(this.ev.push({t:'wx',x:b.x,y:b.y}),0));
     this.sp-=dt;while(this.q.length&&this.sp<=0&&this.E.length<150){this.spawn(this.q.shift());this.sp+=this.gap*(.6+this.R()*.8)}if(this.sp<0)this.sp=0;
     const gl=1-.08*(this.P.slow|0);
     for(const e of this.E){if(e.hp<=0)continue;e.t+=dt;if(e.hit>0)e.hit-=dt;if(e.bn>0){e.bn-=dt;e.bt=(e.bt||0)+dt;if(e.bt>.5){e.bt-=.5;this.hurt(e,e.bd,'fire',1);if(e.hp<=0)continue}}if(e.fr>0){e.fr-=dt;continue}if(e.gl>0){e.gl-=dt;continue}if(e.iv>0){e.iv-=dt;e.y=Math.max(-.3,e.y-e.v*gl*dt*1.3);continue}
+      /* 被護欄擋住就先打護欄 */if(this.W.length){const b=this.W.find(b=>Math.abs(b.x-e.x)<b.w+e.r*.4&&e.y<b.y&&e.y>b.y-.3-e.r);if(b){e.at-=dt;if(e.at<=0){e.at=1.5;b.hp-=e.e.a;b.bt=.25}continue}}
       if(e.y<(e.e.rg||9.55-e.r*.5))e.y+=e.v*gl*dt*(e.y<2.6?2.4:1);/* 剛出場走快一點，別擠在畫面最上緣 */
-      else{e.at-=dt;if(e.at<=0){e.at=1.5;const a=e.e.a*e.wk;this.hp-=a;this.ev.push({t:'bang',e,a});if(this.hp<=0){this.hp=0;this.ph='lose';this.ev.push({t:'lose'});return}}}
+      else{e.at-=dt;if(e.at<=0){e.at=1.5;if(this.bang(e,e.e.a*e.wk))return}}
       if(e.k==='b2'&&e.y>1){e.cd-=dt;if(e.cd<=0){e.cd=5;for(let i=0;i<6;i++)this.spawn('sl',clampN(e.x+(this.R()-.5)*3,.4,9.6),Math.max(0,e.y-.6+this.R()));this.ev.push({t:'call',e})}}}
     /* 敵人不要疊在一起：先依 y 排序，只比附近的 */
     const L=this.E;L.sort((a,b)=>a.y-b.y);for(let i=0;i<L.length;i++){const a=L[i];for(let j=i+1;j<L.length;j++){const b=L[j],dy=b.y-a.y;if(dy>1.6)break;const m=(a.r+b.r)*.82;if(dy>m)continue;const dx=b.x-a.x;if(dx>m||dx<-m)continue;const D=Math.hypot(dx,dy)||.01;if(D<m){const p=(m-D)*5*dt,ux=Math.abs(dx)<.02?(i%2?1:-1):dx/D,wa=b.r/(a.r+b.r);a.x-=ux*p*wa*2;b.x+=ux*p*(1-wa)*2;a.y-=dy/D*p*wa}}a.x=clampN(a.x,a.r,10-a.r)}
@@ -195,7 +222,7 @@ class Core{
     if(!this.q.length&&!this.E.length&&!(this.up>0)){this.ph='clear';this.S=[];const g=45+this.w*5;this.c+=g;this.ev.push({t:'clear',g})}}
   boom(x,y,r,d,k,o){for(const e of this.E.slice())if(e.hp>0&&Math.hypot(e.x-x,e.y-y)<r+e.r*.6){this.hurt(e,d,k);if(o&&e.hp>0)o(e)}}
   land(s){const k=s.k,x=s.tx,y=s.ty,b=e=>!e.e.boss,p=1+.15*(s.l-1);this.ev.push({t:'land',k,x,y,r:s.r});
-    if(k==='bomb')this.boom(x,y,s.r,s.d,k);
+    if(k==='bomb')this.boom(x,y,s.r,s.d,k);else if(k==='hgun')this.boom(x,y,s.r,s.d,'hero');
     else if(k==='ice')this.boom(x,y,s.r,s.d,k,e=>e.fr=Math.max(e.fr,(b(e)?1.7:.4)*p));
     else if(k==='inv')this.boom(x,y,s.r,s.d,k,e=>{if(b(e))e.iv=5});
     else if(k==='hole'){this.boom(x,y,s.r,s.d,k,e=>{if(b(e)){this.ev.push({t:'suck',e,x,y,ex:e.x,ey:e.y});e.y=-.3-this.R();e.x=.6+this.R()*8.8}})}
@@ -204,9 +231,10 @@ class Core{
   shots(dt){const live=e=>e&&e.hp>0,near=(s,w,f)=>{for(const e of this.E){if(e.hp<=0)continue;const dx=e.x-s.x,dy=e.y-s.y,m=w+e.r;if(dx<m&&dx>-m&&dy<m&&dy>-m&&dx*dx+dy*dy<m*m)if(f(e))return true}return false};
     const N=this.S.length;for(let q=0;q<N;q++){const s=this.S[q];if(s.dl>0){s.dl-=dt;continue}s.t+=dt;const k=s.k;
       if(s.b||s.ho){if(!live(s.e)){const F=this.front(s.ho?14:5);s.e=F[s.ho?Math.floor(this.R()*F.length):Math.min(s.j|0,F.length-1)]}
-        if(s.b){if(s.vx===undefined){if(!s.e){s.x9=1;continue}const D=Math.hypot(s.e.x-s.x,s.e.y-s.y)||1,tt=D/s.v,ty=s.e.y+(s.e.y<9?s.e.v*tt:0),tx=s.e.x+(s.sp||0),D2=Math.hypot(tx-s.x,ty-s.y)||1;s.vx=(tx-s.x)/D2*s.v;s.vy=(ty-s.y)/D2*s.v}s.x+=s.vx*dt;s.y+=s.vy*dt;if(s.y<-1||s.x<-.5||s.x>10.5)s.x9=1;near(s,.12,e=>{s.x9=1;if(k==='weak')e.wk=Math.max(.5,e.wk-.25);if(k==='mark')e.mk=s.d*1.3;this.hurt(e,s.d,k);return 1})}
+        if(s.b){if(s.vx===undefined){if(!s.e){s.x9=1;continue}const D=Math.hypot(s.e.x-s.x,s.e.y-s.y)||1,tt=D/s.v,ty=s.e.y+(s.e.y<9?s.e.v*tt:0),tx=s.e.x+(s.sp||0),D2=Math.hypot(tx-s.x,ty-s.y)||1;s.vx=(tx-s.x)/D2*s.v;s.vy=(ty-s.y)/D2*s.v}s.x+=s.vx*dt;s.y+=s.vy*dt;if(s.y<-1||s.x<-.5||s.x>10.5)s.x9=1;near(s,.12,e=>{s.x9=1;/* 彈跳：再飛向旁邊一隻 */if(!s.rc&&this.P.ric&&this.R()<.15*this.P.ric){const f=this.E.find(f=>f!==e&&f.hp>0&&f.y>0&&Math.hypot(f.x-e.x,f.y-e.y)<2.6);if(f)this.S.push({k,x:e.x,y:e.y,i:-1,dl:0,d:s.d,l:s.l,t:0,b:1,v:s.v,j:0,e:f,rc:1})}if(k==='weak')e.wk=Math.max(.5,e.wk-.25);if(k==='mark')e.mk=s.d*1.3;this.hurt(e,s.d,k);return 1})}
         else{if(s.e){const w=Math.atan2(s.e.y-s.y,s.e.x-s.x);let da=((w-s.a+3.1416)%6.2832+6.2832)%6.2832-3.1416;s.a+=clampN(da,-6*dt,6*dt)}s.v=Math.min(13,s.v+9*dt);s.x+=Math.cos(s.a)*s.v*dt;s.y+=Math.sin(s.a)*s.v*dt;if(s.t>4||!s.e&&s.t>1)s.x9=1;near(s,.16,e=>{s.x9=1;this.ev.push({t:'land',k,x:s.x,y:s.y,r:.6});this.hurt(e,s.d,k);return 1})}}
       else if(s.lob){if(s.tx===undefined){const e=this.crowd(s.r);if(!e){s.x9=1;continue}s.x0=s.x;s.y0=s.y;s.tx=e.x;s.ty=Math.min(9.4,e.y+(e.fr>0?0:e.v*.4));s.t=0}const u=Math.min(1,s.t/.48);s.x=s.x0+(s.tx-s.x0)*u;s.y=s.y0+(s.ty-s.y0)*u;s.z=Math.sin(u*Math.PI);if(u>=1){s.x9=1;this.land(s)}}
+      else if(s.ck){s.x+=s.v*dt;if(s.x>11.4)s.x9=1;near(s,s.w,e=>{if(!s.h.has(e.id)){s.h.add(e.id);this.hurt(e,s.d,'hero');if(e.hp>0)e.y=Math.max(.3,e.y-(e.e.boss?.7:2.6))}})}
       else if(s.mn){if(s.x0===undefined){s.x0=s.x;s.y0=s.y}const u=Math.min(1,s.t/.4);s.x=s.x0+(s.tx-s.x0)*u;s.y=s.y0+(s.ty-s.y0)*u;s.z=Math.sin(u*Math.PI);if(u>=1){s.x9=1;this.Z.push({k:'mine',x:s.tx,y:s.ty,r:1.1*this.ar(),d:s.d,t:999})}}
       else if(s.zp){/* 連跳三個 */const P=[[s.x,s.y]];let e=this.front(6);e=e[Math.floor(this.R()*e.length)];const seen=new Set();for(let j=0;j<3&&e;j++){seen.add(e);P.push([e.x,e.y]);this.hurt(e,s.d,k);let b=null,bd=2.6;for(const f of this.E)if(live(f)&&!seen.has(f)&&f.y>-.1){const D=Math.hypot(f.x-e.x,f.y-e.y);if(D<bd){bd=D;b=f}}e=b}this.ev.push({t:'zap',p:P,i:s.i});s.x9=1}
       else if(s.bo){if(s.vx===undefined){const e=this.crowd(1),a=e?Math.atan2(e.y-s.y,e.x-s.x):-1.57;s.vx=Math.cos(a);s.vy=Math.sin(a);s.h=new Set()}const u=s.t/1.5,c=Math.cos(Math.min(1,u)*Math.PI),v=s.v*c,b=Math.sin(u*Math.PI*2)*3;s.x+=(s.vx*v-s.vy*b)*dt;s.y+=(s.vy*v+s.vx*b)*dt;if(u>=.5&&!s.r2){s.r2=1;s.h.clear()}if(u>=1.02)s.x9=1;near(s,s.w,e=>{if(!s.h.has(e.id)){s.h.add(e.id);this.hurt(e,s.d,k)}})}
@@ -237,4 +265,4 @@ const bot=(C,sk,R)=>{R=R||Math.random;if(C.ph==='perk'){const pr=k=>k[0]==='w'?6
     if(C.w&&C.nb<8&&C.c>=C.ballCost()&&C.ballCost()<=C.c*1.01&&base>0){C.buyBall();continue}
     if(C.c>=C.rrCost()+34&&(C.nb>3||R()<.6)){C.reroll();continue}break}
   C.val=0;C.start()};
-return{SH,KS,EN,VN,AR,NC,PK,pkN,Core,lap,railXY,railS,railArms,per,doorCell,DX,DY,OPEN,G,MUL,MAXL,EV,bot,SPI,SPR}})();
+return{HR,HK,SH,KS,EN,VN,AR,NC,PK,pkN,Core,lap,railXY,railS,railArms,per,doorCell,DX,DY,OPEN,G,MUL,MAXL,EV,bot,SPI,SPR}})();

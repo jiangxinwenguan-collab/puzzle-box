@@ -1,7 +1,7 @@
 const C='puzzlebox-v145';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"4f4957a0e0e7",
+/*FILES*/const FILES={"index.html":"2d8e90fff0b5",
  "net.js":"e0db1ab1a7b0",
  "acct-slot.js":"c1f60518e5ef",
  "manifest.webmanifest":"4a38a523fc93",
@@ -118,10 +118,10 @@ const C='puzzlebox-v145';
  "app/26vc8-hub-pawn.js":"e6f9b694f439",
  "app/26vc9-hub-maze.js":"4282ec2139d6",
  "app/26vd1-hub-ninth.js":"81f041b3f8c9",
- "app/26w1-pin-core.js":"64965873e490",
- "app/26w2-pin-art.js":"31819b78e5a3",
- "app/26w3-pin.js":"42630f6ac6d7",
- "app/26w4-pin-hub.js":"5c9d67b09283",
+ "app/26w1-pin-core.js":"29ff927985ba",
+ "app/26w2-pin-art.js":"268d87592045",
+ "app/26w3-pin.js":"4d2ea749b6df",
+ "app/26w4-pin-hub.js":"4b86fd2f6276",
  "app/26za-free-town.js":"cc685dba7922",
  "app/26zb-free-tables.js":"7de35af2f03c",
  "app/26zc-free-score.js":"742c3d8c2c87",
