@@ -936,14 +936,16 @@ const screws={id:'screw',endless:true,name:'立體拆螺絲',color:'#9fb4d0',
       hintI=-1;take(i)}
     /* 觸控：一指旋轉、兩指縮放、點一下拆 */
     const pts=new Map();let drag=false,moved=0,pinch0=0,zoom0=1,lx=0,ly=0,mid0=[0,0],pan0=[0,0];
+    /* 兩指手勢以目前這兩指重新當基準（手指數一變就要重抓，不然畫面會跳） */
+    function base(){const [a,b]=[...pts.values()];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1]);zoom0=zoom;mid0=[(a[0]+b[0])/2,(a[1]+b[1])/2];pan0=pan.slice()}
     function pd(e){e.preventDefault();cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);spin=0;turnTo=null;
-      if(pts.size===1){drag=true;moved=0;lx=e.clientX;ly=e.clientY;vel=[0,0]}else if(pts.size===2){const [a,b]=[...pts.values()];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1]);zoom0=zoom;moved=99;mid0=[(a[0]+b[0])/2,(a[1]+b[1])/2];pan0=pan.slice()}}
+      if(pts.size===1){drag=true;moved=0;lx=e.clientX;ly=e.clientY;vel=[0,0]}else if(pts.size===2){drag=false;moved=99;vel=[0,0];base()}}
     function pm(e){if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
       if(pts.size>=2){const [a,b]=[...pts.values()];zoom=Math.max(.6,Math.min(ZMAX,zoom0*Math.hypot(a[0]-b[0],a[1]-b[1])/(pinch0||1)));
         /* 兩指一起拖可以平移畫面（物件多的時候放大看局部） */const u=camZ*.64/H,lim=1.6*(G.fit||1);pan=[Math.max(-lim,Math.min(lim,pan0[0]+((a[0]+b[0])/2-mid0[0])*u)),Math.max(-lim,Math.min(lim,pan0[1]-((a[1]+b[1])/2-mid0[1])*u))];dirty=true;kick();return}
       if(!drag)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);const k=3.2/Math.max(240,Math.min(W,H));
       vel=[dx*k,dy*k];Rm=M.ch(M.R([0,1,0],dx*k),M.R([1,0,0],dy*k),Rm);dirty=true;kick()}
-    function pu(e){if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(pts.size)return;drag=false;
+    function pu(e){if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(pts.size){/* 兩指放開有先後：剩下那指不接手旋轉，全部放開才重新開始 */if(pts.size>=2)base();return}drag=false;
       if(moved<10){vel=[0,0];const r=cv.getBoundingClientRect(),h=pickAt(e.clientX-r.left,e.clientY-r.top);if(h.screw>=0)tryTake(h.screw);else{beep(260,0.03,'sine',0.03)}draw()}
       kick()}
     cv.addEventListener('pointerdown',pd);cv.addEventListener('pointermove',pm);cv.addEventListener('pointerup',pu);cv.addEventListener('pointercancel',pu);
