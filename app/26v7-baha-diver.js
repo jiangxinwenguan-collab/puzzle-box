@@ -78,7 +78,7 @@ start(n,el,ui,ms={}){const r=rng((ms.sd||n)*503+11),zn=ms.z===undefined?Math.flo
       if(ph==='brief'){BK.tip(A,'點一下畫面開始下潛');cam=-130;return}
       if(ph==='dive'){if(!pick)inD(dt);const full=wt>=cap()-1,enough=Object.keys(need).every(k=>bag.filter(b=>b.k===+k).reduce((a,b)=>a+b.p,0)>=need[k]);BK.tip(A,pick?'選一樣帶著走':hook?'大魚上鉤，往反方向拖曳':o2<18?'氧氣快沒了，按回船':full?'魚簍滿了，按回船':enough?'客人要的都抓到了，可以回船':n<2&&A.t-lt<7?'按住畫面拖曳，就會往那邊游':'靠近魚會自動出槍')}
       else if(ph==='faint'){py-=dt*90;cam+=(Math.max(-130,py-A.H*.46)-cam)*dt*3;BK.tip(A,'沒氧氣了，掉了一半的魚')}else if(ph==='dusk'){cam+=(-130-cam)*Math.min(1,dt*3);BK.tip(A,'點一下畫面開店')}else if(ph==='shop'){inS(dt);BK.tip(A,bd?bd.m==='tea'?'按住倒茶，到綠線放開':'指針進金色區就點一下':fin?'打烊了':'點客人接單')}},
-    draw(c){const t=A.t;c.save();if(ph==='shop')shopD(c,t);else sea(c,t);c.restore()},
+    draw(c){/* 動畫圖一格一格慢慢算，沒這行會一直停在第一張 */SOLID.on()&&SOLID.warm(4);const t=A.t;c.save();if(ph==='shop')shopD(c,t);else sea(c,t);c.restore()},
     down(x,y){if(ph==='brief'){if(A.t-lt>.3){ph='dive';lt=A.t;py=8;vy=60}return}if(ph==='dusk'){if(A.t-lt>.6)shop();return}if(ph==='shop'){if(bd){if(bd.m==='tea')pour=true;else chop();return}for(let i=0;i<4;i++)if(Cs[i]&&Cs[i].st==='wait'&&Math.abs(x-Cs[i].x)<49&&y<cy()+34&&y>50){take(i);return}return}
       if(ph!=='dive')return;if(pick){if(A.t-pick.t<.25)return;for(let i=0;i<3;i++)if(inR(x,y,PB(i))){const p=PK_[pick.L[i]][2];perks.push(p);if(p==='o2'){o2+=20;oM+=20}beep(760,.12,'triangle',.07);pick=null;return}return}
       if(inR(x,y,BB())){up=!up;joy=null;beep(500,.06);return}foc=es.find(e=>!e.bad&&!e.pal&&hyp(e.x-x,e.y-cam-y)<e.z*.7+8)||foc;up=false;joy={ox:x,oy:y,x,y}},
