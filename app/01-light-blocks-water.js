@@ -10,10 +10,10 @@ const pick=(r,a)=>a[Math.floor(r()*a.length)];
 function shuffle(r,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const COLORS=['#ff6f61','#ffd166','#4cc9f0','#8ac926','#b388ff','#ff9fd2','#f8961e','#2ec4b6','#f1f1f1','#5d7fbf','#c1121f','#9c6b3f'];
 
-let ac=null,muted=false;
+let ac=null,muted=false,beepX=null;/* beepX：有自己音效的遊戲（目前是彈珠砲台）先接手共用按鈕聲，回傳 false 就照舊 */
 try{muted=localStorage.getItem('puzzlebox.mute')==='1'}catch(e){}
 function beep(f,dur=0.08,type='triangle',vol=0.07,delay=0){
-  if(muted)return;
+  if(muted||beepX&&beepX(f,dur,type,vol,delay))return;
   try{
     ac=ac||new (window.AudioContext||window.webkitAudioContext)();
     const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;

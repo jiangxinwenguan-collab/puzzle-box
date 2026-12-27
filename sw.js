@@ -1,14 +1,14 @@
-const C='puzzlebox-v149';
+const C='puzzlebox-v150';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"b7f0a4c8277f",
+/*FILES*/const FILES={"index.html":"807335842347",
  "net.js":"e0db1ab1a7b0",
  "acct-slot.js":"c1f60518e5ef",
  "manifest.webmanifest":"4a38a523fc93",
  "icon-180.png":"3dfdb1c6d943",
  "icon-192.png":"ec261cefa90c",
  "icon-512.png":"beb2aeb4c3b8",
- "app/01-light-blocks-water.js":"54b7b0863ec2",
+ "app/01-light-blocks-water.js":"2ceba955a0e1",
  "app/02-knot-match-merge-etc.js":"9601b46baf4b",
  "app/03-crowd.js":"3523e85c0460",
  "app/04-hole.js":"8942959873d2",
@@ -37,7 +37,7 @@ const C='puzzlebox-v149';
  "app/23-tangram-brew-trio-etc.js":"69518f738e6f",
  "app/24-pixshot-sand-bubble-etc.js":"eb8fb72e1ec1",
  "app/25-rail-fab-pin.js":"c0fe943f1ca5",
- "app/26-ring-fly-roll-etc.js":"a2b09faf86b1",
+ "app/26-ring-fly-roll-etc.js":"88078d7e9758",
  "app/26b-new43-kit.js":"19d3d3a8ec64",
  "app/26bz-free-lobby.js":"c6db3a7c5fc8",
  "app/26c-new43-logic.js":"31e7e95d008b",
@@ -118,10 +118,11 @@ const C='puzzlebox-v149';
  "app/26vc8-hub-pawn.js":"e6f9b694f439",
  "app/26vc9-hub-maze.js":"4282ec2139d6",
  "app/26vd1-hub-ninth.js":"81f041b3f8c9",
+ "app/26w0-pin-snd.js":"697607967ced",
  "app/26w1-pin-core.js":"29ff927985ba",
  "app/26w2-pin-art.js":"268d87592045",
- "app/26w3-pin.js":"4d2ea749b6df",
- "app/26w4-pin-hub.js":"4b86fd2f6276",
+ "app/26w3-pin.js":"89558a72e63c",
+ "app/26w4-pin-hub.js":"180dd526c441",
  "app/26za-free-town.js":"cc685dba7922",
  "app/26zb-free-tables.js":"7de35af2f03c",
  "app/26zc-free-score.js":"742c3d8c2c87",
@@ -1490,7 +1491,11 @@ const C='puzzlebox-v149';
  "tex/ten-2.webp":"f176eb2171c2",
  "tex/ten-3.webp":"9f7f6cf42ad7",
  "tex/ten-4.webp":"847810c3c7b4",
- "tex/ten-5.webp":"c6a21ea7b1d4"};/*FILES_END*/
+ "tex/ten-5.webp":"c6a21ea7b1d4",
+ "snd/pin-1.mp3":"8b8353c95404",
+ "snd/pin-2.mp3":"2bc6dbec27c9",
+ "snd/pin-3.mp3":"02c98c6b59f3",
+ "snd/pin-s.mp3":"cad8a58de00a"};/*FILES_END*/
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12);
 const sum=async buf=>hex(await crypto.subtle.digest('SHA-256',buf));
 async function oldCopy(f,v){
