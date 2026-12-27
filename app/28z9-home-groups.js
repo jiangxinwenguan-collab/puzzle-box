@@ -5,7 +5,7 @@ const{WINGS}=window.__W;
 const GROUPS=[
 ['競速競技','drift hills pong rush dragon golf bump carve ten shift sports beast slide plane archery starpool ninth serpent brawl'],
 ['動作射擊','crowd hole survivor blast bounce ballx kings starbarrage beatdash bombcave hopcross cover sling drip linesamurai rushkitchen'],
-['策略塔防','nightpin draft paint gears hexdef lord mmk jinnang gardenline push tactics gridmechs bag dicearena runedeck pegquest orbduel fab metro'],
+['策略塔防','pinfort draft paint gears hexdef lord mmk jinnang gardenline push tactics gridmechs bag dicearena runedeck pegquest orbduel fab metro'],
 ['消除合成','blocks match merge hexa brew trio shelf pixshot sand bubble sweetdrop dragonbead jellychain twinlink conveyor bus water hue dyecarpet'],
 ['動腦邏輯','light stroke sudoku link mine crown nono bridge lumen loop tents akari takuzu plots skyline kakuro hexcell nuri domino codebox'],
 ['機關拼圖','knot park pipe box tiles screw arrow tangram bot rail pin ring fly roll iceslide rollblock hellpush pegs jigsaw spotdiff'],
@@ -14,7 +14,7 @@ const GROUPS=[
 ['家庭聚會','party psing psong pline pmj pbig2 holdem thirteen pcolor psevens poldmaid predten psnap pliar pdraw pspy pact pbingo pnum pbomb']];
 /* 新上架：只有最前面那一批「已經在合輯裡」的會標「新」 */
 const NEWS=[
-'nightpin',
+'pinfort',
 'party psing psong pline pmj pbig2 holdem thirteen pcolor psevens poldmaid predten psnap pliar pdraw pspy pact pbingo pnum pbomb',
 'drift hills pong rush dragon golf bump carve ten shift sports beast',
 'diver mahjong tactics maze ninth sling push cover tricity pawn'].map(s=>s.split(' '));
