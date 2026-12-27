@@ -14,12 +14,13 @@ const HBASE=o=>{if(o.pts)return o.pts;const L=[];if(o.t==='b'){const X=[Math.cos
 /* 回傳還踩在地上的點數，以及重心是不是已經失去支撐（踩地的點全擠在同一側） */
 function hStand(o,h){const L=HBASE(o),A=[];for(const p of L)if(hyp(o.x+p[0]-h.x,o.y+p[1]-h.y)>h.R)A.push(Math.atan2(p[1],p[0]));if(!A.length)return[0,1];A.sort((a,b)=>a-b);let g=A[0]+Math.PI*2-A[A.length-1];for(let i=1;i<A.length;i++)g=Math.max(g,A[i]-A[i-1]);return[A.length,g>Math.PI*1.02?1:0]}
 /* 傾倒：o.tilt 是倒了幾度（0 站著、半圈的一半是躺平、再多就是頭下腳上），o.fd 是往哪個方向倒 */
-const HLIE=1.25,HTIP=o=>o.t==='b'||o.t==='tree'||o.t==='palm'||o.t==='windmill';
-function hLean(c,o){const t=o.tilt||0,f=o.fd||0;if(o.fallen){const k=-Math.sin(t)*o.L/2;c.translate(Math.cos(f)*k,Math.sin(f)*k)}if(Math.abs(t)<.004)return;
-  if(o.t==='car'||o.t==='boat'||o.t==='rub'||o.t==='pmoto'||o.t==='pbike'||o.t==='cow'){c.rotate(f);c.scale(Math.max(.3,Math.cos(t)),1);c.rotate(-f);return}
-  const C=Math.cos(t),S=Math.sin(t),q=Math.abs(Math.cos(f));c.transform(1-q*(1-Math.abs(C)),S*Math.cos(f),-S*HLIE*Math.cos(f),C-S*HLIE*Math.sin(f),0,0)}
+const HTIP=o=>o.t==='tree'||o.t==='palm'||o.t==='windmill',HFLAT=o=>o.t==='car'||o.t==='boat'||o.t==='rub'||o.t==='pmoto'||o.t==='pbike'||o.t==='cow';
+/* 只轉動、不拉長不壓扁：樹和小東西往左或往右轉；車子這種貼地的，車頭往下栽 */
+const hSide=o=>Math.cos(o.fd||0)<0?-1:1;
+function hLean(c,o){const t=o.tilt||0,f=o.fd||0;if(o.fallen)c.translate(-hSide(o)*Math.sin(t)*o.L/2,0);if(Math.abs(t)<.004)return;
+  if(HFLAT(o)){const C=Math.cos(t),S=Math.sin(t)*HBODY.CS,cf=Math.cos(f),sf=Math.sin(f),k=(C-1);c.transform(1+k*cf*cf,k*cf*sf+S*cf,k*cf*sf,1+k*sf*sf+S*sf,0,0);return}c.rotate(hSide(o)*t)}
 /* 倒下躺平之後：底部變成長條形，重心移到中間 */
-function hLay(o){const f=o.fd,L=o.L=HTALL(o)*HLIE,w=o.t==='b'?Math.abs(Math.cos(f))*o.bd+Math.abs(Math.sin(f))*o.bw:o.s*.8,P=[],C=Math.cos(f),S=Math.sin(f),put=(u,v)=>P.push([C*u-S*v,S*u+C*v]);for(let i=0;i<=6;i++){const u=(i/6-.5)*L;put(u,-w);put(u,w)}put(L/2,0);put(-L/2,0);o.pts=P;o.rr=hyp(L/2,w);o.x+=C*L/2;o.y+=S*L/2;o.fallen=1;o.tilt=Math.PI/2;o.top=0;o.hold=0}
+function hLay(o){const S=hSide(o),L=o.L=HTALL(o),w=o.s*.5,P=[];for(let i=0;i<=6;i++){const u=(i/6-.5)*L;P.push([u,-w],[u,w])}P.push([L/2,0],[-L/2,0]);o.pts=P;o.rr=hyp(L/2,w);o.x+=S*L/2;o.fallen=1;o.tilt=Math.PI/2;o.top=0;o.hold=0}
 /* 掉落中的畫法：地面以上照常看得到，地面以下只有洞口裡看得到，前緣的地面會擋住它。回傳縮放 */
 function hSink(c,o){const h=o.by,z=o.z,f=o.bd||o.s,top=o.y+f*Math.max(-1,1-z/Math.max(3,f*.6));c.beginPath();c.rect(o.x-700,o.y-1200,1400,1200+top-o.y);c.moveTo(h.x+h.R,h.y);c.arc(h.x,h.y,h.R,0,Math.PI*2);c.clip();c.globalAlpha=clamp((o.zm-z)/(o.zm-o.tall),0,1);return 1-.08*Math.min(1,z/o.zm)}
 /* ===== 黑洞吞吞：擬真世界城市（24 國、每國 6 城以上；不規則道路、河流橋梁、公共／私人設施、街道小物與垃圾、各國建築與穿著） ===== */
@@ -487,20 +488,38 @@ const hole={id:'hole',cat:'act',name:'黑洞吞吞',color:'#b388ff',desc:'城市
     const SP0=[[WW/2,WH/2],[160,200],[WW-160,300],[WW/2,WH-200],[160,WH-260],[WW-160,WH-260]];
     const H=[{nm:'你',col:'#b388ff',sk:1,me:1,r:13+HU('size')*1.5,r0:13}].concat((MODE==='solo'?[]:LINE).map(([b,sk,r0],i)=>({nm:`${HPER[b][0]}・${PN[i]}`,beh:b,col:PC[i],sk:sk+up,r:r0,r0,rg:b==='sweep'?220:b==='coward'?260:420,th:b==='sweep'?.5:.6})));
     H.forEach((h,i)=>Object.assign(h,{R:h.r,skin:h.me?skOf(hv.skin):HSKIN.S[Math.floor(Math.random()*HSKIN.S.length)].id,x:SP0[i][0],y:SP0[i][1],tx:0,ty:0,think:0,dead:0,ate:0}));const me=H[0];
-    let left=T,wide=0,shk=0,done=0,eatA=0;
+    let left=T,wide=0,shk=0,done=0,eatA=0;const SCAR=[];
     /* 吃到的數量記進造型里程碑 */const commit=()=>{const s=hLoad(),c=s.ct=s.ct||{};for(const k in CT){c[k]=(c[k]|0)+CT[k];CT[k]=0}c.r=Math.max(c.r|0,Math.round(me.r*2));hSave(s)};
     const goalP=.3+Math.min(n0,59)*.004+(league?0:lvU(n0,0,.18));
     const grow=(h,s)=>{h.r=Math.sqrt(h.r*h.r+s*s*.16*(h.me?1+.08*HU('grow'):1))};
-    const crumble=o=>{o.a=0;const k=o.s*.5;for(let q=0;q<5;q++){const a=q*1.26+r(),dd=q===4?0:k*.9;add({t:'rub',x:o.x+Math.cos(a)*dd,y:o.y+Math.sin(a)*dd,s:k*(q===4?1.1:.85),fr:k*(q===4?1.1:.85),rr:k*(q===4?1.1:.85),c:o.c,vx:Math.cos(a)*40+Math.cos(o.fd||0)*50,vy:Math.sin(a)*40,rot:r()*6})}};
+    const crumble=o=>{o.a=0;const k=o.s*.5;for(let q=0;q<5;q++){const a=q*1.26+r(),m=o.P?HBODY.pt(o.P,0,o.P.H*(.1+q*.2),0):[o.x,o.y],dd=k*.35;add({t:'rub',x:clamp(m[0]+Math.cos(a)*dd,8,WW-8),y:clamp(m[1]+Math.sin(a)*dd,8,WH-8),s:k*(q===4?1.1:.85),fr:k*(q===4?1.1:.85),rr:k*(q===4?1.1:.85),c:o.c,vx:Math.cos(a)*40+Math.cos(o.fd||0)*50,vy:Math.sin(a)*40,rot:r()*6})}};
     const eat=(h,o)=>{if(h.dead)return;grow(h,o.s);if(h.me){eatA+=o.s*o.s;const k=o.t==='b'?'b':o.t==='car'?'car':o.t==='man'?'man':o.t==='tree'||o.t==='palm'?'tr':'';if(k)CT[k]++;if(o.t==='b'){shk=Math.min(7,o.s*.3);beep(70,0.22,'triangle',0.08)}else beep(300-Math.min(o.s,14)*9,0.07,'sine',0.045)}
       if(o.t==='gold'){grow(h,h.r*.5);if(h.me)JOY.pop('金星！體型暴增','#ffd166')}
       if(o.t==='mimic'&&h.me){grow(h,h.r*.7);PX.txt(200,280,'寶箱怪！','#ffd166',22)}
       if(o.t==='tower'&&h.me){wide=6;PX.txt(200,280,'魔法塔：洞口撐大 6 秒','#b388ff',20)}};
+    /* 房子離開地基：留下一塊地基的痕跡 */
+    const rise=(o,P)=>{if(!o.P){SCAR.push({x:o.x,y:o.y,w:o.bw,d:o.bd,s:o.key%4});if(SCAR.length>70)SCAR.shift()}o.P=P;o.top=1;o.rr=hyp(P.H,P.a,P.wl);if(o.brk&&o.fallen){crumble(o)}};
+    const dust=(x,y,n,v,sz)=>{const [sx,sy]=scr(x,y);if(sx>-40&&sx<440&&sy>-40&&sy<700)PX.burst(sx,sy,'#cbb79a',n,v,sz)};
+    const body=(o,dt)=>{let near=o.by&&!o.by.dead?o.by:null,nd=1e9;if(!near)for(const h of H)if(!h.dead){const d=hyp(o.x-h.x,o.y-h.y)-h.R;if(d<nd){nd=d;near=h}}
+      if(!o.P){if(!near||nd>o.fr)return;const P=HBODY.wake(o,near);if(!P)return;P.kick=.8+(near.me?.35*HU('bite'):0);rise(o,P)}
+      const P=o.P;if(o.a>=1&&nd>o.rr&&P.zz&&o.x>35&&o.y>35&&o.x<WW-35&&o.y<WH-35)return;o.pull=near&&near.me?1+.25*HU('pull'):1;if(P.kick&&Math.abs(P.th)>.01&&Math.abs(P.th)<.25)P.w+=Math.sign(P.th)*dt*P.kick;
+      const was=P.th,slam=HBODY.step(P,nd<o.rr||o.by?near:null,dt,o),m=HBODY.com(P),lie=Math.abs(P.th);/* 倒在城市邊緣的，推回洞碰得到的地方 */const ex=clamp(m[0],36,WW-36)-m[0],ey=clamp(m[1],36,WH-36)-m[1];if(ex||ey){P.ox+=clamp(ex,-1,1);P.oy+=clamp(ey,-1,1);P.k++}o.x=clamp(m[0],4,WW-4);o.y=clamp(m[1],4,WH-4);P.hit=Math.max(0,P.hit-dt);
+      /* 挖空的那一側掉碎屑 */if(near&&!P.zz&&lie>.02&&lie<1&&Math.random()<dt*9){const q=HBODY.pt(P,(Math.random()*2-1)*P.a,Math.random()*P.H*.3,P.wl);dust(q[0],q[1]-Math.max(0,q[2])*HBODY.CS,1,40,1.8)}
+      if(lie>.4&&!P.sp&&!P.told&&o.a>=1&&near&&near.me&&nd<60){P.told=1;const [sx,sy]=scr(o.x,o.y);PX.txt(sx,sy-34,'倒下了！','#ffd166',16);beep(58,.35,'sawtooth',.03)}
+      if(slam>55&&!P.hit&&lie>.35&&o.a>=1){P.hit=.5;P.cr=1;const f=Math.min(1,slam/220);for(let i=0;i<7;i++){const q=HBODY.pt(P,(i%2?1:-1)*P.a*.4,P.H*(i+.5)/7,(i%2?1:-1)*P.wl);if(q[2]<P.a*2.4+6)dust(q[0],q[1],3+f*5|0,70+f*130,2.6)}
+        if(hyp(o.x-me.x,o.y-me.y)<me.r*3+140){shk=Math.max(shk,Math.min(7,o.s*.3*f+1));beep(o.brk?110:62,.4,o.brk?'sawtooth':'triangle',.08);beep(190,.12,'square',.025)}
+        /* 旁邊的人車被震開 */for(const q of O)if(q!==o&&q.a>=1&&(q.t==='man'||q.t==='car')){const dx=q.x-o.x,dy=q.y-o.y,d=hyp(dx,dy)||1;if(d<P.H*.8){q.vx+=dx/d*70*f;q.vy+=dy/d*70*f;if(q.t==='man')q.flee=1}}}
+      if(o.brk&&lie>1.3&&(P.hit>0||P.zz)){crumble(o);return}
+      const tp=HBODY.top(P);
+      /* 重心沉到洞口以下就回不來了 */
+      if(o.a>=1&&m[2]<0&&near){o.a=.999;o.by=near;if(near.me){shk=Math.max(shk,2);dust(near.x,near.y,14,110,2.4);if(o.fr>14&&!P.told){const [sx,sy]=scr(near.x,near.y);PX.txt(sx,sy-20,'整棟掉下去！','#ffd166',14)}}}
+      if(o.a<1){if(o.by.dead){o.a=0;return}if(tp<-(o.by.R*.9+14)){o.a=0;eat(o.by,o)}return}
+      if(P.zz){if(lie<.03&&Math.abs(P.Y)<1){o.P=null;o.top=0;o.rr=o.fr;o.y=clamp(m[1],4,WH-4)}else{o.top=0;o.fallen=1;if(near&&near.me&&!P.big&&P.pg&&HBODY.low(P)<-2){P.big=1;const [sx,sy]=scr(o.x,o.y);PX.txt(sx,sy-24,'太大了，塞不進去！','#ffe27a',14)}}}else if(lie>.15)o.top=1};
     const scr=(x,y)=>{const z=cam.z;return[(x-cam.x)*z+200,(y-cam.y)*z+330]};
     const cam={x:me.x,y:me.y,z:1};
     const skMax=()=>12*(1-.2*HU('cd'));
     const useSk=()=>{if(me.dead||done)return;if(skCd>0){PX.txt(200,250,`${HSK[skI][0]}還要 ${Math.ceil(skCd)} 秒`,'#c8d2e2',14);return}skCd=skMax();const [sx,sy]=scr(me.x,me.y);
-      if(skI===0){PX.ring(sx,sy,'#ffd447',140);beep(90,0.4,'sawtooth',0.07);JOY.pop('震波！','#ffd447');for(const o of O)if(o.a>=1&&o.t==='b'&&hyp(o.x-me.x,o.y-me.y)<170+me.r){o.fd=Math.atan2(me.y-o.y,me.x-o.x);if(o.fr>=me.r){o.top=1;o.brk=1;o.tt=0}else if(!o.fallen){o.top=1;o.tt=0}}}
+      if(skI===0){PX.ring(sx,sy,'#ffd447',140);beep(90,0.4,'sawtooth',0.07);JOY.pop('震波！','#ffd447');for(const o of O)if(o.a>=1&&o.t==='b'&&hyp(o.x-me.x,o.y-me.y)<170+me.r){if(o.fr>=me.r)o.brk=1;if(!o.fallen||o.brk)rise(o,HBODY.shove(o,me.x,me.y))}}
       if(skI===1){dashT=2;PX.burst(sx,sy,'#3ad0ff',20,220,3);beep(1200,0.15,'sine',0.06);JOY.pop('衝刺！','#3ad0ff')}
       if(skI===2){wide=6;shk=6;PX.ring(sx,sy,'#b388ff',160);beep(60,0.5,'sawtooth',0.07);JOY.pop('地陷！','#b388ff')}};
     const A=arena(el,{
@@ -525,6 +544,7 @@ const hole={id:'hole',cat:'act',name:'黑洞吞吞',color:'#b388ff',desc:'城市
         /* 物件：洞不會吸東西，只是把腳下的地拿走。重心還在地上就站得住（稍微歪）；重心懸空、又放得進洞口，就往下掉。
            放不進去的房子和樹會越來越歪，撐不住就倒下崩塌 */
         for(const o of O){
+          if(o.t==='b'){if(o.a>0)body(o,dt);continue}
           if(o.a<1){const h=o.by;if(!h||h.dead){o.a=0;continue}/* 自由落體；碰到洞壁才會被推回洞口範圍內 */o.vz+=(h.me?380*(1+.25*HU('pull')):380)*dt;o.z+=o.vz*dt;o.tilt=clamp(o.tilt+o.av*dt,o.fallen?.15:-1.2,o.fallen?3:1.2);
             const sc=o.fallen?Math.abs(Math.sin(o.tilt)):Math.cos(o.tilt),C=Math.cos(o.fd||0),S=Math.sin(o.fd||0),q=o.slip?Math.min(1,dt*7):1;for(const p of HBASE(o)){const u=(p[0]*C+p[1]*S)*sc,v=p[1]*C-p[0]*S,X=o.x+C*u-S*v-h.x,Y=o.y+S*u+C*v-h.y,d=hyp(X,Y);if(d>h.R){o.x-=X*(1-h.R/d)*q;o.y-=Y*(1-h.R/d)*q}}o.a=Math.max(.01,.999-o.z/o.zm);if(o.z>=o.zm){o.a=0;eat(h,o)}continue}
           /* 倒塌：越倒越快，高的慢、矮的快；倒完就躺在地上（被震波震碎的才會變碎塊） */
@@ -570,7 +590,7 @@ const hole={id:'hole',cat:'act',name:'黑洞吞吞',color:'#b388ff',desc:'城市
           else A.end(ui,false,0,`你第 ${pos} 名。${tbl}`,!fc&&big.r>=goalR?`${big.nm}先長到目標了`:'時間到，有人比你大')}
       },
       draw(c){
-        if(GX12.on()){GX12.hole(c,A,{x:XA,free:fc,cam,H,O,WW,WH,GND,me,C:CITY,goalR,left,MODE,eatA,tot,goalP,wide,sk:HSK[skI],skCd,skM:skMax(),T});return}
+        if(GX12.on()){GX12.hole(c,A,{x:XA,scar:SCAR,free:fc,cam,H,O,WW,WH,GND,me,C:CITY,goalR,left,MODE,eatA,tot,goalP,wide,sk:HSK[skI],skCd,skM:skMax(),T});return}
         const z=cam.z;D.rr(c,0,0,400,640,0,'#0c1628');c.save();c.translate(200-cam.x*z,330-cam.y*z);c.scale(z,z);
         c.drawImage(GND,0,0,WW,WH);
         c.lineWidth=8;c.strokeStyle='#b388ff55';c.strokeRect(0,0,WW,WH);
@@ -579,7 +599,7 @@ const hole={id:'hole',cat:'act',name:'黑洞吞吞',color:'#b388ff',desc:'城市
         /* 物件依 y 排序，大樓有高度 */
         const vx0=cam.x-200/z-40,vx1=cam.x+200/z+40,vy0=cam.y-330/z-40,vy1=cam.y+310/z+260;
         const L=O.filter(o=>o.x>vx0&&o.x<vx1&&o.y>vy0&&o.y<vy1).sort((a,b)=>a.y-b.y);
-        for(const o of L){c.save();const k=o.a<1&&o.by?hSink(c,o):1,s=o.s*k,x=o.x,y=o.y+(o.a<1?o.z:0);
+        for(const o of L){if(o.P){c.fillStyle='#08082855';c.beginPath();HBODY.shadow(o.P).forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));if(o.a>=1)c.fill();c.save();HBODY.flat(c,o,hBImg(o),o.by||me);c.restore();continue}c.save();const k=o.a<1&&o.by?hSink(c,o):1,s=o.s*k,x=o.x,y=o.y+(o.a<1?o.z:0);
           c.translate(x,y);hLean(c,o);
           switch(o.t){
             case'b':{const im=hBImg(o),w=im.width/2*k,hh=im.height/2*k;SP.shadow(c,o.bw*.3*k,o.bd*.6*k,o.bw*1.2*k,o.bd*.5*k,.35);c.drawImage(im,-w/2,o.bd*k-hh+2*k,w,hh);break}

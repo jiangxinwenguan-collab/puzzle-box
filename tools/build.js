@@ -38,6 +38,12 @@ function texFiles() {
   return fs.existsSync(d) ? fs.readdirSync(d).filter(f => f.endsWith('.webp')).sort() : [];
 }
 
+/* 遊戲音樂與音效：snd/*.mp3，進那款遊戲才載入（sw.js 會先存好，離線也有聲音） */
+function sndFiles() {
+  const d = path.join(ROOT, 'snd');
+  return fs.existsSync(d) ? fs.readdirSync(d).filter(f => f.endsWith('.mp3')).sort() : [];
+}
+
 function loaderScript(list) {
   /* 先跑 acct-slot.js（換帳號時把整份存檔換好），再依序抓完所有檔案、接成一段，用一個 <script> 執行（行為跟原本單一大段程式完全相同），再載入 net.js */
   return `${LOADER_OPEN}
@@ -45,6 +51,7 @@ function loaderScript(list) {
 const APP_FILES=${JSON.stringify(list)};
 window.COS_FILES=${JSON.stringify(Object.fromEntries(cosFiles().map(([n, f]) => [n, [f, h(rd(f))]])))};
 window.TEX_FILES=${JSON.stringify(Object.fromEntries(texFiles().map(f => [f, h(rd('tex/' + f))])))};
+window.SND_FILES=${JSON.stringify(Object.fromEntries(sndFiles().map(f => [f, h(rd('snd/' + f))])))};
 (()=>{const s0=document.currentScript;
 const get=([f,v])=>fetch(f+'?h='+v).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.text()});
 const fail=e=>{console.error(e);const d=document.createElement('div');d.style.cssText='position:fixed;inset:auto 16px 40px;z-index:99999;padding:14px;border-radius:14px;background:#172640;color:#e8f0ff;font:16px/1.5 -apple-system,sans-serif;text-align:center';d.innerHTML='遊戲檔案沒有載入完整。<br>請連上網路後重新開啟。<br><button style="margin-top:8px;padding:8px 18px;border:0;border-radius:999px;background:#2f6fe0;color:#fff;font:inherit" onclick="location.reload()">重新載入</button>';document.body.appendChild(d)};
@@ -79,6 +86,7 @@ function build(check) {
   for (const [f, v] of pics) files['poster/' + f] = v;
   for (const [, f] of cosFiles()) files[f] = h(rd(f));
   for (const f of texFiles()) files['tex/' + f] = h(rd('tex/' + f));
+  for (const f of sndFiles()) files['snd/' + f] = h(rd('snd/' + f));
   let sw = rd('sw.js').toString();
   sw = sw.replace(/\/\*FILES\*\/[\s\S]*?\/\*FILES_END\*\//, '/*FILES*/const FILES=' + JSON.stringify(files, null, 0).replace(/,"/g, ',\n "') + ';/*FILES_END*/');
   if (check) {
@@ -94,7 +102,7 @@ function bundle(out) {
   let html = rd('index.html').toString();
   const a = html.indexOf(LOADER_OPEN), b = html.indexOf('</script>', a) + 9;
   const code = appFiles().map(f => rd(f).toString()).join('');
-  const cos = 'window.COS_FILES=' + JSON.stringify(Object.fromEntries(cosFiles().map(([n, f]) => [n, { src: rd(f).toString() }]))).replace(/<\//g, '<\\/') + ';\nwindow.TEX_DATA=' + JSON.stringify(Object.fromEntries(texFiles().map(f => [f, 'data:image/webp;base64,' + rd('tex/' + f).toString('base64')]))) + ';\n';
+  const cos = 'window.COS_FILES=' + JSON.stringify(Object.fromEntries(cosFiles().map(([n, f]) => [n, { src: rd(f).toString() }]))).replace(/<\//g, '<\\/') + ';\nwindow.TEX_DATA=' + JSON.stringify(Object.fromEntries(texFiles().map(f => [f, 'data:image/webp;base64,' + rd('tex/' + f).toString('base64')]))) + ';\nwindow.SND_DATA=' + JSON.stringify(Object.fromEntries(sndFiles().map(f => [f, rd('snd/' + f).toString('base64')]))) + ';\n';
   /* 單檔版（測試、試玩用）沒有換帳號的時間點，只載入 acct-slot.js 的介面 */
   html = html.slice(0, a) + MAIN_OPEN + rd('acct-slot.js') + '</script>\n' + MAIN_OPEN + cos + code + '</script>\n<script src="net.js"></script>' + html.slice(b);
   fs.writeFileSync(out, html);
