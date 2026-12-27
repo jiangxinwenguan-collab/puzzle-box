@@ -84,7 +84,7 @@ function open(el,ui,h){
   const P=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*400/r.width,(e.clientY-r.top)*A.H/r.height]};
   cv.style.touchAction='none';
   cv.addEventListener('pointerdown',e=>{const [x,y]=P(e);if(A.done)return;if(A.modal){A.modal.down(x,y);return}const q={x,y,sx:x,sy:y,t:A.t,id:e.pointerId};mo.set(e.pointerId,q);h.down&&h.down(q)});
-  cv.addEventListener('pointermove',e=>{const q=mo.get(e.pointerId);if(!q)return;const [x,y]=P(e);q.dx=x-q.x;q.dy=y-q.y;q.x=x;q.y=y;h.move&&h.move(q)});
+  cv.addEventListener('pointermove',e=>{const q=mo.get(e.pointerId);if(!q)return;const [x,y]=P(e);q.dx=x-q.x;q.dy=y-q.y;q.x=x;q.y=y;/* raw：一格之內的每個細點和真實時間（要很細的手感才用） */if(h.raw){const l=e.getCoalescedEvents?e.getCoalescedEvents():[];(l.length?l:[e]).forEach(z=>{const [a,b]=P(z);h.raw(q,a,b,z.timeStamp/1000)})}h.move&&h.move(q)});
   const up=e=>{const q=mo.get(e.pointerId);if(!q)return;mo.delete(e.pointerId);h.up&&h.up(q)};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   A.fingers=mo;const stop0=A.stop;A.stop=()=>{stop0();hum.stop();if(gl){const x=gl.getExtension('WEBGL_lose_context');x&&x.loseContext()}};
   if(!gl)return A;
