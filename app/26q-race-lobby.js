@@ -69,7 +69,7 @@ const need=()=>{const nm=name();if(!nm){if(window.META)META.askName();R.err='先
 const no=()=>{if(!window.TRIAL)return 0;R.err='試玩頁不能連線，正式上線後才能開房';ui();return 1};
 async function create(k,info,cfg){if(no())return;const nm=need();if(!nm)return;kind=k;R.st='conn';R.err='';ui();try{await load()}catch(e){leave('連線元件下載失敗，請確認有網路');return}
   const go=n=>{const code=Array.from({length:5},()=>CH[Math.random()*CH.length|0]).join(''),p=peer=new Peer('pbx-'+kind+'-'+code,opt());p.on('open',()=>{if(peer!==p)return;nid=2;Object.assign(R,{st:'room',host:true,code,id:1,cfg,pl:[Object.assign({id:1,nm},info)]});watch();ui()});p.on('connection',hostc);p.on('disconnected',()=>{if(peer===p&&!p.destroyed)try{p.reconnect()}catch(e){}});p.on('error',e=>{if(peer!==p)return;if(e.type==='unavailable-id'&&n<3){p.destroy();go(n+1)}else if(R.st==='conn')leave(et(e))})};go(0)}
-function hostc(c){c.on('data',m=>{if(!m||typeof m!=='object')return;if(m.t==='hi'){if(c.pid)return;if(R.pl.length>=6||R.st==='play'){c.send({t:'no',e:R.st==='play'?'他們正在比賽，等一下再加入':'房間滿了（最多 6 人）'});setTimeout(()=>c.close(),400);return}c.pid=nid++;cs.set(c.pid,c);R.pl.push(Object.assign({},m.i,{id:c.pid,nm:clean(m.nm)||'玩家'}));c.send({t:'you',id:c.pid});beep(880,.1);push()}
+function hostc(c){c.on('data',m=>{if(!m||typeof m!=='object')return;if(m.t==='hi'){if(c.pid)return;const mx=R.cfg.max|0||6;if(R.pl.length>=mx||R.st==='play'){c.send({t:'no',e:R.st==='play'?'他們正在比賽，等一下再加入':`房間滿了（最多 ${mx} 人）`});setTimeout(()=>c.close(),400);return}c.pid=nid++;cs.set(c.pid,c);R.pl.push(Object.assign({},m.i,{id:c.pid,nm:clean(m.nm)||'玩家'}));c.send({t:'you',id:c.pid});beep(880,.1);push()}
     else if(!c.pid)return;else if(m.t==='me'){const p=R.pl.find(q=>q.id===c.pid);if(p){Object.assign(p,m.i,{id:p.id,nm:p.nm});push()}}else R.on.msg&&R.on.msg(m,c.pid)});
   const gone=()=>{if(!c.pid||!cs.has(c.pid))return;cs.delete(c.pid);const p=R.pl.find(q=>q.id===c.pid);R.pl=R.pl.filter(q=>q!==p);R.on.gone&&R.on.gone(p);all({t:'gone',id:p.id});push()};c.on('close',gone);c.on('error',gone)}
 async function join(k,code,info){if(no())return;const nm=need();if(!nm)return;kind=k;code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5){R.err='房號是 5 個英文或數字';ui();return}R.st='conn';R.err='';ui();try{await load()}catch(e){leave('連線元件下載失敗，請確認有網路');return}
@@ -78,4 +78,5 @@ async function join(k,code,info){if(no())return;const nm=need();if(!nm)return;ki
       c.on('data',m=>{if(!m||typeof m!=='object')return;if(m.t==='you')R.id=m.id;else if(m.t==='no')leave(m.e);else if(m.t==='room'){R.pl=m.pl;R.cfg=m.cfg;ui()}else if(m.t==='gone')R.on.gone&&R.on.gone({id:m.id});else R.on.msg&&R.on.msg(m,1)});
       c.on('close',()=>{if(con===c)leave('房主離開了，房間已關閉')})});p.on('error',e=>{if(peer===p)leave(et(e))})}
 const info=i=>{const p=R.pl.find(q=>q.id===R.id);if(p)Object.assign(p,i);if(R.host)push();else send({t:'me',i})};
-return Object.assign(R,{create,join,leave,send,push,info,relay:(m,x)=>all(m,x),name})})();
+/* 進到某款遊戲的大廳：別款開的房間先關掉，免得兩款混在一起 */const at=k=>{if(R.st!=='idle'&&kind!==k){R.on={};leave()}};
+return Object.assign(R,{at,create,join,leave,send,push,info,relay:(m,x)=>all(m,x),name})})();
