@@ -17,10 +17,12 @@ const lApply=(c,o)=>o[0]==='聖殿'||o[0]==='弓箭'?c:o[0]==='+'?c+o[1]:o[0]===
 const lGood=o=>o[0]==='+'||o[0]==='×'||o[0]==='聖殿'||o[0]==='弓箭';
 /* 關卡產生：門、敵軍、陷阱、金幣，並用最佳路線推算守軍人數 */
 function lordGen(n){
-  const nE=AE(n),r=rng(n*131+17),L=1500+Math.min(nE,110)*45,S=[];let y=430,c=5,k=0;
+  const nE=AE(n),r=rng(n*131+17),need=n<3?1:n<10?2:3,L=1500+Math.min(nE,110)*45+need*230,S=[];let y=430,c=5,k=0,foes=0;
+  /* 敵軍保底：前 3 戰至少 1 隊、第 4～10 戰 2 隊、之後 3 隊，平均分散在路上 */
   while(y<L-320){
     const p=r();let t;
     if(k<2||p<.52||(c<10&&p<.75))t='gate';else if(p<.72&&n>=1&&c>=8)t='foe';else if(p<.88&&n>=3)t=r()<.5?'saw':'log';else t='coin';
+    if(foes<need&&k>=2&&c>=8&&y>=430+(L-750)*(foes+1)/(need+1)&&S[S.length-1].t!=='foe')t='foe';
     if(t==='gate'){let a,b;const q=r();
       if(q<.45||c<12){const m=n>=8&&r()<.3?3:2;a=['+',Math.max(3,Math.round(c*(m-1)*(.6+.8*r())))];b=['×',m]}
       else if(q<.7){a=['+',Math.max(3,Math.round(c*(.3+.5*r())))];b=['+',Math.max(2,Math.round(c*(.1+.25*r())))]}
@@ -28,7 +30,7 @@ function lordGen(n){
       else{a=['−',Math.max(2,Math.round(c*(.3+.35*r())))];b=['÷',r()<.7?2:3]}
       if(r()<.5)[a,b]=[b,a];
       S.push({t,y,o:[a,b]});c=Math.max(lApply(c,a),lApply(c,b));y+=250}
-    else if(t==='foe'){const e=Math.max(3,Math.round(c*(.22+.16*r()+nE*.002)));S.push({t,y,e,n:e});c-=e;y+=230}
+    else if(t==='foe'){const e=Math.max(3,Math.round(c*(.22+.16*r()+nE*.002)));S.push({t,y,e,n:e});c-=e;y+=230;foes++}
     else if(t==='saw'||t==='log'){S.push({t,y,ph:r()*6,sp:1.1+r()*.9+nE*.012});y+=220}
     else{const x=90+r()*220;S.push({t,y,x,got:0});y+=170}
     k++}
@@ -373,9 +375,9 @@ const lord={id:'lord',cat:'act',name:'領主遠征',color:'#ffb703',
           else if(s.t==='coin'&&!s.got){for(let k=0;k<5;k++)SP.coin(c,s.x-12+(k%3)*12,y-(k>2?10:0)+Math.sin(t*4+k)*1.5,6)}
           else if(s.t==='saw'){D.ln(c,70,y,330,y,4,'#4a4a58');lSaw(c,200+Math.sin(t*s.sp+s.ph)*110,y,t)}
           else if(s.t==='log')lLog(c,200+Math.sin(t*s.sp+s.ph)*78,y,t)}
-        for(const [s,y] of ahead){if(s.t!=='foe'||s.n<=0)continue;const m=Math.min(36,Math.ceil(s.n)),cols=12;
-          for(let i=m-1;i>=0;i--){const col=i%cols,row=Math.floor(i/cols);lSoldier(c,82+col*21+(row%2)*10,y-6-row*13,'#c1121f',Math.floor(t*6+i)%2,1)}
-          D.rr(c,170,y-62,60,26,9,'#2a0f14');c.lineWidth=2;c.strokeStyle='#ff6f61';c.beginPath();c.roundRect(170,y-62,60,26,9);c.stroke();D.tx(c,String(Math.ceil(s.n)),200,y-49,17,'#ffe1d6')}
+        for(const [s,y] of ahead){if(s.t!=='foe'||s.n<=0)continue;const m=Math.min(24,Math.ceil(s.n)),cols=8,rows=Math.ceil(m/cols),by=y-rows*20-52;
+          for(let i=m-1;i>=0;i--){const row=Math.floor(i/cols),w=Math.min(cols,m-row*cols),x=200+(i%cols-(w-1)/2)*32;c.save();c.translate(x,y-6-row*20);c.scale(1.5,1.5);lSoldier(c,0,0,'#c1121f',Math.floor(t*6+i)%2,1);c.restore()}
+          D.rr(c,164,by,72,30,10,'#2a0f14');c.lineWidth=2;c.strokeStyle='#ff6f61';c.beginPath();c.roundRect(164,by,72,30,10);c.stroke();D.tx(c,String(Math.ceil(s.n)),200,by+15,20,'#ffe1d6')}
         if(fight&&fight.giant&&fight.n>0){const gy=AY-150+Math.sin(t*3)*3;SP.glow(c,200,gy,70,'#ff4d5e',.3);c.save();c.translate(200,gy);c.scale(3.2,3.2);lSoldier(c,0,0,'#7a0f1a',Math.floor(t*4)%2,1);c.restore();D.rr(c,150,gy-92,100,26,9,'#2a0f14');D.tx(c,`巨人 ${Math.ceil(fight.n)}`,200,gy-79,15,'#ffb0a6')}
         lLord(c,ax,AY-R()+2,t);
         const us=U.slice().sort((a,b)=>a.y-b.y),fr=Math.floor(t*9);for(const u of us)lSoldier(c,u.x,u.y,'#2f6fd8',(fr+u.i)%2,0);
