@@ -1025,15 +1025,15 @@ const st=()=>{const M=META.M;if(!M.cb||typeof M.cb!=='object')M.cb={};const c=M.
 const own=id=>!id||!!st().own[id];
 /* 一抽：先看保底，再看機率；同稀有度裡每一套機會一樣 */
 function roll(rnd){const c=st();c.n++;c.p3++;c.p1++;let x=rnd()*100,r=0;for(const k of[3,2,1]){if(x<ODDS[k]){r=k;break}x-=ODDS[k]}if(c.p1>=P1)r=3;else if(c.p3>=P3&&r<2)r=2;if(r>=2)c.p3=0;if(r===3)c.p1=0;
-  const p=pool(r),o=p[Math.floor(rnd()*p.length)],dup=own(o.id);if(dup)c.cl+=DUP[r];else c.own[o.id]=1;return{id:o.id,r,dup,cl:dup?DUP[r]:0}}
+  const p=pool(r),o=p[Math.floor(rnd()*p.length)],dup=own(o.id);if(dup)c.cl+=DUP[r];else c.own[o.id]=Date.now();return{id:o.id,r,dup,cl:dup?DUP[r]:0}}
 const ready=()=>[0,1,2,3].every(r=>pool(r).length);
 function draw(k,rnd){const M=META.M;if(!ready()||M.dust<COST*k)return null;M.dust-=COST*k;const out=[];for(let i=0;i<k;i++)out.push(roll(rnd||Math.random));META._sv();return out}
 const price=o=>o.b&&own(o.b)||o.h==='y'?DYE[o.r+1]:PRICE[o.r],can=id=>{const o=L[id];return has(id)&&!own(id)&&(o.h==='d'||o.h==='y'&&own(o.b))};
-function buy(id){const o=L[id],c=st();if(!can(id)||c.cl<price(o))return false;c.cl-=price(o);c.own[id]=1;META._sv();return true}
+function buy(id){const o=L[id],c=st();if(!can(id)||c.cl<price(o))return false;c.cl-=price(o);c.own[id]=Date.now();META._sv();return true}
 /* 通行證：這一季輪到哪一套 */
 const passOf=(r,s)=>{const p=all().filter(o=>o.h==='p'&&o.r===r);return p.length?p[((s|0)%p.length+p.length)%p.length]:null};
 /* 限定款：條件到了就送，永久保留 */
-function sync(){const M=META.M,c=st(),got=[];const give=o=>{if(o&&!c.own[o.id]){c.own[o.id]=1;got.push(o.id)}};
+function sync(){const M=META.M,c=st(),got=[];const give=o=>{if(o&&!c.own[o.id]){c.own[o.id]=Date.now();got.push(o.id)}};
   if(M.sz&&M.sz.s!=null){const t=Math.floor((M.sz.pt|0)/120);for(const r of[1,2])if(t>=PT[r])give(passOf(r,M.sz.s))}
   const n=META.CUR.filter(q=>(M.cu[q.id]|0)>0).length;for(const o of all()){const[k,v]=o.h.split(':');if(k==='c'&&n>=+v)give(o);if(k==='f'&&M.fs&&M.fs.id&&String(M.fs.id).replace(/\d+$/,'')===v&&(M.fs.t|0)>=FT[o.r])give(o)}
   if(got.length)META._sv();return got}
