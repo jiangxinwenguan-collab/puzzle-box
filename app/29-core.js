@@ -53,9 +53,9 @@ const LOCKHC={26:'alc8',27:'obs9'};
 /* ---------- 像素畫布 ---------- */
 const K=2,BW=48*K,BH=64*K,OX=8,OY=12;let B=null;
 /* v75 細像素：底圖 2 倍密度（96x128）。px/rc 仍以原本格子為單位，ell/ln 用細格子畫，曲線與斜線更細緻 */
-/* v95 背面：VIEW=1 時臉部五官不畫，圖層改用背面前後順序（帽子＞頭髮＞背飾＞身體＞手持物） */
-let VIEW=0;const FSK={eye:1,brow:1,mouth:1,fh:1,mk:1,gl:1},BPR={hat:4,hat2:4,hair:3,hairb:3,bk:2.5,hd:0};
-const fp=(X,Y,c,t)=>{if(X<0||Y<0||X>=BW||Y>=BH)return;const i=Y*BW+X;if(VIEW){if(FSK[t])return;const p=BPR[t]!=null?BPR[t]:1,q=B.t[i]&&BPR[B.t[i]]!=null?BPR[B.t[i]]:1;if(B.c[i]&&p<q)return}B.c[i]=c;B.t[i]=t||''};
+/* v95 背面：WARD=1 時臉部五官不畫，圖層改用背面前後順序（帽子＞頭髮＞背飾＞身體＞手持物） */
+let WARD=0;const FSK={eye:1,brow:1,mouth:1,fh:1,mk:1,gl:1},BPR={hat:4,hat2:4,hair:3,hairb:3,bk:2.5,hd:0};
+const fp=(X,Y,c,t)=>{if(X<0||Y<0||X>=BW||Y>=BH)return;const i=Y*BW+X;if(WARD){if(FSK[t])return;const p=BPR[t]!=null?BPR[t]:1,q=B.t[i]&&BPR[B.t[i]]!=null?BPR[B.t[i]]:1;if(B.c[i]&&p<q)return}B.c[i]=c;B.t[i]=t||''};
 const px=(x,y,c,t)=>{if(!c)return;x=Math.round(x);y=Math.round(y);const X=(x+OX)*K,Y=(y+OY)*K;for(let j=0;j<K;j++)for(let i=0;i<K;i++)fp(X+i,Y+j,c,t)};
 const rc=(x,y,w,h,c,t)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(x+i,y+j,typeof c==='function'?c(x+i,y+j):c,t)};
 const gt=(x,y)=>{const X=(x+OX)*K+1,Y=(y+OY)*K+1;return X<0||Y<0||X>=BW||Y>=BH?'':B.t[Y*BW+X]};
@@ -152,7 +152,7 @@ function openCount(){let a=0,b=0;for(const k in SLOTS){if(PALK[k]&&!['tc1','hc',
 
 
 /* ---------- 繪製主體 ---------- */
-function build(a,pose,ph,view){B={c:new Array(BW*BH).fill(null),t:new Array(BW*BH).fill('')};const HL=[];VIEW=view==='b'?1:0;try{
+function build(a,pose,ph,view){B={c:new Array(BW*BH).fill(null),t:new Array(BW*BH).fill('')};const HL=[];WARD=view==='b'?1:0;try{
   const sk=SKIN[a.sk],skd=shade(sk,-.14),skd2=shade(sk,-.28),hcol=HAIR[a.hc],hc=/^#/.test(hcol)?hcol:hcol==='RAINBOW'?'#ff6a8a':'#3a2a7a';
   const hw=FS[a.fs][1],FW=y=>y<3?[5,7,8][Math.max(0,y)]||4:hw[Math.min(17,y-3)];
   const tw=[6,5,7,6][a.bd],round=a.bd===3,TL=16-tw,TR=15+tw;
@@ -501,7 +501,7 @@ function build(a,pose,ph,view){B={c:new Array(BW*BH).fill(null),t:new Array(BW*B
   if(hd===20){ell(hx+.5,hy-3,3,3.5,'#c8a070','hd');ell(hx+.5,hy-8,2.6,2.4,'#c8a070','hd');px(hx-2,hy-10,'#c8a070','hd');px(hx+3,hy-10,'#c8a070','hd');px(hx-1,hy-8,'#1e1620','hd');px(hx+2,hy-8,'#1e1620','hd');px(hx,hy-6,'#ff4d6d','hd');px(hx+1,hy-6,'#ff4d6d','hd')}
   if(hd===14){ell(hx+.5,hy-1,4,4.5,CLO[a.tc2]===CLO[0]?'#3a6ad8':CLO[a.tc2],'hd');ell(hx+.5,hy-1,2,2.4,'#ffc83a','hd')}
   /* v95 背面：後腦補滿頭髮（光頭／沒頭髮就是皮膚與後頸），整張左右鏡像（從背後看左右相反） */
-  if(VIEW){const hyB=a.hf===1?13:16,cut=X=>hyB+((X>>1)%3===0?1:0);
+  if(WARD){const hyB=a.hf===1?13:16,cut=X=>hyB+((X>>1)%3===0?1:0);
     for(let y=3;y<=20;y++){const w=hw[y-3];for(let X=(16-w+OX)*K;X<(16+w+OX)*K;X++)for(let j=0;j<K;j++){const Y=(y+OY)*K+j,i=Y*BW+X,t=B.t[i];if(!(t==='skin'||t===''))continue;
       if(a.hf!==0&&y<=cut(X)){B.c[i]=a.hf===1?mix(hc,sk,.4):hc;B.t[i]=a.hf===1?'hair':'hairb'}else{B.c[i]=y>=18?skd:sk;B.t[i]='skin'}}}
     for(let Y=0;Y<BH;Y++)for(let X=0;X<BW/2;X++){const i=Y*BW+X,j=Y*BW+BW-1-X,c=B.c[i],t=B.t[i];B.c[i]=B.c[j];B.t[i]=B.t[j];B.c[j]=c;B.t[j]=t}
@@ -556,7 +556,7 @@ function build(a,pose,ph,view){B={c:new Array(BW*BH).fill(null),t:new Array(BW*B
       for(const j of [i-1,i+1,i-BW,i+BW]){if(!B.c[j])continue;const q=PR[G(B.t[j])];if(q&&q<pg){hit=1;break}}
       if(hit)oc[i]=mix(c,'#1a1026',.42)}
     B.c=oc}
-  return HL}finally{VIEW=0}}
+  return HL}finally{WARD=0}}
 
 /* ---------- 放大、描邊、光影（同擂台 brSprite） ---------- */
 const SPC=new Map();
@@ -720,6 +720,12 @@ const css=`
 #avdots{position:absolute;inset:0;z-index:1;pointer-events:none}#avdots i{position:absolute;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:#ffffff30;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #1a1c2ecc;transition:transform .12s}#avdots i.on{background:var(--k-gold,#ffd166);transform:scale(1.45)}#avdots.drag i:not(.on){opacity:.25}
 #avtip{position:absolute;z-index:3;transform:translate(-50%,-100%);padding:5px 10px;border-radius:10px;background:#1a1c2ef2;color:#fff;font-size:12.5px;font-weight:700;white-space:nowrap;pointer-events:none}
 .avgr{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.avview{display:flex;gap:6px;align-items:center;position:sticky;top:-4px;z-index:3;padding:6px 0;background:var(--k-bg,#140e38)}
+.avview select{flex:1;min-width:0;min-height:38px;border:0;border-radius:11px;padding:0 10px;background:var(--k-card2,#ffffff1f);color:var(--k-ink,#fff);font:800 13.5px/1 inherit;font-family:inherit}.avview option{color:#000;background:#fff}
+.avview .avseg{margin:0 0 0 auto;padding:3px;flex:none}.avview .avseg button{min-width:44px;min-height:32px;padding:0 6px;font-size:13px}
+#avbody.vs .avgr{grid-template-columns:repeat(6,1fr);gap:5px}#avbody.vs .avgr.co{grid-template-columns:repeat(5,1fr)}
+#avbody.vs .avgr button{font-size:9.5px;padding:2px 1px 4px;border-radius:10px}#avbody.vs .avgr.co button small,#avbody.vs .avgr button .lkb{display:none}
+.avgr button .no{position:absolute;top:6px;left:6px;font-size:10px;font-style:normal;background:#120c34b3;border-radius:6px;padding:1px 4px;color:#d8cfff;z-index:1}#avbody.vs .avgr button .no{top:3px;left:3px;font-size:8.5px;padding:0 2px}
 .avgr button{position:relative;display:flex;flex-direction:column;align-items:center;padding:4px 2px 5px;border-radius:14px;background:#ffffff12;box-shadow:0 0 0 1.5px #ffffff22 inset;color:#efe6ff;font-size:10.5px;font-weight:700;line-height:1.15;min-height:0}
 .avgr button canvas{width:100%;aspect-ratio:1;border-radius:10px;background:radial-gradient(70% 70% at 50% 40%,#5a3ab8,#2a1f6a)}
 .avgr button.on{background:#ffd16633;box-shadow:0 0 0 2.5px #ffd166 inset}
@@ -805,10 +811,20 @@ function panel(){if(CAT==='cos')return cosPanel();if(hasT()&&(TMODE||!CATS.find(
     else{const names=L.map(x=>Array.isArray(x)?x[0]:x);names.forEach((n,i)=>{lkN++;if(isOpen(k,i))lkO++});
       h+=`<h4>${label}<small>${names.length} 種</small></h4><div class="avgr" data-k="${k}" data-kind="${kind}">${names.map((n,i)=>{const lk=!isOpen(k,i),tg=tag(k,i);return`<button class="${(k==='_st'?isSt(i):k==='bd'?ED.bd===i&&(!on3()||isBd(ED,i)):ED[k]===i)?'on':''} ${lk?'lk':''}" data-v="${i}"><canvas width="144" height="144"></canvas>${esc(n)}${tg?`<span class="lkb">${tg}</span>`:''}</button>`}).join('')}</div>`}});
   if(cat[3].every(q=>LOOKS.has(PALK[q[0]]||q[0])||q[0]==='_st'))h=`<p class="avul">這一頁全部免費，隨時可以換。</p>`+h;else{const[a,b]=openCount();h=`<p class="avul">Lv ${curLv()}・全部款式已解鎖 <b>${a}</b> / ${b}　這一頁 ${lkO} / ${lkN}<br><small>灰色款式會慢慢開放：升等級（Lv）、星軌通行證（🎫）、節慶活動（🎄🎃…）、收藏奇物（🔒）。點一下可以看條件。</small></p>`+h}
-  B2.innerHTML=segH()+h;segB();
+  B2.innerHTML=segH()+(cat[3].some(q=>q[3]!=='c')?viewBar(0):'')+h;segB();viewB();
   B2.querySelectorAll('.avgr').forEach(g=>{const k=g.dataset.k,kind=g.dataset.kind;g.querySelectorAll('button').forEach(b=>{const v=+b.dataset.v;THQ.push({seq:thSeq,kind,v,k,el:b.querySelector('canvas')});b.onclick=()=>pick(k,v)})});
   B2.querySelectorAll('.avsw').forEach(g=>{const k=g.dataset.k;g.querySelectorAll('button').forEach(b=>b.onclick=()=>pick(k,+b.dataset.v))});
   pump()}
+/* ---------- 顯示方式：縮圖大小（每頁共用）、華服排列。存在 puzzlebox.avview，跟著帳號走 ---------- */
+const WKEY='puzzlebox.avview',WSORTS=[['ser','依系列分類'],['num','編號順序'],['new','新款在前'],['got','最近拿到'],['own','已擁有在前'],['rare','稀有度高在前']];
+let CVW={z:'l',s:'ser'};
+const loadView=()=>{let o={};try{o=JSON.parse(localStorage.getItem(WKEY))||{}}catch(e){}CVW={z:o.z==='s'?'s':'l',s:WSORTS.some(q=>q[0]===o.s)?o.s:'ser'}},saveView=()=>{try{localStorage.setItem(WKEY,JSON.stringify(CVW))}catch(e){}};
+const viewBar=sort=>`<div class="avview">${sort?`<select aria-label="排列方式">${WSORTS.map(([k,n])=>`<option value="${k}" ${CVW.s===k?'selected':''}>${n}</option>`).join('')}</select>`:''}<div class="avseg">${[['s','小圖'],['l','大圖']].map(([k,n])=>`<button data-z="${k}" class="${CVW.z===k?'on':''}" aria-pressed="${CVW.z===k}">${n}</button>`).join('')}</div></div>`;
+function viewB(){const B2=$('avbody'),bar=B2.querySelector('.avview');B2.classList.toggle('vs',CVW.z==='s');if(!bar)return;
+  /* 換了大小或排列：已經捲過工具列的話，停在工具列的位置，從清單開頭看起 */
+  const re=()=>{saveView();const past=bar.getBoundingClientRect().top<=B2.getBoundingClientRect().top+1;panel();if(past){const n=B2.querySelector('.avview').nextElementSibling;if(n)B2.scrollTop+=n.getBoundingClientRect().top-B2.getBoundingClientRect().top-52}};
+  bar.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{if(CVW.z===b.dataset.z)return;CVW.z=b.dataset.z;re()});
+  const sel=bar.querySelector('select');if(sel)sel.onchange=()=>{CVW.s=sel.value;re()}}
 /* ---------- 華服頁：衣箱、便服、每個系列 ---------- */
 const CASUAL=[['白 T 恤日常',{tp:0,tc1:0,pt:0,bt:0,bc1:17,bp:0,sh:0,sc1:0}],['條紋散步',{tp:3,tc1:15,tc2:0,pt:0,bt:3,bc1:4,bp:0,sh:0,sc1:5}],['輕便短裙',{tp:0,tc1:6,pt:0,bt:6,bc1:17,bp:0,sh:1,sc1:0}],['休閒外出',{tp:3,tc1:12,tc2:0,pt:0,bt:0,bc1:4,bp:0,sh:1,sc1:4}]];
 function info(){const e=$('avinfo'),id=CAT==='cos'?TRY||ED.cs:0;e.classList.toggle('on',!!id);if(!id)return;const o=CO.L[id],mineIt=wearCo(id),c=CO.st(),p=CO.price(o),kin=CO.kin(id);
@@ -818,12 +834,20 @@ function info(){const e=$('avinfo'),id=CAT==='cos'?TRY||ED.cs:0;e.classList.togg
   if($('avcob'))$('avcob').onclick=()=>{if(!CO.buy(id))return;hist();ED=Object.assign({},ED,{cs:id});TRY=0;try{FX.confetti([CO.RC[o.r],'#fff'])}catch(e){}msg(`換到「${o.n}」，已經穿上`);info();drawPv();cosPanel(1)}}
 const pickCo=v=>{if(wearCo(v)){if(ED.cs!==v||TRY){hist();ED=Object.assign({},ED,{cs:v})}TRY=0}else TRY=v;try{beep(760,.04,'sine',.04)}catch(e){}const w=COS_B(TRY||ED.cs);$('avbody').querySelectorAll('.co [data-v]').forEach(x=>{const q=+x.dataset.v;x.classList.toggle('on',!TRY&&w===q);x.classList.toggle('try',!!TRY&&w===q)});info();drawPv()};
 let coIO=null;
+/* 一張華服卡；No. 是固定編號（3000 起的存檔編號接在 999 後面） */
+const coNo=id=>id<3000?id:id-2000;
+function coCard(o){const K=CO.kin(o.id),kn=K.filter(CO.own).length,me=kn>0||!!ALLC;return`<button data-v="${o.id}" style="--rc:${CO.RC[o.r]}" class="${me?'':'lk'} ${COS_B(ED.cs)===o.id&&!TRY?'on':''} ${COS_B(TRY)===o.id?'try':''}"><i class="no">${coNo(o.id)}</i><canvas width="144" height="192"></canvas>${o.n}<small>${CO.RN[o.r]}・${kn}/${K.length} 款</small>${me?'':`<span class="lkb">${{d:'🔒',p:'🎫',f:'🎊',c:'🏛️'}[o.h[0]]}</span>`}</button>`}
+function coList(A_,got){const BS=A_.filter(o=>!o.b),grid=(t,L)=>L.length?`<h4>${t}<small>${L.filter(got).length} / ${L.length} 套</small></h4><div class="avgr co">${L.map(coCard).join('')}</div>`:'';
+  if(CVW.s==='ser')return CO.SER.map((sn,s)=>grid(sn,BS.filter(o=>o.s===s).sort((a,b)=>b.r-a.r||a.id-b.id))).join('');
+  /* 最近拿到：own 裡記的是拿到的時間，舊存檔只記 1（不知道時間），排在有時間的後面 */
+  const own=CO.st().own,at=new Map(BS.map(o=>[o.id,Math.max(0,...CO.kin(o.id).map(k=>own[k]|| 0))])),
+    by={num:(a,b)=>a.id-b.id,new:(a,b)=>b.id-a.id,got:(a,b)=>at.get(b.id)-at.get(a.id)||b.id-a.id,own:(a,b)=>got(b)-got(a)||a.id-b.id,rare:(a,b)=>b.r-a.r||a.id-b.id}[CVW.s];
+  return grid(WSORTS.find(q=>q[0]===CVW.s)[1],BS.slice().sort(by))}
 function cosPanel(stay){const B2=$('avbody'),t0=B2.scrollTop;thSeq++;THQ=[];if(!cosOn()){B2.innerHTML='<p class="avul">這台裝置的瀏覽器不支援立體華服，請更新系統後再試。</p>';return}
   const c=CO.st(),A_=CO.all(),dust=META.M.dust|0,rd=CO.ready(),BS=A_.filter(o=>!o.b),got=o=>CO.kin(o.id).some(CO.own),n=BS.filter(got).length;/* 套數只算獨立版型，換色不另計 */
   B2.innerHTML=`<div class="cobox"><p>星塵 <b>${dust}</b>・布料 <b>${c.cl}</b>・已收 <b>${n}</b> / ${BS.length} 套<br>最多再 ${CO.P3-c.p3} 抽出史詩以上，最多再 ${CO.P1-c.p1} 抽出傳說</p><div class="r"><button data-n="1" ${!rd||dust<CO.COST?'disabled':''}>抽 1 次・${CO.COST}</button><button class="go" data-n="10" ${!rd||dust<CO.COST*10?'disabled':''}>抽 10 次・${CO.COST*10}</button></div>
   <details><summary>機率與規則</summary><table><tr><th>稀有度</th><th>機率</th><th>款數</th><th>重複得到</th><th>指定兌換</th></tr>${[3,2,1,0].map(r=>`<tr><td style="color:${CO.RC[r]}">${CO.RN[r]}</td><td>${CO.ODDS[r]}%</td><td>${CO.pool(r).length}</td><td>${CO.DUP[r]} 布料</td><td>${CO.PRICE[r]} 布料</td></tr>`).join('')}</table><p>款數含換色。同一個稀有度裡，每一款機會都一樣。連續 ${CO.P3-1} 抽沒有史詩以上，下一抽一定是史詩以上；連續 ${CO.P1-1} 抽沒有傳說，下一抽一定是傳說。星塵玩遊戲就會得到，不能用錢買。通行證、節慶、收藏的限定款不在衣箱裡。每套都有兩款換色：有原款之後，用布料就能染，普通 8、稀有 20、史詩 60、傳說 200。</p><p>${ALLC?'全衣櫃已開通 <button data-al="0">關閉</button>':'<button data-al="1">輸入開通碼</button>'}</p></details></div>
-  <h4>便服<small>免費</small></h4><div class="avgr co" style="--rc:#ffffff44">${CASUAL.map(([m],i)=>`<button data-f="${i}"><canvas width="144" height="192"></canvas>${m}</button>`).join('')}</div>`+
-  CO.SER.map((sn,s)=>{const S_=A_.filter(o=>o.s===s),L=S_.filter(o=>!o.b).sort((a,b)=>b.r-a.r||a.id-b.id);return L.length?`<h4>${sn}<small>${L.filter(got).length} / ${L.length} 套</small></h4><div class="avgr co">${L.map(o=>{const K=CO.kin(o.id),kn=K.filter(CO.own).length,me=kn>0||!!ALLC;return`<button data-v="${o.id}" style="--rc:${CO.RC[o.r]}" class="${me?'':'lk'} ${COS_B(ED.cs)===o.id&&!TRY?'on':''} ${COS_B(TRY)===o.id?'try':''}"><canvas width="144" height="192"></canvas>${o.n}<small>${CO.RN[o.r]}・${kn}/${K.length} 款</small>${me?'':`<span class="lkb">${{d:'🔒',p:'🎫',f:'🎊',c:'🏛️'}[o.h[0]]}</span>`}</button>`}).join('')}</div>`:''}).join('');
+  ${viewBar(1)}<h4>便服<small>免費</small></h4><div class="avgr co" style="--rc:#ffffff44">${CASUAL.map(([m],i)=>`<button data-f="${i}"><canvas width="144" height="192"></canvas>${m}</button>`).join('')}</div>`+coList(A_,got);
   B2.scrollTop=stay?t0:0;
   B2.querySelectorAll('.cobox [data-n]').forEach(b=>b.onclick=()=>{const k=+b.dataset.n,R=CO.draw(k);if(!R)return;TRY=0;window.COSUI.show(R,Object.assign({},ED),id=>{if(id){hist();ED=Object.assign({},ED,{cs:id})}info();drawPv();cosPanel(1)})});
   B2.querySelector('[data-al]').onclick=async e=>{if(e.target.dataset.al==='0'){ALLC=0;try{localStorage.removeItem(AKEY)}catch(x){}TRY=0;ED=wearable(ED)}else{const code=prompt('輸入開通碼');if(code===null)return;if(!await setAll(code))return msg('開通碼不對');msg('全衣櫃已開通')}SPC.clear();info();drawPv();cosPanel(1);refresh()};
@@ -832,7 +856,7 @@ function cosPanel(stay){const B2=$('avbody'),t0=B2.scrollTop;thSeq++;THQ=[];if(!
   /* 捲到才畫縮圖；畫過的留著，換頁回來不用重畫 */
   if(coIO)coIO.disconnect();const base=JSON.stringify(Object.assign({},ED,{cs:0}));if(coIO_.k!==base){coIO_.k=base;coIO_.m.clear()}
   coIO=new IntersectionObserver(E=>{for(const e of E)if(e.isIntersecting){coIO.unobserve(e.target);const v=e.target.dataset.v,el=e.target.querySelector('canvas'),h=coIO_.m.get(v);if(v===undefined){const cv=shot(Object.assign({},ED,CASUAL[+e.target.dataset.f][1],{cs:0,ht:0,bk:0}),'pv',144,192,{pose:'idle'});if(cv)el.getContext('2d').drawImage(cv,0,0)}else if(h)el.getContext('2d').drawImage(h,0,0);else{THQ.push({seq:thSeq,kind:'p',v:+v,k:'cs',el})}}clearTimeout(thTm);thTm=setTimeout(pump,0)},{root:B2,rootMargin:'80px'});
-  B2.querySelectorAll('.co button').forEach(b=>coIO.observe(b))}
+  B2.querySelectorAll('.co button').forEach(b=>coIO.observe(b));viewB()}
 const coIO_={k:'',m:new Map()};
 function rethumb(){thSeq++;THQ=[];$('avbody').querySelectorAll('.avgr').forEach(g=>{const kk=g.dataset.k,kind=g.dataset.kind;g.querySelectorAll('button').forEach(b=>THQ.push({seq:thSeq,kind,v:+b.dataset.v,k:kk,el:b.querySelector('canvas')}))});pump()}
 function pick(k,v){if(!isOpen(k,v)){msg(ruleText(k,v));try{beep(220,.08)}catch(e){}return}
@@ -844,7 +868,7 @@ function pick(k,v){if(!isOpen(k,v)){msg(ruleText(k,v));try{beep(220,.08)}catch(e
   /* 只有顏色或同一格改變：更新選取框與縮圖 */
   $('avbody').querySelectorAll(`[data-k="${k}"] button`).forEach(b=>b.classList.toggle('on',+b.dataset.v===v));
   rethumb()}
-function open(){syncUL();if(on3())CATS[0][3][0][2]=AV3.PRE.map(p=>p.n);else if(CATS[0][0]==='style'){CATS.shift();CATS.splice(CATS.findIndex(c=>c[0]==='skull'),1);CAT='face'}try{UL._seen=openCount()[0];svUL()}catch(e){}document.querySelectorAll('#mnmchip .avnew,.L .bar .av .avnew').forEach(x=>x.remove());ED=Object.assign({},wearable(mine()));delete ED._auto;HIST=[];TRY=0;$('avov').classList.remove('more');$('avov').classList.add('on');$('avnm').innerHTML=`${esc(nm()||'玩家')}<small>全合輯共用形象</small>`;tabs();panel();info();drawPv();cancelAnimationFrame(ptm);loopPv()}
+function open(){loadView();syncUL();if(on3())CATS[0][3][0][2]=AV3.PRE.map(p=>p.n);else if(CATS[0][0]==='style'){CATS.shift();CATS.splice(CATS.findIndex(c=>c[0]==='skull'),1);CAT='face'}try{UL._seen=openCount()[0];svUL()}catch(e){}document.querySelectorAll('#mnmchip .avnew,.L .bar .av .avnew').forEach(x=>x.remove());ED=Object.assign({},wearable(mine()));delete ED._auto;HIST=[];TRY=0;$('avov').classList.remove('more');$('avov').classList.add('on');$('avnm').innerHTML=`${esc(nm()||'玩家')}<small>全合輯共用形象</small>`;tabs();panel();info();drawPv();cancelAnimationFrame(ptm);loopPv()}
 function close(){$('avov').classList.remove('on');try{refresh()}catch(e){}cancelAnimationFrame(ptm);THQ=[]}
 /* 清單捲超過一小段就放大清單；回到頂端才放回來（兩個門檻不同，才不會來回跳） */
 $('avbody').addEventListener('scroll',()=>{const b=$('avbody'),c=$('avov').classList,t=b.scrollTop;if(t>60&&b.scrollHeight-b.clientHeight>240)c.add('more');else if(t<6)c.remove('more')},{passive:true});
