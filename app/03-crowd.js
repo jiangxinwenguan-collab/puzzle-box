@@ -23,7 +23,7 @@ function arena(el,h){
   const alien=e=>h.multi&&A.ptr.down&&e.pointerId!==A.ptr.id;
   cv.addEventListener('pointerdown',e=>{const [x,y]=P(e);if(h.multi&&(alien(e)&&!e.isPrimary||h.btn&&h.btn(x,y))){h.tap&&h.tap(x,y);e.preventDefault();return}Object.assign(A.ptr,{down:true,id:e.pointerId,x,y,sx:x,sy:y,t0:A.t});try{cv.setPointerCapture(e.pointerId)}catch(_){}h.down&&h.down(x,y);e.preventDefault()});
   cv.addEventListener('pointermove',e=>{if(h.multi&&e.pointerId!==A.ptr.id)return;const [x,y]=P(e);const px=A.ptr.x,py=A.ptr.y;A.ptr.x=x;A.ptr.y=y;A.ptr.down&&h.move&&h.move(x,y,x-px,y-py)});
-  const u=e=>{if(!A.ptr.down||alien(e))return;A.ptr.down=false;const [x,y]=P(e);h.up&&h.up(x,y,x-A.ptr.sx,y-A.ptr.sy)};
+  const u=e=>{if(!A.ptr.down||alien(e))return;A.ptr.down=false;const [x,y]=P(e);h.up&&h.up(x,y,x-A.ptr.sx,y-A.ptr.sy,e.type==='pointercancel')};
   cv.addEventListener('pointerup',u);cv.addEventListener('pointercancel',u);
   const tick=ts=>{if(!alive)return;if(!A.done&&!PAUSED)QG.tick(ts,fit);const dt=Math.min(0.04,(ts-(last||ts))/1000);last=ts;if(!A.done&&!PAUSED){A.t+=dt;h.update(dt)}else if((A.idle=(A.idle||0)+dt)>1.2&&OVON()){raf=requestAnimationFrame(tick);return}show();AMY=h.tall?0:-ext;PX.step(ctx,dt);AMY=0;raf=requestAnimationFrame(tick)};
   raf=requestAnimationFrame(tick);
