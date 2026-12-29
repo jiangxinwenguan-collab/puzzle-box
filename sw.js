@@ -1,7 +1,7 @@
-const C='puzzlebox-v152';
+const C='puzzlebox-v153';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"11416c0f7bad",
+/*FILES*/const FILES={"index.html":"44d8c4bed92f",
  "net.js":"e0db1ab1a7b0",
  "acct-slot.js":"c1f60518e5ef",
  "manifest.webmanifest":"4a38a523fc93",
@@ -10,14 +10,14 @@ const C='puzzlebox-v152';
  "icon-512.png":"beb2aeb4c3b8",
  "app/01-light-blocks-water.js":"2ceba955a0e1",
  "app/02-knot-match-merge-etc.js":"9601b46baf4b",
- "app/03-crowd.js":"3523e85c0460",
+ "app/03-crowd.js":"21f6f0918283",
  "app/04-hole.js":"890b95bc5f42",
  "app/04a-hole-skins.js":"03d82c4ad1e1",
  "app/04b-hole-body.js":"5e349b8eb3e1",
  "app/05-draft-plane-paint.js":"eed7795cf5a0",
  "app/06-gears-archery-kings.js":"f3d27d48f0e6",
  "app/06a-archery-duel.js":"7093f698113e",
- "app/07-slide-survivor.js":"86f31db47819",
+ "app/07-slide-survivor.js":"23f59e409f51",
  "app/08-blast.js":"99d38e5eed73",
  "app/08a-blast-build.js":"4e2d3aefb97a",
  "app/09-core.js":"2191ea9f6845",
@@ -38,7 +38,7 @@ const C='puzzlebox-v152';
  "app/23-tangram-brew-trio-etc.js":"69518f738e6f",
  "app/24-pixshot-sand-bubble-etc.js":"eb8fb72e1ec1",
  "app/25-rail-fab-pin.js":"c0fe943f1ca5",
- "app/26-ring-fly-roll-etc.js":"ba612720de2b",
+ "app/26-ring-fly-roll-etc.js":"39979ab4e5da",
  "app/26b-new43-kit.js":"19d3d3a8ec64",
  "app/26bz-free-lobby.js":"c6db3a7c5fc8",
  "app/26c-new43-logic.js":"31e7e95d008b",
@@ -174,6 +174,7 @@ const C='puzzlebox-v152';
  "app/28yq-fx-games13.js":"8003852c6963",
  "app/28yr-fx-relief.js":"0c71d0b03899",
  "app/28ys-fx-games14.js":"64e7fb3724f5",
+ "app/28yt-fx-surv-atk.js":"61af97397e0a",
  "app/28z-avatar-acts.js":"570125763765",
  "app/28z9-home-groups.js":"1356945ab099",
  "app/28za-search.js":"5b1628690b32",
