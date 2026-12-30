@@ -12,7 +12,10 @@ function arena(el,h){
   el.innerHTML='<canvas class="cv"></canvas>';PARTS=[];
   const cv=el.firstChild,ctx=cv.getContext('2d'),W=400,H=640;let sc=1,raf=0,last=0,alive=true;if(h.hd){QG.q=1;QG.n=0;QG.ema=16.7}
   /* v31：畫面比 400x640 高時，多出來的高度補在上方（背景延伸），不再留下一條空白 */
-  let ext=0;const fit=()=>{const r=el.getBoundingClientRect(),d=QG.dpr(h.hd);sc=Math.max(0.1,Math.min(r.width/W,r.height/H));ext=arenaH(el)-H;cv.style.width=W*sc+'px';cv.style.height=(H+ext)*sc+'px';cv.width=Math.round(W*sc*d);cv.height=Math.round((H+ext)*sc*d);ctx.setTransform(sc*d,0,0,sc*d,0,h.tall?0:ext*sc*d)};
+  let ext=0;const fit=()=>{const r=el.getBoundingClientRect(),d=QG.dpr(h.hd);
+    /* h.wide：橫式大螢幕，畫布填滿整個畫面，寬固定當 400，高依比例（實際像素最多 1920 寬，電視才跑得動） */
+    if(h.wide&&r.width){const k=Math.min(d,1920*Math.min(1,QG.q)/r.width);sc=r.width/W;ext=r.height/sc-H;cv.style.width=r.width+'px';cv.style.height=r.height+'px';cv.width=Math.round(r.width*k);cv.height=Math.round(r.height*k);ctx.setTransform(sc*k,0,0,sc*k,0,0);return}
+    sc=Math.max(0.1,Math.min(r.width/W,r.height/H));ext=arenaH(el)-H;cv.style.width=W*sc+'px';cv.style.height=(H+ext)*sc+'px';cv.width=Math.round(W*sc*d);cv.height=Math.round((H+ext)*sc*d);ctx.setTransform(sc*d,0,0,sc*d,0,h.tall?0:ext*sc*d)};
   const show=()=>{const y0=h.tall?0:-ext;ctx.clearRect(0,y0,W,H+ext);if(ext){ctx.fillStyle='#0b1324';ctx.fillRect(0,y0,W,H+ext)}BGY=y0;BGH=H+ext;h.draw(ctx);BGY=0;BGH=640};
   /* 大小變了畫布會被清空，馬上補畫一次，才不會閃一下黑 */fit();const ro=new ResizeObserver(()=>{fit();if(last&&alive)show()});ro.observe(el);
   const P=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/sc,(e.clientY-r.top)/sc-(h.tall?0:ext)]};
