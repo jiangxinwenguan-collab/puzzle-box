@@ -23,14 +23,25 @@ def srgb2lin(c):
     c = np.asarray(c, dtype=np.float32); return np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
 def hexc(h): return tuple(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))
 
+NAMES = dict(Sofa_01='沙發', chinese_tea_table='茶几', GothicCabinet_01='雕花櫃', ClassicConsole_01='玄關桌', vintage_grandfather_clock_01='落地鐘', chinese_cabinet='中式櫃', chinese_screen_panels='屏風', wooden_bookshelf_worn='書架', chinese_console_table='長案', round_wooden_table_01='圓桌', chinese_armchair='太師椅', WoodenTable_03='木桌', steel_frame_shelves_01='鐵架', treasure_chest='寶箱', mantel_clock_01='座鐘', horse_statue_01='銅馬', book_encyclopedia_set_01='一排書', ornate_mirror_01='鏡子', fancy_picture_frame_01='掛畫', fancy_picture_frame_02='掛畫', Chandelier_01='水晶燈', chinese_chandelier='宮燈', hanging_industrial_lamp='吊燈', CashRegister_01='收銀機', wall_clock='時鐘', electric_stove='電爐', painted_wooden_cabinet='櫥櫃', WoodenTable_01='木桌', painted_wooden_bench='長凳', ceiling_fan='吊扇', food_apple_01='蘋果', bananas='香蕉', marble_bust_01='石膏像', antique_ceramic_vase_01='青花瓷瓶', brass_vase_01='銅花瓶', brass_vase_02='銅壺', brass_vase_03='銅瓶', brass_vase_04='銅水罐', brass_goblets='金酒杯', brass_candleholders='燭台', ceramic_vase_04='白瓷瓶', lion_head='銅獅頭', horse_head='銅馬頭', bull_head='銅牛頭', gothic_statue='國王銅像', kite_shield='盾牌', ornate_medieval_dagger='短劍', dutch_ship_medium='帆船模型', Chandelier_03='水晶吊燈', security_camera_01='監視器')
 class Lay:                       # 一層貼圖：顏色 d、法線 n、粗糙 r、金屬 m
     def __init__(s, key, big): s.key, s.big, s.d, s.n, s.r, s.m, s.a, s.id = key, big, None, None, None, None, None, 0
 
 class World:
     def __init__(w, name, size, seed=1):
-        w.name = name; w.X, w.Y, w.Z = size; w.S = reset(); w.lay = {}; w.static = []; w.props = {}; w.inst = []; w.emi = []; w.cache = {}; w.mats = {}; w.rng = np.random.default_rng(seed); w.nocol = set(); w.glow = {}; w.solid = []
+        w.name = name; w.X, w.Y, w.Z = size; w.S = reset(); w.lay = {}; w.static = []; w.props = {}; w.inst = []; w.emi = []; w.cache = {}; w.mats = {}; w.rng = np.random.default_rng(seed); w.nocol = set(); w.glow = {}; w.solid = []; w.objs = []; w.cur = None
         w.C = bpy.data.collections.new('st'); w.S.collection.children.link(w.C)
         w.CP = bpy.data.collections.new('pr'); w.S.collection.children.link(w.CP)
+
+    # ---------- 物品分組：玩家點得到、變得成的東西 ----------
+    def obj(w, label, rot=0., n=1, rots=None):
+        """with w.obj('貨架', 角度): 裡面做出來的靜態物件算同一件物品。rot 是正面朝 -Y 時轉的角度"""
+        class G:
+            def __enter__(g): g.p = w.cur; w.objs.append(dict(name=label, rot=rot, rots=rots)); w.cur = len(w.objs); return g
+            def __exit__(g, *a): w.cur = g.p
+        return G()
+    def reg(w, o):
+        w.static.append(o); o['g'] = w.cur or 0
 
     # ---------- 材質 ----------
     def layer(w, key, big, d, n=None, r=.6, m=0., tint=None, a=None, blur=0):
@@ -71,7 +82,7 @@ class World:
         me = bpy.data.meshes.new(name); me.from_pydata([tuple(v) for v in V], [], [tuple(f) for f in F]); u = me.uv_layers.new(name='UV0')
         u.data.foreach_set('uv', np.asarray(UV, np.float32).ravel()); me.materials.append(w.mat(L, emit)); me.shade_smooth() if smooth else me.shade_flat()
         o = bpy.data.objects.new(name, me); (coll or w.C).objects.link(o); o['shell'] = 1
-        if coll is None: w.static.append(o)
+        if coll is None: w.reg(o)
         if not col: w.nocol.add(o.name)
         return o
 
@@ -98,7 +109,7 @@ class World:
             for l in f.loops: q = l.vert.co; l[uvl].uv = (q[ax[1]] / sc + o0[0], q[ax[0]] / sc + o0[1])
         me = bpy.data.meshes.new('box'); bm.to_mesh(me); bm.free(); me.materials.append(w.mat(L, emit)); me.shade_smooth()
         o = bpy.data.objects.new('box', me); (coll or w.C).objects.link(o); o.location = c; o.rotation_euler = (0, 0, math.radians(rot)); o['shell'] = 1
-        if coll is None: w.static.append(o)
+        if coll is None: w.reg(o)
         if not col: w.nocol.add(o.name)
         return o
 
@@ -193,14 +204,17 @@ class World:
 
     def put(w, name, x, y, rot=0, z=0., s=1., pick=None, tri=4000, col=True, tint=None, big=False, drop=(), rx=0, ry=0):
         me, d = w.asset(name, pick, tri, drop, tint, big); o = bpy.data.objects.new(name, me.copy()); w.C.objects.link(o)
-        o.location = (x, y, z); o.rotation_euler = (math.radians(rx), math.radians(ry), math.radians(rot)); o.scale = (s,) * 3; w.static.append(o); o['shell'] = 0
+        o.location = (x, y, z); o.rotation_euler = (math.radians(rx), math.radians(ry), math.radians(rot)); o.scale = (s,) * 3; o['shell'] = 0
+        if w.cur: w.reg(o)
+        else:
+            with w.obj(NAMES.get(name, '擺設'), rot): w.reg(o)
         if not col: w.nocol.add(o.name)
         return o
 
     def prop(w, name, places, s=1., pick=None, tri=2200, label='', key=None, tint=None, drop=(), make=None):
         """可以變身的道具：places=[(x,y,rot,z?)...]"""
         me, d = make() if make else w.asset(name, pick, tri, drop, tint)
-        k = key or name; me = me.copy(); me.transform(Matrix.Scale(s, 4)); w.props[k] = dict(me=me, dim=[float(v) * s for v in d], label=label, i=len(w.props))
+        k = key or name; me = me.copy(); me.transform(Matrix.Scale(s, 4)); w.props[k] = dict(noao=bool(make and label), me=me, dim=[float(v) * s for v in d], label=label, i=len(w.props))
         for p in places:
             o = bpy.data.objects.new('p_' + k, me); w.CP.objects.link(o); o.location = (p[0], p[1], p[3] if len(p) > 3 else 0); o.rotation_euler = (0, 0, math.radians(p[2])); w.inst.append((k, o))
 
@@ -214,7 +228,9 @@ class World:
             u0, v0 = (c % n) / n, 1 - (c // n + 1) / n; e = .012 / n; q = 1 / n
             fr = [(u0 + e, v0 + e), (u0 + q - e, v0 + e), (u0 + q - e, v0 + q - e), (u0 + e, v0 + q - e)]; sd = [(u0 + e, v0 + e), (u0 + .05 / n, v0 + e), (u0 + .05 / n, v0 + q - e), (u0 + e, v0 + q - e)]
             for f, uv in (((0, 1, 5, 4), fr), ((2, 3, 7, 6), fr), ((1, 2, 6, 5), sd), ((3, 0, 4, 7), sd), ((4, 5, 6, 7), sd)): F.append([b + i for i in f]); UV += uv
-        return w.mesh(V, F, UV, L, name=name, col=col)
+        c = w.cur; w.cur = None
+        with w.obj('飲料' if name == 'goods_d' else '零食', 0, rots=[round(float(i[6]) - 90, 1) for i in items]): o = w.mesh(V, F, UV, L, name=name, col=col)
+        w.cur = c; return o
 
     def tool(w):
         """清潔員手上的泡沫噴瓶（握把在原點、噴嘴朝 +X），不能變身"""

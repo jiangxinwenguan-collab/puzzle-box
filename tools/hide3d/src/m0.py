@@ -88,12 +88,15 @@ def build():
     w.box((px,py+sum(door)/2,2.2),(t+.07,door[1]-door[0]+.12,.07),TR,.8);w.box((px,py-.02,Z/2),(t+.07,.07,Z),TR,.8)
     for i,(a,b,c,d) in enumerate(wins):
         window(w,a,b,c,d,0,TR,SK);w.box(((a+b)/2,.14,2.78),(b-a+.9,.035,.035),BR,.5,col=False)
-        curtain(w,a-.36,a+.30,2.77,.06,.13,CU,1,i*2);curtain(w,b-.30,b+.36,2.77,.06,.13,CU,-1,i*2+1)
+        w.cur=None
+        with w.obj('窗簾',180):curtain(w,a-.36,a+.30,2.77,.06,.13,CU,1,i*2)
+        with w.obj('窗簾',180):curtain(w,b-.30,b+.36,2.77,.06,.13,CU,-1,i*2+1)
         w.light('AREA',((a+b)/2,-.12,(c+d)/2),420,(.80,.88,1.),b-a-.15,(90,0,180),d-c-.15)
     w.light('SUN',(0,0,5),26,(1.,.66,.36),.012,(58,0,24));w.sky((.5,.6,.8),.0)
     # 地毯
     def carpet(cx,cy,sx,sy,rot):
-        o=w.box((cx,cy,.008),(sx,sy,.016),RG,1,rot,.004,col=False);u=o.data.uv_layers[0].data;me=o.data
+        with w.obj('地毯',rot):o=w.box((cx,cy,.008),(sx,sy,.016),RG,1,rot,.004,col=False)
+        u=o.data.uv_layers[0].data;me=o.data
         for l in me.loops:v=me.vertices[l.vertex_index].co;u[l.index].uv=(v.x/sx+.5,v.y/sy+.5)
     carpet(3.1,3.5,3.6,2.4,0)
     # 大家具
@@ -110,7 +113,8 @@ def build():
     P('Chandelier_01',3.1,3.5,0,z=1.98,s=1.35,tri=6000,col=False);w.light('POINT',(3.1,3.5,2.0),330,(1.,.80,.58),.22);P('chinese_chandelier',7.9,2.3,20,z=2.2,s=1.1,tri=5000,col=False);w.light('POINT',(7.9,2.3,1.95),260,(1.,.78,.54),.2)
     P('hanging_industrial_lamp',8.1,6.1,0,z=1.93,tri=3500,col=False);w.light('POINT',(8.1,6.1,1.85),340,(1.,.88,.70),.12)
     for x in(2.0,4.2):
-        w.lathe((x,7.93,1.75),[(.001,0),(.03,.01),(.03,.04)],BR,12,col=False);w.lathe((x,7.86,1.80),[(.05,0),(.085,.16)],PA,20,emit=5,col=False);w.light('POINT',(x,7.78,2.0),34,(1.,.74,.46),.05)
+        with w.obj('壁燈',0):w.lathe((x,7.93,1.75),[(.001,0),(.03,.01),(.03,.04)],BR,12,col=False);w.lathe((x,7.86,1.80),[(.05,0),(.085,.16)],PA,20,emit=5,col=False)
+        w.light('POINT',(x,7.78,2.0),34,(1.,.74,.46),.05)
     for x,y,q in((1.6,6.2,80),(4.8,6.4,80),(1.4,1.6,40),(8.2,1.2,50)):w.light('AREA',(x,y,3.05),q,(1.,.86,.70),1.6,(0,0,0))
     # 可變身的道具
     p=w.prop

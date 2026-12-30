@@ -14,6 +14,9 @@ def act(o):
 # ---- 1. 光照貼圖 UV：每個面群一塊長方形 ----
 rects=[]  # (寬m,高m,obj,loop索引,uv 0..1)
 for o in w.static:
+    if o.get('smart'):                            # 曲面多的造型：自動攤平，每一面都有自己的格子
+        me=o.data;act(o);me.uv_layers.new(name='SM');me.uv_layers.active=me.uv_layers['SM'];bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.smart_project(angle_limit=math.radians(66),island_margin=.008);bpy.ops.object.mode_set(mode='OBJECT')
+        n=len(me.loops);u0=np.empty(n*2,np.float32);me.uv_layers['SM'].data.foreach_get('uv',u0);u0=u0.reshape(-1,2);me.uv_layers.remove(me.uv_layers['SM']);me.uv_layers.active=me.uv_layers[0];ar=sum(p.area for p in me.polygons)*o.scale[0]**2;z=math.sqrt(ar/.55);rects.append([z,z,o,np.arange(n),np.clip(u0,0,1),.8*o.get('lw',1.)]);continue
     me=o.data;n=len(me.loops);u0=np.empty(n*2,np.float32);me.uv_layers[0].data.foreach_get('uv',u0);u0=u0.reshape(-1,2);M=o.matrix_world
     emi=any(m.get('e',0) for m in me.materials)
     if o.get('shell') and not o.name.startswith('curtain'):
@@ -31,7 +34,7 @@ for o in w.static:
         if o.name.startswith('goods'):kk,k=k,np.arange(len(P))   # 一堆小盒子會互相疊到，每一面各給一塊
         else:kk=None
         for g in np.unique(k):
-            L=np.nonzero(k[pl]==g)[0];ga=(g if kk is None else kk[g])//2;ax=[i for i in range(3) if i!=ga];q=co[vi[L]][:,ax];lo,hi=q.min(0),q.max(0);d=np.maximum(hi-lo,1e-4);rects.append([d[0],d[1],o,L,(q-lo)/d,.05 if emi else 1. if kk is None else .55])
+            L=np.nonzero(k[pl]==g)[0];ga=(g if kk is None else kk[g])//2;ax=[i for i in range(3) if i!=ga];q=co[vi[L]][:,ax];lo,hi=q.min(0),q.max(0);d=np.maximum(hi-lo,1e-4);rects.append([d[0],d[1],o,L,(q-lo)/d,.05 if emi else o.get('lw',1.) if kk is None else .55])
     else:
         ar=sum(p.area for p in me.polygons)*o.scale[0]**2;lo,hi=u0.min(0),u0.max(0);d=hi-lo
         if not o.name.startswith('curtain') and d.max()<=1.02:lo,d=np.zeros(2),np.ones(2)
@@ -70,6 +73,8 @@ def tris(o):
     me=o.data;me.calc_loop_triangles();t=np.empty(len(me.loop_triangles)*3,np.int32);me.loop_triangles.foreach_get('vertices',t);c=np.empty(len(me.vertices)*3,np.float32);me.vertices.foreach_get('co',c);c=c.reshape(-1,3);R=np.array(o.matrix_world);return (c@R[:3,:3].T+R[:3,3])[t].reshape(-1,3,3)
 TS=[tris(o) for o in w.static if o.name not in w.nocol];TP=[tris(o) for _,o in w.inst]
 skyobj=[o for o in w.static if o.get('sky')]
+for o in w.static:                                # 每一面記住自己屬於哪一件物品，合併以後還分得出來
+    a=o.data.attributes.new('gid','INT','FACE');a.data.foreach_set('value',np.full(len(o.data.polygons),int(o.get('g',0)),np.int32))
 main=[o for o in w.static if o not in skyobj]
 ob=main[0];act(main);bpy.ops.object.join();ob=bpy.context.view_layer.objects.active;log('靜態面數',sum(len(p.vertices)-2 for p in ob.data.polygons),'頂點',len(ob.data.vertices))
 def target(o,im):
@@ -148,7 +153,7 @@ for i,(k,p) in enumerate(w.props.items()):
     S.render.bake.margin=10;S.cycles.use_denoising=False;S.cycles.use_adaptive_sampling=False;bpy.ops.object.bake(type='AO')
     for l,a in AI:
         L=[x for x in w.lay.values() if x.id==l][0];v=arr(a)[::-1,:,0]
-        if L.a is None:L.d=L.d*(.30+.70*np.clip(v,0,1)**.8)[...,None]
+        if L.a is None and not p.get('noao'):L.d=L.d*(.30+.70*np.clip(v,0,1)**.8)[...,None]
     p['ao']=np.ones(len(me.loops),np.float32);p['me2']=me;bpy.data.objects.remove(o);bpy.data.objects.remove(g)
 log('道具',len(w.props))
 # ---- 6. 打包 ----
@@ -159,16 +164,32 @@ def add(a):
 def octn(n):
     n=n/np.maximum(np.abs(n).sum(1,keepdims=True),1e-9);x,y=n[:,0].copy(),n[:,1].copy();m=n[:,2]<0;x2=(1-np.abs(y))*np.where(x>=0,1,-1);y2=(1-np.abs(x))*np.where(y>=0,1,-1);x[m]=x2[m];y[m]=y2[m];return np.round(np.stack([x,y],1)*127).astype(np.int8)
 used={}
-def geo(me,R,uv1=None,ao=None):
+def geo(me,R,uv1=None,ao=None,split=False):
     me.calc_loop_triangles();n=len(me.loops);co=np.empty(len(me.vertices)*3,np.float32);me.vertices.foreach_get('co',co);co=co.reshape(-1,3)@R[:3,:3].T+R[:3,3];vi=np.empty(n,np.int32);me.loops.foreach_get('vertex_index',vi);nn=np.empty(n*3,np.float32);me.corner_normals.foreach_get('vector',nn);nn=nn.reshape(-1,3)@np.linalg.inv(R[:3,:3]);nn/=np.maximum(np.linalg.norm(nn,axis=1,keepdims=True),1e-9)
-    u=np.empty(n*2,np.float32);me.uv_layers['UV0'].data.foreach_get('uv',u);u=u.reshape(-1,2);t=np.empty(len(me.loop_triangles)*3,np.int32);me.loop_triangles.foreach_get('loops',t);mi=np.empty(len(me.polygons),np.int32);me.polygons.foreach_get('material_index',mi);lt=np.empty(len(me.polygons),np.int32);me.polygons.foreach_get('loop_total',lt);LL=np.array([m['L'] for m in me.materials]);EE=np.array([float(m.get('e',0)) for m in me.materials]);ml=np.repeat(mi,lt)
+    u=np.empty(n*2,np.float32);me.uv_layers['UV0'].data.foreach_get('uv',u);u=u.reshape(-1,2);t=np.empty(len(me.loop_triangles)*3,np.int32);me.loop_triangles.foreach_get('loops',t);
+    if split:t=chunks(me,co,t)
+    mi=np.empty(len(me.polygons),np.int32);me.polygons.foreach_get('material_index',mi);lt=np.empty(len(me.polygons),np.int32);me.polygons.foreach_get('loop_total',lt);LL=np.array([m['L'] for m in me.materials]);EE=np.array([float(m.get('e',0)) for m in me.materials]);ml=np.repeat(mi,lt)
     P=co[vi];lo,hi=P.min(0)-1e-4,P.max(0)+1e-4;q=np.round((P-lo)/(hi-lo)*65535).astype(np.uint16);h=(u*np.array([1,1])).astype(np.float16);h[:,1]=(1-u[:,1]).astype(np.float16)
     rec=np.zeros(n,dtype=[('p','<u2',3),('l','u1'),('e','u1'),('n','i1',2),('a','u1',2),('u','<f2',2),('v','<u2',2)]);rec['p']=q;rec['l']=LL[ml];rec['e']=np.clip(EE[ml]*20,0,255);rec['n']=octn(nn);rec['a'][:,0]=255 if ao is None else np.clip(ao*255,0,255);rec['u']=h
     if uv1 is not None:rec['v']=np.clip(np.round(uv1*65535),0,65535)
     U,inv=np.unique(rec,return_inverse=True);first=np.full(len(U),1<<30);tt=inv[t];np.minimum.at(first,tt,np.arange(len(tt)));order=np.argsort(first,kind='stable');rk=np.empty_like(order);rk[order]=np.arange(len(order));keep=int((first<(1<<30)).sum());idx=rk[tt];U=U[order][:keep]
     return dict(v=add(np.frombuffer(U.tobytes(),np.uint8)),n=keep,i=add(idx.astype(np.uint32)),lo=[round(float(x),5) for x in lo],hi=[round(float(x),5) for x in hi])
 uv1=np.empty(len(ob.data.loops)*2,np.float32);ob.data.uv_layers['LM'].data.foreach_get('uv',uv1);uv1=uv1.reshape(-1,2)
-J=dict(size=[w.X,w.Y,w.Z],st=geo(ob.data,np.array(ob.matrix_world),uv1),sky=[geo(o.data,np.array(o.matrix_world)) for o in skyobj],props=[],inst=[],grid=gn,g0=.12,env=list(w.env),spawn=getattr(w,'spawn',None))
+def chunks(me,co,t):
+    # 三角形照「區塊、物品」排好：畫的時候一區一區略過看不到的，物品也變成連續的一段
+    n=len(me.loop_triangles);pi=np.empty(n,np.int32);me.loop_triangles.foreach_get('polygon_index',pi);g=np.empty(len(me.polygons),np.int32);me.attributes['gid'].data.foreach_get('value',g);g=g[pi];tv=np.empty(n*3,np.int32);me.loop_triangles.foreach_get('vertices',tv);P=co[tv].reshape(-1,3,3);c=P.mean(1)
+    N=len(w.objs)+1;cen=np.stack([np.bincount(g,c[:,k],N)/np.maximum(np.bincount(g,minlength=N),1) for k in range(3)],1);c=np.where((g>0)[:,None],cen[g],c);cs=3.;k=np.floor(c[:,0]/cs).astype(int)*64+np.floor(c[:,1]/cs).astype(int);o=np.lexsort((np.arange(n),g,k));k,g,P=k[o],g[o],P[o]
+    b=np.flatnonzero(np.r_[True,k[1:]!=k[:-1],True]);J['ch']=[[int(a),int(z-a),*[round(float(x),2) for x in P[a:z].min((0,1))],*[round(float(x),2) for x in P[a:z].max((0,1))]] for a,z in zip(b[:-1],b[1:])]
+    J['objs']=[]
+    for i,q in enumerate(w.objs):
+        s=np.flatnonzero(g==i+1)
+        if not len(s):continue
+        assert s[-1]-s[0]+1==len(s),q
+        r=[q['name'],int(s[0]),int(len(s)),round(q['rot']-90,1)]
+        if q['rots']:assert len(s)==10*len(q['rots']),(q['name'],len(s),len(q['rots']));r.append(q['rots'])
+        J['objs'].append(r)
+    log('可變的靜態物品',sum(len(r[4]) if len(r)>4 else 1 for r in J['objs']),'區塊',len(J['ch']));return t.reshape(-1,3)[o].ravel()
+J={};J.update(size=[w.X,w.Y,w.Z],sky=[geo(o.data,np.array(o.matrix_world)) for o in skyobj],props=[],inst=[],grid=gn,g0=.12,env=list(w.env),spawn=getattr(w,'spawn',None));J['st']=geo(ob.data,np.array(ob.matrix_world),uv1,None,True)
 for k,p in w.props.items():
     g=geo(p['me2'],np.eye(4),None,p['ao']);g.update(k=k,name=p['label'],dim=[round(x,3) for x in p['dim']],foot=add((np.clip(p['foot'][0],0,1)*255).astype(np.uint8)),fz=round(p['foot'][1],3));J['props'].append(g)
 ks=list(w.props)

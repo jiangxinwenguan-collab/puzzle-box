@@ -29,7 +29,7 @@ const gait=(P,f,k,arm)=>{const s=Math.sin(f),c=Math.cos(f);P.fill(0);P[4]=.10*k;
 /* 身體上幾顆球：壓暗地板、擋路、判斷看不看得到 */
 const SPH=[[0,0,0,.31,.16],[1,0,0,.52,.15],[2,0,0,.76,.20],[4,0,.39,.47,.065],[6,0,-.39,.47,.065],[8,.03,.11,.06,.07],[10,.03,-.11,.06,.07],[7,0,.095,.2,.075],[9,0,-.095,.2,.075]];
 const xf=(B,i,p)=>{const o=i*16;return[B[o]*p[0]+B[o+4]*p[1]+B[o+8]*p[2]+B[o+12],B[o+1]*p[0]+B[o+5]*p[1]+B[o+9]*p[2]+B[o+13],B[o+2]*p[0]+B[o+6]*p[1]+B[o+10]*p[2]+B[o+14]]};
-const EYE=.86*K,RAD=.17*K,SPD=1.25,RNG=3.8;/* 噴得到天花板 */
+const EYE=.86*K,RAD=.17*K,SPD0=1.25;
 
 /* ---------- 場地：擋路、找路 ---------- */
 function World(v,off){const J=v.J,[NX,NY]=J.vn,rm=new Set(off||[]);
@@ -49,12 +49,15 @@ function World(v,off){const J=v.J,[NX,NY]=J.vn,rm=new Set(off||[]);
   const los=(a,b)=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=hyp(...d);if(l<.05)return true;return!v.ray(a,d.map(q=>q/l),l-.04)};
   return{v,J,hit,top,at,ctr,near,field,next,clear,los,fr,FL,home,HF,gx,gy,C,off:rm}}
 
+/* 變成東西以後的碰撞半徑：小東西要能放在架上 */
+const radOf=q=>clamp(Math.min(q.dim[0],q.dim[1])*.42,q.st?.02:.12,.4);
 /* ---------- 一場 ---------- */
 function Match(v,cfg){
+  /* 大場地走快一點；水要噴得到天花板 */const SPD=SPD0*(cfg.sp||1),RNG=Math.max(3.8,v.J.size[2]+.7);
   const J=v.J,BJ=v.BJ.J,prop=cfg.mode==='prop',host=!!cfg.host,r=rng(cfg.seed),R=rng((Math.random()*1e9)|0);
   /* 物品模式：每局抽走幾件原本的東西，不能靠死背 */
   const off=[];if(prop){const n=Math.floor(J.inst.length*.22);for(const i of shuffle(r,J.inst.map((_,i)=>i)))if(off.length<n&&J.ivx)off.push(i)}v.setOff&&v.setOff(off);
-  const W=World(v,off),types=J.props.map((p,i)=>i).filter(i=>J.props[i].name);
+  const W=World(v,off),types=J.props.map((p,i)=>i).filter(i=>{const q=J.props[i];return q.name&&(!q.st||q.z<.06&&q.dim[2]>.2&&q.dim[2]<2.4&&Math.max(q.dim[0],q.dim[1])<1.5)}),deco=J.props.map((q,i)=>({i,x:q.x,y:q.y,z:q.z})).filter(o=>J.props[o.i].st&&J.props[o.i].dim[2]>.1&&o.z<1.6);
   const orig=J.inst.map(([i,x,y,z,a],k)=>({i,k,x,y,z,a,m:M.mul(M.T(x,y,z),M.RZ(a))})).filter(o=>!off.includes(o.k));
   const emit=(t,d)=>cfg.on&&cfg.on(t,d),send=m=>cfg.send&&cfg.send(m);
   /* 每個姿勢離地多高、往每個方向多寬 */
@@ -73,7 +76,7 @@ function Match(v,cfg){
   const hs=()=>S.P.filter(p=>p.role==='h'),sk=()=>S.P.filter(p=>p.role==='s');S.left=()=>hs().filter(p=>!p.gone).length;
 
   /* ---- 身體大小 ---- */
-  const dimR=p=>p.pr>=0?clamp(Math.min(J.props[p.pr].dim[0],J.props[p.pr].dim[1])*.42,.12,.4):RAD,dimH=p=>p.pr>=0?Math.max(.15,J.props[p.pr].dim[2]*.92):(p.ps&&p.lk?.5:.8)*K;
+  const dimR=p=>p.pr>=0?radOf(J.props[p.pr]):RAD,dimH=p=>p.pr>=0?Math.max(J.props[p.pr].st?.03:.15,J.props[p.pr].dim[2]*.92):(p.ps&&p.lk?.5:.8)*K;
   const blocked=(p,x,y,z)=>{if(W.hit(x,y,z,dimR(p),dimH(p)))return true;/* 會撞到別人變的東西和躲著的人：鬼可以用身體去撞 */for(const q of S.P){if(q===p||q.gone||q.role===p.role&&q.role==='s'||S.ph==='hide'&&q.role!==p.role)continue;const R2=(q.pr>=0?dimR(q)+.04:.15*K)+RAD*.8,d=hyp(q.x-x,q.y-y);if(d<R2&&(q.pr>=0?z<q.z+J.props[q.pr].dim[2]&&z+.8*K>q.z:Math.abs(q.mid[2]-z-.4*K)<.7*K)&&d<hyp(q.x-p.x,q.y-p.y)-1e-4)return true}return false};
   /* dx,dy 這一格想走的量；up 貼牆時的上下 */
   const topZ=p=>J.size[2]-(p.pr>=0?J.props[p.pr].dim[2]:K)-.02;
@@ -86,7 +89,7 @@ function Match(v,cfg){
     if(jump&&p.on){p.vz=3.75;p.on=0;emit('jump',p)}
     p.vz=Math.max(-7,p.vz-9.8*dt);let dz=p.vz*dt;const m=Math.max(1,Math.ceil(Math.abs(dz)/.06));p.on=0;for(let i=0;i<m;i++){const z=p.z+dz/m;if(W.hit(p.x,p.y,z,dimR(p)*.85,dimH(p))){if(dz<0){p.z=Math.max(0,Math.ceil(z*10-1e-4)/10);if(W.hit(p.x,p.y,p.z,dimR(p)*.85,.1))p.z=Math.max(0,z-dz/m);p.on=1}p.vz=0;break}p.z=z}
     if(p.on)p.gz=W.top(p.x,p.y,p.z)-p.z}
-  const wallOff=p=>{if(p.pr>=0)return Math.min(J.props[p.pr].dim[0],J.props[p.pr].dim[1])/2;const e=bnd(p.ps,p.a),[nx,ny]=p.wl;return Math.max(nx*(nx>0?-e.lo[0]:-e.hi[0])+ny*(ny>0?-e.lo[1]:-e.hi[1]),.1*K)};
+  const wallOff=p=>{if(p.pr>=0){const q=J.props[p.pr];return q.st?q.dim[0]/2:Math.min(q.dim[0],q.dim[1])/2}const e=bnd(p.ps,p.a),[nx,ny]=p.wl;return Math.max(nx*(nx>0?-e.lo[0]:-e.hi[0])+ny*(ny>0?-e.lo[1]:-e.hi[1]),.1*K)};
   /* 旁邊有沒有牆可以貼 */
   const wallAt=p=>{let b=null;for(let i=0;i<16;i++){const a=i*TAU/16,h=v.ray([p.x,p.y,p.z+.5*K],[Math.cos(a),Math.sin(a),0],.3);if(h&&Math.abs(h.n[2])<.2&&(!b||h.t<b.t))b=h}if(!b)return null;/* 要夠大一片：上下左右都在同一個平面 */const n=b.n,t=[-n[1],n[0]];for(const[u,w]of[[.16,.2],[-.16,.2],[.16,-.25],[-.16,-.25]]){const o=[b.p[0]+n[0]*.1+t[0]*u*K,b.p[1]+n[1]*.1+t[1]*u*K,b.p[2]+w*K],h=v.ray(o,[-n[0],-n[1],0],.16);if(!h)return null}const l=hyp(n[0],n[1]);return[n[0]/l,n[1]/l]};
   S.wallAt=wallAt;
@@ -120,7 +123,7 @@ function Match(v,cfg){
   /* ---- 噴水 ---- */
   S.eye=p=>[p.x,p.y,p.z+EYE+(p.on?p.gz:0)];
   const aim=(p,s=0)=>{const a=p.a+(R()-.5)*s,t=p.t+(R()-.5)*s;return[Math.cos(a)*Math.cos(t),Math.sin(a)*Math.cos(t),Math.sin(t)]};
-  const boxHit=(p,o,d)=>{const q=J.props[p.pr].dim,c=Math.cos(-p.a),s=Math.sin(-p.a),X=o[0]-p.x,Y=o[1]-p.y,O=[X*c-Y*s,X*s+Y*c,o[2]-p.z],D=[d[0]*c-d[1]*s,d[0]*s+d[1]*c,d[2]];let a=0,b=99;for(let i=0;i<3;i++){const lo=i<2?-q[i]/2:0,hi=i<2?q[i]/2:q[2],u=(lo-O[i])/(D[i]||1e-9),w=(hi-O[i])/(D[i]||1e-9);a=Math.max(a,Math.min(u,w));b=Math.min(b,Math.max(u,w))}return a<b?a:0};
+  const boxHit=(p,o,d)=>{const e=.012+hyp(p.x-o[0],p.y-o[1])*.012,q=J.props[p.pr].dim.map(x=>x+e*2),c=Math.cos(-p.a),s=Math.sin(-p.a),X=o[0]-p.x,Y=o[1]-p.y,O=[X*c-Y*s,X*s+Y*c,o[2]-p.z],D=[d[0]*c-d[1]*s,d[0]*s+d[1]*c,d[2]];let a=0,b=99;for(let i=0;i<3;i++){const lo=i<2?-q[i]/2:0,hi=i<2?q[i]/2:q[2],u=(lo-O[i])/(D[i]||1e-9),w=(hi-O[i])/(D[i]||1e-9);a=Math.max(a,Math.min(u,w));b=Math.min(b,Math.max(u,w))}return a<b?a:0};
   /* 噴一下：回傳打到哪、打到誰 */
   function spray(p){const o=S.eye(p);let best=null,who=null;const W0=v.ray(o,aim(p,.03),RNG);for(let k=0;k<5;k++){const d=aim(p,k?.10:.02),w=v.ray(o,d,RNG);let lim=w?w.t:RNG;for(const q of S.P){if(q.role!=='h'||q.gone)continue;const m=q.mid,L=(m[0]-o[0])*d[0]+(m[1]-o[1])*d[1]+(m[2]-o[2])*d[2];if(L<-.3||L>RNG+.5||hyp(m[0]-o[0]-d[0]*L,m[1]-o[1]-d[1]*L,m[2]-o[2]-d[2]*L)>(q.pr>=0?.95:.7*K))continue;if(q.pr>=0){const t=boxHit(q,o,d);if(t&&t<lim){lim=t;who=q;best={t,p:o.map((x,i)=>x+d[i]*t),n:d.map(x=>-x)}}}else{const h=v.hitBody(q.B,o,d);if(h&&h.t<lim){lim=h.t;who=q;best={t:h.t,p:o.map((x,i)=>x+d[i]*h.t),n:d.map(x=>-x),rp:h.p,rn:h.n}}else if(L>1&&L<lim+.05&&hyp(m[0]-o[0]-d[0]*L,m[1]-o[1]-d[1]*L,m[2]-o[2]-d[2]*L)<.03+L*.018){/* 遠的目標很小，差一點點也算噴到 */lim=L;who=q;best={t:L,p:m.slice(),n:d.map(x=>-x)}}}}if(who)break}
     return{who,h:best||W0,o}}
@@ -162,7 +165,7 @@ function Match(v,cfg){
       if(b.run===1){if(walk(p,b.D,dt,SPD*1.02)){b.run=2;p.spd=0;if(!prop){p.goal=null}}else p.a=wrap(p.a+wrap(p.wa-p.a)*Math.min(1,dt*9));if(!p.on||p.z>0)move(p,0,0,dt)}
       if(S.ph==='seek'){b.sn-=dt;if(b.sn<0){b.sn=16+R()*26;S.sneeze(p);send({t:'sz',id:p.id})}}}}
   /* 當鬼的電腦：走走看看，覺得怪就靠近噴 */
-  const skill=prop?.46+LV*.06:.85+LV*.09,TH=.28-LV*.016;
+  const BIG=cfg.sp>1?1.6:1,/* 大場地東西多，物品模式要多懷疑一點才抓得到 */skill=prop?(.46+LV*.06)*BIG:.85+LV*.09,TH=.28-LV*.016;
   function seeker(p,dt){const b=p.br||(p.br={sus:new Map(),chk:4,st:'roam',D:null,look:0,lt:0,seen:new Float32Array(W.fr.length),idle:6+R()*8,spT:0});const e=S.eye(p),turn=(a,sp=4.2)=>{p.a=wrap(p.a+clamp(wrap(a-p.a),-sp*dt,sp*dt))};
     b.chk-=dt;if(b.chk<=0){b.chk=.3;for(const k of W.FL){const c=W.ctr(k),dx=c[0]-p.x,dy=c[1]-p.y,d=hyp(dx,dy);if(d<3&&Math.abs(wrap(Math.atan2(dy,dx)-p.a))<.8)b.seen[k]=S.clk}
       let bestS=1,bq=null;const o=others(null);for(const q of hs()){if(q.gone)continue;const dx=q.mid[0]-p.x,dy=q.mid[1]-p.y,d=hyp(dx,dy,q.mid[2]-e[2]);let s=b.sus.get(q.id)||0;const vis=d<7.5&&Math.abs(wrap(Math.atan2(dy,dx)-p.a))<.75&&sees(e,q);if(vis){const w=clamp(1.7-d/3.2,.06,1.35),mv=S.clk-q.mvT<.35;let g;if(q.pr>=0||prop)g=(mv?.8:(.012+LV*.002)*w)+(q.pr<0?.6:0);else{const ch=o.chars.find(c=>c.B===q.B),c=ch?v.contrast(e,ch,o):{k:0};/* 走動時角度一直變，顏色一定對不準；所以正面（玩家自己看到的融入度）佔大部分 */if(!(q.kfT>S.clk-6)||q.mvT>q.kfT){q.kfT=S.clk;q.kf=S.blend(q,S.view(q))}c.k=q.kf*.7+c.k*.3;q.lk_=c.k;g=Math.pow(Math.max(0,c.k-TH),1.4)*.5*w+(mv?.5*w:0)}s+=g*skill*(q.wet>.05?3:1)}else s=Math.max(0,s-.035);b.sus.set(q.id,s);if(s>bestS){bestS=s;bq=q}}
@@ -175,7 +178,7 @@ function Match(v,cfg){
       else{if(walk(p,b.D,dt,SPD*1.0)&&!l){b.st='roam';b.D=null;b.pt=null;if(q)b.sus.set(q.id,.4);return}turn(p.wa===undefined?ta:l?ta:p.wa,5)}
       if(b.fT>9){b.st='roam';b.D=null;if(q)b.sus.set(q.id,.3);b.pt=null}return}
     /* 閒晃：去很久沒看的地方；偶爾懷疑一件普通的東西 */
-    b.idle-=dt;if(b.idle<0&&b.st==='roam'){b.idle=prop?4+R()*5-LV*.2:7+R()*9;const L=[...orig,...(prop?hs().filter(q=>q.pr>=0&&!q.gone).map(q=>({x:q.x,y:q.y,z:q.z,i:q.pr,q})):[])].filter(o=>{const d=hyp(o.x-p.x,o.y-p.y);return d<3.5&&d>.8&&W.los(e,[o.x,o.y,o.z+J.props[o.i].dim[2]+.06])});if(L.length&&R()<(prop?.8:.35)){const o=L[Math.floor(R()*L.length)];b.pt=o.q?null:[o.x,o.y,o.z+J.props[o.i].dim[2]*.5];b.st='go';b.tq=o.q||null;b.fT=0;b.sT=0;b.D=W.field(W.near(o.x,o.y));return}}
+    b.idle-=dt;if(b.idle<0&&b.st==='roam'){b.idle=prop?(4+R()*5-LV*.2)/BIG:7+R()*9;const L=[...orig,...(prop?deco:[]),...(prop?hs().filter(q=>q.pr>=0&&!q.gone).map(q=>({x:q.x,y:q.y,z:q.z,i:q.pr,q})):[])].filter(o=>{const d=hyp(o.x-p.x,o.y-p.y);return d<3.5&&d>.8&&W.los(e,[o.x,o.y,o.z+J.props[o.i].dim[2]+.06])});if(L.length&&R()<(prop?.8:.35)){const o=L[Math.floor(R()*L.length)];b.pt=o.q?null:[o.x,o.y,o.z+J.props[o.i].dim[2]*.5];b.st='go';b.tq=o.q||null;b.fT=0;b.sT=0;b.D=W.field(W.near(o.x,o.y));return}}
     if(!b.D){let bk=W.home,bs=-1e9;for(let i=0;i<26;i++){const k=W.FL[Math.floor(R()*W.FL.length)],c=W.ctr(k),d=hyp(c[0]-p.x,c[1]-p.y),s=S.clk-(b.seen[k]||-30)-Math.abs(d-3)*3+R()*9;if(s>bs){bs=s;bk=k}}b.D=W.field(bk);b.st=b.st==='hear'?'hear':'roam';b.lt=0}
     if(b.lt>0){p.spd=0;b.lt-=dt;turn(b.la,1.9);p.t=lerp(p.t,b.tt||0,Math.min(1,dt*2));if(b.lt<=0&&--b.ln>0){b.lt=.8+R()*.6;b.la=p.a+(R()<.5?-1:1)*(.7+R()*.9);b.tt=(R()-.6)*.5}else if(b.lt<=0){b.D=null;b.st='roam'}}
     else if(walk(p,b.D,dt,SPD*.95)){b.ln=2+Math.floor(R()*2);b.lt=1;b.la=b.st==='hear'?Math.atan2(b.lk[1]-p.y,b.lk[0]-p.x):p.a+(R()-.5)*2.4;b.tt=-.1}
@@ -215,4 +218,4 @@ function Match(v,cfg){
   S.free=()=>{S.over=true;for(const p of S.P){v.paintFree(p.paint);v.paintFree(p.op0)}v.setOff&&v.setOff([])};
   S.bones=(P,x,y,z,a)=>bones(BJ,P,x,y,z,a);S.move=move;S.dress=dress;S.wetHit=wetHit;S.ghost=ghost;S.spot=spot;S.others=others;S.bnd=bnd;
   for(const p of S.P){body(p,.016,1)}return S}
-return{POSE,Match,World,bones,EYE,RNG,SPD,wrap}})();
+return{POSE,radOf,Match,World,bones,EYE,wrap}})();

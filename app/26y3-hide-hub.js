@@ -8,7 +8,7 @@ nick=()=>{try{return(JSON.parse(localStorage.getItem('puzzlebox.net')||'{}').nm|
 CF0=()=>({max:8,map:0,mo:0,hs:1,bt:1});
 let msgV='',NS=null;
 const g={id:'hide',wing:'sandbox',cat:'act',endless:true,hubBack:'回大廳',name:'假裝我不在',color:'#f9c533',
- desc:'立體躲貓貓。把自己塗得跟牆壁、地毯一樣，或是變成店裡的花瓶、椅子，清潔員走過去也沒發現你。一個人可以跟電腦玩，2～8 人各拿自己的手機連線。',
+ desc:'立體躲貓貓。把自己塗得跟牆壁、地毯一樣，或是變成眼前任何一件東西，清潔員走過去也沒發現你。一個人可以跟電腦玩，2～8 人各拿自己的手機連線。',
  icon:'<rect width="80" height="80" rx="16" fill="#1f6b4f"/><g fill="#e2b23c"><path d="M14 18q8-9 14 0-7 6-14 0zM52 14q8-9 14 0-7 6-14 0zM8 54q7-8 12 0-6 5-12 0zM60 58q7-8 12 0-6 5-12 0z"/></g><path d="M22 80V44a18 18 0 0136 0v36z" fill="#2a7a5b" stroke="#f6f2e8" stroke-width="2.500" stroke-dasharray="5 4"/><path d="M26 58q8-9 14 0-7 6-14 0zM42 34q7-7 12 0-6 5-12 0z" fill="#e2b23c"/><ellipse cx="33" cy="46" rx="3" ry="4" fill="#16130e"/><ellipse cx="47" cy="46" rx="3" ry="4" fill="#16130e"/>',
  poster:()=>'<rect width="200" height="260" fill="#1f6b4f"/>',
  lvName:n=>n===4000?'好友連線':`${HIDEUI.MAPS[n/10|0].n}・${MN[(n%10)>>1]}・${n%2?'我找':'我躲'}`,prog(){const D=SV();return`<span class="new">${D.w?`贏過 ${D.w} 場`:'躲看看'}</span>`},
@@ -24,7 +24,7 @@ function netOpen(back){const N=NS,R=ROOM,host=R.host,tot={},rdy=new Set();let r=
   const hum=()=>N.list.filter(p=>!p.bot&&!p.off),ns=N.list.filter(p=>!p.bot).length>=5?2:1,rounds=Math.max(2,Math.ceil(N.list.filter(p=>!p.bot).length/ns))*(N.rd||1);
   const wait=t=>{H.OV.innerHTML=`<div class="full"><div style="text-align:center"><h2>${t}</h2><button class="b" data-t="quit">離開</button></div></div>`};
   const begin=c=>{r=c.r;okS=new Set();clr();H.ff=1;H.start({mode:N.mode,host,me:R.id,list:N.list.map(p=>({id:p.id,nm:p.nm,bot:p.bot||p.off?1:0})),seed:c.seed,lv:N.lv,seek:c.seek,times:c.times,round:r,send:m=>{m.r=r;R.send(m)}});H.toast(`第 ${r+1} 局，共 ${rounds} 局`);if(!host)H.S.t=c.times.hide};
-  const next=()=>{if(!host||end)return;/* 回來的人，下一局再加入 */for(const p of N.list)if(p.nap&&p.back)p.off=p.nap=p.back=0;const h=hum(),n=r+1;if(n>=rounds||!h.length)return;const seek=[];for(let i=0;i<ns&&i<h.length;i++)seek.push(h[(n*ns+i)%h.length].id);if(h.length===1&&N.list.some(p=>p.bot)&&n%2)seek.splice(0,9,N.list.find(p=>p.bot).id);const c={t:'rn',r:n,seed:(Math.random()*1e9)|0,seek,times:{hide:N.mode==='prop'?35:[60,90,130][N.hs],seek:N.mode==='prop'?100:120}};R.send(c);begin(c)};
+  const next=()=>{if(!host||end)return;/* 回來的人，下一局再加入 */for(const p of N.list)if(p.nap&&p.back)p.off=p.nap=p.back=0;const h=hum(),n=r+1;if(n>=rounds||!h.length)return;const seek=[];for(let i=0;i<ns&&i<h.length;i++)seek.push(h[(n*ns+i)%h.length].id);if(h.length===1&&N.list.some(p=>p.bot)&&n%2)seek.splice(0,9,N.list.find(p=>p.bot).id);const c={t:'rn',r:n,seed:(Math.random()*1e9)|0,seek,times:{hide:(N.mode==='prop'?35:[60,90,130][N.hs])*(HIDEUI.MAPS[N.map].tm?1.2:1),seek:(N.mode==='prop'?100:120)*(HIDEUI.MAPS[N.map].tm||1)}};R.send(c);begin(c)};
   /* 全部人都載入好就開始；等太久的先不等 */const chk=()=>{if(host&&up&&r<0&&hum().every(p=>p.id===R.id||rdy.has(p.id)))next()};
   const okChk=()=>{const S=H.S;if(!host||!S||S.ph!=='hide')return;if(S.P.every(p=>p.role==='s'||(p.bot?p.br&&p.br.st==='stay':okS.has(p.id)))){H.ff=1;S.t=Math.min(S.t,.05)}else{/* 真人都躲好了：電腦快轉 */if(S.P.every(p=>p.role==='s'||p.bot||okS.has(p.id)))H.ff=10;later(okChk,.4)}};
   const score=()=>{const S=H.S;if(!S)return;const L=S.P.map(p=>[p.id,Math.round(p.sc)]);L.forEach(([i,s])=>tot[i]=(tot[i]||0)+s);const m={t:'bd',r,L,tot:{...tot}};R.send(m);show(m)};
@@ -43,8 +43,8 @@ const goNet=()=>{const R=ROOM,c=R.cfg;if(R.pl.length<2&&!c.bt)return;const NM=sh
 
 /* ---------- 大廳 ---------- */
 function lobby(g,pg,go,box){const D=SV(),R=ROOM,M=HIDEUI.MAPS;R.at('hide');D.map=clamp(D.map|0,0,M.length-1);
-  const maps=(k,v,en=1)=>`<div class="hbg">${M.map((m,i)=>`<button class="hbc${v===i?' on':''}" data-k="${k}" data-v="${i}" ${en?'':'disabled'}>${img(i)}<span class="bd"><b>${m.n}</b><small>${m.d}</small></span></button>`).join('')}</div>`;
-  const how=['走或飛到定點、擺姿勢，再吸旁邊的顏色塗在身上','點一下店裡的東西，就變成它'];
+  const maps=(k,v,en=1)=>`<div class="hbg">${M.map((m,i)=>`<button class="hbc${v===i?' on':''}${i===M.length-1&&i%2===0?' w':''}" data-k="${k}" data-v="${i}" ${en?'':'disabled'}>${img(i)}<span class="bd"><b>${m.n}</b><small>${m.d}</small></span></button>`).join('')}</div>`;
+  const how=['走或飛到定點、擺姿勢，再吸旁邊的顏色塗在身上','看得到的東西都能變，點一下就變成它'];
   const solo=()=>`${maps('map',D.map)}<div class="hbp" style="margin-top:10px"><h4>怎麼躲</h4>${HUB.seg('mo',D.mo,[[0,MN[0]],[1,MN[1]]])}<p style="margin-top:8px">${how[D.mo]}</p><div class="ln"><b>我來躲<br><small>難度 ${(D.lv[D.mo*2]|0)+1}</small></b><button class="bt g" data-k="go" data-v="0">開始躲</button></div><div class="ln"><b>我來找<br><small>難度 ${(D.lv[D.mo*2+1]|0)+1}</small></b><button class="bt" data-k="go" data-v="1">開始找</button></div></div>`;
   const vs=()=>{const c=R.cfg;return R.st==='idle'?`<div class="hbp"><h4>跟朋友玩</h4><p>2～8 人，每人用自己的手機。輪流當清潔員，被找到的人也要幫忙找，最後比總分。</p>${R.err?`<p class="er">${esc(R.err)}</p>`:''}<div class="rw"><button class="bt g" data-k="mkr">開房間</button></div><div style="height:10px"></div><input id="rcode" maxlength="5" placeholder="輸入朋友的房號" autocapitalize="characters" autocomplete="off"><div class="rw"><button class="bt" data-k="jnr">加入</button></div></div>`
     :R.st==='conn'?`<div class="hbp"><h4>連線中</h4><p>正在找房間，通常幾秒就好</p><button class="bt" data-k="lvr">取消</button></div>`
