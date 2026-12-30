@@ -17,7 +17,7 @@ const rd = f => fs.readFileSync(path.join(ROOT, f));
 const wr = (f, s) => fs.writeFileSync(path.join(ROOT, f), s);
 const h = buf => crypto.createHash('sha256').update(buf).digest('hex').slice(0, 12);
 /* 除了 app/*.js 之外也要離線快取的檔案（index.html 一定要第一個） */
-const STATIC = ['index.html', 'net.js', 'acct-slot.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const STATIC = ['index.html', 'net.js', 'acct-slot.js', 'manifest.webmanifest', 'pad.html', 'tv.html', 'peerjs.min.js', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 /* 首頁預覽圖：poster/<遊戲id>.webp，清單寫進 app/19a-posters.js */
 const POSTER_JS = 'app/19a-posters.js';
 const posters = () => fs.existsSync(path.join(ROOT, 'poster')) ? fs.readdirSync(path.join(ROOT, 'poster')).filter(f => f.endsWith('.webp')).sort() : [];

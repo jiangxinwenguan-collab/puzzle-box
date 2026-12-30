@@ -78,7 +78,7 @@ const ENV={
 /* ---- 開畫面 ---- */
 function open(el,ui,h){
   const mo=new Map();/* 多指：id→{x,y,sx,sy,t} */
-  const H={tall:1,hd:1,update(dt){h.update(dt)},draw(c){c.clearRect(0,0,400,A.H);if(!gl){T2(c,'這台裝置不支援 3D 畫面',200,A.H/2,18);return}sync();if(!eco()||A.done||!(A.fc=(A.fc||0)+1&1)||!A.d3){A.d3=1;h.draw3(v,A)}c.save();h.hud&&h.hud(c,A);c.restore();if(A.modal)A.modal.draw(c)}};
+  const H={tall:1,hd:1,wide:h.wide,update(dt){h.update(dt)},draw(c){c.clearRect(0,0,400,A.H);if(!gl){T2(c,'這台裝置不支援 3D 畫面',200,A.H/2,18);return}sync();if(!eco()||A.done||!(A.fc=(A.fc||0)+1&1)||!A.d3){A.d3=1;h.draw3(v,A)}c.save();h.hud&&h.hud(c,A);c.restore();if(A.modal)A.modal.draw(c)}};
   const A=arena(el,H),cv=el.firstChild,gc=document.createElement('canvas');gc.className='rk3';gc.style.cssText='position:absolute;pointer-events:none;';cv.style.position='relative';el.insertBefore(gc,cv);if(getComputedStyle(el).position==='static')el.style.position='relative';
   const go={antialias:true,alpha:false,powerPreference:'high-performance'},gl=h.gl2&&gc.getContext('webgl2',go)||gc.getContext('webgl',go);
   const P=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*400/r.width,(e.clientY-r.top)*A.H/r.height]};
