@@ -1,8 +1,9 @@
 /* ===== 衝衝淘汰賽・大螢幕模式（RUSHTV）=====
    電視或電腦開 …/tv（＝ #tv）當大畫面，大家用手機掃 QR 開 pad.html 當手把，最多 8 人看同一個畫面玩。
    連線：電視是主機（PeerJS 只負責牽線，操作走 WebRTC 直連），手把不用登入。
-     手把→電視  hi{tok,nm,lk} 加入／重連、i{q,x,z,j} 搖桿與「按了幾次跳」、me{nm,lk} 改名換角色、cmd{k,v} 隊長操作
-     電視→手把  you{faces} 收下、no{e} 拒絕、s{…} 目前狀態（有變才送）、v{k} 震動
+     手把→電視  hi{tok,nm,lk} 加入／重連、i{q,x,z,j,g,u,h} 搖桿、按了幾次跳／抓／道具、有沒有按住跳、me{nm,lk} 改名換角色、cmd{k,v} 隊長操作
+     電視→手把  you{faces,pigs} 收下、no{e} 拒絕、s{…} 目前狀態（有變才送）、v{k} 震動
+   第三種玩法 pig（豬隊友大逃亡）整場交給 PIGM.match（26x2-pig.js）。
    兩種玩法：solo 各自衝（賽跑→生存→搶皇冠，比總分）、rope 綁在一起（全隊一條繩子，掉下去的人會被吊著拉回來）。
    場地、跑步物理、電腦選手全部用 RU（26s-race-rush1.js），這裡只有「多人一起看」需要的部分。 */
 const RUSHTV=(()=>{const {V,M,mb,lerp,sm,ENV,TAU,T2,Msg}=RK,{SN,AN}=RU,esc=HUB.esc;
@@ -21,7 +22,7 @@ const face=(i,bg='none')=>{const [t,f]=LK[i],E=(x,y,r,c)=>`<circle cx="${x}" cy=
   const ey=t==='frog'?two(12,15,2.6,'#1a1424'):t==='bear'?two(8,33,2.6,'#ffffff'):two(8,34,3,'#1a1424');
   return`<svg viewBox="0 0 64 64" aria-hidden="true">${bg==='none'?'':E(32,32,32,bg)}${b}${hd}${a}${ey}</svg>`};
 
-let box=null,A=null,peer=null,code='',P=[],nid=1,mode='solo',bots=1,err='',st='conn',lib=null;
+let box=null,A=null,peer=null,code='',P=[],nid=1,mode='solo',bots=1,err='',st='conn',lib=null;const pig=()=>mode==='pig';/* 手把上的豬頭：身體一份、帽子十份，手機自己組 */const pigs=()=>({b:PIGA.HEAD('#C#'),h:PIGA.HAT.map((h,i)=>[h[0],PIGA.hatS[i]])}),fc=p=>pig()?PIGA.face(p.lk,PIGA.COL[p.ci]):face(p.lk);
 const clean=s=>String(s||'').replace(/[\u0000-\u001f<>&"']/g,'').trim().slice(0,8),human=()=>P.filter(p=>p.on),cap=()=>human()[0];
 const url=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'pad.html#'+code;
 
@@ -37,19 +38,19 @@ async function host(){try{await load()}catch(e){err='連線元件下載失敗，
 function link(c){let p=null;c.on('data',m=>{if(!m||typeof m!=='object')return;
     if(m.t==='hi'){if(p)return;const tok=String(m.tok||'').slice(0,24);p=P.find(q=>q.tok===tok&&tok);
       if(!p){if(P.length>=MAX){/* 位子滿了，先清掉已經離開的人 */const i=P.findIndex(q=>!q.on&&!q.c);if(i>=0)P.splice(i,1)}if(P.length>=MAX){c.send({t:'no',e:`人滿了，最多 ${MAX} 人`});setTimeout(()=>c.close(),500);return}
-        const ci=COL.findIndex((_,i)=>!P.some(q=>q.ci===i));p={id:nid++,tok,ci,pts:0,I:{x:0,z:0,j:0},q:0,jc:0};P.push(p)}
-      if(p.con&&p.con!==c)try{p.con.close()}catch(e){}p.con=c;p.on=1;p.q=0;p.jc=null;p.last='';p.nm=clean(m.nm)||p.nm||COL[p.ci][1]+'隊員';p.lk=pick(p,m.lk);c.send({t:'you',faces:LK.map((l,i)=>[l[3],face(i)])});beep(880,.1);ui();return}
+        const ci=COL.findIndex((_,i)=>!P.some(q=>q.ci===i));p={id:nid++,tok,ci,pts:0,I:{x:0,y:0,z:0,j:0,h:0},q:0,jc:0,jq:0,gq:0,uq:0};P.push(p)}
+      if(p.con&&p.con!==c)try{p.con.close()}catch(e){}p.con=c;p.on=1;p.q=0;p.jc=p.gc=p.uc=null;p.last='';p.nm=clean(m.nm)||p.nm||COL[p.ci][1]+'隊員';p.lk=pick(p,m.lk);c.send({t:'you',faces:LK.map((l,i)=>[l[3],face(i)]),pigs:pigs()});beep(880,.1);ui();return}
     if(!p||p.con!==c)return;
-    if(m.t==='i'){if(!(m.q>p.q))return;p.q=m.q;const x=clamp(+m.x||0,-1,1),z=clamp(+m.z||0,-1,1);p.I.x=x;p.I.z=z;p.at=performance.now();const j=m.j|0;if(p.jc!==null&&j>p.jc)press(p);p.jc=j}
+    if(m.t==='i'){if(!(m.q>p.q))return;p.q=m.q;const x=clamp(+m.x||0,-1,1),z=clamp(+m.z||0,-1,1);p.I.x=x;p.I.z=p.I.y=z;p.I.h=m.h?1:0;p.at=performance.now();const j=m.j|0;if(p.jc!==null&&j>p.jc){if(G&&G.pig)p.jq++;press(p)}p.jc=j;for(const [k,a,b] of[['g','gc','gq'],['u','uc','uq']]){const v=m[k]|0;if(p[a]!==null&&v>p[a])p[b]++;p[a]=v}}
     else if(m.t==='me'){p.nm=clean(m.nm)||p.nm;if(!G)p.lk=pick(p,m.lk);ui()}
     else if(m.t==='cmd'&&p===cap())cmd(m.k,m.v)
     else if(m.t==='bye'){p.on=0;c.close();if(!G)P=P.filter(q=>q!==p);ui()}});
-  const gone=()=>{if(!p||p.con!==c)return;p.on=0;p.con=null;p.I.x=p.I.z=0;if(!G)setTimeout(()=>{if(!p.on&&!G){P=P.filter(q=>q!==p);ui()}},8000);ui()};c.on('close',gone);c.on('error',gone)}
+  const gone=()=>{if(!p||p.con!==c)return;p.on=0;p.con=null;p.I.x=p.I.y=p.I.z=p.I.h=0;if(!G)setTimeout(()=>{if(!p.on&&!G){P=P.filter(q=>q!==p);ui()}},8000);ui()};c.on('close',gone);c.on('error',gone)}
 /* 同一種角色先到先得，選到別人的就換下一個空的 */
 const pick=(p,k)=>{k=clamp(k|0,0,LK.length-1);for(let i=0;i<LK.length;i++){const q=(k+i)%LK.length;if(!P.some(o=>o!==p&&o.lk===q))return q}return k};
-function cmd(k,v){if(k==='mode'&&!G){mode=v==='rope'?'rope':'solo';beep(620,.05)}else if(k==='bots'&&!G){bots=v?1:0;beep(620,.05)}else if(k==='go'){if(!G){if(human().length)begin()}else if(G.ph==='res')G.next();else if(G.ph==='intro')G.skip()}else if(k==='quit'&&G)stop();ui()}
+function cmd(k,v){if(k==='mode'&&!G){mode=['rope','pig'].includes(v)?v:'solo';beep(620,.05)}else if(k==='bots'&&!G){bots=v?1:0;beep(620,.05)}else if(k==='go'){if(!G){if(human().length)begin()}else if(G.ph==='res')G.next();else if(G.ph==='intro')G.skip()}else if(k==='quit'&&G)stop();ui()}
 /* 每支手機現在該看到什麼 */
-function tell(){const c=cap();P.forEach(p=>{if(!p.con)return;const r=G&&G.of(p)||{},s={t:'s',ph:G?G.ph:'lobby',c:COL[p.ci][0],nm:p.nm,lk:p.lk,used:P.filter(q=>q!==p).map(q=>q.lk),cap:p===c?1:0,mode,bots,n:human().length,pts:p.pts,b:r.b||'',tx:r.tx||'',nx:G?G.nx:''},j=JSON.stringify(s);if(j!==p.last){p.last=j;send(p,s)}})}
+function tell(){const c=cap();P.forEach(p=>{if(!p.con)return;const r=G&&G.of(p)||{},s={t:'s',ph:G?G.ph:'lobby',c:COL[p.ci][0],nm:p.nm,lk:p.lk,used:P.filter(q=>q!==p).map(q=>q.lk),cap:p===c?1:0,mode,bots,n:human().length,pts:p.pts,b:r.b||'',tx:r.tx||'',ms:r.ms||'',mk:r.mk||0,it:r.it||'',nx:G?G.nx:''},j=JSON.stringify(s);if(j!==p.last){p.last=j;send(p,s)}})}
 const buzz=(p,k)=>{if(p)send(p,{t:'v',k})};
 
 /* ---------- 畫面外框（電視上的字都用網頁排，遠遠看也清楚） ---------- */
@@ -71,14 +72,14 @@ body.tvon>*:not(#tv){display:none!important}#tv .gl{position:absolute;inset:0}#t
 #tv .intro{position:absolute;left:0;right:0;bottom:9vh;background:#141a30d0;text-align:center;padding:2.4vh}#tv .intro h1{font-size:8vh;margin:0}#tv .intro p{margin:0;font-size:3.6vh}
 #tv .stars svg{width:9vh;height:9vh;margin:0 1vh}#tv .corner{position:absolute;right:2.4vw;top:3vh;display:flex;gap:1.2vh}#tv .corner button{border:0;border-radius:1.6vh;background:#39436ad0;color:#f2f4fb;font-weight:700;font-size:2vh;font-family:inherit;padding:1.3vh 2vh}
 @media (orientation:portrait){#tv .lob{grid-template-columns:1fr;overflow:auto;pointer-events:auto}}`;
-const MD={solo:['各自衝','先賽跑、再比誰撐得久、最後搶皇冠。三回合加總，分數最高的人贏。'],rope:['綁在一起','全隊綁在同一條繩子上闖三關。有人掉下去會吊在半空，其他人站穩就能把他拉上來。']};
-const lobH=()=>{const c=cap();return`<div class="lob"><div><h1>衝衝淘汰賽</h1><p>用手機相機掃一下，手機就變成手把。<br>不用下載，也不用登入。</p><div class="qr">${st==='on'?PT.QR(url())||'':''}</div>${st==='on'?`<p>或用手機打開 ${esc(location.host)}/pad，輸入代碼</p><div class="code">${code}</div>`:`<p>${err?'':'正在準備連線…'}</p>`}${err?`<p class="er">${err}</p>`:''}</div>
-  <div><div class="seats">${Array.from({length:MAX},(_,i)=>{const p=P[i];return p?`<div class="seat${p.on?'':' off'}" style="border-color:${COL[p.ci][0]}">${face(p.lk)}<b>${esc(p.nm)}</b><small>${p.on?p===c?'隊長':LK[p.lk][3]:'斷線了'}</small></div>`:'<div class="seat e">等人加入</div>'}).join('')}</div>
+const MD={solo:['各自衝','先賽跑、再比誰撐得久、最後搶皇冠。三回合加總，分數最高的人贏。'],rope:['綁在一起','全隊綁在同一條繩子上闖三關。有人掉下去會吊在半空，其他人站穩就能把他拉上來。'],pig:['豬隊友大逃亡','橫向闖五間廚房，要互相幫忙才過得去。每個人手機上有一個秘密任務，可能是救隊友，也可能是害隊友。']};
+const lobH=()=>{const c=cap();return`<div class="lob"><div><h1>${pig()?'豬隊友大逃亡':'衝衝淘汰賽'}</h1><p>用手機相機掃一下，手機就變成手把。<br>不用下載，也不用登入。</p><div class="qr">${st==='on'?PT.QR(url())||'':''}</div>${st==='on'?`<p>或用手機打開 ${esc(location.host)}/pad，輸入代碼</p><div class="code">${code}</div>`:`<p>${err?'':'正在準備連線…'}</p>`}${err?`<p class="er">${err}</p>`:''}</div>
+  <div><div class="seats">${Array.from({length:MAX},(_,i)=>{const p=P[i];return p?`<div class="seat${p.on?'':' off'}" style="border-color:${COL[p.ci][0]}">${fc(p)}<b>${esc(p.nm)}</b><small>${p.on?p===c?'隊長':pig()?PIGA.HAT[p.lk][0]:LK[p.lk][3]:'斷線了'}</small></div>`:'<div class="seat e">等人加入</div>'}).join('')}</div>
   <div class="how"><div><b>${MD[mode][0]}</b><p>${MD[mode][1]}</p></div><button class="go" data-t="go"${c?'':' disabled'}>${c?'開始':'等第一個人加入'}</button></div>${c?`<p style="margin-top:2vh">${esc(c.nm)} 是隊長，可以在手機上換玩法、按開始。</p>`:''}</div></div>`};
 let last='';function ui(){if(!box)return;const u=box.querySelector('.ui'),h=(G?G.html():lobH())+(G&&G.ph!=='res'?'':`<div class="corner"><button data-t="full">全螢幕</button><button data-t="exit">離開大螢幕</button></div>`);if(h!==last){last=h;u.innerHTML=h}tell()}
-const panel=()=>`<div class="hbp"><h4>電視當畫面，手機當手把</h4><p>最多 8 個人看同一個大螢幕一起玩。可以各自衝，也可以全隊綁在同一條繩子上。</p><p>1. 用電視或電腦的瀏覽器打開<br><b style="color:#f2f4fb;font-size:17px">${esc(location.host)}/tv</b></p><p>2. 每個人用手機掃畫面上的 QR 碼，不用下載、不用登入。</p><p>3. 第一個加入的人是隊長，由他按開始。</p><div class="rw"><button class="bt" data-k="tv">把這台當大螢幕</button></div></div>`;
-function open(){if(box)return;const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s);box=document.createElement('div');box.id='tv';box.innerHTML='<div class="gl"></div><div class="ui"></div>';document.body.appendChild(box);document.body.classList.add('tvon');
-  box.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;if(t==='go')cmd('go');else if(t==='exit'){leave()}else if(t==='full')full()};
+const panel=k=>`<div class="hbp"><h4>電視當畫面，手機當手把</h4><p>${k==='pig'?'最多 8 個人看同一個大螢幕一起逃，人不夠會補電腦豬。':'最多 8 個人看同一個大螢幕一起玩。可以各自衝，也可以全隊綁在同一條繩子上。'}</p><p>1. 用電視或電腦的瀏覽器打開<br><b style="color:#f2f4fb;font-size:17px">${esc(location.host)}/tv</b></p><p>2. 每個人用手機掃畫面上的 QR 碼，不用下載、不用登入。</p><p>3. 第一個加入的人是隊長，由他${k==='pig'?'選「豬隊友」再':''}按開始。</p><div class="rw"><button class="bt" data-k="tv">把這台當大螢幕</button></div></div>`;
+function open(k){if(box)return;if(k==='pig')mode='pig';const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s);box=document.createElement('div');box.id='tv';box.innerHTML='<div class="gl"></div><div class="ui pgx"></div>';document.body.appendChild(box);const us=()=>box.querySelector('.ui').style.setProperty('--u',Math.min(innerHeight/100,innerWidth/178)+'px');us();addEventListener('resize',us);document.body.classList.add('tvon');
+  box.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;if(t==='go'||t==='next')cmd('go');else if(t==='exit'){leave()}else if(t==='full')full()};
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}setInterval(ui,120);addEventListener('pagehide',()=>{try{peer&&peer.destroy()}catch(e){}});ui();host()}
 const full=()=>{const d=document;try{d.fullscreenElement?d.exitFullscreen():box.requestFullscreen&&box.requestFullscreen()}catch(e){}};
 const leave=()=>{try{sessionStorage.removeItem('rushtv')}catch(e){}P.forEach(p=>send(p,{t:'no',e:'大螢幕已經關掉了'}));setTimeout(()=>{history.replaceState(null,'',location.pathname);location.reload()},250)};
@@ -86,7 +87,9 @@ const leave=()=>{try{sessionStorage.removeItem('rushtv')}catch(e){}P.forEach(p=>
 /* ---------- 一整場 ---------- */
 let G=null;const press=p=>{if(G)G.press(p)};
 function stop(){if(G){G.kill();G=null}P=P.filter(p=>p.on);P.forEach(p=>{p.c=null;p.pts=0});ui()}
-function begin(){P=P.filter(p=>p.on);P.forEach(p=>{p.pts=0;p.c=null});G=match();ui()}
+function begin(){P=P.filter(p=>p.on);P.forEach(p=>{p.pts=0;p.c=null;p.jq=p.gq=p.uq=0});G=pig()?pigG():match();ui()}
+/* 豬隊友：大螢幕只負責把手機的操作和名單交過去 */
+const pigG=()=>{const M=PIGM.match(box.querySelector('.gl'),{pl:P,night:P.length>4?1:0,fill:bots?Math.max(4,P.length):Math.max(2,P.length),kinds:['good','evil','silly'],buzz,tries:99,end:()=>setTimeout(stop,0)});return Object.defineProperties({pig:1,press(){},html:M.html,of:M.of,next:M.next,skip:M.skip,_:M._,kill(){M.kill();box.querySelector('.gl').innerHTML=''}},{ph:{get:()=>M.ph},nx:{get:()=>M.nx}})};
 
 function match(){
   const rope=mode==='rope',shf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -200,5 +203,5 @@ function match(){
     _:{get R(){return R},get w(){return w},get t(){return t},get rd(){return rd},get falls(){return falls},get rows(){return rows},set auto(x){auto=x},set rd(x){rd=x},setup,sim,get cd(){return cd},set cd(x){cd=x},set ph(x){ph=x},set arn(x){}}}}
 /* 網址帶 #tv 就直接進大螢幕（tv.html 會轉過來） */
 const hash=()=>{if(location.hash==='#tv')open()};addEventListener('hashchange',hash);setTimeout(hash,0);
-return{open,panel,face,LK,COL,get P(){return P},get G(){return G},get A(){return A},get code(){return code},cmd,_mode(x){mode=x}}})();
+return{open,panel,face,LK,COL,get mode(){return mode},get P(){return P},get G(){return G},get A(){return A},get code(){return code},cmd,_mode(x){mode=x}}})();
 window.RUSHTV=RUSHTV;

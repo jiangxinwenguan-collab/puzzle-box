@@ -34,9 +34,11 @@ input{width:100%;height:52px;border-radius:14px;border:1px solid #3a4570;backgro
 #base{position:absolute;width:150px;height:150px;margin:-75px;border-radius:50%;background:#ffffff14;border:3px solid #ffffff40;pointer-events:none;left:50%;top:66%}
 #knob{position:absolute;width:70px;height:70px;margin:-35px;left:50%;top:50%;border-radius:50%;background:#f2f4fb}
 #jb{position:absolute;left:50%;top:66%;width:min(42vw,52vh,190px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--c);border:6px solid #ffffff50;display:grid;place-items:center;font-size:34px;font-weight:900;color:var(--k);pointer-events:none}
-#jb.d{filter:brightness(.8)}#jb.off{background:#39436a;color:#8d97ba}
+#jb.d,.sb.d{filter:brightness(.8)}
+.sb{display:none;position:absolute;border-radius:50%;place-items:center;text-align:center;font-weight:900;color:#fff;border:5px solid #ffffff50;transform:translate(-50%,-50%);pointer-events:none;line-height:1.15}body[data-g=pig] .sb{display:grid}body[data-g=pig] #jb{left:68%;top:74%;width:min(27vw,40vh,150px);font-size:28px}#gb{left:27%;top:84%;width:min(22vw,32vh,118px);aspect-ratio:1;background:#3a5ad0;font-size:22px}#ub{left:32%;top:54%;width:min(19vw,27vh,98px);aspect-ratio:1;background:#8a4ad0;font-size:15px}#ub.off{opacity:.3}
+#ms{position:absolute;left:50%;transform:translateX(-50%);top:max(100px,calc(env(safe-area-inset-top) + 94px));background:#fff6df;color:#3a2030;border-radius:12px;padding:6px 14px;font-size:16px;font-weight:800;pointer-events:none;width:max-content;max-width:88vw;text-align:center;z-index:1}#ms:empty{display:none}#ms.ok{background:#8aecb0}#jb.off{background:#39436a;color:#8d97ba}
 #nx{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);width:min(300px,80vw);z-index:3}
-@media (orientation:landscape){#base,#jb{top:58%}}
+@media (orientation:landscape){#base,#jb{top:58%}body[data-g=pig] #jb{left:74%;top:66%}#gb{left:38%;top:80%}#ub{left:50%;top:40%}#ms{top:max(58px,calc(env(safe-area-inset-top) + 54px))}body[data-g=pig] #tx{top:max(98px,calc(env(safe-area-inset-top) + 92px))}}
 #fl{position:fixed;inset:0;pointer-events:none;opacity:0;background:#fff}
 </style>
 </head>
@@ -46,13 +48,13 @@ input{width:100%;height:52px;border-radius:14px;border:1px solid #3a4570;backgro
   <div id="cw"><label for="code">電視上的 5 碼代碼</label><input id="code" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false"></div>
   <p class="er" id="er" role="alert"></p><button class="big" id="go">加入</button></div>
 <div id="lobby" class="pg"><div class="me"><i class="dot"></i><h1 id="hi"></h1></div><p id="st"></p><div id="faces"></div>
-  <div id="cap" style="display:grid;gap:12px"><div class="sg" id="md"><button data-v="solo">各自衝</button><button data-v="rope">綁在一起</button></div><p id="mdt"></p><div class="sg" id="bt"><button data-v="1">加電腦選手</button><button data-v="0">只有真人</button></div><button class="big" id="start">開始</button></div></div>
+  <div id="cap" style="display:grid;gap:12px"><div class="sg" id="md"><button data-v="solo">各自衝</button><button data-v="rope">綁在一起</button><button data-v="pig">豬隊友</button></div><p id="mdt"></p><div class="sg" id="bt"><button data-v="1">加電腦選手</button><button data-v="0">只有真人</button></div><button class="big" id="start">開始</button></div></div>
 <div id="play" class="pg"><div id="bar"><i class="dot"></i><b id="pn"></b><button id="quit">離開</button></div><div id="tx" role="status"></div>
-  <div id="L"><div id="base"><div id="knob"></div></div></div><div id="R"><div id="jb"></div></div><button class="big" id="nx"></button></div>
+  <div id="L"><div id="base"><div id="knob"></div></div></div><div id="R"><div id="jb"></div><div id="gb" class="sb">抓</div><div id="ub" class="sb off">道具</div></div><div id="ms"></div><button class="big" id="nx"></button></div>
 <div id="fl"></div>
 <script src="peerjs.min.js"></script>
 <script>
-(()=>{const $=i=>document.getElementById(i),B=document.body;let peer=null,con=null,S=null,faces=[],dead=0,joined=0,tries=0,tm=0,q=0,jc=0,lk=-1;
+(()=>{const $=i=>document.getElementById(i),B=document.body;let peer=null,con=null,S=null,faces=[],pigs=null,gc=0,uc=0,hd=0,dead=0,joined=0,tries=0,tm=0,q=0,jc=0,lk=-1;
 const get=(k,s=localStorage)=>{try{return s.getItem(k)}catch(e){return null}},put=(k,v,s=localStorage)=>{try{s.setItem(k,v)}catch(e){}};
 let tok=get('pad.tok',sessionStorage);if(!tok){tok=Math.random().toString(36).slice(2)+Date.now().toString(36);put('pad.tok',tok,sessionStorage)}
 let mem={};try{mem=JSON.parse(get('puzzlebox.pad')||'{}')||{}}catch(e){}let nick='';try{nick=JSON.parse(get('puzzlebox.net')||'{}').nm||''}catch(e){}
@@ -66,23 +68,24 @@ function dial(){const code=$('code').value.toUpperCase();if(!window.Peer)return 
   p.on('open',()=>{if(peer!==p)return;/* 不排隊的通道：掉一包也不會卡住後面的操作 */const c=con=p.connect('pbx-tv-'+code,{reliable:false,serialization:'json'});tm=setTimeout(()=>{if(con===c&&!S)joined?again():fail('連不到大螢幕，請確認電視還開著，再試一次')},12000);
     c.on('open',()=>{q=0;S=null;send({t:'hi',tok,nm:$('nm').value,lk:mem.lk|0})});c.on('data',m=>{if(con===c)got(m)});c.on('close',()=>{if(con===c)joined?again():fail('大螢幕沒有回應，請再試一次')})});
   p.on('error',e=>{if(peer!==p)return;if(joined)again();else fail(e.type==='peer-unavailable'?'找不到這個代碼，請看電視上的代碼有沒有打錯':'連不上，請確認手機有網路')})}
-function got(m){if(!m||typeof m!=='object')return;if(m.t==='no')return fail(String(m.e||''));if(m.t==='you'){faces=m.faces||[];joined=1;tries=0;jc=0;clearTimeout(tm);mem.nm=$('nm').value;put('puzzlebox.pad',JSON.stringify(mem));lock();return}
+function got(m){if(!m||typeof m!=='object')return;if(m.t==='no')return fail(String(m.e||''));if(m.t==='you'){faces=m.faces||[];pigs=m.pigs||null;joined=1;tries=0;jc=gc=uc=hd=0;clearTimeout(tm);mem.nm=$('nm').value;put('puzzlebox.pad',JSON.stringify(mem));lock();return}
   if(m.t==='v'){const P={hit:[60],fall:[40,40,40],out:[180],win:[60,50,60,50,140],ok:[25]}[m.k];try{P&&navigator.vibrate&&navigator.vibrate(P)}catch(e){}if(m.k!=='ok'){$('fl').animate([{opacity:.35},{opacity:0}],{duration:220});}return}
   if(m.t==='s'){S=m;show()}}
-const BT={jump:'跳',dive:'飛撲',trick:'搗蛋',pull:'往上爬',wait:'等一下'},MDT={solo:'賽跑、生存、搶皇冠，三回合比總分。',rope:'全隊一條繩子闖三關，掉下去要互相拉。'};
+const BT={jump:'跳',dive:'飛撲',trick:'搗蛋',pull:'往上爬',wait:'等一下',go:'跳',toss:'跳',bun:'跳',fart:'跳',free:'掙脫'},MDT={solo:'賽跑、生存、搶皇冠，三回合比總分。',rope:'全隊一條繩子闖三關，掉下去要互相拉。',pig:'一起逃出廚房。每個人有秘密任務，可以幫忙也可以陷害。'};
 let fk='';function show(){const c=/^#[0-9a-f]{6}$/i.test(S.c)?S.c:'#5a7ac0';B.style.setProperty('--c',c);B.style.setProperty('--k',['#ffc83a','#ff8ac8','#2cc8c0'].includes(c)?'#1a1430':'#fff');
   if(S.ph==='lobby'){pg('lobby');$('hi').textContent='你是 '+S.nm;$('st').textContent=S.cap?`你是隊長。現在 ${S.n} 個人，大家到齊就按開始。`:'看電視，等隊長按開始。';$('cap').style.display=S.cap?'grid':'none';$('mdt').textContent=MDT[S.mode];
-    $('md').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.mode));$('bt').style.display=S.mode==='rope'?'none':'flex';$('bt').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===S.bots));
-    const k=S.lk+'|'+S.used;if(k!==fk||!$('faces').firstChild){fk=k;$('faces').textContent='';faces.forEach(([n,svg],i)=>{const b=document.createElement('button');b.innerHTML=svg;b.append(n);b.className=i===S.lk?'on':'';b.disabled=S.used.includes(i);b.onclick=()=>{mem.lk=i;put('puzzlebox.pad',JSON.stringify(mem));send({t:'me',nm:$('nm').value,lk:i})};$('faces').append(b)})}return}
-  pg('play');$('pn').textContent=S.nm+(S.ph==='run'?'':S.pts?`・${S.pts} 分`:'');$('tx').textContent=S.tx||'';const j=$('jb'),b=S.ph==='run'?S.b:'';j.textContent=BT[b]||'跳';j.style.fontSize=(BT[b]||'跳').length>2?'26px':'';j.classList.toggle('off',!b||b==='wait');
+    $('md').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.mode));$('bt').querySelector('[data-v="1"]').textContent=S.mode==='pig'?'補電腦豬':'加電腦選手';$('bt').style.display=S.mode==='rope'?'none':'flex';$('bt').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===S.bots));
+    const pz=S.mode==='pig'&&pigs,k=S.lk+'|'+S.used+'|'+(pz?1:0),FS=pz?pigs.h.map(([n,s])=>[n,`<svg viewBox="-34 -86 68 86">${pigs.b.replace('#C#',c)}${s}</svg>`]):faces;if(k!==fk||!$('faces').firstChild){fk=k;$('faces').textContent='';FS.forEach(([n,svg],i)=>{const b=document.createElement('button');b.innerHTML=svg;b.append(n);b.className=i===S.lk?'on':'';b.disabled=S.used.includes(i);b.onclick=()=>{mem.lk=i;put('puzzlebox.pad',JSON.stringify(mem));send({t:'me',nm:$('nm').value,lk:i})};$('faces').append(b)})}return}
+  pg('play');B.dataset.g=S.mode==='pig'?'pig':'';$('ms').textContent=S.ph==='run'?S.ms||'':'';$('ms').classList.toggle('ok',!!S.mk);$('gb').textContent={toss:'丟',fart:'放屁'}[S.b]||'抓';$('ub').textContent=S.it||'道具';$('ub').classList.toggle('off',!S.it);$('pn').textContent=S.nm+(S.ph==='run'?'':S.pts?`・${S.pts} 分`:'');$('tx').textContent=S.tx||'';const j=$('jb'),b=S.ph==='run'?S.b:'';j.textContent=BT[b]||'跳';j.style.fontSize=(BT[b]||'跳').length>2?'26px':'';j.classList.toggle('off',!b||b==='wait');
   const nx=S.cap&&S.ph==='res';$('nx').style.display=nx?'':'none';$('nx').textContent=S.nx||'';$('L').style.visibility=$('R').style.visibility=S.ph==='res'?'hidden':''}
 /* ---- 搖桿：左半邊按哪裡，搖桿就在哪裡；右半邊整塊都是跳 ---- */
-let st=null,X=0,Z=0,sent=0,wait=0;const push=()=>{clearTimeout(wait);wait=0;sent=performance.now();send({t:'i',q:++q,x:+X.toFixed(2),z:+Z.toFixed(2),j:jc})},soon=()=>{const d=performance.now()-sent;if(d>30)push();else if(!wait)wait=setTimeout(push,30-d)};
+let st=null,X=0,Z=0,sent=0,wait=0;const push=()=>{clearTimeout(wait);wait=0;sent=performance.now();send({t:'i',q:++q,x:+X.toFixed(2),z:+Z.toFixed(2),j:jc,g:gc,u:uc,h:hd})},soon=()=>{const d=performance.now()-sent;if(d>30)push();else if(!wait)wait=setTimeout(push,30-d)};
 const L=$('L'),base=$('base'),knob=$('knob'),R=52,draw=()=>{knob.style.transform=`translate(${X*R}px,${Z*R}px)`};
 L.addEventListener('pointerdown',e=>{if(st)return;const r=L.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;st={id:e.pointerId,x,y};base.style.left=x+'px';base.style.top=y+'px';try{L.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
 L.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const r=L.getBoundingClientRect();let dx=e.clientX-r.left-st.x,dy=e.clientY-r.top-st.y,l=Math.hypot(dx,dy);/* 拖超過就讓底座跟著走，反方向馬上有反應 */if(l>R*1.4){st.x+=dx/l*(l-R*1.4);st.y+=dy/l*(l-R*1.4);base.style.left=st.x+'px';base.style.top=st.y+'px'}const k=l<7?0:Math.min(1,l/R);X=l?dx/l*k:0;Z=l?dy/l*k:0;draw();soon()});
 const up=e=>{if(!st||e.pointerId!==st.id)return;st=null;X=Z=0;base.style.left=base.style.top='';draw();push()};L.addEventListener('pointerup',up);L.addEventListener('pointercancel',up);
-$('R').addEventListener('pointerdown',e=>{e.preventDefault();jc++;push();$('jb').classList.add('d');try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}});['pointerup','pointercancel','pointerleave'].forEach(k=>$('R').addEventListener(k,()=>$('jb').classList.remove('d')));
+/* 豬隊友有三顆按鈕：抓最近的那顆，不用按很準 */const near=e=>{if(B.dataset.g!=='pig')return'jb';let b='jb',d0=1e9;for(const k of['jb','gb','ub']){const r=$(k).getBoundingClientRect(),d=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)/r.width;if(d<d0){d0=d;b=k}}return b},hp=new Map();
+$('R').addEventListener('pointerdown',e=>{e.preventDefault();const k=near(e);hp.set(e.pointerId,k);try{$('R').setPointerCapture(e.pointerId)}catch(_){}if(k==='jb'){jc++;hd=1}else if(k==='gb')gc++;else uc++;push();$(k).classList.add('d');try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}});['pointerup','pointercancel'].forEach(k=>$('R').addEventListener(k,e=>{const b=hp.get(e.pointerId);if(!b)return;hp.delete(e.pointerId);$(b).classList.remove('d');if(b==='jb'){hd=0;push()}}));
 setInterval(()=>{if(S&&S.ph!=='lobby'&&performance.now()-sent>300)push()},150);
 document.addEventListener('touchmove',e=>{if(B.dataset.p==='play')e.preventDefault()},{passive:false});document.addEventListener('contextmenu',e=>e.preventDefault());
 const lock=()=>{try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(joined)lock();if(joined&&!(con&&con.open))again()}else{X=Z=0;st=null;draw();push()}});
