@@ -44,7 +44,7 @@ const goNet=()=>{const R=ROOM,c=R.cfg;if(R.pl.length<2&&!c.bt)return;const NM=sh
 /* ---------- 大廳 ---------- */
 function lobby(g,pg,go,box){const D=SV(),R=ROOM,M=HIDEUI.MAPS;R.at('hide');D.map=clamp(D.map|0,0,M.length-1);
   const maps=(k,v,en=1)=>`<div class="hbg">${M.map((m,i)=>`<button class="hbc${v===i?' on':''}" data-k="${k}" data-v="${i}" ${en?'':'disabled'}>${img(i)}<span class="bd"><b>${m.n}</b><small>${m.d}</small></span></button>`).join('')}</div>`;
-  const how=['走到定點、擺姿勢，再吸旁邊的顏色塗在身上','點一下店裡的東西，就變成它'];
+  const how=['走或飛到定點、擺姿勢，再吸旁邊的顏色塗在身上','點一下店裡的東西，就變成它'];
   const solo=()=>`${maps('map',D.map)}<div class="hbp" style="margin-top:10px"><h4>怎麼躲</h4>${HUB.seg('mo',D.mo,[[0,MN[0]],[1,MN[1]]])}<p style="margin-top:8px">${how[D.mo]}</p><div class="ln"><b>我來躲<br><small>難度 ${(D.lv[D.mo*2]|0)+1}</small></b><button class="bt g" data-k="go" data-v="0">開始躲</button></div><div class="ln"><b>我來找<br><small>難度 ${(D.lv[D.mo*2+1]|0)+1}</small></b><button class="bt" data-k="go" data-v="1">開始找</button></div></div>`;
   const vs=()=>{const c=R.cfg;return R.st==='idle'?`<div class="hbp"><h4>跟朋友玩</h4><p>2～8 人，每人用自己的手機。輪流當清潔員，被找到的人也要幫忙找，最後比總分。</p>${R.err?`<p class="er">${esc(R.err)}</p>`:''}<div class="rw"><button class="bt g" data-k="mkr">開房間</button></div><div style="height:10px"></div><input id="rcode" maxlength="5" placeholder="輸入朋友的房號" autocapitalize="characters" autocomplete="off"><div class="rw"><button class="bt" data-k="jnr">加入</button></div></div>`
     :R.st==='conn'?`<div class="hbp"><h4>連線中</h4><p>正在找房間，通常幾秒就好</p><button class="bt" data-k="lvr">取消</button></div>`
