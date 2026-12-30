@@ -5,8 +5,8 @@
    HGL.open(canvas,圖號,進度回報) → v；v.frame({cam,props,chars,…}) 畫一格。
    身上的顏料是一張 512 的圖（v.paint*），直接照「攤平的身體」每一點離筆畫多遠來塗，所以沒有接縫。 */
 const HGL=(()=>{
-/* 角色縮放：模型高約 95 公分，乘上 K 才是遊戲裡的身高（約 30 公分）。跟身體有關的距離都要乘 K */
-const K=.32;
+/* 角色縮放：模型高約 95 公分，乘上 K 才是遊戲裡的身高（15 公分）。跟身體有關的距離都要乘 K */
+const K=.158;
 const M={
   mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o},
   T:(x,y,z)=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1]),
@@ -56,8 +56,12 @@ uniform mat4 uVP,uM;uniform vec3 uLo,uHi;out vec3 vP,vN;out vec2 vU,vV;out float
 void main(){vec4 w=uM*vec4(mix(uLo,uHi,aP),1.);vP=w.xyz;vec2 e=aN;vec3 n=vec3(e,1.-abs(e.x)-abs(e.y));if(n.z<0.)n.xy=(1.-abs(n.yx))*vec2(n.x>=0.?1.:-1.,n.y>=0.?1.:-1.);vN=mat3(uM)*normalize(n);vU=aU;vV=vec2(aV.x,1.-aV.y);vA=aA.x;vL=int(aLE.x+.5);vE=aLE.y/20.;gl_Position=uVP*w;}`;
 const FW=HD+LIT+`in vec3 vP,vN;in vec2 vU,vV;in float vA;flat in int vL;flat in float vE;out vec4 O;
 uniform sampler2DArray tAd,tAn,tBd,tBn;uniform sampler2D tLm;uniform int uNA,uKind;uniform int uRe[64];uniform vec4 uTint;
+/* 人很小、鏡頭貼地，貼圖會放大變糊：很近的地方補上細顆粒 */
+float hs(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}
 void main(){int L=uRe[vL];vec4 d;vec3 r;if(L<uNA){vec3 q=vec3(vU,float(L));d=texture(tAd,q);r=texture(tAn,q).rgb;}else{vec3 q=vec3(vU,float(L-uNA));d=texture(tBd,q);r=texture(tBn,q).rgb;}
 if(d.a<.5)discard;vec3 al=lin(d.rgb);if(vE>0.){O=vec4(outc(al*vE*(vE>3.?1.6:1.)),1.);return;}
+float mg=max(length(dFdx(vP)),length(dFdy(vP))),dk=1.-smoothstep(.0003,.0016,mg);if(dk>0.){float a=ns(vP*620.),b=ns(vP*1700.+7.);al*=1.+((a-.5)*.34+(b-.5)*.26*(1.-smoothstep(.0002,.0007,mg)))*dk;}
 vec3 g=normalize(vN);if(!gl_FrontFacing)g=-g;
 /* 法線貼圖：用畫面上的變化量求切線，不用另外存 */
 vec3 dp1=dFdx(vP),dp2=dFdy(vP);vec2 u1=dFdx(vU),u2=dFdy(vU);vec3 a=cross(dp2,g),b=cross(g,dp1);vec3 T=a*u1.x+b*u2.x,B=a*u1.y+b*u2.y;float iv=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20));vec2 nx=r.xy*2.-1.;vec3 n=normalize(T*iv*nx.x-B*iv*nx.y+g*sqrt(max(1.-dot(nx,nx),.05)));
@@ -155,7 +159,7 @@ async function open(cv,F,on,opt={}){
     gl.depthMask(true);gl.disable(gl.BLEND)}
   const FXV=gl.createVertexArray(),FXB=gl.createBuffer();gl.bindVertexArray(FXV);gl.bindBuffer(gl.ARRAY_BUFFER,FXB);for(const[l,o]of[[0,0],[1,16]]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,4,gl.FLOAT,false,32,o)}gl.bindVertexArray(null);
   const fov=(w,h,z=1)=>{const as=w/h;return as<1?2*Math.atan(Math.tan(.475*z)/as*(as<.6?.93:1)):1.12*z};
-  const setCam=(c,w,h,off)=>{cam=c.p;const fy=c.fy||fov(w,h,c.z||1),pr=M.persp(fy,w/h,c.near||.015,40);if(off){pr[8]=off[0];pr[9]=off[1]}VP=M.mul(pr,view(c.p,c.a,c.t));return fy};
+  const setCam=(c,w,h,off)=>{cam=c.p;const fy=c.fy||fov(w,h,c.z||1),pr=M.persp(fy,w/h,c.near||.008,40);if(off){pr[8]=off[0];pr[9]=off[1]}VP=M.mul(pr,view(c.p,c.a,c.t));return fy};
   const clear=()=>{gl.clearColor(.02,.02,.025,1);gl.clearDepth(1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)};
   function frame(o){const w=RT.w,h=RT.h,fy=setCam(o.cam,w,h,o.off);o.px=h/Math.tan(fy/2)/1;dim=o.dim===undefined?1:o.dim;gl.bindFramebuffer(gl.FRAMEBUFFER,RT.m);gl.viewport(0,0,w,h);clear();scene(o);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,RT.m);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,RT.f);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER,[gl.COLOR_ATTACHMENT0,gl.DEPTH_ATTACHMENT]);
     gl.disable(gl.DEPTH_TEST);let u=use('br');const pass=(d,s,th)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,d.f);gl.viewport(0,0,d.w,d.h);bt(0,u.t,gl.TEXTURE_2D,s.c);gl.uniform2f(u.px,1.5/d.w*.75,1.5/d.h*.75);gl.uniform1f(u.th,th);full()};pass(B1,RT,.80);pass(B2,B1,0);
@@ -164,10 +168,10 @@ async function open(cv,F,on,opt={}){
   const px4=new Uint8Array(4*25),pick=(x,y)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,RT.f);const X=clampf(Math.round(x*RT.w)-2,0,RT.w-5),Y=clampf(Math.round((1-y)*RT.h)-2,0,RT.h-5);gl.readPixels(X,Y,5,5,gl.RGBA,gl.UNSIGNED_BYTE,px4);const a=[0,0,0];for(let i=0;i<25;i++)for(let c=0;c<3;c++)a[c]+=px4[i*4+c]/25/255;return a};
   /* 看得出來的程度：從鬼的眼睛看過去，有這個人、沒有這個人差多少（0 完全融入～1 超明顯） */
   const pA=new Uint8Array(96*96*4),pB=new Uint8Array(96*96*4),pMk=new Uint8Array(96*96*4),WHT=[1,1,1,0];
-  function contrast(eye,ch,o){const c=ch.mid,d=[c[0]-eye[0],c[1]-eye[1],c[2]-eye[2]],l=Math.hypot(...d);const cm={p:eye,a:Math.atan2(d[1],d[0]),t:Math.asin(d[2]/l),fy:2*Math.atan(.62*K/Math.max(l,.62*K)),near:.02};setCam(cm,96,96);const rd=(ch2,b,tint)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,SM.f);gl.viewport(0,0,96,96);clear();scene({props:o.props,chars:ch2});gl.readPixels(0,0,96,96,gl.RGBA,gl.UNSIGNED_BYTE,b)};rd(o.chars.filter(x=>x!==ch),pA);rd(o.chars,pB);const t=ch.tint;ch.tint=[0,0,0,1];rd(o.chars.map(x=>x===ch?Object.assign({},ch,{noOc:0}):x),pMk);ch.tint=t;
+  function contrast(eye,ch,o){const c=ch.mid,d=[c[0]-eye[0],c[1]-eye[1],c[2]-eye[2]],l=Math.hypot(...d);const cm={p:eye,a:Math.atan2(d[1],d[0]),t:Math.asin(d[2]/l),fy:2*Math.atan(.62*K/Math.max(l,.62*K)),near:.01};setCam(cm,96,96);const rd=(ch2,b,tint)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,SM.f);gl.viewport(0,0,96,96);clear();scene({props:o.props,chars:ch2});gl.readPixels(0,0,96,96,gl.RGBA,gl.UNSIGNED_BYTE,b)};rd(o.chars.filter(x=>x!==ch),pA);rd(o.chars,pB);const t=ch.tint;ch.tint=[0,0,0,1];rd(o.chars.map(x=>x===ch?Object.assign({},ch,{noOc:0}):x),pMk);ch.tint=t;
     let n=0,s=0,big=0,sr=0,sg=0,sb=0;for(let i=0;i<96*96*4;i+=4){if(pMk[i]+pMk[i+1]+pMk[i+2]>6||pB[i]+pB[i+1]+pB[i+2]<9)continue;const r=(pA[i]-pB[i])/255,g=(pA[i+1]-pB[i+1])/255,b=(pA[i+2]-pB[i+2])/255;const q=Math.sqrt(r*r*.9+g*g*1.6+b*b*.5);n++;s+=q;if(q>.16)big++;sr+=r;sg+=g;sb+=b}if(n<14)return{k:0,n};const av=s/n,bias=Math.sqrt(sr*sr*.9+sg*sg*1.6+sb*sb*.5)/n;return{k:clampf(av*1.7+bias*1.6+big/n*.42-.08,0,1),n:n/9216,av,bias}}
   /* 電腦玩家自動偽裝：站在 eye 看過去，把背後的景畫到身上。q 0~1 手藝 */
-  function camo(p,ch,eye,o,q,seed){const c=ch.mid,d=[c[0]-eye[0],c[1]-eye[1],c[2]-eye[2]],l=Math.hypot(...d);setCam({p:eye,a:Math.atan2(d[1],d[0]),t:Math.asin(d[2]/l),fy:2*Math.atan(.75*K/l),near:.02},512,512);gl.bindFramebuffer(gl.FRAMEBUFFER,SH_.f);gl.viewport(0,0,512,512);clear();scene({props:o.props,chars:o.chars.filter(x=>x!==ch)});unwrap(U1,ch.B);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.viewport(0,0,512,512);gl.bindFramebuffer(gl.FRAMEBUFFER,p.f);const u=use('au');bt(0,u.tA,gl.TEXTURE_2D,U1.a);bt(1,u.tB,gl.TEXTURE_2D,U1.b);bt(2,u.tS,gl.TEXTURE_2D,SH_.c);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3fv(u.eye,eye);gl.uniform1f(u.q,q);gl.uniform1f(u.sd,seed%97);
+  function camo(p,ch,eye,o,q,seed){const c=ch.mid,d=[c[0]-eye[0],c[1]-eye[1],c[2]-eye[2]],l=Math.hypot(...d);setCam({p:eye,a:Math.atan2(d[1],d[0]),t:Math.asin(d[2]/l),fy:2*Math.atan(.75*K/l),near:.01},512,512);gl.bindFramebuffer(gl.FRAMEBUFFER,SH_.f);gl.viewport(0,0,512,512);clear();scene({props:o.props,chars:o.chars.filter(x=>x!==ch)});unwrap(U1,ch.B);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.viewport(0,0,512,512);gl.bindFramebuffer(gl.FRAMEBUFFER,p.f);const u=use('au');bt(0,u.tA,gl.TEXTURE_2D,U1.a);bt(1,u.tB,gl.TEXTURE_2D,U1.b);bt(2,u.tS,gl.TEXTURE_2D,SH_.c);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3fv(u.eye,eye);gl.uniform1f(u.q,q);gl.uniform1f(u.sd,seed%97);
     /* 先打一層周圍的平均色，側面和背面才不會露白 */gl.bindFramebuffer(gl.FRAMEBUFFER,SH_.f);const t=new Uint8Array(4*64*64);gl.readPixels(224,224,64,64,gl.RGBA,gl.UNSIGNED_BYTE,t);let a=[0,0,0];for(let i=0;i<t.length;i+=4)for(let k=0;k<3;k++)a[k]+=t[i+k]/255/4096;fill(p,a);full();gl.disable(gl.BLEND)}
   /* ---- 射線：場景三角形的格子索引，貼牆、鏡頭防穿牆、看不看得到都用它 ---- */
   const mkRay=(g,I,cs,of,dim)=>{const dv=new DataView(G,o0+g.v[0]),n=g.n,X=new Float32Array(n*3);for(let i=0;i<n;i++)for(let c=0;c<3;c++)X[i*3+c]=g.lo[c]+dv.getUint16(i*20+c*2,true)/65535*(g.hi[c]-g.lo[c])-of[c];const N=dim.map(s=>Math.ceil(s/cs)+1),cell=new Map(),key=(a,b,c)=>(c*N[1]+b)*N[0]+a;for(let t=0;t<I.length;t+=3){const lo=[9,9,9].map(()=>1e9),hi=[-1e9,-1e9,-1e9];for(let k=0;k<3;k++)for(let c=0;c<3;c++){const v=X[I[t+k]*3+c];lo[c]=Math.min(lo[c],v);hi[c]=Math.max(hi[c],v)}const a=lo.map((v,c)=>clampf(Math.floor((v-.001)/cs),0,N[c]-1)),b=hi.map((v,c)=>clampf(Math.floor((v+.001)/cs),0,N[c]-1));for(let z=a[2];z<=b[2];z++)for(let y=a[1];y<=b[1];y++)for(let x=a[0];x<=b[0];x++){/* 大面積的牆只放進真的碰到的格子：格子中心離平面太遠就略過 */const q=key(x,y,z);let l=cell.get(q);if(!l)cell.set(q,l=[]);l.push(t)}}
