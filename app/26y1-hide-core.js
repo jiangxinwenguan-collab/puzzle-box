@@ -3,7 +3,7 @@
    房主（單人也是房主）算電腦玩家、抓到誰、分數、時間；其他人只送自己的位置、顏料、噴水。
    姿勢＝每根骨頭轉多少（骨盆、胸、頭、左上臂、左前臂、右上臂、右前臂、左大腿、左小腿、右大腿、右小腿）。 */
 const HIDE=(()=>{
-const M=HGL.M,TAU=Math.PI*2,hyp=Math.hypot,wrap=a=>{a%=TAU;return a>Math.PI?a-TAU:a<-Math.PI?a+TAU:a},lerp=(a,b,t)=>a+(b-a)*t;
+const M=HGL.M,K=HGL.K,TAU=Math.PI*2,hyp=Math.hypot,wrap=a=>{a%=TAU;return a>Math.PI?a-TAU:a<-Math.PI?a+TAU:a},lerp=(a,b,t)=>a+(b-a)*t;
 /* ---------- 姿勢 ---------- */
 const ps=(n,root,b={})=>{const p=new Float32Array(36);p.set(root||[0,0,0]);for(const k in b)p.set(b[k],3+k*3);return{n,p}};
 const POSE=[
@@ -23,18 +23,18 @@ const POSE=[
   ps('蹲著',0,{1:[0,.35,0],3:[-.95,0,-.9],4:[-.2,0,-.6],5:[.95,0,.9],6:[.2,0,.6],7:[.35,-1.75,0],8:[0,2.25,0],9:[-.35,-1.75,0],10:[0,2.25,0]})];
 const PAR=[-1,0,1,1,3,1,5,0,7,0,9];
 const rot=(x,y,z)=>{let m=x?M.RX(x):null;if(y)m=m?M.mul(M.RY(y),m):M.RY(y);if(z)m=m?M.mul(M.RZ(z),m):M.RZ(z);return m};
-function bones(J,P,x,y,z,a,out){out=out||new Float32Array(176);const W=[];for(let i=0;i<11;i++){const j=J[i],q=PAR[i],o=3+i*3;let m;if(q<0){m=M.mul(M.mul(M.T(x,y,z),M.RZ(a)),M.T(j[0],j[1],j[2]));const r=rot(P[0],P[1],P[2]);if(r)m=M.mul(m,r)}else{const k=J[q];m=M.mul(W[q],M.T(j[0]-k[0],j[1]-k[1],j[2]-k[2]))}const r=rot(P[o],P[o+1],P[o+2]);if(r)m=M.mul(m,r);W.push(m);out.set(M.mul(m,M.T(-j[0],-j[1],-j[2])),i*16)}return out}
+function bones(J,P,x,y,z,a,out){out=out||new Float32Array(176);const W=[];for(let i=0;i<11;i++){const j=J[i],q=PAR[i],o=3+i*3;let m;if(q<0){m=M.mul(M.mul(M.T(x,y,z),M.mul(M.RZ(a),M.S(K))),M.T(j[0],j[1],j[2]));const r=rot(P[0],P[1],P[2]);if(r)m=M.mul(m,r)}else{const k=J[q];m=M.mul(W[q],M.T(j[0]-k[0],j[1]-k[1],j[2]-k[2]))}const r=rot(P[o],P[o+1],P[o+2]);if(r)m=M.mul(m,r);W.push(m);out.set(M.mul(m,M.T(-j[0],-j[1],-j[2])),i*16)}return out}
 /* 走路、跑步、噴水的動作 */
 const gait=(P,f,k,arm)=>{const s=Math.sin(f),c=Math.cos(f);P.fill(0);P[4]=.10*k;P[7]=.06*k;P[8]=.10*s*k;const L=(b,u,h)=>{P[3+b*3+1]=-u*.85*k;P[3+(b+1)*3+1]=Math.max(0,h)*1.15*k+.08};L(7,s,-c);L(9,-s,c);P[12]=-1.08;P[14]=.62*s*k;P[15]=-.1;P[17]=-.35*k;P[18]=1.08;P[20]=.62*s*k;P[21]=.1;P[23]=.35*k;if(arm){P[18]=.42;P[20]=1.32;P[21]=.1;P[23]=.18}return P};
 /* 身體上幾顆球：壓暗地板、擋路、判斷看不看得到 */
 const SPH=[[0,0,0,.31,.16],[1,0,0,.52,.15],[2,0,0,.76,.20],[4,0,.39,.47,.065],[6,0,-.39,.47,.065],[8,.03,.11,.06,.07],[10,.03,-.11,.06,.07],[7,0,.095,.2,.075],[9,0,-.095,.2,.075]];
 const xf=(B,i,p)=>{const o=i*16;return[B[o]*p[0]+B[o+4]*p[1]+B[o+8]*p[2]+B[o+12],B[o+1]*p[0]+B[o+5]*p[1]+B[o+9]*p[2]+B[o+13],B[o+2]*p[0]+B[o+6]*p[1]+B[o+10]*p[2]+B[o+14]]};
-const EYE=.86,RAD=.17,SPD=1.9,RNG=3.1;
+const EYE=.86*K,RAD=.17*K,SPD=1.55,RNG=2.4;
 
 /* ---------- 場地：擋路、找路 ---------- */
 function World(v,off){const J=v.J,[NX,NY]=J.vn,rm=new Set(off||[]);
   const ring=(r)=>{const L=[[0,0]];for(let i=0;i<8;i++){const a=i*TAU/8;L.push([Math.cos(a)*r,Math.sin(a)*r])}if(r>.3)for(let i=0;i<8;i++){const a=(i+.5)*TAU/8;L.push([Math.cos(a)*r*.55,Math.sin(a)*r*.55])}return L},RG={};
-  const hit=(x,y,z,r=RAD,h=.8)=>{const R=RG[r]||(RG[r]=ring(r)),k0=Math.floor((z+.021)*10),k1=Math.floor((z+h-.001)*10);for(const[a,b]of R){const i=Math.floor((x+a)*10),j=Math.floor((y+b)*10);for(let k=k0;k<=k1;k++)if(v.vox(i,j,k))return true}return false};
+  const hit=(x,y,z,r=RAD,h=.8*K)=>{const R=RG[r]||(RG[r]=ring(r)),k0=Math.floor((z+.021)*10),k1=Math.floor((z+h-.001)*10);for(const[a,b]of R){const i=Math.floor((x+a)*10),j=Math.floor((y+b)*10);for(let k=k0;k<=k1;k++)if(v.vox(i,j,k))return true}return false};
   /* 站的地方真正的高度（格子是 10 公分，差一點點用射線補） */
   const top=(x,y,z)=>{const q=v.ray([x,y,z+.12],[0,0,-1],.25);return q&&q.n[2]>.5?q.p[2]:z};
   const C=.2,gx=Math.ceil(J.size[0]/C),gy=Math.ceil(J.size[1]/C),fr=new Uint8Array(gx*gy);for(let j=0;j<gy;j++)for(let i=0;i<gx;i++)fr[j*gx+i]=hit((i+.5)*C,(j+.5)*C,0)?0:1;
@@ -60,8 +60,8 @@ function Match(v,cfg){
   /* 每個姿勢離地多高、往每個方向多寬 */
   const ext=new Map(),bnd=(i,a)=>{const k=i*100+(Math.round(wrap(a)/TAU*36)+36)%36;let e=ext.get(k);if(!e){e=v.bounds(bones(BJ,POSE[i].p,0,0,0,a));ext.set(k,e)}return e};
   const S={mode:cfg.mode,ph:'hide',t:cfg.times.hide,T:cfg.times.hide,W,orig,off,types,P:[],me:null,ps:POSE,over:false,first:0,fx:[],round:cfg.round||0};
-  const mk=(o,i)=>{const c=W.ctr(W.FL[Math.floor(r()*W.FL.length)]),s=W.ctr(W.home),seek=cfg.seek.includes(o.id),k=i/cfg.list.length*TAU,q=W.ctr(W.near(s[0]+Math.cos(k)*.75,s[1]+Math.sin(k)*.75));
-    const p={id:o.id,nm:o.nm,bot:!!o.bot,role:seek?'s':'h',seek0:seek,out:0,x:q[0],y:q[1],z:0,vz:0,a:k+Math.PI,t:0,ps:0,wl:null,pr:-1,lk:0,on:1,spd:0,gz:0,P:POSE[0].p.slice(),f:0,wet:0,soap:1,sp:0,sc:0,bold:0,catch:0,mvT:-9,seenT:-9,ops:[],paint:v.paintNew(),B:new Float32Array(176),sph:[],mid:[q[0],q[1],.45],al:1,tx:null,sn:0,ach:0};
+  const mk=(o,i)=>{const c=W.ctr(W.FL[Math.floor(r()*W.FL.length)]),s=W.ctr(W.home),seek=cfg.seek.includes(o.id),k=i/cfg.list.length*TAU,q=W.ctr(W.near(s[0]+Math.cos(k)*.5,s[1]+Math.sin(k)*.5));
+    const p={id:o.id,nm:o.nm,bot:!!o.bot,role:seek?'s':'h',seek0:seek,out:0,x:q[0],y:q[1],z:0,vz:0,a:k+Math.PI,t:0,ps:0,wl:null,pr:-1,lk:0,on:1,spd:0,gz:0,P:POSE[0].p.slice(),f:0,wet:0,soap:1,sp:0,sc:0,bold:0,catch:0,mvT:-9,seenT:-9,ops:[],paint:v.paintNew(),B:new Float32Array(176),sph:[],mid:[q[0],q[1],.45*K],al:1,tx:null,sn:0,ach:0};
     if(seek)dress(p);return p};
   /* 清潔員的打扮：黃圍裙、橡膠手套、雨鞋 */
   function dress(p){v.paintClear(p.paint);const s=(a,b,n,r,c,hard=.93)=>v.stroke(p.paint,{a,b,n,r,c,hard,o:1});const Y=[.98,.77,.20],G=[.95,.42,.45],K=[.16,.34,.42],Wt=[.98,.97,.92];
@@ -73,20 +73,20 @@ function Match(v,cfg){
   const hs=()=>S.P.filter(p=>p.role==='h'),sk=()=>S.P.filter(p=>p.role==='s');S.left=()=>hs().filter(p=>!p.gone).length;
 
   /* ---- 身體大小 ---- */
-  const dimR=p=>p.pr>=0?clamp(Math.min(J.props[p.pr].dim[0],J.props[p.pr].dim[1])*.42,.12,.4):RAD,dimH=p=>p.pr>=0?Math.max(.15,J.props[p.pr].dim[2]*.92):p.ps&&p.lk?.5:.8;
-  const blocked=(p,x,y,z)=>{if(W.hit(x,y,z,dimR(p),dimH(p)))return true;/* 會撞到別人變的東西和躲著的人：鬼可以用身體去撞 */for(const q of S.P){if(q===p||q.gone||q.role===p.role&&q.role==='s'||S.ph==='hide'&&q.role!==p.role)continue;const R2=(q.pr>=0?dimR(q)+.04:.15)+RAD*.8,d=hyp(q.x-x,q.y-y);if(d<R2&&Math.abs(q.mid[2]-z-.4)<.7&&d<hyp(q.x-p.x,q.y-p.y)-1e-4)return true}return false};
+  const dimR=p=>p.pr>=0?clamp(Math.min(J.props[p.pr].dim[0],J.props[p.pr].dim[1])*.42,.12,.4):RAD,dimH=p=>p.pr>=0?Math.max(.15,J.props[p.pr].dim[2]*.92):(p.ps&&p.lk?.5:.8)*K;
+  const blocked=(p,x,y,z)=>{if(W.hit(x,y,z,dimR(p),dimH(p)))return true;/* 會撞到別人變的東西和躲著的人：鬼可以用身體去撞 */for(const q of S.P){if(q===p||q.gone||q.role===p.role&&q.role==='s'||S.ph==='hide'&&q.role!==p.role)continue;const R2=(q.pr>=0?dimR(q)+.04:.15*K)+RAD*.8,d=hyp(q.x-x,q.y-y);if(d<R2&&(q.pr>=0?z<q.z+J.props[q.pr].dim[2]&&z+.8*K>q.z:Math.abs(q.mid[2]-z-.4*K)<.7*K)&&d<hyp(q.x-p.x,q.y-p.y)-1e-4)return true}return false};
   /* dx,dy 這一格想走的量；up 貼牆時的上下 */
   function move(p,dx,dy,dt,jump,up){
-    if(p.wl){const[nx,ny]=p.wl,tx=-ny,ty=nx,s=dx*tx+dy*ty,e=wallOff(p);let x=p.x+tx*s,y=p.y+ty*s,z=clamp(p.z+(up||0),0,J.size[2]-.95);const o=[x-nx*e+nx*.3,y-ny*e+ny*.3,z+.45],h=v.ray(o,[-nx,-ny,0],.75);if(h&&Math.abs(h.n[0]*nx+h.n[1]*ny)>.8){const X=h.p[0]+nx*(e+.008),Y=h.p[1]+ny*(e+.008);if(!v.ray([p.x+nx*.12,p.y+ny*.12,p.z+.45],[(X-p.x)||1e-6,(Y-p.y)||1e-6,(z-p.z)||1e-6].map((q,_,a)=>q/hyp(...a)),hyp(X-p.x,Y-p.y,z-p.z)+.12)||hyp(s,up||0)<1e-5){p.x=X;p.y=Y;p.z=z}}if(up<0&&p.z<=0){p.wl=null;p.z=0}p.spd=hyp(s,up||0)/dt;p.vz=0;p.on=1;return}
+    if(p.wl){const[nx,ny]=p.wl,tx=-ny,ty=nx,s=dx*tx+dy*ty,e=wallOff(p);let x=p.x+tx*s,y=p.y+ty*s,z=clamp(p.z+(up||0),0,J.size[2]-K);const o=[x-nx*e+nx*.3,y-ny*e+ny*.3,z+.45*K],h=v.ray(o,[-nx,-ny,0],.75);if(h&&Math.abs(h.n[0]*nx+h.n[1]*ny)>.8){const X=h.p[0]+nx*(e+.008),Y=h.p[1]+ny*(e+.008);if(!v.ray([p.x+nx*.12,p.y+ny*.12,p.z+.45*K],[(X-p.x)||1e-6,(Y-p.y)||1e-6,(z-p.z)||1e-6].map((q,_,a)=>q/hyp(...a)),hyp(X-p.x,Y-p.y,z-p.z)+.12)||hyp(s,up||0)<1e-5){p.x=X;p.y=Y;p.z=z}}if(up<0&&p.z<=0){p.wl=null;p.z=0}p.spd=hyp(s,up||0)/dt;p.vz=0;p.on=1;return}
     const n=Math.max(1,Math.ceil(hyp(dx,dy)/.05));for(let i=0;i<n;i++){const X=p.x+dx/n,Y=p.y+dy/n,go=(x,y)=>{if(!blocked(p,x,y,p.z)){p.x=x;p.y=y;return 1}if(p.on)for(const s of[.1,.2])if(!blocked(p,x,y,p.z+s)){p.x=x;p.y=y;p.z+=s;return 1}return 0};if(!go(X,Y)){go(X,p.y);go(p.x,Y)}}
     if(jump&&p.on){p.vz=3.75;p.on=0;emit('jump',p)}
-    p.vz=Math.max(-7,p.vz-9.8*dt);let dz=p.vz*dt;const m=Math.max(1,Math.ceil(Math.abs(dz)/.06));p.on=0;for(let i=0;i<m;i++){const z=p.z+dz/m;if(W.hit(p.x,p.y,z,dimR(p)*.85,dimH(p))){if(dz<0){p.z=Math.max(0,Math.ceil(z*10-1e-4)/10);if(W.hit(p.x,p.y,p.z,dimR(p)*.85,.3))p.z=Math.max(0,z-dz/m);p.on=1}p.vz=0;break}p.z=z}
+    p.vz=Math.max(-7,p.vz-9.8*dt);let dz=p.vz*dt;const m=Math.max(1,Math.ceil(Math.abs(dz)/.06));p.on=0;for(let i=0;i<m;i++){const z=p.z+dz/m;if(W.hit(p.x,p.y,z,dimR(p)*.85,dimH(p))){if(dz<0){p.z=Math.max(0,Math.ceil(z*10-1e-4)/10);if(W.hit(p.x,p.y,p.z,dimR(p)*.85,.1))p.z=Math.max(0,z-dz/m);p.on=1}p.vz=0;break}p.z=z}
     if(p.on)p.gz=W.top(p.x,p.y,p.z)-p.z}
-  const wallOff=p=>{if(p.pr>=0)return Math.min(J.props[p.pr].dim[0],J.props[p.pr].dim[1])/2;const e=bnd(p.ps,p.a),[nx,ny]=p.wl;return Math.max(nx*(nx>0?-e.lo[0]:-e.hi[0])+ny*(ny>0?-e.lo[1]:-e.hi[1]),.1)};
+  const wallOff=p=>{if(p.pr>=0)return Math.min(J.props[p.pr].dim[0],J.props[p.pr].dim[1])/2;const e=bnd(p.ps,p.a),[nx,ny]=p.wl;return Math.max(nx*(nx>0?-e.lo[0]:-e.hi[0])+ny*(ny>0?-e.lo[1]:-e.hi[1]),.1*K)};
   /* 旁邊有沒有牆可以貼 */
-  const wallAt=p=>{let b=null;for(let i=0;i<16;i++){const a=i*TAU/16,h=v.ray([p.x,p.y,p.z+.5],[Math.cos(a),Math.sin(a),0],.62);if(h&&Math.abs(h.n[2])<.2&&(!b||h.t<b.t))b=h}if(!b)return null;/* 要夠大一片：上下左右都在同一個平面 */const n=b.n,t=[-n[1],n[0]];for(const[u,w]of[[.16,.2],[-.16,.2],[.16,-.25],[-.16,-.25]]){const o=[b.p[0]+n[0]*.2+t[0]*u,b.p[1]+n[1]*.2+t[1]*u,b.p[2]+w],h=v.ray(o,[-n[0],-n[1],0],.34);if(!h)return null}const l=hyp(n[0],n[1]);return[n[0]/l,n[1]/l]};
+  const wallAt=p=>{let b=null;for(let i=0;i<16;i++){const a=i*TAU/16,h=v.ray([p.x,p.y,p.z+.5*K],[Math.cos(a),Math.sin(a),0],.4);if(h&&Math.abs(h.n[2])<.2&&(!b||h.t<b.t))b=h}if(!b)return null;/* 要夠大一片：上下左右都在同一個平面 */const n=b.n,t=[-n[1],n[0]];for(const[u,w]of[[.16,.2],[-.16,.2],[.16,-.25],[-.16,-.25]]){const o=[b.p[0]+n[0]*.2+t[0]*u*K,b.p[1]+n[1]*.2+t[1]*u*K,b.p[2]+w*K],h=v.ray(o,[-n[0],-n[1],0],.34);if(!h)return null}const l=hyp(n[0],n[1]);return[n[0]/l,n[1]/l]};
   S.wallAt=wallAt;
-  S.stick=p=>{if(p.wl){p.wl=null;p.on=0;return false}const n=wallAt(p);if(!n)return false;p.wl=n;p.a=Math.atan2(n[1],n[0]);move(p,0,0,.016,0,0);const e=wallOff(p),h=v.ray([p.x,p.y,p.z+.5],[-n[0],-n[1],0],.8);if(h){p.x=h.p[0]+n[0]*(e+.008);p.y=h.p[1]+n[1]*(e+.008)}return true};
+  S.stick=p=>{if(p.wl){p.wl=null;p.on=0;return false}const n=wallAt(p);if(!n)return false;p.wl=n;p.a=Math.atan2(n[1],n[0]);move(p,0,0,.016,0,0);const e=wallOff(p),h=v.ray([p.x,p.y,p.z+.5*K],[-n[0],-n[1],0],.8);if(h){p.x=h.p[0]+n[0]*(e+.008);p.y=h.p[1]+n[1]*(e+.008)}return true};
   S.setPose=(p,i)=>{p.ps=i;if(p.wl)move(p,0,0,.016,0,0)};
   S.turn=(p,d)=>{p.a=wrap(p.a+d);if(p.wl)move(p,0,0,.016,0,0)};
 
@@ -94,11 +94,11 @@ function Match(v,cfg){
   const G=new Float32Array(36);
   function body(p,dt,snap){
     if(p.pr>=0){const d=J.props[p.pr].dim;p.m=M.mul(M.T(p.x,p.y,p.z+(p.on||p.wl?p.gz:0)),M.RZ(p.a));p.mid=[p.x,p.y,p.z+d[2]*.5];p.air=!p.on;p.sph=[];return}
-    const mv=p.spd>.25&&!p.wl,tg=mv||!p.on&&!p.wl?gait(G,p.f,clamp(p.spd/1.6,.25,1),p.role==='s'):p.role==='s'?gait(G,0,.0,1):POSE[p.ps].p;if(mv)p.f+=dt*(4.5+p.spd*3.4);else if(p.role==='s'){G[8]=Math.sin(performance.now()*.002+p.id)*.03}
+    const mv=p.spd>.25&&!p.wl,tg=mv||!p.on&&!p.wl?gait(G,p.f,clamp(p.spd/1.6,.25,1),p.role==='s'):p.role==='s'?gait(G,0,.0,1):POSE[p.ps].p;if(mv)p.f+=dt*(4.5+p.spd*8);else if(p.role==='s'){G[8]=Math.sin(performance.now()*.002+p.id)*.03}
     const k=snap?1:1-Math.exp(-dt*(mv?16:11));let df=0;for(let i=0;i<36;i++){const d=tg[i]-p.P[i];df=Math.max(df,Math.abs(d));p.P[i]+=d*k}if(df<.002)p.P.set(tg);
     if(p.role==='s'){p.P[7]=lerp(p.P[7],-p.t*.0,.2);p.P[10]=-p.t*.6}
-    const gh=mv||p.role==='s'||p.wl?0:-bnd(p.ps,0).lo[2]-(p.ps?.004:0);p.ph=snap||p.ph===undefined?gh:p.ph+(gh-p.ph)*k;const bob=mv?Math.abs(Math.sin(p.f))*.018:0;
-    p.dz=p.ph+bob+(p.on?p.gz:0);bones(BJ,p.P,p.x,p.y,p.z+p.dz,p.a,p.B);p.sph=SPH.map(s=>[...xf(p.B,s[0],[s[1],s[2],s[3]]),s[4]]);const a=p.sph[1],b=p.sph[2];p.mid=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2]}
+    const gh=mv||p.role==='s'||p.wl?0:-bnd(p.ps,0).lo[2]-(p.ps?.002:0);p.ph=snap||p.ph===undefined?gh:p.ph+(gh-p.ph)*k;const bob=mv?Math.abs(Math.sin(p.f))*.018*K:0;
+    p.dz=p.ph+bob+(p.on?p.gz:0);bones(BJ,p.P,p.x,p.y,p.z+p.dz,p.a,p.B);p.sph=SPH.map(s=>[...xf(p.B,s[0],[s[1],s[2],s[3]]),s[4]*K]);const a=p.sph[1],b=p.sph[2];p.mid=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2]}
   S.body=body;
   /* 畫面要的格式 */
   S.char=p=>({B:p.B,paint:p.paint,ref:p.ref||(p.ref=v.lum(p.mid,[0,0,0])),sph:p.sph,mid:p.mid,tint:p.tint,wet:clamp(p.wet*1.4,0,1),face:1});
@@ -118,7 +118,7 @@ function Match(v,cfg){
   const aim=(p,s=0)=>{const a=p.a+(R()-.5)*s,t=p.t+(R()-.5)*s;return[Math.cos(a)*Math.cos(t),Math.sin(a)*Math.cos(t),Math.sin(t)]};
   const boxHit=(p,o,d)=>{const q=J.props[p.pr].dim,c=Math.cos(-p.a),s=Math.sin(-p.a),X=o[0]-p.x,Y=o[1]-p.y,O=[X*c-Y*s,X*s+Y*c,o[2]-p.z],D=[d[0]*c-d[1]*s,d[0]*s+d[1]*c,d[2]];let a=0,b=99;for(let i=0;i<3;i++){const lo=i<2?-q[i]/2:0,hi=i<2?q[i]/2:q[2],u=(lo-O[i])/(D[i]||1e-9),w=(hi-O[i])/(D[i]||1e-9);a=Math.max(a,Math.min(u,w));b=Math.min(b,Math.max(u,w))}return a<b?a:0};
   /* 噴一下：回傳打到哪、打到誰 */
-  function spray(p){const o=S.eye(p);let best=null,who=null;const W0=v.ray(o,aim(p,.03),RNG);for(let k=0;k<3;k++){const d=aim(p,k?.10:.02),w=v.ray(o,d,RNG);let lim=w?w.t:RNG;for(const q of S.P){if(q.role!=='h'||q.gone)continue;const m=q.mid,L=(m[0]-o[0])*d[0]+(m[1]-o[1])*d[1]+(m[2]-o[2])*d[2];if(L<-.3||L>RNG+.5||hyp(m[0]-o[0]-d[0]*L,m[1]-o[1]-d[1]*L,m[2]-o[2]-d[2]*L)>.95)continue;if(q.pr>=0){const t=boxHit(q,o,d);if(t&&t<lim){lim=t;who=q;best={t,p:o.map((x,i)=>x+d[i]*t),n:d.map(x=>-x)}}}else{const h=v.hitBody(q.B,o,d);if(h&&h.t<lim){lim=h.t;who=q;best={t:h.t,p:o.map((x,i)=>x+d[i]*h.t),n:d.map(x=>-x),rp:h.p,rn:h.n}}}}if(who)break}
+  function spray(p){const o=S.eye(p);let best=null,who=null;const W0=v.ray(o,aim(p,.03),RNG);for(let k=0;k<5;k++){const d=aim(p,k?.10:.02),w=v.ray(o,d,RNG);let lim=w?w.t:RNG;for(const q of S.P){if(q.role!=='h'||q.gone)continue;const m=q.mid,L=(m[0]-o[0])*d[0]+(m[1]-o[1])*d[1]+(m[2]-o[2])*d[2];if(L<-.3||L>RNG+.5||hyp(m[0]-o[0]-d[0]*L,m[1]-o[1]-d[1]*L,m[2]-o[2]-d[2]*L)>(q.pr>=0?.95:.7*K))continue;if(q.pr>=0){const t=boxHit(q,o,d);if(t&&t<lim){lim=t;who=q;best={t,p:o.map((x,i)=>x+d[i]*t),n:d.map(x=>-x)}}}else{const h=v.hitBody(q.B,o,d);if(h&&h.t<lim){lim=h.t;who=q;best={t:h.t,p:o.map((x,i)=>x+d[i]*h.t),n:d.map(x=>-x),rp:h.p,rn:h.n}}}}if(who)break}
     return{who,h:best||W0,o}}
   /* 房主：噴到了 */
   function wetHit(q,b,rp,rn){if(q.gone||q.role!=='h'||S.ph!=='seek')return;q.wet+=.27;q.wetT=S.clk;if(rp){const o=['e',...rp.map(r3),...rn.map(r3),.16];S.op(q,o,1);send({t:'k',id:q.id,l:[o]})}emit('wet',q);send({t:'wt',id:q.id,w:r3(q.wet)});if(q.wet>=1)caught(q,b)}
@@ -142,10 +142,10 @@ function Match(v,cfg){
   function walk(p,D,dt,sp){const g=W.next(D,p.x,p.y),dx=g[0]-p.x,dy=g[1]-p.y,l=hyp(dx,dy),c=D[W.at(p.x,p.y)];if(l<.03||c<.5){p.spd=0;return true}const s=Math.min(l,sp*dt);p.spd=sp;p.wa=Math.atan2(dy,dx);const ox=p.x,oy=p.y;move(p,dx/l*s,dy/l*s,dt);if(hyp(p.x-ox,p.y-oy)<s*.2){p.stk=(p.stk||0)+dt;if(p.stk>.4){p.x=lerp(p.x,g[0],.3);p.y=lerp(p.y,g[1],.3);p.stk=0}}else p.stk=0;return false}
   /* 找一個躲的位置 */
   const free=(x,y,me,rad)=>S.P.every(q=>q===me||!q.goal||hyp(q.goal.x-x,q.goal.y-y)>rad);
-  function spot(p){for(let n=0;n<40;n++){const k=W.FL[Math.floor(R()*W.FL.length)],[x,y]=W.ctr(k);if(!free(x,y,p,1.0))continue;let b=null;for(let i=0;i<16;i++){const a=i*TAU/16,h=v.ray([x,y,.5],[Math.cos(a),Math.sin(a),0],prop?1.1:.75);if(h&&Math.abs(h.n[2])<.3&&(!b||h.t<b.t))b=h}
+  function spot(p){for(let n=0;n<120;n++){const k=W.FL[Math.floor(R()*W.FL.length)],[x,y]=W.ctr(k);if(!free(x,y,p,.8))continue;let b=null;for(let i=0;i<16;i++){const a=i*TAU/16,h=v.ray([x,y,prop?.5:.5*K],[Math.cos(a),Math.sin(a),0],prop?1.1:.75);if(h&&Math.abs(h.n[2])<.3&&(!b||h.t<b.t))b=h}
       if(prop){if(!b&&R()<.75)continue;const L=types.filter(i=>J.props[i].dim[2]>.2),i=L[Math.floor(R()*L.length)],d=J.props[i].dim,rad=Math.min(.42,Math.max(d[0],d[1])*.5);let X=x,Y=y,a=R()*TAU;if(b){const na=Math.atan2(b.n[1],b.n[0]);X=b.p[0]+b.n[0]*(rad+.05);Y=b.p[1]+b.n[1]*(rad+.05);a=na+(R()-.5)*.5+Math.PI/2}if(W.hit(X,Y,0,rad,d[2]*.9)||orig.some(o=>hyp(o.x-X,o.y-Y)<rad+.2))continue;return{x:X,y:Y,z:0,a,pr:i,k:W.near(X,Y),n:b&&b.n}}
-      if(!b)continue;const nx=b.n[0],ny=b.n[1],l=hyp(nx,ny),na=Math.atan2(ny,nx),W1=[0,1,2,4,10,3,12],wall=LV>3&&R()<.12+LV*.03;let ps=W1[Math.floor(R()*W1.length)],a=na;const e=bnd(ps,a);const w=Math.max(nx*(nx>0?-e.lo[0]:-e.hi[0])+ny*(ny>0?-e.lo[1]:-e.hi[1]),.08)/l,X=b.p[0]+nx*(w+.01),Y=b.p[1]+ny*(w+.01);if(v.ray([X,Y,.5],[nx/l,ny/l,0],1.5))continue;let z=0;if(wall){z=.4+R()*.9;const o=v.ray([X+nx*.1,Y+ny*.1,z+.5],[-nx/l,-ny/l,0],.7);if(!o||Math.abs(o.t-.1-w)>.12)z=0}
-      const d=2.2,eye=[X+nx/l*d,Y+ny/l*d,EYE];const h=v.ray([X,Y,.8],[nx/l,ny/l,0],d);if(h){eye[0]=X+nx/l*(h.t-.1);eye[1]=Y+ny/l*(h.t-.1)}/* 從正面看過去要看得到人，不能卡進貨架或家具裡 */let bad=0;for(const q of[.15,.35,.55,.75])for(const o of[-.17,0,.17])if(q<e.hi[2]&&!bad){const sx=-ny/l*o,sy=nx/l*o;if(!W.los([eye[0]+sx,eye[1]+sy,z+q],[X+sx+nx*.02/l,Y+sy+ny*.02/l,z+q]))bad=1}if(bad)continue;return{x:X,y:Y,z,a,ps,wl:z?[nx/l,ny/l]:null,eye,k:W.near(X,Y)}}
+      if(!b)continue;const nx=b.n[0],ny=b.n[1],l=hyp(nx,ny),na=Math.atan2(ny,nx),W1=[0,1,2,4,10,3,12],wall=LV>3&&R()<.12+LV*.03;let ps=W1[Math.floor(R()*W1.length)],a=na;const e=bnd(ps,a);const w=Math.max(nx*(nx>0?-e.lo[0]:-e.hi[0])+ny*(ny>0?-e.lo[1]:-e.hi[1]),.08*K)/l,X=b.p[0]+nx*(w+.01),Y=b.p[1]+ny*(w+.01);if(v.ray([X,Y,.5*K],[nx/l,ny/l,0],1)||v.vox(Math.floor((X+nx/l*.08)*10),Math.floor((Y+ny/l*.08)*10),1))continue;let z=0;if(wall){z=.4+R()*.9;const o=v.ray([X+nx*.1,Y+ny*.1,z+.5*K],[-nx/l,-ny/l,0],.7);if(!o||Math.abs(o.t-.1-w)>.12)z=0}
+      const d=1.5,eye=[X+nx/l*d,Y+ny/l*d,EYE];const h=v.ray([X,Y,z+.8*K],[nx/l,ny/l,0],d);if(h){eye[0]=X+nx/l*(h.t-.1);eye[1]=Y+ny/l*(h.t-.1)}/* 從正面看過去要看得到人，不能卡進貨架或家具裡 */let bad=0;for(const q of[.15*K,.35*K,.55*K,.75*K])for(const o of[-.17*K,0,.17*K])if(q<e.hi[2]&&!bad){const sx=-ny/l*o,sy=nx/l*o;if(!W.los([eye[0]+sx,eye[1]+sy,z+q],[X+sx+nx*.02/l,Y+sy+ny*.02/l,z+q]))bad=1}if(bad)continue;return{x:X,y:Y,z,a,ps,wl:z?[nx/l,ny/l]:null,eye,k:W.near(X,Y)}}
     const[x,y]=W.ctr(W.FL[Math.floor(R()*W.FL.length)]);return{x,y,z:0,a:R()*TAU,ps:3,pr:prop?types[0]:-1,eye:[x+1.5,y,EYE],k:W.at(x,y)}}
   const ghost=(p,g)=>{const q={...p,x:g.x,y:g.y,z:g.z,a:g.a,ps:g.ps,wl:g.wl,pr:-1,on:1,gz:0,spd:0,P:POSE[g.ps].p.slice(),B:new Float32Array(176),ph:undefined,ref:0,role:'h'};body(q,.016,1);return q};
   const Q=()=>cfg.hq?cfg.hq+(R()-.5)*.1:clamp(.16+LV*.075+(R()-.5)*.16,.05,.95);
@@ -158,16 +158,16 @@ function Match(v,cfg){
       if(b.run===1){if(walk(p,b.D,dt,SPD*1.02)){b.run=2;p.spd=0;if(!prop){p.goal=null}}else p.a=wrap(p.a+wrap(p.wa-p.a)*Math.min(1,dt*9));if(!p.on||p.z>0)move(p,0,0,dt)}
       if(S.ph==='seek'){b.sn-=dt;if(b.sn<0){b.sn=16+R()*26;S.sneeze(p);send({t:'sz',id:p.id})}}}}
   /* 當鬼的電腦：走走看看，覺得怪就靠近噴 */
-  const skill=.46+LV*.035,TH=.36-LV*.015;
+  const skill=.46+LV*.06,TH=.36-LV*.02;
   function seeker(p,dt){const b=p.br||(p.br={sus:new Map(),chk:4,st:'roam',D:null,look:0,lt:0,seen:new Float32Array(W.fr.length),idle:6+R()*8,spT:0});const e=S.eye(p),turn=(a,sp=4.2)=>{p.a=wrap(p.a+clamp(wrap(a-p.a),-sp*dt,sp*dt))};
     b.chk-=dt;if(b.chk<=0){b.chk=.3;for(const k of W.FL){const c=W.ctr(k),dx=c[0]-p.x,dy=c[1]-p.y,d=hyp(dx,dy);if(d<3&&Math.abs(wrap(Math.atan2(dy,dx)-p.a))<.8)b.seen[k]=S.clk}
-      let bestS=1,bq=null;const o=others(null);for(const q of hs()){if(q.gone)continue;const dx=q.mid[0]-p.x,dy=q.mid[1]-p.y,d=hyp(dx,dy);let s=b.sus.get(q.id)||0;const vis=d<7.5&&Math.abs(wrap(Math.atan2(dy,dx)-p.a))<.75&&sees(e,q);if(vis){const w=clamp(1.7-d/4.5,.12,1.35),mv=S.clk-q.mvT<.35;let g;if(q.pr>=0||prop)g=(mv?.8:(.012+LV*.002)*w)+(q.pr<0?.6:0);else{const ch=o.chars.find(c=>c.B===q.B),c=ch?v.contrast(e,ch,o):{k:0};/* 走動時角度一直變，顏色一定對不準；所以正面（玩家自己看到的融入度）佔大部分 */if(!(q.kfT>S.clk-6)||q.mvT>q.kfT){q.kfT=S.clk;q.kf=S.blend(q,S.view(q))}c.k=q.kf*.7+c.k*.3;q.lk_=c.k;g=Math.pow(Math.max(0,c.k-TH),1.4)*.5*w+(mv?.5*w:0)}s+=g*skill*(q.wet>.05?3:1)}else s=Math.max(0,s-.035);b.sus.set(q.id,s);if(s>bestS){bestS=s;bq=q}}
+      let bestS=1,bq=null;const o=others(null);for(const q of hs()){if(q.gone)continue;const dx=q.mid[0]-p.x,dy=q.mid[1]-p.y,d=hyp(dx,dy);let s=b.sus.get(q.id)||0;const vis=d<7.5&&Math.abs(wrap(Math.atan2(dy,dx)-p.a))<.75&&sees(e,q);if(vis){const w=clamp(1.7-d/3.2,.08,1.35),mv=S.clk-q.mvT<.35;let g;if(q.pr>=0||prop)g=(mv?.8:(.012+LV*.002)*w)+(q.pr<0?.6:0);else{const ch=o.chars.find(c=>c.B===q.B),c=ch?v.contrast(e,ch,o):{k:0};/* 走動時角度一直變，顏色一定對不準；所以正面（玩家自己看到的融入度）佔大部分 */if(!(q.kfT>S.clk-6)||q.mvT>q.kfT){q.kfT=S.clk;q.kf=S.blend(q,S.view(q))}c.k=q.kf*.7+c.k*.3;q.lk_=c.k;g=Math.pow(Math.max(0,c.k-TH),1.4)*.5*w+(mv?.5*w:0)}s+=g*skill*(q.wet>.05?3:1)}else s=Math.max(0,s-.035);b.sus.set(q.id,s);if(s>bestS){bestS=s;bq=q}}
       if(bq&&(b.tq!==bq||b.st!=='go')){b.tq=bq;b.st='go';b.D=W.field(W.near(bq.x,bq.y));b.fT=0;b.sT=0;b.pt=null;emit('sus',{p,q:bq})}
       if(b.st==='go'&&b.tq&&S.clk-b.tq.mvT<.6&&!b.pt)b.D=W.field(W.near(b.tq.x,b.tq.y))}
     if(b.hear&&b.st!=='go'){b.D=W.field(W.near(b.hear[0],b.hear[1]));b.st='hear';b.lk=[b.hear[0],b.hear[1]];const s=b.sus.get(b.hear[2])||0;b.sus.set(b.hear[2],s+.12*skill);b.hear=null;b.lt=0}
     p.sp=0;
-    if(b.st==='go'){const q=b.tq,m=b.pt||q.mid,d=hyp(m[0]-p.x,m[1]-p.y),l=b.pt?W.los(e,m)||d<1.2:sees(e,q);if(!b.pt&&(!q||q.gone)){b.st='roam';b.D=null;return}b.fT+=dt;const ta=Math.atan2(m[1]-p.y,m[0]-p.x),tt=Math.atan2(m[2]-e[2],d);p.t=lerp(p.t,tt,Math.min(1,dt*6));
-      if(d<2.1&&l){p.spd=0;turn(ta,3.4+LV*.25);if(Math.abs(wrap(ta-p.a))<.14&&p.soap>.03){p.sp=1;b.sT+=dt}if(b.sT>(b.pt?.55:2.2)){b.st='roam';b.D=null;if(b.pt)b.pt=null;else b.sus.set(q.id,.35)}}
+    if(b.st==='go'){const q=b.tq,m=b.pt||q.mid,d=hyp(m[0]-p.x,m[1]-p.y),l=b.pt?W.los(e,m)||d<.8:sees(e,q);if(!b.pt&&(!q||q.gone)){b.st='roam';b.D=null;return}b.fT+=dt;const ta=Math.atan2(m[1]-p.y,m[0]-p.x),tt=Math.atan2(m[2]-e[2],d);p.t=lerp(p.t,tt,Math.min(1,dt*6));
+      if(d<1.4&&l){p.spd=0;turn(ta,3.4+LV*.25);if(Math.abs(wrap(ta-p.a))<.14&&p.soap>.03){p.sp=1;b.sT+=dt}if(b.sT>(b.pt?.55:2.2)){b.st='roam';b.D=null;if(b.pt)b.pt=null;else b.sus.set(q.id,.35)}}
       else{if(walk(p,b.D,dt,SPD*1.0)&&!l){b.st='roam';b.D=null;b.pt=null;if(q)b.sus.set(q.id,.4);return}turn(p.wa===undefined?ta:l?ta:p.wa,5)}
       if(b.fT>9){b.st='roam';b.D=null;if(q)b.sus.set(q.id,.3);b.pt=null}return}
     /* 閒晃：去很久沒看的地方；偶爾懷疑一件普通的東西 */
@@ -201,13 +201,13 @@ function Match(v,cfg){
     /* 別台手機的人：補間 */for(const p of S.P)if(p.tx&&p!==me&&!p.bot||p.tx&&!host&&p!==me){const k=1-Math.exp(-dt*13),t=p.tx;p.x+=(t[0]-p.x)*k;p.y+=(t[1]-p.y)*k;p.z+=(t[2]-p.z)*k;p.a=wrap(p.a+wrap(t[3]-p.a)*k);p.t+=(t[4]-p.t)*k}
     for(const p of S.P){if(p.role==='s'&&(p===me||host&&p.bot)){if(p.sp)p.soap=Math.max(0,p.soap-dt/6.5);else p.soap=Math.min(1,p.soap+dt/16);if(p.soap<=0)p.sp=0}if(p.role==='h'&&S.clk-(p.wetT||0)>1.2)p.wet=Math.max(0,p.wet-dt*.12);if(p.ach>0)p.ach-=dt;if(!p.gone)body(p,dt)}
     /* 噴水 */spT-=dt;if(spT<=0&&S.ph==='seek'){spT=.1;for(const p of S.P){if(!p.sp||p.gone||p.role!=='s')continue;const s=spray(p);emit('spray',{p,...s});if(s.who&&(p===me||host&&p.bot)){if(host)wetHit(s.who,p.id,s.h.rp,s.h.rn);else send({t:'h',id:s.who.id,p:s.h.rp&&s.h.rp.map(r3),n:s.h.rn&&s.h.rn.map(r3)})}}}
-    /* 分數：活越久越高；鬼就在旁邊還沒被發現，加倍 */if(host&&S.ph==='seek'){bT-=dt;if(bT<=0){bT=.25;for(const q of hs()){if(q.gone)continue;q.sc+=.25;let near=0;for(const p of sk()){if(p.gone)continue;const dx=q.mid[0]-p.x,dy=q.mid[1]-p.y,d=hyp(dx,dy);if(d<2.7&&Math.abs(wrap(Math.atan2(dy,dx)-p.a))<.6&&sees(S.eye(p),q))near=1}q.near=near;if(near){q.sc+=.9;q.bold+=.25}}}
+    /* 分數：活越久越高；鬼就在旁邊還沒被發現，加倍 */if(host&&S.ph==='seek'){bT-=dt;if(bT<=0){bT=.25;for(const q of hs()){if(q.gone)continue;q.sc+=.25;let near=0;for(const p of sk()){if(p.gone)continue;const dx=q.mid[0]-p.x,dy=q.mid[1]-p.y,d=hyp(dx,dy);if(d<2.2&&Math.abs(wrap(Math.atan2(dy,dx)-p.a))<.6&&sees(S.eye(p),q))near=1}q.near=near;if(near){q.sc+=.9;q.bold+=.25}}}
       if(S.left())S.t0left=S.t;/* 最後 30 秒大家忍不住打噴嚏 */if(S.t<force&&S.left()){force-=14;for(const q of hs())if(!q.gone){S.sneeze(q);send({t:'sz',id:q.id})}}}
     /* 送出去 */if(cfg.send){nT-=dt;if(nT<=0){nT=.08;if(host)send({t:'q',l:S.P.filter(p=>!p.gone).map(pack)});else if(me&&!me.gone){const d=pack(me),s=JSON.stringify(d);if(s!==last||(me.kp=(me.kp||0)+1)>8){last=s;me.kp=0;send({t:'p',d})}}if(out.length&&me){send({t:'k',id:me.id,l:out.splice(0,120)})}}
       if(host){zT-=dt;if(zT<=0){zT=1;send({t:'z',v:r3(S.t),sc:S.P.map(p=>[p.id,Math.round(p.sc),p.catch,Math.round(p.bold)])})}}}else out.length=0};
   /* 目前從那邊看過來多明顯（0~100 的融入度） */
   S.blend=(p,eye)=>{const o={props:S.props(),chars:S.chars()},ch=o.chars.find(c=>c.B===p.B);if(!ch)return 1;/* 只看自己和場景，別人剛好擋在前面不算 */o.chars=[ch];return v.contrast(eye,ch,o).k};
-  S.view=p=>{/* 最可能被看到的方向：身體前方空的那邊 */const f=p.wl||[Math.cos(p.a),Math.sin(p.a)];let b=null;for(const da of[0,.5,-.5,1,-1,1.6,-1.6,2.4,-2.4,3.1]){const a=Math.atan2(f[1],f[0])+da,d=[Math.cos(a),Math.sin(a),0],h=v.ray(p.mid,d,2.4),t=h?h.t-.12:2.4;if(!b||t>b.t+.35)b={t,d};if(t>1.7)break}const e=p.mid.map((x,i)=>x+b.d[i]*b.t);e[2]=Math.max(.75,Math.min(EYE+.1,J.size[2]-.2));return e};
+  S.view=(p,far=1.6)=>{/* 最可能被看到的方向：身體前方空的那邊，眼睛在清潔員的高度；沿著看得到的那條線退，才不會退到家具後面 */const f=p.wl||[Math.cos(p.a),Math.sin(p.a)],zt=EYE-p.mid[2];let b=null;for(const da of[0,.5,-.5,1,-1,1.6,-1.6,2.4,-2.4,3.1]){const a=Math.atan2(f[1],f[0])+da,l=hyp(far,zt),d=[Math.cos(a)*far/l,Math.sin(a)*far/l,zt/l],h=v.ray(p.mid,d,l),t=h?Math.max(.05,h.t-.06):l;if(!b||t>b.t+.25)b={t,d};if(t>far*.7)break}return p.mid.map((x,i)=>x+b.d[i]*b.t)};
   S.free=()=>{S.over=true;for(const p of S.P){v.paintFree(p.paint);v.paintFree(p.op0)}v.setOff&&v.setOff([])};
   S.bones=(P,x,y,z,a)=>bones(BJ,P,x,y,z,a);S.move=move;S.dress=dress;S.wetHit=wetHit;S.ghost=ghost;S.spot=spot;S.others=others;S.bnd=bnd;
   for(const p of S.P){body(p,.016,1)}return S}
