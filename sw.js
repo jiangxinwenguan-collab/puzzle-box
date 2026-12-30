@@ -1,7 +1,7 @@
-const C='puzzlebox-v158';
+const C='puzzlebox-v159';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"b74be14bebb3",
+/*FILES*/const FILES={"index.html":"f959f342777b",
  "net.js":"e0db1ab1a7b0",
  "acct-slot.js":"c1f60518e5ef",
  "manifest.webmanifest":"4a38a523fc93",
@@ -34,14 +34,14 @@ const C='puzzlebox-v158';
  "app/17-core.js":"988b4b9c9b04",
  "app/18-core.js":"a549c0ae5de0",
  "app/19-core.js":"e6e9278d197f",
- "app/19a-posters.js":"07e4e02b1f6c",
+ "app/19a-posters.js":"476f1b114aaa",
  "app/20-jinnang.js":"7c32a750f5ae",
  "app/21-brawl.js":"3d52c2259937",
  "app/22-crown-nono-arrow-etc.js":"c2fa0e69c1b9",
  "app/23-tangram-brew-trio-etc.js":"69518f738e6f",
  "app/24-pixshot-sand-bubble-etc.js":"eb8fb72e1ec1",
  "app/25-rail-fab-pin.js":"c0fe943f1ca5",
- "app/26-ring-fly-roll-etc.js":"90f6c46aa984",
+ "app/26-ring-fly-roll-etc.js":"109d613c6d29",
  "app/26b-new43-kit.js":"19d3d3a8ec64",
  "app/26bz-free-lobby.js":"c6db3a7c5fc8",
  "app/26c-new43-logic.js":"31e7e95d008b",
@@ -133,6 +133,11 @@ const C='puzzlebox-v158';
  "app/26x1b-pig-tex.js":"b1f5f18a33fb",
  "app/26x2-pig.js":"00ac9e3dd470",
  "app/26x3-pig-hub.js":"3bdb978d23cd",
+ "app/26y-hide-files.js":"fb7963adb06e",
+ "app/26y0-hide-gl.js":"be9ee433cc45",
+ "app/26y1-hide-core.js":"25088b38a607",
+ "app/26y2-hide.js":"fb9b5ec7a518",
+ "app/26y3-hide-hub.js":"2ebaa6c96f16",
  "app/26za-free-town.js":"cc685dba7922",
  "app/26zb-free-tables.js":"7de35af2f03c",
  "app/26zc-free-score.js":"742c3d8c2c87",
@@ -188,8 +193,8 @@ const C='puzzlebox-v158';
  "app/28yv-fx-surv-props.js":"06bf7705dea7",
  "app/28yw-fx-surv-map.js":"f022ac5297a8",
  "app/28z-avatar-acts.js":"570125763765",
- "app/28z9-home-groups.js":"d9ebfb7f89b7",
- "app/28za-search.js":"b95baffb1a32",
+ "app/28z9-home-groups.js":"e4a9720d4a08",
+ "app/28za-search.js":"c9d8f810f4ae",
  "app/28za9-costume-dyes.js":"96b33dd90d8f",
  "app/28zb-costume-list.js":"679ab3a9e069",
  "app/28zc-fx-ui.js":"83a8d525896c",
@@ -268,6 +273,7 @@ const C='puzzlebox-v158';
  "poster/hexdef.webp":"50cb83a19fd8",
  "poster/hexlands.webp":"2d5e0c153e87",
  "poster/hiddentown.webp":"c28cc91f72c2",
+ "poster/hide.webp":"a67ce17f064b",
  "poster/hills.webp":"7c7f5d6475c3",
  "poster/holdem.webp":"832d93600018",
  "poster/hole.webp":"a4753939ed56",
@@ -1447,6 +1453,8 @@ const C='puzzlebox-v158';
  "tex/golf-7.webp":"123994372f35",
  "tex/golf-8.webp":"6f6828577b43",
  "tex/golf-9.webp":"b6fdb87c2836",
+ "tex/hide-m0.webp":"c162eb91d8ef",
+ "tex/hide-m1.webp":"30a09daa5b8a",
  "tex/hill-0.webp":"abc5814d8542",
  "tex/hill-1.webp":"be1abc91b3cc",
  "tex/hill-2.webp":"25ad29ed5af8",
@@ -1557,8 +1565,9 @@ self.addEventListener('install',e=>{e.waitUntil((async()=>{
     if(await c.match(f))return;/* 上次裝到一半已抓好的 */
     const r=await oldCopy(f,v)||await grab(f,v);await c.put(f,r)}));
 })());self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!=='pbxhide').map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
+  /* 假裝我不在的場景檔很大，由遊戲自己存在 pbxhide，這裡不插手 */if(u.pathname.includes('/hide/'))return;
   /* 首頁網址（…/ 或 …/index.html）一律用快取裡同一份 index.html，不再分開存兩份 */
   const home=u.pathname===new URL('./',self.registration.scope).pathname;
   const req=home?'index.html':e.request;
