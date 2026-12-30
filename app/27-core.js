@@ -634,7 +634,7 @@ const META=(()=>{
       <h4>今日星象</h4><div class="mal">${(()=>{const om=omen(),g=GAMES.find(x=>x.id===om.g);return`<div class="on" style="--tc:${WINGS[om.w].gl}"><i>✦</i><span><b>閃耀分館：${WINGS[om.w].name}</b><small>這館的遊戲星塵 ×1.3、天文台能量 ×2</small></span></div><div class="on" style="--tc:#ffd166"><i>☄</i><span><b>流星遊戲：${g?esc(g.name):''}</b><small>今天第一場 ×2 且必掉奇物</small></span><button class="mlvb" data-go="${om.g}" style="padding:7px 12px;border-radius:999px;background:#ffd166;color:#4a2600;font-weight:900">去玩</button></div>`})()}</div>`;
       if(window.MAS)MAS.bind(B);
       B.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=GAMES.find(x=>x.id===b.dataset.go);if(g)levels(g)});
-      B.querySelectorAll('[data-qg]').forEach(b=>b.onclick=()=>{const g=GAMES.find(x=>x.id===b.dataset.qg);if(g)levels(g)})}
+      B.querySelectorAll('[data-qg]').forEach(b=>b.onclick=()=>{const q=[...Q.list,Q.week][+b.dataset.qg],g=q&&qTarget(q);if(g){qPrev=g.id;levels(g)}})}
     else if(tabNow==='col'){const cost=boxCost(),free=(pk(12)&&M.q.free!==dstr())||(M.q.free2|0)>0,rl=actL();if(!WS().includes(colW))colW=WS()[0];
       const cv=M.cvMsg?`<div class="mq" style="--tc:#7dffcf">收藏升級完成：你原本的 ${M.cvMsg} 件奇物都保留了，之後新奇物改成撿碎片組合。</div>`:'';if(M.cvMsg){delete M.cvMsg;sv()}
       const card=c=>{const own=hasC(c.id),f=frN(c.id),nd=FRAG[c.r],rd=ready(c),st=starOf(c),ur=upReady(c),uf=M.uf[c.id]|0,un=own?upNeed(c):1;return`<button class="${own?'':'no'}${rd||ur?' rd':''}" data-c="${c.id}" style="--rc:${RAR[c.r][1]}">${own?`<em>★${st}</em>`:''}<i>${c.e}</i><b>${own||f?esc(c.n):'？？？'}</b>${own?(st>=5?`<small>${RAR[c.r][0]}・滿星</small>`:ur?`<small class="go">點我升星</small>`:`<small>升★${st+1} ${uf}/${un}</small><u><s style="width:${(uf/un*100).toFixed(0)}%"></s></u>`):rd?`<small class="go">點我組合</small>`:`<small>🧩 ${f} / ${nd}</small><u><s style="width:${(f/nd*100).toFixed(0)}%"></s></u>`}</button>`};
@@ -690,16 +690,18 @@ const META=(()=>{
         <p class="ds" id="mlbn">${lbP==='mo'?`本月（${moId()}，每月 1 號重置）比的是所有遊戲賺到的星塵。`:lbP==='tot'?'總榜：累積賺到的星塵，不重置。':`本週（${wkInfo().id}，每週一重置）比的是在這款遊戲賺到的星塵。`}載入中…</p><button class="mlbme" id="mlbme">🪪 看我的名片・編輯展示櫃</button><p class="ds" style="margin-top:4px">點任何一位玩家，就能看他的名片、各款成績跟你的差距，還能一鍵挑戰他的影子。</p><div class="mlb" id="mlbl"></div>`;
       $('mnmok').onclick=()=>askName(false);
       $('mlbs').onchange=e=>{lbG=e.target.value;drawLb()};B.querySelectorAll('[data-lp]').forEach(b=>b.onclick=()=>{lbP=b.dataset.lp;render()});drawLb()}}
-  /* 委託點了直接跳到對應遊戲：分館委託→該館未通關的遊戲；流星→今日流星遊戲；無盡委託→無盡遊戲；其餘（不限定遊戲）→最近玩的遊戲，沒有就第一款未通關的；四館共鳴不指定遊戲 */
-  const qTarget=q=>{const pick=gs=>gs.find(g=>g&&!g.endless&&nextLv(g)>=0)||gs[0];
+  /* 委託點了直接跳到對應遊戲：分館委託→該館遊戲；流星→今日流星遊戲；無盡委託→無盡遊戲；其餘→今天還沒玩過的遊戲。
+     能挑的都是點下去當場隨機挑，跟上一次點到的不同款（限定聚會遊戲要湊人，不挑） */
+  let qPrev='';
+  const qTarget=q=>{const rnd=gs=>{const m=gs.filter(g=>g.id!==qPrev),c=m.length?m:gs;return c[Math.floor(Math.random()*c.length)]||null},
+      pick=gs=>{const a=gs.filter(g=>g&&!g.gate),n=a.filter(g=>!g.endless),o=n.filter(g=>nextLv(g)>=0),td=(S.today&&S.today.d===dstr(Date.now())&&S.today.ids)||[],f=o.filter(g=>!td.includes(g.id));return rnd(f.length?f:o.length?o:n.length?n:a)};
     if(q.k==='res'){const x=rgInfo();return x.gid?GAMES.find(g=>g.id===x.gid):null}
     if(q.k==='wing')return pick(GAMES.filter(g=>g.wing===q.w));
     if(q.k==='meteor')return GAMES.find(g=>g.id===omen().g)||null;
-    if(q.k==='endl')return GAMES.find(g=>g.endless)||null;
-    if(q.k==='distinct'||q.k==='chain'){const r0=recentIds(),ex=q.k==='distinct'?(q.ids||[]):r0.slice(0,1),td=(S.today&&S.today.ids)||[],ok=GAMES.filter(g=>!ex.includes(g.id)&&!g.endless),fr=ok.filter(g=>!td.includes(g.id));return pick(fr)||pick(ok)||pick(GAMES)}
-    const rec=recentIds().map(id=>GAMES.find(g=>g.id===id)).filter(Boolean)[0];
-    return rec||pick(GAMES)||null};
-  const qRow=q=>{const tg=qTarget(q);return`<div class="${q.ok?'on':''}${tg?' qgo':''}" style="--tc:#7dffcf"${tg?` data-qg="${tg.id}"`:''}><i>${q.ok?'✓':''}</i><span><b>${esc(q.t)}</b><small>${q.ok?'已完成':`進度 ${Math.floor(q.p*10)/10} / ${q.goal}`}</small></span>${tg?`<em>${q.k==='chain'?'去下一款':'去玩'} ›</em>`:''}</div>`};
+    if(q.k==='endl')return rnd(GAMES.filter(g=>g.endless&&!g.gate));
+    if(q.k==='distinct'||q.k==='chain'){const ex=q.k==='distinct'?(q.ids||[]):recentIds().slice(0,1);return pick(GAMES.filter(g=>!ex.includes(g.id)))||pick(GAMES)}
+    return pick(GAMES)};
+  const qRow=q=>{const tg=qTarget(q);return`<div class="${q.ok?'on':''}${tg?' qgo':''}" style="--tc:#7dffcf"${tg?` data-qg="${[...M.q.list,M.q.week].indexOf(q)}"`:''}><i>${q.ok?'✓':''}</i><span><b>${esc(q.t)}</b><small>${q.ok?'已完成':`進度 ${Math.floor(q.p*10)/10} / ${q.goal}`}</small></span>${tg?`<em>${q.k==='chain'?'去下一款':'去玩'} ›</em>`:''}</div>`};
   async function drawLb(){const g=lbG,l=$('mlbl');if(!l)return;const per=lbP,pre=LB.cache[perId(per)+'/'+g];l.innerHTML=lbRows(board(g,pre||null,per));
     const on=await lbGet(g,per);if(lbG!==g||lbP!==per||!$('mlbl'))return;$('mlbl').innerHTML=lbRows(board(g,on,per));
     $('mlbn').textContent=on?(per==='mo'?`本月（${moId()}）全球排行：所有遊戲賺到的星塵，每月 1 號重置。`:per==='tot'?'總榜：累積賺到的星塵，不重置。':`本週（${wkInfo().id}）全球排行：比的是在${g==='all'?'所有遊戲':'這款遊戲'}賺到的星塵，每週一重置。`):`目前連不上全球排行，先跟星軌電腦對手比（他們的分數會隨著這週慢慢變高）。連上網後成績會自動上傳。`}
