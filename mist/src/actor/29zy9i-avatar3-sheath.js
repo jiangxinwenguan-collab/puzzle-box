@@ -32,7 +32,7 @@ function scab(c){if(SCB[c])return SCB[c];const {tube,box,ball}=A.acc.shapes,B=ne
 /* 盾和書原本黏在右手掌的骨頭上，換到自己的骨頭才能掛到背後 */
 C.person=(a,pose,ph,T)=>{const r=old(a,pose,ph,T),h=a.hd&&HOL[a.cv];if(!h)return r;const O=r.sk.B,sh=cl(r.P.sh||0),w=ss(.25,.5,sh),time=r.P.sht===undefined?0:r.P.sht;
  if(h.s)put(O,S2,...(q=>[q.m,q.t])(get(O,BI.haR)));
- if(h.sc){const q=holster(r.sk,O,h,a,time);put(O,32,q.m.map(v=>v*.80),q.t);scab(h.sc).forEach(g=>r.parts.push({g}))}
+ if(h.sc){const q=holster(r.sk,O,h,a,time);put(O,32,q.m.map(v=>v*.80),q.t);(C.VAR[a.cv].full?SCB.full||(SCB.full=C.fullArm('w_sheath',32)):scab(h.sc)).forEach(g=>r.parts.push({g}))}
  if(w>0){move(O,HI,get(O,HI),holster(r.sk,O,h,a,time),w,Z0,I3,.80);if(h.s){const L=C.offhand(a.hd);move(O,S2,get(O,S2),holster(r.sk,O,h.s,a,time),w,L.at,L.m,a.hd===92?.94:.80)}}
  return r};
 /* ---------- 手 ---------- */
