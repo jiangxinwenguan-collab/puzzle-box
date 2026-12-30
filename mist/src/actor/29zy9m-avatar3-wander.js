@@ -35,6 +35,10 @@ function wear(K){const {cloth,flow,cloak,gear,grid,ell,loft,cap,tube,B,J,sd,TW,T
  for(const s of[-1,1])cloth.add(grid(3,26,(u,v)=>{const y=lerp(.06,.53,v),a=s*(.075+.10*ss(.36,.53,y)+.055*(u-.5)),w=prof(y)+.010;return[Math.sin(a)*w/TW,y,zc(y)+Math.cos(a)*w*.82/TW]}),G,body);
  cloth.add(grid(5,10,(u,v)=>{const y=lerp(.36,.56,v),a=(u-.5)*2*(.16*ss(.34,.54,y)),w=prof(y)+.007;return[Math.sin(a)*w/TW,y,zc(y)+Math.cos(a)*w*.82/TW]}),hexs(W(2.1)),body);
  cloth.add(grid(4,3,(u,v)=>onS(.62+(u-.5)*.40,.385+(v-.5)*.012,.012)),G,body);
+ /* 斜背的皮帶、兩排金釦：縮小後胸前才有東西看 */
+ cloth.add(grid(26,3,(u,v)=>{const a=lerp(-.95,.95,u),y=lerp(.47,.085,u)+(v-.5)*.040,w=prof(y)+.015;return[Math.sin(a)*w/TW,y,zc(y)+Math.cos(a)*w*.82/TW]}),(x,y,z)=>BO(1.5+.9*Math.cos(Az(x,y,z))-(Math.abs((x*TW*2.2+y)%.06)<.006?.8:0)),body);
+ for(const s of[-1,1])for(const y of[.155,.235,.315]){const a=s*.27,w=prof(y)+.012;gear.add(ell([Math.sin(a)*w/TW,y,zc(y)+Math.cos(a)*w*.82/TW],[.013/TW,.015/TS,.008/TW],7),'#f0c868',B.spine)}
+ /* 下襬上面再一道細金線 */lathe(-.236,-.226,.46,FULL-.46,.011,'#b98a3c',B.hip,64,2,0,a=>.056+.019*Math.cos(a*7));
  /* 下襬：前面左右兩片往外撇，露出裡布和褲子 */
  const K_=(a,y)=>(.060+.020*Math.cos(a*7))*ss(.07,-.26,y),skc=(x,y,z)=>{const a=Az(x,y,z);return N(1.7+1.05*Math.cos(a*7)*ss(.05,-.16,y)-.75*ss(.02,.07,y)+.25*ss(-.12,-.26,y)-(Math.cos(a)<-.2?.10:0))};
  lathe(-.27,.07,.42,FULL-.42,.008,skc,B.hip,64,16,0,K_);lathe(-.285,-.255,.42,FULL-.42,.012,G,B.hip,64,3,0,a=>.060+.020*Math.cos(a*7));
@@ -67,8 +71,8 @@ function wear(K){const {cloth,flow,cloak,gear,grid,ell,loft,cap,tube,B,J,sd,TW,T
   const ft=J['ft'+s],e=V.nz(V.sub(ft,ll));cloth.add(ell(V.add(ll,e,.010),[.066,.040,.066],14),c,B['ll'+s])}}
 VAR[24]=Object.assign({},VAR[3],{tw:.60,hd:.91,nl:-.057,
  /* 臉的輪廓：額頭鼓、眼窩收、鼻尖翹、嘴往後斜到小下巴。比例是看 VRoid 官方範例角色的正面和側面量的，數字自己排 */
- face:{zm:.012,row:[[.06,.138,.122,-.134],[.02,.146,.127,-.144],[-.015,.144,.124,-.143],[-.045,.138,.117,-.136],[-.075,.138,.105,-.124],[-.100,.136,.092,-.108],[-.121,.127,.073,-.092],[-.142,.117,.051,-.075],[-.160,.098,.024,-.055]],under:[-.920,-.392,.110,12],nose:[-30.5,.015,6.5],mouth:-40.5,mw:1.65,neck:.037},
- eye:{s:'iris',w:65,h:75,az:26.5,el:-16,c:'#9a4a1c',bw:1.25,bi:1,bo:3,r:-.05},hc:'#d9a548',sk:'#f6cfae',hs:24,tail:1,hair,wear});
+ face:{zm:.012,row:[[.06,.138,.122,-.134],[.02,.146,.127,-.144],[-.015,.144,.124,-.143],[-.045,.138,.117,-.136],[-.075,.138,.105,-.124],[-.100,.136,.092,-.108],[-.121,.127,.073,-.092],[-.142,.117,.051,-.075],[-.160,.098,.024,-.055]],under:[-.920,-.392,.110,12],nose:[-30.5,.015,6.5],mouth:-40.5,mw:1.1,neck:.037},
+ eye:{s:'iris',px:1,w:62,h:80,az:26.5,el:-16,c:'#a8541c',bw:1.7,bi:1,bo:3,r:-.04,mo:'smirk'},hc:'#d9a548',sk:'#fbd8ba',hs:24,tail:1,hair,wear});
 /* 紅劍鞘斜插在腰後，跑的時候橫著往後伸 */
 A.moves.sheath.HOL[24]={sc:'#a8322c',b:'hip',p:[-.145,.060,.060],d:[-.16,-.42,-.89],n:[1,0,-.16],r:{u:[.05,-.80,.60],f:[-.92,-.22,.30]}};
 })();

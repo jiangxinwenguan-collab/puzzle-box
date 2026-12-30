@@ -61,8 +61,8 @@ precision highp float;in vec3 N,P,R0;in vec2 U;in vec4 C,S;flat in float G;out v
 /* 點陣小人的筆觸：ink.x 1 頭髮 2 布 3 馬尾，yzw 是中心。頭髮一束一束、布有皺褶線，用身體自己的座標算，動的時候不會游走 */uniform vec4 ink;
 float vh(vec3 p){return fract(sin(dot(p,vec3(12.98,78.23,37.72)))*43758.5);}
 float vn(vec3 p){vec3 i=floor(p),f=p-i;f=f*f*(3.-2.*f);vec2 e=vec2(0.,1.);return mix(mix(mix(vh(i),vh(i+e.yxx),f.x),mix(vh(i+e.xyx),vh(i+e.yyx),f.x),f.y),mix(mix(vh(i+e.xxy),vh(i+e.yxy),f.x),mix(vh(i+e.xyy),vh(i+e.yyy),f.x),f.y),f.z);}
-vec3 brush(vec3 c){vec3 d=R0-ink.yzw;if(ink.x>1.5&&ink.x<2.5){vec3 q=R0;q.y+=.10*vn(q*9.);float a=vn(q*vec3(27.,4.6,27.)+3.),b=vn(q*vec3(13.,15.,13.)+9.),w=mix(1.,.55,smoothstep(.45,.85,dot(c,vec3(.3,.59,.11)))),k=1.+w*(.46*(a-.5)+.16*(b-.5));k*=1.-.40*w*smoothstep(.05,.02,abs(a-.40));k+=.20*w*smoothstep(.70,.86,a);return mix(c*vec3(.94,.92,1.06),c*vec3(1.03,1.01,.95),smoothstep(.8,1.1,k))*k;}
- float a=ink.x>2.5?d.x*30.+d.z*18.+.35*sin(d.y*16.):atan(d.x,d.y+.09)*6.5,l=length(d);float n=vn(vec3(a*1.9,l*5.,1.)),m=vn(vec3(a*4.3,l*9.,5.));float k=.62+.62*n+.26*m;k*=1.-.38*smoothstep(.07,.02,abs(n-.40));k+=.30*smoothstep(.74,.88,n);return mix(c,c*c*1.35,smoothstep(1.,.70,k)*.6)*k;}
+vec3 brush(vec3 c){vec3 d=R0-ink.yzw;if(ink.x>1.5&&ink.x<2.5){vec3 q=R0;q.y+=.10*vn(q*9.);float a=vn(q*vec3(19.,3.4,19.)+3.)*.72+vn(q*vec3(44.,7.,44.)+7.)*.28,b=vn(q*vec3(11.,13.,11.)+9.),w=mix(1.,.38,smoothstep(.40,.80,dot(c,vec3(.3,.59,.11)))),k=1.+w*w*(.46*(a-.5)+.16*(b-.5));k*=1.-.40*w*w*smoothstep(.05,.02,abs(a-.40));k+=.20*w*smoothstep(.70,.86,a);return mix(c*vec3(.94,.92,1.06),c*vec3(1.03,1.01,.95),smoothstep(.8,1.1,k))*k;}
+ float a=ink.x>2.5?d.x*30.+d.z*18.+.35*sin(d.y*16.):atan(d.x,d.y+.09)*6.5,l=length(d);float n=vn(vec3(a*1.05,l*3.2,1.)),m=vn(vec3(a*5.2,l*6.,5.));float k=.78+.42*n+.13*m;k*=1.-.34*smoothstep(.050,.012,abs(n-.42));k+=.20*smoothstep(.66,.86,n)*(.5+m);return mix(c,c*c*1.35,smoothstep(1.,.70,k)*.6)*k;}
 /* 華服布料：fab＝[開, 緞面光, 全金屬, 凹凸]、E＝材質圖（R 金屬 G 高低 B 緞面）、lin＝裡布顏色 */uniform vec4 fab,lin,yk;uniform sampler2D E;
 float h1(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
 vec3 pat(vec3 c){float k=pt.x;vec2 q=vec2(R0.x*(R0.z<0.?-1.:1.),R0.y);float m=0.;
@@ -93,7 +93,7 @@ void main(){if(R0.y<clip)discard;vec4 c=C;if(tex>.5)c=texture(T,U)*C;if(c.a<.02)
  if(R0.y<clip+.0055)c.rgb*=.45;if(ink.x>.5&&ink.x<3.5&&out_<=0.)c.rgb=brush(c.rgb);
  if(out_>0.){o=vec4(c.rgb*olc,1.);return;}if(flat_>.5){o=c;return;}
  vec3 n=normalize(N);if(!gl_FrontFacing)n=-n;float l=dot(n,ld)*.5+.5,s=0.;vec3 q=S.xyz/S.w*.5+.5;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++)s+=step(q.z-.0022,texture(D,q.xy+vec2(i,j)/SM.).r);s=mix(1.,s/9.,recv);
- float a=smoothstep(thr-.012,thr+.012,l)*smoothstep(.4,.6,s);vec3 r=mix(c.rgb*shade,c.rgb,a);if(ink.x!=0.){r*=mix(vec3(.80,.78,.90),vec3(1.),smoothstep(.22,.36,l));r*=1.+.16*smoothstep(.80,.86,l)*a;if(ink.x>3.5)r*=mix(vec3(.80,.66,.62),vec3(1.),smoothstep(.12,.55,max(0.,dot(n,vd))));}
+ float a=smoothstep(thr-.012,thr+.012,l)*smoothstep(.4,.6,s);vec3 r=mix(c.rgb*shade,c.rgb,a);if(ink.x!=0.){r*=mix(vec3(.80,.78,.90),vec3(1.),smoothstep(.22,.36,l));r*=1.+.16*smoothstep(.74,.92,l)*a;if(ink.x<3.5){r*=mix(vec3(.80,.74,.80),vec3(1.03,1.03,1.05),smoothstep(-.75,.35,n.y));r*=mix(.80,1.,smoothstep(.02,.40,max(0.,dot(n,vd))));}else r*=1.06;if(ink.x>3.5)r*=mix(vec3(.86,.70,.64),vec3(1.),smoothstep(.08,.42,max(0.,dot(n,vd))));}
  if(spec>0.){float h=dot(n,normalize(ld+vd));r=mix(r,min(c.rgb*1.35+.10,1.),smoothstep(spec,spec+.012,h)*a*.75);}if(rim>0.){float f=1.-max(0.,dot(n,vd));r=mix(r,r*vec3(1.05,.97,.95),smoothstep(.5,.62,l)*(1.-smoothstep(.62,.74,l))*.6);r+=(c.rgb*.55+.10)*smoothstep(.62,.80,f)*rim*(.25+.75*a);r*=1.+.06*rim*smoothstep(.6,1.,l);}o=vec4(r,1.);}`;
 const SM=2048;let gl=null,PR,smT,smF,bad=0,lost=0;
 function boot(){if(gl)return!lost;if(bad)return false;const c=document.createElement('canvas');
