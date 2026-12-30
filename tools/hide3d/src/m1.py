@@ -46,6 +46,7 @@ def build():
     IT=[]
     def rack(cx,cy,L,rot,levels=(.12,.56,1.0,1.44),D=.34,top=1.86,lay=GW,fill=.95,seed=0):
         a=math.radians(rot);c,s=math.cos(a),math.sin(a);P=lambda u,v:(cx+u*c-v*s,cy+u*s+v*c);rr=np.random.default_rng(seed+11)
+        G=w.obj('貨架',rot);G.__enter__()
         for u in(-L/2,L/2):w.box((*P(u,0),top/2),(.045,D,top),lay,.8,rot)
         w.box((*P(0,D/2-.008),top/2),(L,.016,top),lay,.8,rot);w.box((*P(0,0),top),(L+.05,D+.03,.035),lay,.8,rot)
         for z in levels:
@@ -59,26 +60,30 @@ def build():
                         if rr.random()<.7:q=P(u+bw/2,-D/2+.06+bd*1.5+.02);IT.append((q[0],q[1],z+.014,bw,bd,bh,rot,k))
                     u+=bw+.006
                 u+=.012
+        G.__exit__()
     rack(1.55,Y-.19,2.3,0,seed=1);rack(4.05,Y-.19,2.3,0,seed=2);rack(.19,3.3,2.1,90,seed=3);rack(X-.19,1.5,1.9,-90,seed=5)
     # 中間的矮架（兩面）
     for sg,ro in((-1,0),(1,180)):rack(3.55,3.75+sg*.17,1.9,ro,levels=(.1,.46),top=.86,D=.32,lay=WD,seed=8+sg)
     for i in range(9):IT.append((2.75+i*.2,3.6+(i%2)*.24,.878,.12,.09,.17+.03*(i%3),(i*37)%30-15,(i*5+3)%16))
     w.goods(GD,IT)
     # 櫃台
-    w.box((7.75,5.3,.47),(1.9,.62,.94),w.tex('interior_tiles',tint=(1.05,1.02,.95)),.9,0,.008);w.box((7.75,5.3,.965),(2.02,.74,.05),WD,.9);P=w.put;P('CashRegister_01',8.35,5.36,0,z=.99,s=.72,tri=5000,col=False)
+    with w.obj('櫃台',0):w.box((7.75,5.3,.47),(1.9,.62,.94),w.tex('interior_tiles',tint=(1.05,1.02,.95)),.9,0,.008);w.box((7.75,5.3,.965),(2.02,.74,.05),WD,.9)
+    P=w.put;P('CashRegister_01',8.35,5.36,0,z=.99,s=.72,tri=5000,col=False)
     for i,(L,h) in enumerate(((CB,.21),(CC,.17),(CD,.23),(CB,.15))):
-        x=6.98+i*.235;w.lathe((x,5.22,.992),[(.001,0),(.088,0),(.092,.02),(.092,h),(.07,h+.03),(.066,h+.032)],L,24,.34,col=False);w.lathe((x,5.22,.99+h+.03),[(.072,0),(.076,.005),(.076,.03),(.02,.045),(.02,.06),(.001,.062)],RE if i%2 else ME,22,col=False)
+        x=6.98+i*.235
+        with w.obj('糖果罐',0):w.lathe((x,5.22,.992),[(.001,0),(.088,0),(.092,.02),(.092,h),(.07,h+.03),(.066,h+.032)],L,24,.34,col=False);w.lathe((x,5.22,.99+h+.03),[(.072,0),(.076,.005),(.076,.03),(.02,.045),(.02,.06),(.001,.062)],RE if i%2 else ME,22,col=False)
     # 冰櫃
-    fx,fy=9.22,3.55;w.box((fx,fy,.95),(.68,.95,1.9),WH,.8,bev=.02);w.box((fx-.345,fy,1.02),(.02,.80,1.44),DK,.8,bev=.003,col=False);w.box((fx-.35,fy,1.82),(.02,.9,.13),RE,.8,bev=.003,col=False);bt=[]
+    fx,fy=9.22,3.55;G=w.obj('冰櫃',-90);G.__enter__();w.box((fx,fy,.95),(.68,.95,1.9),WH,.8,bev=.02);w.box((fx-.345,fy,1.02),(.02,.80,1.44),DK,.8,bev=.003,col=False);w.box((fx-.35,fy,1.82),(.02,.9,.13),RE,.8,bev=.003,col=False);bt=[]
     for j in range(5):
         for i in range(8):
             k=int(r.integers(16));y=fy-.34+i*.097;z=.36+j*.28;bt.append((fx-.362,y,z,.066,.03,.17,-90,k))
         w.box((fx-.36,fy,.345+j*.28),(.03,.8,.012),ME,.5,bev=.001,col=False)
-    w.goods(GD,bt);w.box((fx-.372,fy,1.70),(.02,.76,.03),TU,.5,bev=.002,emit=9,col=False);w.light('AREA',(fx-.42,fy,1.0),16,(.86,.96,1.),.7,(0,-90,0),1.2);w.box((fx-.375,fy-.44,1.0),(.025,.02,.42),ME,.5,col=False)
+    w.goods(GD,bt,name='goods_d');w.box((fx-.372,fy,1.70),(.02,.76,.03),TU,.5,bev=.002,emit=9,col=False);w.light('AREA',(fx-.42,fy,1.0),16,(.86,.96,1.),.7,(0,-90,0),1.2);w.box((fx-.375,fy-.44,1.0),(.025,.02,.42),ME,.5,col=False);G.__exit__()
     # 牆上：抽籤板、海報、月曆、時鐘
     def flat(cx,cy,z,W_,H_,rot,L,uv=((0,0),(1,0),(1,1),(0,1)),t=.014,fr=None):
-        a=math.radians(rot);n=Vector((math.sin(a),-math.cos(a),0));d=Vector((math.cos(a),math.sin(a),0));p=Vector((cx,cy,z))+n*t-d*W_/2-Vector((0,0,H_/2));w.quad(p,d*W_,(0,0,H_),L,uv=list(uv),col=False)
+        a=math.radians(rot);n=Vector((math.sin(a),-math.cos(a),0));d=Vector((math.cos(a),math.sin(a),0));p=Vector((cx,cy,z))+n*t-d*W_/2-Vector((0,0,H_/2));G=w.obj('抽籤板' if L is LT else '海報',rot);G.__enter__();w.quad(p,d*W_,(0,0,H_),L,uv=list(uv),col=False)
         if fr:w.box(Vector((cx,cy,z))+n*t*.35,(W_+.05,t*.7,H_+.05),fr,.7,rot,col=False)
+        G.__exit__()
     cell=lambda i:(lambda u,v:((u,v),(u+.5,v),(u+.5,v+.5),(u,v+.5)))(i%2*.5,.5-i//2*.5)
     flat(0,5.45,1.75,.98,.98,90,LT,t=.03,fr=WD)
     for x,y,z,s,ro,i in((0,1.5,1.95,.74,90,0),(0,.72,1.88,.62,90,1),(6.2,Y,2.12,.72,0,2),(7.05,Y,2.12,.72,0,3),(X,4.75,2.0,.66,-90,1),(X,6.3,1.95,.78,-90,0),(1.15,0,1.9,.72,180,3),(8.55,0,1.9,.72,180,2)):flat(x,y,z,s,s,ro,PO,cell(i),.008)
@@ -90,13 +95,15 @@ def build():
     # 吊著的零食串
     ha=[]
     for i,x in enumerate((2.75,3.25,3.75,5.75,6.25,6.75)):
-        w.box((x,1.3,2.62),(.008,.008,.8),DK,.5,bev=0,col=False)
+        with w.obj('吊繩',0):w.box((x,1.3,2.62),(.008,.008,.8),DK,.5,bev=0,col=False)
         for j in range(4):ha.append((x+(j%2-.5)*.02,1.3,2.18+j*.17,.13,.03,.155,(i*23+j*41)%24-12,(i*3+j*(1 if i%2 else 0))%16))
     w.goods(GD,ha)
     # 燈
     for x,y in((2.6,2.1),(2.6,5.4),(6.6,2.3),(7.6,5.4)):
-        w.box((x,y,2.86),(1.24,.09,.05),WH,.6,bev=.01,col=False);w.box((x,y,2.822),(1.16,.03,.03),TU,.5,bev=.01,emit=10,col=False);w.light('AREA',(x,y,2.79),62,(1.,.955,.84),1.15,(0,0,0),.06)
-    w.lathe((4.05,Y-.62,2.2),[(.001,.20),(.02,.19),(.10,.10),(.13,0),(.125,0),(.02,.12)],RE,24,col=False);w.lathe((4.05,Y-.62,2.22),[(.001,-.05),(.04,-.03),(.045,.01),(.02,.05)],RB,16,emit=8,col=False);w.light('POINT',(4.05,Y-.62,2.12),26,(1.,.62,.36),.05)
+        with w.obj('日光燈',90):w.box((x,y,2.86),(1.24,.09,.05),WH,.6,bev=.01,col=False);w.box((x,y,2.822),(1.16,.03,.03),TU,.5,bev=.01,emit=10,col=False)
+        w.light('AREA',(x,y,2.79),62,(1.,.955,.84),1.15,(0,0,0),.06)
+    with w.obj('紅燈罩',0):w.lathe((4.05,Y-.62,2.2),[(.001,.20),(.02,.19),(.10,.10),(.13,0),(.125,0),(.02,.12)],RE,24,col=False);w.lathe((4.05,Y-.62,2.22),[(.001,-.05),(.04,-.03),(.045,.01),(.02,.05)],RB,16,emit=8,col=False)
+    w.light('POINT',(4.05,Y-.62,2.12),26,(1.,.62,.36),.05)
     w.light('AREA',(4.8,-.35,1.45),470,(.92,.96,1.),5.0,(90,0,180),2.3);w.light('SUN',(0,0,5),15,(1.,.80,.56),.012,(66,0,18));w.sky((.6,.75,.95),.25)
     # 可變身的道具
     p=w.prop
