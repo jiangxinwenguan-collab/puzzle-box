@@ -137,7 +137,7 @@ function shoulder(K,k,r,of){const {p,cloth,glow,ell,J,B}=K,t=p.t,own=of===20||of
 /* ---------- 披風：掛在肩後，會跟著跑步飄 ---------- */
 const LEN=[.08,-.02,-.16,-.36,-.40],BACK=.055;
 function mantle(K,k,r,of){const {p,grid,prof,zc,TW,FULL,B,loft,cloth,glow,fab}=K,pk=K.cloak,y0=LEN[r],y1=.565,W=r>2?1.18:1.02,wv=r>2?4:3,t=p.t;
-  const pt=(u,v,o=0)=>{const s=u*2-1,y=y1+(y0+(t%10===4||t===1||t===11?.022*Math.abs(((u*9)%1)-.5)*2:t===2||t===12||t===10?.020*Math.sin(u*Math.PI*6):0)-y1)*v,a=Math.PI+s*(W*(.62+.38*ss(0,.35,v))),w=prof(Math.max(y,.30))+.020+.055*v+.012*Math.cos(s*Math.PI*wv)*ss(.1,1,v)+(of===5&&!K.a.nc?.050*ss(.42,0,v):0)+o;return[Math.sin(a)*w/TW,y,zc(y)+Math.cos(a)*w*.90/TW]};
+  const pt=(u,v,o=0)=>{const s=u*2-1,y=y1+(y0+(t%10===4||t===1||t===11?.022*Math.abs(((u*9)%1)-.5)*2:t===2||t===12||t===10?.020*Math.sin(u*Math.PI*6):0)-y1)*v,a=Math.PI+s*(W*(.62+.38*ss(0,.35,v))),w=prof(Math.max(y,.30))+.020+.055*v+.012*Math.cos(s*Math.PI*wv)*ss(.1,1,v)+(of===5&&!K.a.nc?.050*ss(.42,0,v):0)+(K.lite?.118*ss(.25,-.20,y):0)+o;return[Math.sin(a)*w/TW,y,zc(y)+Math.cos(a)*w*.90/TW]};
   pk.add(grid(34,22,(u,v)=>pt(u,v,.004)),fab(p.A,44,[y0,.6],.30),B.chest);pk.add(grid(34,22,(u,v)=>pt(1-u,v,-.004)),p.B,B.chest);
   pk.add(grid(34,3,(u,v)=>pt(u,.955+.045*v,.0075)),r?p.M:p.B,B.chest);if(r>0)pk.add(grid(34,3,(u,v)=>pt(u,.900+.018*v,.0070)),r>1?p.S:p.M,B.chest);
   for(const s of[0,1])if(r>1)pk.add(grid(2,22,(u,v)=>pt(s?1-.045*u:.045*(1-u),v,.0075)),p.M,B.chest);
@@ -176,7 +176,7 @@ function captHat(K,k){const {cloth,glow,grid,C,FULL}=K,nv='#26365a',wh='#f4f0e6'
 const GLC=['#6af0a4','#5ad8f4','#6a90ff','#b47aff','#ff8acc','#ffd460'];
 function glowCape(K,g,W,big){const {grid,prof,zc,TW,B,glow}=K,pk=K.cloak,y0=-.385,y1=.565,h=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),L=g.map(i=>h(GLC[i])),ex=big?.030:0,
   hue=v=>{const u=Math.max(0,Math.min(1,v))*2,i=u<1?0:1,f=u-i,e=f*f*(3-2*f);return[0,1,2].map(j=>L[i][j]+(L[i+1][j]-L[i][j])*e)},of=k=>(x,y)=>hue((y1-y)/(y1-y0)).map(q=>Math.max(0,Math.min(255,Math.round(k>1?q+(255-q)*(k-1):q*k)))),
-  pt=(u,v,o=0)=>{const s=u*2-1,y=y1+(y0+.030*Math.cos(s*Math.PI*3)-y1)*v,a=Math.PI+s*(W*(.62+.38*ss(0,.35,v))),w=prof(Math.max(y,.30))+.024+ex+.062*v+.014*Math.cos(s*Math.PI*4)*ss(.1,1,v)+o;return[Math.sin(a)*w/TW,y,zc(y)+Math.cos(a)*w*.90/TW]};
+  pt=(u,v,o=0)=>{const s=u*2-1,y=y1+(y0+.030*Math.cos(s*Math.PI*3)-y1)*v,a=Math.PI+s*(W*(.62+.38*ss(0,.35,v))),w=prof(Math.max(y,.30))+.024+ex+.062*v+.014*Math.cos(s*Math.PI*4)*ss(.1,1,v)+(K.lite?.118*ss(.25,-.20,y):0)+o;return[Math.sin(a)*w/TW,y,zc(y)+Math.cos(a)*w*.90/TW]};
   pk.add(grid(36,26,(u,v)=>pt(u,v,.004)),of(1),B.chest);pk.add(grid(36,26,(u,v)=>pt(1-u,v,-.004)),of(.62),B.chest);
   glow.add(grid(36,3,(u,v)=>pt(u,.965+.035*v,.0085)),of(1.55),B.chest);for(const s of[0,1])glow.add(grid(2,24,(u,v)=>pt(s?1-.030*u:.030*(1-u),v,.0085)),of(1.55),B.chest);
   /* 直直的光絲和星點 */for(const u of[.2,.35,.5,.65,.8])glow.add(grid(2,14,(q,v)=>pt(u+(q-.5)*.007,.24+.62*v,.0075)),of(1.35),B.chest);
@@ -185,11 +185,11 @@ function glowCape(K,g,W,big){const {grid,prof,zc,TW,B,glow}=K,pk=K.cloak,y0=-.38
 
 /* ---------- 對外：建模型時叫這個 ---------- */
 C_.gear=(gx,of,cv)=>{const b=look(gx.b),f=look(gx.f),dy_=b&&gx.dy?(b.A=gx.dy,b.B=dk(gx.dy,.34)):0,jobCape=of===21||of===22,r=b?b.r:0,cap=gx.cap?1:0,hat=b&&!cap&&!gx.nh&&r>1&&of!==22,cv_=cap?[LINE(34,26,16),1.10]:hat&&covOf(b.t,Math.min(3,r));
- return{cape:gx.gl||b&&!jobCape&&(b.r>2||b.s===2&&(b.t<10||b.t>39)),dye:b?dyeOf(b,of):null,cov:cv_?{e:cv_[0],k:cv_[1],t:cv_[2]}:null,
+ return{cape:gx.gl||b&&!jobCape&&(b.r>2||b.s===2&&(b.t<10||b.t>39)),dye:b?dyeOf(b,of):null,/* 分開做的零件（VAR 的 full）換色：染色只換外套；精良以上整套換 */tint:b?Object.assign(b.r>1?{coat:b.A,accent:b.S,ribbon:b.S,leather:b.L,gold:b.M}:{},gx.dy?{coat:gx.dy}:{}):null,cov:cv_?{e:cv_[0],k:cv_[1],t:cv_[2]}:null,
   arms(o){if(!b)return o;o=Object.assign({},o);/* 手套：普通沒有，精良布手套，稀有皮手套加護腕，傳說以上金屬護手 */if(r>0)o.hand=r>2?mix(p2(b),'#ffffff',.12):r>1?b.L:mix(b.B,b.C,.25);if(r>1&&!o.wide)o.band=r>2?b.M:b.A;if(r>0)o.trim=b.M;return o},
   legs(o){if(!f)return o;o=Object.assign({},o);const q=f.r;o.shoe=f.L;o.strap=q?f.M:dk(f.L,.3);o.boot=o.wrap=null;if(f.t>=10&&f.t<40||f.s===2){o.boot=q>2?mix(f.M,f.A,.35):q?f.A:f.L;o.cuffc=q?f.M:f.B;o.shoe=q?dk(f.A,.25):f.L}else if(f.s===1){o.wrap=q?f.C:mix(f.C,f.L,.4);o.cuffc=f.S;o.shoe=q?f.A:f.L}else{o.cuffc=q?f.A:f.L;if(q)o.shoe=f.B}return o},
-  wear(K){if(cap)captHat(K,kit(K));if(gx.gl)glowCape(K,gx.gl,b&&r>2?1.18:1.02,jobCape);if(b){K.p=b;const k=kit(K);if(b&&!cap&&of===22&&r>1&&!gx.nh)brimHat(K,k,Math.min(3,r));if(hat)HEAD[b.t]&&HEAD[b.t](K,k,Math.min(3,r));if(r>1||b.s===1&&(b.t<10||b.t>39))shoulder(K,k,r,of);if(!gx.gl&&!jobCape&&(r>2||b.s===2&&(b.t<10||b.t>39)))mantle(K,k,r,of);garb(K,k,r,of,b.t>=10?of===3||of===21?1:0:b.s);if(gx.full)aura(K,k)}
-   if(f){K.p=f;boots(K,kit(K),gx.f)}if(gx.c){K.p=look(gx.c);charm(K,kit(K),gx.c,of)}}}};
+  wear(K){if(cap)captHat(K,kit(K));if(gx.gl)glowCape(K,gx.gl,b&&r>2?1.18:1.02,jobCape);if(b){K.p=b;const k=kit(K);if(b&&!cap&&of===22&&r>1&&!gx.nh)brimHat(K,k,Math.min(3,r));if(hat)HEAD[b.t]&&HEAD[b.t](K,k,Math.min(3,r));if(r>1||b.s===1&&(b.t<10||b.t>39))if(!K.lite)shoulder(K,k,r,of);if(!gx.gl&&!jobCape&&(r>2||b.s===2&&(b.t<10||b.t>39)))mantle(K,k,r,of);/* 新身體先只接頭飾、披風、染色 */if(!K.lite)garb(K,k,r,of,b.t>=10?of===3||of===21?1:0:b.s);if(gx.full)aura(K,k)}
+   if(K.lite)return;if(f){K.p=f;boots(K,kit(K),gx.f)}if(gx.c){K.p=look(gx.c);charm(K,kit(K),gx.c,of)}}}};
 const p2=b=>mix(b.M,b.B,.35);
 /* 背後的布比身體多出多少（收武器用） */C_.backOff=a=>{const b=a.gx&&a.gx.b;return a.gx&&a.gx.gl||b&&(b.r>2||b.s===2&&(b.t<10||b.t>39))?BACK:0};
 C_.gearLook=look;

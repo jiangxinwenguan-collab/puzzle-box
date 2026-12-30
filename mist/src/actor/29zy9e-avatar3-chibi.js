@@ -73,36 +73,60 @@ function faceTex(T,X,cf){const c=document.createElement('canvas');c.width=FW;c.h
 /* 五官貼的那一塊：直接拿頭的正面，稍微往外浮一點，貼圖座標照方向算 */
 function facePatch(H,C){const p=[],n=[],uv=[],f=[],M=new Map(),at=i=>{let k=M.get(i);if(k!==undefined)return k;const x=H.p[i*3],y=H.p[i*3+1],z=H.p[i*3+2];k=p.length/3;M.set(i,k);p.push(C[0]+x+H.n[i*3]*.0010,C[1]+y+H.n[i*3+1]*.0010,C[2]+z+H.n[i*3+2]*.0010);n.push(H.n[i*3],H.n[i*3+1],H.n[i*3+2]);const az=Math.atan2(x,z)/D,el=Math.asin(y/Math.hypot(x,y,z))/D;uv.push((az+AZ)/(2*AZ),(E1-el)/(E1-E0));return k},ok=i=>{const x=H.p[i*3],y=H.p[i*3+1],z=H.p[i*3+2],l=Math.hypot(x,y,z);return i<H.nh&&Math.abs(Math.atan2(x,z)/D)<AZ-1&&y/l<Math.sin((E1-1)*D)&&y/l>Math.sin((E0+1)*D)&&l>.10};
   for(let t=0;t<H.f.length;t+=3)if(ok(H.f[t])&&ok(H.f[t+1])&&ok(H.f[t+2]))f.push(at(H.f[t]),at(H.f[t+1]),at(H.f[t+2]));return{p:new Float32Array(p),n:new Float32Array(n),uv:new Float32Array(uv),f:new Uint16Array(f)}}
-/* ---------- 整個人都是 Blender 做的（VAR 的 full，資料在 window.AVSWD，由 tools/blender/swordsman.py 產生） ---------- */
-let FB=null;function fullBody(){if(FB)return FB;const O=window.AVSWD,u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),R={C:O.C,nh:O.nh};for(const k in O){const q=O[k];if(!q||!q.p)continue;const P=new Uint16Array(u(q.p).buffer),N=new Int8Array(u(q.n).buffer),c=u(q.c),n=P.length/3,m={p:new Float32Array(n*3),n:new Float32Array(n*3),c:new Uint8Array(n*4),bi:u(q.bi),bw:u(q.bw),f:new Uint16Array(u(q.f).buffer)};
-    for(let i=0;i<n;i++){for(let j=0;j<3;j++){m.p[i*3+j]=q.lo[j]+(q.hi[j]-q.lo[j])*P[i*3+j]/65535;m.n[i*3+j]=N[i*3+j]/127;m.c[i*4+j]=c[i*3+j]}m.c[i*4+3]=255}if(!m.bi.length)delete m.bi,delete m.bw;R[k]=m}return FB=R}
-function fullParts(a,cf,J){const F=fullBody(),B=A.body.BI,gr=a.gr||'',hands=[];for(const s of['L','R']){const h=F[gr.includes(s)?'h_grip':'h_open'];if(s==='L'){hands.push([h,B.haL]);continue}const p=h.p.slice(),n=h.n.slice(),f=h.f.slice();for(let i=0;i<p.length;i+=3){p[i]*=-1;n[i]*=-1}for(let i=0;i<f.length;i+=3){f[i]=h.f[i+1];f[i+1]=h.f[i]}hands.push([{p,n,c:h.c,f},B.haR])}
-  const C=[0,J.head[1]+.152,J.head[2]-.036],q=F.skin,H={nh:F.nh,p:q.p.slice(0,F.nh*3),n:q.n,f:q.f.filter((_,i)=>{const t=i-i%3;return q.f[t]<F.nh&&q.f[t+1]<F.nh&&q.f[t+2]<F.nh})};for(let i=0;i<H.p.length;i+=3)for(let j=0;j<3;j++)H.p[i+j]-=C[j];
-  let y0=9;for(let i=1;i<F.cloth.p.length;i+=3)y0=Math.min(y0,F.cloth.p[i]);const sk={shade:[.90,.72,.66],olc:[.42,.22,.16],thr:.40,recv:0,ink:[4,0,0,0]},cl={shade:[.70,.60,.66],olc:[.24,.14,.14],thr:.44,recv:0,ink:[6,0,0,0]};
-  return{y0,face:facePatch(H,C),parts:[Object.assign({g:A.mesh(q)},sk),...hands.map(([m,bone])=>Object.assign({g:A.mesh(m,{bone})},sk)),Object.assign({g:A.mesh(F.cloth)},cl),{g:A.mesh(F.gear),shade:[.60,.46,.40],olc:[.24,.14,.14],thr:.46,spec:.90,recv:0},{g:A.mesh(F.hair),ink:[6,...C],shade:[.70,.52,.50],olc:[.26,.12,.10],thr:.44,spec:2,recv:0},{g:A.mesh(F.pony,{sway:'h'}),ink:[6,...C],shade:[.66,.50,.50],olc:[.26,.12,.10],thr:.46,recv:0},Object.assign({g:A.mesh(F.cloak),cloak:1},cl)]}}
+/* ---------- 分開做的零件（VAR 的 full；資料在 window.AVP，由 tools/blender/hero.py 產生） ----------
+   一個人＝身體（臉、手）＋髮型＋衣服＋武器，各自一個檔，可以互換。每個點只記材質編號、深淺、環境陰影，顏色在這裡才決定。
+   人物資料加 lk＝{hs:髮型, hc:髮色, sk:膚色, ey:眼睛顏色}，沒給就用 VAR 的 full 裡寫的。 */
+const MATS=['skin','hair','coat','cream','accent','leather','boot','pant','gold','lining','steel','gem','ribbon'];
+const BASE={coat:['#1c2740','#2f476c','#4c6c94','#86a8c0'],cream:['#a08a78','#d0bda2','#efe2c8','#fff6e2'],accent:['#4f1520','#8c2629','#b83e34','#dc7458'],leather:['#3d2418','#6b4126','#96613a','#c08a56'],boot:['#33201a','#583826','#7d5236','#a87850'],pant:['#1f2028','#31323e','#474855','#666773'],gold:['#6b4320','#a8742f','#d9ab52','#f4d98e'],lining:['#151a28','#202940','#2f3c58','#465672'],steel:['#66788c','#a9bccb','#e4eef4','#ffffff'],gem:['#c2571c','#ffb040','#fff0b0','#fffbe8'],ribbon:['#5a1220','#9c2430','#cc3f3c','#ee8068']};
+/* 可以選的顏色：[顯示用, 深到淺四階] */const LK={
+ hc:{honey:['#d3923c','#5c2c18','#a05a26','#d3923c','#f8d888'],chestnut:['#8a4a2c','#30150f','#5e2e1c','#8a4a2c','#c98a58'],black:['#3c3f52','#14141f','#262836','#3c3f52','#7c86a4'],rose:['#d87a86','#5c2436','#a44a5e','#d87a86','#f8c0bc'],silver:['#b8bfd0','#565c74','#8890a8','#b8bfd0','#eef2fa'],forest:['#5a8a6a','#1c3630','#365c4c','#5a8a6a','#a0cca0']},
+ sk:{fair:'#fadcc4',light:'#f7d2b4',tan:'#dca47c',deep:'#9c6448'},
+ ey:{teal:'#2f7f9c',amber:'#b8641e',green:'#3c8a50',violet:'#7656b4',rose:'#b84a68'}};
+const rmp=h=>{const c=hex(h),f=k=>c.map(v=>k<0?v*(1+k):v+(1-v)*k),t=(a,g,k)=>a.map((v,i)=>v*(1-k)+g[i]*k);return[t(f(-.68),[.10,.06,.16],.35),t(f(-.40),[.12,.08,.20],.18),c,t(f(.40),[1,.96,.86],.2)]},skr=h=>{const c=hex(h);return[[c[0]*.52,c[1]*.36,c[2]*.32],[c[0]*.80,c[1]*.655,c[2]*.60],c,c.map(v=>v+(1-v)*.4)]};
+const FB={};function part(name){if(FB[name])return FB[name];const O=window.AVP[name],R={nh:O.nh,prof:O.prof};if(O.tab)R.tab=new Uint16Array(b64u(O.tab).buffer);
+  for(const k in O){const q=O[k];if(!q||!q.z)continue;const n=q.n,T=q.t*3,u=A.inflate(b64u(q.z),n*(q.s?18:12)+T*2);let o=0;const m={p:new Float32Array(n*3),n:new Float32Array(n*3),k:new Uint8Array(n*3),f:new Uint16Array(T)};
+    for(let j=0;j<3;j++){let v=0;for(let i=0;i<n;i++){const x=j*n+i;v=v+u[x]+(u[n*3+x]<<8)&65535;m.p[i*3+j]=q.lo[j]+(q.hi[j]-q.lo[j])*v/65535}}o=n*6;
+    /* 差值從第一欄一路接到最後一欄 */const col=(d,g)=>{let v=0;for(let j=0;j<3;j++){v=0;for(let i=0;i<n;i++){v=v+u[o+j*n+i]&255;d[i*3+j]=g?g(v):v}}o+=n*3};
+    col(m.n,v=>(v<<24>>24)/127);col(m.k);{let v=0;for(let i=0;i<T;i++){v=v+u[o+i]+(u[o+T+i]<<8)&65535;m.f[i]=v}o+=T*2}if(q.s){m.bi=new Uint8Array(n*3);m.bw=new Uint8Array(n*3);col(m.bi);col(m.bw)}R[k]=m}return FB[name]=R}
+const b64u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+/* 上色：P＝{材質:四階顏色} */
+function paint(m,P){const n=m.k.length/3,c=new Uint8Array(n*4);for(let i=0;i<n;i++){const R=P[m.k[i*3]],t=Math.min(2.999,m.k[i*3+1]/80),j=t|0,u=t-j,a=m.k[i*3+2]/200;for(let q=0;q<3;q++)c[i*4+q]=Math.min(255,Math.round(255*a*(R[j][q]*(1-u)+R[j+1][q]*u)));c[i*4+3]=255}return Object.assign({},m,{c})}
+/* 這個人用哪些零件、什麼顏色 */
+function lookOf(cf,a){const L=Object.assign({},cf.full.lk,a.lk);return{hs:window.AVP['hair_'+L.hs]?L.hs:cf.full.lk.hs,hc:L.hc,sk:LK.sk[L.sk]||L.sk,ey:LK.ey[L.ey]||L.ey,body:cf.full.body,wear:cf.full.wear}}
+/* 裝備換色：精良以上的衣甲、還有染色，才會改衣服的顏色；普通裝備維持職業本來的配色 */
+function pals(L,GR){const P={},d=GR&&GR.tint||{};for(const k in BASE)P[k]=d[k]?rmp(d[k]):BASE[k].map(hex);P.skin=skr(L.sk);P.hair=(LK.hc[L.hc]?LK.hc[L.hc].slice(1).map(hex):rmp(L.hc));return MATS.map(k=>P[k])}
+function fullParts(a,cf,J,GR){const L=lookOf(cf,a),P=pals(L,GR),B=A.body.BI,gr=a.gr||'',F=part(L.body),H=part('hair_'+L.hs),W=part(L.wear),pc=m=>paint(m,P),hands=[];
+  for(const s of['L','R']){const h=pc(F[gr.includes(s)?'h_grip':'h_open']);if(s==='L'){hands.push([h,B.haL]);continue}const p=h.p.slice(),n=h.n.slice(),f=h.f.slice();for(let i=0;i<p.length;i+=3){p[i]*=-1;n[i]*=-1}for(let i=0;i<f.length;i+=3){f[i]=h.f[i+1];f[i+1]=h.f[i]}hands.push([{p,n,c:h.c,f},B.haR])}
+  const C=[0,J.head[1]+.152,J.head[2]-.036],q=F.skin,Q={nh:F.nh,p:q.p.slice(0,F.nh*3),n:q.n,f:q.f.filter((_,i)=>{const t=i-i%3;return q.f[t]<F.nh&&q.f[t+1]<F.nh&&q.f[t+2]<F.nh})};for(let i=0;i<Q.p.length;i+=3)for(let j=0;j<3;j++)Q.p[i+j]-=C[j];
+  /* 戴帽子：帽子裡的頭髮壓平 */const rad=(az,el)=>{const e=Math.min(29.999,(el+90)/6),z=Math.min(29.999,Math.abs(az)/6),i=e|0,j=z|0,x=e-i,y=z-j,T=(i,j)=>F.tab[i*31+j]/1e5;return(T(i,j)*(1-y)+T(i,j+1)*y)*(1-x)+(T(i+1,j)*(1-y)+T(i+1,j+1)*y)*x},cv=GR&&GR.cov,flat=m=>{if(!cv)return m;const p=m.p.slice();for(let i=0;i<p.length;i+=3){const x=p[i]-C[0],y=p[i+1]-C[1],z=p[i+2]-C[2],r=Math.hypot(x,y,z)||1,az=Math.atan2(x,z)/D,el=Math.asin(y/r)/D,q0=rad(az,el),m=q0*(cv.k-.015),r0=q0*.97,e=cv.e(az),w=ss(-8,4,el-e)*(cv.t?1-ss(4,46,el-e-cv.t):1);if(r>r0&&w>0){/* 越外層還是越外面，髮束才不會疊在同一層閃爍 */const k=1+((r0+(m-r0)*(1-Math.exp((r0-r)/(m-r0))))/r-1)*w;p[i]=C[0]+x*k;p[i+1]=C[1]+y*k;p[i+2]=C[2]+z*k}}return Object.assign({},m,{p})};
+  /* 有披風時，外套後擺收到披風裡面 */const tuck=m=>{if(!(GR&&GR.cape))return m;const p=m.p.slice(),W0=F.prof.reduce((a,q)=>Math.abs(q[0]-.30)<Math.abs(a[0]-.30)?q:a)[1];for(let i=0;i<p.length;i+=3){const y=p[i+1];if(y>.26)continue;const x=p[i]*cf.tw,z=(p[i+2]-J.hip[2])*cf.tw/.9,r=Math.hypot(x,z),q=W0-.040+.058*(.565-y)/.95+.118*ss(.25,-.20,y);if(z<0&&r>q){const k=1+(q/r-1)*ss(0,-.03,z);p[i]*=k;p[i+2]=J.hip[2]+(p[i+2]-J.hip[2])*k}}return Object.assign({},m,{p})};
+  let y0=9;for(let i=1;i<W.cloth.p.length;i+=3)y0=Math.min(y0,W.cloth.p[i]);const sk={shade:[.90,.72,.66],olc:[.42,.22,.16],thr:.40,recv:0,ink:[4,0,0,0]},cl={shade:[.70,.60,.66],olc:[.24,.14,.14],thr:.44,recv:0,ink:[6,0,0,0]},hr={ink:[6,...C],shade:[.68,.52,.50],olc:[.26,.12,.10],thr:.45,recv:0};
+  const o=[Object.assign({g:A.mesh(pc(q))},sk),...hands.map(([m,bone])=>Object.assign({g:A.mesh(m,{bone})},sk)),Object.assign({g:A.mesh(pc(tuck(W.cloth)))},cl),{g:A.mesh(pc(W.gear)),shade:[.60,.46,.40],olc:[.24,.14,.14],thr:.46,spec:.90,recv:0},Object.assign({g:A.mesh(pc(flat(H.hair))),spec:2},hr),Object.assign({g:A.mesh(pc(flat(H.pony)),{sway:'h'})},hr)];
+  /* 髮帶、蝴蝶結：戴帽子時拿掉 */if(H.tie&&!(cv&&!cv.t))o.push(Object.assign({g:A.mesh(pc(H.tie))},cl));/* 裝備有披風就不穿自己的披肩 */if(W.cloak&&!(GR&&GR.cape))o.push(Object.assign({g:A.mesh(pc(W.cloak)),cloak:1},cl));
+  return{y0,face:facePatch(Q,C),parts:o,rad,prof:F.prof,sk:L.sk,ey:L.ey}}
 /* 劍和劍鞘：bone 30 手上的東西、32 腰上的劍鞘 */
-function fullArm(k,bone){const m=fullBody()[k];return[A.mesh({p:m.p,n:m.n,c:m.c,f:m.f},{bone,spec:k==='w_sword'?.86:.93,shade:[.62,.54,.56],olc:[.22,.14,.14]})]}
+function fullArm(k,bone){const m=paint(part('arm_sword')[k],MATS.map(q=>(BASE[q]||BASE.cream).map(hex)));return[A.mesh({p:m.p,n:m.n,c:m.c,f:m.f},{bone,spec:k==='w_sword'?.86:.93,shade:[.62,.54,.56],olc:[.22,.14,.14]})]}
 /* ---------- 建模型（休息姿勢的骨架座標） ---------- */
 const CACHE=new Map();A.reset.push(()=>CACHE.clear());
 /* 各項可以各自選：chs 髮型、chc 髮色、cey 眼睛、cof 服裝、cbd 體型和臉型、csk 膚色、ex 表情；沒給就用 cv 那一組的 */
 /* VAR 的項目可以寫 hs:n＝髮型沿用第 n 套（二轉沿用一轉的頭髮） */
 const pick=a=>{const cv=VAR[a.cv]?a.cv:1,ok=v=>VAR[v]?v:cv,h=ok(a.chs);return{cv,hs:VAR[h].hs||h,of:ok(a.cof),bd:ok(a.cbd),ey:ok(a.cey)}};
 const faceKey=X=>[X.blink?1:0,X.open?1:0,X.ex||''].join(),dropM=M=>{M.base.forEach(q=>A.free(q.g));M.FC.forEach(q=>A.free(q.g))};
-function build(a,T,X){const K=pick(a),cv=K.cv,hs=K.hs,of=K.of,cf=Object.assign({},VAR[K.bd],{eye:VAR[K.ey].eye,sk:a.csk||VAR[K.bd].sk}),key=[cv,hs,of,K.bd,K.ey,a.wp||'',a.chc||'',a.csk||'',a.nc?1:0,a.gr||'',a.hd?1:0,T.hc,a.gx?a.gx.k:''].join();let M=CACHE.get(key);if(M){CACHE.delete(key);CACHE.set(key,M);return M.look(T,X)}const GR=a.gx&&A.chibi.gear?A.chibi.gear(a.gx,of,cv):null;DYE=GR&&GR.dye;A.chibi.coat=a.gx&&a.gx.dy||0;const J=window.AVD3.H.j.m,B=A.body.BI;TW=cf.tw;TS=cf.ts;LL=cf.ll;AL=cf.al;
+function build(a,T,X){const K=pick(a),cv=K.cv,hs=K.hs,of=K.of,cf=Object.assign({},VAR[K.bd],{eye:VAR[K.ey].eye,sk:a.csk||VAR[K.bd].sk}),key=[cv,hs,of,K.bd,K.ey,a.wp||'',a.chc||'',a.csk||'',a.nc?1:0,a.gr||'',a.hd?1:0,T.hc,a.gx?a.gx.k:'',a.lk?JSON.stringify(a.lk):''].join();let M=CACHE.get(key);if(M){CACHE.delete(key);CACHE.set(key,M);return M.look(T,X)}const GR=a.gx&&A.chibi.gear?A.chibi.gear(a.gx,of,cv):null;DYE=GR&&GR.dye;A.chibi.coat=a.gx&&a.gx.dy||0;const J=window.AVD3.H.j.m,B=A.body.BI;TW=cf.tw;TS=cf.ts;LL=cf.ll;AL=cf.al;
   const mixh=(h,g,k)=>{const a=hex(h),b=hex(g);return'#'+a.map((v,i)=>Math.round(255*(v*(1-k)+b[i]*k)).toString(16).padStart(2,'0')).join('')};
   const SK=cf.sk,HC=mixh(a.chc||(a.cv?null:T.hc)||VAR[hs].hc,'#c9b3a0',.25),HC2=sd(HC,.16),HC3=sd(HC,-.14),GO='#e8c060',LE='#a8683e';
   const fab=(h,f=38,g=[-.8,.6],k=.20)=>{const c=hex(dye(h));return(x,y,z)=>{const w=0,m=(1-.14*(1-ss(g[0],g[1],y)))*(1-.17*Math.exp(-Math.pow((y-.585)/.05,2)))*(1-.11*Math.exp(-Math.pow((y-.066)/.03,2)));return c.map((v,i)=>Math.round(255*Math.min(1,v*m*(i===2?1+.05*w:1))))}};
-  if(cf.full){const F=fullParts(a,cf,J),v=new Map();M={y0:F.y0,parts:F.parts,base:F.parts,FC:new Map(),look(T,X){const k=faceKey(X);let r=v.get(k);if(!r){const g=A.mesh(F.face,{bone:B.head});g.tex=A.texOf(faceTex(T,X,cf));const f={g,flat:1,blend:1,noline:1,nocast:1};M.FC.set(k,f);v.set(k,r={y0:M.y0,parts:[...M.base,f]})}return r}};CACHE.set(key,M);if(CACHE.size>24){const k=CACHE.keys().next().value,o=CACHE.get(k);CACHE.delete(k);dropM(o)}return M.look(T,X)}
+  const FU=cf.full?fullParts(a,cf,J,GR):null;if(FU){cf.sk=FU.sk;cf.eye=Object.assign({},cf.eye,{c:FU.ey})}
   const cloth=new Pack(),skin=new Pack(),hair=new Pack(),gear=new Pack(),/* 會飄的：圍巾尾巴、馬尾 */flow=new Pack(),pony=new Pack(),/* 發光的零件 */glow=new Pack(),/* 披風 */cloak=new Pack();
   /* 金屬（扣子、金邊、肩甲、扳手）另外一塊，才打得出亮點 */
   {const cadd=cloth.add.bind(cloth),MET=new Set([GO,'#b9c2d0','#9aa2ae','#c8d0dc','#c9a050','#dfe6f0']);cloth.add=(s,col,bone)=>{if(SKIP&&SKIP(s,bone))return cloth;if(typeof col==='string'&&MET.has(col))gear.add(s,dye(col),bone);else cadd(s,typeof col==='string'?dye(col):col,bone);return cloth}}
   /* --- 頭：圓的頭蓋加往前下的臉頰和下巴 --- */
   const C=[0,J.head[1]+.152,J.head[2]-.036],R1=cf.R1,C2=cf.C2,R2=cf.R2;
-  const rad=d=>{const t1=1/Math.hypot(d[0]/R1[0],d[1]/R1[1],d[2]/R1[2]);let a=0,b=0,c=-1;for(let q=0;q<3;q++){a+=d[q]*d[q]/R2[q]/R2[q];b+=-2*C2[q]*d[q]/R2[q]/R2[q];c+=C2[q]*C2[q]/R2[q]/R2[q]}const t2=(-b+Math.sqrt(Math.max(0,b*b-4*a*c)))/(2*a);const t=Math.pow(Math.pow(t1,9)+Math.pow(t2,9),1/9);return t};
+  const rad=FU?d=>FU.rad(Math.atan2(d[0],d[2])/D,Math.asin(Math.max(-1,Math.min(1,d[1])))/D):d=>{const t1=1/Math.hypot(d[0]/R1[0],d[1]/R1[1],d[2]/R1[2]);let a=0,b=0,c=-1;for(let q=0;q<3;q++){a+=d[q]*d[q]/R2[q]/R2[q];b+=-2*C2[q]*d[q]/R2[q]/R2[q];c+=C2[q]*C2[q]/R2[q]/R2[q]}const t2=(-b+Math.sqrt(Math.max(0,b*b-4*a*c)))/(2*a);const t=Math.pow(Math.pow(t1,9)+Math.pow(t2,9),1/9);return t};
   const dir=(az,el)=>[Math.sin(az*D)*Math.cos(el*D),Math.sin(el*D),Math.cos(az*D)*Math.cos(el*D)],TILT=(a.tilt==null?0:a.tilt)*D,ct=Math.cos(TILT),st=Math.sin(TILT),sph=(az,el,k=1)=>{const d=dir(az,el),r=rad(d)*k,y=d[1]*r,z=d[2]*r;return[C[0]+d[0]*r,C[1]+y*ct+z*st,C[2]-y*st+z*ct]};
-  {skin.add(grid(48,36,(u,v)=>sph(u*360,lerp(-89.9,89.9,v)),1),SK,B.head);for(const s of[-1,1])skin.add(ell(sph(s*88,-16,.99),[.016,.030,.024],10),SK,B.head);
+  if(!FU){skin.add(grid(48,36,(u,v)=>sph(u*360,lerp(-89.9,89.9,v)),1),SK,B.head);for(const s of[-1,1])skin.add(ell(sph(s*88,-16,.99),[.016,.030,.024],10),SK,B.head);
     skin.add(cap([0,.53,-.002],[0,J.head[1]+.03,J.head[2]-.040],.036/TW,.034/TW,12),SK,B.neck)}
-  const fg=(()=>{const g=grid(29,23,(u,v)=>sph(lerp(-AZ,AZ,u),lerp(E1,E0,v),1.005)),uv=[];for(let i=0;i<29;i++)for(let j=0;j<23;j++)uv.push(i/28,j/22);const p=new Float32Array(g.p),f=new Uint16Array(g.f);return{p,f,n:A.normals(p,f),uv:new Float32Array(uv)}})(),faceOf=(T,X)=>{const g=A.mesh(fg,{bone:B.head});g.tex=A.texOf(faceTex(T,X,cf));return{g,flat:1,blend:1,noline:1,nocast:1}};
+  const fg=FU?FU.face:(()=>{const g=grid(29,23,(u,v)=>sph(lerp(-AZ,AZ,u),lerp(E1,E0,v),1.005)),uv=[];for(let i=0;i<29;i++)for(let j=0;j<23;j++)uv.push(i/28,j/22);const p=new Float32Array(g.p),f=new Uint16Array(g.f);return{p,f,n:A.normals(p,f),uv:new Float32Array(uv)}})(),faceOf=(T,X)=>{const g=A.mesh(fg,{bone:B.head});g.tex=A.texOf(faceTex(T,X,cf));return{g,flat:1,blend:1,noline:1,nocast:1}};
   /* --- 頭髮工具 --- */
   /* 髮色不是單色：頭頂往下一圈亮帶（斷成幾段）、髮尾和靠脖子的地方深一點；垂下來的馬尾有順著髮流的深淺條 */
   const hcf=h=>{const c=hex(h);return(x,y,z)=>{const dx=x-C[0],dy=y-C[1],dz=z-C[2],r=Math.hypot(dx,dy,dz)||1,el=Math.asin(Math.max(-1,Math.min(1,dy/r)))/D,az=Math.atan2(dx,dz),far=ss(.19,.26,r),hl=(1-far)*Math.exp(-Math.pow((el-40-5*Math.sin(az*3))/8,2))*(.55+.45*Math.sin(az*11+1)),m=1+.26*hl-.20*ss(5,-60,el)*(1-.5*far)-.06*ss(70,90,el)+far*.09*Math.sin(x*150+z*110);return c.map(v=>Math.round(255*Math.max(0,Math.min(1,v*m+.10*hl))))}};
@@ -113,7 +137,7 @@ function build(a,T,X){const K=pick(a),cv=K.cv,hs=K.hs,of=K.of,cf=Object.assign({
     /* 每束頭髮上兩條細細的髮流線 */
     if(W>=.034)for(const k of[-.46,.40]){const Q=P.map((p,i)=>{const T=V.nz(V.sub(P[Math.min(n-1,i+1)],P[Math.max(0,i-1)])),nr=V.nz(V.sub(p,C)),b=V.nz(V.cr(T,nr)),t=i/(n-1),w=Math.max(.0012,W*Math.pow(Math.sin(Math.PI*(.14+.86*t)),1.1)*(1-.2*t));return V.add(V.add(p,b,k*w),nr,Math.max(.001,w*th)*Math.sqrt(1-k*k)+.0006)});hadd(loft(Q,t=>[.0030*Math.sin(Math.PI*(.08+.86*t))+.0003,.0014],i=>V.sub(Q[i],C),5),HCD,B.head)}};
   /* 居民等人物的髮型和服裝寫在別的檔案（29zy9f），用這包工具做 */const KT={A,V,ss,D,J,B,C,sph,tuft,shell,qa,hair,skin,cloth,gear,flow,pony,HC,HC2,HC3,SK,GO,sd,fab,grid,ell,loft,cap,tube,lerp,TW,TS,a};
-  if(VAR[hs].hair)VAR[hs].hair(KT);
+  if(FU);else if(VAR[hs].hair)VAR[hs].hair(KT);
   else if(hs===1){/* 分層尖髮束 */shell(az=>52+50*ss(20,80,qa(az))+38*ss(100,150,qa(az)),1.085);
     for(const [a,e,l] of[[104,-46,.10],[126,-52,.13],[150,-56,.15],[172,-58,.13],[194,-58,.15],[216,-54,.14],[238,-50,.12],[258,-46,.10]])tuft(a-6,34,a+2,e,.050,l,1.07);
     for(const [a,e,l,w] of[[62,-6,.10,.046],[88,-14,.16,.050],[114,-6,.20,.050],[140,-12,.17,.052],[166,-4,.21,.052],[190,-14,.17,.052],[214,-4,.21,.052],[240,-12,.17,.050],[266,-6,.19,.050],[290,-14,.13,.046]])tuft(a+10,80,a,e,w,l,1.10);
@@ -169,7 +193,7 @@ function build(a,T,X){const K=pick(a),cv=K.cv,hs=K.hs,of=K.of,cf=Object.assign({
   /* --- 身體工具 --- */
   const zc=y=>J.hip[2];
   const body=(x,y,z)=>[[B.hip,1-ss(.06,.17,y)],[B.chest,ss(.17,.32,y)],[B.spine,0]];
-  const PR=[[-.30,.104],[-.02,.102],[.06,.106],[.14,.100],[.22,.098],[.32,.106],[.43,.106],[.50,.094],[.55,.064],[.60,.038]],prof=y=>{let i=0;while(i<PR.length-2&&y>PR[i+1][0])i++;return lerp(PR[i][1],PR[i+1][1],ss(PR[i][0],PR[i+1][0],y))};
+  const PR=FU?FU.prof:[[-.30,.104],[-.02,.102],[.06,.106],[.14,.100],[.22,.098],[.32,.106],[.43,.106],[.50,.094],[.55,.064],[.60,.038]],prof=y=>{let i=0;while(i<PR.length-2&&y>PR[i+1][0])i++;return lerp(PR[i][1],PR[i+1][1],ss(PR[i][0],PR[i+1][0],y))};
   const lathe=(y0,y1,a0,a1,off,col,bone,nu=32,nv=24,cyc=0,fn)=>cloth.add(grid(nu,nv,(u,v)=>{const a=lerp(a0,a1,u),y=lerp(y0,y1,v),w=prof(y)+off+(fn?fn(a,y):0);return[Math.sin(a)*w/TW,y,zc(y)+Math.cos(a)*w*.82/TW]},cyc),col,bone),FULL=2*Math.PI;
   /* 皺褶線：貼在衣服表面、兩頭收尖的細深色線。wf(a,y)＝那個位置衣服的半徑 */
   const fold=(a0,y0,y1,wf,col,bone,da=0,wd=.0055)=>{const P=[],n=9;for(let i=0;i<n;i++){const t=i/(n-1),a=a0+da*t,y=lerp(y0,y1,t),w=wf(a,y)+.0015;P.push([Math.sin(a)*w/TW,y,zc(y)+Math.cos(a)*w*.82/TW])}cloth.add(loft(P,t=>[(wd*Math.pow(Math.sin(Math.PI*t),.7)+.0004)/TW,.0022/TW],i=>{const a=a0+da*i/(n-1);return[Math.sin(a),0,Math.cos(a)]},6),col,bone)};
@@ -327,16 +351,17 @@ function build(a,T,X){const K=pick(a),cv=K.cv,hs=K.hs,of=K.of,cf=Object.assign({
      pocket(-1.15,.015,.34,.085,'#8a6240',B.hip,.012,f);bow([.045/TW,.088,zc(.09)+.120*.82/TW],.017,RB2,B.spine);
      for(const s of[-1,1])strap([onS(s*.30,.50,.052),onS(s*.15,.455,.056),onS(0,.44,.058)],.0035,GO,body)}
     arms({up:a.nc?RB:CP,fore:RB,wide:1,trim:GO});legs({thigh:RB2,tr:.056,boot:BT,cuffc:sd(BT,.25),shoe:BT,strap:sd(BT,-.3)})}
-  };KT.base=(n,M,skip)=>{const D0=DYE;DYE=Object.assign({},M,D0);SKIP=skip||null;dress(n);DYE=D0;SKIP=null};dress(of);
+  };KT.base=(n,M,skip)=>{const D0=DYE;DYE=Object.assign({},M,D0);SKIP=skip||null;dress(n);DYE=D0;SKIP=null};if(!FU)dress(of);
   if(a.wp){/* 靜態圖用的手上武器（正式的手持物由動作那邊做）：桿子順著手指方向就是直立握著 */const ha=J.haL,w=V.nz(V.sub(J.eL,ha)),td=V.nz(V.sub(J.thL,ha)),nn=V.nz(V.cr(w,td)),lat=V.nz(V.cr(nn,w)),o=V.add(ha,w,.03),rod=(t0,t1,r,col,ax=w)=>cloth.add(cap(V.add(o,ax,t0),V.add(o,ax,t1),r,r,8),col,B.haL);
     if(a.wp==='staff'){rod(-.62,.34,.012,'#8a6240');cloth.add(ell(V.add(o,w,-.66),[.045,.045,.045],10),'#9fd8e8',B.haL);cloth.add(ell(V.add(o,w,-.62),[.030,.016,.030],8),GO,B.haL)}
     else if(a.wp==='bow'){const P=[];for(let i=0;i<13;i++){const t=i/12*2-1;P.push(V.add(V.add(o,w,t*.42),lat,.16*(1-t*t)))}cloth.add(loft(P,t=>[.012,.010],()=>nn,8),'#8a6240',B.haL);rod(-.42,.42,.003,'#f4f0e4')}
     else if(a.wp==='dagger'){for(const hb of[B.haL,B.haR]){const h2=hb===B.haL?ha:J.haR,w2=hb===B.haL?w:V.nz(V.sub(J.eR,h2)),l2=hb===B.haL?lat:V.nz(V.cr(V.nz(V.cr(w2,V.nz(V.sub(J.thR,h2)))),w2)),o2=V.add(h2,w2,.03);cloth.add(loft([V.add(o2,l2,.03),V.add(o2,l2,.17),V.add(V.add(o2,l2,.28),w2,.03)],t=>[.022*(1-.8*t),.004],()=>nn,6),'#c8d0dc',hb);cloth.add(cap(V.add(o2,l2,-.04),V.add(o2,l2,.03),.010,.010,6),'#3c3a48',hb)}}
     else if(a.wp==='bell'){rod(-.03,.06,.010,'#8a6240');cloth.add(ell(V.add(o,w,.115),[.055,.058,.055],12),GO,B.haL);cloth.add(ell(V.add(o,w,.165),[.064,.013,.064],10),sd(GO,-.15),B.haL)}
     else if(a.wp==='wrench'){rod(-.36,.10,.016,'#8a6240');cloth.add(cap(V.add(V.add(o,w,-.38),lat,-.10),V.add(V.add(o,w,-.38),lat,.10),.052,.052,10),'#9aa2ae',B.haL)}}
-  if(GR){DYE=null;GR.wear(KT)}DYE=null;
+  if(GR){DYE=null;if(FU)KT.lite=1;GR.wear(KT)}DYE=null;
   const soft=of===4&&cv===4;
-  M={y0:cloth.y0,parts:[
+  if(FU){const cl={ink:[2,0,0,0],shade:[.66,.54,.58],olc:[.30,.17,.14],thr:.46,recv:0},P=FU.parts;M={y0:FU.y0,parts:P};if(cloth.f.length)P.push(Object.assign({g:cloth.mesh()},cl));if(gear.p.length)P.push(Object.assign({g:gear.mesh()},cl,{spec:.90}))}
+  else M={y0:cloth.y0,parts:[
     {g:skin.mesh(),ink:[4,0,0,0],shade:[.90,.72,.66],olc:[.42,.22,.16],thr:.40,recv:0,noline:soft},
     {g:cloth.mesh(),ink:[2,0,0,0],shade:[.66,.54,.58],olc:[.30,.17,.14],thr:.46,noline:soft,recv:0},
     ...(gear.p.length?[{g:gear.mesh(),shade:[.60,.46,.40],olc:[.30,.17,.14],thr:.46,spec:.90,recv:0,noline:soft}]:[]),

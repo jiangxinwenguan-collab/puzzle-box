@@ -1,23 +1,24 @@
-"""劍士整個人（Blender 從零做）。用法：pip 裝 bpy 之後  python mist/tools/blender/swordsman.py
-產出 mist/src/actor/29zy9m1-swordsman.js（模型資料，不要手改，改這支再跑一次）。
-做法：頭用一圈圈控制點細分曲面；衣服裁成布片做布料模擬，皺褶是真的垂出來的；頭髮一束一束排；最後算環境陰影燒進顏色。"""
-import os, sys, json
+"""主角的零件（Blender 從零做）。用法：pip 裝 bpy 之後  python mist/tools/blender/hero.py
+每個零件一個檔，放在 mist/src/actor/29zy9m1～（不要手改，改這支再跑一次）：
+  body_f 臉、耳朵、前臂、手    hair_* 髮型，可以互換    wear_* 衣服    arm_* 武器和鞘
+顏色不寫死：每個點記「哪種材質、深淺 0～3、環境陰影」，髮色、膚色、衣服顏色由遊戲裡的 29zy9e 的 PALS 決定。
+做法：頭用一圈圈控制點細分曲面；衣服裁成布片做布料模擬；頭髮一束一束排；最後算環境陰影。"""
+import os, sys, json, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '../../src/actor/29zy9m1-swordsman.js'); RG = Rig(os.path.join(HERE, 'rig.json')); J = RG.j; C = RG.C
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '../../src/actor/'); RG = Rig(os.path.join(HERE, 'rig.json')); J = RG.j; C = RG.C
 bpy.ops.wm.read_factory_settings(use_empty=True)
 rng = np.random.default_rng(7)
-SKIN, HAIR, BLUE, CREAM, RED, LEA, BOOT, PANT, GOLD, STEEL = '#f7d2b4', ['#5c2c18', '#a05a26', '#d3923c', '#f8d888'], ['#1c2740', '#2f476c', '#4c6c94', '#86a8c0'], ['#a08a78', '#d0bda2', '#efe2c8', '#fff6e2'], ['#4f1520', '#8c2629', '#b83e34', '#dc7458'], ['#3d2418', '#6b4126', '#96613a', '#c08a56'], ['#33201a', '#583826', '#7d5236', '#a87850'], ['#26262f', '#3b3b47', '#555463', '#74727e'], '#d9ab52', '#c9d4de'
-DARK = ['#151a28', '#202940', '#2f3c58', '#465672']
-GOLDS = ['#6b4320', '#a8742f', '#d9ab52', '#f4d98e']
-def ramp(cols, t):
-    A = np.array([hexc(c) for c in cols]); t = np.clip(t, 0, len(cols) - 1.001); i = t.astype(int); u = (t - i)[:, None]; return A[i] * (1 - u) + A[i + 1] * u
-def flat(m, h): m.c = np.tile(hexc(h), (len(m.p), 1)); return m
+MATS = ['skin', 'hair', 'coat', 'cream', 'accent', 'leather', 'boot', 'pant', 'gold', 'lining', 'steel', 'gem', 'ribbon']   # 跟 29zy9e 的 MATS 同順序
+SKIN, HAIR, BLUE, CREAM, RED, LEA, BOOT, PANT, GOLDS, DARK, STEEL, GEM, RIB = MATS
+def ramp(mat, t): t = np.clip(np.atleast_1d(np.asarray(t, float)), 0, 3); return np.stack([np.full(len(t), MATS.index(mat), float), t, np.ones(len(t))], 1)
+def flat(m, mat, t=2.): m.c = ramp(mat, np.full(len(m.p), t)); return m
+def shade(m, k): m.c[:, 2] *= k
 def side(m): q = M(m.p * [-1, 1, 1], [f[::-1] for f in m.f], m.uv); q.c = None if m.c is None else m.c.copy(); q.w = None if m.w is None else {(k[:-1] + 'R' if k.endswith('L') else k): v for k, v in m.w.items()}; return q
 
 # ---------- 軀幹的輪廓：高度 → 半寬、半厚、前後中心 ----------
 TY = [-.33, -.29, -.24, -.20, -.165, -.13, -.08, -.03, .015, .045, .070, .095]
-TW_ = [.070, .080, .080, .070, .061, .064, .074, .081, .080, .066, .044, .036]; TD = [.056, .066, .066, .056, .049, .052, .060, .062, .058, .050, .040, .036]; TZ = [-.006, -.008, -.008, -.006, -.004, -.002, .001, .002, .000, -.003, -.003, .000]
+TW_ = [.072, .082, .080, .067, .054, .058, .069, .077, .076, .063, .043, .036]; TD = [.056, .066, .066, .056, .049, .052, .060, .062, .058, .050, .040, .036]; TZ = [-.006, -.008, -.008, -.006, -.004, -.002, .001, .002, .000, -.003, -.003, .000]
 prof = lambda y: (interp(y, TY, TW_), interp(y, TY, TD), interp(y, TY, TZ))
 def torso(y0, y1, off, k=40, n=20, a0=0, a1=TAU, cu=True):
     def fn(u, v): y = lerp(y0, y1, v); w, d, z = prof(y); a = a0 + (a1 - a0) * u; return np.stack([np.sin(a) * (w + off), y, z + np.cos(a) * (d + off)], 1)
@@ -59,7 +60,7 @@ def head():
     ch = np.exp(-((ax - .080) / .030) ** 2 - ((y + .082) / .028) ** 2) * ss(-.01, .05, z); P[:, 0] += np.sign(x) * .005 * ch; P[:, 2] += dz + .005 * ch
     m = smooth(M(P, m.f, m.uv), .4, 1); n0 = m.normals(); n1 = smooth(m, .5, 24).normals(); P = m.p
     k = np.maximum(np.exp(-(np.abs(P[:, 0]) / .016) ** 2 - ((P[:, 1] + .081) / .019) ** 2) * (P[:, 2] > .1), ss(JAW - .1 - 1, JAW + .5 - 1, row)); k = (.08 + .92 * k)[:, None]; m.n = nz(n0 * k + n1 * (1 - k))
-    dark = ss(JAW - .8, JAW - .2, row) * .8; a, b = hexc(SKIN), hexc('#c98a70'); m.c = a + (b - a) * dark[:, None]
+    dark = ss(JAW - .8, JAW - .2, row) * .8; m.c = ramp(SKIN, 2 - dark)
     # 耳朵：一圈捲邊、中間凹
     n, kk = 20, 6; V, F, dk = [], [], []
     for i in range(n):
@@ -68,7 +69,7 @@ def head():
     for i in range(n): F += [(i * kk + j, i * kk + j + 1, ((i + 1) % n) * kk + j + 1, ((i + 1) % n) * kk + j) for j in range(kk - 1)]
     e = M(V, F); c, s = math.cos(16 * D), math.sin(16 * D); X, Y, Z = e.p.T; Y, Z = Y * c + Z * s, -Y * s + Z * c; c, s = math.cos(20 * D), math.sin(20 * D); X, Z = X * c - Z * s, X * s + Z * c; e.p = np.stack([X + .122, Y - .038, Z - .012], 1)
     if (np.sum(e.normals()[:, 0]) < 0): e.f = [q[::-1] for q in e.f]
-    e.c = a + (b - a) * np.array(dk)[:, None] * .9; r = side(e); e.n, r.n = e.normals(), r.normals()
+    e.c = ramp(SKIN, 2 - .9 * np.array(dk)); r = side(e); e.n, r.n = e.normals(), r.normals()
     tree = bvh([M(m.p, m.f)]); tab = []
     for el in range(-90, 91, 6):
         for az in range(0, 181, 6):
@@ -89,37 +90,60 @@ def lock(P, w, th, tone=0., tip=.0, k=10, n=16, out=None, prof_=None):
     f = [(i * k + j, i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j) for i in range(n - 1) for j in range(k)]; m = M(V, f, np.array(uv)); N = m.normals()
     if np.mean(np.sum(N * nz(m.p - P.repeat(k, 0)), 1)) < 0: m.f = [q[::-1] for q in f]
     tt = np.array(uv)[:, 1]; r = nz(m.p); lift = np.exp(-((np.degrees(np.arcsin(np.clip(r[:, 1], -1, 1))) - 42) / 15) ** 2) * ss(.225, .175, np.linalg.norm(m.p, axis=1)); s = np.sin(np.array(uv)[:, 0] * TAU); m.c = ramp(HAIR, 1.85 + tone * 1.1 + .9 * lift + .30 * s - .75 * ss(.30, .0, tt) * (1 - lift) + .34 * np.sin(np.array(uv)[:, 0] * TAU * 2 + tone * 9) + .45 * ss(.72, 1, tt)); return m
-TIE, TAIL = [], []
-def hair():
-    L = []
-    # 打底的髮帽，髮際線繞過耳朵後面到脖子
+def bow(at, w, h, up=.35, dep=.022, tails=.12, tilt=0.):
+    """大蝴蝶結：左右兩個鼓鼓的圈、中間的結、兩條垂下來的帶子"""
+    L = []; at = np.array(at, float)
+    for s_ in (-1, 1):
+        def loop(u, v): a = u * TAU; x = v; hh = h * (.22 + .78 * np.sin(np.clip(x * 1.12, 0, 1) * math.pi * .62)) * (1 - ss(.86, 1, x) * .55); d = dep * (.3 + np.sin(x * math.pi * .9)); return np.stack([s_ * (.006 + x * w), np.sin(a) * hh + up * x * w, np.cos(a) * d + .004 * np.sin(a * 3) * x - .16 * x * x * w], 1)
+        m = grid(18, 12, loop, True); m = join([m, M([m.p[k * 12 + 11] for k in range(18)] + [m.p[[k * 12 + 11 for k in range(18)]].mean(0) - [s_ * .012, 0, 0]], [(k, (k + 1) % 18, 18) for k in range(18)], np.ones((19, 2)))]); pal(m, RIB, 1.7, 1.2); L.append(m)
+        t = tube([[s_ * .004, -.004, .004], [s_ * .022, -tails * .4, -.012], [s_ * .030, -tails * .75, -.006], [s_ * .046, -tails, -.016]], lambda t: (interp(t, [0, .5, 1], [.008, .0165, .0215]), .0035), 10, 12, (0, 0, 1)); pal(t, RIB, 1.5, 1.2); L.append(t)
+    k = ellip([0, 0, .004], [.0145, .0175, .0165], 12, 8); pal(k, RIB, 1.9, 1); L.append(k)
+    for m in L: m.p = m.p + at; m.w = {'head': np.ones(len(m.p))}
+    return L
+def hair_cap():
     qa = lambda a: abs((a + 180) % 360 - 180)
     def cap(u, v):
         o = []
         for a, t in zip(u, v): az = a * 360; th = (52 + 42 * float(ss(20, 80, qa(az))) + 40 * float(ss(99, 118, qa(az)))) * t; o.append(sph(az, 90 - th, 1.075 - .06 * float(ss(.7, 1, t))))
         return np.array(o)
-    c = grid(48, 12, cap, True); c.c = ramp(HAIR, np.full(len(c.p), .55)); L.append(c)
-    # 後面：三層長髮，從頭頂往外鼓再收進背後，尾巴外翹
-    def fall(az, e0, yb, w, th, k0=1.10, bulge=.02, tone=0, flip=.02, zb=-.125, xs=1.0, n=16):
-        s = math.sin(az * D); a = sph(az, e0, k0); b = sph(az, e0 * .45, k0 + .07); c = sph(az, -14, k0 + .06) * [1 + bulge * 4, 1, 1 + bulge * 4]; x = c[0] * .92 * xs; return lock([a, b, c, [x * 1.02, lerp(c[1], yb, .45), min(c[2], zb * .92) if abs(s) < .8 else c[2] * .9 + zb * .1], [x * .86, lerp(c[1], yb, .80), zb if abs(s) < .8 else c[2] * .7 + zb * .3], [x * 1.0 + flip * np.sign(x + 1e-6), yb, (zb if abs(s) < .8 else c[2] * .6 + zb * .4) - .022]], w, th, tone, n=n)
+    c = grid(48, 12, cap, True); c.c = ramp(HAIR, np.full(len(c.p), .55)); return c
+def fall(az, e0, yb, w, th, k0=1.10, bulge=.02, tone=0, flip=.02, zb=-.125, n=14):
+    s = math.sin(az * D); a = sph(az, e0, k0); b = sph(az, e0 * .45, k0 + .07); c = sph(az, -14, k0 + .06) * [1 + bulge * 4, 1, 1 + bulge * 4]; x = c[0] * .92; sd = abs(s) >= .8; return lock([a, b, c, [x * 1.02, lerp(c[1], yb, .45), c[2] * .9 + zb * .1 if sd else min(c[2], zb * .92)], [x * .86, lerp(c[1], yb, .80), c[2] * .7 + zb * .3 if sd else zb], [x + flip * np.sign(x + 1e-6), yb, (c[2] * .6 + zb * .4 if sd else zb) - .022]], w, th, tone, n=n)
+def crown(): return [lock([sph(az, 66, 1.08), sph(az * .5 + a2 * .5, 74, 1.17), sph(a2, 40, 1.17), sph(a2, 6, 1.16), sph(a2, -22, 1.13)], w, .020, tn, n=14) for az, a2, w, tn in [(30, 150, .050, .3), (-20, -160, .052, .15), (-62, -128, .050, .3), (74, 122, .048, .1), (5, 176, .044, .4), (48, 112, .056, .2), (36, 134, .054, .1), (62, 84, .046, -.05), (-74, -96, .046, .1)]]
+BANGS = [(26, -64, -20, .046, .020, -.05, 1.22), (28, -42, -9, .044, .021, .2, 1.24), (28, -22, -3, .038, .020, .05, 1.23), (30, -3, 4, .032, .018, .35, 1.20), (32, 14, 9, .026, .016, .15, 1.17), (34, 44, -4, .036, .019, .1, 1.21), (36, 62, -18, .038, .019, .3, 1.20)]
+COVERS = [(30, 70, 2, .046, .018, .0, 1.16), (24, 84, 20, .050, .018, -.1, 1.14), (-6, -78, 4, .050, .019, .05, 1.16), (-20, -92, 14, .052, .019, .2, 1.15)]
+def bangs(B=None): return [lock([sph(a0, 70, 1.08), sph(lerp(a0, a1, .35), lerp(70, e1, .30), 1.17), sph(lerp(a0, a1, .78), lerp(70, e1, .66), bw), sph(a1, e1, 1.15)], w, th, tn, n=14) for a0, a1, e1, w, th, tn, bw in (B or BANGS) + COVERS]
+def side_locks(T, wv=0.):
+    L = []
+    for s in (-1, 1):
+        for az, e0, yb, w, tn, fl in T: a = sph(s * az, e0, 1.12); b = sph(s * az, 8, 1.15); c_ = sph(s * az, -26, 1.13); L.append(lock([a, b, c_] + ([[c_[0] + s * wv, lerp(c_[1], yb, .3), c_[2]], [c_[0] - s * wv * .8, lerp(c_[1], yb, .62), c_[2] * .95 + wv * .4]] if wv else [[c_[0] * .98, lerp(c_[1], yb, .6), c_[2] * .95]]) + [[c_[0] + s * fl, yb, c_[2] * .95 + .006]], w, .017, tn + .1 * s, n=20 if wv else 14))
+    return L
+def ahoge(): return [lock([sph(20, 78, 1.08), np.array([.035, .190, .010]), np.array([.005, .212, .045]), np.array([-.030, .198, .070])], .013, .008, .5, k=6, n=10), lock([sph(-10, 82, 1.08), np.array([-.02, .182, -.03]), np.array([-.035, .196, -.065])], .011, .008, .3, k=6, n=8)]
+def fin(L, k): m = join(L); m.n = nz(m.normals() * (1 - k) + nz(m.p * [1, .75, 1]) * k); m.p += C; m.w = {'head': np.ones(len(m.p))}; return m
+def hair_tail():
+    """低馬尾：蓬鬆短髮，後頸綁一條長的"""
+    L = [hair_cap()]; T = []
     for az, yb, w, tn in [(180, -.185, .050, -.45), (150, -.180, .048, -.5), (-150, -.185, .048, -.45), (122, -.165, .042, -.55), (-122, -.170, .042, -.5)]: L.append(fall(az, 30, yb, w, .024, 1.05, .0, tn, .012, -.105))
     for az, yb, w, tn in [(166, -.150, .042, .05), (-168, -.165, .044, .2), (138, -.150, .040, -.1), (-138, -.155, .040, .0), (112, -.140, .036, -.15), (-112, -.145, .036, -.1)]: L.append(fall(az, 52, yb, w, .023, 1.10, .015, tn, .012, -.122))
     for az, yb, w, tn in [(178, -.120, .038, .35), (152, -.095, .036, .15), (-152, -.110, .036, .3), (126, -.100, .034, .2), (-126, -.110, .034, .1)]: L.append(fall(az, 72, yb, w, .021, 1.13, .02, tn, .012, -.150))
-    # 綁起來的一條長尾巴，從後頸往下
-    for dx, ln, w, tn, ph in [(0, .44, .046, .0, 0), (.026, .38, .036, -.4, 1), (-.027, .40, .036, .3, 2), (.006, .31, .034, .5, 3), (-.012, .49, .026, -.2, 4)]: TAIL.append(lock([[dx * .4, -.120, -.118], [dx, -.160, -.150], [dx * 1.8 + .008 * math.sin(ph), -.160 - ln * .35, -.168], [dx * 1.7 - .010, -.160 - ln * .7, -.165], [dx * 1.2 + .016, -.160 - ln, -.150]], w, .030, tn, out=[0, 0, -1], prof_=lambda t: np.sin(np.pi * (.12 + .86 * t)) ** .7))
-    # 頭頂往後的大束
-    for az, a2, w, tn in [(30, 150, .050, .3), (-20, -160, .052, .15), (-62, -128, .050, .3), (74, 122, .048, .1), (5, 176, .044, .4), (48, 112, .056, .2), (36, 134, .054, .1), (62, 84, .046, -.05), (-74, -96, .046, .1)]: L.append(lock([sph(az, 66, 1.08), sph(az * .5 + a2 * .5, 74, 1.17), sph(a2, 40, 1.17), sph(a2, 6, 1.16), sph(a2, -22, 1.13)], w, .020, tn))
-    # 瀏海：右邊分線，大束往左掃；另一邊短短兩束
-    for a0, a1, e1, w, th, tn, bow in [(26, -64, -20, .046, .020, -.05, 1.22), (28, -42, -9, .044, .021, .2, 1.24), (28, -22, -3, .038, .020, .05, 1.23), (30, -3, 4, .032, .018, .35, 1.20), (32, 14, 9, .026, .016, .15, 1.17), (34, 44, -4, .036, .019, .1, 1.21), (36, 62, -18, .038, .019, .3, 1.20), (30, 70, 2, .046, .018, .0, 1.16), (24, 84, 20, .050, .018, -.1, 1.14), (-6, -78, 4, .050, .019, .05, 1.16), (-20, -92, 14, .052, .019, .2, 1.15)]: L.append(lock([sph(a0, 70, 1.08), sph(lerp(a0, a1, .35), lerp(70, e1, .30), 1.17), sph(lerp(a0, a1, .78), lerp(70, e1, .66), bow), sph(a1, e1, 1.15)], w, th, tn))
-    # 鬢髮：耳朵前長長兩束，到下巴下面往外翹
-    for s in (-1, 1):
-        for az, e0, yb, w, tn, fl in [(66, 40, -.19, .030, .1, .016), (84, 44, -.23, .034, -.15, .026), (98, 40, -.17, .030, .15, .034)]:
-            a = sph(s * az, e0, 1.12); b = sph(s * az, 8, 1.15); c_ = sph(s * az, -26, 1.13); L.append(lock([a, b, c_, [c_[0] * .98, lerp(c_[1], yb, .6), c_[2] * .95], [c_[0] * 1.0 + s * fl, yb, c_[2] * .95 + .006]], w, .017, tn + .1 * s))
-    # 翹起來的一撮
-    L.append(lock([sph(20, 78, 1.08), np.array([.035, .190, .010]), np.array([.005, .212, .045]), np.array([-.030, .198, .070])], .013, .008, .5, k=6, n=10)); L.append(lock([sph(-10, 82, 1.08), np.array([-.02, .182, -.03]), np.array([-.035, .196, -.065])], .011, .008, .3, k=6, n=8))
-    TIE.append(tube([[0, -.128, -.128], [0, -.146, -.142], [0, -.162, -.150]], lambda t: (.024, .022), 14, 6))
-    def fin(L, k): m = join(L); m.n = nz(m.normals() * (1 - k) + nz(m.p * [1, .75, 1]) * k); m.p += C; m.w = {'head': np.ones(len(m.p))}; return m
-    return fin(L, .38), fin(TAIL, .15)
+    for dx, ln, w, tn, ph in [(0, .44, .046, .0, 0), (.026, .38, .036, -.4, 1), (-.027, .40, .036, .3, 2), (.006, .31, .034, .5, 3), (-.012, .49, .026, -.2, 4)]: T.append(lock([[dx * .4, -.120, -.118], [dx, -.160, -.150], [dx * 1.8 + .008 * math.sin(ph), -.160 - ln * .35, -.168], [dx * 1.7 - .010, -.160 - ln * .7, -.165], [dx * 1.2 + .016, -.160 - ln, -.150]], w, .030, tn, out=[0, 0, -1], prof_=lambda t: np.sin(np.pi * (.12 + .86 * t)) ** .7))
+    L += crown() + bangs() + side_locks([(66, 40, -.19, .030, .1, .016), (84, 44, -.23, .034, -.15, .026), (98, 40, -.17, .030, .15, .034)]) + ahoge()
+    t = tube([[0, -.128, -.128], [0, -.146, -.142], [0, -.162, -.150]], lambda t: (.024, .022), 14, 6); t.w = {'head': np.ones(len(t.p))}; pal(t, RIB, 1.6, 1); return L, T, [t]
+def hair_long():
+    """公主頭長髮：上半部往後收，後面紮一個大蝴蝶結，長髮大波浪披到腰"""
+    L = [hair_cap()]; T = []
+    for az, yb, w, tn in [(180, -.150, .054, -.4), (146, -.150, .052, -.45), (-146, -.150, .052, -.4), (118, -.150, .044, -.5), (-118, -.150, .044, -.45)]: L.append(fall(az, 30, yb, w, .024, 1.06, .0, tn, .004, -.115))
+    # 披在背後的長髮：從頭頂順著後腦下來，一束一束左右彎，髮尾捲起來
+    for az, ln, w, tn, ph, a_, k0 in [(180, .54, .060, -.30, 0, .012, 0), (157, .52, .056, -.2, .6, .016, 0), (-157, .53, .056, -.25, 2.4, .016, 0), (134, .48, .050, -.05, 1.2, .022, 0), (-134, .49, .050, 0, 3.0, .022, 0), (112, .42, .042, .1, 1.9, .026, 0), (-112, .43, .042, .15, 3.7, .026, 0),
+            (168, .47, .046, .2, 1.4, .020, .05), (-168, .48, .046, .3, 3.3, .020, .05), (145, .43, .042, .35, 2.2, .024, .05), (-145, .44, .042, .15, .4, .024, .05), (123, .37, .036, .25, 5.0, .026, .05), (-123, .37, .036, .3, 1.0, .026, .05)]:
+        P = [sph(az, 80, 1.06), sph(az, 52, 1.14 + k0), sph(az, 22, 1.18 + k0), sph(az, -6, 1.17 + k0)]; b = P[-1]
+        for i in range(1, 7): t = i / 6; sp = 1 + .26 * math.sin(math.pi * min(1, t * 1.05)) - .05 * t; P.append([b[0] * sp + a_ * math.sin(t * 7.6 + ph) * (.4 + t), b[1] - ln * t, b[2] * (1 + .06 * math.sin(math.pi * t)) + .012 * math.cos(t * 7.6 + ph) * t - .012 * t])
+        T.append(lock(P, w, .024, tn, n=26, prof_=lambda t: (.45 + .55 * ss(0, .3, t)) * (1 - ss(.74, 1, t) ** 1.3 * .97)))
+    # 兩側往後收到蝴蝶結的頭髮
+    for a0, e0, a1, e1, w, tn in [(30, 68, 60, 60, .046, .25), (34, 66, 78, 46, .046, .05), (-20, 70, -58, 58, .048, .2), (-30, 66, -80, 46, .048, .35), (52, 54, 92, 32, .042, .2), (-58, 52, -96, 32, .044, .1), (4, 76, 170, 74, .046, .4), (60, 76, 150, 62, .044, .15)]:
+        z_ = 1 if a1 > 0 else -1; L.append(lock([sph(a0, e0, 1.08), sph(a1, e1, 1.19), sph(z_ * max(138, abs(a1)), lerp(e1, 34, .6), 1.235), sph(z_ * 178, 31, 1.20)], w, .019, tn, n=16, prof_=lambda t: (.5 + .5 * ss(0, .3, t)) * (1 - .55 * ss(.55, 1, t))))
+    L += bangs() + side_locks([(64, 40, -.24, .029, .15, .010), (84, 44, -.33, .036, -.05, .014), (102, 40, -.37, .038, .1, .018)], .013)
+    return L, T, bow([0, .074, -.196], .134, .058, .42, .024, .17)
 
 # ---------- 衣服 ----------
 def pal(m, cols, base=1.6, amp=1.0, a=None, extra=0):
@@ -132,15 +156,15 @@ def skirt(coll):
     """長背心的下襬：腰上抓細褶，前面開衩，布模擬垂下來。先算粗的布再細分，皺褶才會大塊好看"""
     k, n = 62, 10; Y0 = -.158
     def fn(u, v):
-        o = .10 + .50 * v ** .8; a = o + (TAU - 2 * o) * u; L = .285 + .085 * ss(.1, .42, np.minimum(u, 1 - u)); w, d, z = prof(np.full_like(u, Y0)); r = .010 + .050 * ss(0, .35, v) + .090 * v; f = (.004 + .022 * v) * np.sin(a * 9 + .8 * np.sin(a * 2)); return np.stack([np.sin(a) * (w + r + f), Y0 - L * v * .93, z + np.cos(a) * (d + r * .95 + f)], 1)
+        o = .16 + .86 * v ** .8; a = o + (TAU - 2 * o) * u; L = .235 + .150 * ss(.05, .42, np.minimum(u, 1 - u)); w, d, z = prof(np.full_like(u, Y0)); r = .010 + .066 * ss(0, .35, v) + .112 * v; f = (.004 + .022 * v) * np.sin(a * 9 + .8 * np.sin(a * 2)); return np.stack([np.sin(a) * (w + r + f), Y0 - L * v * .93, z + np.cos(a) * (d + r * .95 + f)], 1)
     m = grid(k, n, fn); m = cloth(m, np.where(m.uv[:, 1] < .05, 1., 0.), coll, 26, bend=1.5, stiff=25, mass=.3, thick=.004, self_=False, grav=.7)
     return subd(m, 1)
 def shawl(coll):
     """披肩：斜斜一大片，蓋住左肩、左上臂和背後，前面收到右胸"""
     k, n = 38, 11; A0, A1 = -.30 * math.pi, 1.30 * math.pi
     def fn(u, v):
-        a = A0 + (A1 - A0) * u; L = interp(u, [0, .10, .30, .55, .80, 1], [.09, .16, .24, .34, .33, .16]); q = v * L; o = np.clip(q / .105, 0, 1); dn = np.maximum(0, q - .105); sx = np.abs(np.sin(a)); r = .050 + (.078 + .040 * sx) * np.sin(o * math.pi / 2) + .22 * dn; f = (.003 + .026 * v ** .8) * np.sin(a * 6.5 + 2.6 * v + .7 * np.sin(a * 2.3)); return np.stack([np.sin(a) * (r + f), .090 - (.030 - .012 * sx) * o ** 2 - .96 * dn, -.004 + np.cos(a) * (r + f)], 1)
-    m = grid(k, n, fn); return subd(cloth(m, np.where(m.uv[:, 1] < .05, 1., np.where(m.uv[:, 1] < .12, .3, 0)), coll, 26, bend=2.0, stiff=25, mass=.3, thick=.011, self_=False, grav=.7), 1)
+        a = A0 + (A1 - A0) * u; L = interp(u, [0, .10, .30, .55, .80, 1], [.09, .16, .24, .34, .33, .16]); q = v * L; o = np.clip(q / .105, 0, 1); dn = np.maximum(0, q - .105); sx = np.abs(np.sin(a)); r = .050 + (.078 - .044 * ss(.20, .04, u) + .040 * sx) * np.sin(o * math.pi / 2) + .22 * dn; f = (.003 + .026 * v ** .8 * ss(.08, .25, u)) * np.sin(a * 6.5 + 2.6 * v + .7 * np.sin(a * 2.3)); return np.stack([np.sin(a) * (r + f), .090 - (.030 - .012 * sx) * o ** 2 - .96 * dn, -.004 + np.cos(a) * (r + f)], 1)
+    m = grid(k, n, fn); return subd(cloth(m, np.where(m.uv[:, 1] < .05, 1., np.where(m.uv[:, 1] < .12, .3, np.clip(.8 * (1 - (m.uv[:, 0] - .04) / .22), 0, .8))), coll, 26, bend=2.0, stiff=25, mass=.3, thick=.011, self_=False, grav=.7), 1)
 def sleeve(sl=1.):
     """襯衫袖：上臂蓬、肘上綁緊。長度多給，讓布自己擠出橫褶"""
     a, b = uL - ud * .012 + [0, .006, 0], eL + ud * .012
@@ -156,6 +180,9 @@ def put(g, m, w, both=False):
     if both: q = side(m); q.shade = getattr(m, 'shade', None); q.nk = getattr(m, 'nk', None); PARTS[g].append(q)
     return m
 
+def PETTI():
+    w, d, z = [float(q) for q in prof(-.155)]; g = lambda t: .012 + .028 * ss(0, .3, t) + .058 * t + (.003 + .013 * t)
+    return tube([[0, -.155, z], [0, -.230, z], [0, -.310, z], [0, -.391, z]], lambda t: (w + g(t), d + g(t) * .95), 32, 14, (0, 0, 1))
 def build():
     coll = collider()
     # 上身：長背心，領口開 V、露出襯衫
@@ -166,13 +193,16 @@ def build():
     for s in (-1, 1):   # 領邊
         yy = np.linspace(-.150, .070, 14); w, d, z = prof(yy); P = np.stack([s * np.sin(open_(yy)) * (w + .013), yy, z + np.cos(open_(yy)) * (d + .013)], 1); t = tube(P, lambda t: (.0060, .0042), 8, 22, (0, 0, 1)); pal(t, GOLDS, 1.7, .6); put('cloth', t, wt_torso(t.p))
     # 下襬
-    sk = skirt([tube([[0, -.150, -.004], [0, -.25, -.004], [0, -.40, .004], [0, -.60, .010]], lambda t: (interp(t, [0, .1, .3, 1], [.066, .076, .112, .128]), interp(t, [0, .1, .3, 1], [.054, .062, .066, .074])), 28, 20, (0, 0, 1))]); pal(sk, BLUE, 1.15, 1.3); sk.two = True; sk.lining = DARK; sk.hem = (sk.uv[:, 1], GOLDS); y = sk.p[:, 1]; x = sk.p[:, 0]; k = ss(-.19, -.33, y); l = ss(-.07, .07, x); put('cloth', sk, {'hip': 1 - k, 'skL': k * l, 'skR': k * (1 - l)})
+    sk = skirt([tube([[0, -.150, -.004], [0, -.25, -.004], [0, -.40, .004], [0, -.60, .010]], lambda t: (interp(t, [0, .1, .3, 1], [.066, .076, .112, .128]), interp(t, [0, .1, .3, 1], [.054, .062, .066, .074])), 28, 20, (0, 0, 1)), PETTI()]); pal(sk, BLUE, 1.15, 1.3); sk.two = True; sk.lining = DARK; sk.hem = [(sk.uv[:, 1] > .935, GOLDS)]; y = sk.p[:, 1]; x = sk.p[:, 0]; k = ss(-.19, -.33, y); l = ss(-.07, .07, x); put('cloth', sk, {'hip': 1 - k, 'skL': k * l, 'skR': k * (1 - l)})
+    # 外套底下的百褶裙：奶油色，下緣一條紅線
+    def pleat(u, v): a = u * TAU; Y = -.155; w, d, z = prof(np.full_like(u, Y)); q = (a * 15 / TAU * 1.0) % 1; f = (.003 + .013 * v) * (np.where(q < .72, q / .72, (1 - q) / .28) - .5) * 2; r_ = .012 + .028 * ss(0, .3, v) + .058 * v; return np.stack([np.sin(a) * (w + r_ + f), Y - .236 * v, z + np.cos(a) * (d + r_ * .95 + f)], 1)
+    ps = grid(120, 18, pleat, True); pal(ps, CREAM, 1.75, 1.2); ps.two = True; ps.lining = DARK; ps.hem = [((ps.uv[:, 1] > .83) & (ps.uv[:, 1] < .92), RED)]; y = ps.p[:, 1]; k = ss(-.19, -.33, y); l = ss(-.07, .07, ps.p[:, 0]); put('cloth', ps, {'hip': 1 - k, 'skL': k * l, 'skR': k * (1 - l)})
     # 腰帶：寬皮帶、扣環、斜掛的細帶和腰包
     def belt(y0, y1, off, tilt=0, k=48, base=1.5, cols=LEA):
         def fn(u, v): a = u * TAU; t = v * TAU; h = (y1 - y0) / 2; y = (y0 + y1) / 2 + np.sin(t) * h * 1.0 + tilt * np.sin(a - .6); w, d, z = prof((y0 + y1) / 2 + tilt * np.sin(a - .6)); o = off + .0045 * np.cos(t); return np.stack([np.sin(a) * (w + o), y, z + np.cos(a) * (d + o)], 1)
         m = grid(k, 9, fn, True); pal(m, cols, base, .9); put('cloth', m, wt_torso(m.p)); return m
-    belt(-.190, -.144, .018); belt(-.224, -.206, .034, .020, base=1.9)
-    g = ellip([0, -.167, prof(-.167)[1] + .024], [.0165, .0185, .006], 14, 8); flat(g, GOLD); put('gear', g, wt_torso(g.p)); g = ellip([0, -.167, prof(-.167)[1] + .028], [.008, .0095, .005], 10, 6); flat(g, '#4a2c1c'); put('cloth', g, wt_torso(g.p)); g.shade = None
+    belt(-.190, -.144, .018)
+    g = ellip([0, -.167, prof(-.167)[1] + .024], [.0165, .0185, .006], 14, 8); flat(g, GOLDS); put('gear', g, wt_torso(g.p)); g = ellip([0, -.167, prof(-.167)[1] + .028], [.008, .0095, .005], 10, 6); flat(g, LEA, .4); put('cloth', g, wt_torso(g.p)); g.shade = None
     pz = [-.098, -.236, .018]; g = ellip(pz, [.024, .034, .032], 14, 10); pal(g, LEA, 1.9, .9); put('cloth', g, {'hip': np.ones(len(g.p))}); g = ellip([pz[0] - .003, pz[1] + .014, pz[2]], [.026, .022, .035], 14, 8); pal(g, LEA, 1.3, .8); put('cloth', g, {'hip': np.ones(len(g.p))})
     # 袖子、前臂、護腕、手
     s = sleeve(); pal(s, CREAM, 1.95, 1.2); put('cloth', s, weight_arm(s)); s = sleeve(.74); s.w = weight_arm(s); q = side(s); pal(q, CREAM, 1.95, 1.2); put('cloth', q, q.w)   # 披肩底下那邊的袖子收小，手舉起來才不會穿出來
@@ -181,19 +211,19 @@ def build():
     g = tube([lerp(eL, wL, .34), lerp(eL, wL, .65), lerp(eL, wL, .97)], lambda t: (interp(t, [0, .08, .5, .92, 1], [.0325, .0370, .0330, .0305, .0265]),) * 2, 18, 12); pal(g, LEA, 1.55, .9); put('cloth', g, {'laL': np.ones(len(g.p))}, True)
     for q in (.42, .62, .82): c0 = lerp(eL, wL, q); b_ = tube([c0 - fd * .004, c0, c0 + fd * .004], lambda t, r=interp(q, [.34, .65, .97], [.0385, .0345, .0320]): (r, r), 16, 3); pal(b_, LEA, .6, .5); put('cloth', b_, {'laL': np.ones(len(b_.p))}, True)
     # 腿：深色褲子塞進長靴，靴口反摺
-    th = tube([hL + [0, .02, 0], lerp(hL, kL, .4), kL, kL + (aL - kL) * .25], lambda t: (interp(t, [0, .25, .6, .85, 1], [.036, .041, .041, .042, .037]),) * 2, 22, 22, disp=lambda t, an: .0035 * np.sin(t * 30 + 1.8 * np.sin(an)) * ss(.45, .9, t)); pal(th, PANT, 1.7, 1); put('cloth', th, limb_w(th.p, hL, kL, aL, ('ulL', 'llL'), .035), True)
-    kd = nz(aL - kL); bt = tube([kL + kd * .055, lerp(kL, aL, .55), lerp(kL, aL, .85), aL + [0, -.006, 0]], lambda t: (interp(t, [0, .3, .7, 1], [.047, .049, .039, .041]),) * 2, 22, 18, disp=lambda t, an: .0028 * np.sin(t * 26 + 1.6 * np.sin(an + 1)) * ss(.4, .8, t)); pal(bt, BOOT, 1.6, 1); w_ = limb_w(bt.p, kL, aL, aL + [0, -.05, .0], ('llL', 'ftL'), .03); put('cloth', bt, w_, True)
-    cu = tube([kL + kd * .040, kL + kd * .062, kL + kd * .088], lambda t: (interp(t, [0, .15, 1], [.050, .0565, .0585]),) * 2, 22, 8, capb=True, disp=lambda t, an: .0015 * np.sin(an * 5)); pal(cu, LEA, 2.1, .9); put('cloth', cu, {'llL': np.ones(len(cu.p))}, True)
-    st = tube([lerp(kL, aL, .72), lerp(kL, aL, .76), lerp(kL, aL, .80)], lambda t: (.0445, .0445), 18, 4); pal(st, LEA, .8, .5); put('cloth', st, {'llL': np.ones(len(st.p))}, True)
+    th = tube([hL + [0, .02, 0], lerp(hL, kL, .4), kL, kL + (aL - kL) * .25], lambda t: (interp(t, [0, .25, .6, .85, 1], [.036, .039, .037, .036, .033]),) * 2, 22, 22, disp=lambda t, an: .0035 * np.sin(t * 30 + 1.8 * np.sin(an)) * ss(.45, .9, t)); pal(th, PANT, 1.7, 1); put('cloth', th, limb_w(th.p, hL, kL, aL, ('ulL', 'llL'), .035), True)
+    kd = nz(aL - kL); bt = tube([kL + kd * .055, lerp(kL, aL, .55), lerp(kL, aL, .85), aL + [0, -.006, 0]], lambda t: (interp(t, [0, .3, .7, 1], [.041, .044, .034, .038]),) * 2, 22, 18, disp=lambda t, an: .0028 * np.sin(t * 26 + 1.6 * np.sin(an + 1)) * ss(.4, .8, t)); pal(bt, BOOT, 1.6, 1); w_ = limb_w(bt.p, kL, aL, aL + [0, -.05, .0], ('llL', 'ftL'), .03); put('cloth', bt, w_, True)
+    cu = tube([kL + kd * .040, kL + kd * .062, kL + kd * .088], lambda t: (interp(t, [0, .15, 1], [.044, .0500, .0520]),) * 2, 22, 8, capb=True, disp=lambda t, an: .0015 * np.sin(an * 5)); pal(cu, LEA, 2.1, .9); put('cloth', cu, {'llL': np.ones(len(cu.p))}, True)
+    st = tube([lerp(kL, aL, .72), lerp(kL, aL, .76), lerp(kL, aL, .80)], lambda t: (.0415, .0415), 18, 4); pal(st, LEA, .8, .5); put('cloth', st, {'llL': np.ones(len(st.p))}, True)
     ax, ay, az = aL; ft = tube([[ax, ay - .012, az - .040], [ax + .001, ay - .012, az], [ax + .004, ay - .020, az + .045], [ax + .007, ay - .024, az + .088]], lambda t: (interp(t, [0, .12, .4, .75, .93, 1], [.020, .036, .038, .043, .034, .016]), interp(t, [0, .12, .4, .75, .93, 1], [.018, .032, .032, .022, .016, .008])), 20, 18, (0, 1, 0)); ft.p[:, 1] = np.maximum(ft.p[:, 1], ay - .036); pal(ft, BOOT, 1.5, 1); put('cloth', ft, {'ftL': np.ones(len(ft.p))}, True)
     so = tube([[ax, ay - .036, az - .046], [ax + .001, ay - .036, az], [ax + .004, ay - .036, az + .045], [ax + .007, ay - .035, az + .092]], lambda t: (interp(t, [0, .12, .4, .75, .93, 1], [.022, .039, .040, .046, .037, .018]), .0065), 18, 14, (0, 1, 0)); pal(so, BOOT, .2, .3); put('cloth', so, {'ftL': np.ones(len(so.p))}, True)
     # 披肩和圍巾
-    sh = shawl(coll + [M(x.p, x.f) for x in PARTS['cloth'] if x is not sk]); pal(sh, RED, 1.75, 1.3); sh.two = True; sh.lining = RED; sh.hem = (sh.uv[:, 1], CREAM)
+    sh = shawl(coll + [M(x.p, x.f) for x in PARTS['cloth'] if x is not sk]); pal(sh, RED, 1.75, 1.3); sh.two = True; sh.lining = RED; sh.hem = [(sh.uv[:, 1] > .935, CREAM)]
     t = (sh.p - uL) @ ud; k = ss(.0, .09, t) * ss(.06, .12, sh.p[:, 0]) * ss(-.09, -.02, sh.p[:, 2]) * .75; sh.w = {'chest': 1 - k, 'ubL': k}; q = side(sh); q.shade, q.two, q.lining, q.hem = sh.shade, True, RED, sh.hem; put('cloak', q, q.w)   # 劍在 +x 那隻手，披肩蓋另一邊，揮劍才不會卡到
     for y0, r, th_, ph, bs in [(.070, .052, .0245, 0., 1.55), (.100, .046, .0215, 2.1, 1.9)]:
         def fn(u, v): a = u * TAU; b = v * TAU; q = th_ * (1 + .17 * np.sin(a * 3 + b * 2 + ph) + .09 * np.sin(a * 7 - b * 3 + ph * 2)); w = r + q * np.cos(b); return np.stack([np.sin(a) * w * 1.08, y0 + q * .82 * np.sin(b) - .014 * np.cos(a) + .005 * np.sin(a * 2 + ph), -.001 + np.cos(a) * w], 1)
         m = grid(56, 14, fn, True); pal(m, RED, bs, 1.3); put('cloth', m, {'chest': np.ones(len(m.p))})
-    g = ellip([-.052, .046, .058], [.0135, .0135, .007], 12, 8); flat(g, GOLD); put('gear', g, {'chest': np.ones(len(g.p))})
+    g = ellip([-.052, .046, .058], [.0135, .0135, .007], 12, 8); flat(g, GOLDS); put('gear', g, {'chest': np.ones(len(g.p))})
 build()
 def smv(m, v, it=6):
     """每點的數字跟鄰居平均，去掉髒髒的斑點"""
@@ -204,28 +234,25 @@ def fix(m):
     """法線朝外"""
     n = m.normals(); c = m.p.mean(0)
     if not m.two and np.mean(np.sum(n * (m.p - c), 1)) < 0: m.f = [q[::-1] for q in m.f]
-HAIRM, PONY = hair(); t = TIE[0]; t.p += C; pal(t, RED, 1.6, 1); put('cloth', t, {'head': np.ones(len(t.p))}); allm = [m for L in PARTS.values() for m in L]
-for m in allm: fix(m)
-for m in allm:
-    if m.two:   # 布片：外面一層、裡布一層
-        n = m.normals(); a = np.arctan2(m.p[:, 0], m.p[:, 2]); r = np.stack([np.sin(a), 0 * a, np.cos(a)], 1)
-        if np.mean(np.sum(n * r, 1)) < 0: m.f = [q[::-1] for q in m.f]
-    m.n = m.normals()
-tree = bvh(allm + [HEAD, HAIRM, PONY])
-for m in allm:
-    A = smv(m, ao(m, tree, 32, .14), 2)
-    if getattr(m, 'shade', None):
-        cols, b, amp, ex = m.shade; rg = np.clip(rough(m) / .0025, -1, 1) if len(m.p) > 100 else np.zeros(len(m.p)); t = b + ex + amp * (2.3 * (A - .62) + .75 * rg); m.c = ramp(cols, t)
-        if hasattr(m, 'mix'): k, c2, b2 = m.mix; m.c = m.c * (1 - k[:, None]) + ramp(c2, b2 + amp * (1.9 * (A - .62))) * k[:, None]
-        h = getattr(m, 'hem', None)
-        if h: v, c2 = h; k = (ss(.925, .945, v) * (1 - ss(.985, .995, v) * .0))[:, None]; m.c = m.c * (1 - k) + ramp(c2 or cols, t + (.25 if c2 else 1.0)) * k
-    else: m.c = m.c * (.62 + .38 * np.clip(A / .8, 0, 1))[:, None]
-    if m.two: li = M(m.p - m.n * .0035, [q[::-1] for q in m.f], m.uv); li.n = -m.n; li.w = m.w; A2 = ao(li, tree, 20, .14); li.c = ramp(m.lining, 1.1 + 1.6 * (A2 - .6)); m.lin = li
-for h in (HAIRM, PONY): A = ao(h, tree, 24, .10); h.c = h.c * (.62 + .42 * smv(h, np.clip(A / .7, 0, 1)))[:, None]
-A = ao(HEAD, tree, 32, .12); A[:NH] = smv(M(HEAD.p, HEAD.f), A, 12)[:NH]; q = np.clip(A / .72, 0, 1); q = np.maximum(q, ss(-.05, .45, HEAD.n[:, 2]) * (np.arange(len(q)) < NH) * (HEAD.p[:, 1] > C[1] - .15)); HEAD.c = HEAD.c * ([.80, .62, .55] + np.array([.20, .38, .45]) * q[:, None])
-for g in PARTS:
-    PARTS[g] = join([q for m in PARTS[g] for q in ([m, m.lin] if m.two else [m])]) if PARTS[g] else None
-PARTS['skin'] = join([HEAD, PARTS['skin']]) ; PARTS['hair'] = HAIRM; PARTS['pony'] = PONY
+def finish(L, tree):
+    """一組布或皮革：算陰影、取深淺，布片補上裡布"""
+    for m in L:
+        A = smv(m, ao(m, tree, 32, .14), 2)
+        if getattr(m, 'shade', None):
+            cols, b, amp, ex = m.shade; rg = np.clip(rough(m) / .0025, -1, 1) if len(m.p) > 100 else np.zeros(len(m.p)); t = b + ex + amp * (2.3 * (A - .62) + .75 * rg); m.c = ramp(cols, t); h = getattr(m, 'hem', None)
+            if h:
+                for v, c2 in h: m.c = np.where(v[:, None], ramp(c2, t + .3), m.c)
+        else: shade(m, .62 + .38 * np.clip(A / .8, 0, 1))
+        if m.two: li = M(m.p - m.n * .0035, [q[::-1] for q in m.f], m.uv); li.n = -m.n; li.w = m.w; A2 = ao(li, tree, 20, .14); li.c = ramp(m.lining, 1.1 + 1.6 * (A2 - .6)); m.lin = li
+    return join([q for m in L for q in ([m, m.lin] if m.two else [m])]) if L else None
+def orient(L):
+    for m in L:
+        fix(m)
+        if m.two:
+            n = m.normals(); a = np.arctan2(m.p[:, 0], m.p[:, 2]); r = np.stack([np.sin(a), 0 * a, np.cos(a)], 1)
+            if np.mean(np.sum(n * r, 1)) < 0: m.f = [q[::-1] for q in m.f]
+        m.n = m.normals()
+allm = [m for L in PARTS.values() for m in L]; orient(allm)
 def hands():
     """手：直接用遊戲的休息姿勢座標做（手骨頭會放大縮小）。open 自然垂手、grip 握劍；手指和手掌用體素重新包成一整塊"""
     R = {k: np.array(v) for k, v in json.load(open(os.path.join(HERE, 'rig.json')))['J'].items()}; ha = R['haL']; w = nz(R['eL'] - ha); td = nz(R['thL'] - ha); nn = nz(np.cross(w, td)); lat = nz(np.cross(nn, w)); pm = nn * (1 if nn[0] < 0 else -1); tl = 1 if td @ lat > 0 else -1; at = lambda x, y, z: ha + w * x + lat * y + pm * z
@@ -240,19 +267,19 @@ def hands():
         P = [at(.000, tl * .022, .004), at(.022, tl * .044, .012), at(.044, tl * .050, .022), at(.060, tl * .048, .030)] if kind == 'open' else [at(.000, tl * .022, .006), at(.022, tl * .040, .026), at(.042, tl * .030, .056), at(.050, tl * .008, .0690)]
         L.append(tube(P, lambda t: (interp(t, [0, .5, .9, 1], [.0165, .0140, .0112, .005]),) * 2, 10, 12, pm)); m = join(L); ob = obj(m); k = ob.modifiers.new('r', 'REMESH'); k.mode = 'VOXEL'; k.voxel_size = .0042; k = ob.modifiers.new('s', 'SMOOTH'); k.factor = .5; k.iterations = 3; k = ob.modifiers.new('d', 'DECIMATE'); k.ratio = .30
         bpy.context.view_layer.update(); e = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = e.to_mesh(); p = np.zeros(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', p); m = M(p.reshape(-1, 3), [tuple(q.vertices) for q in me.polygons]); e.to_mesh_clear(); bpy.data.objects.remove(ob)
-        m.n = m.normals(); A = ao(m, bvh([m]), 32, .05); m.c = hexc(SKIN) + (hexc('#b87858') - hexc(SKIN)) * np.clip(1.15 - A * 1.2, 0, 1)[:, None]; m.c = np.asarray(m.c); out[kind] = m
+        m.n = m.normals(); A = ao(m, bvh([m]), 32, .05); m.c = ramp(SKIN, 2 - np.clip(1.15 - A * 1.2, 0, 1)); out[kind] = m
     return out
 def weapons():
     """劍和劍鞘：握把中心在原點、劍尖朝 +y、護手沿 x"""
     def blade(u, v):
         y = .052 + v * .650; t = v; w = (.0215 + .0060 * np.sin(np.clip((t - .30) / .70, 0, 1) * math.pi)) * (1 - ss(.80, 1.0, t) ** 1.4 * .985); a = u * TAU; c = np.cos(a); return np.stack([np.sign(c) * np.abs(c) ** .8 * w, y, np.sin(a) * (.0062 - .0022 * np.exp(-(c / .22) ** 2)) * np.minimum(1, w / .014)], 1)
-    b = grid(16, 30, blade, True); c = np.abs(np.cos(b.uv[:, 0] * TAU)); b.c = ramp(['#66788c', '#a9bccb', '#e4eef4', '#ffffff'], .9 + 1.6 * ss(.55, .95, c) - .9 * np.exp(-(c / .25) ** 2) * (b.uv[:, 1] < .7) + .35 * (np.sin(b.uv[:, 0] * TAU) > 0))
+    b = grid(16, 30, blade, True); c = np.abs(np.cos(b.uv[:, 0] * TAU)); b.c = ramp(STEEL, .9 + 1.6 * ss(.55, .95, c) - .9 * np.exp(-(c / .25) ** 2) * (b.uv[:, 1] < .7) + .35 * (np.sin(b.uv[:, 0] * TAU) > 0))
     L = [b]; G = []
     for s in (-1, 1): G.append(tube([[0, .040, 0], [s * .030, .038, 0], [s * .064, .046, 0], [s * .086, .072, 0]], lambda t: (interp(t, [0, .4, .8, 1], [.0125, .0085, .0100, .002]), interp(t, [0, .5, 1], [.0125, .0085, .002])), 10, 16, (0, 0, 1)))
     G += [ellip([0, .044, 0], [.0195, .0215, .0145], 14, 10), ellip([0, -.096, 0], [.0165, .0150, .0165], 12, 8), tube([[0, .062, 0], [0, .074, 0]], lambda t: (.0215 - .006 * t, .0100), 12, 4)]
     for g in G: g.c = ramp(GOLDS, 1.7 + 14 * (g.p[:, 1] - g.p[:, 1].mean()))
     gem = [ellip([0, .044, z], [.0095, .0125, .0055], 10, 8) for z in (-.0125, .0125)]
-    for g in gem: g.c = ramp(['#c2571c', '#ffb040', '#fff0b0'], .8 + 60 * (g.p[:, 1] - .044) + .3)
+    for g in gem: g.c = ramp(GEM, .8 + 60 * (g.p[:, 1] - .044) + .3)
     h = tube([[0, .030, 0], [0, -.030, 0], [0, -.086, 0]], lambda t: (.0118, .0118), 12, 26, disp=lambda t, a: .0012 * np.sin(t * 60 + a * 2)); h.c = ramp(RED, .5 + 1.0 * (.5 + .5 * np.sin(h.uv[:, 1] * 60 + h.uv[:, 0] * TAU * 2)))
     L += G + gem + [h]
     y = lambda a, b: [[0, a, 0], [0, (a + b) / 2, 0], [0, b, 0]]
@@ -262,14 +289,35 @@ def weapons():
     out = {}
     for k, l in (('w_sword', L), ('w_sheath', Q)):
         for g in l: fix(g)
-        m = join(l); m.n = m.normals(); A = ao(m, bvh([m]), 24, .04); m.c = m.c * (.6 + .42 * np.clip(A, 0, 1))[:, None]; out[k] = m
+        m = join(l); m.n = m.normals(); A = ao(m, bvh([m]), 24, .04); shade(m, .6 + .42 * np.clip(A, 0, 1)); out[k] = m
     return out
 def pack(m, hand=False):
-    if hand: p, n, bi, bw = m.p, m.n, np.zeros((len(m.p), 0)), np.zeros((len(m.p), 0))
+    """點、法線、顏色、骨頭、三角形：同一種數字排在一起、只記差值，再壓縮"""
+    if hand: p, n, bi, bw = m.p, m.n, None, None
     else: p, n, bi, bw = RG.rest(m)
-    T = m.tri(); lo, hi = p.min(0), p.max(0); q = np.round((p - lo) / (hi - lo) * 65535).astype('<u2')
-    return {'lo': [round(float(v), 5) for v in lo], 'hi': [round(float(v), 5) for v in hi], 'p': b64(q), 'n': b64(np.round(n * 127).astype('i1')), 'c': b64(np.clip(np.round(m.c), 0, 255).astype('u1')), 'bi': b64(bi.astype('u1')), 'bw': b64(bw.astype('u1')), 'f': b64(T.astype('<u2'))}, len(p), len(T)
-o = {'nh': NH, 'C': [round(float(v), 5) for v in C]}
-PARTS.update({'h_' + k: m for k, m in hands().items()}); PARTS.update(weapons())
-for g, m in PARTS.items(): o[g], a, b = pack(m, g[:2] in ('h_', 'w_')); print(g, a, b)
-open(OUT, 'w').write('/* 劍士整個人：由 mist/tools/blender/swordsman.py 用 Blender 產生，不要手改 */\nwindow.AVSWD=' + json.dumps(o) + ';\n'); print('KB', os.path.getsize(OUT) // 1024)
+    T = m.tri().astype(int); lo, hi = p.min(0), p.max(0); dl = lambda a: np.diff(a.astype(np.int64), axis=0, prepend=0).T.ravel()
+    q = dl(np.round((p - lo) / (hi - lo) * 65535)) & 65535; t = np.diff(T.ravel(), prepend=0) & 65535
+    B = [q & 255, q >> 8, dl(np.round(n * 127)) & 255, dl(np.clip(np.round(m.c * [1, 80, 200]), 0, 255)) & 255, t & 255, t >> 8]
+    if bi is not None: B += [dl(bi) & 255, dl(bw) & 255]
+    raw = b''.join(x.astype('u1').tobytes() for x in B)
+    return {'lo': [round(float(v), 5) for v in lo], 'hi': [round(float(v), 5) for v in hi], 'n': len(p), 't': len(T), 's': int(bi is not None), 'z': base64.b64encode(zlib.compress(raw, 9)).decode()}, len(p), len(T)
+def write(n, name, parts, extra=None):
+    o = dict(extra or {})
+    for g, m in parts.items():
+        if m is not None: o[g], a, b = pack(m, g[:2] in ('h_', 'w_')); print(name, g, a, b)
+    p = os.path.join(OUT, f'29zy9m{n}-{name.replace("_", "-")}.js'); open(p, 'w').write('/* 主角的零件：由 mist/tools/blender/hero.py 用 Blender 產生，不要手改 */\n(window.AVP=window.AVP||{}).' + name + '=' + json.dumps(o, separators=(',', ':')) + ';\n'); print('  KB', os.path.getsize(p) // 1024)
+STY = {}
+for k, fn in (('long', hair_long), ('tail', hair_tail)):
+    L, T, X = fn(); orient(X); STY[k] = (fin(L, .38), fin(T, .15), [M(m.p + C, m.f, m.uv) for m in X], X)
+    for m in X: m.p = m.p + C
+base = allm + [HEAD]
+for i, (k, (h, p, _, X)) in enumerate(STY.items()):
+    tr = bvh(base + [h, p] + X)
+    for q in (h, p): A = ao(q, tr, 24, .10); shade(q, .62 + .42 * smv(q, np.clip(A / .7, 0, 1)))
+    write(2 + i, 'hair_' + k, {'hair': h, 'pony': p, 'tie': finish(X, tr)})
+tree = bvh(base + [STY['long'][0]]); A = ao(HEAD, tree, 32, .12); A[:NH] = smv(M(HEAD.p, HEAD.f), A, 12)[:NH]; q = np.clip(A / .72, 0, 1); q = np.maximum(q, ss(-.05, .45, HEAD.n[:, 2]) * (np.arange(len(q)) < NH) * (HEAD.p[:, 1] > C[1] - .15)); HEAD.c[:, 1] -= .8 * (1 - q)
+body = {'skin': join([HEAD, finish(PARTS['skin'], tree)])}; body.update({'h_' + k: m for k, m in hands().items()})
+ys = np.linspace(-.31, .095, 16); d = M(np.stack([0 * ys, ys, 0 * ys], 1), []); d.n = np.tile([0, 1., 0], (16, 1)); d.w = wt_torso(d.p); ry = RG.rest(d)[0][:, 1]
+write(1, 'body_f', body, {'nh': NH, 'tab': b64(np.round(TAB * 1e5).astype('<u2')), 'prof': [[round(float(a), 4), round(float(b), 4)] for a, b in zip(ry, prof(ys)[0])]})
+write(4, 'wear_sword_f', {k: finish(PARTS[k], tree) for k in ('cloth', 'gear', 'cloak')})
+write(5, 'arm_sword', weapons())

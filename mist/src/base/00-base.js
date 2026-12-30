@@ -80,7 +80,7 @@ const AV=(()=>{
   const norm=a=>{const o=Object.assign({},HERO);if(a)for(const k in HERO)if(Number.isInteger(a[k]))o[k]=a[k];return o},look=()=>LOOK,on=()=>!!(window.AV3&&AV3.ok());
   return{norm,look,mine:()=>norm(),
     /* 任意姿勢＋角度，直接畫進現成的畫布；fit 固定鏡頭遠近 */
-    poseTo(a,P,ang,into,w,h,fit,ss,x){a=norm(a);if(x&&x.cs)a.cs=x.cs;if(x&&x.cb)a.cb=1;if(x&&x.ch){a.ch=1;for(const k of['cv','nc','hd','ex','chs','chc','cey','cof','cbd','csk','gx'])if(x[k]!==undefined)a[k]=x[k]}return on()?AV3.render(a,LOOK,Object.assign({pose:P,ang,into,w,h,fit:fit||1.12,ss:ss||2},x)):null},
+    poseTo(a,P,ang,into,w,h,fit,ss,x){a=norm(a);if(x&&x.cs)a.cs=x.cs;if(x&&x.cb)a.cb=1;if(x&&x.ch){a.ch=1;for(const k of['cv','nc','hd','ex','chs','chc','cey','cof','cbd','csk','lk','gx'])if(x[k]!==undefined)a[k]=x[k]}return on()?AV3.render(a,LOOK,Object.assign({pose:P,ang,into,w,h,fit:fit||1.12,ss:ss||2},x)):null},
     poseShot(a,P,ang,mo){a=norm(a);return on()?AV3.sprite(a,P,0,ang,0,LOOK,AV3.fit(a,LOOK,mo||'walk','full')):null}}})();
 /* 人偶程式裡查得到合輯的招牌動作和華服清單；旅團用不到，給空的 */
 window.AVACT=[];window.COS_FILES={};window.COS_DYE={};window.COS_B=id=>id;

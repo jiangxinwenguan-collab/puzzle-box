@@ -131,5 +131,5 @@ function draw(parts,B,cam){const s=cam.ss||2,W=Math.round(cam.w*s),H=Math.round(
   gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);for(const q of parts)if(O(q,'blend')){set(q);go(q)}gl.depthMask(true);gl.disable(gl.BLEND);gl.bindVertexArray(null);
   /* into：直接畫進現成的畫布（即時預覽每一格都畫，不要一直開新畫布） */
   const k=cam.into||document.createElement('canvas');if(k.width!==cam.w||k.height!==cam.h){k.width=cam.w;k.height=cam.h}const x=k.getContext('2d');if(cam.into)x.clearRect(0,0,cam.w,cam.h);x.imageSmoothingQuality='high';x.drawImage(c,0,0,cam.w,cam.h);return k}
-window.AV3_={arr,V,M,ss,normals,soften,quads,hex,boot,mesh,texOf,free,draw,reset,get gl(){return gl}};
+window.AV3_={arr,inflate,V,M,ss,normals,soften,quads,hex,boot,mesh,texOf,free,draw,reset,get gl(){return gl}};
 })();

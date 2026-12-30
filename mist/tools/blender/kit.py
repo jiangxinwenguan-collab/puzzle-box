@@ -1,4 +1,4 @@
-"""Blender 做人物共用的工具：排圈成面、髮束、布料模擬、環境陰影、骨頭權重反推。給 swordsman.py 用。
+"""Blender 做人物共用的工具：排圈成面、髮束、布料模擬、環境陰影、骨頭權重反推。給 hero.py 用。
 座標：x 往右（角色的左手邊是 +x）、y 往上、z 往前，單位公尺，姿勢是「手微微張開站著」（rig.json）。"""
 import bpy, json, math, base64
 import numpy as np
