@@ -1,0 +1,9 @@
+/* 把烘好的場景放進 hide/（檔名帶指紋），並更新 app/26y-hide-files.js 的清單
+   用法：node tools/hide3d/pack.mjs <烘焙輸出資料夾>   （底下有 body.bin、m0/、m1/…） */
+import fs from'fs';import path from'path';import crypto from'crypto';
+const src=process.argv[2],root=path.join(import.meta.dirname,'../..'),out=path.join(root,'hide'),F={},keep=new Set();fs.mkdirSync(out,{recursive:true});
+const put=(f,k)=>{const b=fs.readFileSync(path.join(src,f)),h=crypto.createHash('sha256').update(b).digest('hex').slice(0,10),e=path.extname(f),n=`${k}-${h}${e}`;fs.writeFileSync(path.join(out,n),b);keep.add(n);return[n,b.length]};
+const body=put('body.bin','body');for(const m of fs.readdirSync(src).filter(x=>/^m\d+$/.test(x)).sort()){const o={f:{},z:{}},N={geo:'geo.bin',lm:'lm.webp',env:'env.webp',ad:'ad.webp',an:'an.webp',bd:'bd.webp',bn:'bn.webp'};[o.f.body,o.z.body]=body;for(const k in N)[o.f[k],o.z[k]]=put(m+'/'+N[k],m+k);F[m]=o}
+for(const f of fs.readdirSync(out))if(!keep.has(f))fs.unlinkSync(path.join(out,f));
+fs.writeFileSync(path.join(root,'app/26y-hide-files.js'),`/* 假裝我不在：場景檔清單，由 tools/hide3d/pack.mjs 產生，不要手改 */\nwindow.HIDE_FILES=${JSON.stringify(F)};\n`);
+for(const m in F)console.log(m,(Object.values(F[m].z).reduce((a,b)=>a+b)/1048576).toFixed(2),'MB');
