@@ -72,7 +72,10 @@ function wear(K){const {cloth,flow,cloak,gear,grid,ell,loft,cap,tube,B,J,sd,TW,T
 VAR[24]=Object.assign({},VAR[3],{tw:.56,ts:.72,ll:.60,al:.66,hd:1,nl:-.062,full:{body:'body_f',wear:'wear_sword_f',lk:{hs:'long',hc:'honey',sk:'fair',ey:'teal'}},
  /* 頭是 Blender 做的（tools/blender/hero.py）；這裡只放五官的位置：nose 鼻影、mouth 嘴的仰角、mw 嘴放大幾倍 */
  head:{nose:[-29],mouth:-38,mw:1.1},
- eye:{s:'iris',px:1,la:1,w:65,h:83,az:26.5,el:-16,c:'#2f7f9c',bw:1.6,bi:1,bo:3,r:-.04,mo:'smirk'},hc:'#d9a548',sk:'#fbd8ba',hs:24,tail:1,hair,wear});
+ eye:{s:'iris',px:1,la:1,w:65,h:83,az:26.5,el:-16,c:'#2f7f9c',bw:1.6,bi:1,bo:3,r:-.04,mo:'smirk'},hc:'#d9a548',sk:'#fbd8ba',hs:24,tail:1,hair,wear,mb:241});
+/* 男劍士：同一套動作，肩膀寬、頭小一點；眼睛小、眉毛粗。人物資料給 lk.g＝'m' 就會換成這個 */
+VAR[241]=Object.assign({},VAR[24],{tw:.64,ts:.75,al:.67,hd:.95,mb:0,full:{body:'body_m',wear:'wear_sword_m',lk:{hs:'short',hc:'chestnut',sk:'light',ey:'teal'}},head:{nose:[-29],mouth:-39,mw:1.25},
+ eye:{s:'iris',px:1,nr:1,ml:1,w:58,h:62,az:26,el:-14,c:'#2f7f9c',bw:3.1,bc:'#5a3422',bi:-5,bo:1,r:-.10,mo:'smirk'}});
 /* 紅劍鞘斜插在腰後，跑的時候橫著往後伸 */
 A.moves.sheath.HOL[24]={sc:'#a8322c',b:'hip',p:[-.145,.060,.060],d:[-.16,-.42,-.89],n:[1,0,-.16],r:{u:[.05,-.80,.60],f:[-.92,-.22,.30]}};
 })();
