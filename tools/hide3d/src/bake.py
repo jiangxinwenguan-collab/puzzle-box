@@ -5,8 +5,10 @@ import importlib,time
 T0=time.time();log=lambda *a:print(f'[{time.time()-T0:5.0f}s]',*a,flush=True)
 # 第三個參數隨便給一個：只換道具，光照沿用上次算好的
 name=sys.argv[1];SPP=int(sys.argv[2]) if len(sys.argv)>2 else 1024;LM=4096;FAST=len(sys.argv)>3;OUT=ROOT+'/out/'+name+'/';os.makedirs(OUT,exist_ok=True)
-SM=name.endswith('s');w=importlib.import_module(name[:-1] if SM else name).build();S=w.S   # mNs＝小場地
-if SM:import crop;crop.crop(w,name[:-1]);LM=3072
+SM=name.endswith('s');os.environ['SIZE']='s' if SM else '';MD=importlib.import_module(name[:-1] if SM else name);w=MD.build();S=w.S   # mNs＝小場地
+HL=getattr(MD,'HALLS',None)                       # m8 以後的場景自己分廳：小場地由場景程式自己封門
+if HL:import kx;kx.face_out(w,HL)
+if SM and not HL:import crop;crop.crop(w,name[:-1]);LM=3072
 log('場景好了',len(w.lay),'層')
 bpy.context.view_layer.update()
 def act(o):
@@ -40,14 +42,34 @@ for o in w.static:
         if o.name.startswith('goods'):kk,k=k,np.arange(len(P))   # 一堆小盒子會互相疊到，每一面各給一塊
         else:kk=None
         for g in np.unique(k):
-            L=np.nonzero(k[pl]==g)[0];ga=(g if kk is None else kk[g])//2;ax=[i for i in range(3) if i!=ga];q=co[vi[L]][:,ax];lo,hi=q.min(0),q.max(0);d=np.maximum(hi-lo,1e-4);rects.append([d[0],d[1],o,L,(q-lo)/d,.05 if emi else o.get('lw',1.) if kk is None else .55])
+            Ls=[np.nonzero(k[pl]==g)[0]]
+            if kk is None and len(P)>6:                # 同方向、投影會疊到、但不相連的面（例如水池的外壁和內壁）分開放，不然會互相蓋掉變黑
+                fs=np.nonzero(k==g)[0];pa={}
+                def fd(i):
+                    while pa.setdefault(i,i)!=i:pa[i]=pa[pa[i]];i=pa[i]
+                    return i
+                vs=[list(me.polygons[int(j)].vertices) for j in fs]
+                for v in vs:
+                    for i in v[1:]:pa[fd(i)]=fd(v[0])
+                cm=np.array([fd(v[0]) for v in vs]);cu=np.unique(cm)
+                if 1<len(cu)<=40:
+                    ax=[i for i in range(3) if i!=g//2];bb=[]
+                    for c_ in cu:q=co[sorted({i for v,m_ in zip(vs,cm) if m_==c_ for i in v})][:,ax];bb.append((q.min(0)+1e-4,q.max(0)-1e-4))
+                    if any((bb[a_][0]<bb[b_][1]).all() and (bb[b_][0]<bb[a_][1]).all() for a_ in range(len(bb)) for b_ in range(a_)):Ls=[np.nonzero(np.isin(pl,fs[cm==c_]))[0] for c_ in cu]
+            for L in Ls:
+                ga=(g if kk is None else kk[g])//2;ax=[i for i in range(3) if i!=ga];q=co[vi[L]][:,ax];lo,hi=q.min(0),q.max(0);d=np.maximum(hi-lo,1e-4);rects.append([d[0],d[1],o,L,(q-lo)/d,.05 if emi else o.get('lw',1.) if kk is None else .55])
     else:
+        fc=len(me.polygons)                             # 樹葉、花：每一片的展開圖都一樣，疊在一起會整棵變黑，所以每片各給一小格
+        if n==fc*4 and fc>=9:
+            q=u0.reshape(fc,4,2);ex=q.max(1)-q.min(1)
+            if (ex[:,0]*ex[:,1]).sum()>2*max(1e-6,np.prod(u0.max(0)-u0.min(0))):
+                m=math.ceil(math.sqrt(fc));cx=np.stack([np.arange(fc)%m,np.arange(fc)//m],-1)[:,None];rects.append([1,1,o,np.arange(n),((cx+.15+.7*(q-q.min(1,keepdims=True))/np.maximum(ex[:,None],1e-6))/m).reshape(-1,2),1,m*5]);continue
         ar=sum(p.area for p in me.polygons)*o.scale[0]**2;lo,hi=u0.min(0),u0.max(0);d=hi-lo
         if not o.name.startswith('curtain') and d.max()<=1.02:lo,d=np.zeros(2),np.ones(2)
         z=math.sqrt(ar/(.62 if o['shell']==0 else 1));rects.append([z,z,o,np.arange(n),np.clip((u0-lo)/d,0,1),.72 if o['shell']==0 else .6])
 def pack(D):
     it=[]
-    for i,r in enumerate(rects):a,b=max(2,math.ceil(r[0]*D*r[5]))+4,max(2,math.ceil(r[1]*D*r[5]))+4;rot=b>a;it.append((min(a,b),max(a,b),i,rot))
+    for i,r in enumerate(rects):a,b=(r[6]+4,r[6]+4) if len(r)>6 else (max(2,math.ceil(r[0]*D*r[5]))+4,max(2,math.ceil(r[1]*D*r[5]))+4);rot=b>a;it.append((min(a,b),max(a,b),i,rot))
     it.sort(reverse=True);sky=np.zeros(LM,np.int32);pos={}
     for h,wd,i,rot in it:
         if wd>LM:return None
@@ -68,8 +90,9 @@ for o in w.static:
     while len(me.uv_layers)>1:me.uv_layers.remove(me.uv_layers[1])
     me.uv_layers.new(name='LM')
 acc={}
-for i,(a,b,o,L,uv,_) in enumerate(rects):
+for i,(a,b,o,L,uv,*_) in enumerate(rects):
     x,y,W,H,rot=pos[i];q=uv if not rot else uv[:,::-1];A=acc.setdefault(o.name,np.zeros((len(o.data.loops),2),np.float32));A[L]=(np.array([x+2,y+2])+q*np.array([W-4,H-4]))/LM
+w.static[:]=[o for o in w.static if o.name in acc]   # 整片都貼在場地外緣、看不到的，已經被丟光了
 for o in w.static:o.data.uv_layers['LM'].data.foreach_set('uv',acc[o.name].ravel())
 # ---- 2. 合併靜態 ----
 for o in w.static:
@@ -195,7 +218,7 @@ def chunks(me,co,t):
         if q['rots']:assert len(s)%len(q['rots'])==0,(q['name'],len(s),len(q['rots']));r.append(q['rots'])
         J['objs'].append(r)
     log('可變的靜態物品',sum(len(r[4]) if len(r)>4 else 1 for r in J['objs']),'區塊',len(J['ch']));return t.reshape(-1,3)[o].ravel()
-J={};J.update(size=[w.X,w.Y,w.Z],sky=[geo(o.data,np.array(o.matrix_world)) for o in skyobj],props=[],inst=[],grid=gn,g0=.12,env=list(w.env),spawn=getattr(w,'spawn',None));J['ml']=getattr(w,'ml',0);J['st']=geo(ob.data,np.array(ob.matrix_world),uv1,None,True)
+J={};J.update(size=[w.X,w.Y,w.Z],sky=[geo(o.data,np.array(o.matrix_world)) for o in skyobj],props=[],inst=[],grid=gn,g0=.12,env=list(w.env),spawn=getattr(w,'spawn',None));J['ml']=getattr(w,'ml',0);J['halls']=getattr(w,'halls',None);J['doors']=getattr(w,'doors',None);J['st']=geo(ob.data,np.array(ob.matrix_world),uv1,None,True)
 for k,p in w.props.items():
     g=geo(p['me2'],np.eye(4),None,p['ao']);g.update(k=k,name=p['label'],dim=[round(x,3) for x in p['dim']],foot=add((np.clip(p['foot'][0],0,1)*255).astype(np.uint8)),fz=round(p['foot'][1],3));J['props'].append(g)
 ks=list(w.props)
