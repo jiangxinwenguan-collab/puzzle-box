@@ -1,21 +1,24 @@
 /* 六角塔防（規則）。畫面在 28yk2-fx-hexdef.js，大廳（夜晚、地圖、指揮官、出戰砲塔）在 26zg-free-explore.js。
    - 一局 20 波（NW），第 5、10、15、20 波有首領；打完第 20 波可以收工，也可以接著打無盡。
+   - 射程：rg 是 1 級的射程、up 是每級加多少，依用途拉開（近 74～長弓 230）。塔位會往旁邊的路靠（lay 裡的 near），近的塔才打得到，放哪一格也才有差。
    - 單數波打完挑一個強化（PERK），打完首領選一條路（ROAD）。第 6 波起同一段裡的波次會洗牌，每局不同。
    - 地圖依手機實際高度排：lay(H) 算出道路和 15 個塔位，塔位一定離開路面。怪物走的距離 e.d 是 0～PL，跟螢幕高矮無關。
    - 買塔：下面三張卡挑一張，再點（或直接拖到）空格放下；也可以先點空格再挑卡。放在同種 1 級塔上會直接合成。
    - 操作狀態都在 U（拖曳、挑卡、選取），換波、跳選單、手指被系統中斷時一律 U.clr()，塔不會停在半空中。
    - 難度旋鈕在 HEXB；試玩程式直接呼叫 _t().sim(dt)。 */
 const HEXT=[
-  {n:'直射塔',c:'#18a4f4',r:'單體速射',d:'出手快，最會打破護盾',cd:.6,dm:1,rg:90,up:12,aim:1,ub:0},
-  {n:'炸彈塔',c:'#ff8a14',r:'範圍爆炸',d:'炸一整群，打不到會飛的',cd:1.15,dm:.95,rg:88,up:12,aim:1,gnd:1,ub:0},
-  {n:'火箭塔',c:'#ff3448',r:'直線穿透',d:'一發打穿整排，放在路的盡頭最強',cd:1,dm:1,rg:108,up:12,aim:1,ub:0},
-  {n:'寒霜塔',c:'#58d4ff',r:'範圍減速',d:'幾乎沒傷害，範圍內全部走不快',cd:1.1,dm:.18,rg:78,up:10,ub:0},
-  {n:'閃電塔',c:'#a86bff',r:'連鎖跳電',d:'電一隻會跳到旁邊好幾隻',cd:1.05,dm:.95,rg:88,up:10,aim:1,ub:0},
-  {n:'毒霧塔',c:'#62cc2a',r:'持續中毒',d:'護盾鐵甲都擋不住，打不到會飛的',cd:1.3,dm:.62,rg:84,up:10,aim:1,gnd:1,ub:15},
-  {n:'長弓塔',c:'#4668f0',r:'超遠狙擊',d:'專打血最厚的，射穿鐵甲，打首領加倍',cd:2,dm:2.25,rg:190,up:20,aim:1,ub:35},
-  {n:'戰鼓塔',c:'#f0509a',r:'幫隊友加速',d:'自己不打，圈內的塔出手變快',cd:9,dm:0,rg:92,up:8,sup:1,ub:65},
-  {n:'旋風塔',c:'#22c8a4',r:'把怪吹回去',d:'快到終點的怪會被往回推',cd:3.4,dm:.6,rg:84,up:9,ub:105},
-  {n:'聚寶塔',c:'#ffb81a',r:'多賺金幣',d:'每波發錢，圈內打倒的怪掉更多金幣',cd:9,dm:0,rg:86,up:8,sup:1,ub:150}],HEXDK=[0,1,2,3,4];
+  {n:'直射塔',c:'#18a4f4',r:'單體速射',d:'出手快，最會打破護盾',cd:.6,dm:1,rg:108,up:11,aim:1,ub:0},
+  {n:'炸彈塔',c:'#ff8a14',r:'範圍爆炸',d:'炸一整群，打不到會飛的',cd:1.15,dm:.84,rg:135,up:13,aim:1,gnd:1,ub:0},
+  {n:'火箭塔',c:'#ff3448',r:'直線穿透',d:'一發打穿整排，放在路的盡頭最強',cd:1,dm:.86,rg:165,up:15,aim:1,ub:0},
+  {n:'寒霜塔',c:'#58d4ff',r:'範圍減速',d:'幾乎沒傷害，範圍內全部走不快',cd:1.1,dm:.18,rg:74,up:8,ub:0},
+  {n:'閃電塔',c:'#a86bff',r:'連鎖跳電',d:'電一隻會跳到旁邊好幾隻',cd:1.05,dm:1.05,rg:88,up:9,aim:1,ub:0},
+  {n:'毒霧塔',c:'#62cc2a',r:'持續中毒',d:'護盾鐵甲都擋不住，打不到會飛的',cd:1.3,dm:.7,rg:80,up:8,aim:1,gnd:1,ub:15},
+  {n:'長弓塔',c:'#4668f0',r:'超遠狙擊',d:'專打血最厚的，射穿鐵甲，打首領加倍',cd:2,dm:2.25,rg:230,up:22,aim:1,ub:35},
+  {n:'戰鼓塔',c:'#f0509a',r:'幫隊友加速',d:'自己不打，圈內的塔出手變快',cd:9,dm:0,rg:112,up:10,sup:1,ub:65},
+  {n:'旋風塔',c:'#22c8a4',r:'把怪吹回去',d:'快到終點的怪會被往回推',cd:3.4,dm:.6,rg:74,up:8,ub:105},
+  {n:'聚寶塔',c:'#ffb81a',r:'多賺金幣',d:'每波發錢，圈內打倒的怪掉更多金幣',cd:9,dm:0,rg:84,up:8,sup:1,ub:150}],HEXDK=[0,1,2,3,4],
+ /* 射程分四段：0 近、1 中、2 遠、3 超遠。塔卡、選塔面板、大廳都用這個字 */
+ HEXRT=r=>r<95?0:r<130?1:r<200?2:3,HEXRN=['近','中','遠','超遠'];
 
 /* 怪物：hp、sp 是倍數；tip 是第一次出現前的預告。b 是首領 */
 const HEXM=[
@@ -46,9 +49,9 @@ const HEXW=[[[0,7]],[[0,5],[1,4]],[[2,4],[0,5]],[[3,5],[1,4]],[[0,5],[14,1]],
 const HEXMAP=[
   {n:'林間古道',d:'四個彎，最好守',k:1,ub:0,V:[[-34,0],[352,0],[352,.286],[48,.286],[48,.572],[352,.572],[352,.858],[78,.858]],G:[52,.858],
     P:[[42,.143],[125,.143],[208,.143],[291,.143],[109,.429],[192,.429],[275,.429],[358,.429],[42,.715],[125,.715],[208,.715],[291,.715],[134,1],[216,1],[298,1]]},
-  {n:'黃沙棧道',d:'三條直路，火箭最好用',k:.86,ub:50,V:[[40,-.2],[40,1],[200,1],[200,0],[360,0],[360,.9]],G:[360,.95],
+  {n:'黃沙棧道',d:'三條直路，火箭最好用',k:.92,ub:50,V:[[40,-.2],[40,1],[200,1],[200,0],[360,0],[360,.9]],G:[360,.95],
     P:[.05,.29,.53,.77].flatMap(y=>[[92,y],[148,y]]).concat([.22,.46,.7,.94].flatMap(y=>[[252,y],[308,y]])).filter((_,i)=>i!==15)},
-  {n:'雪夜迴廊',d:'一路繞進中心，遠射吃香',k:.95,ub:130,V:[[-34,0],[360,0],[360,1],[40,1],[40,.32],[255,.32],[255,.66],[178,.66]],G:[150,.66],
+  {n:'雪夜迴廊',d:'一路繞進中心，遠射吃香',k:1.02,ub:130,V:[[-34,0],[360,0],[360,1],[40,1],[40,.32],[255,.32],[255,.66],[178,.66]],G:[150,.66],
     P:[[42,.16],[108,.16],[174,.16],[240,.16],[306,.16],[308,.44],[308,.64],[92,.49],[150,.49],[208,.49],[86,.66],[100,.83],[166,.83],[232,.83],[298,.83]]}];
 const hexdef={id:'hexdef',cat:'act',name:'六角塔防',color:'#b388ff',desc:'守住城門一整夜，一共二十波。從三張塔卡挑一座，自己決定放在哪一格，把兩座同種同級的拖在一起合成更強的。怪物有會飛的、會隱身的、有鐵甲的，要用對塔才打得動。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><path d="M26 22L34 17L42 22V32L34 37L26 32Z" fill="#b388ff"/><path d="M42 40L50 35L58 40V50L50 55L42 50Z" fill="#b388ff"/><text x="34" y="29" font-size="9" font-weight="700" text-anchor="middle" fill="#2a0f14">2</text><circle cx="20" cy="52" r="6" fill="#ff6f61"/>',
@@ -66,7 +69,9 @@ const hexdef={id:'hexdef',cat:'act',name:'六角塔防',color:'#b388ff',desc:'�
       G.at=p=>{let i=q.length-1;while(i>0&&q[i].s>p)i--;const o=q[i],t=p-o.s;if(o.a)return[o.a[0]+(o.b[0]-o.a[0])*t/o.l,o.a[1]+(o.b[1]-o.a[1])*t/o.l];const w=t/o.r,x=Math.cos(w),y=Math.sin(w);return[o.c[0]+(o.u[0]*x+o.v[0]*y)*o.r,o.c[1]+(o.u[1]*x+o.v[1]*y)*o.r]};
       G.pts=[];for(let p=34;p<sl;p+=8)G.pts.push(G.at(p));
       G.path=c=>{c.beginPath();c.moveTo(V[0][0],V[0][1]);for(let i=1;i<NV-1;i++)c.arcTo(V[i][0],V[i][1],V[i+1][0],V[i+1][1],C);c.lineTo(V[NV-1][0],V[NV-1][1])};
-      mp.P.forEach(([x,t],i)=>{S[i].x=x;S[i].y=yy(t)+2});G.st=V[0]}
+      mp.P.forEach(([x,t],i)=>{S[i].x=x;S[i].y=yy(t)+2});
+      /* 離路太遠的塔位往上或往下靠，一上一下錯開；靠過去沒有路就換另一邊 */const nd=(x,y)=>{let m=1e9;for(const p of G.pts)m=Math.min(m,hyp(p[0]-x,p[1]-y));return m},T0=Math.max(50,s*.36);
+      S.forEach((q,i)=>{if(i>=mp.P.length||nd(q.x,q.y)<=T0)return;for(const d of i%2?[1,-1]:[-1,1])for(let k=1;k<s*.4;k++)if(nd(q.x,q.y+d*k)<=T0){q.y+=d*k;return}});G.st=V[0]}
     /* 會飛的不走路：從入口繞一個弧直接飛向城門 */const at=e=>{const u=Math.max(0,Math.min(1,e.d/PL));if(!e.M.fly){const p=G.at(u*G.len);return[p[0]+(e.ox||0),p[1]+(e.oy||0)]}const [a,b]=G.st,[x,y]=G.gate,k=Math.sin(u*Math.PI),w=MI===1?-150:150;return[a+(x-a)*u+w*k*(MI===2?.5:1)+Math.sin(u*17+(e.ph||0))*12,Math.max(70,b)+(y-Math.max(70,b))*u+(e.oy||0)*2-10]},near=(x,y,r)=>{let b=null,bd=r;for(const s of S){const d=hyp(s.x-x,s.y-y);if(d<bd){bd=d;b=s}}return b};
     /* ---------- 狀態 ---------- */
     const MD={rate:1,dmg:1,rg:0,aoe:1,slow:0,gold:1,sp:1,hp:1,int:0},PF={},ST={kill:0,by:TT.map(()=>0),boss:0,cut:0};let coins=30+pk('coin')*8,price=10,lives=10+pk('lives')*2,E=[],shots=[],wave=0,waves=fc?1e9:Math.min(16,4+Math.floor(nE/5)),wt=9,Q=[],qt=0,won=0,ask=null,askT=0,askR=0,asked=0,extra=0;
@@ -74,7 +79,7 @@ const hexdef={id:'hexdef',cat:'act',name:'六角塔防',color:'#b388ff',desc:'�
     /* 每局的波次：第 6 波起，同一段裡的四波洗牌 */
     const WV=HEXW.slice();for(const a of[5,10,15]){const q=shuffle(Math.random,WV.slice(a,a+4));for(let i=0;i<4;i++)WV[a+i]=q[i]}
     const plan=w=>{if(WV[w-1])return WV[w-1];const L=[];for(const k of shuffle(Math.random,[0,1,2,3,5,6,7,8,9,10,11,12,13]).slice(0,3))L.push([k,k===10||k===13||k===6?2+Math.floor(w/12):k===11?14:5+Math.floor(w/6)]);if(w%5===0)L.push([14+(w/5-1)%4,1]);if(w%4===0)L.push([4,2]);return WV[w-1]=L};
-    const rg=(t,lv)=>(TT[t].rg+lv*TT[t].up+pk('range')*8+MD.rg)*G.k,base=lv=>2**(lv-1)*1.6*MD.dmg,cover=(s,r)=>{let k=0;for(const p of G.pts)if(hyp(p[0]-s.x,p[1]-s.y)<r)k++;return k};
+    const rg=(t,lv)=>(TT[t].rg+(lv-1)*TT[t].up+pk('range')*8+MD.rg)*G.k,base=lv=>2**(lv-1)*1.6*MD.dmg,cover=(s,r)=>{let k=0;for(const p of G.pts)if(hyp(p[0]-s.x,p[1]-s.y)<r)k++;return k};
     const auto=t=>S.filter(s=>!s.lv).sort((a,b)=>cover(b,rg(t,1))-cover(a,rg(t,1)))[0];
     /* 三張塔卡：不重複，至少一張會打人的 */
     const shop=[-1,-1,-1],roll=i=>{let L=dk.filter(t=>!shop.includes(t));if(!shop.some((t,j)=>j!==i&&t>=0&&t!==3&&!TT[t].sup)){const q=L.filter(t=>t!==3&&!TT[t].sup);if(q.length)L=q}shop[i]=L.length?pick(Math.random,L):dk[0]};[0,1,2].forEach(roll);
@@ -93,8 +98,8 @@ const hexdef={id:'hexdef',cat:'act',name:'六角塔防',color:'#b388ff',desc:'�
     const U={buy:-1,drag:null,mv:0,hov:null,sel:null,want:null,btn:'',t:0,clr(){U.buy=-1;U.drag=U.hov=U.want=null;U.mv=0;U.btn=''}};
     const fits=(s,t,lv,from)=>s&&s!==from&&(!s.lv||s.lv===lv&&s.t===t&&lv<6||!!from);
     const put=(i,s)=>{const t=shop[i];if(coins<price){PX.txt(200,G.shop-16,`還差 ${price-coins} 金幣`,'#ffb0a0',15);beep(180,.08);return false}if(!fits(s,t,1))return false;
-      if(s.lv){s.lv=2;JOY.pop('合成 2 級','#ffd166',TT[t].n);beep(800,.12)}else{Object.assign(s,{lv:1,t,cd:0,v:0,md:t===6?1:0,ang:undefined});beep(600,.06)}s.v+=price;s.pt=A.t;coins-=price;price+=4;roll(i);U.clr();U.sel=null;return true};
-    const drop=(a,b)=>{if(b.lv&&b.lv===a.lv&&b.t===a.t&&a.lv<6){b.lv++;b.v+=a.v;b.pt=A.t;a.lv=0;beep(800,.12);say(b,`${b.lv} 級！`,'#ffd166');U.sel=b}
+      if(s.lv){s.lv=2;s.gr=A.t;JOY.pop('合成 2 級','#ffd166',TT[t].n);beep(800,.12)}else{Object.assign(s,{lv:1,t,cd:0,v:0,md:t===6?1:0,ang:undefined});beep(600,.06)}s.v+=price;s.pt=A.t;coins-=price;price+=4;roll(i);U.clr();U.sel=null;return true};
+    const drop=(a,b)=>{if(b.lv&&b.lv===a.lv&&b.t===a.t&&a.lv<6){b.lv++;b.v+=a.v;b.pt=b.gr=A.t;a.lv=0;beep(800,.12);say(b,`${b.lv} 級！`,'#ffd166');U.sel=b}
       else{const q=['lv','t','v','md','cd','ang'];q.forEach(k=>{[a[k],b[k]]=[b[k],a[k]]});b.pt=A.t;beep(560,.06);if(a.lv&&a.lv===b.lv&&a.t!==b.t)say(b,'種類不同，換位置','#ffcf8a');if(a.lv&&a.lv===6&&b.lv===6&&a.t===b.t)say(b,'已經最高級','#ffcf8a');U.sel=b}};
     const R={eye:()=>[256,6,66,34],spd:()=>[328,6,64,34],card:i=>[8+i*129.5,G.shop+4,125,72],md:()=>[258,G.shop+12,64,56],sell:()=>[328,G.shop+12,58,56],sk:i=>[30,G.H/2-150+i*106,340,94],next:()=>[70,46,260,30]},on=(x,y,r)=>inR(x,y,r);
     const A=arena(el,{tall:1,
@@ -117,7 +122,7 @@ const hexdef={id:'hexdef',cat:'act',name:'六角塔防',color:'#b388ff',desc:'�
       update(dt){lay(A.H);if(U.drag&&(!A.ptr.down||!U.drag.lv))U.clr();if(U.sel&&!U.sel.lv)U.sel=null;if(ask)return;for(let i=0;i<O.sp&&!ask&&!A.done;i++)sim(dt)},
       draw(c){lay(A.H);const o={x:XA,G,S,E,at,U,R,O,shots,wave,waves,lives,coins,price,shop,ask,rg,PF,NW,MI,NT,wt,idle:idle(),nx:wave<waves&&idle()?plan(wave+1):null,seen,base,MD,fits,fc,lf:Q.length+E.length,sl:U.sl&&U.sl===U.sel,stat:s=>stat(s)};if(typeof HEXFX!=='undefined'&&HEXFX.on())HEXFX.draw(c,A,o);else flat(c,o)}
     });const seen=(()=>{try{return JSON.parse(localStorage.getItem('puzzlebox.hexseen'))||{}}catch(e){return{}}})();
-    const stat=s=>{const T=TT[s.t],l=s.lv,r=Math.round(rg(s.t,l)),f=v=>v<10?v.toFixed(1):String(Math.round(v)),cd=(T.cd*(1-.06*pk('rate'))*MD.rate/(1+s.bf)).toFixed(1);return s.t===7?`出手快 ${Math.round(drum(l)*100)}%・範圍 ${r}`:s.t===9?`每波 ${Math.round(gold(l)*(PF[9]?1.6:1))} 金・範圍 ${r}`:s.t===3?`減速 ${Math.round(slow(l)*100)}%・範圍 ${r}`:s.t===8?`推 ${push(l)}・每 ${cd} 秒・範圍 ${r}`:`傷害 ${f(base(l)*T.dm*(s.t===5?4:1))}・每 ${cd} 秒・射程 ${r}`};
+    const stat=s=>{const T=TT[s.t],l=s.lv,r=Math.round(rg(s.t,l)),rw=HEXRN[HEXRT(T.rg)],f=v=>v<10?v.toFixed(1):String(Math.round(v)),cd=(T.cd*(1-.06*pk('rate'))*MD.rate/(1+s.bf)).toFixed(1);return s.t===7?`出手快 ${Math.round(drum(l)*100)}%・範圍 ${rw} ${r}`:s.t===9?`每波 ${Math.round(gold(l)*(PF[9]?1.6:1))} 金・範圍 ${rw} ${r}`:s.t===3?`減速 ${Math.round(slow(l)*100)}%・範圍 ${rw} ${r}`:s.t===8?`推 ${push(l)}・每 ${cd} 秒・範圍 ${rw} ${r}`:`傷害 ${f(base(l)*T.dm*(s.t===5?4:1))}・每 ${cd} 秒・射程 ${rw} ${r}`};
     /* ---------- 一格時間 ---------- */
     const drum=l=>.15+.07*l,gold=l=>Math.round(4*1.75**(l-1)),slow=l=>Math.min(.75,.32+.05*l),push=l=>40+12*l,pay=(x,y,g)=>{coins+=g;PX.txt(x,y-14,'+'+g,'#ffd166',14)};
     const idle=()=>!Q.length&&!E.length&&wave<waves&&!A.done,call=()=>{const g=Math.max(0,Math.ceil(wt));if(wave&&g){coins+=g;PX.txt(200,92,`提早開打 +${g}`,'#ffd166',15)}wt=0;beep(660,.08)};
@@ -184,4 +189,4 @@ const hexdef={id:'hexdef',cat:'act',name:'六角塔防',color:'#b388ff',desc:'�
       gift(){if(A.done)return'';const t=pick(Math.random,dk.filter(t=>!TT[t].sup&&t!==3)),s=auto(t);if(s)Object.assign(s,{lv:2,t,v:price,md:t===6?1:0,cd:0,pt:A.t});coins+=20;return s?`空投一座 2 級${TT[t].n}，再送 20 金幣`:'送你 20 金幣'}};
   }};
 /* 難度旋鈕：怪物血量、每波成長、首領、金幣 */
-const HEXB={hp:.54,g1:1.075,g2:1.012,g3:1.09,boss:.82,gold:1.75,nt:.12};
+const HEXB={hp:.585,g1:1.075,g2:1.012,g3:1.09,boss:.82,gold:1.75,nt:.12};
