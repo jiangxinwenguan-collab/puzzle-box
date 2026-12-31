@@ -28,6 +28,8 @@ document.head.insertAdjacentHTML('beforeend',`<style id="homecss">
 #home .L.incat>#shop,#home .L.incat>#gsearch,#home .L.incat>#recent,#home .L.incat>#daily{display:none}
 #home .L.incat>#cards{padding-top:10px}
 </style>`);
+/* 首頁最下面要不要放「照分館找」。分館的資料、四館共鳴、存檔都還在用，只是首頁不放入口；改成 1 就回來 */
+const HALLS=0;
 const{WINGS}=window.__W,L=$('home').querySelector('.L'),WN=Object.keys(WINGS);
 L.insertAdjacentHTML('afterbegin','<div id="hcat"><button aria-label="回首頁"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b></b><small></small></div>');
 const img=g=>`<img class="po" alt="" loading="lazy" decoding="async" src="${LUX.poster(g)}">`;
@@ -39,8 +41,7 @@ const recent=rec=>{const ring=f=>`<svg class="rg" viewBox="0 0 52 52"><circle cx
 const shelves=rec=>{const n=HOMEG.list.map(()=>0);rec.forEach(g=>n[HOMEG.of(g)]++);
   const top=Math.max(...n),fav=top>1?n.indexOf(top):-1,ord=HOMEG.shuffle(HOMEG.list.map((_,i)=>i),'shelf').filter(i=>i!==fav);if(fav>=0)ord.unshift(fav);
   $('cards').innerHTML=ord.slice(0,4).map(c=>{const l=HOMEG.shuffle(GAMES.filter(g=>HOMEG.of(g)===c),'s'+c);return`<h3>${c===fav?'你常玩':''}${HOMEG.list[c]}<button class="hall" data-c="c${c}">全部 ${l.length} 款</button></h3><div class="row">${l.slice(0,10).map(g=>card(g)).join('')}</div>`}).join('')
-    +`<h3>所有分類<button class="hall" data-c="every">全部 ${GAMES.length} 款</button></h3><div class="hcg">${HOMEG.list.map((c,i)=>{const l=GAMES.filter(g=>HOMEG.of(g)===i);return l.length?`<button data-c="c${i}">${img(l[l.length-1])}<span><b>${c}</b><small>${l.length} 款</small></span></button>`:''}).join('')}</div>
-    <h3>照分館找 <small>四館共鳴會用到</small></h3><div class="hwg">${WN.map(w=>`<button data-c="${w}">${WINGS[w].name}</button>`).join('')}</div>`};
+    +`<h3>所有分類<button class="hall" data-c="every">全部 ${GAMES.length} 款</button></h3><div class="hcg">${HOMEG.list.map((c,i)=>{const l=GAMES.filter(g=>HOMEG.of(g)===i);return l.length?`<button data-c="c${i}">${img(l[l.length-1])}<span><b>${c}</b><small>${l.length} 款</small></span></button>`:''}).join('')}</div>`+(HALLS?`<h3>照分館找 <small>四館共鳴會用到</small></h3><div class="hwg">${WN.map(w=>`<button data-c="${w}">${WINGS[w].name}</button>`).join('')}</div>`:'')};
 const catPage=()=>{const[name,f]=pageOf(tab),l=sortedGames().filter(f);
   $('hcat').querySelector('b').textContent=name;$('hcat').querySelector('small').textContent=`${l.length} 款・長按可排序`;
   const w=WINGS[tab],ts=w?WN.map(k=>[k,WINGS[k].name]):[['every','全部'],...HOMEG.list.map((c,i)=>['c'+i,c])];
