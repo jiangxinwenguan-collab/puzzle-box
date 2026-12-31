@@ -930,6 +930,6 @@ window.AV={open,shot,close,close,mine:()=>wearable(mine()),save,rand,fig,head,he
 })();
 /*AVA_END*/
 
-window.PBX={arena,D,PX,FX,JOY,beep,play,levels,home,serpent,hyp,clamp,inR,rng,pattern};
+window.PBX={ROOM,RBACK,arena,D,PX,FX,JOY,beep,play,levels,home,serpent,hyp,clamp,inR,rng,pattern};
 window.__T={lGen,wGen,kGen,wSolve,pGen,sGen,sdGen,ppGen,sbGen,sbSolve,mnGen,nlGen,tlGen,tlSolve,buGen,hxGen};
 }
