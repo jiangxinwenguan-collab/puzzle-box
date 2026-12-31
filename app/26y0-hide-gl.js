@@ -171,7 +171,7 @@ async function open(cv,F,on,opt={}){
     gl.depthMask(true);gl.disable(gl.BLEND)}
   const FXV=gl.createVertexArray(),FXB=gl.createBuffer();gl.bindVertexArray(FXV);gl.bindBuffer(gl.ARRAY_BUFFER,FXB);for(const[l,o]of[[0,0],[1,16]]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,4,gl.FLOAT,false,32,o)}gl.bindVertexArray(null);
   const fov=(w,h,z=1)=>{const as=w/h;return as<1?2*Math.atan(Math.tan(.475*z)/as*(as<.6?.93:1)):1.12*z};
-  const setCam=(c,w,h,off)=>{cam=c.p;const fy=c.fy||fov(w,h,c.z||1),pr=M.persp(fy,w/h,c.near||.008,40);if(off){pr[8]=off[0];pr[9]=off[1]}VP=M.mul(pr,view(c.p,c.a,c.t));return fy};
+  const setCam=(c,w,h,off)=>{cam=c.p;const fy=c.fy||fov(w,h,c.z||1),pr=M.persp(fy,w/h,c.near||.016,40);if(off){pr[8]=off[0];pr[9]=off[1]}VP=M.mul(pr,view(c.p,c.a,c.t));return fy};
   const clear=()=>{gl.clearColor(.02,.02,.025,1);gl.clearDepth(1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)};
   function frame(o){const w=RT.w,h=RT.h,fy=setCam(o.cam,w,h,o.off);o.px=h/Math.tan(fy/2)/1;dim=o.dim===undefined?1:o.dim;gl.bindFramebuffer(gl.FRAMEBUFFER,RT.m);gl.viewport(0,0,w,h);clear();scene(o);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,RT.m);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,RT.f);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER,[gl.COLOR_ATTACHMENT0,gl.DEPTH_ATTACHMENT]);
     gl.disable(gl.DEPTH_TEST);let u=use('br');const pass=(d,s,th)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,d.f);gl.viewport(0,0,d.w,d.h);bt(0,u.t,gl.TEXTURE_2D,s.c);gl.uniform2f(u.px,1.5/d.w*.75,1.5/d.h*.75);gl.uniform1f(u.th,th);full()};pass(B1,RT,.80);pass(B2,B1,0);

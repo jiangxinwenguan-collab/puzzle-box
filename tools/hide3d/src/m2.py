@@ -83,7 +83,10 @@ class Kit:
     def beam(s,p,q,t,L,coll=None,t2=None,sc=.6,col=True):
         p,q=Vector(p),Vector(q);d=(q-p);ln=d.length;d/=ln;a=d.cross(Z3 if abs(d.z)<.95 else Vector((0,1,0))).normalized()*t/2;b=d.cross(a).normalized()*(t2 or t)/2;V=[x+u for x in(p,q) for u in(a+b,b-a,-a-b,a-b)];F=[(0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0),(0,1,2,3),(7,6,5,4)];U=[]
         for f in F[:4]:U+=[(0,0),(0,ln/sc),(t/sc,ln/sc),(t/sc,0)]
-        U+=[(0,0),(t/sc,0),(t/sc,t/sc),(0,t/sc)]*2;return s.w.mesh(V,F,U,L,col=col,coll=coll)
+        U+=[(0,0),(t/sc,0),(t/sc,t/sc),(0,t/sc)]*2;return s.out(s.w.mesh(V,F,U,L,col=col,coll=coll))
+    def out(s,o):
+        """封閉的造型：面一律朝外（朝裡面的話烘出來是黑的）"""
+        bm=bmesh.new();bm.from_mesh(o.data);bmesh.ops.recalc_face_normals(bm,faces=bm.faces);bm.to_mesh(o.data);bm.free();return o
     def boxuv(s,o,sc):
         me=o.data
         if not me.uv_layers:me.uv_layers.new(name='UV0')
@@ -105,19 +108,25 @@ class Kit:
         s.keep=False;o=s.grid(P,U,L,None,coll=coll,col=col);s.keep=None;o['smart']=1;return o   # 由下往上一圈一圈：外面一律朝外
     def sculpt(s,parts,vox,tri,L,sc,at,rot=0,scale=1.,label=None,smooth=5,coll=None):
         """用球、膠囊、凸包堆出來再融成一體"""
-        bm=bmesh.new()
-        def ball(p,r):bmesh.ops.create_icosphere(bm,subdivisions=4,radius=1,matrix=Matrix.Translation(p)@Matrix.Diagonal((*r,1)))
-        def hull(P):
-            v=[bm.verts.new(p) for p in P];g=bmesh.ops.convex_hull(bm,input=v);x=[e for e in g['geom_interior']+g['geom_unused'] if isinstance(e,bmesh.types.BMVert)]
-            if x:bmesh.ops.delete(bm,geom=list(set(x)),context='VERTS')
-        def cap(p,q,r1,r2=None):
-            p,q=Vector(p),Vector(q);r2=r2 or r1;n=10
-            for i in range(n+1):
-                t=i/n;r=r1+(r2-r1)*t;ball(p.lerp(q,t),(r,)*3)
-        for k,*a in parts:dict(ball=ball,hull=hull,cap=cap)[k](*a)
-        bmesh.ops.recalc_face_normals(bm,faces=bm.faces);me=bpy.data.meshes.new('sc');bm.to_mesh(me);bm.free();o=bpy.data.objects.new('sc',me);s.w.S.collection.objects.link(o);bpy.ops.object.select_all(action='DESELECT');bpy.context.view_layer.objects.active=o;o.select_set(True)
-        for t,k in(('REMESH',dict(mode='VOXEL',voxel_size=vox)),('SMOOTH',dict(factor=.5,iterations=smooth))):
-            m=o.modifiers.new('m',t);[setattr(m,a,b) for a,b in k.items()];bpy.ops.object.modifier_apply(modifier='m')
+        ck=GEN+'sc_'+hashlib.md5(repr((parts,vox,tri,smooth)).encode()).hexdigest()[:14]+'.npz'
+        if os.path.exists(ck):                          # 同一尊只融一次
+            z=np.load(ck);me=bpy.data.meshes.new('sc');me.from_pydata(z['v'].tolist(),[],z['f'].tolist());me.shade_smooth();o=bpy.data.objects.new('sc',me);s.w.S.collection.objects.link(o)
+        else:
+            b0=bmesh.new();bmesh.ops.create_icosphere(b0,subdivisions=4,radius=1);IV=np.array([v.co for v in b0.verts]);IF=np.array([[v.index for v in f.verts] for f in b0.faces]);b0.free();VS,FS=[],[];cnt=[0]
+            def add(v,f):VS.append(np.asarray(v,float));FS.append(np.asarray(f,int)+cnt[0]);cnt[0]+=len(v)
+            def ball(p,r):add(IV*np.array(r)+np.array(tuple(p)),IF)
+            def hull(P):
+                bm=bmesh.new();v=[bm.verts.new(p) for p in P];g=bmesh.ops.convex_hull(bm,input=v);x=[e for e in g['geom_interior']+g['geom_unused'] if isinstance(e,bmesh.types.BMVert)]
+                if x:bmesh.ops.delete(bm,geom=list(set(x)),context='VERTS')
+                bmesh.ops.triangulate(bm,faces=bm.faces[:]);bmesh.ops.recalc_face_normals(bm,faces=bm.faces);bm.verts.index_update();add([v.co[:] for v in bm.verts],[[v.index for v in f.verts] for f in bm.faces]);bm.free()
+            def cap(p,q,r1,r2=None):
+                p,q=Vector(p),Vector(q);r2=r2 or r1;n=10
+                for i in range(n+1):t=i/n;r=r1+(r2-r1)*t;ball(p.lerp(q,t),(r,)*3)
+            for k,*a in parts:dict(ball=ball,hull=hull,cap=cap)[k](*a)
+            me=bpy.data.meshes.new('sc');me.from_pydata(np.concatenate(VS).tolist(),[],np.concatenate(FS).tolist());o=bpy.data.objects.new('sc',me);s.w.S.collection.objects.link(o);bpy.ops.object.select_all(action='DESELECT');bpy.context.view_layer.objects.active=o;o.select_set(True)
+            for t,k in(('REMESH',dict(mode='VOXEL',voxel_size=vox)),('SMOOTH',dict(factor=.5,iterations=smooth))):
+                m=o.modifiers.new('m',t);[setattr(m,a,b) for a,b in k.items()];bpy.ops.object.modifier_apply(modifier='m')
+            s.dec(o,tri);me=o.data;me.calc_loop_triangles();np.savez(ck,v=np.array([v.co for v in me.vertices]),f=np.array([t.vertices[:] for t in me.loop_triangles]))
         s.dec(o,tri);me=o.data;s.w.S.collection.objects.unlink(o);(coll or s.w.C).objects.link(o);me.materials.clear();me.materials.append(s.w.mat(L));s.boxuv(o,sc);me.transform(Matrix.Translation(at)@Matrix.Rotation(math.radians(rot),4,'Z')@Matrix.Scale(scale,4));o['shell']=1;o['smart']=1
         if coll is None:
             if label:

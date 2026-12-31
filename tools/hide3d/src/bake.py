@@ -17,6 +17,10 @@ for o in w.static:
     if o.get('smart'):                            # 曲面多的造型：自動攤平，每一面都有自己的格子
         me=o.data;act(o);me.uv_layers.new(name='SM');me.uv_layers.active=me.uv_layers['SM'];bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.smart_project(angle_limit=math.radians(66),island_margin=.008);bpy.ops.object.mode_set(mode='OBJECT')
         n=len(me.loops);u0=np.empty(n*2,np.float32);me.uv_layers['SM'].data.foreach_get('uv',u0);u0=u0.reshape(-1,2);me.uv_layers.remove(me.uv_layers['SM']);me.uv_layers.active=me.uv_layers[0];ar=sum(p.area for p in me.polygons)*o.scale[0]**2;z=math.sqrt(ar/.55);rects.append([z,z,o,np.arange(n),np.clip(u0,0,1),.8*o.get('lw',1.)]);continue
+    if 'LMU' in o.data.uv_layers:                       # 一批商品：每件自己一塊，展開圖已經附在 LMU
+        me=o.data;n=len(me.loops);u0=np.empty(n*2,np.float32);me.uv_layers['LMU'].data.foreach_get('uv',u0);u0=u0.reshape(-1,2);rs=list(o['rs']);m=len(rs)//2;nl=n//m;me.uv_layers.remove(me.uv_layers['LMU'])
+        for i in range(m):rects.append([rs[i*2],rs[i*2+1],o,np.arange(i*nl,(i+1)*nl),u0[i*nl:(i+1)*nl],o.get('lw',.5)])
+        continue
     me=o.data;n=len(me.loops);u0=np.empty(n*2,np.float32);me.uv_layers[0].data.foreach_get('uv',u0);u0=u0.reshape(-1,2);M=o.matrix_world
     emi=any(m.get('e',0) for m in me.materials)
     if o.get('shell') and not o.name.startswith('curtain'):
@@ -186,10 +190,10 @@ def chunks(me,co,t):
         if not len(s):continue
         assert s[-1]-s[0]+1==len(s),q
         r=[q['name'],int(s[0]),int(len(s)),round(q['rot']-90,1)]
-        if q['rots']:assert len(s)==10*len(q['rots']),(q['name'],len(s),len(q['rots']));r.append(q['rots'])
+        if q['rots']:assert len(s)%len(q['rots'])==0,(q['name'],len(s),len(q['rots']));r.append(q['rots'])
         J['objs'].append(r)
     log('可變的靜態物品',sum(len(r[4]) if len(r)>4 else 1 for r in J['objs']),'區塊',len(J['ch']));return t.reshape(-1,3)[o].ravel()
-J={};J.update(size=[w.X,w.Y,w.Z],sky=[geo(o.data,np.array(o.matrix_world)) for o in skyobj],props=[],inst=[],grid=gn,g0=.12,env=list(w.env),spawn=getattr(w,'spawn',None));J['st']=geo(ob.data,np.array(ob.matrix_world),uv1,None,True)
+J={};J.update(size=[w.X,w.Y,w.Z],sky=[geo(o.data,np.array(o.matrix_world)) for o in skyobj],props=[],inst=[],grid=gn,g0=.12,env=list(w.env),spawn=getattr(w,'spawn',None));J['ml']=getattr(w,'ml',0);J['st']=geo(ob.data,np.array(ob.matrix_world),uv1,None,True)
 for k,p in w.props.items():
     g=geo(p['me2'],np.eye(4),None,p['ao']);g.update(k=k,name=p['label'],dim=[round(x,3) for x in p['dim']],foot=add((np.clip(p['foot'][0],0,1)*255).astype(np.uint8)),fz=round(p['foot'][1],3));J['props'].append(g)
 ks=list(w.props)
@@ -199,7 +203,7 @@ sh=np.concatenate([c0[...,None],c1],-1);J['sh']=add(sh.transpose(3,0,1,2,4).asty
 # 體素（走路用 0.1m）
 vs=.1;vn=[int(round(w.X/vs)),int(round(w.Y/vs)),int(math.ceil(w.Z/vs))];VX=np.zeros(vn[::-1],bool)
 def vox(T):
-    a=np.linalg.norm(np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]),axis=1)/2;n=np.clip((a*2200).astype(int)+4,4,60000);ix=np.repeat(np.arange(len(T)),n);r=np.random.default_rng(1).random((len(ix),2));s=np.sqrt(r[:,0]);P=T[ix,0]*(1-s)[:,None]+T[ix,1]*(s*(1-r[:,1]))[:,None]+T[ix,2]*(s*r[:,1])[:,None];c=np.floor(P/vs+1e-6).astype(int);m=np.all((c>=0)&(c<vn),1)&(P[:,2]>.035)
+    a=np.linalg.norm(np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]),axis=1)/2;n=np.clip((a*2200).astype(int)+4,4,3000000);ix=np.repeat(np.arange(len(T)),n);r=np.random.default_rng(1).random((len(ix),2));s=np.sqrt(r[:,0]);P=T[ix,0]*(1-s)[:,None]+T[ix,1]*(s*(1-r[:,1]))[:,None]+T[ix,2]*(s*r[:,1])[:,None];c=np.floor(P/vs+1e-6).astype(int);m=np.all((c>=0)&(c<vn),1)&(P[:,2]>.035)
     cnt=np.zeros(vn[::-1],np.int32);np.add.at(cnt,(c[m,2],c[m,1],c[m,0]),1);return cnt>2
 for T in TS:VX|=vox(T)
 J['ivx']=[add(np.flatnonzero(vox(T).ravel()).astype(np.uint32)) for T in TP]   # 每個可搬走的道具各佔哪些格
