@@ -1,7 +1,7 @@
 const C='puzzlebox-v169';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"7803df36dabe",
+/*FILES*/const FILES={"index.html":"a57d922a7f25",
  "net.js":"919b431badaf",
  "acct-slot.js":"c1f60518e5ef",
  "manifest.webmanifest":"4a38a523fc93",
@@ -30,7 +30,7 @@ const C='puzzlebox-v169';
  "app/13-mine-link-tiles-etc.js":"456bf3bc00ba",
  "app/14-bus-hexa-mmk-etc.js":"b814b4b98a71",
  "app/15-serpent-lord.js":"2bc576547ed9",
- "app/16-ballx.js":"f8bb2f2f8c04",
+ "app/16-ballx.js":"10b24945f9d2",
  "app/17-core.js":"988b4b9c9b04",
  "app/18-core.js":"a549c0ae5de0",
  "app/19-core.js":"e6e9278d197f",
@@ -203,7 +203,7 @@ const C='puzzlebox-v169';
  "app/28zb-costume-list.js":"679ab3a9e069",
  "app/28zc-fx-ui.js":"83a8d525896c",
  "app/28zd-home.js":"fdadfc4779af",
- "app/28ze-perm.js":"7855d3426400",
+ "app/28ze-perm.js":"b0394e224ff7",
  "app/29-core.js":"5c7be4ccc288",
  "app/29x-avatar-art.js":"94a7e782a9ab",
  "app/29y-avatar-hair.js":"7f003a26ff32",
