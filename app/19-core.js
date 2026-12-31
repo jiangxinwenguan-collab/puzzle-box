@@ -218,9 +218,7 @@ const LUX=(()=>{
     bounce:()=>{let s='';const R=rnd('bo');for(let r=0;r<8;r++)for(let c=0;c<9;c++)if(R()>.28)s+=tile(13+c*19.5,34+r*12,16,9,PAL[(r+(c>>1))%8],2);
       s+=`<path d="M100 232L62 150L118 96" fill="none" stroke="#fff" stroke-opacity=".55" stroke-dasharray="3 4"/>`;
       s+=`<circle cx="146" cy="176" r="24" fill="#1f6fd0"/><ellipse cx="138" cy="170" rx="10" ry="7" fill="#3faa4a"/><ellipse cx="154" cy="186" rx="7" ry="9" fill="#3faa4a"/><circle cx="146" cy="176" r="24" fill="url(#qh)"/>`+orb(62,196,11,'#f08a24')+orb(96,214,6,'#d7f04a')+orb(118,96,4,'#ffffff')+orb(38,150,2.5,'#b9d4ff');return s+glow(118,96,22)},
-    conveyor:()=>{let s=`<rect x="20" y="170" width="160" height="26" rx="13" fill="#2a2a34" stroke="url(#qg2)" stroke-width="3"/>`;for(let i=0;i<8;i++)s+=`<circle cx="${32+i*20}" cy="183" r="6" fill="url(#qg2)"/>`;
-      [[46,150,'#ff5a6e',-6],[90,150,'#3ad0ff',4],[134,150,'#ffd447',-3]].forEach(([x,y,c,r])=>s+=card(x,y,c,r));
-      return s+[0,1,2].map(i=>tile(40+i*44,70,36,36,PAL[i*2],6)).join('')+glow(100,88,40,.3)},
+    conveyor:()=>{let s='';[96,142,188].forEach((y,j)=>{s+=`<rect y="${y-20}" width="200" height="40" fill="#4a5262"/><rect y="${y-21}" width="200" height="3" fill="#ffd9a0"/>`;[0,1,2,3].forEach(k=>{const c=['#f0503c','#ffc22e','#2f9fe8','#58b83a'][(k*3+j)%4];s+=`<ellipse cx="${26+k*50+j*6}" cy="${y}" rx="18" ry="12" fill="${c}" stroke="#fff" stroke-width="2"/><rect x="${16+k*50+j*6}" y="${y-7}" width="20" height="8" rx="4" fill="#fff"/>`})});return s},
     hexdef:()=>{let s='';for(let r=0;r<4;r++)for(let c=0;c<5;c++){const x=40+c*30+(r%2)*15,y=80+r*26;s+=`<polygon points="${hexPts(x,y,17)}" fill="#3a5a3a" stroke="#6a8a5a"/>`}
       s+=`<path d="M10 92H190" stroke="#c9a24a" stroke-width="8" stroke-opacity=".5"/>`;[[70,106],[130,106],[100,132]].forEach((p,i)=>s+=`<rect x="${p[0]-8}" y="${p[1]-20}" width="16" height="22" rx="2" fill="${PAL[i]}" stroke="url(#qg)" stroke-width="2"/><polygon points="${hexPts(p[0],p[1]-22,10)}" fill="url(#qg)"/>`);
       return s+mon(40,190,10,'#8a3a6a')+mon(80,200,9,'#8a3a6a')+mon(150,196,11,'#8a3a6a')+glow(100,132,30,.4)},
