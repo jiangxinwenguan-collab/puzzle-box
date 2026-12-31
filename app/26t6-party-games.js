@@ -1,9 +1,11 @@
 /* ===== 家庭聚會・同樂類：你畫我猜、誰是臥底、比手畫腳、賓果、終極密碼、傳炸彈 ===== */
 (()=>{const {def,shuf,pickN,one,rng2,nm,btn,load}=PT,{strip,bar}=PT.GK,R=Math.random;
 document.body.insertAdjacentHTML('beforeend',`<style>
-.pty .dw{position:relative;width:100%;flex:1;min-height:200px;border-radius:16px;background:#fffdf6}
-.pty .dcv{position:absolute;z-index:3;border-radius:16px;touch-action:none;background:#fffdf6}
-.pty .pal{display:flex;gap:7px;justify-content:center;align-items:center}.pty .pal button{width:34px;height:44px;border:0;background:none;padding:5px 0}.pty .pal i{display:block;width:32px;height:32px;margin:auto;border-radius:50%;box-shadow:inset 0 0 0 2px #ffffff3a}.pty .pal .on i{box-shadow:0 0 0 3px #ffd166}.pty .pal .tx{width:auto;padding:0 10px;border-radius:12px;background:#26314f;color:#f2f4fb;font:700 14px inherit;font-family:inherit}
+.pty .dw{position:relative;width:100%;flex:1;min-height:120px}
+.pty .dcv{position:absolute;z-index:3;border-radius:16px;touch-action:none;background:#fffdf6;-webkit-touch-callout:none}
+.pty .vt.dvt{grid-template-columns:repeat(3,1fr);max-height:100px;overflow-y:auto;touch-action:pan-y;flex:none}.pty .vt.dvt button{min-height:46px;gap:6px;font-size:13px;padding:5px 6px}.pty .vt.dvt i{width:28px;height:28px}
+@media (orientation:landscape) and (max-height:500px){.pty .pg.dr{display:grid;grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:auto auto auto minmax(0,1fr);column-gap:12px}.pty .pg.dr>*{grid-column:2;min-width:0}.pty .pg.dr>.hd,.pty .pg.dr>.stp{display:none}.pty .pg.dr>.dw{grid-column:1;grid-row:1/span 4;min-height:0;height:100%}.pty .pg.dr .pal{flex-wrap:wrap}.pty .pg.dr .vt.dvt{grid-template-columns:1fr 1fr;max-height:100%;align-content:start}}
+.pty .pal{display:flex;gap:7px;justify-content:center;align-items:center}.pty .pal button{width:34px;height:44px;border:0;background:none;padding:5px 0}.pty .pal i{display:block;width:32px;height:32px;margin:auto;border-radius:50%;box-shadow:inset 0 0 0 2px #ffffff3a}.pty .pal .on i{box-shadow:0 0 0 3px #ffd166}.pty .pal .tx{width:auto;white-space:nowrap;padding:0 8px;border-radius:12px;background:#26314f;color:#f2f4fb;font:700 14px inherit;font-family:inherit}
 .pty .wh{font-size:21px;font-weight:900;letter-spacing:5px;text-align:center;color:#ffe2a0}
 .pty .gs{display:flex;gap:8px}.pty .gs input{flex:1;min-width:0}.pty .gs .bt{flex:none;width:92px}
 .pty .bgw{font-size:44px;font-weight:900;line-height:1.25;color:#f2f4fb;overflow-wrap:anywhere}
@@ -17,7 +19,7 @@ document.body.insertAdjacentHTML('beforeend',`<style>
 @media (prefers-reduced-motion:reduce){.pty .bmb{animation:none}}
 @media (max-height:700px){.pty .bmb{width:110px;height:110px}.pty .kp button{min-height:44px}.pty .bgw{font-size:36px}}
 </style>`);
-const hd=(a,t)=>`<div class="hd"><b>${a}</b>${t?`<span>${t}</span>`:''}</div>`,rank=(s,f)=>({rank:s.sc.map((v,i)=>({i,sc:v,tx:f?f(v,i):`${v} 分`})).sort((a,b)=>b.sc-a.sc)}),qs=(h,x='')=>`<div class="qs"${x}>${h}</div>`,pg=h=>({mid:`<div class="pg">${h}</div>`});
+const hd=(a,t)=>`<div class="hd"><b>${a}</b>${t?`<span>${t}</span>`:''}</div>`,rank=(s,f)=>({rank:s.sc.map((v,i)=>({i,sc:v,tx:f?f(v,i):`${v} 分`})).sort((a,b)=>b.sc-a.sc)}),qs=(h,x='')=>`<div class="qs"${x}>${h}</div>`,pg=(h,c='')=>({mid:`<div class="pg${c}">${h}</div>`});
 /* 詞庫：內建分類＋自己加的 */
 const own=()=>String(load().words||'').split(/[\n,，、\s]+/).map(x=>PT.clean(x).slice(0,12)).filter(Boolean);
 const words=c=>{const W=PD.WORDS,a=c==='own'?own():c&&W[c]?W[c].split(' '):Object.values(W).flatMap(x=>x.split(' ')).concat(own());return a.length>5?a:a.concat(Object.values(W).flatMap(x=>x.split(' ')))};
@@ -43,28 +45,36 @@ def('pdraw',{min:2,max:10,fill:4,plain:1,tl:0,keep:1,noFill:1,openHand:0,tip:'�
     return false},
   tick(s,X,t){if(s.over)return;if(!live(X,s.dr)&&s.ph!=='show'){nextDraw(s,X);return true}if(t>=s.until){if(s.ph==='pick')startDraw(s,X,one(s.ch));else if(s.ph==='go')endDraw(s,X);else nextDraw(s,X);return true}},
   bot:null,
-  view(s,i,X){const me=i===s.dr,lf=(s.until-Date.now())/(s.d||1);return{ph:s.ph,k:s.k,N:s.N,dr:s.dr,ch:me?s.ch:[],w:me||s.ph==='show'||s.hit.includes(i)?s.w:'',len:[...s.w].length,sc:s.sc,gain:s.ph==='show'?s.gain:s.gain.map(()=>0),hit:s.hit,l:s.ph==='go'?Math.max(0,s.until-Date.now()):0,d:s.d,on:X.online?1:0,hint:s.ph==='go'&&lf<.4&&s.w?[...s.w][0]:''}},
+  view(s,i,X){const me=i===s.dr,lf=(s.until-Date.now())/(s.d||1);return{ph:s.ph,k:s.k,N:s.N,dr:s.dr,ch:me?s.ch:[],wd:me||s.ph==='show'||s.hit.includes(i)?s.w:'',len:[...s.w].length,sc:s.sc,gain:s.ph==='show'?s.gain:s.gain.map(()=>0),hit:s.hit,l:s.ph==='go'?Math.max(0,s.until-Date.now()):0,d:s.d,on:X.online?1:0,hint:s.ph==='go'&&lf<.4&&s.w?[...s.w][0]:''}},
   paint(v,S){const me=v.dr===v.me,sh=v.ph==='show',D=nm(v.dr),bl=[...Array(v.len)].map((_,j)=>j===0&&v.hint?v.hint:'＿').join(''),U=S.ui;
     const st=strip(v,i=>({c:i===v.dr?'on':v.hit.includes(i)?'ok':'',sub:v.sc[i],em:sh&&v.gain[i]?`+${v.gain[i]}`:v.hit.includes(i)?'✓':null}));
     if(v.ph==='pick')return pg(hd(`第 ${v.k+1}／${v.N} 張`)+st+(me?qs('<div class="t">選一個來畫</div>')+`<div class="op w1">${v.ch.map((w,j)=>`<button data-a="pick" data-v="${j}" style="text-align:center;font-size:19px">${w}</button>`).join('')}</div>`:qs(`<div class="t">${D} 在選題目</div>`)));
-    return pg(hd(`第 ${v.k+1}／${v.N} 張`,me?v.w:`${D} 在畫`)+st+`<div class="wh">${v.w||bl}</div><div class="dw"></div>${bar(v.l,v.d)}`+(sh?`<div class="qs" style="flex:none"><div class="t">${v.hit.length?`${v.hit.map(nm).join('、')} 猜中了`:'沒人猜中'}</div></div>`
-      :me?`<div class="pal">${COL.map((c,j)=>`<button data-a="_c" data-v="${j}" class="${(U.c||0)===j?'on':''}" aria-label="${j===6?'橡皮擦':'顏色'}"><i style="background:${c}"></i></button>`).join('')}<button class="tx" data-a="wipe">清掉</button></div>`+(v.on?'':`<div class="vt">${S.seats.map((q,i)=>i===v.dr?'':`<button data-a="won" data-v="${i}"><i style="background-image:url(${q.av})"></i>${q.nm} 猜中</button>`).join('')}</div>`)
-      :v.hit.includes(v.me)?'<div class="qs" style="flex:none"><div class="k">你猜中了，等其他人</div></div>':`<div class="gs"><input data-i="g" maxlength="16" placeholder="打出你的答案" value="${PT.clean(U.g||'')}" enterkeyhint="send" autocomplete="off">${btn('_say','送出',{c:'g'})}</div>`))},
+    return pg(hd(`第 ${v.k+1}／${v.N} 張`,me?v.wd:`${D} 在畫`)+st+`<div class="wh">${v.wd||bl}</div><div class="dw"></div>${bar(v.l,v.d)}`+(sh?`<div class="qs" style="flex:none"><div class="t">${v.hit.length?`${v.hit.map(nm).join('、')} 猜中了`:'沒人猜中'}</div></div>`
+      :me?`<div class="pal">${COL.map((c,j)=>`<button data-a="_c" data-v="${j}" class="${(U.c||0)===j?'on':''}" aria-label="${j===6?'橡皮擦':'顏色'}"><i style="background:${c}"></i></button>`).join('')}<button class="tx" data-a="wipe">清掉</button></div>`+(v.on?'':`<div class="vt dvt">${S.seats.map((q,i)=>i===v.dr?'':`<button data-a="won" data-v="${i}"><i style="background-image:url(${q.av})"></i>${q.nm} 猜中</button>`).join('')}</div>`)
+      :v.hit.includes(v.me)?'<div class="qs" style="flex:none"><div class="k">你猜中了，等其他人</div></div>':`<div class="gs"><input data-i="g" maxlength="16" placeholder="打出你的答案" value="${PT.clean(U.g||'')}" enterkeyhint="send" autocomplete="off">${btn('_say','送出',{c:'g'})}</div>`),' dr')},
   hello(s,i,X){X.cast({k:'ink0'},i);s.ink.forEach(p=>X.cast({k:'ink',p},i))},
-  cast(m,S){if(m.k==='ink0'){S._ik=[];inkAll(S)}else if(m.k==='ink'){(S._ik=S._ik||[]).push(m.p);inkOne(S,m.p)}},
+  cast(m,S){if(m.k==='ink0'){S._ik=[];fit(S);inkAll(S)}else if(m.k==='ink'){(S._ik=S._ik||[]).push(m.p);if(S._ik.length===1)fit(S);inkOne(S,m.p)}},
   after(v,S,root){let c=root.querySelector('.dcv');const h=root.querySelector('.dw');if(!h||v.over){if(c)c.remove();return}if(S._ck!==v.k){S._ck=v.k;S._ik=[];if(c)c.remove();c=null}
     if(!c){c=document.createElement('canvas');c.className='dcv';root.appendChild(c);wire(S,c)}
-    const a=root.getBoundingClientRect(),b=h.getBoundingClientRect(),z=Math.min(b.width,b.height*1.25),w=Math.floor(z),t=Math.floor(z/1.25);c.style.left=(b.left-a.left+(b.width-w)/2)+'px';c.style.top=(b.top-a.top+(b.height-t)/2)+'px';c.style.width=w+'px';c.style.height=t+'px';const q=Math.min(2,window.devicePixelRatio||1);if(c.width!==Math.round(w*q)){c.width=Math.round(w*q);c.height=Math.round(t*q);inkAll(S)}},
-  on:{_c(S,x){S.ui.c=+x;S.redraw()},wipe(S){S._ik=[];inkAll(S);S.send({k:'wipe'})},_say(S){const t=(S.ui.g||'').trim();if(!t)return;S.ui.g='';S.send({k:'say',t});const e=S.root.querySelector('[data-i=g]');if(e){e.value='';e.focus()}},pick(S,x){S.send({k:'pick',v:+x})}}});
+    fit(S);if(window.ResizeObserver&&S._dw!==h){S._ro&&S._ro.disconnect();S._dw=h;S._ro=new ResizeObserver(()=>{if(h.isConnected)fit(S)});S._ro.observe(h)}},
+  on:{_c(S,x){S.ui.c=+x;S.redraw()},wipe(S){S._ik=[];fit(S);inkAll(S);S.send({k:'wipe'})},_say(S){const t=(S.ui.g||'').trim();if(!t)return;S.ui.g='';S.send({k:'say',t});const e=S.root.querySelector('[data-i=g]');if(e){e.value='';e.focus()}},pick(S,x){S.send({k:'pick',v:+x})}}});
 const cvOf=S=>S.root&&S.root.querySelector('.dcv');
-const inkOne=(S,p)=>{const c=cvOf(S);if(!c)return;const x=c.getContext('2d'),W=c.width,H=c.height;x.lineCap=x.lineJoin='round';for(const l of p.split(';')){const a=l.split(',').map(Number);if(a.length<4)continue;x.strokeStyle=COL[a[0]]||COL[0];x.lineWidth=(a[0]===6?.075:.014)*W;x.beginPath();x.moveTo(a[2]/999*W,a[3]/999*H);for(let i=4;i+1<a.length;i+=2)x.lineTo(a[i]/999*W,a[i+1]/999*H);if(a.length===4)x.lineTo(a[2]/999*W+.1,a[3]/999*H);x.stroke()}};
+/* 白板＝畫布本身，看得到的白色都能畫。長寬比（高÷寬×100）記在每筆的第二格，第一筆決定整張圖的比例，
+   所有人照同一個比例縮放，不同螢幕也不變形、不被切；舊版送來的 0 當 80 */
+const fit=S=>{const c=cvOf(S),h=c&&S.root.querySelector('.dw');if(!h)return;const a=S.root.getBoundingClientRect(),b=h.getBoundingClientRect();if(!b.width||!b.height)return;
+  const f=S._ik&&S._ik[0],r=clamp(f?(+f.split(',')[1]||80)/100:b.height/b.width,.65,1.35),w=Math.floor(Math.min(b.width,b.height/r)),t=Math.floor(w*r);
+  Object.assign(c.style,{left:(b.left-a.left+(b.width-w)/2)+'px',top:(b.top-a.top+(b.height-t)/2)+'px',width:w+'px',height:t+'px'});
+  const q=Math.min(2,window.devicePixelRatio||1),W=Math.round(w*q),H=Math.round(t*q);if(c.width!==W||c.height!==H){c.width=W;c.height=H;inkAll(S)}};
+const inkOne=(S,p)=>{const c=cvOf(S);if(!c)return;const x=c.getContext('2d'),W=c.width,H=c.height;x.lineCap=x.lineJoin='round';for(const l of p.split(';')){const a=l.split(',').map(Number);if(a.length<4)continue;x.strokeStyle=COL[a[0]]||COL[0];x.lineWidth=(a[0]===6?.075:.014)*Math.min(W,H);x.beginPath();x.moveTo(a[2]/999*W,a[3]/999*H);for(let i=4;i+1<a.length;i+=2)x.lineTo(a[i]/999*W,a[i+1]/999*H);if(a.length===4)x.lineTo(a[2]/999*W+.1,a[3]/999*H);x.stroke()}};
 const inkAll=S=>{const c=cvOf(S);if(!c)return;c.getContext('2d').clearRect(0,0,c.width,c.height);(S._ik||[]).forEach(p=>inkOne(S,p))};
 function wire(S,c){let cur=null,last=0;const at=e=>{const b=c.getBoundingClientRect();return[Math.round(clamp((e.clientX-b.left)/b.width,0,1)*999),Math.round(clamp((e.clientY-b.top)/b.height,0,1)*999)]};
   const can=()=>S.v&&S.v.ph==='go'&&S.v.dr===S.v.me;
-  const flush=end=>{if(!cur||cur.length<4)return;const p=cur.join(',');(S._ik=S._ik||[]).push(p);S.send({k:'ink',p});last=Date.now();cur=end?null:[cur[0],0,...cur.slice(-2)]};
-  c.onpointerdown=e=>{if(!can())return;e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(x){}cur=[S.ui.c||0,0,...at(e)];inkOne(S,cur.join(','))};
+  const flush=end=>{if(!cur||cur.length<4)return;const p=cur.join(',');(S._ik=S._ik||[]).push(p);S.send({k:'ink',p});last=Date.now();cur=end?null:[cur[0],cur[1],...cur.slice(-2)]};
+  c.onpointerdown=e=>{if(!can())return;e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(x){}cur=[S.ui.c||0,Math.round(c.height/c.width*100),...at(e)];inkOne(S,cur.join(','))};
   c.onpointermove=e=>{if(!cur||!can())return;const p=at(e),n=cur.length;if(Math.abs(p[0]-cur[n-2])+Math.abs(p[1]-cur[n-1])<4)return;inkOne(S,[cur[0],0,cur[n-2],cur[n-1],...p].join(','));cur.push(...p);if(Date.now()-last>90||cur.length>300)flush()};
-  c.onpointerup=c.onpointercancel=()=>flush(1)}
+  c.onpointerup=c.onpointercancel=()=>flush(1);
+  /* iPhone：畫到邊緣時不要捲動頁面或下拉重新整理 */
+  for(const t of['touchstart','touchmove'])c.addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false})}
 
 /* ---------- 誰是臥底 ----------
    人數配置：4～6 人 1 臥底、7～11 人 2、12 人 3（3 人也能玩，1 臥底）；白板可選。出處 m-calc.com/content/undercover-rules-vocabulary-guide */
@@ -103,10 +113,10 @@ def('pact',{min:2,max:12,fill:4,plain:1,tl:0,keep:1,noFill:1,openHand:1,tip:'難
   init(X){const s={sc:Array(X.n).fill(0),pt:[0,0],used:[],k:-1,N:X.n*(X.opt.rd||2)};nextAct(s,X);return s},wait:()=>[],
   act(s,i,a,X){if(X.online&&i!==s.at)return false;if(a.k==='go'&&s.ph==='rdy'){s.ph='go';s.d=(X.opt.sec||60)*1000*PT.fast();s.until=X.wait((X.opt.sec||60)*1000);drawW(s,X);return}if(a.k==='hit'&&s.ph==='go'){s.hit++;s.pt[s.at%2]++;X.snd('coin');drawW(s,X);return}if(a.k==='skip'&&s.ph==='go'){s.sk++;drawW(s,X);return}if(a.k==='next'&&s.ph==='end'){nextAct(s,X);return}return false},
   tick(s,X,t){if(s.over)return;if(X.online&&!live(X,s.at)){nextAct(s,X);return true}if(s.ph==='go'&&t>=s.until){s.ph='end';X.snd('boom');s.until=X.online?X.wait(6000):0;return true}if(s.ph==='end'&&s.until&&t>=s.until){nextAct(s,X);return true}},
-  view(s,i,X){return{ph:s.ph,k:s.k,N:s.N,at:s.at,w:s.ph==='go'&&(i===s.at||!X.online)?s.w:'',hit:s.hit,sk:s.sk,pt:s.pt,l:s.ph==='go'?Math.max(0,s.until-Date.now()):0,d:s.d,on:X.online?1:0}},
+  view(s,i,X){return{ph:s.ph,k:s.k,N:s.N,at:s.at,wd:s.ph==='go'&&(i===s.at||!X.online)?s.w:'',hit:s.hit,sk:s.sk,pt:s.pt,l:s.ph==='go'?Math.max(0,s.until-Date.now()):0,d:s.d,on:X.online?1:0}},
   paint(v,S){const A=S.seats[v.at].nm,me=!v.on||v.at===v.me,t=v.at%2,st=strip(v,i=>({c:i===v.at?'on':'',sub:TM[i%2]})),H=hd(`第 ${v.k+1}／${v.N} 位`,`紅 ${v.pt[0]}：藍 ${v.pt[1]}`);
     if(v.ph==='rdy')return pg(H+st+qs(`<div class="k">${TM[t]}上場</div><div class="t">${me&&v.on?'換你表演':`${A} 表演`}</div><div class="c">只能用動作，不能出聲、不能指東西。${v.on?'':`把手機交給 ${A}，`}${TM[t]}的隊友來猜。</div>`)+(me?`<div class="row">${btn('go','開始計時',{c:'g'})}</div>`:''));
-    if(v.ph==='go')return pg(H+st+qs(me?`<div class="bgw">${v.w}</div><div class="sp">猜中 ${v.hit} 題</div>`:`<div class="t">看 ${A} 的動作</div><div class="big">猜中 ${v.hit} 題</div>${v.me%2===t?'<div class="sp">你是隊友，大聲喊答案</div>':'<div class="sp">另一隊上場，先看好戲</div>'}`)+bar(v.l,v.d)+(me?`<div class="row">${btn('skip','跳過')}${btn('hit','猜中了',{c:'g'})}</div>`:''));
+    if(v.ph==='go')return pg(H+st+qs(me?`<div class="bgw">${v.wd}</div><div class="sp">猜中 ${v.hit} 題</div>`:`<div class="t">看 ${A} 的動作</div><div class="big">猜中 ${v.hit} 題</div>${v.me%2===t?'<div class="sp">你是隊友，大聲喊答案</div>':'<div class="sp">另一隊上場，先看好戲</div>'}`)+bar(v.l,v.d)+(me?`<div class="row">${btn('skip','跳過')}${btn('hit','猜中了',{c:'g'})}</div>`:''));
     return pg(H+st+qs(`<div class="t">時間到！</div><div class="big">${A} 演出 ${v.hit} 題</div>`)+(me?`<div class="row">${btn('next',v.k+1>=v.N?'看結果':'換下一位',{c:'g'})}</div>`:''))}});
 
 /* ---------- 賓果：5×5，1～25，輪流喊號 ---------- */
