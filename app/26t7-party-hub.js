@@ -118,8 +118,8 @@ ALL.party={id:'party',wing:'sandbox',cat:'board',endless:true,hubBack:'回房間
   lobby(pg,go,box){cur='party';PT.watchRooms(true);const r=N.st==='room',h=N.host,on=N.pl.filter(p=>p.on).length,live=PT.S&&PT.S.mode==='net';
     const g=N.st==='idle'?['開一間房',()=>PT.create('')]:N.st==='conn'?['取消連線',()=>PT.leave()]:N.st==='re'?['離開房間',()=>PT.leave()]:N.playing&&live?['回到牌桌',()=>play(PT.GM(PT.S.gid),0)]:h?[N.gid?'開始':'先選一款遊戲',()=>{if(N.gid&&!N.playing)PT.begin()}]:['等房主開始',()=>{}];
     HUB.show(this,pg,go,box,{stats:r?[[N.code,'房號'],[on,'人'],[(N.pl.find(p=>p.id===N.id)||{}).pt|0,'我的分數']]:[[PT.rooms.length,'間房'],[Object.values(load().rec||{}).reduce((a,x)=>a+x.n,0),'玩過'],[Object.values(load().rec||{}).reduce((a,x)=>a+x.w,0),'第一名']],go:g,
-      tabs:[['r','房間',()=>N.st==='idle'?idle():N.st==='room'?room():`<div class="hbp"><h4>${N.st==='re'?'重新連線中…':'連線中…'}</h4><p>通常幾秒就好。</p></div>`],['b','親友出題',bankTab]],
-      on:Object.assign({join:v=>{PT.join(v||jc);return false},resume:()=>{PT.resume();return false},leave:()=>{if(N.host&&N.pl.length>1&&!confirm('關掉房間，大家都會離開，確定嗎？'))return false;PT.leave();return false},share:()=>{HUB.share(`來「聚會房間」一起玩，房號 ${N.code}`,PT.link()).then(t=>t&&toastR(t));return false},kick:v=>{PT.kick(+v);return false},game:v=>{PT.setGame(v);return false},stop:()=>{if(!confirm('要結束這一場嗎？'))return false;PT.stopGame();return false},bots:v=>{PT.setGame(N.gid,{bots:+v});return false}},bankOn,Object.fromEntries((N.gid&&T[N.gid]?T[N.gid][5]:[]).map(([k])=>['opt.'+k,v=>{setOpt(N.gid,k,v);return false}]))),
+      tabs:[['r','房間',()=>N.st==='idle'?idle():N.st==='room'?room():`<div class="hbp"><h4>${N.st==='re'?'斷線了，正在接回去':'連線中…'}</h4><p>${N.st==='re'?`房間 ${N.code}。房主可能切到別的 App，等他回來就會自動接上。`:'通常幾秒就好。'}</p></div>`],['b','親友出題',bankTab]],
+      on:Object.assign({join:v=>{PT.join(v||jc);return false},resume:()=>{PT.resume();return false},leave:()=>{if(N.host&&N.pl.length>1&&!confirm('關掉房間，大家都會離開，確定嗎？'))return false;PT.leave();return false},share:()=>{INV.share('party','來「聚會房間」一起玩！',N.code).then(t=>t&&toastR(t));return false},kick:v=>{PT.kick(+v);return false},game:v=>{PT.setGame(v);return false},stop:()=>{if(!confirm('要結束這一場嗎？'))return false;PT.stopGame();return false},bots:v=>{PT.setGame(N.gid,{bots:+v});return false}},bankOn,Object.fromEntries((N.gid&&T[N.gid]?T[N.gid][5]:[]).map(([k])=>['opt.'+k,v=>{setOpt(N.gid,k,v);return false}]))),
       after(b){b.oninput=e=>{if(e.target.dataset.jc!=null){jc=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');e.target.value=jc}}}})},
   start(n,el,ui){setTimeout(()=>levels(ALL.party),0);return{destroy(){}}}};
 XK.how.party=[['t','按「開一間房」，家人在這一頁就看得到，按加入就進來'],['g','房主選遊戲、按開始，換遊戲不用重新加入'],['h','掉線會由電腦先代打，接回來就還給你；整晚的分數會一直累計'],['w','每支手機都要連網路；房主的手機不要關掉']];XK.scn('party',TH.party,99);
@@ -139,5 +139,8 @@ document.body.insertAdjacentHTML('beforeend','<button id="ptpill"></button>');
 const P=$('ptpill'),pill=()=>{const S=PT.S,net=S&&S.mode==='net'&&N.playing,at=$('levels').classList.contains('on')&&curG===ALL.party,inG=S&&S.root&&S.root.isConnected,pl=$('play').classList.contains('on');const on=N.st!=='idle'&&!at&&!inG&&(!pl||net);P.classList.toggle('on',on);if(on)P.textContent=net?'回到牌桌':`回房間 ${N.code}`};
 P.onclick=()=>{if(PT.S&&PT.S.mode==='net'&&N.playing)play(PT.GM(PT.S.gid),0);else levels(ALL.party)};
 setInterval(()=>{pill();const at=$('levels').classList.contains('on')&&curG===ALL.party&&!document.hidden;if(N.st!=='conn')PT.watchRooms(at&&N.st==='idle')},1000);
-setTimeout(()=>{sync();if(window.PERM)PERM.on(sync);if(!PT.may())hash()},0);addEventListener('hashchange',hash);
+setTimeout(()=>{sync();if(window.PERM)PERM.on(sync);if(!PT.may())hash()},0);
+/* 整頁重開（手機把網頁收掉、不小心關掉）：問要不要回去。跟好友房間用同一張卡片 */
+setTimeout(()=>{const h=PT.oldHost(),g=PT.oldGuest(),host=h&&Date.now()-h.at<6e5&&(!g||h.at>g.at),o=host?h:g;if(!o||RBACK.inv||!PT.may()||N.st!=='idle'||document.getElementById('rback'))return;
+  RBACK.ask({t:'剛才的聚會房間還在等你',c:o.code,b:host&&!o.run?'回到房間':'回到剛才那局',ok(){levels(ALL.party);host?PT.resume():PT.rejoin()},no:()=>PT.forget(),live:()=>N.st==='idle'&&PT.may()&&!!(PT.oldHost()||PT.oldGuest())})},1500);addEventListener('hashchange',hash);
 })();

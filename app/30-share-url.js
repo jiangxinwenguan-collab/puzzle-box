@@ -2,7 +2,7 @@
 (function(){
   const btn=document.getElementById('shareurl');
   if(!btn)return;
-  const pageUrl=()=>location.origin+location.pathname;
+  /* LINE 裡點開會改用手機的瀏覽器，才能加到主畫面 */const pageUrl=()=>location.origin+location.pathname+'?openExternalBrowser=1';
   function fallbackCopy(text){
     const ta=document.createElement('textarea');
     ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:-9999px;opacity:0';

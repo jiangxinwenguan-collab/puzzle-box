@@ -69,7 +69,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)redo()});
 /* 斷線可以接回來的遊戲：每個人有一把自己的鑰匙，斷線先保留位子 2 分鐘；整頁重開也能用鑰匙回來 */
 const KEEP={hide:1},HOLD=120000,SK='puzzlebox.room',rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>CH[x%CH.length]).join('');let tk='',ks={},rtm=0,fresh=0,lastB=0;
 const save=()=>{if(!KEEP[kind]||!R.code||R.re||R.st!=='room'&&R.st!=='play')return;try{localStorage.setItem(SK,JSON.stringify({k:kind,h:R.host?1:0,c:R.code,tk,v:VR(),t:Date.now(),...(R.host?{n:nid,ks,cfg:R.cfg,pl:R.pl,x:R.x||0}:{})}))}catch(e){}},drop=()=>{try{localStorage.removeItem(SK)}catch(e){}};
-const saved=()=>{try{const s=JSON.parse(localStorage.getItem(SK)||'null');if(s&&KEEP[s.k]&&s.v===VR()&&s.tk&&Date.now()-s.t<HOLD)return s;if(s)drop()}catch(e){}return null};
+const saved=()=>{try{const s=JSON.parse(localStorage.getItem(SK)||'null');if(s&&KEEP[s.k]&&s.v===VR()&&s.tk&&Date.now()-s.t<HOLD)return s;/* 還沒登記的遊戲（星蛇的程式比較晚載入）先不要刪 */if(s&&KEEP[s.k])drop()}catch(e){}return null};
 addEventListener('pagehide',save);
 /* 在房間等的時候每 3 秒報平安；一邊停住了，另一邊看得到 */
 const beat=()=>{clearInterval(pg);seen=lastB=Date.now();pg=setInterval(()=>{const kp=KEEP[kind];if(R.st!=='room'&&!(kp&&R.st==='play'))return;const n=Date.now();/* 自己剛剛睡著（切到別的 App）：不能怪別人沒聲音 */if(n-lastB>8000){seen=n;cs.forEach(c=>c.at=n)}lastB=n;save();if(R.host){let ch=0;for(const[i,c]of cs){const p=R.pl.find(q=>q.id===i),z=n-(c.at||n)>10000?1:0;if(p&&(p.zz|0)!==z){p.zz=z;ch=1}}for(const p of[...R.pl])if(p.z0&&n-p.z0>HOLD){rm(p.id);ch=0}all({t:'pg'});if(ch)push()}else if(!R.re){send({t:'pg'});const z=n-seen>10000;if(!!R.quiet!==z){R.quiet=z;ui()}if(kp&&tk&&n-seen>15000)lost()}},3000)};
@@ -79,7 +79,7 @@ const need=()=>{const nm=name();if(!nm){if(window.META)META.askName();R.err='先
 const no=()=>{if(!window.TRIAL)return 0;R.err='試玩頁不能連線，正式上線後才能開房';ui();return 1};
 const hostOn=(p,first,err)=>{p.on('open',()=>{if(peer!==p)return;clearTimeout(rt);/* 重連成功也會再來一次：房間還在，不能把名單清掉 */if(R.host&&R.st!=='conn'&&R.st!=='idle'){if(R.st==='room')push();return}first();watch();beat();save();ui()});p.on('connection',c=>hostc(p,c));p.on('disconnected',()=>{if(peer===p&&!p.destroyed){clearTimeout(rt);rt=setTimeout(redo,300)}});p.on('error',e=>{if(peer===p)err(e)})};
 async function create(k,info,cfg){if(no())return;const nm=need();if(!nm)return;kind=k;R.st='conn';R.err='';ui();try{await load()}catch(e){leave('連線元件下載失敗，請確認有網路');return}
-  const go=n=>{tk=rnd();const code=Array.from({length:5},()=>CH[Math.random()*CH.length|0]).join(''),p=peer=new Peer('pbx-'+kind+'-'+code,{...opt(),token:tk});hostOn(p,()=>{nid=2;ks={};Object.assign(R,{st:'room',host:true,code,id:1,cfg,pl:[Object.assign({id:1,nm},info)]})},e=>{if(e.type==='unavailable-id'&&n<3){p.destroy();go(n+1)}else if(R.st==='conn')leave(et(e))})};go(0)}
+  const go=n=>{tk=rnd();const code=INV.code(kind),p=peer=new Peer('pbx-'+kind+'-'+code,{...opt(),token:tk});hostOn(p,()=>{nid=2;ks={};Object.assign(R,{st:'room',host:true,code,id:1,cfg,pl:[Object.assign({id:1,nm},info)]})},e=>{if(e.type==='unavailable-id'&&n<3){p.destroy();go(n+1)}else if(R.st==='conn')leave(et(e))})};go(0)}
 /* 整頁重開以後回到剛才的房間：房主用同一個房號重開，其他人用鑰匙回座 */
 async function resume(s){if(!s||R.st!=='idle')return;kind=s.k;R.st='conn';R.err='正在回到剛才的房間';tk=s.tk;ui();try{await load()}catch(e){leave('連線元件下載失敗，請確認有網路');return}if(R.st!=='conn')return;
   if(!s.h){R.code=s.c;R.re=Date.now();fresh=1;again();return}
@@ -91,7 +91,7 @@ function hostc(own,c){const you=()=>{c.send({t:'you',id:c.pid,k:ks[c.pid],v:VR()
       const mx=R.cfg.max|0||6;if(R.pl.length>=mx||R.st==='play'){bad(R.st==='play'?'他們正在比賽，等一下再加入':`房間滿了（最多 ${mx} 人）`);return}c.pid=nid++;cs.set(c.pid,c);if(KEEP[kind])ks[c.pid]=rnd();R.pl.push(Object.assign({},m.i,{id:c.pid,nm:clean(m.nm)||'玩家'}));you();beep(880,.1);push();save()}
     else if(!c.pid)return;else if(m.t==='bye')rm(c.pid);else if(m.t==='me'){const p=R.pl.find(q=>q.id===c.pid);if(p){Object.assign(p,m.i,{id:p.id,nm:p.nm});push()}}else R.on.msg&&R.on.msg(m,c.pid)});
   const gone=()=>{const id=c.pid;if(peer!==own||!id||cs.get(id)!==c)return;if(!KEEP[kind]){rm(id);return}/* 斷線：位子先留著 */cs.delete(id);const p=R.pl.find(q=>q.id===id);if(p){p.zz=1;p.z0=Date.now();R.on.off&&R.on.off(p);push()}};c.on('close',gone);c.on('error',gone)}
-async function join(k,code,info){if(no())return;const nm=need();if(!nm)return;kind=k;code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5){R.err='房號是 5 個英文或數字';ui();return}R.st='conn';R.err='';ui();try{await load()}catch(e){leave('連線元件下載失敗，請確認有網路');return}
+async function join(k,code,info){if(no())return;const nm=need();if(!nm)return;code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5){leave('房號是 5 個英文或數字');return}/* 房號看得出是哪一款：別款的直接帶過去，打錯的馬上說 */const w=INV.kind(code);if(!w){leave('找不到這個房號，可能打錯了，再看一次');return}if(w!==k){INV.go(w,code);return}kind=k;R.st='conn';R.err='';ui();try{await load()}catch(e){leave('連線元件下載失敗，請確認有網路');return}
   const p=peer=new Peer(opt());p.on('open',()=>dial(p,code,info));p.on('error',e=>{if(peer===p&&!R.re)leave(et(e))})}
 function dial(p,code,info){if(peer!==p||con)return;const c=con=p.connect('pbx-'+kind+'-'+code,{reliable:true,serialization:'json'});let hi=0,ok=0;const end=()=>clearInterval(hi);if(!R.re)tm=setTimeout(()=>{end();if(R.st==='conn'&&peer===p)leave(c.open?'房主那邊沒有回應，請房主回到遊戲畫面，再加入一次':FAR)},16000);
       /* 通了還不算進房：等房主把你放進名單、名單也送到，兩邊才真的都看得到對方 */c.on('open',()=>{const f=()=>{if(con!==c||ok||!c.open){end();return}try{c.send({t:'hi',nm:name(),i:info,v:VR(),k:tk||undefined,f:fresh})}catch(e){}};f();hi=setInterval(f,1500);if(!R.re)watch()});
@@ -104,4 +104,4 @@ addEventListener('online',()=>{if(R.re)again();else redo()});document.addEventLi
 const to=(id,m)=>{const c=cs.get(id);if(c&&c.open)try{c.send(m)}catch(e){}};
 const info=i=>{const p=R.pl.find(q=>q.id===R.id);if(p)Object.assign(p,i);if(R.host)push();else send({t:'me',i})};
 /* 進到某款遊戲的大廳：別款開的房間先關掉，免得兩款混在一起 */const at=k=>{if(R.st!=='idle'&&kind!==k){R.on={};leave()}};
-return Object.assign(R,{at,create,join,leave,send,push,info,to,save,saved,drop,resume,relay:(m,x)=>all(m,x),name})})();
+return Object.assign(R,{KEEP,at,create,join,leave,send,push,info,to,save,saved,drop,resume,relay:(m,x)=>all(m,x),name})})();
