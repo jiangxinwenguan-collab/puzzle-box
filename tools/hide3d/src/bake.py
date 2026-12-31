@@ -5,7 +5,9 @@ import importlib,time
 T0=time.time();log=lambda *a:print(f'[{time.time()-T0:5.0f}s]',*a,flush=True)
 # 第三個參數隨便給一個：只換道具，光照沿用上次算好的
 name=sys.argv[1];SPP=int(sys.argv[2]) if len(sys.argv)>2 else 1024;LM=4096;FAST=len(sys.argv)>3;OUT=ROOT+'/out/'+name+'/';os.makedirs(OUT,exist_ok=True)
-w=importlib.import_module(name).build();S=w.S;log('場景好了',len(w.lay),'層')
+SM=name.endswith('s');w=importlib.import_module(name[:-1] if SM else name).build();S=w.S   # mNs＝小場地
+if SM:import crop;crop.crop(w,name[:-1]);LM=3072
+log('場景好了',len(w.lay),'層')
 bpy.context.view_layer.update()
 def act(o):
     bpy.ops.object.select_all(action='DESELECT')

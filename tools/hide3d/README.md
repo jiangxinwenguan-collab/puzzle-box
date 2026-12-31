@@ -28,7 +28,9 @@
 3. 用 `dl.py`、`dl2.py`、`dl3.py`、`dl5.py`、`dlh.py` 抓素材到 `assets/`（模型 `m/`、材質 `t/`、全景 `h/`）。
 4. `python src/body.py`（角色），`bash go2.sh m0 512`、`bash go2.sh m1 512`、`bash go2.sh m2 512`，`m3`～`m7` 也一樣（一張約 5 分鐘，RTX 3060 Ti）。
    `kit2.py`、`kit3.py` 是從 `m2.py`、`m3.py` 切出來的共用零件，改了那兩個檔要再跑 `mk2.py`、`mk3.py`。
-5. 回到合輯：`node tools/hide3d/pack.mjs <那個資料夾>/out`，再跑 `node tools/build.js`。
+5. `python src/mk_low.py <那個資料夾>/out/m0 …` 做手機用的縮小貼圖。回到合輯：`node tools/hide3d/pack.mjs <那個資料夾>/out`，再跑 `node tools/build.js`。
+
+小場地：`bash go2.sh m7s 512`（名稱最後加 `s`）。同一個場景照 `crop.py` 的 `CUT` 表切出一塊、門洞補上關著的門，再單獨打光；沒開的廳不會下載也不會計算。遊戲裡是 `MAPS` 那一行的 `s:{…}`。切線要避開樓梯，切完用俯視圖確認每個地方都走得到。
 
 新增場景：照 `m7.py` 寫 `m8.py`，烘好後在 `app/26y2-hide.js` 的 `MAPS` 加一行，並放一張 `tex/hide-m8.webp`。
 
