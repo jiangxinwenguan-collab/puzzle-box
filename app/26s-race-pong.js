@@ -318,7 +318,7 @@ function lobby(g,pg,go,box){const D=pd(),L=near(),nx=L.filter(r=>r<D.r)[0]||L[0]
     mkr:()=>{msgV='';R.create('pong',myInfo(),{p:11,max:2});return false},jnr:()=>{msgV='';R.join('pong',box.querySelector('#rcode').value,myInfo());return false},lvr:()=>{msgV='';R.leave();return false},
     shr:async()=>{msgV=await INV.share('pong','來「旋風桌球」跟我對打！',R.code);HUB.refresh('pong')},
     npt:v=>{R.cfg.p=+v;R.push();return false},gor:()=>{if(R.pl.length<2)return false;const m={t:'start',p:cp,ti:Math.floor(Math.random()*10)};R.send(m);netStart(m);return false}}})}
-RBACK('pong',{name:'旋風桌球',go(s){HUB.tab('pong','vs');levels(PG);ROOM.on.resumed=x=>{if(x&&x.s){NC.rs=x;netStart({p:x.p,ti:x.ti})}};ROOM.resume(s)}});
+INV.mk.pong=()=>{HUB.tab('pong','vs');levels(PG);msgV='';ROOM.create('pong',myInfo(),{p:11,max:2})};RBACK('pong',{name:'旋風桌球',go(s){HUB.tab('pong','vs');levels(PG);ROOM.on.resumed=x=>{if(x&&x.s){NC.rs=x;netStart({p:x.p,ti:x.ti})}};ROOM.resume(s)}});
 /* 朋友傳來的網址 #pp=房號 */
 const hash=()=>{const a=location.hash.match(/#pp=([A-Za-z0-9]{5})/);if(!a)return;history.replaceState(null,'',location.pathname+location.search);HUB.tab('pong','vs');levels(PG);ROOM.join('pong',a[1],myInfo())};setTimeout(hash,900);addEventListener('hashchange',hash);
 GROW.DEF.pong=[['手感系','#ff6a5a',[['sp','快攻底板','球速提高'],['sn','黏性膠皮','側旋更強']]],['穩定系','#5ac8ff',[['ct','減震握把','拍面更大、角度更準'],['ki','止旋膠皮','對方的旋轉影響更小']]]];

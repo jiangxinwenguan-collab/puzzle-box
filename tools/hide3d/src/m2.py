@@ -50,6 +50,13 @@ class Kit:
         for u,v in zip(c,c[1:]):
             if any(h[0]<=u+1e-4 and h[1]>=v-1e-4 and h[2]>z for h in holes) or v-u<.02:continue
             s.sweep([a+d*u+Z3*z,a+d*v+Z3*z],n,Z3,prof,L,sc,v01,col)
+            if len(prof)>2 and getattr(s,'caps',0):       # 兩頭封起來，不然從側面會看到空心
+                for e,q in((-d,u),(d,v)):
+                    P=[a+d*q+Z3*(z+h)+n*o for o,h in prof];U=[(o/sc,h/sc) for o,h in prof];f=list(range(len(P)))
+                    N=sum(((P[i]-P[0]).cross(P[i+1]-P[0]) for i in range(1,len(P)-1)),Vector())
+                    if N.length<1e-7:continue
+                    if N.dot(e)<0:f=f[::-1]
+                    s.w.mesh(P,[tuple(f)],[U[i] for i in f],L,0,False,name='g',col=False)
     def vault(s,ax,u0,u1,c,b,z0,rise,L,seg=20,sc=1.5,a0=0.,a1=math.pi,lw=.5,uv=None,off=0.,su=None):
         """筒形拱頂（往下看得到的那一面）；off 往內縮"""
         T=[a0+(a1-a0)*i/seg for i in range(seg+1)];p=lambda u,t:(u,c-(b-off)*math.cos(t),z0+(rise-off)*math.sin(t)) if ax=='x' else (c-(b-off)*math.cos(t),u,z0+(rise-off)*math.sin(t));l=[0]
