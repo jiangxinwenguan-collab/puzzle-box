@@ -2,6 +2,7 @@
 # SIZE=s 時只留 small 裡的廳，其他廳的東西整個拿掉、門洞用關上的門封住，場地跟著縮小
 from m2 import *
 import pat2 as pt, pat3 as p3
+Kit.run.__defaults__=(1.,0,(),True)   # 線板、踢腳線一律擋人：人只有 3.5 公分厚，不擋就會站進線板裡，鏡頭一片黑
 SMALL=os.environ.get('SIZE')=='s'
 V=Vector
 def tmpl(pr,n):

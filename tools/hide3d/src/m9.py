@@ -5,7 +5,7 @@ from m3 import stonify,URN
 HALLS=[dict(n='鏡廳',b=[0,0,24.5,7.4]),dict(n='國王寢宮',b=[0,8,9,16.4]),dict(n='大理石廳',b=[9.6,8,17.4,16.4]),dict(n='橘園花園',b=[18,8,28,16.4],o=1)]
 DOORS=[[0,1,4.45,7.4,6.05,8.,2.6],[0,2,14.95,7.4,16.55,8.,2.6],[0,3,21.95,7.4,23.55,8.,2.6],[1,2,9.,9.2,9.6,10.7,2.4],[2,3,17.4,13.6,18.,15.2,2.6]]
 def build():
-    Q=Site('m9',HALLS,DOORS,[0,1],7.6,9);w,k=Q.w,Q.k;gilts(w);K=kit2.lib(w);K.k.caps=1;Q.k=k=K.k;P=w.put;q4,flat,ceil,add=Q.q4,Q.flat,Q.ceil,Q.add;w.glow={'candle':1.4}
+    Q=Site('m9',HALLS,DOORS,[0,1],7.6,9);w,k=Q.w,Q.k;gilts(w);K=kit2.lib(w);K.k.caps=1;Q.k=k=K.k;P=w.put;q4,flat,ceil,add=Q.q4,Q.flat,Q.ceil,Q.add;w.glow={'candle':1.4};mo_=Q.molding;Q.molding=lambda *a,**k:mo_(*a,**{'col':True,**k})   # 拱框也要擋人
     G=lambda key,fn,big=True,r=.5,m=0.:(lambda g:w.layer(key,big,g[0],g[1],r,m))(gen('vs_'+key,fn))
     WM,PM,KM,PQF,CK,ORN,GO,COG,SM=K.WM,K.PM,K.KM,K.PQ,K.CK,K.ORN,K.GO,K.COG,K.SM
     DM=G('damask',p9.damask,r=.6);SV=G('savon',p9.savon,r=.95);VT=G('vault',p9.vault,r=.7);BO=G('boiserie',p9.boiserie,r=.5);LI=G('lime',p9.lime,r=.88);SKY=w.layer('vsky',True,skytex(top='#4a82c0',mid='#9cc4e2',low='#e8ebe2',extra=p9.skygar,amt=.42,seed=11),r=1.)
@@ -47,7 +47,7 @@ def build():
             for s in(-1,1):Q.tube(curve([T(s*.095,0,.765),T(s*.185,-.02,.80),T(s*.215,-.03,.90),T(s*.13,-.02,.985),T(s*.045,0,1.035)],3),(.036*H,.020*H),GO,8)
         candelabra(x,y,.58+H*.99,.20,6,.36,True,'金色女神燭台')
     # ================= 鏡廳 =================
-    flat((0,-.30,24.5,0),0,WM,2.2);flat((0,-3.2,24.5,-.29),-.06,LW,2.)['pk']=1;flat((0,7.4,24.5,7.5),0,WM,2.2)
+    flat((0,-.30,24.5,0),0,WM,2.2);flat((0,-3.2,24.5,-.29),-.06,LW,2.)['pk']=1;q4((0,-.30,-.09),(24.5,-.30,-.09),(24.5,-.30,0),(0,-.30,0),WM,(0,-1,0),2.2);[flat((X,1.9,X+.13,5.5),-.004,PM,1.1) for X in(-.13,24.5)];flat((0,7.4,24.5,7.5),0,WM,2.2)
     b0=HALLS[0]['b'];zc=5.35;pz=5.75;B=3.5;flat(b0,0,PQF,1.5);sp,wo=2.95,1.9
     def mir(o,xc):            # 鏡子：貼上從鏡中看回去的倒影（refl.py 算的）
         u=o.data.uv_layers[0].data
@@ -246,7 +246,7 @@ def build():
     k.frame((13.55,8.0,2.45),(0,1,0),1.15,'aurora',label='諸神之畫') if 0 else None
     lustre(13.5,12.2,3.3,1.5,170,5.2);w.light('AREA',(13.5,12.2,4.9),170,(1.,.88,.72),4.,(0,0,0),4.)
     # ================= 橘園花園 =================
-    b3=HALLS[3]['b'];x0,y0,x1,y1=b3;flat(b3,0,GV,2.4)
+    b3=HALLS[3]['b'];x0,y0,x1,y1=b3;flat(b3,0,GV,2.4);flat((x0,y0-.24,x1,y0),-.004,LI,2.);flat((x0-.24,y0,x0,y1),-.004,LI,2.)   # 拱龕凹進去的地方也要有地板
     # 南面與西面：石砌宮殿立面
     S3=Q.sides(3);hf=4.6
     for (a,b,ho),n,m in((S3[0],(0,1,0),4),(S3[3],(1,0,0),3)):
