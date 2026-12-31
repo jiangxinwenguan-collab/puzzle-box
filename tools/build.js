@@ -52,13 +52,57 @@ const APP_FILES=${JSON.stringify(list)};
 window.COS_FILES=${JSON.stringify(Object.fromEntries(cosFiles().map(([n, f]) => [n, [f, h(rd(f))]])))};
 window.TEX_FILES=${JSON.stringify(Object.fromEntries(texFiles().map(f => [f, h(rd('tex/' + f))])))};
 window.SND_FILES=${JSON.stringify(Object.fromEntries(sndFiles().map(f => [f, h(rd('snd/' + f))])))};
+/* 載入畫面：第一次開要抓兩百多個檔（約 4 MB），慢網路要一分鐘以上，所以要有進度；抓不到自動重抓，再不行給重試鈕（抓好的不用重抓） */
 (()=>{const s0=document.currentScript;
-const get=([f,v])=>fetch(f+'?h='+v).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.text()});
-const fail=e=>{console.error(e);const d=document.createElement('div');d.style.cssText='position:fixed;inset:auto 16px 40px;z-index:99999;padding:14px;border-radius:14px;background:#172640;color:#e8f0ff;font:16px/1.5 -apple-system,sans-serif;text-align:center';d.innerHTML='遊戲檔案沒有載入完整。<br>請連上網路後重新開啟。<br><button style="margin-top:8px;padding:8px 18px;border:0;border-radius:999px;background:#2f6fe0;color:#fff;font:inherit" onclick="location.reload()">重新載入</button>';document.body.appendChild(d)};
-Promise.all([get(['acct-slot.js','${h(rd('acct-slot.js'))}']).then(t=>{const s=document.createElement('script');s.textContent=t;s0.after(s);return SLOT.boot()}),...APP_FILES.filter(x=>x[0]!=='net.js').map(get)]).then(([,...parts])=>{
-  const s=document.createElement('script');s.textContent=parts.join('');s0.after(s);
-  const n=document.createElement('script');n.src='net.js?h='+APP_FILES.find(x=>x[0]==='net.js')[1];s.after(n);
-}).catch(fail)})();
+const LIST=[['acct-slot.js','${h(rd('acct-slot.js'))}'],...APP_FILES.filter(x=>x[0]!=='net.js')];
+const got=new Map(),live=new Set();let last=Date.now(),box=null,busy=false,stop=false,slot=false,t0=0,timer=0,watch=0;
+const BTN='margin-top:12px;padding:10px 24px;border:0;border-radius:999px;background:#2f6fe0;color:#fff;font:inherit;font-weight:700';
+const ui=()=>{if(box)return box;box=document.createElement('div');box.id='boot';box.setAttribute('role','status');
+  box.style.cssText='position:fixed;left:20px;right:20px;top:34%;max-width:360px;margin:0 auto;z-index:99999;padding:20px;border-radius:18px;background:#172640;color:#e8f0ff;font:16px/1.6 -apple-system,sans-serif;text-align:center;box-shadow:0 8px 30px #0008';
+  document.body.appendChild(box);return box};
+const draw=()=>{if(!busy)return;const n=got.size,p=Math.floor(n/LIST.length*100);ui();
+  if(!box.firstChild||box.firstChild.id!=='bootT')box.innerHTML='<b id="bootT">遊戲下載中</b><div style="height:10px;margin:12px 0 6px;border-radius:9px;background:#0c1628;overflow:hidden"><div id="bootB" style="height:100%;width:0;background:linear-gradient(90deg,#ffd166,#ff6fae)"></div></div><div id="bootP"></div><div id="bootS" style="font-size:14px;color:#a9bddf"></div>';
+  box.querySelector('#bootB').style.width=p+'%';box.querySelector('#bootP').textContent=p+'%';
+  box.querySelector('#bootS').textContent=Date.now()-t0>8000?'網路比較慢。第一次要下載約 4 MB，請先不要關掉。':'第一次開啟要等一下，下次就快了。'};
+const fail=(msg,detail,again)=>{busy=false;clearTimeout(timer);clearInterval(watch);ui().innerHTML='';
+  const d=document.createElement('div');d.textContent=msg;box.appendChild(d);
+  if(detail){const e=document.createElement('div');e.style.cssText='margin-top:6px;font-size:12px;color:#8ea3c6;word-break:break-all';e.textContent=detail;box.appendChild(e)}
+  const b=document.createElement('button');b.style.cssText=BTN;b.textContent='重試';b.onclick=again;box.appendChild(b)};
+/* 一個檔抓一次；收到任何資料都算「還在動」 */
+const once=async(f,v,n)=>{const c=new AbortController();live.add(c);
+  try{const r=await fetch(f+'?h='+v+(n?'&r='+n:''),{signal:c.signal,cache:n?'reload':'default'});
+    if(!r.ok||/text.html/.test(r.headers.get('content-type')||''))throw new Error(f+' '+r.status);
+    if(!r.body||!r.body.getReader)return await r.text();
+    const rd=r.body.getReader(),a=[];for(;;){const x=await rd.read();if(x.done)break;a.push(x.value);last=Date.now()}
+    return await new Response(new Blob(a)).text()}
+  finally{live.delete(c)}};
+/* 第一次開（還沒有離線快取）：抓好一個就收一個，中途重新整理、關掉再開都不用重抓。收不進去就算了 */
+let kept=null;
+const keep=async()=>{try{if(navigator.serviceWorker&&!navigator.serviceWorker.controller&&window.caches)kept=await Promise.race([caches.open('pbboot'),new Promise(ok=>setTimeout(ok,1500,null))])}catch(e){}};
+const get=async([f,v])=>{const key=f+'?h='+v;
+  if(kept)try{const r=await kept.match(key);if(r){got.set(f,await r.text());last=Date.now();draw();return}}catch(e){}
+  for(let n=0;;n++){try{const t=await once(f,v,n);got.set(f,t);if(kept)kept.put(key,new Response(t,{headers:{'content-type':'application/javascript; charset=utf-8'}})).catch(()=>{});last=Date.now();draw();return}
+  catch(e){if(stop||n>=4)throw new Error(f+'（'+(e&&e.name==='AbortError'?'太久沒回應':e&&e.message||e)+'）');await new Promise(ok=>setTimeout(ok,1000+n*2000));/* 手機網路常斷一下，單一檔案最多抓五次 */;last=Date.now()}}};
+const run=async()=>{busy=true;stop=false;t0=last=Date.now();if(box)draw();else timer=setTimeout(draw,400);
+  /* 全部連線 20 秒都沒收到東西＝卡住了，中斷後重抓 */
+  watch=setInterval(()=>{if(Date.now()-last>20000){last=Date.now();live.forEach(c=>c.abort())}if(box)draw()},1000);
+  if(!kept)await keep();
+  const todo=LIST.filter(x=>!got.has(x[0]));let i=0;
+  try{await Promise.all(Array.from({length:24},async()=>{while(!stop&&i<todo.length)await get(todo[i++])}));
+    if(!slot){const s=document.createElement('script');s.textContent=got.get('acct-slot.js');s0.after(s);slot=!!window.SLOT}
+    if(!slot)throw new Error('瀏覽器不讓網頁存檔（可能開了無痕模式，或封鎖了網站資料）')
+    await SLOT.boot()}
+  catch(e){console.error(e);stop=true;live.forEach(c=>c.abort());return fail(got.size<LIST.length?'遊戲檔案沒有下載完整，請確認網路後按重試。抓好的部分不用重抓。':'遊戲開不起來，請按重試。還是不行的話，把這個畫面截圖傳給分享給你的人。',(e&&e.message||'')+'　'+got.size+'/'+LIST.length,run)}
+  clearTimeout(timer);clearInterval(watch);
+  /* 程式執行時出錯不會跑到 catch，另外接起來，才不會停在空白首頁 */
+  let err='';const on=e=>{err=err||e.message||'error'};addEventListener('error',on);
+  const s=document.createElement('script');s.textContent=LIST.slice(1).map(x=>got.get(x[0])).join('');s0.after(s);
+  removeEventListener('error',on);busy=false;
+  const c=document.getElementById('cards');
+  if(err&&!(c&&c.children.length))return fail('開啟時發生錯誤，請按重試。還是不行的話，把這個畫面截圖傳給分享給你的人。',err,()=>location.reload());
+  if(box){box.remove();box=null}
+  const n=document.createElement('script');n.src='net.js?h='+APP_FILES.find(x=>x[0]==='net.js')[1];s.after(n)};
+run()})();
 </script>`;
 }
 
