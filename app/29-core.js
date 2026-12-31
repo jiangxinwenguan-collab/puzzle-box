@@ -560,42 +560,6 @@ function build(a,pose,ph,view){B={c:new Array(BW*BH).fill(null),t:new Array(BW*B
 
 /* ---------- 放大、描邊、光影（同擂台 brSprite） ---------- */
 const SPC=new Map();
-const hex2u=h=>{const v=parseInt(h.slice(1,7),16);return(255<<24|((v&255)<<16)|(v&0xff00)|(v>>16&255))>>>0};
-/* ---------- v95 轉身＋立體光影：正面、背面兩張圖，每一列按連續區段當成一根圓柱，
-   旋轉時把每個像素投影到新角度（z-buffer 決定前後），再依圓柱法線打左上方來的光 ---------- */
-const TXC=new Map();
-function tex(a,pose,ph,back){const k=JSON.stringify(a)+pose+ph+(back?'b':'');let T=TXC.get(k);if(T)return T;
-  const HL=build(a,pose,ph,back?'b':0);T={c:B.c.map(c=>c?hex2u(c):0),t:B.t.slice(),HL};if(TXC.size>40)TXC.delete(TXC.keys().next().value);TXC.set(k,T);return T}
-const LGX=-.45,LGZ=.89,DK=.85;
-function compose(a,pose,ph,ang){const F=tex(a,pose,ph),Bk=ang?tex(a,pose,ph,1):null,N=BW*BH,cx=BW/2,th=ang*Math.PI/180,co=Math.cos(th),si=Math.sin(th);
-  const out=new Uint32Array(N),zb=new Float32Array(N).fill(-1e9),tg=new Array(N).fill(''),body=t=>t&&t!=='bk'&&t!=='hd',map=new Int16Array(N).fill(-1);
-  const put=(Y,xe0,z0,z1,zc,col,t,f,si0)=>{const u0=(xe0-cx)*co+z0*si+cx,u1=(xe0+1-cx)*co+z1*si+cx,d=-(xe0+.5-cx)*si+zc*co;let lo=Math.min(u0,u1),hi=Math.max(u0,u1),Xa=Math.ceil(lo-.5),Xb=Math.floor(hi-.5);
-    if(Xa>Xb)Xa=Xb=Math.floor((lo+hi)/2);if(si0>=0)map[si0]=Xa;
-    if(f!==1){const r=Math.min(255,(col&255)*f),g=Math.min(255,(col>>8&255)*f),b=Math.min(255,(col>>16&255)*f);col=(255<<24|b<<16|g<<8|r)>>>0}
-    for(let X=Math.max(0,Xa);X<=Math.min(BW-1,Xb);X++){const o=Y*BW+X;if(d>zb[o]){zb[o]=d;out[o]=col;tg[o]=t}}};
-  /* 每列找連續區段（正面∪背面鏡回來的輪廓），同一段共用一根圓柱；再上下各兩列平均，轉身時才不會一條一條 */
-  const CR=new Float32Array(N),RR=new Float32Array(N),MID=new Float32Array(BH);
-  for(let Y=0;Y<BH;Y++){const R=Y*BW;let st=-1;for(let X=0;X<=BW;X++){const on=X<BW&&((F.c[R+X]&&body(F.t[R+X]))||(Bk&&Bk.c[R+BW-1-X]&&body(Bk.t[R+BW-1-X])));
-      if(on&&st<0)st=X;if(!on&&st>=0){const c0=(st+X)/2,r0=(X-st)/2;for(let q=st;q<X;q++){CR[R+q]=c0;RR[R+q]=r0}if(st<=cx&&X>=cx)MID[Y]=r0;st=-1}}}
-  const cr=new Float32Array(BW),rr=new Float32Array(BW),rs=new Float32Array(BW);
-  for(let Y=0;Y<BH;Y++){const R=Y*BW;
-    /* 寬度用這一列的實際寬，厚度（前後深度）取上下幾列平均：橢圓柱 */
-    for(let X=0;X<BW;){const r0=RR[R+X];if(!r0){rr[X]=0;X++;continue}const c0=CR[R+X],st=Math.round(c0-r0),en=Math.round(c0+r0),M=Math.min(BW-1,Math.floor(c0));let sr=0,n=0;
-      for(let d=-4;d<=4;d++){const y=Y+d;if(y<0||y>=BH)continue;const j=y*BW+M,r=RR[j];if(r&&Math.abs(CR[j]-c0)<4&&Math.abs(r-r0)<8){sr+=r;n++}}
-      for(let q=st;q<en;q++){cr[q]=c0;rr[q]=r0;rs[q]=sr/n}X=Math.max(en,X+1)}
-    const mid=MID[Y];
-    const zbk=(mid||8)*DK+2;const zf=(x,X)=>{const u=(x-cr[X])/rr[X],v=1-u*u;return v>0?DK*rs[X]*Math.sqrt(v):0};
-    const lit=(X,sg)=>{const nx=(X+.5-cr[X])/rr[X],nz=sg*Math.sqrt(Math.max(0,1-nx*nx)),fa=-nx*si+nz*co;if(fa<-.15)return -1;const sx=nx*co+nz*si;return .84+.24*Math.max(0,sx*LGX+fa*LGZ)};
-    for(let X=0;X<BW;X++){const i=R+X,c=F.c[i];if(!c)continue;const t=F.t[i];
-      if(body(t)){const f=lit(X,1);if(f<0)continue;put(Y,X,zf(X,X),zf(X+1,X),zf(X+.5,X),c,t,f,i)}
-      else if(t==='hd'){const z=zbk-1;put(Y,X,z,z,z,c,t,1,i)}
-      else if(!Bk){const z=-(zbk+.4*Math.abs(X+.5-cx));put(Y,X,z,z,z,c,t,1,i)}}
-    if(Bk)for(let Xb=0;Xb<BW;Xb++){const c=Bk.c[R+Xb];if(!c)continue;const t=Bk.t[R+Xb],X=BW-1-Xb;
-      if(body(t)){const f=lit(X,-1);if(f<0)continue;put(Y,X,-zf(X,X),-zf(X+1,X),-zf(X+.5,X),c,t,f,-1)}
-      else if(t==='bk'){const z=-(zbk+.4*Math.abs(X+.5-cx));put(Y,X,z,z,z,c,t,1,-1)}}}
-  /* 眼睛反光點跟著移動，被轉到看不見就不畫 */
-  const HL=[];F.HL.forEach(([x,y])=>{const X=(x+OX)*K,Y=(y+OY)*K,i=Y*BW+X;if(i<0||i>=N)return;const m=map[i];if(m<0||m>=BW||tg[Y*BW+m]!=='eye')return;HL.push([m/K-OX,y])});
-  return{px:out,HL}}
 /* v117 動漫立體人偶（29zy1～29zy5）：能用 WebGL2 就用，不行才退回舊的平面畫法 */
 const on3=()=>{try{return!!(window.AV3&&AV3.ok())}catch(e){return false}};
 const OLDN={fs:8,ey:22,br:13,ns:12,mo:18,hf:19,hb:16};const old2=a=>{const o=Object.assign({},a);for(const k in OLDN)if(o[k]>=OLDN[k])o[k]=DEF[k];return o};
@@ -868,7 +832,7 @@ function pick(k,v){if(!isOpen(k,v)){msg(ruleText(k,v));try{beep(220,.08)}catch(e
   /* 只有顏色或同一格改變：更新選取框與縮圖 */
   $('avbody').querySelectorAll(`[data-k="${k}"] button`).forEach(b=>b.classList.toggle('on',+b.dataset.v===v));
   rethumb()}
-function open(){loadView();syncUL();if(on3())CATS[0][3][0][2]=AV3.PRE.map(p=>p.n);else if(CATS[0][0]==='style'){CATS.shift();CATS.splice(CATS.findIndex(c=>c[0]==='skull'),1);CAT='face'}try{UL._seen=openCount()[0];svUL()}catch(e){}document.querySelectorAll('#mnmchip .avnew,.L .bar .av .avnew').forEach(x=>x.remove());ED=Object.assign({},wearable(mine()));delete ED._auto;HIST=[];TRY=0;$('avov').classList.remove('more');$('avov').classList.add('on');$('avnm').innerHTML=`${esc(nm()||'玩家')}<small>全合輯共用形象</small>`;tabs();panel();info();drawPv();cancelAnimationFrame(ptm);loopPv()}
+function open(){/* 第一次開合輯時立體人偶還在背景下載，先別開捏角色（開了分類會被當成舊手機砍掉） */if(window.__av3wait){toastR('人物還在載入，好了會自動打開');window.__av3wait.open=open;return}loadView();syncUL();if(on3())CATS[0][3][0][2]=AV3.PRE.map(p=>p.n);else if(CATS[0][0]==='style'){CATS.shift();CATS.splice(CATS.findIndex(c=>c[0]==='skull'),1);CAT='face'}try{UL._seen=openCount()[0];svUL()}catch(e){}document.querySelectorAll('#mnmchip .avnew,.L .bar .av .avnew').forEach(x=>x.remove());ED=Object.assign({},wearable(mine()));delete ED._auto;HIST=[];TRY=0;$('avov').classList.remove('more');$('avov').classList.add('on');$('avnm').innerHTML=`${esc(nm()||'玩家')}<small>全合輯共用形象</small>`;tabs();panel();info();drawPv();cancelAnimationFrame(ptm);loopPv()}
 function close(){$('avov').classList.remove('on');try{refresh()}catch(e){}cancelAnimationFrame(ptm);THQ=[]}
 /* 清單捲超過一小段就放大清單；回到頂端才放回來（兩個門檻不同，才不會來回跳） */
 $('avbody').addEventListener('scroll',()=>{const b=$('avbody'),c=$('avov').classList,t=b.scrollTop;if(t>60&&b.scrollHeight-b.clientHeight>240)c.add('more');else if(t<6)c.remove('more')},{passive:true});
@@ -924,7 +888,9 @@ new MutationObserver(rafOnce(()=>{const l=document.getElementById('mlbl');if(!l)
     const im=new Image();im.className='avh2';im.alt='';im.src=headURL(a,60);r.insertBefore(im,sp)})})).observe(document.body,{childList:true,subtree:true});
 
 /* 華服檔案抓好了：之前先用一般衣服頂著的圖全部重畫 */
-setTimeout(()=>{if(!cosOn())return;AV3_.costume.on(()=>{SPC.clear();SMC.clear();HEADC.clear();PVC.clear();if(HUBA){HUBA.off=1;HUBA=null}if($('avov').classList.contains('on'))drawPv();refresh();document.querySelectorAll('#mlbl .avh2').forEach(x=>x.remove())});AV3_.costume.need(wearable(mine()).cs)},0);
+const av3Hook=()=>{if(!cosOn())return;AV3_.costume.on(()=>{SPC.clear();SMC.clear();HEADC.clear();PVC.clear();if(HUBA){HUBA.off=1;HUBA=null}if($('avov').classList.contains('on'))drawPv();refresh();document.querySelectorAll('#mlbl .avh2').forEach(x=>x.remove())});AV3_.costume.need(wearable(mine()).cs)};setTimeout(av3Hook,0);
+/* 立體人偶晚到：丟掉剛剛用平面人物畫的暫存，重畫首頁 */
+window.__av3ready=()=>{SPC.clear();SMC.clear();HEADC.clear();PVC.clear();av3Hook();refresh()};
 window.AV={open,shot,close,close,mine:()=>wearable(mine()),save,rand,fig,head,headURL,headDraw,sprite,/* 任意姿勢物件（AV3_.motion 給的）＋角度直接畫一張，fit 用同一個動作的鏡頭 */
   poseShot(a,P,ang,mo){a=norm(a);const T=lookT(a);return on3()?AV3.sprite(a,P,0,ang,0,T,AV3.fit(a,T,mo||'walk','full')):null},SLOTS,lockOf,norm,_build:build,_B:()=>B};
 })();
