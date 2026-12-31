@@ -54,7 +54,9 @@ window.TEX_FILES=${JSON.stringify(Object.fromEntries(texFiles().map(f => [f, h(r
 window.SND_FILES=${JSON.stringify(Object.fromEntries(sndFiles().map(f => [f, h(rd('snd/' + f))])))};
 /* 載入畫面：第一次開要抓兩百多個檔（約 4 MB），慢網路要一分鐘以上，所以要有進度；抓不到自動重抓，再不行給重試鈕（抓好的不用重抓） */
 (()=>{const s0=document.currentScript;
-const LIST=[['acct-slot.js','${h(rd('acct-slot.js'))}'],...APP_FILES.filter(x=>x[0]!=='net.js')];
+/* 第一次開（還沒有離線快取）：立體人偶（app/29zy*，約兩成大小）等首頁出來後再抓，先用平面人物頂著。之後每次都一起載入 */
+const FIRST=!(navigator.serviceWorker&&navigator.serviceWorker.controller),isLate=x=>FIRST&&x[0].indexOf('app/29zy')===0;
+const LIST=[['acct-slot.js','${h(rd('acct-slot.js'))}'],...APP_FILES.filter(x=>x[0]!=='net.js'&&!isLate(x))],LATE=APP_FILES.filter(isLate);
 const got=new Map(),live=new Set();let last=Date.now(),box=null,busy=false,stop=false,slot=false,t0=0,timer=0,watch=0;
 const BTN='margin-top:12px;padding:10px 24px;border:0;border-radius:999px;background:#2f6fe0;color:#fff;font:inherit;font-weight:700';
 const ui=()=>{if(box)return box;box=document.createElement('div');box.id='boot';box.setAttribute('role','status');
@@ -95,13 +97,24 @@ const run=async()=>{busy=true;stop=false;t0=last=Date.now();if(box)draw();else t
   catch(e){console.error(e);stop=true;live.forEach(c=>c.abort());return fail(got.size<LIST.length?'遊戲檔案沒有下載完整，請確認網路後按重試。抓好的部分不用重抓。':'遊戲開不起來，請按重試。還是不行的話，把這個畫面截圖傳給分享給你的人。',(e&&e.message||'')+'　'+got.size+'/'+LIST.length,run)}
   clearTimeout(timer);clearInterval(watch);
   /* 程式執行時出錯不會跑到 catch，另外接起來，才不會停在空白首頁 */
+  if(LATE.length)window.__av3wait={};
   let err='';const on=e=>{err=err||e.message||'error'};addEventListener('error',on);
   const s=document.createElement('script');s.textContent=LIST.slice(1).map(x=>got.get(x[0])).join('');s0.after(s);
   removeEventListener('error',on);busy=false;
   const c=document.getElementById('cards');
   if(err&&!(c&&c.children.length))return fail('開啟時發生錯誤，請按重試。還是不行的話，把這個畫面截圖傳給分享給你的人。',err,()=>location.reload());
   if(box){box.remove();box=null}
-  const n=document.createElement('script');n.src='net.js?h='+APP_FILES.find(x=>x[0]==='net.js')[1];s.after(n)};
+  const n=document.createElement('script');n.src='net.js?h='+APP_FILES.find(x=>x[0]==='net.js')[1];s.after(n);
+  if(LATE.length)late(s)};
+/* 晚載的部分：抓不到就隔一陣子再抓，首頁和遊戲照常能玩 */
+const late=async after=>{stop=false;const w=window.__av3wait;let i=0;last=Date.now();
+  const guard=setInterval(()=>{if(Date.now()-last>20000){last=Date.now();live.forEach(c=>c.abort())}},1000);
+  try{const todo=LATE.filter(x=>!got.has(x[0]));await Promise.all(Array.from({length:6},async()=>{while(i<todo.length)await get(todo[i++])}))}
+  catch(e){console.warn(e);stop=true;clearInterval(guard);setTimeout(()=>late(after),15000);return}
+  clearInterval(guard);
+  const s=document.createElement('script');s.textContent=LATE.map(x=>got.get(x[0])).join('');after.after(s);
+  delete window.__av3wait;
+  if(window.__av3ready)window.__av3ready();if(w&&w.open)w.open()};
 run()})();
 </script>`;
 }

@@ -868,7 +868,7 @@ function pick(k,v){if(!isOpen(k,v)){msg(ruleText(k,v));try{beep(220,.08)}catch(e
   /* 只有顏色或同一格改變：更新選取框與縮圖 */
   $('avbody').querySelectorAll(`[data-k="${k}"] button`).forEach(b=>b.classList.toggle('on',+b.dataset.v===v));
   rethumb()}
-function open(){loadView();syncUL();if(on3())CATS[0][3][0][2]=AV3.PRE.map(p=>p.n);else if(CATS[0][0]==='style'){CATS.shift();CATS.splice(CATS.findIndex(c=>c[0]==='skull'),1);CAT='face'}try{UL._seen=openCount()[0];svUL()}catch(e){}document.querySelectorAll('#mnmchip .avnew,.L .bar .av .avnew').forEach(x=>x.remove());ED=Object.assign({},wearable(mine()));delete ED._auto;HIST=[];TRY=0;$('avov').classList.remove('more');$('avov').classList.add('on');$('avnm').innerHTML=`${esc(nm()||'玩家')}<small>全合輯共用形象</small>`;tabs();panel();info();drawPv();cancelAnimationFrame(ptm);loopPv()}
+function open(){/* 第一次開合輯時立體人偶還在背景下載，先別開捏角色（開了分類會被當成舊手機砍掉） */if(window.__av3wait){toastR('人物還在載入，好了會自動打開');window.__av3wait.open=open;return}loadView();syncUL();if(on3())CATS[0][3][0][2]=AV3.PRE.map(p=>p.n);else if(CATS[0][0]==='style'){CATS.shift();CATS.splice(CATS.findIndex(c=>c[0]==='skull'),1);CAT='face'}try{UL._seen=openCount()[0];svUL()}catch(e){}document.querySelectorAll('#mnmchip .avnew,.L .bar .av .avnew').forEach(x=>x.remove());ED=Object.assign({},wearable(mine()));delete ED._auto;HIST=[];TRY=0;$('avov').classList.remove('more');$('avov').classList.add('on');$('avnm').innerHTML=`${esc(nm()||'玩家')}<small>全合輯共用形象</small>`;tabs();panel();info();drawPv();cancelAnimationFrame(ptm);loopPv()}
 function close(){$('avov').classList.remove('on');try{refresh()}catch(e){}cancelAnimationFrame(ptm);THQ=[]}
 /* 清單捲超過一小段就放大清單；回到頂端才放回來（兩個門檻不同，才不會來回跳） */
 $('avbody').addEventListener('scroll',()=>{const b=$('avbody'),c=$('avov').classList,t=b.scrollTop;if(t>60&&b.scrollHeight-b.clientHeight>240)c.add('more');else if(t<6)c.remove('more')},{passive:true});
@@ -924,7 +924,9 @@ new MutationObserver(rafOnce(()=>{const l=document.getElementById('mlbl');if(!l)
     const im=new Image();im.className='avh2';im.alt='';im.src=headURL(a,60);r.insertBefore(im,sp)})})).observe(document.body,{childList:true,subtree:true});
 
 /* 華服檔案抓好了：之前先用一般衣服頂著的圖全部重畫 */
-setTimeout(()=>{if(!cosOn())return;AV3_.costume.on(()=>{SPC.clear();SMC.clear();HEADC.clear();PVC.clear();if(HUBA){HUBA.off=1;HUBA=null}if($('avov').classList.contains('on'))drawPv();refresh();document.querySelectorAll('#mlbl .avh2').forEach(x=>x.remove())});AV3_.costume.need(wearable(mine()).cs)},0);
+const av3Hook=()=>{if(!cosOn())return;AV3_.costume.on(()=>{SPC.clear();SMC.clear();HEADC.clear();PVC.clear();if(HUBA){HUBA.off=1;HUBA=null}if($('avov').classList.contains('on'))drawPv();refresh();document.querySelectorAll('#mlbl .avh2').forEach(x=>x.remove())});AV3_.costume.need(wearable(mine()).cs)};setTimeout(av3Hook,0);
+/* 立體人偶晚到：丟掉剛剛用平面人物畫的暫存，重畫首頁 */
+window.__av3ready=()=>{SPC.clear();SMC.clear();HEADC.clear();PVC.clear();av3Hook();refresh()};
 window.AV={open,shot,close,close,mine:()=>wearable(mine()),save,rand,fig,head,headURL,headDraw,sprite,/* 任意姿勢物件（AV3_.motion 給的）＋角度直接畫一張，fit 用同一個動作的鏡頭 */
   poseShot(a,P,ang,mo){a=norm(a);const T=lookT(a);return on3()?AV3.sprite(a,P,0,ang,0,T,AV3.fit(a,T,mo||'walk','full')):null},SLOTS,lockOf,norm,_build:build,_B:()=>B};
 })();
