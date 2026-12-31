@@ -130,7 +130,7 @@ const PG={id:'pong',wing:'sandbox',cat:'act',endless:true,hubBack:'回排名榜'
     const wk=op.wk,hard=b.spd>9.2,far=Math.abs(q.x-o.x)>1.3,short=q.z>-2.3;const w=(wk===0&&short)||(wk===1&&Math.abs(q.x)>1.15)||(wk===2&&Math.abs(q.x-o.x)<.28&&S.ral>1)||(wk===3&&b.top<-.3)||(wk===4&&Math.abs(b.sd)>.4)||(wk===5&&hard);
     /* 看錯旋轉 */if(Math.abs(b.sd)>.4&&r()>k*.8+.12)x-=b.sd*.45;
     o.tx=clamp(x,-2.5,2.5);o.tz=q.sh?Math.max(OZ,Math.min(-1.7,q.z)):OZ;o.rd=lerp(.3,.09,k);o.tc=q.t;o.hx=q.x;o.hy=q.y;
-    o.err=lerp(.15,.0,k)+(w?lerp(.3,.1,k):0)+bad+clamp((b.spd-8.5)*.022,0,.16)*(1-k*.5)+clamp(Math.hypot(b.top,b.sd)-.7,0,1)*(.07+.2*(1-k))+Math.max(0,S.ral-8)*.007}
+    /* v173 出球變乾淨好打，中段以上的對手失誤要跟著收斂，勝率才和以前差不多 */o.err=lerp(1,.35,sm(.08,.42,lvl))*(lerp(.15,.0,k)+(w?lerp(.3,.1,k):0)+bad+clamp((b.spd-8.5)*.022,0,.16)*(1-k*.5)+clamp(Math.hypot(b.top,b.sd)-.7,0,1)*(.07+.2*(1-k))+Math.max(0,S.ral-8)*.007)}
   const ospd=()=>lerp(2.7,6.2,SKo())+op.sp*.7;
   function oppHit(){const k=SKo(),q=r();o.sw=0;b.top0=b.sd0=0;o.air=b.p[1]>TY+1.35&&(op.k===2||k>.6)?1:0;const e=o.err;
     if(q<e*.55){/* 失誤：掛網或出界 */const net=r()<.55;b.p[1]=Math.max(b.p[1],TY+.25);shoot(1,(r()-.5)*2,net?1.2:TL+.5+r()*.7,net?.42:.75,0,0,1);if(net){b.v[1]=Math.min(b.v[1],1.4)}fx(0,b.p);pock(.2,.3,0,1);return}
