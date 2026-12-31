@@ -29,7 +29,7 @@ const gait=(P,f,k,arm)=>{const s=Math.sin(f),c=Math.cos(f);P.fill(0);P[4]=.10*k;
 /* 身體上幾顆球：壓暗地板、擋路、判斷看不看得到 */
 const SPH=[[0,0,0,.38,.14],[1,0,0,.57,.125],[2,0,0,.80,.155],[4,0,.42,.49,.056],[6,0,-.42,.49,.056],[8,.03,.098,.055,.062],[10,.03,-.098,.055,.062],[7,0,.083,.24,.066],[9,0,-.083,.24,.066]];
 const xf=(B,i,p)=>{const o=i*16;return[B[o]*p[0]+B[o+4]*p[1]+B[o+8]*p[2]+B[o+12],B[o+1]*p[0]+B[o+5]*p[1]+B[o+9]*p[2]+B[o+13],B[o+2]*p[0]+B[o+6]*p[1]+B[o+10]*p[2]+B[o+14]]};
-const EYE=.86*K,RAD=.17*K,SPD0=1.25;
+const FLY=15,EYE=.86*K,RAD=.17*K,SPD0=1.25;
 
 /* ---------- 場地：擋路、找路 ---------- */
 function World(v,off){const J=v.J,[NX,NY]=J.vn,rm=new Set(off||[]);
@@ -150,7 +150,7 @@ function Match(v,cfg){
     if(ph==='show'&&host){const L=hs().filter(p=>!p.gone);for(const p of L)p.sc+=50;if(!L.length)for(const p of S.P)if(p.seek0)p.sc+=Math.round(S.t0left||0)}
     if(host&&!quiet)send({t:'ph',ph,sc:S.P.map(p=>[p.id,Math.round(p.sc),p.catch,Math.round(p.bold)])});emit('phase',ph)}
   S.phase=phase;
-  S.sneeze=p=>{if(p.gone||p.role!=='h')return;p.snT=S.clk;p.ach=.5;if(host&&S.ph==='seek')p.sc+=8;emit('sneeze',p);for(const q of S.P)if(q.role==='s'&&q.bot&&q.br)q.br.hear=[p.mid[0]+(R()-.5)*1.6,p.mid[1]+(R()-.5)*1.6,p.id]};
+  S.sneeze=p=>{if(p.gone||p.role!=='h')return;p.snT=S.clk;/* 只有自己看得到自己抖一下：別人要用聽的找 */if(p===S.me)p.ach=.5;if(host&&S.ph==='seek')p.sc+=8;emit('sneeze',p);for(const q of S.P)if(q.role==='s'&&q.bot&&q.br)q.br.hear=[p.mid[0]+(R()-.5)*1.6,p.mid[1]+(R()-.5)*1.6,p.id]};
 
   /* ===== 電腦玩家 ===== */
   const LV=clamp(cfg.lv||0,0,10),sees=(e,q)=>W.los(e,q.mid)||(q.pr<0&&q.sph.length&&(W.los(e,q.sph[2].slice(0,3))||W.los(e,q.sph[0].slice(0,3))));
@@ -216,7 +216,7 @@ function Match(v,cfg){
       if(me.role==='s'){me.a=ctl.a;me.t=ctl.t;me.sp=ctl.spray&&S.ph==='seek'&&me.soap>0?1:0}}
     /* 電腦 */if(host&&run)for(const p of S.P){if(!p.bot||p.gone)continue;if(p.role==='h')hider(p,dt);else if(S.ph==='seek')seeker(p,dt);else p.spd=0;if(p.spd>.05)p.mvT=S.clk}
     /* 別台手機的人：補間 */for(const p of S.P)if(p.tx&&p!==me&&!p.bot||p.tx&&!host&&p!==me){const k=1-Math.exp(-dt*13),t=p.tx;p.x+=(t[0]-p.x)*k;p.y+=(t[1]-p.y)*k;p.z+=(t[2]-p.z)*k;p.a=wrap(p.a+wrap(t[3]-p.a)*k);p.t+=(t[4]-p.t)*k}
-    for(const p of S.P){if(p.role==='s'&&(p===me||host&&p.bot)){/* 找人的飛行體力：一次最多飛 9 秒，落地 6 秒回滿 */if(p.fl){p.fu=Math.max(0,fuel(p)-dt/9);if(p.fu<=0||S.ph!=='seek'){S.fly(p,0);emit('tired',p)}}else if(p.on)p.fu=Math.min(1,fuel(p)+dt/6);if(p.sp)p.soap=Math.max(0,p.soap-dt/6.5);else p.soap=Math.min(1,p.soap+dt/16);if(p.soap<=0)p.sp=0}if(p.role==='h'&&S.clk-(p.wetT||0)>1.2)p.wet=Math.max(0,p.wet-dt*.12);if(p.ach>0)p.ach-=dt;if(!p.gone)body(p,dt)}
+    for(const p of S.P){if(p.role==='s'&&(p===me||host&&p.bot)){/* 找人的飛行體力：一次最多飛 FLY 秒，落地 6 秒回滿 */if(p.fl){p.fu=Math.max(0,fuel(p)-dt/FLY);if(p.fu<=0||S.ph!=='seek'){S.fly(p,0);emit('tired',p)}}else if(p.on)p.fu=Math.min(1,fuel(p)+dt/6);if(p.sp)p.soap=Math.max(0,p.soap-dt/6.5);else p.soap=Math.min(1,p.soap+dt/16);if(p.soap<=0)p.sp=0}if(p.role==='h'&&S.clk-(p.wetT||0)>1.2)p.wet=Math.max(0,p.wet-dt*.12);if(p.ach>0)p.ach-=dt;if(!p.gone)body(p,dt)}
     /* 噴水 */spT-=dt;if(spT<=0&&S.ph==='seek'){spT=.1;for(const p of S.P){if(!p.sp||p.gone||p.role!=='s')continue;const s=spray(p);emit('spray',{p,...s});if(s.who&&(p===me||host&&p.bot)){if(host)wetHit(s.who,p.id,s.h.rp,s.h.rn);else send({t:'h',id:s.who.id,p:s.h.rp&&s.h.rp.map(r3),n:s.h.rn&&s.h.rn.map(r3)})}}}
     /* 分數：活越久越高；鬼就在旁邊還沒被發現，加倍 */if(host&&S.ph==='seek'){bT-=dt;if(bT<=0){bT=.25;for(const q of hs()){if(q.gone)continue;q.sc+=.25;let near=0;for(const p of sk()){if(p.gone)continue;const dx=q.mid[0]-p.x,dy=q.mid[1]-p.y,d=hyp(dx,dy,q.mid[2]-p.z-EYE);if(d<1.8&&Math.abs(wrap(Math.atan2(dy,dx)-p.a))<.6&&sees(S.eye(p),q))near=1}q.near=near;if(near){q.sc+=.9;q.bold+=.25}}}
       if(S.left())S.t0left=S.t;/* 最後 30 秒大家忍不住打噴嚏 */if(S.t<force&&S.left()){force-=14;for(const q of hs())if(!q.gone){S.sneeze(q);send({t:'sz',id:q.id})}}}
@@ -228,4 +228,4 @@ function Match(v,cfg){
   S.free=()=>{S.over=true;for(const p of S.P){v.paintFree(p.paint);v.paintFree(p.op0)}v.setOff&&v.setOff([])};
   S.bones=(P,x,y,z,a)=>bones(BJ,P,x,y,z,a);S.move=move;S.dress=dress;S.wetHit=wetHit;S.ghost=ghost;S.spot=spot;S.others=others;S.bnd=bnd;
   for(const p of S.P){body(p,.016,1)}return S}
-return{POSE,radOf,Match,World,bones,EYE,wrap}})();
+return{FLY,POSE,radOf,Match,World,bones,EYE,wrap}})();
