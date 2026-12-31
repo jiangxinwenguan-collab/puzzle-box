@@ -150,7 +150,7 @@ function hook(){ROOM.at('serp');ROOM.on={
   resumed(x){if(x&&x.S){NET.gid=x.g;runHost(Sim(1,{T:x.left,re:x}))}else{ROOM.cfg.live=0;ROOM.push();panel('menu')}}}}
 const createRoom=()=>{hook();view='menu';err='';ROOM.create('serp',{},{bots:4,max:8,live:0})};
 const joinRoom=code=>{hook();view='menu';err='';ROOM.join('serp',code,{})};
-RBACK('serp',{name:'星蛇大亂鬥',go(s){P.levels(serpent);hook();ROOM.resume(s);panel('menu')}});
+P.INV.mk.serp=()=>{P.levels(serpent);createRoom();panel('menu')};RBACK('serp',{name:'星蛇大亂鬥',go(s){P.levels(serpent);hook();ROOM.resume(s);panel('menu')}});
 
 /* 房主開打 */
 function startHost(){
@@ -358,7 +358,7 @@ function panel(v,a,code){
         <div class="row"><button class="b p" data-k="start">${rk?'再來一場':'開始對戰'}（120 秒）</button></div>`
         :`<p>${ROOM.re?'斷線了，正在接回去…':ROOM.quiet?'房主暫時沒回應，請他回到遊戲畫面。':NET.state==='wait'?'這場正在進行，下一場就能加入。':'等房主按開始…'}</p>`}
       ${NET.msg?`<p class="err">${esc(NET.msg)}</p>`:''}
-      <div class="row"><button class="b" data-k="leave">離開房間</button></div>`}
+      <div class="row"><button class="b" data-k="leave">${window.PT&&PT.myTable&&PT.myTable()?ROOM.host?'大家回聚會房間':'回聚會房間':'離開房間'}</button></div>`}
   nc.innerHTML=h;box.classList.add('on');if(view==='daily'&&arg&&$('netlb2'))lbMount($('netlb2'),arg.d)}
 function boardHtml(d,meScore){const s=nLoad(),b=(s.board[d]||[]).slice(),mine=s.daily[d];const rows=b.map(e=>({...e,me:0}));if(mine)rows.push({n:(myName()||'你')+'（你）',s:mine.s,k:mine.k,me:1});rows.sort((a,c)=>c.s-a.s);
   if(!rows.length)return'<p class="dxp">還沒有好友成績。打完後按「分享成績」傳給朋友，他們點開就能跟你的影子比。</p>';

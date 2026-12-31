@@ -83,7 +83,7 @@ const lobby=(g,pg,go,box)=>{const id=g.id,m=modeOf(id),r=recOf(id),has=T[id][3];
     ${optRows(id,m)}${(id==='pdraw'||id==='pact')&&optOf(id).cat==='own'?`<div class="hbp"><h4>自己的題目</h4><p>用空格或換行分開，至少 6 個。</p><textarea data-wd>${esc(load().words||'')}</textarea></div>`:''}`;
   const gated=T[id][7],tabs=[['p','玩法',set]];if(gated&&PT.may())tabs.push(['b','親友出題',bankTab]);
   HUB.show(g,pg,go,box,{stats:[[r.n,'玩過'],id==='psing'?[r.b||0,'最高分']:[r.w,'第一名'],[r.bs|0,'最長連贏']],go:[m==='n'?N.st==='room'?'回聚會房間':'開房間':m==='p'?'開始，輪流玩':'開始',play1],tabs,
-    on:Object.assign({md:v=>{if(v==='n'&&!PT.may()){if(window.PERM&&PERM.state()==='out')PERM.login();else toastR('連線要先由管理者開通帳號');return false}setMode(id,v)},pn:v=>{save({pn:clamp(pnOf(id)+ +v,Math.max(2,DEF[id].min),Math.min(12,DEF[id].pmax||DEF[id].max))})}},bankOn,Object.fromEntries(T[id][5].map(([k])=>['opt.'+k,v=>{setOpt(id,k,v)}]))),
+    on:Object.assign({md:v=>{if(v==='n'&&!PT.can()){if(window.PERM&&PERM.state()==='out')PERM.login();else toastR('連線要先由管理者開通帳號');return false}setMode(id,v)},pn:v=>{save({pn:clamp(pnOf(id)+ +v,Math.max(2,DEF[id].min),Math.min(12,DEF[id].pmax||DEF[id].max))})}},bankOn,Object.fromEntries(T[id][5].map(([k])=>['opt.'+k,v=>{setOpt(id,k,v)}]))),
     after(b){b.oninput=e=>{const t=e.target;if(t.dataset.nm!=null){const a=names(12);a[+t.dataset.nm]=t.value;save({nms:a})}else if(t.dataset.wd!=null)save({words:t.value.slice(0,3000)})}}})};
 /* 圖示和海報：用遊戲裡的零件拼 */
 const ic=(t,c)=>`<rect x="8" y="8" width="60" height="60" rx="16" fill="${c}"/><text x="38" y="50" font-size="32" font-weight="900" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif">${t}</text>`;
@@ -99,48 +99,53 @@ L.forEach(([id,name,color,,desc,,how,gate],i)=>{const g=ALL[id]={id,wing:'sandbo
 
 /* ---------- 聚會房間 ---------- */
 let jc='';
-const gname=id=>ALL[id]?ALL[id].name:'還沒選遊戲';
-const room=()=>{const h=N.host,G=N.gid&&T[N.gid],list=L.filter(x=>x[3].includes('n'));
+const gname=id=>{const g=ALL[id]||PT.EXT[id]&&GAMES.find(g=>g.id===id);return g?g.name:'還沒選遊戲'};
+/* 有自己房間的遊戲：說明人數怎麼分 */
+const extTxt=id=>{const m=PT.EXT[id].max,n=N.pl.filter(p=>p.on).length,s=PT.tables(n,m);return n<2?'至少要兩個人，等家人進房再開始。':`按開始，全部人一起過去，不用再打房號。${n>m?m===2?`兩個人一桌，分成 ${s.length} 桌同時打${n%2?'，多一個人先休息，下次優先上場':''}。`:`一間最多 ${m} 人，會分成 ${s.length} 間（${s.join('、')} 人）。`:''}玩完再一起回來。`};
+const tripTxt=()=>{const x=PT.myTable();return x&&x.c!=='-'?'回去一起玩':'其他人還在玩'};
+const tripBox=()=>{const t=N.trip,nm=i=>esc((N.pl.find(p=>p.id===i)||{nm:'（離開了）'}).nm),me=PT.myTable(),one=t.g.length<2;return`${t.g.map((x,i)=>`<div class="ln"><b>${one?'':`第 ${i+1} ${PT.EXT[t.gid].max===2?'桌':'間'}　`}${x.m.map(nm).join('、')}</b><small>${x.c==='-'?'結束了':x.c?'進行中':'準備中'}</small></div>`).join('')}${t.o.length?`<p>${t.o.map(nm).join('、')} 這次先休息，下次優先上場。</p>`:''}`};
+const room=()=>{const h=N.host,G=N.gid&&T[N.gid],list=L.filter(x=>x[3].includes('n')&&(!x[7]||PT.may()));
   const url=PT.link(),qr=PT.QR(url)||'';
-  return`<div class="hbp"><div class="prm"><div class="q">${qr}</div><div><div class="cd">${N.code}</div><p>家人登入後在這一頁就看得到這間，也可以掃 QR 或打房號。</p><button class="bt" data-k="share">傳連結給家人</button></div></div></div>
+  return`<div class="hbp"><div class="prm"><div class="q">${qr}</div><div><div class="cd">${N.code}</div><p>${PT.OPEN?'朋友在首頁按「加入房間」打房號，或掃 QR。':'開通的家人按「加入房間」就看得到這間，也可以打房號或掃 QR。'}</p><button class="bt" data-k="share">傳給朋友</button></div></div></div>
+  ${N.asks.map((a,i)=>`<div class="hbp"><h4>${esc(a.nm)} 想進房間</h4><div class="rw"><button class="bt g" data-k="askok" data-v="${i}">讓他進來</button><button class="bt" data-k="askno" data-v="${i}">不要</button></div></div>`).join('')}
+  <div class="hbp"><h4>${N.playing?`正在玩 ${gname(N.gid)}`:h?'選一款來玩':`房主選了：${gname(N.gid)}`}</h4>${N.trip?tripBox():''}${N.playing?h?`<div class="rw"><button class="bt" data-k="stop">${N.trip?'全部叫回來':'結束這場'}</button></div>`:'':h?`<div class="pgm">${Object.keys(PT.EXT).filter(k=>GAMES.some(g=>g.id===k)).map(k=>`<button data-k="game" data-v="${k}" class="${N.gid===k?'on':''}">${gname(k)}</button>`).join('')}${list.map(x=>`<button data-k="game" data-v="${x[0]}" class="${N.gid===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>${PT.EXT[N.gid]?`<p>${extTxt(N.gid)}</p>`:''}`:G?`<p>${G[4]}</p>`:''}
+  ${h&&N.gid&&PT.lack(N.gid)?`<p class="er">${esc(PT.lack(N.gid))}</p>`:''}${h&&G&&!N.playing?optRows(N.gid,'n')+(DEF[N.gid].bot&&!DEF[N.gid].noFill?botRow():''):''}${N.msg?`<p class="er">${N.msg}</p>`:''}</div>
   <div class="hbp"><h4>${N.pl.filter(p=>p.on).length} 個人在房間</h4>${N.pl.map(p=>`<div class="ppl${p.on?'':' off'}"><i style="background-image:url(${p.av})"></i><b>${p.nm}${p.id===1?'（房主）':''}</b><small>${p.on?`${p.pt|0} 分`:'斷線了'}</small>${h&&p.id!==1?`<button class="bt" data-k="kick" data-v="${p.id}">請離</button>`:''}</div>`).join('')}</div>
-  <div class="hbp"><h4>${N.playing?`正在玩 ${gname(N.gid)}`:h?'選一款來玩':`房主選了：${gname(N.gid)}`}</h4>${N.playing?h?'<div class="rw"><button class="bt" data-k="stop">結束這場</button></div>':'':h?`<div class="pgm">${list.map(x=>`<button data-k="game" data-v="${x[0]}" class="${N.gid===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`:G?`<p>${G[4]}</p>`:''}
-  ${h&&G&&!N.playing?optRows(N.gid,'n')+(DEF[N.gid].bot&&!DEF[N.gid].noFill?botRow():''):''}${N.msg?`<p class="er">${N.msg}</p>`:''}</div>
   <div class="hbp"><div class="rw"><button class="bt" data-k="leave">${h?'關掉房間':'離開房間'}</button></div></div>`};
 const botRow=()=>{const d=DEF[N.gid],n=N.pl.filter(p=>p.on).length,mx=Math.max(0,(d.bmax||d.max)-n),mn=Math.max(0,d.min-n),v=clamp(N.opt.bots==null?Math.max(0,(d.fill||d.min)-n):N.opt.bots|0,mn,mx);if(d.duel)return`<p>${n>2?`先抽兩個人下，其他 ${n-2} 人觀戰，下完輪流上場。`:n<2?'只有你一個人，會先跟電腦下。':'兩個人對下。'}</p>`;return`<div class="opr"><span>加幾個電腦</span>${seg('bots',v,Array.from({length:Math.min(8,mx-mn+1)},(_,i)=>[mn+i,String(mn+i)]))}</div>`};
 const idle=()=>{const old=PT.oldHost(),R=PT.rooms.filter(r=>!r.mine);
   return`${N.err?`<p class="er">${N.err}</p>`:''}${old?`<div class="hbp"><h4>你剛才的房間 ${old.code}</h4><p>${old.run?`${gname(old.run.id)} 還沒打完，可以接回去。`:'還留著，可以接回去。'}</p><div class="rw"><button class="bt" data-k="resume">接回來</button></div></div>`:''}
-  <div class="hbp"><h4>家人開的房間</h4>${R.length?R.map(r=>`<div class="ln"><b>${r.nm} 的房間<br><small>${r.gid?gname(r.gid):'還在選遊戲'}・${r.n} 人</small></b><button class="bt" data-k="join" data-v="${r.code}">加入</button></div>`).join(''):'<p>現在沒有人開房。你可以開一間，家人這一頁就會看到。</p>'}</div>
+  ${PT.may()?`<div class="hbp"><h4>家人開的房間</h4>${R.length?R.map(r=>`<div class="ln"><b>${r.nm} 的房間<br><small>${r.gid?gname(r.gid):'還在選遊戲'}・${r.n} 人</small></b><button class="bt" data-k="join" data-v="${r.code}">加入</button></div>`).join(''):'<p>現在沒有人開房。你可以開一間，家人這一頁就會看到。</p>'}</div>`:''}
   <div class="hbp"><h4>用房號加入</h4><input data-jc maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="5 個英文或數字" value="${esc(jc)}"><div class="rw"><button class="bt" data-k="join">加入</button></div></div>`};
-ALL.party={id:'party',wing:'sandbox',cat:'board',endless:true,hubBack:'回房間',name:'聚會房間',color:'#e0703a',desc:'每人一支手機，一起玩麻將、大老二、象棋、猜歌、你畫我猜。開一間房，家人直接加入。',icon:ic('聚','#e0703a'),gate:1,
+ALL.party={id:'party',wing:'sandbox',cat:'board',endless:true,hubBack:'回房間',name:'聚會房間',color:'#e0703a',desc:'每人一支手機，一起玩麻將、大老二、象棋、猜歌、你畫我猜、假裝我不在。開一間房，家人直接加入。',icon:ic('聚','#e0703a'),gate:1,
   poster:h=>`<rect width="200" height="250" fill="#e0703a"/><text x="100" y="150" font-size="92" font-weight="900" text-anchor="middle" fill="#fff">聚</text>`,
   prog(){return N.st==='room'?`房間 ${N.code}`:'<span class="new">家人一起連線</span>'},
   lobby(pg,go,box){cur='party';PT.watchRooms(true);const r=N.st==='room',h=N.host,on=N.pl.filter(p=>p.on).length,live=PT.S&&PT.S.mode==='net';
-    const g=N.st==='idle'?['開一間房',()=>PT.create('')]:N.st==='conn'?['取消連線',()=>PT.leave()]:N.st==='re'?['離開房間',()=>PT.leave()]:N.playing&&live?['回到牌桌',()=>play(PT.GM(PT.S.gid),0)]:h?[N.gid?'開始':'先選一款遊戲',()=>{if(N.gid&&!N.playing)PT.begin()}]:['等房主開始',()=>{}];
+    const g=N.st==='idle'?['開一間房',()=>INV.sheet('new')]:N.st==='conn'?['取消連線',()=>PT.leave()]:N.st==='re'?['離開房間',()=>PT.leave()]:N.playing&&live?['回到牌桌',()=>play(PT.GM(PT.S.gid),0)]:h?[N.trip?tripTxt():N.gid?'開始':'選一款遊戲',()=>{if(N.trip)PT.tripBack();else if(!N.gid)$('lv').querySelector('.pgm').scrollIntoView({behavior:'smooth',block:'center'});else if(!N.playing)PT.begin()}]:N.trip?[tripTxt(),()=>PT.tripBack()]:['等房主開始',()=>{}];
     HUB.show(this,pg,go,box,{stats:r?[[N.code,'房號'],[on,'人'],[(N.pl.find(p=>p.id===N.id)||{}).pt|0,'我的分數']]:[[PT.rooms.length,'間房'],[Object.values(load().rec||{}).reduce((a,x)=>a+x.n,0),'玩過'],[Object.values(load().rec||{}).reduce((a,x)=>a+x.w,0),'第一名']],go:g,
-      tabs:[['r','房間',()=>N.st==='idle'?idle():N.st==='room'?room():`<div class="hbp"><h4>${N.st==='re'?'斷線了，正在接回去':'連線中…'}</h4><p>${N.st==='re'?`房間 ${N.code}。房主可能切到別的 App，等他回來就會自動接上。`:'通常幾秒就好。'}</p></div>`],['b','親友出題',bankTab]],
-      on:Object.assign({join:v=>{PT.join(v||jc);return false},resume:()=>{PT.resume();return false},leave:()=>{if(N.host&&N.pl.length>1&&!confirm('關掉房間，大家都會離開，確定嗎？'))return false;PT.leave();return false},share:()=>{INV.share('party','來「聚會房間」一起玩！',N.code).then(t=>t&&toastR(t));return false},kick:v=>{PT.kick(+v);return false},game:v=>{PT.setGame(v);return false},stop:()=>{if(!confirm('要結束這一場嗎？'))return false;PT.stopGame();return false},bots:v=>{PT.setGame(N.gid,{bots:+v});return false}},bankOn,Object.fromEntries((N.gid&&T[N.gid]?T[N.gid][5]:[]).map(([k])=>['opt.'+k,v=>{setOpt(N.gid,k,v);return false}]))),
+      tabs:[['r','房間',()=>N.st==='idle'?idle():N.st==='room'?room():`<div class="hbp"><h4>${N.st==='re'?'斷線了，正在接回去':N.wait?'等房主讓你進去':'連線中…'}</h4><p>${N.st==='re'?`房間 ${N.code}。房主可能切到別的 App，等他回來就會自動接上。`:N.wait?'房主按「讓他進來」就會進房。':'通常幾秒就好。'}</p></div>`],...(PT.may()?[['b','親友出題',bankTab]]:[])],
+      on:Object.assign({join:v=>{PT.join(v||jc);return false},resume:()=>{PT.resume();return false},leave:()=>{if(N.host&&N.pl.length>1&&!confirm('關掉房間，大家都會離開，確定嗎？'))return false;PT.leave();return false},share:()=>{INV.share('party','來「聚會房間」一起玩！',N.code).then(t=>t&&toastR(t));return false},kick:v=>{PT.kick(+v);return false},game:v=>{PT.setGame(v);return false},askok:v=>{PT.answer(+v,1);return false},askno:v=>{PT.answer(+v,0);return false},tback:()=>{PT.tripBack();return false},stop:()=>{if(!confirm(N.trip?'大家玩到一半的也會結束，要全部叫回來嗎？':'要結束這一場嗎？'))return false;PT.stopGame();return false},bots:v=>{PT.setGame(N.gid,{bots:+v});return false}},bankOn,Object.fromEntries((N.gid&&T[N.gid]?T[N.gid][5]:[]).map(([k])=>['opt.'+k,v=>{setOpt(N.gid,k,v);return false}]))),
       after(b){b.oninput=e=>{if(e.target.dataset.jc!=null){jc=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');e.target.value=jc}}}})},
   start(n,el,ui){setTimeout(()=>levels(ALL.party),0);return{destroy(){}}}};
 XK.how.party=[['t','按「開一間房」，家人在這一頁就看得到，按加入就進來'],['g','房主選遊戲、按開始，換遊戲不用重新加入'],['h','掉線會由電腦先代打，接回來就還給你；整晚的分數會一直累計'],['w','每支手機都要連網路；房主的手機不要關掉']];XK.scn('party',TH.party,99);
 
 /* ---------- 權限變了：遊戲跟著出現或消失 ---------- */
-const sync=()=>{const on=PT.may();let ch=false;for(const id in ALL){const g=ALL[id];if(!g.gate)continue;const i=GAMES.indexOf(g);if(on&&i<0){GAMES.push(g);ch=true}else if(!on&&i>=0){GAMES.splice(i,1);ch=true}}
-  if(!on){PT.BANK.at=0;PT.BANK.list=[];PT.BANK.song=[];PT.BANK.line=[];PT.BANK.quiz=[];if(curG&&curG.gate&&!$('home').classList.contains('on'))home()}
-  if(ch&&$('home').classList.contains('on'))home();if(on)hash()};
+const sync=()=>{const on=PT.may();let ch=false;for(const id in ALL){const g=ALL[id];if(!g.gate)continue;const i=GAMES.indexOf(g),on=id==='party'?PT.can():PT.may();if(on&&i<0){GAMES.push(g);ch=true}else if(!on&&i>=0){GAMES.splice(i,1);ch=true}}
+  if(!on){PT.BANK.at=0;PT.BANK.list=[];PT.BANK.song=[];PT.BANK.line=[];PT.BANK.quiz=[];if(curG&&curG.gate&&!(curG.id==='party'&&PT.can())&&!$('home').classList.contains('on'))home()}
+  if(ch&&$('home').classList.contains('on'))home();if(PT.can())hash()};
 /* 連結或 QR 進來：#pt=房號。還沒登入就先登入，回來再接著加入 */
 const PJ='puzzlebox.sync.ptjoin';
 const hash=()=>{const m=location.hash.match(/^#pt=([A-Z0-9]{5})$/i);if(m){try{localStorage.setItem(PJ,JSON.stringify([m[1].toUpperCase(),Date.now()]))}catch(e){}history.replaceState(history.state,'',location.pathname+location.search)}
   let j=null;try{j=JSON.parse(localStorage.getItem(PJ))}catch(e){}if(!j||Date.now()-j[1]>9e5)return;
-  if(PT.may()){localStorage.removeItem(PJ);levels(ALL.party);PT.join(j[0])}else if(m&&window.PERM){const s=PERM.state();if(s==='out')PERM.login();else if(s==='no')toastR('這個帳號還沒開通，請找管理者')}};
+  if(PT.can()){localStorage.removeItem(PJ);levels(ALL.party);PT.join(j[0])}else if(m&&window.PERM){const s=PERM.state();if(s==='out')PERM.login();else if(s==='no')toastR('這個帳號還沒開通，請找管理者')}};
 /* 房間有變化就重畫；正在打字先不動 */
-let sg='';PT.onUI(()=>{pill();if(cur!=='party'&&!(cur&&modeOf(cur)==='n'))return;const s=JSON.stringify([N.st,N.code,N.gid,N.opt,N.playing,N.err,N.msg,N.pl.map(p=>[p.id,p.nm,p.on,p.pt,p.av?1:0]),PT.rooms.map(r=>[r.code,r.nm,r.gid,r.n])]);if(s===sg)return;const a=document.activeElement;if(a&&a.closest&&a.closest('#lv')&&/INPUT|TEXTAREA/.test(a.tagName)&&N.st==='idle'&&!N.err)return;sg=s;ref()});
+let sg='';PT.onUI(()=>{pill();if(cur!=='party'&&!(cur&&modeOf(cur)==='n'))return;const s=JSON.stringify([N.wait,N.asks.map(a=>a.nm),N.trip,N.st,N.code,N.gid,N.opt,N.playing,N.err,N.msg,N.pl.map(p=>[p.id,p.nm,p.on,p.pt,p.av?1:0]),PT.rooms.map(r=>[r.code,r.nm,r.gid,r.n])]);if(s===sg)return;const a=document.activeElement;if(a&&a.closest&&a.closest('#lv')&&/INPUT|TEXTAREA/.test(a.tagName)&&N.st==='idle'&&!N.err)return;sg=s;ref()});
 document.body.insertAdjacentHTML('beforeend','<button id="ptpill"></button>');
-const P=$('ptpill'),pill=()=>{const S=PT.S,net=S&&S.mode==='net'&&N.playing,at=$('levels').classList.contains('on')&&curG===ALL.party,inG=S&&S.root&&S.root.isConnected,pl=$('play').classList.contains('on');const on=N.st!=='idle'&&!at&&!inG&&(!pl||net);P.classList.toggle('on',on);if(on)P.textContent=net?'回到牌桌':`回房間 ${N.code}`};
-P.onclick=()=>{if(PT.S&&PT.S.mode==='net'&&N.playing)play(PT.GM(PT.S.gid),0);else levels(ALL.party)};
+const P=$('ptpill'),pill=()=>{const S=PT.S,net=S&&S.mode==='net'&&N.playing,at=$('levels').classList.contains('on')&&curG===ALL.party,inG=S&&S.root&&S.root.isConnected,pl=$('play').classList.contains('on');const on=N.st!=='idle'&&!at&&!inG&&(!pl||net);P.classList.toggle('on',on);if(on)P.textContent=net?'回到牌桌':N.trip&&PT.myTable()?PT.myTable().h===N.id?'大家回聚會房間':'回聚會房間':`回房間 ${N.code}`};
+P.onclick=()=>{if(N.trip){PT.tripOut();return}if(PT.S&&PT.S.mode==='net'&&N.playing)play(PT.GM(PT.S.gid),0);else levels(ALL.party)};
 setInterval(()=>{pill();const at=$('levels').classList.contains('on')&&curG===ALL.party&&!document.hidden;if(N.st!=='conn')PT.watchRooms(at&&N.st==='idle')},1000);
-setTimeout(()=>{sync();if(window.PERM)PERM.on(sync);if(!PT.may())hash()},0);
+setTimeout(()=>{sync();if(window.PERM)PERM.on(sync);if(!PT.can())hash()},0);
 /* 整頁重開（手機把網頁收掉、不小心關掉）：問要不要回去。跟好友房間用同一張卡片 */
-setTimeout(()=>{const h=PT.oldHost(),g=PT.oldGuest(),host=h&&Date.now()-h.at<6e5&&(!g||h.at>g.at),o=host?h:g;if(!o||RBACK.inv||!PT.may()||N.st!=='idle'||document.getElementById('rback'))return;
-  RBACK.ask({t:'剛才的聚會房間還在等你',c:o.code,b:host&&!o.run?'回到房間':'回到剛才那局',ok(){levels(ALL.party);host?PT.resume():PT.rejoin()},no:()=>PT.forget(),live:()=>N.st==='idle'&&PT.may()&&!!(PT.oldHost()||PT.oldGuest())})},1500);addEventListener('hashchange',hash);
+setTimeout(()=>{const h=PT.oldHost(),g=PT.oldGuest(),host=h&&Date.now()-h.at<6e5&&(!g||h.at>g.at),o=host?h:g;/* 剛才在玩的遊戲房間接得回去：那張卡片就好，聚會房間會跟著接回來 */if(!o||ROOM.saved()||RBACK.inv||!PT.can()||N.st!=='idle'||document.getElementById('rback'))return;
+  RBACK.ask({t:'剛才的聚會房間還在等你',c:o.code,b:host&&!o.run?'回到房間':'回到剛才那局',ok(){levels(ALL.party);host?PT.resume():PT.rejoin()},no:()=>PT.forget(),live:()=>N.st==='idle'&&PT.can()&&!!(PT.oldHost()||PT.oldGuest())})},1500);addEventListener('hashchange',hash);
 })();
