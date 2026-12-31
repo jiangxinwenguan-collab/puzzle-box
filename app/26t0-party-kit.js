@@ -15,7 +15,7 @@
      s.over={rank:[{i,sc,tx}]} 代表整場結束。
    - 有 data-k 的元素換位置時會自動滑過去；第一次出現時從 data-f 指的元素飛出來。 */
 const PT=(()=>{
-const KEY='puzzlebox.party',HK='puzzlebox.sync.partyhost',DEF={},R=Math.random,now=()=>Date.now();
+const KEY='puzzlebox.party',HK='puzzlebox.sync.partyhost',GK='puzzlebox.sync.partyguest'/* 我加入的房間：整頁重開要回得去 */,HOLD=3e5/* 斷線最多等 5 分鐘 */,DEF={},R=Math.random,now=()=>Date.now();
 const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object')return s}catch(e){}return{}};
 const save=o=>{const s=Object.assign(load(),o);try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}return s};
 const rec=(id,f)=>{const s=load(),a=s.rec=s.rec||{},r=a[id]=a[id]||{n:0,w:0,b:0};f(r);save({rec:a});return r};
@@ -71,7 +71,7 @@ const rnd24=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>'abcdef
 let rooms=[],unw=null,rb=0;
 const watchRooms=on=>{if(on&&!unw&&may())unw=PERM.rooms.watch(l=>{rooms=(l||[]).filter(r=>r&&/^[a-z0-9]{16,40}$/i.test(r.id)&&/^[A-Z0-9]{5}$/.test(r.code)).map(r=>({id:r.id,code:r.code,nm:nmOf(r.nm)||'家人',gid:DEF[r.gid]?r.gid:'',n:r.n|0,mine:!!r.mine}));ui()});else if(!on&&unw){unw();unw=null;rooms=[]}};
 const announce=()=>{if(!N.host||N.st!=='room')return;PERM.rooms.put({id:N.rid,code:N.code,nm:myName(),gid:N.gid,n:N.pl.filter(p=>p.on).length}).catch(e=>{if(e&&e.denied&&N.host)leave('這個帳號現在不能開房，請找管理者')})};
-let peer=null,con=null,cs=new Map(),nid=2,lib=null,tm=0,hb=0,tries=0,seen=0,lock=null,G=null/* 房主的規則主機 */;
+let peer=null,con=null,cs=new Map(),nid=2,lib=null,tm=0,hb=0,tries=0,seen=0,reAt=0,ptk='',rc=0,lock=null,G=null/* 房主的規則主機 */;
 const tok=()=>{const s=load();if(/^[a-z0-9]{16}$/.test(s.tk||''))return s.tk;const t=Array.from({length:16},()=>(R()*36|0).toString(36)).join('');save({tk:t});return t};
 const peerLib=()=>window.Peer?Promise.resolve():lib||(lib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=()=>window.Peer?ok():no();s.onerror=()=>{lib=null;no()};document.head.appendChild(s)}));
 const popt=()=>{const o={debug:0};try{const x=JSON.parse(localStorage.getItem('puzzlebox.peerhost')||'null');if(x&&typeof x==='object')Object.assign(o,x)}catch(e){}return o};
@@ -83,23 +83,28 @@ const whole=(c,m)=>{if(!m||m.t!=='~')return m;if(typeof m.s!=='string'||!(m.n>0&
 /* 頭像只在對方還沒有的時候才送 */
 const pub=c=>({t:'room',pl:N.pl.map(p=>{const q={id:p.id,nm:p.nm,on:p.on,pt:p.pt|0},h=c.sv||(c.sv={});if(h[p.id]!==p.av){h[p.id]=p.av;q.av=p.av}return q}),gid:N.gid,opt:N.opt,playing:N.playing});
 let an=0;const push=()=>{cs.forEach(c=>tell(c,pub(c)));keepHost();clearTimeout(an);an=setTimeout(announce,900);ui()};
-let kh=0;const keepHost=()=>{if(!N.host||kh)return;kh=setTimeout(()=>{kh=0;if(!N.host)return;try{localStorage.setItem(HK,JSON.stringify({at:now(),uid:myUid(),code:N.code,rid:N.rid,nid,gid:N.gid,opt:N.opt,pl:N.pl.map(p=>({id:p.id,nm:p.nm,tk:p.tk,uid:p.uid,pt:p.pt|0,av:p.av})),run:G&&!G.s.over?{id:N.gid,seats:G.seats,opt:G.X.opt,s:G.s}:null}))}catch(e){}},900)};
+let kh=0;const keepHost=()=>{if(!N.host||kh)return;kh=setTimeout(()=>{kh=0;if(!N.host)return;try{localStorage.setItem(HK,JSON.stringify({at:now(),uid:myUid(),code:N.code,rid:N.rid,ptk,nid,gid:N.gid,opt:N.opt,pl:N.pl.map(p=>({id:p.id,nm:p.nm,tk:p.tk,uid:p.uid,pt:p.pt|0,av:p.av})),run:G&&!G.s.over?{id:N.gid,seats:G.seats,opt:G.X.opt,s:G.s}:null}))}catch(e){}},900)};
 const oldHost=()=>{try{const h=JSON.parse(localStorage.getItem(HK));if(h&&h.code&&h.rid&&h.uid===myUid()&&now()-h.at<18e5)return h}catch(e){}return null};
 async function awake(on){try{if(on&&!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}else if(!on&&lock){lock.release();lock=null}}catch(e){lock=null}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&N.st!=='idle')awake(true)});
+/* 房主跟連線伺服器斷了：一直試到接回來，斷線的人才找得到這間 */
+const redo=()=>{clearTimeout(rc);const p=peer;if(!p||!N.host||p.destroyed||!p.disconnected)return;try{p.reconnect()}catch(e){}rc=setTimeout(redo,3000)};
+/* 切回遊戲、網路回來：馬上接，不用等 */const wake=()=>{if(N.st==='idle'||document.hidden)return;awake(true);if(N.host)redo();else if(N.st==='re'){clearTimeout(tm);shut();dial()}else if(N.st==='room'&&now()-seen>9000)lost()};
+document.addEventListener('visibilitychange',wake);addEventListener('online',wake);
+const keepGuest=()=>{if(!N.host&&N.st==='room')try{localStorage.setItem(GK,JSON.stringify({at:now(),uid:myUid(),code:N.code,rid:N.rid}))}catch(e){}},oldGuest=()=>{try{const g=JSON.parse(localStorage.getItem(GK));if(g&&g.code&&g.rid&&g.uid===myUid()&&now()-g.at<HOLD)return g}catch(e){}return null},forget=()=>{try{localStorage.removeItem(GK);localStorage.removeItem(HK)}catch(e){}};
+addEventListener('pagehide',keepGuest);
 function shut(slow){clearTimeout(tm);clearInterval(hb);const p=peer,o=con,l=[...cs.values()];peer=null;con=null;cs=new Map();const f=()=>{for(const c of[o,...l])try{c&&c.close()}catch(e){}try{p&&p.destroy()}catch(e){}};if(slow)setTimeout(f,400);else f()}/* slow：最後一句話（再見、離開）送得出去才關 */
-function leave(msg){clearInterval(rb);if(N.host){try{PERM.rooms.del(N.rid).catch(()=>{})}catch(e){}cs.forEach(c=>tell(c,{t:'bye'}));try{localStorage.removeItem(HK)}catch(e){}}if(G){G.stop();G=null}const inRoom=N.st!=='idle';shut(inRoom);Object.assign(N,{st:'idle',host:false,code:'',rid:'',id:0,pl:[],gid:'',playing:false,err:msg||''});awake(false);if(S&&S.mode==='net'){const m=S.root;S=null;if(m&&$('play').classList.contains('on'))levels(GM('party'))}if(inRoom)ui();else ui()}
+function leave(msg){clearInterval(rb);clearTimeout(rc);if(N.st!=='idle')try{localStorage.removeItem(GK)}catch(e){}/* 跟房主說是真的要走，不是斷線 */if(!N.host)tell(con,{t:'x'});if(N.host){try{PERM.rooms.del(N.rid).catch(()=>{})}catch(e){}cs.forEach(c=>tell(c,{t:'bye'}));try{localStorage.removeItem(HK)}catch(e){}}if(G){G.stop();G=null}const inRoom=N.st!=='idle';shut(inRoom);Object.assign(N,{st:'idle',host:false,code:'',rid:'',id:0,pl:[],gid:'',playing:false,err:msg||''});awake(false);if(S&&S.mode==='net'){const m=S.root;S=null;if(m&&$('play').classList.contains('on'))levels(GM('party'))}if(inRoom)ui();else ui()}
 const myName=()=>{try{return nmOf(JSON.parse(localStorage.getItem('puzzlebox.net')||'{}').nm)}catch(e){return''}};
 const need=()=>{const nm=myName();if(!nm){if(window.META)META.askName();N.err='先取個暱稱，家人才認得你';ui();return''}return nm};
 const noNet=()=>{if(!window.TRIAL&&may())return false;if(!window.TRIAL){N.err='連線房間要先由管理者開通帳號';ui();return true}N.err='試玩頁不能連線，正式上線後才能開房';ui();return true};
 async function create(gid,old){if(noNet())return;const nm=need();if(!nm)return;if(N.st!=='idle')leave();N.st='conn';N.err='';ui();
   try{await peerLib()}catch(e){leave('連線元件下載失敗，請確認有網路');return}
-  const go=k=>{const code=old?old.code:Array.from({length:5},()=>CH[R()*CH.length|0]).join(''),rid=old?old.rid:rnd24(),p=peer=new Peer('pbx-party-'+rid,popt());
-    p.on('open',()=>{if(peer!==p||N.st==='room')return;tries=0;
+  const go=k=>{const code=old?old.code:Array.from({length:5},()=>CH[R()*CH.length|0]).join(''),rid=old?old.rid:rnd24(),p=peer=new Peer('pbx-party-'+rid,{...popt(),token:ptk=old&&old.ptk||rnd24()/* 同一把鑰匙重開，伺服器才會馬上把房號還給我 */});
+    p.on('open',()=>{if(peer!==p)return;clearTimeout(rc);if(N.st==='room')return;
       if(old){nid=old.nid;Object.assign(N,{st:'room',host:true,code,rid,id:1,gid:old.gid,opt:old.opt||{},playing:!!old.run,pl:old.pl.map(q=>Object.assign({},q,{on:q.id===1}))});if(old.run&&DEF[old.run.id]){old.run.seats.forEach(q=>{if(!q.bot&&q.id!==1)q.off=1});begin(old.run)}}
       else{nid=2;Object.assign(N,{st:'room',host:true,code,rid,id:1,gid:gid||'',opt:{},playing:false,pl:[{id:1,nm,av:avMe(),tk:tok(),uid:myUid(),on:true,pt:0}]})}
       beat();awake(true);push();clearInterval(rb);rb=setInterval(announce,15000);announce()});
-    p.on('connection',hostCon);p.on('disconnected',()=>{setTimeout(()=>{if(peer===p&&!p.destroyed&&p.disconnected)try{p.reconnect()}catch(e){}},1500)});
+    p.on('connection',hostCon);p.on('disconnected',()=>{if(peer===p){clearTimeout(rc);rc=setTimeout(redo,300)}});
     p.on('error',e=>{if(peer!==p)return;if(e.type==='unavailable-id'&&k<(old?8:3)){p.destroy();setTimeout(()=>{if(peer===p)go(k+1)},old?4000:50)}else if(N.st==='conn')leave(old&&e.type==='unavailable-id'?'剛才的房號還沒釋放，請重新開一間':etx(e))})};go(0)}
 function hostCon(c){c.at=now();
   c.on('data',m=>{c.at=now();if(!m||typeof m!=='object')return;m=whole(c,m);if(!m)return;
@@ -116,19 +121,21 @@ function hostCon(c){c.at=now();
 function drop(id,out){const p=N.pl.find(q=>q.id===id);if(!p)return;p.on=false;if(out||!N.playing)N.pl=out?N.pl.filter(q=>q!==p):N.pl;if(G){const q=G.seats.find(q=>q.id===id);if(q){q.off=1;G.poke()}}push()}
 function kick(id){if(!N.host||id===1)return;const c=cs.get(id);if(c){tell(c,{t:'no',e:'房主請你先離開房間'});c.pid=0;cs.delete(id);setTimeout(()=>{try{c.close()}catch(e){}},400)}drop(id,1)}
 /* 每 4 秒互相報平安；12 秒沒消息就當斷線 */
-function beat(){clearInterval(hb);seen=now();hb=setInterval(()=>{const t=now();if(N.host){cs.forEach((c,id)=>{tell(c,{t:'p'});if(t-c.at>14000){cs.delete(id);c.pid=0;try{c.close()}catch(e){}drop(id)}})}else{tell(con,{t:'p'});if(N.st==='room'&&t-seen>13000)lost()}},4000)}
+function beat(){clearInterval(hb);seen=now();let lt=now();keepGuest();hb=setInterval(()=>{const t=now();/* 自己剛剛睡著（切到別的 App）：不能怪別人沒聲音，再給幾秒 */if(t-lt>9000){seen=Math.max(seen,t-8000);cs.forEach(c=>{c.at=t-8000})}lt=t;keepGuest();if(N.host){cs.forEach((c,id)=>{tell(c,{t:'p'});if(t-c.at>14000){cs.delete(id);c.pid=0;try{c.close()}catch(e){}drop(id)}})}else{tell(con,{t:'p'});if(N.st==='room'&&t-seen>13000)lost()}},4000)}
 async function join(code){if(noNet())return;const nm=need();if(!nm)return;code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5){N.err='房號是 5 個英文或數字';ui();return}if(N.st!=='idle')leave();N.st='conn';N.err='';N.code=code;tries=0;ui();
   /* 房號對到清單裡的連線代號；清單 4 秒更新一次，剛開的房等一下就有 */
   watchRooms(true);for(let k=0;k<24&&!rooms.some(r=>r.code===code);k++){await new Promise(r=>setTimeout(r,window.__ptfast?100:400));if(N.st!=='conn'||N.code!==code)return}
   const row=rooms.find(r=>r.code===code);if(!row){leave('找不到這個房號，可能打錯，或房主已經離開');return}N.rid=row.id;
   try{await peerLib()}catch(e){leave('連線元件下載失敗，請確認有網路');return}dial()}
-function dial(){const rid=N.rid,p=peer=new Peer(popt());clearTimeout(tm);tm=setTimeout(()=>{if(peer===p&&(N.st==='conn'||N.st==='re'))again('等太久沒回應，請確認房號，或請房主重新開房')},12000);
+function dial(){const rid=N.rid,p=peer=new Peer(popt());clearTimeout(tm);tm=setTimeout(()=>{if(peer===p&&(N.st==='conn'||N.st==='re'))again(!p.open?'連不上連線伺服器，請確認手機有網路':con&&con.open?'房主那邊沒有回應，請房主回到遊戲畫面，再加入一次':'兩支手機連不起來，請再試一次。還是不行的話，兩邊連同一個 Wi-Fi，或換成行動網路')},12000);
   p.on('open',()=>{if(peer!==p||con&&con.open)return;const c=con=p.connect('pbx-party-'+rid,{reliable:true,serialization:'json'});
     c.on('open',()=>{if(con!==c)return;clearTimeout(tm);tell(c,{t:'hi',nm:myName(),av:avMe(),tk:tok(),uid:myUid()})});
     c.on('data',m=>{if(con!==c||!m||typeof m!=='object')return;seen=now();const w=whole(c,m);w&&typeof w==='object'&&guest(w)});c.on('close',()=>{if(con===c)lost()})});
-  p.on('error',e=>{if(peer!==p)return;again(etx(e),e.type==='peer-unavailable')})}
-function again(msg,noRoom){const re=N.st==='re';if(!re){leave(msg);return}if(++tries>(noRoom?14:24)){leave('房主離開了，房間已關閉');return}shut();tm=setTimeout(dial,2500)}
-function lost(){if(N.host||N.st!=='room')return;N.st='re';tries=0;shut();ui();S&&S.mode==='net'&&draw();tm=setTimeout(dial,700)}
+  p.on('error',e=>{if(peer!==p)return;again(etx(e))})}
+function again(msg){const re=N.st==='re';if(!re){leave(msg);return}if(now()-reAt>HOLD){leave('接不回去，房主可能已經離開');return}shut();tm=setTimeout(dial,Math.min(6000,1500+500*++tries))}
+function lost(){if(N.host||N.st!=='room')return;N.st='re';tries=0;reAt=now();shut();ui();S&&S.mode==='net'&&draw();tm=setTimeout(dial,700)}
+/* 整頁重開：回到剛才加入的房間 */
+function rejoin(){const g=oldGuest();if(!g||N.st!=='idle'||noNet()||!need())return;N.code=g.code;N.rid=g.rid;N.st='re';N.err='';tries=0;reAt=now();ui();peerLib().then(()=>{if(N.st==='re')dial()},()=>leave('連線元件下載失敗，請確認有網路'))}
 function guest(m0){const m=clean(m0);
   if(m.t==='p')return;
   if(m.t==='you'){N.id=m.id;const re=N.st==='re';N.st='room';N.err='';tries=0;beat();awake(true);if(re&&S)draw();ui()}
@@ -263,7 +270,7 @@ function patch(root,h){let ch=false;for(const k of['top','mid','bot'])if((h[k]||
     e.animate([{transform:`translate(${dx}px,${dy}px) scale(${z.toFixed(2)})`,opacity:a?1:.3},{transform:'none',opacity:1}],{duration:a?240:320,easing:'cubic-bezier(.2,.8,.3,1)',delay:+e.dataset.d||0,fill:'backwards'})})}
 function draw(){if(!S||!S.root||!S.root.isConnected||!S.v)return;const root=S.root,def=DEF[S.gid],v=S.v;patch(root,def.paint(v,S)||{});def.after&&def.after(v,S,root);
   let o=root.querySelector('.ovl'),h='';
-  if(S.mode==='net'&&N.st==='re')h=`<div class="big">重新連線中…</div><p>先由電腦幫你代打，接上就還給你。</p>`;
+  if(S.mode==='net'&&N.st==='re')h=`<div class="big">斷線了，正在接回去</div><p>座位留著，先由電腦代打，接上就還給你。房主可能切到別的 App，等他回來就好。</p>`;
   else if(S.cur&&!v.over)h=`<i class="cav" style="width:92px;height:92px;border-radius:50%;background:#2d3757 center/cover;background-image:url(${S.seats[S.me].av})"></i><div class="big">換 ${S.seats[S.me].nm}</div><p>把手機交給 ${S.seats[S.me].nm}，其他人先別看。</p><button class="bt g" data-a="_eye">我是 ${S.seats[S.me].nm}，打開</button>`;
   else if(v.over&&S.mode!=='solo'&&!def.ownEnd)h=endHtml(v.over);
   if(!h){if(o)o.remove();S._o=''}else if(!o||S._o!==h){if(o)o.remove();S._o=h;root.insertAdjacentHTML('beforeend',`<div class="ovl">${h}</div>`)}
@@ -322,7 +329,7 @@ const link=()=>`${location.origin}${location.pathname}#pt=${N.code}`;
 
 const def=(id,d)=>{DEF[id]=d;d.id=id};
 return{may,get rooms(){return rooms},watchRooms,announce,def,DEF,N,create,join,leave,begin,stopGame,setGame,kick,oldHost,push,quick,onUI:f=>UIF.push(f),solo,local,mount,open,get S(){return S},set S(v){S=v},get G(){return G},draw,load,save,recOf,rec,myName,nmOf,avMe,avBot,mkBot,shuf,pickN,one,rng2,now,fast,clean,
-  ring,ringPos,seat,nm,card,cc,hand,btn,deck,byRank,rk,su,RN,SN,SY,cn,cardSvg,rule,svgU,QR,link,snd,cast,run,FEL,resume:()=>{const o=oldHost();if(o)create('',o)},GM}})();
+  ring,ringPos,seat,nm,card,cc,hand,btn,deck,byRank,rk,su,RN,SN,SY,cn,cardSvg,rule,svgU,QR,link,snd,cast,run,FEL,resume:()=>{const o=oldHost();if(o)create('',o)},rejoin,oldGuest,forget,GM}})();
 window.PT=PT;
 /* 管理者關掉權限：馬上離開房間（28ze-perm.js 比這裡晚載入，所以等一下再接） */
 setTimeout(()=>{if(window.PERM)PERM.on(()=>{if(!PT.may()){PT.watchRooms(false);if(PT.N.st!=='idle')PT.leave('管理者關掉了連線權限')}})},0);
