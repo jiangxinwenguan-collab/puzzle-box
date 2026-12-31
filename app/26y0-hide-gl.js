@@ -6,7 +6,7 @@
    身上的顏料是一張 512 的圖（v.paint*），直接照「攤平的身體」每一點離筆畫多遠來塗，所以沒有接縫。 */
 const HGL=(()=>{
 /* 角色縮放：模型高約 96 公分，乘上 K 才是遊戲裡的身高（25 公分）。跟身體有關的距離都要乘 K */
-const K=.26;
+const K=.208;
 const M={
   mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o},
   T:(x,y,z)=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1]),
@@ -210,4 +210,5 @@ async function open(cv,F,on,opt={}){
   const proj=p=>{const w=VP[3]*p[0]+VP[7]*p[1]+VP[11]*p[2]+VP[15];return w<=.01?null:[(VP[0]*p[0]+VP[4]*p[1]+VP[8]*p[2]+VP[12])/w*.5+.5,.5-(VP[1]*p[0]+VP[5]*p[1]+VP[9]*p[2]+VP[13])/w*.5,w]};
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();opt.lost&&opt.lost()});
   return{gl,J,BJ,low,size,frame,pick,zoomPx,contrast,camo,ray:RAY,objAt,vox,setOff,bounds,hitBody,rayAt,proj,paintNew,paintFree,paintClear,stroke,fill,copy,lightAt:(p,n)=>E3(p,n),lum:(p,n)=>lum(E3(p,n)),setExp:e=>EX=e,free(){dead=true;const x=gl.getExtension('WEBGL_lose_context');opt.lost=null;x&&x.loseContext()}}}
-return{open,M,view,tidy,K}})();
+/* 先把下一張場地抓進快取，換場時就不用等下載 */const pre=async(F,low)=>{const s=low&&F.l?{...F.f,...F.l.f}:F.f;for(const k in s)try{const u=base()+s[k],c=await caches.open(CN);if(!await c.match(u))await grab(s[k])}catch(e){return}};
+return{open,M,view,tidy,pre,K}})();
