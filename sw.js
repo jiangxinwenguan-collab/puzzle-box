@@ -1,7 +1,7 @@
-const C='puzzlebox-v176';
+const C='puzzlebox-v177';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"df6a9552f5a4",
+/*FILES*/const FILES={"index.html":"9de4e28dfcaa",
  "net.js":"9f2e7246ab52",
  "acct-slot.js":"c1f60518e5ef",
  "manifest.webmanifest":"4a38a523fc93",
@@ -42,7 +42,7 @@ const C='puzzlebox-v176';
  "app/23-tangram-brew-trio-etc.js":"69518f738e6f",
  "app/24-pixshot-sand-bubble-etc.js":"eb8fb72e1ec1",
  "app/25-rail-fab-pin.js":"c0fe943f1ca5",
- "app/26-ring-fly-roll-etc.js":"745551d76e00",
+ "app/26-ring-fly-roll-etc.js":"68ad5ee67a5e",
  "app/26b-new43-kit.js":"19d3d3a8ec64",
  "app/26bz-free-lobby.js":"c6db3a7c5fc8",
  "app/26c-new43-logic.js":"31e7e95d008b",
@@ -1568,6 +1568,9 @@ const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(
 const sum=async buf=>hex(await crypto.subtle.digest('SHA-256',buf));
 async function oldCopy(f,v){
   /* 舊快取裡同一個檔，內容指紋一樣就直接沿用，不重新下載 */
+  /* 第一次開網頁時載入畫面先收好的檔，直接拿來用，不重抓 */
+  const b=await caches.match(f+'?h='+v,{cacheName:'pbboot'});
+  if(b){const buf=await b.arrayBuffer();if(await sum(buf)===v)return new Response(buf,{headers:b.headers})}
   for(const k of await caches.keys()){if(k===C)continue;
     const r=await (await caches.open(k)).match(f);if(!r)continue;
     const buf=await r.arrayBuffer();
@@ -1594,5 +1597,5 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.me
   /* 首頁網址（…/ 或 …/index.html）一律用快取裡同一份 index.html，不再分開存兩份 */
   const home=u.pathname===new URL('./',self.registration.scope).pathname;
   const req=home?'index.html':e.request;
-  e.respondWith(caches.match(req,{ignoreSearch:true}).then(r=>r||fetch(e.request).then(res=>{if(res.ok&&!home){const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp))}return res}).catch(()=>caches.match('index.html'))))});
+  e.respondWith(caches.match(req,{ignoreSearch:true}).then(r=>r||fetch(e.request).then(res=>{if(res.ok&&!home){const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp))}return res}).catch(()=>e.request.mode==='navigate'?caches.match('index.html'):Response.error())))});/* 只有開網頁才用首頁頂替；程式檔抓不到就讓它失敗、重抓 */
 self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
