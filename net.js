@@ -145,14 +145,14 @@ async function createRoom(){
   NET.state='connecting';panel();
   try{await loadPeer()}catch(e){NET.state='idle';return panel('menu','連線元件下載失敗，請確認有網路')}
   const tryOpen=k=>{const code=newCode();const pr=new Peer(peerId(code),peerOpt());NET.peer=pr;
-    pr.on('open',()=>{Object.assign(NET,{host:true,code,state:'room',myId:1,nextId:2,players:[{id:1,nm,ci:0}]});panel()});
+    pr.on('open',()=>{if(NET.peer!==pr)return;/* 重連成功也會再來一次：房間還在，不能把名單清掉 */if(NET.host&&NET.code===code){if(NET.state==='room')pushRoom();return}Object.assign(NET,{host:true,code,state:'room',myId:1,nextId:2,players:[{id:1,nm,ci:0}]});panel()});
     pr.on('connection',c=>hostConn(c));
-    pr.on('disconnected',()=>{if(NET.peer===pr&&!pr.destroyed)try{pr.reconnect()}catch(e){}});
+    const redo=()=>{if(NET.peer===pr&&!pr.destroyed&&pr.disconnected){try{pr.reconnect()}catch(e){}setTimeout(redo,3000)}};pr.on('disconnected',()=>setTimeout(redo,300));
     pr.on('error',e=>{if(NET.peer!==pr)return;if(e.type==='unavailable-id'&&k<3){pr.destroy();return tryOpen(k+1)}if(NET.state==='connecting'){leave(true);panel('menu',errText(e))}else NET.msg=errText(e)})};
   tryOpen(0)}
 function hostConn(c){
   c.on('data',m=>{if(!m||typeof m!=='object')return;
-    if(m.t==='hi'){if(c.pid)return;if(NET.players.length>=8){c.send({t:'full'});setTimeout(()=>c.close(),300);return}
+    if(m.t==='hi'){if(c.pid){c.send({t:'you',id:c.pid});pushRoom();return}if(NET.players.length>=8){c.send({t:'full'});setTimeout(()=>c.close(),300);return}
       const used=new Set(NET.players.map(p=>p.ci));let ci=0;while(used.has(ci))ci++;
       const p={id:NET.nextId++,nm:cleanName(m.nm)||'玩家',ci,conn:c};c.pid=p.id;NET.players.push(p);NET.conns.set(p.id,c);
       c.send({t:'you',id:p.id});pushRoom();beep(880,0.1,'sine',0.06)}
@@ -168,10 +168,10 @@ async function joinRoom(code){
   try{await loadPeer()}catch(e){NET.state='idle';return panel('menu','連線元件下載失敗，請確認有網路')}
   const pr=new Peer(peerOpt());NET.peer=pr;let tm=0;
   pr.on('open',()=>{const c=pr.connect(peerId(code),{reliable:true,serialization:'json'});NET.conn=c;
-    tm=setTimeout(()=>{if(NET.state==='connecting'){leave(true);panel('menu','等太久沒回應，請確認房號，或請房主重新開房')}},12000);
-    c.on('open',()=>{clearTimeout(tm);NET.code=code;NET.state='room';c.send({t:'hi',nm});panel()});
-    c.on('data',m=>guestData(m));
-    c.on('close',()=>{if(NET.conn===c){const was=NET.state;leave(true);if(was!=='idle'){if(NET.game==null&&curPlaying())P.levels(serpent);panel('menu','房主離開了，房間已關閉')}}})});
+    tm=setTimeout(()=>{if(NET.state==='connecting'){leave(true);panel('menu','兩支手機連不起來，請再試一次。還是不行的話，兩邊連同一個 Wi-Fi，或換成行動網路')}},16000);
+    /* 等房主回覆才算進房，沒回就再打一次招呼 */c.on('open',()=>{NET.code=code;const f=()=>{if(NET.conn!==c||NET.state!=='connecting'||!c.open){clearInterval(hi);return}c.send({t:'hi',nm})},hi=setInterval(f,1500);f()});
+    c.on('data',m=>{if(NET.conn!==c)return;if(m&&m.t==='you')clearTimeout(tm);guestData(m)});
+    c.on('close',()=>{if(NET.conn===c){const was=NET.state;leave(true);if(was!=='idle'){if(NET.game==null&&curPlaying())P.levels(serpent);panel('menu',was==='connecting'?'兩支手機連不起來，請再試一次':'房主離開了，房間已關閉')}}})});
   pr.on('error',e=>{if(NET.peer!==pr)return;clearTimeout(tm);leave(true);panel('menu',errText(e))})}
 const curPlaying=()=>$('play')&&$('play').classList.contains('on');
 function guestData(m){if(!m||typeof m!=='object')return;
