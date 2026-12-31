@@ -113,7 +113,7 @@ document.head.insertAdjacentHTML('beforeend',`<style id="permcss">
 #permov .me{box-shadow:inset 0 0 0 1.5px var(--k-dim)}
 #permov .nm{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}#permov .nm b{font-size:20px}
 #permov .tg{display:inline-block;padding:1px 9px;border-radius:9px;background:var(--k-card2);color:var(--k-ink);font-size:13.5px;font-weight:700}#permov .hd .tg{margin-left:8px;vertical-align:2px}
-#permov .bt{display:flex;gap:8px;margin-top:10px}#permov .bt button{flex:1}
+#permov .bt{display:flex;gap:8px;margin-top:10px}#permov .bt button{flex:1 1 auto;padding:0 6px;white-space:nowrap}
 #permov .sv{margin-top:4px}#cfgwho{margin:0 0 12px;overflow-wrap:anywhere}#cfgwho small{display:block;color:var(--k-dim);font-size:14px}#cfgwho .er{color:#ffb4a8}
 #permov .er{color:#ffb4a8}
 #permov h3{margin:20px 2px 8px;font-size:17px}
