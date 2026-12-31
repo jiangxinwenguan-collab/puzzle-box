@@ -49,7 +49,7 @@ function table(k,th){const B=mb(),c=['#1f6ab0','#7a3aa8','#2a2a5a','#1a7a68','#b
 function net(){const B=mb(),W=TW+.28;B.mat(7);[-1,1].forEach(s=>B.box(s*W,TY+.13,0,.07,.42,.07,'#2a3044').box(s*W,TY-.1,0,.1,.12,.16,'#ff5a4a'));B.mat(0);for(let i=0;i<=40;i++)B.box(-W+i*W/20,TY+.15,0,.008,.3,.008,'#1c2438');for(let i=0;i<5;i++)B.box(0,TY+.03+i*.055,0,W*2,.008,.008,'#1c2438');B.box(0,TY+.3,0,W*2,.036,.024,'#ffffff');return B}
 function bat(c,c2){const B=mb();B.mat(0);const m=B.m0;B.at(M.ch(m,M.R([1,0,0],Math.PI/2)));const r=.3;B.lathe(0,0,0,[[1e-3,-.05],[r,-.05],[r*1.03,-.035],[r*1.03,-.012]],'#1c1e2a',26,1).lathe(0,0,0,[[r*1.05,-.014],[r*1.05,.014]],'#e8c890',26,1).lathe(0,0,0,[[r*1.03,.012],[r*1.03,.035],[r,.05],[1e-3,.05]],c,26,1);B.at(m);B.mat(8).box(0,-.4,0,.1,.3,.075,'#c89058',1.3,1).box(0,-.27,0,.2,.1,.07,'#d8a468',1.5,1);B.mat(0).box(0,-.5,0,.115,.05,.09,c2);return B}
 const PG={id:'pong',wing:'sandbox',cat:'act',endless:true,hubBack:'回排名榜',name:'旋風桌球',color:'#3aa0e8',
- desc:'一對一 3D 桌球。手指怎麼揮，球就怎麼走：滑多快，球就多重；往哪邊滑，球就往哪邊去；慢慢往上推，球拍靠近球桌，往下拉就退後；碰到球那一刻手指往哪個方向刷，球就往哪個方向轉，上下左右斜的 360 度都行，不必往前揮；不揮只擋，會借對方的力彈回去。手指放在畫面哪裡都可以，像筆電觸控板一樣滑。沒有技能，純粹比球技；每位對手都有習慣和弱點。沒有關卡：從世界排名第 200 名開始往上打，挑一個對手，贏了就搶走他的名次；十站巡迴賽各有不同球桌和獎盃，今日怪桌每天換一次。也可以開房間，把房號傳給朋友，兩支手機連線對打。',
+ desc:'一對一 3D 桌球。手指怎麼揮，球就怎麼走：滑多快，球就多重；往哪邊滑，球就往哪邊去；往上推球拍靠近球桌，往下拉就退後；碰到球那一刻手指往哪個方向刷，球就往哪個方向轉，上下左右斜的 360 度都行，不必往前揮；不揮只擋，會借對方的力彈回去。手指放在畫面哪裡都可以，像筆電觸控板一樣滑。沒有技能，純粹比球技；每位對手都有習慣和弱點。沒有關卡：從世界排名第 200 名開始往上打，挑一個對手，贏了就搶走他的名次；十站巡迴賽各有不同球桌和獎盃，今日怪桌每天換一次。也可以開房間，把房號傳給朋友，兩支手機連線對打。',
  icon,lvName:n=>n>=4000?'好友對戰':n>=3000?'今日怪桌':n>=2000?EV[n-2000].n:`挑戰第 ${n-1000} 名`,
  prog(){const R=pd().r;return`<span class="new">${pd().w||pd().l?`世界第 ${R} 名`:'爬世界排名'}</span>`},
  lobby(pg,go,box){lobby(this,pg,go,box)},
@@ -60,7 +60,7 @@ const PG={id:'pong',wing:'sandbox',cat:'act',endless:true,hubBack:'回排名榜'
   let kt=clamp(RK.opt('pong',NET?'ktn':'kt',0),0,3),eco,ph='pre',t=0,spin=0,mesh=null;const lk=i=>!NET&&mx0<RK4[i].un,m=Msg(),say=m.say;
   const o0=(sd*3)%8,FO=NET?[{...OP[0],n:FR.nm,hb:'',wt:'',wk:0}]:cup?[OP[o0],OP[(o0+3)%8],n0===2009?OP[8]:OP[(o0+5)%8]]:day?[{...OP[Math.floor(dr()*8)]}]:[pro(rk)];let mi=0,op=FO[0],os=0;
   const S={me:0,op:0,gm:0,go:0,lost:0,hi:0,ral:0};let sv=0,svN=0,st='wait',wt=0,slow=1,shake=0,ended=false,win=0;
-  const pad={x:0,y:TY+.5,z:3.3,gx:0,gz:3.3,vx:0,vz:0,sw:0,sp:0,rl:0,rc:0,sq:0,tr:[],so:[0,0,0,0,0,0],st:[]},o={x:0,z:OZ,tx:0,tz:OZ,y:0,ph:0,rd:0,sw:9,tc:9,hx:0,hy:0,mv:0,cel:0,sad:0,seq:0,air:0};let fg=null,hist=[],keys={},auto=null,ks=null,clk=null,hold=null,shot=null,kick=[0,0],woo=0;
+  const pad={x:0,y:TY+.5,z:3.3,gx:0,gz:3.3,vx:0,vz:0,sw:0,sp:0,rl:0,rc:0,sq:0,tr:[],so:[0,0,0,0,0,0],so2:[0,0,0,0,0,0],sn:[0,0,0],st:[]},o={x:0,z:OZ,tx:0,tz:OZ,y:0,ph:0,rd:0,sw:9,tc:9,hx:0,hy:0,mv:0,cel:0,sad:0,seq:0,air:0};let fg=null,hist=[],keys={},auto=null,ks=null,clk=null,hold=null,shot=null,kick=[0,0],woo=0;
   const b={p:[0,2.2,3.2],v:[0,0,0],ax:0,g:G,top:0,sd:0,on:0,by:0,sv:0,bn:[0,0],a:0,tr:[],dead:0,cord:0};let rec=[],rp=null;
   /* 連線狀態：rn 第幾球、f 誰先發（1 我先）、rb 朋友的球拍、rt 來回延遲、off 畫面上的球追到真正位置的差距 */
   const N={rn:0,f:0,gm:0,rdy:[0,0],rb:{x:0,y:TY+.48,z:3.3,rl:0,pt:0,sw:0,sp:0,rc:0},to:null,rt:[],D:.12,pT:0,piT:0,q:0,ms:'',sa:0,ac:0,k:1,s:0,r:0,arr:0,off:[0,0,0],bye:'',res:null,hold:0};
@@ -83,30 +83,31 @@ const PG={id:'pong',wing:'sandbox',cat:'act',endless:true,hubBack:'回排名榜'
   const now=()=>clk===null?performance.now()/1000:clk;
   /* 最近 .045 秒的滑動速度（最小平方直線，比只看兩點穩） */
   const vel=i=>{const e=hist[i];let n=0,st=0,sx=0,sy=0,tt=0,tx=0,ty=0;for(let j=i;j>=0&&(e.t-hist[j].t<=.045||n<2)&&e.t-hist[j].t<.12;j--){const q=hist[j],t=q.t-e.t;n++;st+=t;sx+=q.x;sy+=q.y;tt+=t*t;tx+=t*q.x;ty+=t*q.y}const d=n*tt-st*st;return n<2||d<1e-9?[0,0]:[(n*tx-st*sx)/d,(n*ty-st*sy)/d]};
-  /* 手指往來球那邊滑、拍子還沒到位的那一段是「接球」：只移動拍子，不算旋轉和力道；到位之後的滑動才是「刷球」。x 是扣掉接球之後的手勢位置，rx 是手指真正的位置 */
-  let am=null,amT=-1;const gap=()=>{if(st!=='play'||b.by!==1||hold||!(b.v[2]>0))return 0;if(t!==amT){amT=t;am=pred(pad.z-.1,1).x}return clamp(am,-2.6,2.6)-pad.gx};
-  const feed=(x,y,t)=>{const l=hist[hist.length-1];if(l&&t<=l.t)return;let c=0,dx=0,g=0;if(l){dx=x-l.rx;g=gap();if(dx*g>0)c=dx*sm(.14,.36,Math.abs(g))}hist.push({x:l?l.x+dx-c:x,rx:x,y,t});while(hist.length>90||t-hist[0].t>.6)hist.shift();const e=hist[hist.length-1],v=vel(hist.length-1);e.vx=v[0];e.vy=v[1];e.sp=Math.hypot(...v);if(l)drag(dx-c,y-l.y,e,c,g)};
+  /* 手指往來球那邊滑、拍子還沒到位的那一段是「接球」：不算旋轉和力道；到位之後的滑動才是「刷球」。x 是扣掉接球之後的手勢位置，rx 是手指真正的位置 */
+  let am=null,amT=-1,ch=null;const gap=()=>{if(st!=='play'||b.by!==1||hold||!(b.v[2]>0))return 0;if(t!==amT){amT=t;am=pred(pad.z-.1,1).x}return clamp(am,-2.6,2.6)-pad.gx};
+  const feed=(x,y,t)=>{const l=hist[hist.length-1];if(l&&t<=l.t)return;let c=0,dx=0,g=0;if(l){dx=x-l.rx;g=gap();if(dx*g>0)c=dx*sm(.14,.36,Math.abs(g));/* 同一下接球滑過頭一點點，還是算接球 */if(ch&&(t-ch.last>.07||dx*ch.s<0||t-ch.t0>.3))ch=null;if(Math.abs(c)>Math.abs(dx)*.5){if(!ch)ch={s:Math.sign(dx),t0:t,last:t}}if(ch){c=dx;ch.last=t}}hist.push({x:l?l.x+dx-c:x,rx:x,y,z:pad.gz,t});while(hist.length>90||t-hist[0].t>.6)hist.shift();const e=hist[hist.length-1],v=vel(hist.length-1);e.vx=v[0];e.vy=v[1];e.sp=Math.hypot(...v);if(l)drag(dx,y-l.y)};
   /* 回傳 sp 快慢（這一揮最快的時候）、ux,uy 方向（碰球那一刻手指正在往哪刷）、len 這一揮有多長 */
   let lat=null;/* 球快到時刷過的那一下先記著：人手常常早一點點刷完，球碰到拍子時照樣算 */
   const gest=()=>{const g=gest0(),T=now();if(auto||!lat||T-lat.t>.3)return g;const k=1-clamp((T-lat.t-.13)/.17,0,1);return lat.sp*k>g.sp?{...lat,sp:lat.sp*k,vy:lat.uy*lat.sp*k}:g};
-  const latch=()=>{if(auto||!inZone())return;const g=gest0();if(g.sp>240&&g.len>34&&(!lat||now()-lat.t>.3||g.sp>=lat.sp*(1-(now()-lat.t)*3)))lat={...g,t:now()}};
+  const latch=()=>{if(auto||!inZone())return;const g=gest0();if(g.sp>240&&g.len>34&&(!lat||now()-lat.t>.3||g.sp>=lat.sp*(1-(now()-lat.t)*3)))lat={...g,t:now(),at:path.map(q=>({x:q.x,z:q.z}))}};
+  /* 剛剛在球快到時刷過：那一下掃過的地方再算 .25 秒，早一點刷完也打得到 */const reachPts=()=>lat&&lat.at&&now()-lat.t<.25?path.concat(lat.at):path;
   const gest0=()=>{const T=now(),as=(v,len)=>{const sp=Math.hypot(...v)||1;return{sp,ux:v[0]/sp,uy:v[1]/sp,vy:v[1],len}};if(auto)return as(auto.v,auto.l||130);if(ks&&T-ks.t<.18)return as(ks.v,130);
     let k=0,b=-1;for(let i=hist.length-1;i>=0;i--){const a=T-hist[i].t;if(a>.15)break;const w=hist[i].sp*(1-clamp((a-.04)/.11,0,1));if(w>k){k=w;b=i}}if(b<0||k<25)return{sp:0,ux:0,uy:-1,vy:0,len:0};
     let e=hist.length-1;while(e>b&&hist[e].sp<hist[b].sp*.45)e--;const E=hist[e],ux=E.vx/E.sp,uy=E.vy/E.sp;let len=0;for(let i=e;i>0&&E.t-hist[i-1].t<.32&&hist[i-1].sp>90;i--)len+=Math.hypot(hist[i].x-hist[i-1].x,hist[i].y-hist[i-1].y);/* 引拍量 0～1：往前揮之前 .4 秒內手指往下拉的距離 */let bk=0;if(uy<-.3){let low=b;while(low>0&&E.t-hist[low-1].t<.4&&hist[low-1].y>hist[low].y+.2)low--;while(low>0&&E.t-hist[low-1].t<.4&&Math.abs(hist[low-1].y-hist[low].y)<=.2)low--;let top=low;while(top>0&&E.t-hist[top-1].t<.6&&hist[top-1].y<=hist[top].y+.5)top--;bk=clamp((hist[low].y-hist[top].y-15)/60,0,1)}return{sp:k,ux,uy,vy:uy*k,len,bk}};
   /* 手勢→力道 p、旋轉：360 度，往哪個方向刷就往哪個方向轉（top 上下、sd 左右），刷越快、越長轉越多；x 橫向帶球 */
-  /* 走位和揮拍分開：每秒 200 點以下只是挪位置，沒有力道；之後越快越重，約 1600 到頂。揮之前先往後拉（引拍）再多一點力 */
-  const POW=g=>{const x=clamp((g.sp-200)/1400,0,1);return clamp(1-(1-x)**1.7+(g.bk||0)*.12*sm(250,700,g.sp),0,1)};
+  /* 力道看往前滑多快：每秒 200 點以下沒有力道，約 1600 到頂；橫刷、下切的速度只算一部分。揮之前先往後拉（引拍）再多一點 */
+  const POW=g=>{const x=clamp((g.sp*(.45+.55*clamp(-g.uy,0,1))-200)/1400,0,1);return clamp(1-(1-x)**1.7+(g.bk||0)*.12*sm(250,700,g.sp),0,1)};
   const stroke=g=>{const R4=RK4[kt],p=POW(g),u=-g.uy,w=sm(-.45,.45,u),m=Math.min(1.3,1.32*(1-Math.exp(-g.sp/480))*(.45+.55*clamp((g.len-14)/56,0,1))*sm(150,620,g.sp)*(1+(R4.a[1]-3)*.07+up('sn')*.05));
     /* 上下各留 18 度：差不多往前揮就是乾淨的上旋／下旋，歪一點不會亂拐 */const D=.314,a=Math.atan2(Math.abs(g.ux),Math.abs(u)),a2=Math.max(0,a-D)/(Math.PI/2-D)*Math.PI/2;return{p,w,m,u,top:m*Math.cos(a2)*(u<0?-1:1),sd:m*Math.sin(a2)*Math.sign(g.ux),x:1.3*Math.tanh(g.ux*g.sp/900)*(1-.4*g.ux*g.ux)}};
   const easy=n<10?.25:n<40?.55:1;
   /* 碰到球：球先黏在拍面上一瞬間（越重越久），這段時間手指怎麼帶，球就怎麼走 */
-  function touch(){const g=gest(),q=stroke(g),off=b.p[0]-pad.x;hold={t:0,d:.006+.016*q.p,off,p:q.p,it:b.top0||0,is:b.sd0||0,sp:b.spd||6,sv:0};pad.sq=.6+q.p*.8;pad.rc=.35+q.p;const sweet=1-clamp(Math.abs(off)/REACH(),0,1)**2;pock(q.p,sweet,Math.abs(q.top)+Math.abs(q.sd));buzz(6+q.p*22);spark(q.p,sweet)}
-  function holdStep(dt){const h=hold;h.t+=dt;const g=gest();b.p=[pad.x+h.off*.8,lerp(b.p[1],pad.y,.2),Math.min(b.p[2],pad.z-.13)];if(h.t<h.d)return;hold=null;if(h.sv)serveHit(0,g);else hit(g,h)}
+  function touch(){const g=gest(),q=stroke(g),off=clamp(b.p[0]-pad.x,-REACH()*.6,REACH()*.6);pad.sn=[b.p[0]-off-pad.x,0,clamp(b.p[2]+.13-pad.z,-2,2)];hold={cx:b.p[0],t:0,d:.006+.016*q.p,off,p:q.p,it:b.top0||0,is:b.sd0||0,sp:b.spd||6,sv:0};pad.sq=.6+q.p*.8;pad.rc=.35+q.p;const sweet=1-clamp(Math.abs(off)/REACH(),0,1)**2;pock(q.p,sweet,Math.abs(q.top)+Math.abs(q.sd));buzz(6+q.p*22);spark(q.p,sweet)}
+  function holdStep(dt){const h=hold;h.t+=dt;const g=gest();b.p=[b.p[0],lerp(b.p[1],pad.y,.2),Math.min(b.p[2],Math.max(pad.z-.13,b.p[2]-.3))];if(h.t<h.d)return;hold=null;if(h.sv)serveHit(0,g);else hit(g,h)}
   /* 球出去後 .09 秒內手指才揮起來（人手常常慢一點點）：照比較用力的這一下重算 */let late=null;
   function lateStep(dt){const l=late;l.t+=dt;if(st!=='play'||b.by!==0||b.bn[1]){late=null;return}const g=gest();if(g.sp>l.sp*1.15+90&&g.uy<.5){S.ral--;hit(g,l.h,l)}if(late===l&&l.t>=.09)late=null}
   function hit(g,h,redo){const R4=RK4[kt],q=stroke(g),R=REACH(),sweet=1-clamp(Math.abs(h.off)/R,0,1)**2,good=Math.abs(h.off)<.17,ct=(R4.a[2]-3)*.04+up('ct')*.03,hi=clamp((b.p[1]-TY-.75)/1.1,0,1);let{p,top,sd}=q,x,z,T,lift;
     /* 不揮只擋：借對方的力 */const pb=Math.max(p,clamp(.16+(h.sp-5)*.035,.1,.36));top*=lerp(clamp(p*4,0,1),1,p);p=pb*lerp(.82,1,sweet);
-    x=pad.x*.24+q.x*1.25+h.off*.6;
+    x=h.cx*.24+q.x*1.25+h.off*.36;
     const Td=lerp(1.28,NET?.5:.33,p**.9)*(1-(R4.a[0]-3)*.035-up('sp')*.025)*(1-.2*hi*p),zd=-lerp(1.2,2.42,p),Tc=lerp(1.2,.72,p),zc=-lerp(.95,2.25,p);T=lerp(Tc,Td,q.w);z=lerp(zc,zd,q.w);
     /* 又快又平、球又低：容易飛出界，帶上旋就壓得住 */const wild=Math.max(0,p-.95)*(1-clamp(top,0,1)*.8)*(1-hi*.85)*q.w;if(wild>0){z-=wild*7*(1-ct*4)*easy;lift=1.15}
     /* 對方的旋轉會吃進來：擋上旋會冒高偏長，碰側旋會被帶偏，自己摩擦越多越不受影響 */const eat=(1-clamp(Math.abs(top)+Math.abs(sd)*.5,0,1)*.8)*(1-ct*3)*(1-up('ki')*.12)*easy;if(h.it>0){z-=h.it*.32*eat;T*=1+.12*h.it*eat}x+=h.is*.42*eat;
@@ -115,7 +116,7 @@ const PG={id:'pong',wing:'sandbox',cat:'act',endless:true,hubBack:'回排名榜'
     late=redo?redo:{t:0,h};late.sp=g.sp;shoot(0,x,z,T,top,sd,lift);/* 下旋來球沒有往上刷：會往下掉 */if(h.it<0){const d=-h.it*clamp(.42-top,0,1)*q.w*easy*(1-ct*3);if(d>0)b.v[1]-=d*1.5}
     if(NET)ROOM.send({t:redo?'hu':'h',rn:N.rn,k:S.ral,p:b.p,v:b.v,x:[b.ax,b.g,b.top,b.sd,b.spd],q:p});after(q,p,sweet);if(!redo&&p>.82)say('重擊！','#ffb84a',24);else if(good&&p>.6&&!redo)say('正中拍心','#ffe07a',17);think()}
   /* 出球後：拍子順勢帶出去、鏡頭往前頂一下、下方顯示這一拍的力道與旋轉 */
-  const after=(q,p,sweet)=>{lat=null;pad.sw=1;{const g=gest(),d=swingDir(g);if(sg)sg.d=d;else if(q.p>.12&&(g.sp>150||q.m>.2))sg={d,t:0}}/* 只有往前揮才往前送，擋球和刷球拍子留在原地 */pad.sp=q.p*clamp(q.u,0,1);kick[0]=p;kick[1]=q.x;if(p>.7)shake=Math.max(shake,(p-.7)*.35);shot={p,m:q.m,top:q.top,sd:q.sd,sweet,l:1.5}};
+  const after=(q,p,sweet)=>{lat=null;{let m=pad.gz;const T=now();for(const h of hist)if(T-h.t<.35&&h.z>m)m=h.z;pad.base=m}pad.sw=1;{const g=gest(),d=swingDir(g);if(sg)sg.d=d;else if(q.p>.12&&(g.sp>150||q.m>.2))sg={d,t:0}}/* 只有往前揮才往前送，擋球和刷球拍子留在原地 */pad.sp=q.p*clamp(q.u,0,1);kick[0]=p;kick[1]=q.x;if(p>.7)shake=Math.max(shake,(p-.7)*.35);shot={p,m:q.m,top:q.top,sd:q.sd,sweet,l:1.5}};
   /* 旋轉名稱：八個方向，每 45 度一種；箭頭則照實際角度畫 */
   const KD=['右側旋','右側上旋','上旋','左側上旋','左側旋','左側下旋','下旋','右側下旋'],kind=q=>q.m<.2?(q.p<.3?'輕擋':'平擊'):KD[(Math.round(Math.atan2(q.top,q.sd)/(Math.PI/4))+8)%8];
   /* 擊球聲：短促的木板聲＋膠皮聲，力道越大越亮越脆，摩擦多會有刷的聲音 */
@@ -156,7 +157,7 @@ const PG={id:'pong',wing:'sandbox',cat:'act',endless:true,hubBack:'回排名榜'
     const tip=!w?(boss?S.gm===1:S.op-S.me<2)?'只差一點，再打一次就贏了':op.wt:nu&&nu.un-D0.w<=3?`再贏 ${nu.un-D0.w} 場拿到${nu.n}`:ne&&D0.r-ne.un<=12?`再升 ${D0.r-ne.un} 名就能打${ne.n}`:D0.st>1?`${D0.st} 連勝中`:D0.r>1?`離第一名還有 ${D0.r-1} 名`:'世界第一，守住王座';
     pdS();if(gn)GROW.earn('pong',gn);RK.best('pong',0,S.hi,1);PG._ot=ti2;if(w&&!cup&&!day&&nx)PG._nx=[`挑戰第 ${nx} 名`,()=>play(PG,1000+nx)];
     A.after(1.6,()=>w||cup&&mi===2?A.win(cup?(w?3:2):boss?(S.go?2:3):S.lost<=1?3:S.lost<=3?2:1,`${tx?tx+'・':''}${x}・最長 ${S.hi} 拍${gn?`・星晶 +${gn}`:''}。${tip}`):A.lose(cup?`停在${['八強','四強'][mi]||'八強'}`:`${op.n} 獲勝`,`${x}・最長 ${S.hi} 拍。${tip}`))}
-  function serve(who){sv=who;late=null;sg=null;N.arr=0;st='serve';b.on=0;b.dead=0;b.tr=[];S.ral=0;hold=null;b.top0=b.sd0=0;b.spd=6;wt=who?1.05:0;o.tx=0;o.tz=OZ;o.sad=0;o.cel=0;rec=[]}
+  function serve(who){sv=who;path=[];pad.sn=[0,0,0];pad.base=0;late=null;sg=null;N.arr=0;st='serve';b.on=0;b.dead=0;b.tr=[];S.ral=0;hold=null;b.top0=b.sd0=0;b.spd=6;wt=who?1.05:0;o.tx=0;o.tz=OZ;o.sad=0;o.cel=0;rec=[]}
   const nextServe=()=>{if(NET){N.rn++;serve(netSv());return}svN++;serve(Math.floor(svN/2)&1)};
   function serveHit(who,g){const s=who?-1:1,q=who?null:stroke(g);b.p=who?[o.x+.5,TY+.75,OZ+.35]:[pad.x,TY+.7,Math.max(TL+.2,pad.z-.2)];b.top=0;b.sd=0;b.by=who;b.bn=[0,0];b.on=1;b.sv=1;b.dead=0;b.cord=0;const p=who?clamp(.2+SKo()*.7,0,.9):clamp((q.p-.2)/.7,.05,1),x=clamp(who?(r()-.5)*1.96:pad.x*.2+q.x*1.15,-1.3,1.3);b.g=G;b.ax=0;const z1=s*1.75,x1=lerp(b.p[0],x,.35),T1=.26;b.v=solve(b.p,x1,z1,T1,G,0);b.nx=[x,-s*lerp(1.2,2.25,p),lerp(.8,.5,p),who?(r()<lvl*.6?(r()-.5)*1.6:0):q.sd,who?0:q.top*.8];st='play';S.ral=1;b.spd=7;if(NET)ROOM.send({t:'sv',rn:N.rn,p:b.p,v:b.v,nx:b.nx,q:q.p,s:[S.me,S.op]});if(who){o.sw=0;pock(.4,1,0,1)}else after(q,q.p,1)}
   const ev=k=>{const z=Math.sign(b.p[2])>0?0:1;/* 0 玩家半邊 1 對手半邊 */if(k==='bounce'){tock(b.dead?.5:1);if(A.v){A.v.spawn({p:[b.p[0],TY+.02,b.p[2]],l:.2,s:.12,gr:1.6,k:3,c:'#ffffff',a:.7})}if(b.dead)return;b.bn[z]++;
@@ -168,21 +169,23 @@ const PG={id:'pong',wing:'sandbox',cat:'act',endless:true,hubBack:'回排名榜'
     else if(k==='hole'){beep(120,.3,'sine',.09);if(!b.dead)point(b.by===0?(z===1):(z===0?false:true),z===1?'進洞得分！':'掉進洞了')}};
   const inEdge=()=>{const e=tk===1?0:TW-Math.abs(b.p[0]);if(tk!==1&&(e<.06||TL-Math.abs(b.p[2])<.06)&&!b.dead){say('擦邊！','#ffe9a0',20)}return 1};
   const isMp=()=>NET?Math.max(S.me,S.op)>=PTS-1&&S.me!==S.op:S.me===PTS-1&&S.op===PTS-1;
-  const REACH=()=>.54+(RK4[kt].a[2]-3)*.045+up('ct')*.03+(n<10?.19:n<50?.11:n<120?.04:0);
-  function sim(dt){t+=dt;/* 球拍緊跟手指 */{const px=pad.x,pz=pad.z;if(!auto){pad.x+=(pad.gx-pad.x)*Math.min(1,dt*110);pad.z+=(pad.gz-pad.z)*Math.min(1,dt*110)}pad.vx=lerp(pad.vx,clamp((pad.x-px)/dt,-14,14),Math.min(1,dt*22));pad.vz=lerp(pad.vz,clamp((pad.z-pz)/dt,-18,18),Math.min(1,dt*22))}
+  const REACH=()=>.5+(RK4[kt].a[2]-3)*.045+up('ct')*.03+(n<10?.19:n<50?.11:n<120?.04:0);
+  /* 打到沒打到看拍子掃過的範圍：平常看最近 .14 秒；正在快刷時從起刷的地方算起，往哪個方向刷都不會把球刷丟 */let path=[];const swept=x=>{let lo=pad.x,hi=pad.x;for(const q of reachPts()){lo=Math.min(lo,q.x);hi=Math.max(hi,q.x)}return Math.max(0,lo-x,x-hi)},sweptZ=()=>reachPts().reduce((m,q)=>Math.max(m,q.z),pad.z),frontZ=()=>reachPts().reduce((m,q)=>Math.min(m,q.z),pad.z);
+  function sim(dt){t+=dt;{const h=hist[hist.length-1],fast=!auto&&fg&&h&&now()-h.t<.07&&h.sp>250;path.push({x:pad.x,z:pad.z,t,fast});while(path.length>1&&(t-path[0].t>.34||t-path[0].t>.07&&!(fast&&path[1].fast)))path.shift()}/* 球拍緊跟手指 */{const px=pad.x,pz=pad.z;if(!auto){pad.x+=(pad.gx-pad.x)*Math.min(1,dt*110);pad.z+=(pad.gz-pad.z)*Math.min(1,dt*110)}pad.vx=lerp(pad.vx,clamp((pad.x-px)/dt,-14,14),Math.min(1,dt*22));pad.vz=lerp(pad.vz,clamp((pad.z-pz)/dt,-18,18),Math.min(1,dt*22))}
     pad.y+=((st==='play'&&b.by===1&&b.bn[0]?clamp(b.p[1],TY+.12,TY+1.4):TY+.48)-pad.y)*Math.min(1,dt*20);if(hold){holdStep(dt);return}if(late)lateStep(dt);if(st==='serve'){if(sv&&NET){const q=N.rb;b.p=[-q.x-.02,TY+.72+Math.abs(Math.sin(t*3))*.12,Math.min(-TL-.2,.35-q.z)]}else if(sv){wt-=dt;o.tc=wt;o.hx=o.x+.5;o.hy=TY+.75;b.p=[o.x+.5,TY+.4+Math.sin(clamp(1-wt,0,1)*Math.PI)*.95,OZ+.35];if(wt<=0)serveHit(1)}else{/* 自己發球要站在桌尾外面 */pad.gz=Math.max(pad.gz,TL+.4);b.p=[pad.x+.02,TY+.72+Math.abs(Math.sin(t*3))*.12,Math.max(TL+.2,pad.z-.35)];wt+=dt;const g=wt>.25&&(!auto||wt>.6)?gest():null;if(g&&(g.vy<-170||g.sp>380&&g.len>25)){hold={t:0,d:.05,off:0,s0:g.sp,p:0,sv:1};const q=stroke(g);pock(q.p,1,Math.abs(q.sd));buzz(8+q.p*14);pad.sq=.6;spark(q.p,1);hold.d=.02}}}
     else{if(b.on||b.dead){const ob=b.p[2];if(!NET||tick(dt))step(b,dt,ev);b.a+=dt*(6+Math.abs(b.top)*34+Math.abs(b.sd)*24);
         if(st==='play'){if(b.p[1]<.12||Math.abs(b.p[0])>7||Math.abs(b.p[2])>8.5){if(b.by===0)point(b.bn[1]>0,b.bn[1]>0?'得分！':'出界了');else point(b.bn[0]===0,b.bn[0]===0?'對手出界':'漏接了')}
-          /* 玩家擊球 */latch();if(b.by===1&&b.bn[0]===1&&b.v[2]>-.5&&ob<pad.z+(NET?.7:1.3)&&!(NET&&b.lost)&&b.p[1]>.55&&Math.abs(b.p[0]-pad.x)<REACH()&&b.p[2]>=pad.z-.2){/* 球飛到拍面才算碰到：拍子絕不自己往前撲 */touch();return}
-          /* 對手擊球 */if(!NET&&b.by===0&&b.bn[1]===1&&b.p[2]<=o.z+.42&&b.p[1]>.5){if(Math.abs(b.p[0]-(o.x+.0))<.92&&!b.mis){oppHit()}else b.mis=1}if(b.by===1)b.mis=0;/* 漏接了：先告訴朋友，他那邊的球才不會停在半空等 */if(NET&&b.by===1&&b.bn[0]&&!b.lost&&b.p[2]>pad.z+.7){b.lost=1;ROOM.send({t:'ms',rn:N.rn,k:S.ral})}}
+          /* 玩家擊球 */latch();if(b.by===1&&b.bn[0]===1&&b.v[2]>-.5&&ob<sweptZ()+(NET?.7:1.3)&&!(NET&&b.lost)&&b.p[1]>.55&&swept(b.p[0])<REACH()&&b.p[2]>=frontZ()-.2){/* 球飛到拍面才算碰到：拍子絕不自己往前撲 */touch();return}
+          /* 對手擊球 */if(!NET&&b.by===0&&b.bn[1]===1&&b.p[2]<=o.z+.42&&b.p[1]>.5){if(Math.abs(b.p[0]-(o.x+.0))<.92&&!b.mis){oppHit()}else b.mis=1}if(b.by===1)b.mis=0;/* 漏接了：先告訴朋友，他那邊的球才不會停在半空等 */if(NET&&b.by===1&&b.bn[0]&&!b.lost&&b.p[2]>sweptZ()+.7){b.lost=1;ROOM.send({t:'ms',rn:N.rn,k:S.ral})}}
         if(b.dead&&b.p[1]<.09){b.p[1]=.09;b.v[1]=Math.abs(b.v[1])*.6;b.v[0]*=.8;b.v[2]*=.8;if(b.v[1]<.4)b.v[1]=0}}
       if(st==='point'&&(wt-=dt)<=0)nextServe();if(st==='game'&&(wt-=dt)<=0){st='idle';if(rec.length>50&&S.ral0>1&&A.v&&!auto){rp={i:Math.max(0,rec.length-200),n:rec.length}}else nextGame()}}
     /* 對手移動 */if(o.rd>0)o.rd-=dt;else{const s=ospd()*dt,dx=clamp(o.tx-o.x,-s,s),dz=clamp(o.tz-o.z,-s*.8,s*.8);o.x+=dx;o.z+=dz;o.mv=lerp(o.mv,(Math.abs(dx)+Math.abs(dz))/dt/6,Math.min(1,dt*10));o.vx=dx/dt;o.ph+=(Math.abs(dx)+Math.abs(dz))*4.2}if(b.by===1&&st==='play'&&o.sw>.25){o.tx=0;o.tz=OZ}
-    o.tc-=dt;o.sw+=dt;o.sad=Math.max(0,o.sad-dt);o.cel=Math.max(0,o.cel-dt);if(st==='play'||st==='game'||st==='point'){rec.push([...b.p,pad.x,pad.y,pad.z,o.x,o.z,Math.min(o.sw,2),o.tc,o.hx,o.hy,o.ph,o.mv,pad.sw,N.rb.x,N.rb.y,N.rb.z,N.rb.sw,...pad.so]);if(rec.length>400)rec.shift()}}
+    o.tc-=dt;o.sw+=dt;o.sad=Math.max(0,o.sad-dt);o.cel=Math.max(0,o.cel-dt);if(st==='play'||st==='game'||st==='point'){rec.push([...b.p,pad.x,pad.y,pad.z,o.x,o.z,Math.min(o.sw,2),o.tc,o.hx,o.hy,o.ph,o.mv,pad.sw,N.rb.x,N.rb.y,N.rb.z,N.rb.sw,...pad.so2]);if(rec.length>400)rec.shift()}}
   /* 像觸控板：手指在哪裡都行，只看滑了多少。球快到拍子前面時，快速的滑動算「刷球」，任何方向都不會把拍子帶離球 */
-  const inZone=()=>{if(!(st==='play'&&b.by===1&&b.v[2]>0&&(b.bn[0]===1||b.p[2]>.4)))return 0;const u=clamp((pad.z-.2-b.p[2])/b.v[2],0,1);return u<.3&&Math.abs(b.p[0]+b.v[0]*u-pad.x)<REACH()*1.15};
+  const inZone=()=>{if(!(st==='play'&&b.by===1&&b.v[2]>0&&(b.bn[0]===1||b.p[2]>.4)))return 0;const u=clamp((frontZ()-.2-b.p[2])/b.v[2],0,1);return u<.3&&swept(b.p[0]+b.v[0]*u)<REACH()*1.15};
+  /* 球拍隨時一比一跟著手指（左右、前後都是），不判斷你是在走位還是揮拍；力道只看碰到球那一刻往前滑多快 */
   const ZN=1.7,ZF=4.7;
-  const drag=(dx,dy,e,c,g)=>{if(c){const m=c/68*1.15;pad.gx=clamp(pad.gx+Math.sign(m)*Math.min(Math.abs(m),Math.abs(g)),-2.6,2.6)}const sp=e.sp||0,u=sp>1?Math.abs(e.vy)/sp:0,f=hold||st==='serve'||pad.sw>.1||inZone()?1-.86*sm(180,480,sp):1-.72*sm(.35,.85,u)*sm(250,750,sp);pad.gx=clamp(pad.gx+dx/68*f*(1+.25*sm(300,1100,sp)*(1-u)),-2.6,2.6);/* 前後：慢慢拖就跟著走（往上靠近球桌、往下退後）；揮得快的那一下是打球，不帶著拍子跑 */const kz=hold||pad.sw>.1||inZone()?1-sm(200,500,sp):1-sm(400,900,sp);pad.gz=clamp(pad.gz+dy/60*kz,ZN,ZF)};
+  const drag=(dx,dy)=>{pad.gx=clamp(pad.gx+dx/68,-2.6,2.6);pad.gz=clamp(pad.gz+dy/70,ZN,ZF)};
   /* 手指停在哪，拍子就停在哪（左右、前後都是），不會自己跑 */
 
   /* ---- 好友連線 ----
@@ -238,11 +241,11 @@ const PG={id:'pong',wing:'sandbox',cat:'act',endless:true,hubBack:'回排名榜'
   function swingFx(dt){let to=[0,0,0,0,0,0],rate=16;
     if(sg){sg.t+=dt;if(sg.t>=.5)sg=null;else{to=swingAt(sg,sg.t);rate=60}}
     if(!sg&&!hold&&st==='play'&&b.by===1&&b.v[2]>0){const tti=(pad.z-.16-b.p[2])/b.v[2];if(tti<.6&&tti>-.05){const g=gest();
-        if(g.sp>200){/* 引拍拉滿後，算好時間揮到球上 */const W=windPose(swingDir(g)),u=tti>.13?1-sm(.3,.5,tti)*.4:sm(0,1,clamp(tti/.13,0,1));to=W.map(x=>x*u);rate=tti>.13?18:55}
+        if(g.sp>450){/* 引拍拉滿後，算好時間揮到球上 */const W=windPose(swingDir(g)),u=tti>.13?1-sm(.3,.5,tti)*.4:sm(0,1,clamp(tti/.13,0,1));to=W.map(x=>x*u);rate=tti>.13?18:55}
         else{const side=clamp((b.p[0]+b.v[0]*tti-pad.x)*3,-1,1),u=(1-sm(.25,.6,tti))*sm(0,.1,tti);to=[side*.14*u,-.05*u,.22*u,.12*u,-side*.35*u,-side*.3*u]}}}
     else if(!sg&&st==='serve'&&!(sv&&NET)&&!sv){const g=gest();if(g.sp>200)to=windPose(swingDir(g)).map(x=>x*.6)}
     if(hold)to=[0,0,0,0,0,0],rate=60;const k=Math.min(1,dt*rate);pad.so=pad.so.map((x,i)=>x+(to[i]-x)*k);
-    const o=pad.so;pad.st.push([pad.x+o[0],pad.y+o[1],pad.z+o[2]]);if(pad.st.length>9)pad.st.shift()}
+    const d=Math.exp(-dt*11);if(!hold)pad.sn=pad.sn.map(x=>x*d);const o=pad.so.map((x,i)=>x+(pad.sn[i]||0));pad.so2=o;pad.st.push([pad.x+o[0],pad.y+o[1],pad.z+o[2]]);if(pad.st.length>9)pad.st.shift()}
   const A=RK.open(el,ui,{maxd:2,/* 3D 最多用 2 倍解析度，3 倍的手機才不會掉格 */
     down(q){if(ph==='res'){resTap(q);return}if(ph==='pre'){preTap(q);return}if(rp){rp.i=1e9;return}if(fg&&A.fingers.has(fg.id))return;fg=q;hist=[];feed(q.x,q.y,now())},
     raw(q,x,y,t){if(q===fg)feed(x,y,clk===null?t:clk)},
@@ -253,7 +256,7 @@ const PG={id:'pong',wing:'sandbox',cat:'act',endless:true,hubBack:'回排名榜'
       const mp=isMp();slow+=((!NET&&mp&&st==='play'&&b.by===1&&b.bn[0]?.72:1)-slow)*Math.min(1,dt*(slow<.9?4:8));if(NET){if(!A.man)for(N.sa+=dt;N.sa>=H1&&ph==='run';N.sa-=H1)sim(H1)}else if(!A.man)for(let l=dt*slow;l>1e-4;){const h=Math.min(l,1/120);sim(h);l-=h}
       shake=Math.max(0,shake-dt*1.5);trail(dt);A.v&&A.v.stepP(dt)},draw3,hud});RK.wire(A,ui);
   /* 球拍的手感動畫：翻面、後座、殘影 */
-  const padFx=dt=>{pad.sw=Math.max(0,pad.sw-dt*4.2);pad.rc=Math.max(0,pad.rc-dt*7);pad.sq=Math.max(0,pad.sq-dt*9);kick[0]*=Math.exp(-dt*9);if(shot&&(shot.l-=dt)<=0)shot=null;const h=hist[hist.length-1],on=fg&&h&&now()-h.t<.06,g=on?h:null;pad.rl+=((g?clamp(g.vx/1500,-1,1):0)-pad.rl)*Math.min(1,dt*16);pad.pt=(pad.pt||0)+((g?clamp(-g.vy/1500,-1,1):0)-(pad.pt||0))*Math.min(1,dt*18);const s=g?g.sp:0;if(s>1100&&!woo&&!muted&&!navigator.webdriver&&A.t-(pad.wt||-1)>.25){woo=1;pad.wt=A.t;beep(210+s*.05,.09,'sine',.018)}if(s<500)woo=0;pad.tr.push([pad.x,pad.y,pad.z]);if(pad.tr.length>7)pad.tr.shift()};
+  const padFx=dt=>{if(pad.base){const h=hist[hist.length-1],still=!fg||!h||now()-h.t>.09||h.sp<150;if(pad.gz>=pad.base)pad.base=0;else if(still&&!hold)pad.gz=Math.min(pad.base,pad.gz+dt*5)}pad.sw=Math.max(0,pad.sw-dt*4.2);pad.rc=Math.max(0,pad.rc-dt*7);pad.sq=Math.max(0,pad.sq-dt*9);kick[0]*=Math.exp(-dt*9);if(shot&&(shot.l-=dt)<=0)shot=null;const h=hist[hist.length-1],on=fg&&h&&now()-h.t<.06,g=on?h:null;pad.rl+=((g?clamp(g.vx/1500,-1,1):0)-pad.rl)*Math.min(1,dt*16);pad.pt=(pad.pt||0)+((g?clamp(-g.vy/1500,-1,1):0)-(pad.pt||0))*Math.min(1,dt*18);const s=g?g.sp:0;if(s>1100&&!woo&&!muted&&!navigator.webdriver&&A.t-(pad.wt||-1)>.25){woo=1;pad.wt=A.t;beep(210+s*.05,.09,'sine',.018)}if(s<500)woo=0;pad.tr.push([pad.x,pad.y,pad.z]);if(pad.tr.length>7)pad.tr.shift()};
   const trail=()=>{b.tr.push(ballP().slice());if(b.tr.length>(Math.abs(b.top)+Math.abs(b.sd)>.6?22:13))b.tr.shift();};
   const start=()=>{if(NET){ready();return}if(lk(kt)){beep(170,.1);return}RK.setOpt('pong','kt',kt);if(A.v){mesh&&(mesh.bat=A.v.up(bat(RK4[kt].c,RK4[kt].c2)))}pad.gx=0;pad.gz=3.5;ph='card';wt=1.9;beep(660,.1)};
   /* ---- 畫面 ---- */
@@ -286,7 +289,7 @@ const PG={id:'pong',wing:'sandbox',cat:'act',endless:true,hubBack:'回排名榜'
       if(!D){for(let i=1;i<pad.tr.length;i++){const a=pad.tr[i-1],c=pad.tr[i],l=V.len(V.sub(c,a));if(l>.05)v.line(a,c,.3*i/pad.tr.length,RK4[kt].c,Math.min(.5,l*1.3)*i/pad.tr.length,.5)}for(let i=1;i<pad.st.length;i++){const a=pad.st[i-1],c=pad.st[i],l=V.len(V.sub(c,a));if(l>.09)v.line(a,c,.34*i/pad.st.length,'#ffffff',Math.min(.6,(l-.07)*4)*i/pad.st.length,.6)}}v.flush();v.draw(mesh.bat,batM(D));}
     v.drawP();v.flush();if(ph==='pre'||ph==='card'){}}
   const land=()=>{const q={p:b.p.slice(),v:b.v.slice(),ax:b.ax,g:b.g,top:0,sd:0};let k=0,f=0;while(!f&&k++<160)step(q,1/90,e=>{if(e==='bounce'||e==='hole'||e==='net')f=1});return f&&q.p[2]>0?[q.p[0],q.p[2]]:null};
-  const batL=(x,y,z,s,rl,pt,rc,h,o=ZO)=>{const e=Math.sin(Math.min(1,s)*Math.PI*.5)*.4;return M.ch(M.T(x+h*.35+o[0],Math.max(TY+.12,y+o[1]),z-e*.32+rc*.1+o[2]),M.R([0,1,0],clamp(-x*.12-rl*.4,-.95,.95)+o[4]),M.R([1,0,0],-.3-e*.35-pt*.25+rc*.16+o[3]),M.R([0,0,1],clamp(-x*.5-rl*.3,-1.35,1.35)+o[5]),M.S(.98))},batM=D=>{const x=D?D[3]:pad.x,y=D?D[4]:pad.y,z=D?D[5]:pad.z,s=D?D[14]:pad.sw*pad.sp,rl=D?0:pad.rl,pt=D?0:(pad.pt||0),rc=D?0:pad.rc,h=D?0:hold?hold.off:0;return batL(x,y,z,s,rl,pt,rc,h,D?D.slice(19,25):pad.so)},ZO=[0,0,0,0,0,0];
+  const batL=(x,y,z,s,rl,pt,rc,h,o=ZO)=>{const e=Math.sin(Math.min(1,s)*Math.PI*.5)*.4;return M.ch(M.T(x+h*.35+o[0],Math.max(TY+.12,y+o[1]),z-e*.32+rc*.1+o[2]),M.R([0,1,0],clamp(-x*.12-rl*.4,-.95,.95)+o[4]),M.R([1,0,0],-.3-e*.35-pt*.25+rc*.16+o[3]),M.R([0,0,1],clamp(-x*.5-rl*.3,-1.35,1.35)+o[5]),M.S(.98))},batM=D=>{const x=D?D[3]:pad.x,y=D?D[4]:pad.y,z=D?D[5]:pad.z,s=D?D[14]:pad.sw*pad.sp,rl=D?0:pad.rl,pt=D?0:(pad.pt||0),rc=D?0:pad.rc,h=D?0:hold?hold.off:0;return batL(x,y,z,s,rl,pt,rc,h,D?D.slice(19,25):pad.so2)},ZO=[0,0,0,0,0,0];
   /* ---- 介面 ---- */
   function preTap(q){const y=A.H-272;if(NET&&N.rdy[0])return;if(inR(q.x,q.y,[222,14,164,40])){RK.setOpt('rk','eco',RK.eco()?0:1);beep(520,.05);return}for(let i=0;i<4;i++){if(inR(q.x,q.y,[14+i*94,y+86,90,78])){kt=i;beep(560,.05);return}}if(inR(q.x,q.y,[60,A.H-88,280,64]))start()}
   const batI=(c,k,x,y,s)=>{c.save();c.translate(x,y);c.rotate(-.5);c.scale(s,s);c.fillStyle='#c89058';c.beginPath();c.roundRect(-3.5,8,7,16,3);c.fill();c.fillStyle=RK4[k].c;c.strokeStyle='#0a1222';c.lineWidth=2;c.beginPath();c.ellipse(0,-2,13,14.5,0,0,7);c.fill();c.stroke();c.fillStyle=RK4[k].c2;c.fillRect(-9,8,18,3);c.restore()};
@@ -346,5 +349,5 @@ RBACK('pong',{name:'旋風桌球',go(s){HUB.tab('pong','vs');levels(PG);ROOM.on.
 /* 朋友傳來的網址 #pp=房號 */
 const hash=()=>{const a=location.hash.match(/#pp=([A-Za-z0-9]{5})/);if(!a)return;history.replaceState(null,'',location.pathname+location.search);HUB.tab('pong','vs');levels(PG);ROOM.join('pong',a[1],myInfo())};setTimeout(hash,900);addEventListener('hashchange',hash);
 GROW.DEF.pong=[['手感系','#ff6a5a',[['sp','快攻底板','球速提高'],['sn','黏性膠皮','側旋更強']]],['穩定系','#5ac8ff',[['ct','減震握把','拍面更大、角度更準'],['ki','止旋膠皮','對方的旋轉影響更小']]]];
-XK.add(PG,'day',163,[['d','手指在畫面任何地方滑，球拍就跟著移動：左右滑左右走，慢慢上推靠近球桌、下拉退後'],['d','揮得快的那一下是打球：滑多快球就多重，往哪滑球就往哪去'],['s','旋球：碰到球時往哪刷就往哪轉，360 度都行，不用往前揮；刷越快越長轉越多，短短一推是平擊'],['g','先得 5 分獲勝，搶走對手的世界名次；輸了不會掉名次，連敗時對手會放鬆一點'],['h','手指放在畫面哪裡都能控制，滑到底了就抬起來換個位置再滑，球拍會留在原地'],['w','打太大力、角度太大會出界；球在自己這邊彈兩下就失分'],['g','好友對戰：開房間把房號傳給朋友，先得 11 分（或 5 分）而且贏兩分才算贏，每人輪流發兩球']]);
+XK.add(PG,'day',163,[['d','球拍一比一跟著手指：左右滑左右走，上推靠近球桌、下拉退後'],['d','碰到球那一刻往前滑多快，球就多重；往哪滑球就往哪去'],['s','旋球：碰到球時往哪刷就往哪轉，360 度都行，不用往前揮；刷越快越長轉越多，短短一推是平擊'],['g','先得 5 分獲勝，搶走對手的世界名次；輸了不會掉名次，連敗時對手會放鬆一點'],['h','手指放在畫面哪裡都能控制，滑到底了就抬起來換個位置再滑，球拍會留在原地'],['w','打太大力、角度太大會出界；球在自己這邊彈兩下就失分'],['g','好友對戰：開房間把房號傳給朋友，先得 11 分（或 5 分）而且贏兩分才算贏，每人輪流發兩球']]);
 })();
