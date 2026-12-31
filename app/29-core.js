@@ -560,42 +560,6 @@ function build(a,pose,ph,view){B={c:new Array(BW*BH).fill(null),t:new Array(BW*B
 
 /* ---------- 放大、描邊、光影（同擂台 brSprite） ---------- */
 const SPC=new Map();
-const hex2u=h=>{const v=parseInt(h.slice(1,7),16);return(255<<24|((v&255)<<16)|(v&0xff00)|(v>>16&255))>>>0};
-/* ---------- v95 轉身＋立體光影：正面、背面兩張圖，每一列按連續區段當成一根圓柱，
-   旋轉時把每個像素投影到新角度（z-buffer 決定前後），再依圓柱法線打左上方來的光 ---------- */
-const TXC=new Map();
-function tex(a,pose,ph,back){const k=JSON.stringify(a)+pose+ph+(back?'b':'');let T=TXC.get(k);if(T)return T;
-  const HL=build(a,pose,ph,back?'b':0);T={c:B.c.map(c=>c?hex2u(c):0),t:B.t.slice(),HL};if(TXC.size>40)TXC.delete(TXC.keys().next().value);TXC.set(k,T);return T}
-const LGX=-.45,LGZ=.89,DK=.85;
-function compose(a,pose,ph,ang){const F=tex(a,pose,ph),Bk=ang?tex(a,pose,ph,1):null,N=BW*BH,cx=BW/2,th=ang*Math.PI/180,co=Math.cos(th),si=Math.sin(th);
-  const out=new Uint32Array(N),zb=new Float32Array(N).fill(-1e9),tg=new Array(N).fill(''),body=t=>t&&t!=='bk'&&t!=='hd',map=new Int16Array(N).fill(-1);
-  const put=(Y,xe0,z0,z1,zc,col,t,f,si0)=>{const u0=(xe0-cx)*co+z0*si+cx,u1=(xe0+1-cx)*co+z1*si+cx,d=-(xe0+.5-cx)*si+zc*co;let lo=Math.min(u0,u1),hi=Math.max(u0,u1),Xa=Math.ceil(lo-.5),Xb=Math.floor(hi-.5);
-    if(Xa>Xb)Xa=Xb=Math.floor((lo+hi)/2);if(si0>=0)map[si0]=Xa;
-    if(f!==1){const r=Math.min(255,(col&255)*f),g=Math.min(255,(col>>8&255)*f),b=Math.min(255,(col>>16&255)*f);col=(255<<24|b<<16|g<<8|r)>>>0}
-    for(let X=Math.max(0,Xa);X<=Math.min(BW-1,Xb);X++){const o=Y*BW+X;if(d>zb[o]){zb[o]=d;out[o]=col;tg[o]=t}}};
-  /* 每列找連續區段（正面∪背面鏡回來的輪廓），同一段共用一根圓柱；再上下各兩列平均，轉身時才不會一條一條 */
-  const CR=new Float32Array(N),RR=new Float32Array(N),MID=new Float32Array(BH);
-  for(let Y=0;Y<BH;Y++){const R=Y*BW;let st=-1;for(let X=0;X<=BW;X++){const on=X<BW&&((F.c[R+X]&&body(F.t[R+X]))||(Bk&&Bk.c[R+BW-1-X]&&body(Bk.t[R+BW-1-X])));
-      if(on&&st<0)st=X;if(!on&&st>=0){const c0=(st+X)/2,r0=(X-st)/2;for(let q=st;q<X;q++){CR[R+q]=c0;RR[R+q]=r0}if(st<=cx&&X>=cx)MID[Y]=r0;st=-1}}}
-  const cr=new Float32Array(BW),rr=new Float32Array(BW),rs=new Float32Array(BW);
-  for(let Y=0;Y<BH;Y++){const R=Y*BW;
-    /* 寬度用這一列的實際寬，厚度（前後深度）取上下幾列平均：橢圓柱 */
-    for(let X=0;X<BW;){const r0=RR[R+X];if(!r0){rr[X]=0;X++;continue}const c0=CR[R+X],st=Math.round(c0-r0),en=Math.round(c0+r0),M=Math.min(BW-1,Math.floor(c0));let sr=0,n=0;
-      for(let d=-4;d<=4;d++){const y=Y+d;if(y<0||y>=BH)continue;const j=y*BW+M,r=RR[j];if(r&&Math.abs(CR[j]-c0)<4&&Math.abs(r-r0)<8){sr+=r;n++}}
-      for(let q=st;q<en;q++){cr[q]=c0;rr[q]=r0;rs[q]=sr/n}X=Math.max(en,X+1)}
-    const mid=MID[Y];
-    const zbk=(mid||8)*DK+2;const zf=(x,X)=>{const u=(x-cr[X])/rr[X],v=1-u*u;return v>0?DK*rs[X]*Math.sqrt(v):0};
-    const lit=(X,sg)=>{const nx=(X+.5-cr[X])/rr[X],nz=sg*Math.sqrt(Math.max(0,1-nx*nx)),fa=-nx*si+nz*co;if(fa<-.15)return -1;const sx=nx*co+nz*si;return .84+.24*Math.max(0,sx*LGX+fa*LGZ)};
-    for(let X=0;X<BW;X++){const i=R+X,c=F.c[i];if(!c)continue;const t=F.t[i];
-      if(body(t)){const f=lit(X,1);if(f<0)continue;put(Y,X,zf(X,X),zf(X+1,X),zf(X+.5,X),c,t,f,i)}
-      else if(t==='hd'){const z=zbk-1;put(Y,X,z,z,z,c,t,1,i)}
-      else if(!Bk){const z=-(zbk+.4*Math.abs(X+.5-cx));put(Y,X,z,z,z,c,t,1,i)}}
-    if(Bk)for(let Xb=0;Xb<BW;Xb++){const c=Bk.c[R+Xb];if(!c)continue;const t=Bk.t[R+Xb],X=BW-1-Xb;
-      if(body(t)){const f=lit(X,-1);if(f<0)continue;put(Y,X,-zf(X,X),-zf(X+1,X),-zf(X+.5,X),c,t,f,-1)}
-      else if(t==='bk'){const z=-(zbk+.4*Math.abs(X+.5-cx));put(Y,X,z,z,z,c,t,1,-1)}}}
-  /* 眼睛反光點跟著移動，被轉到看不見就不畫 */
-  const HL=[];F.HL.forEach(([x,y])=>{const X=(x+OX)*K,Y=(y+OY)*K,i=Y*BW+X;if(i<0||i>=N)return;const m=map[i];if(m<0||m>=BW||tg[Y*BW+m]!=='eye')return;HL.push([m/K-OX,y])});
-  return{px:out,HL}}
 /* v117 動漫立體人偶（29zy1～29zy5）：能用 WebGL2 就用，不行才退回舊的平面畫法 */
 const on3=()=>{try{return!!(window.AV3&&AV3.ok())}catch(e){return false}};
 const OLDN={fs:8,ey:22,br:13,ns:12,mo:18,hf:19,hb:16};const old2=a=>{const o=Object.assign({},a);for(const k in OLDN)if(o[k]>=OLDN[k])o[k]=DEF[k];return o};

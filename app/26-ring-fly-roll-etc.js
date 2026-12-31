@@ -351,13 +351,13 @@ GAMES.push(bot);GAMES.push(rail);GAMES.push(fab);GAMES.push(pin);GAMES.push(ring
 GAMES.push(drip);GAMES.push(serpent);GAMES.push(jinnang);GAMES.push(brawl);window.__BRX={brLoad,brSave,brLvCost,BRF,BRSTAR,brSlots,brPow,BRMAP,brFoes};
 home();
 function toastR(t){let d=$('toastr');if(!d){d=document.createElement('div');d.id='toastr';d.style.cssText='position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:80;padding:10px 16px;border-radius:999px;background:#172640;color:#e8f0ff;box-shadow:0 4px 16px #0008;font-size:14px';document.body.appendChild(d)}d.textContent=t;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>d.style.display='none',2500)}
-const APP_VER='v178';
+const APP_VER='v180';
 $('cfgver').textContent='目前版本 '+APP_VER;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){
   const had=!!navigator.serviceWorker.controller;let ready=false,reg=null;
   const showUpd=()=>{ready=true;$('updbar').style.display='block'};
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)showUpd()});
-  navigator.serviceWorker.register('sw.js').then(r=>{reg=r;if(had&&r.waiting)showUpd()}).catch(()=>{});
+  /* 第一次開：等遊戲都抓完再裝離線快取，免得兩邊搶頻寬 */Promise.resolve(window.$LZR).then(()=>navigator.serviceWorker.register('sw.js')).then(r=>{reg=r;if(had&&r.waiting)showUpd()}).catch(()=>{});
   $('updbar').onclick=()=>location.reload();
   $('refresh').onclick=async()=>{$('cfgup').onclick();await new Promise(f=>setTimeout(f,2800));toastR($('cfgst').textContent)};
   $('cfgup').onclick=async()=>{

@@ -389,20 +389,7 @@ function brFig(c,L,pose,ph,flash){
   else if(A==='ray'){R(hx,hy2-1,5,2,'#c0c8e0');R(hx+4,hy2-2,2,4,'#7ae0ff');R(hx+1,hy2+1,1,2,'#8a90b0')}
 }
 /* 擂台背景（每個場地快取一張） */
-function brBG(c,a,H){const key='brbg'+a+'|'+H;const b=spr(key,400,H,(x)=>{
-  const GY=H-200,R=srnd(a*7+3);const sky=[['#7cc6ff','#d8f0ff'],['#10142e','#2a2050'],['#ff9a5a','#ffd0a0'],['#c8d0d8','#f0e8d0'],['#bfe6ef','#eaf8fa'],['#14101e','#2a1a34']][a];
-  const g=x.createLinearGradient(0,0,0,GY);g.addColorStop(0,sky[0]);g.addColorStop(1,sky[1]);x.fillStyle=g;x.fillRect(0,0,400,H);
-  const px=(X,Y,w,h,col)=>{x.fillStyle=col;x.fillRect(Math.round(X),Math.round(Y),Math.round(w),Math.round(h))};
-  if(a===0){for(let i=0;i<6;i++)px(R()*400,40+R()*80,40+R()*40,10,'#ffffffcc');for(let i=0;i<7;i++){const tx=i*64+R()*20,th=60+R()*50;px(tx+18,GY-th*.5,8,th*.5,'#7a4a2a');for(let k=0;k<3;k++)px(tx+4+k*6,GY-th-k*8+10,30-k*4,24,['#3a9a4a','#4ab05a','#5ac06a'][k])}px(40,GY-18,60,6,'#a0603a');px(44,GY-12,4,12,'#5a3a1a');px(92,GY-12,4,12,'#5a3a1a');px(300,GY-18,60,6,'#a0603a');px(304,GY-12,4,12,'#5a3a1a');px(352,GY-12,4,12,'#5a3a1a')}
-  if(a===1){for(let i=0;i<40;i++)px(R()*400,R()*GY*.5,2,2,'#ffffffaa');for(let i=0;i<5;i++){const sx=i*82;px(sx+4,GY-90,74,90,['#3a2a4a','#4a2a3a','#2a3a4a'][i%3]);px(sx+8,GY-84,66,18,['#ff5a6e','#ffd447','#3ad0ff','#5ee07a','#ff9f40'][i]);px(sx+4,GY-50,74,6,'#ffffff22')}x.strokeStyle='#ffffff44';x.beginPath();x.moveTo(0,GY-120);x.quadraticCurveTo(200,GY-90,400,GY-120);x.stroke();for(let i=0;i<10;i++){const lx=20+i*40,ly=GY-118+Math.sin(i/9*Math.PI)*24;px(lx-5,ly,10,12,'#ff3a3a');px(lx-3,ly+2,6,8,'#ffb040')}}
-  if(a===2){for(let i=0;i<12;i++){const bh=80+R()*160,bx=i*36-10;px(bx,GY-bh,34,bh,shade('#5a4a6a',R()*.2-.1));for(let w=0;w<8;w++)if(R()<.5)px(bx+6+(w%2)*14,GY-bh+10+Math.floor(w/2)*18,8,8,'#ffd890aa')}px(30,GY-60,40,40,'#8a8a90');px(34,GY-20,4,20,'#5a5a60');px(62,GY-20,4,20,'#5a5a60');for(let i=0;i<400;i+=16)px(i,GY-16,2,16,'#6a6a7a');px(0,GY-16,400,2,'#6a6a7a')}
-  if(a===3){px(300,40,8,GY-40,'#e0a020');px(150,40,240,8,'#e0a020');px(170,48,2,80,'#3a3a3a');px(162,128,18,14,'#8a6a4a');for(let j=0;j<4;j++)for(let i=0;i<3;i++){px(20+i*40,GY-30-j*40,36,3,'#8a8a8a');px(20+i*40,GY-70-j*40+40,3,40,'#8a8a8a')}px(220,GY-24,50,24,'#c07a4a');px(230,GY-40,30,16,'#c07a4a')}
-  if(a===4){for(let j=0;j<GY;j+=20)for(let i=0;i<400;i+=20)px(i+1,j+1,18,18,(i/20+j/20)%2?'#d8f0f4':'#c0e4ec');px(40,GY-120,320,70,'#5ab0d0');px(44,GY-116,312,62,'#8ad8ef');for(let i=0;i<5;i++)px(60+i*64,GY-110,30,30,'#ffffff55');px(0,GY-50,400,50,'#a0d8e4')}
-  if(a===5){for(let i=0;i<3;i++){const gg=x.createRadialGradient(80+i*120,0,4,80+i*120,0,260);gg.addColorStop(0,'#fff8d066');gg.addColorStop(1,'#fff8d000');x.fillStyle=gg;x.fillRect(0,0,400,GY)}for(let j=0;j<4;j++)for(let i=0;i<22;i++){const cx=i*19+(j%2)*9,cy=GY-90+j*16;px(cx,cy,12,12,shade('#2a1a3a',R()*.2));px(cx+3,cy-6,6,6,shade('#3a2a4a',R()*.25))}for(let k=0;k<3;k++)px(0,GY-50+k*14,400,3,['#ff3a5a','#fff','#3a6aff'][k]);px(10,GY-60,8,60,'#c0c0c8');px(382,GY-60,8,60,'#c0c0c8')}
-  /* 地面 */
-  const gc=['#5aa04a','#3a3440','#7a7a84','#a07a4a','#e8f4f8','#e8e0d0'][a];px(0,GY,400,H-GY,gc);px(0,GY,400,4,shade(gc,.25));for(let i=0;i<60;i++)px(R()*400,GY+8+R()*120,3+R()*8,2,shade(gc,-.12));
-  if(a===4)for(let i=0;i<400;i+=24)px(i,GY,1,200,'#b0ccd4');
-  px(0,GY+150,400,H-GY-150,'#00000030')});c.drawImage(b,0,0,400,H)}
+
 const brawl={id:'brawl',cat:'act',endless:true,name:'怪咖擂台',color:'#ff7a3a',
   desc:'轉盤抽出 45 位怪咖鬥士，丟進從上往下看的方形擂台。鬥士會自己直直跑、撞到圍繩照角度彈開，你只有兩個鍵：「攻擊」要等兩人靠近時按才打得到；「技能」每按一次輪流放三招，第四下是大招。對手頭上跳紅色「！」時剛好輪到防禦招＝完美格擋。一層層往上爬，每 10 層有頭目，後面能三人接力、點頭像換人。',
   icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#2a1a34"/><rect x="12" y="44" width="52" height="4" fill="#ff3a5a"/><rect x="12" y="50" width="52" height="3" fill="#fff"/><rect x="16" y="22" width="12" height="12" fill="#f0c8a0"/><rect x="16" y="20" width="12" height="3" fill="#e8e8e8"/><rect x="16" y="34" width="12" height="10" fill="#8a5a3a"/><rect x="48" y="22" width="12" height="12" fill="#8a8a9a"/><rect x="48" y="18" width="3" height="4" fill="#5a5a6a"/><rect x="57" y="18" width="3" height="4" fill="#5a5a6a"/><rect x="48" y="34" width="12" height="10" fill="#4a3a5a"/><path d="M34 26l8 4-8 4" fill="#ffd447"/><path d="M38 18l2 6M44 22l-3 4" stroke="#ffd447" stroke-width="2"/>',
