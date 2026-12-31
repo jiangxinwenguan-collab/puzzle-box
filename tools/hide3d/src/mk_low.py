@@ -10,5 +10,5 @@ for d in sys.argv[1:]:
         for y in range(h):
             for x in range(w):o.paste(im.crop((x*a,y*a,x*a+a,y*a+a)).resize((b,b),Image.LANCZOS),(x*b,y*b))
         o.save(f'{d}/{k}-low.webp',quality=86,method=5,exact=True);n+=os.path.getsize(f'{d}/{k}-low.webp')
-    im=Image.open(f'{d}/lm.webp');print(d,im.mode);im.resize((LM,LM),Image.BOX if 0 else Image.BILINEAR).save(f'{d}/lm-low.webp',quality=90,method=5,exact=True);n+=os.path.getsize(f'{d}/lm-low.webp')
+    im=Image.open(f'{d}/lm.webp');LM=im.width*11//16;im.resize((LM,LM),Image.BOX if 0 else Image.BILINEAR).save(f'{d}/lm-low.webp',quality=90,method=5,exact=True);n+=os.path.getsize(f'{d}/lm-low.webp')
     json.dump({k:v[1] for k,v in S.items()},open(f'{d}/low.json','w'));print(d,'low',round(n/1048576,2),'MB')
