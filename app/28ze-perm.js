@@ -100,6 +100,10 @@ document.head.insertAdjacentHTML('beforeend',`<style id="permcss">
 #permov p{margin:6px 0 10px;color:var(--k-dim)}
 #permov .bx{background:var(--k-card);border-radius:16px;padding:12px 14px;margin:0 0 10px}
 #permov .em{overflow-wrap:anywhere;font-weight:700}
+#permov .me{box-shadow:inset 0 0 0 1.5px var(--k-dim)}
+#permov .nm{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}#permov .nm b{font-size:20px}
+#permov .tg{display:inline-block;padding:1px 9px;border-radius:9px;background:var(--k-card2);color:var(--k-ink);font-size:13.5px;font-weight:700}#permov .hd .tg{margin-left:8px;vertical-align:2px}
+#permov .bt{display:flex;gap:8px;margin-top:10px}#permov .bt button{flex:1}
 #permov .er{color:#ffb4a8}
 #permov h3{margin:20px 2px 8px;font-size:17px}
 #permov input{box-sizing:border-box;width:100%;min-height:46px;padding:0 12px;border-radius:12px;border:1px solid var(--k-card2);background:var(--k-bg);color:var(--k-ink);font:inherit;margin-bottom:8px}
@@ -117,16 +121,19 @@ const O=$('permov'),H=O.querySelector('h2'),B=O.querySelector('.pmbd');let page=
 const open=(p='me')=>{page=p;O.classList.add('on');draw()},close=()=>{O.classList.remove('on');page='me';D=null;err=''};
 const say=t=>{try{toastR(t)}catch(e){}};
 const when=t=>{const d=Math.floor((now()-t)/864e5);return d<1?'今天來過':d<30?d+' 天前來過':new Date(t).toLocaleDateString('zh-TW')+' 來過'};
+/* 目前登入的是誰：帳號頁和後台最上面都用同一張（管理者可能有好幾個帳號，容易搞混） */
+const role=()=>!S.ok?'確認中':S.own?'最高管理者':S.adm?'主管理者':'一般帳號';
+const who=()=>`<div class="bx me"><small>目前登入的帳號</small><div class="nm"><b>${esc(same()?nick():'還沒取暱稱')}</b><span class="tg">${role()}</span></div><div class="em">${esc(S.e)}</div><div class="bt"><button data-a="sw2">換帳號</button><button data-a="out">登出</button></div></div>`;
 function draw(){$('cfgacct').textContent=S?'帳號與權限':'帳號登入';if(!O.classList.contains('on'))return;if(page==='adm'&&!(S&&S.adm))page='me';if(page==='adm')return admin();
   H.textContent='帳號';const e=err?`<p class="er">${esc(err)}</p>`:'';
   if(!S){B.innerHTML=`${e}<p>登入後，管理者就能幫你開通限定的遊戲。只會取得你的 Email，不會動到雲端硬碟或通訊錄。沒登入也能玩其他所有遊戲。</p><button class="go w" data-a="in">用 Google 帳號登入</button>`;return}
   if(ask){B.innerHTML=`${e}<div class="bx"><small>目前登入</small><div class="em">${esc(S.e)}</div></div><div class="bx"><b>這支手機上的進度是誰的？</b><p>${ask.k==='cloud'?'這支手機本來就有一份連過 Google 雲端的進度':'這支手機還收著一份沒有主人的進度'}${ask.nm?`，暱稱「${esc(ask.nm)}」`:''}。每個帳號的進度會完全分開，請選一次就好。</p></div><button class="go w" data-a="ky">是這個帳號的</button><button class="w" data-a="kn">不是，這個帳號從零開始</button><p>選「不是」的話，原本那份會收好，之後登入另一個帳號時可以領回去。</p>`;return}
   const my=Object.keys(APPS).filter(has);
-  B.innerHTML=`${e}<div class="bx"><small>目前登入</small><div class="em">${esc(S.e)}</div><small>進度、暱稱、紙娃娃和收藏都只屬於這個帳號</small></div>`+
-    (S.adm?`<div class="bx">你是${S.own?'最高管理者':'主管理者'}，所有限定項目都能用。</div>`+'<button class="go w" data-a="adm">打開管理後台</button>':
+  B.innerHTML=`${e}${who()}<p>進度、暱稱、紙娃娃和收藏都只屬於這個帳號。${S.adm?'所有限定項目都能用。':''}</p>`+
+    (S.adm?'<button class="go w" data-a="adm">打開管理後台</button>':
      !S.ok?'<p>正在確認權限…</p>':my.length?`<div class="bx"><small>已開通</small>${my.map(k=>`<b>${APPS[k][0]}</b><small>${APPS[k][1]}</small>`).join('')}</div>`:
      '<p>這個帳號還沒有開通的項目。把上面的 Email 傳給管理者，開通後大約半分鐘就會生效。</p><button class="go w" data-a="cp">複製我的 Email</button>')+
-    '<button class="w" data-a="sw2">換另一個帳號</button><button class="w" data-a="re">重新檢查權限</button><button class="w t" data-a="bk">下載登入前的進度備份</button><button class="w t" data-a="out">登出</button>'}
+    '<button class="w" data-a="re">重新檢查權限</button><button class="w t" data-a="bk">下載登入前的進度備份</button>'}
 
 /* ---------- 畫面：管理後台 ---------- */
 const KN={lyric:'歌詞題',line:'台詞題',song:'歌單',quiz:'問答題'};
@@ -136,18 +143,19 @@ async function load(){try{const[u,p,m,ad,ow,...b]=await Promise.all([api('users'
     for(const k in p||{})g(k).p=p[k];for(const k in m||{})g(k).m=m[k];for(const k in ad||{})g(k).ad=true;for(const k in ow||{})g(k).ow=true;
     /* 題庫只留「誰、哪一種、什麼時候」，標題和內容不留在後台，免得管理者先看到答案 */
     const bk=[];Object.keys(APPS).forEach((a,i)=>{for(const id in b[i]||{}){const q=b[i][id];bk.push({a,id,nm:q.nm,by:q.by,kind:q.kind,t:q.t})}});
+    const z=g(ekey(S.e));if(!z.t){z.t=now();z.n=nick()}/* 自己一定在名單裡 */
     D={l:Object.values(L).sort((a,b)=>(b.t||0)-(a.t||0)),bk:bk.sort((a,b)=>b.t-a.t)};err=''}
   catch(e){err='讀不到名單：'+e.message;if(e.denied)check()}draw()}
 const any=x=>x.ad||x.ow||Object.keys(APPS).some(k=>x.p[k]===true);
 function admin(){H.textContent='管理後台';const keep={};B.querySelectorAll('input').forEach(i=>keep[i.id]=i.value);const y=B.scrollTop,e=err?`<p class="er">${esc(err)}</p>`:'';
-  if(!D){B.innerHTML=e+(err?'<button class="w" data-a="ld">再試一次</button>':'<p>讀取名單中…</p>');return}
-  const me=ekey(S.e),l=D.l.filter(x=>x.k!==me),y1=l.filter(any),n1=l.filter(x=>!any(x)),v=flt==='yes'?y1:flt==='no'?n1:l,ks=Object.keys(APPS);
-  B.innerHTML=`${e}<div class="bx"><b>用 Email 開通</b><small>對方還沒登入過也可以先開。</small>
+  if(!D){B.innerHTML=e+who()+(err?'<button class="w" data-a="ld">再試一次</button>':'<p>讀取名單中…</p>');return}
+  const me=ekey(S.e),mine=x=>x.k===me,l=[...D.l.filter(mine),...D.l.filter(x=>!mine(x))],y1=l.filter(any),n1=l.filter(x=>!any(x)),v=flt==='yes'?y1:flt==='no'?n1:l,ks=Object.keys(APPS);
+  B.innerHTML=`${e}${who()}<div class="bx"><b>用 Email 開通</b><small>對方還沒登入過也可以先開。</small>
     <input id="pmE" type="email" inputmode="email" autocapitalize="off" autocomplete="off" placeholder="對方的 Google Email" aria-label="對方的 Google Email" style="margin-top:8px"><input id="pmM" maxlength="20" placeholder="備註（例如：大姊），可不填" aria-label="備註">
     ${ks.map(k=>`<button class="go w" style="margin-top:2px" data-a="add" data-g="${k}">開通${APPS[k][0]}</button>`).join('')}</div>
     <h3>帳號</h3><div class="pmfl">${[['all','全部',l],['yes','已開通',y1],['no','未開通',n1]].map(q=>`<button data-a="fl" data-g="${q[0]}" class="${flt===q[0]?'on':''}">${q[1]} ${q[2].length}</button>`).join('')}</div>`+
-    (v.map(x=>`<div class="bx"><div class="hd"><div><b>${esc(x.m||x.n||'還沒登入過')}</b><small>${esc(email(x.k))}</small><small>${x.t?(x.m?'暱稱 '+esc(x.n)+'，':'')+when(x.t):'對方登入後就會生效'}</small></div><button class="t" data-a="mm" data-k="${esc(x.k)}">備註</button>${x.ow||x.ad&&!S.own?'':`<button class="t" data-a="rm" data-k="${esc(x.k)}">刪除</button>`}</div>
-      ${x.ow||x.ad?`<p style="margin:8px 0 0">${x.ow?'最高管理者':'主管理者'}，全部項目都能用。</p>`:''}${S.own&&!x.ow?`<button class="sw" role="switch" aria-checked="${!!x.ad}" data-a="ad" data-k="${esc(x.k)}"><span>主管理者<small>可以進後台、幫親友開關權限</small></span><i></i></button>`:''}
+    (v.map(x=>`<div class="bx${mine(x)?' me':''}"><div class="hd"><div><b>${esc(x.m||x.n||'還沒登入過')}</b>${mine(x)?'<span class="tg">這是你</span>':''}<small>${esc(email(x.k))}</small><small>${x.t?(x.m?'暱稱 '+esc(x.n)+'，':'')+when(x.t):'對方登入後就會生效'}</small></div><button class="t" data-a="mm" data-k="${esc(x.k)}">備註</button>${mine(x)||x.ow||x.ad&&!S.own?'':`<button class="t" data-a="rm" data-k="${esc(x.k)}">刪除</button>`}</div>
+      ${x.ow||x.ad?`<p style="margin:8px 0 0">${x.ow?'最高管理者':'主管理者'}，全部項目都能用。</p>`:''}${S.own&&!x.ow&&!mine(x)?`<button class="sw" role="switch" aria-checked="${!!x.ad}" data-a="ad" data-k="${esc(x.k)}"><span>主管理者<small>可以進後台、幫親友開關權限</small></span><i></i></button>`:''}
       ${x.ow||x.ad?'':ks.map(k=>`<button class="sw" role="switch" aria-checked="${x.p[k]===true}" data-a="sw" data-k="${esc(x.k)}" data-g="${k}"><span>${APPS[k][0]}<small>${APPS[k][1]}</small></span><i></i></button>`).join('')}</div>`).join('')||'<p>這裡還沒有帳號。親友登入過就會出現，也可以先用 Email 開通。</p>')+
     `<h3>親友加的題目</h3><p>為了不讓你先看到答案，這裡只顯示誰加的、哪一種。</p>${D.bk.length?`<div class="bx">${D.bk.map((q,i)=>`<div class="rw"><div>${esc(q.nm)}<small>${esc(KN[q.kind]||'其他')}，${new Date(q.t).toLocaleDateString('zh-TW')}</small></div><button class="t" data-a="bd" data-i="${i}">刪除</button></div>`).join('')}</div>`:'<p>還沒有人加題目。</p>'}<button class="w" data-a="ld">重新整理</button><button class="w t" data-a="me">回帳號頁</button>`;
   B.querySelectorAll('input').forEach(i=>{if(keep[i.id])i.value=keep[i.id]});B.scrollTop=y}
