@@ -304,13 +304,12 @@ function lbHtml(list,d){if(!lbUrl())return'';const me=pid();
 function lbMount(el,d){if(!el)return;el.innerHTML=lbHtml(LB.cache[d]?LB.cache[d].list:undefined,d);lbFetch(d).then(l=>{if(el.isConnected)el.innerHTML=lbHtml(l,d)})}
 
 /* ================= 分享與收連結 ================= */
-const baseUrl=()=>location.origin+location.pathname;
 async function share(url,text){try{if(navigator.share){await navigator.share({title:'益智合輯・星蛇大亂鬥',text,url});return'已開啟分享'}}catch(e){if(e&&e.name==='AbortError')return''}
   try{await navigator.clipboard.writeText(text+' '+url);return'連結已複製，貼給朋友就好'}catch(e){}prompt('複製這個連結給朋友',url);return''}
 function readHash(){
   const h=location.hash;if(!/^#(room|g)=/.test(h))return;
   const [k,v]=h.slice(1).split('=');history.replaceState(null,'',location.pathname+location.search);
-  if(k==='room'){P.levels(serpent);panel('menu',null,v)}
+  if(k==='room'){P.levels(serpent);panel('menu',null,v);if(myName())joinRoom(v)}
   else{const r=unpackRun(v||'');P.levels(serpent);if(!r)return panel('menu','這個挑戰連結壞掉了');
     if(r.h.d===today())addBoard(r.h.d,{n:r.h.n,s:r.h.s,k:r.h.k,g:v});
     panel('invite',r)}}
@@ -383,11 +382,11 @@ box.addEventListener('click',async e=>{const b=e.target.closest('[data-k]');if(!
   else if(k==='bm'){ROOM.cfg.bots=Math.max(0,NET.bots-1);ROOM.push()}
   else if(k==='bp'){ROOM.cfg.bots=Math.min(8-NET.players.length+4,NET.bots+1);ROOM.push()}
   else if(k==='start')startHost();
-  else if(k==='invite'){const m=await share(`${baseUrl()}#room=${NET.code}`,`來星蛇大亂鬥跟我對戰！房號 ${NET.code}`);NET.msg=m;panel();NET.msg=''}
+  else if(k==='invite'){const m=await P.INV.share('serp','來「星蛇大亂鬥」跟我對戰！',NET.code);NET.msg=m;panel();NET.msg=''}
   else if(k==='again'){view='menu';startDaily(arg&&arg.run||null)}
   else if(k==='lobby'){view='menu';hidePanel();P.levels(serpent)}
   else if(k==='sharerun'){const s=nLoad(),m=s.daily[today()];if(!m)return;const r=unpackRun(m.g);if(r&&myName()&&r.h.n!==myName()){r.h.n=myName();m.g=packRun(r.h,r.smp);nSave(s)}
-    const t=await share(`${baseUrl()}#g=${m.g}`,`我在星蛇大亂鬥今日挑戰長到 ${m.s} 節，敢來跟我的影子比嗎？`);if(t){b.textContent=t}}
+    const t=await share(P.INV.link('#g='+m.g),`我在星蛇大亂鬥今日挑戰長到 ${m.s} 節，敢來跟我的影子比嗎？`);if(t){b.textContent=t}}
   else if(k==='ghost'){const r=unpackRun(b.dataset.g);if(r){view='menu';startDaily(r)}}
   else if(k==='report')lbReport(b.dataset.d,b.dataset.id,b);
   else if(k==='race'){const r=arg;view='menu';startDaily(r)}});

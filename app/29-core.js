@@ -917,7 +917,7 @@ const rafOnce=f=>{let p=0;return()=>{if(p||$('play').classList.contains('on'))re
 new MutationObserver(rafOnce(()=>{const ch=$('mnmchip');if(ch&&(!ch.querySelector('canvas')||/👤/.test(ch.textContent)))fixChip()})).observe(document.body,{childList:true,subtree:true,characterData:true});
 setTimeout(fixChip,0);
 /* 第一次取完暱稱就帶去捏角色 */
-document.addEventListener('click',e=>{if(e.target&&e.target.id==='mnmgo'){setTimeout(()=>{let s=null;try{s=localStorage.getItem(AK)}catch(_){}if(!s&&nm()&&!$('mnmov').classList.contains('on')){open();msg('先幫你隨機捏了一個，喜歡哪裡就改哪裡！')}},350)}},true);
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='mnmgo'){setTimeout(()=>{let s=null;try{s=localStorage.getItem(AK)}catch(_){}if(!s&&!INV.busy()&&nm()&&!$('mnmov').classList.contains('on')){open();msg('先幫你隨機捏了一個，喜歡哪裡就改哪裡！')}},350)}},true);
 /* ---------- 排行榜：每列加頭像（自己用自己的；其他人依編號產生固定的隨機形象） ---------- */
 new MutationObserver(rafOnce(()=>{const l=document.getElementById('mlbl');if(!l)return;l.querySelectorAll(':scope>div').forEach(r=>{if(r.querySelector('.avh2'))return;const sp=r.querySelector('span');if(!sp)return;
     const me=r.classList.contains('me'),nmTxt=(sp.firstChild&&sp.firstChild.textContent)||'';const ra=(window.__LBAV||{})[r.dataset.pid];const a=me?wearable(mine()):ra?norm(ra):rand('lb|'+nmTxt,0);
@@ -930,6 +930,6 @@ window.AV={open,shot,close,close,mine:()=>wearable(mine()),save,rand,fig,head,he
 })();
 /*AVA_END*/
 
-window.PBX={ROOM,RBACK,arena,D,PX,FX,JOY,beep,play,levels,home,serpent,hyp,clamp,inR,rng,pattern};
+window.PBX={ROOM,RBACK,INV,arena,D,PX,FX,JOY,beep,play,levels,home,serpent,hyp,clamp,inR,rng,pattern};
 window.__T={lGen,wGen,kGen,wSolve,pGen,sGen,sdGen,ppGen,sbGen,sbSolve,mnGen,nlGen,tlGen,tlSolve,buGen,hxGen};
 }

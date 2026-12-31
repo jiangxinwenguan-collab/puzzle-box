@@ -316,7 +316,7 @@ function lobby(g,pg,go,box){const D=pd(),L=near(),nx=L.filter(r=>r<D.r)[0]||L[0]
   const nw=EV.filter((e,i)=>D.ev[i]>=3).length;
   HUB.show(g,pg,go,box,{stats:[[D.r+'<small> 名</small>','世界排名'],[nw+'<small> / 10</small>','冠軍獎盃'],[D.bs,'最長連勝']],go:[D.r>1?`挑戰第 ${nx} 名`:'衛冕世界第一',()=>play(g,1000+nx)],tabs:[['rank','排名賽',lad],['tour','巡迴賽',tour],['vs','好友對戰',vs],['up','練習室',()=>GROW.panel(g)]],on:{vs:v=>{play(g,1000+ +v);return false},ev:v=>{play(g,2000+ +v);return false},day:()=>{play(g,3000);return false},
     mkr:()=>{msgV='';R.create('pong',myInfo(),{p:11,max:2});return false},jnr:()=>{msgV='';R.join('pong',box.querySelector('#rcode').value,myInfo());return false},lvr:()=>{msgV='';R.leave();return false},
-    shr:async()=>{msgV=await HUB.share(`來「旋風桌球」跟我對打，房號 ${R.code}`,location.protocol==='https:'&&!window.TRIAL?location.origin+location.pathname+'#pp='+R.code:'');HUB.refresh('pong')},
+    shr:async()=>{msgV=await INV.share('pong','來「旋風桌球」跟我對打！',R.code);HUB.refresh('pong')},
     npt:v=>{R.cfg.p=+v;R.push();return false},gor:()=>{if(R.pl.length<2)return false;const m={t:'start',p:cp,ti:Math.floor(Math.random()*10)};R.send(m);netStart(m);return false}}})}
 RBACK('pong',{name:'旋風桌球',go(s){HUB.tab('pong','vs');levels(PG);ROOM.on.resumed=x=>{if(x&&x.s){NC.rs=x;netStart({p:x.p,ti:x.ti})}};ROOM.resume(s)}});
 /* 朋友傳來的網址 #pp=房號 */

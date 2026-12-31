@@ -241,9 +241,9 @@ function lobby(g,pg,go,box){const D=DRV.load(),e=HUB.esc,tt=DRV.total(),nc=XR.L.
     after(b){b.querySelectorAll('canvas.mp').forEach(c=>{const x=c.getContext('2d');x.scale(2,2);DRV.plot(x,+c.dataset.m,9,9,46,dirR)});const i=b.querySelector('#gcode');if(i)i.oninput=()=>{gIn=i.value}},
     on:{day:()=>{run(td.n,'day');return false},dir:v=>{dirR=+v},gd:v=>{D.gd=+v;DRV.save()},map:v=>{run(+v);return false},car:v=>{D.car=+v;DRV.save();if(R.st==='room')R.info(info())},
       mkr:()=>{msgL='';R.create('race',info(),{n:ln,bots:2});return false},jnr:()=>{msgL='';const c=box.querySelector('#rcode').value;R.join('race',c,info());return false},lvr:()=>{msgL='';R.leave()},
-      shr:async()=>{msgL=await HUB.share(`來「彎道流星」跟我賽車，房號 ${R.code}`,location.protocol==='https:'&&!window.TRIAL?location.origin+location.pathname+'#rr='+R.code:'');HUB.refresh('drift')},
+      shr:async()=>{msgL=await INV.share('race','來「彎道流星」跟我賽車！',R.code);HUB.refresh('drift')},
       nmap:()=>{let n=rn;do n=(n+1)%24;while(!DRV.open(n));R.cfg.n=n;R.push();return false},nbot:()=>{R.cfg.bots=((R.cfg.bots|0)+1)%5;R.push();return false},rj:()=>{R.send({t:'rj'});return false},gor:()=>{R.send({t:'start',n:rn});R.st='play';run(rn,'net');return false},
-      sgh:async v=>{const c=D.gh[v];msgL=await HUB.share(`我在「${RM.L[v%NM].n}」跑出 ${RK.fmt(D.bt[v])}，來挑戰我的紀錄車`,location.protocol==='https:'&&!window.TRIAL?location.origin+location.pathname+'#rg='+c:c);HUB.refresh('drift')},
+      sgh:async v=>{const c=D.gh[v];msgL=await HUB.share(`我在「${RM.L[v%NM].n}」跑出 ${RK.fmt(D.bt[v])}，來挑戰我的紀錄車`,window.TRIAL?c:INV.link('#rg='+c));HUB.refresh('drift')},
       agh:()=>{const o=DRV.unpack(box.querySelector('#gcode').value);if(!o){msgL='這段代碼讀不出來，請確認有整段貼上';return}D.fr=[o.code].concat(D.fr.filter(c=>c!==o.code)).slice(0,12);DRV.save();gIn='';msgL=`${o.nm} 的紀錄車加進來了`},dgh:v=>{D.fr.splice(+v,1);DRV.save()},rgh:v=>{const o=DRV.unpack(D.fr[+v]);if(o)run(o.n,'ghost',o);return false},solo:()=>{run(ln,'solo');return false}}})}
 RBACK('race',{name:'彎道流星',go(s){HUB.tab('drift','vs');levels(drift);ROOM.resume(s)}});
 /* 朋友傳來的網址：#rg=紀錄車、#rr=房號 */

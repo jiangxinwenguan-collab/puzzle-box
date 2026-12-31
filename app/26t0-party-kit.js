@@ -99,7 +99,7 @@ const need=()=>{const nm=myName();if(!nm){if(window.META)META.askName();N.err='�
 const noNet=()=>{if(!window.TRIAL&&may())return false;if(!window.TRIAL){N.err='連線房間要先由管理者開通帳號';ui();return true}N.err='試玩頁不能連線，正式上線後才能開房';ui();return true};
 async function create(gid,old){if(noNet())return;const nm=need();if(!nm)return;if(N.st!=='idle')leave();N.st='conn';N.err='';ui();
   try{await peerLib()}catch(e){leave('連線元件下載失敗，請確認有網路');return}
-  const go=k=>{const code=old?old.code:Array.from({length:5},()=>CH[R()*CH.length|0]).join(''),rid=old?old.rid:rnd24(),p=peer=new Peer('pbx-party-'+rid,{...popt(),token:ptk=old&&old.ptk||rnd24()/* 同一把鑰匙重開，伺服器才會馬上把房號還給我 */});
+  const go=k=>{const code=old?old.code:INV.code('party'),rid=old?old.rid:rnd24(),p=peer=new Peer('pbx-party-'+rid,{...popt(),token:ptk=old&&old.ptk||rnd24()/* 同一把鑰匙重開，伺服器才會馬上把房號還給我 */});
     p.on('open',()=>{if(peer!==p)return;clearTimeout(rc);if(N.st==='room')return;
       if(old){nid=old.nid;Object.assign(N,{st:'room',host:true,code,rid,id:1,gid:old.gid,opt:old.opt||{},playing:!!old.run,pl:old.pl.map(q=>Object.assign({},q,{on:q.id===1}))});if(old.run&&DEF[old.run.id]){old.run.seats.forEach(q=>{if(!q.bot&&q.id!==1)q.off=1});begin(old.run)}}
       else{nid=2;Object.assign(N,{st:'room',host:true,code,rid,id:1,gid:gid||'',opt:{},playing:false,pl:[{id:1,nm,av:avMe(),tk:tok(),uid:myUid(),on:true,pt:0}]})}
@@ -122,7 +122,7 @@ function drop(id,out){const p=N.pl.find(q=>q.id===id);if(!p)return;p.on=false;if
 function kick(id){if(!N.host||id===1)return;const c=cs.get(id);if(c){tell(c,{t:'no',e:'房主請你先離開房間'});c.pid=0;cs.delete(id);setTimeout(()=>{try{c.close()}catch(e){}},400)}drop(id,1)}
 /* 每 4 秒互相報平安；12 秒沒消息就當斷線 */
 function beat(){clearInterval(hb);seen=now();let lt=now();keepGuest();hb=setInterval(()=>{const t=now();/* 自己剛剛睡著（切到別的 App）：不能怪別人沒聲音，再給幾秒 */if(t-lt>9000){seen=Math.max(seen,t-8000);cs.forEach(c=>{c.at=t-8000})}lt=t;keepGuest();if(N.host){cs.forEach((c,id)=>{tell(c,{t:'p'});if(t-c.at>14000){cs.delete(id);c.pid=0;try{c.close()}catch(e){}drop(id)}})}else{tell(con,{t:'p'});if(N.st==='room'&&t-seen>13000)lost()}},4000)}
-async function join(code){if(noNet())return;const nm=need();if(!nm)return;code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5){N.err='房號是 5 個英文或數字';ui();return}if(N.st!=='idle')leave();N.st='conn';N.err='';N.code=code;tries=0;ui();
+async function join(code){if(noNet())return;const nm=need();if(!nm)return;code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5){N.err='房號是 5 個英文或數字';ui();return}const w=INV.kind(code);if(w&&w!=='party'){INV.go(w,code);return}if(N.st!=='idle')leave();N.st='conn';N.err='';N.code=code;tries=0;ui();
   /* 房號對到清單裡的連線代號；清單 4 秒更新一次，剛開的房等一下就有 */
   watchRooms(true);for(let k=0;k<24&&!rooms.some(r=>r.code===code);k++){await new Promise(r=>setTimeout(r,window.__ptfast?100:400));if(N.st!=='conn'||N.code!==code)return}
   const row=rooms.find(r=>r.code===code);if(!row){leave('找不到這個房號，可能打錯，或房主已經離開');return}N.rid=row.id;
@@ -325,7 +325,7 @@ const QR=t=>{const D=[...new TextEncoder().encode(t)],CAP=[0,19,34,55,80,108],EC
   const f='111011111000100';/* 容錯 L、遮罩 0 */for(let i=0;i<15;i++){const v=+f[i];if(i<6)M[8][i]=v;else if(i===6)M[8][7]=v;else if(i===7)M[8][8]=v;else if(i===8)M[7][8]=v;else M[14-i][8]=v;if(i<7)M[n-1-i][8]=v;else M[8][n-15+i]=v}M[n-8][8]=1;
   let k=0,up=true;for(let c=n-1;c>0;c-=2){if(c===6)c--;for(let i=0;i<n;i++){const y=up?n-1-i:i;for(const z of[c,c-1])if(M[y][z]===null){const v=k<all.length*8?all[k>>3]>>(7-k%8)&1:0;k++;M[y][z]=v^((y+z)%2===0?1:0)}}up=!up}
   return`<svg viewBox="-3 -3 ${n+6} ${n+6}" shape-rendering="crispEdges" role="img" aria-label="掃描加入房間"><path fill="#fff" d="M-3-3h${n+6}v${n+6}h-${n+6}z"/><path fill="#11162a" d="${M.map((r,y)=>r.map((v,z)=>v?`M${z} ${y}h1v1h-1z`:'').join('')).join('')}"/></svg>`};
-const link=()=>`${location.origin}${location.pathname}#pt=${N.code}`;
+const link=()=>INV.url('party',N.code);
 
 const def=(id,d)=>{DEF[id]=d;d.id=id};
 return{may,get rooms(){return rooms},watchRooms,announce,def,DEF,N,create,join,leave,begin,stopGame,setGame,kick,oldHost,push,quick,onUI:f=>UIF.push(f),solo,local,mount,open,get S(){return S},set S(v){S=v},get G(){return G},draw,load,save,recOf,rec,myName,nmOf,avMe,avBot,mkBot,shuf,pickN,one,rng2,now,fast,clean,
