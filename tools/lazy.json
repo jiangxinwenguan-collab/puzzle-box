@@ -21,7 +21,7 @@
 "15-serpent-lord.js":["lordGen","lSoldier0","lLord","lGate","lCastle","lDeco","lBld","=lord","serpent.lobby","serpent.start","lord.start"],
 "16-ballx.js":["ballx.start","bPrep","bChest","syncNow","levels","ui.win","ui.lose","play"],
 "17-core.js":["MODES.start","MODES.=win","MODES.=lose","MODES.=levels","DEC.light","DEC.park","DEC.box","ambient","=drip","=mmk","=glyph","cellFx","EXTRA.mine","LUX.tube","LUX.car","LUX.BG.observatory","LUX.BG.alchemy","LUX.SC.nono","LUX.SC.arrow","LUX.SC.trio","LUX.SC.screw","LUX.SC.sudoku","LUX.SC.light","LUX.SC.box","LUX.SC.mine","LUX.SC.link","LUX.SC.bus","LUX.SC.drip","LUX.SC.crowd","LUX.mon","LUX.serpent","LUX.hole","LUX.plane","LUX.bot","LUX.rail","LUX.fab","LUX.pin","LUX.ring","LUX.fly","LUX.roll","LUX.metro","LUX.archery","LUX.bounce","LUX.brawl","LUX.jinnang","LUX.medal","LUX.poster","PROP.observatory","=scene","kCore","jnGen","kFoe","kCart","kWIcon","=jinnang","jinnang.start"],
-"21-brawl.js":["brFig","brBG","brawl.lobby","brawl.start","brProj","brSwoosh","brRing","brDetail","brDetail2","brSprite","brSkDesc","brSpin"],
+"21-brawl.js":["brFig","brawl.lobby","brawl.start","brProj","brSwoosh","brRing","brDetail","brDetail2","brSprite","brSkDesc","brSpin"],
 "22-crown-nono-arrow-etc.js":["crGen","crown.start","nnLine","nnGen","nono.start","arGen","arrow.start","brGen","bridge.start","luSolve","luGen","lumen.start","lpGen","loop.start"],
 "23-tangram-brew-trio-etc.js":["tgGen","tangram.start","algIcon","brItem","brew.start","trGen","trio.start","shGen","shelf.start","hueGen","hue.start"],
 "24-pixshot-sand-bubble-etc.js":["pxGen","pixshot.start","sand.start","bubble.start","botExec","botGen","bot.start"],
@@ -62,7 +62,7 @@
 "26s-race-golf.js":["hole","phys","scene","G0.start","lobby"],
 "26s-race-hills1.js":["HC.track","HC.step"],
 "26s-race-hills2.js":["body","tyre","world","hills.start","lobby"],
-"26s-race-pong.js":["hall","table","PG.start","lobby"],
+"26s-race-pong.js":["hall","table","hand","PG.start","lobby"],
 "26s-race-rush1.js":["RU.pad","RU.SEC.spin","RU.SEC.pend","RU.SEC.door","RU.SEC.disc","RU.SEC.ball","RU.SEC.push","RU.SEC.roll","RU.SEC.ice","RU.SEC.gate","RU.race","RU.arena","RU.step","RU.runner","RU.brain","RU.arenaBrain"],
 "26s-race-rush2.js":["G0.start","lobby"],
 "26s-race-rush3-tv.js":["RUSHTV.face","RUSHTV.host","RUSHTV.link","RUSHTV.lobH","RUSHTV.open","RUSHTV.match"],
@@ -177,6 +177,6 @@
 "28zc-fx-ui.js":["FUI.stars","FUI.reveal"],
 "28zd-home.js":["catPage"],
 "28ze-perm.js":["=PERM.goGoogle","=PERM.load","=PERM.admin"],
-"29-core.js":["build","compose","moving","fig","tune","coList","cosPanel","pick","?#7"],
+"29-core.js":["build","moving","fig","tune","coList","cosPanel","pick","?#7"],
 "29zza-costume-ui.js":["show"]
 }

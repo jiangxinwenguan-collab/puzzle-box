@@ -1,10 +1,12 @@
 # 益智合輯（puzzle-box）改程式須知
 
-- 程式本體在 `app/*.js`：照檔名順序接起來就是一整支程式（外層是一個 `{ ... }` 區塊），
-  由 `index.html` 裡的 `apploader` 抓下來接成一段執行。要改哪款遊戲就 `grep` 找到對應的檔案改。
+- 程式本體在 `app/*.js`：照檔名順序接起來就是一整支程式（外層是一個 `{ ... }` 區塊）。要改哪款遊戲就 `grep` 找到對應的檔案改。
+- 手機實際下載的是 `pack/*`：由 `node tools/build.js` 從 `app/*.js` 壓縮、併檔產生，**不要手改**；合併撞到就隨便取一邊，再跑一次 build。
+- `pack/a*`＝首頁要用的、`b*`＝遊戲內容（背景補齊）、`c*`＝立體人偶。哪些大函式放 b 寫在 `tools/lazy.json`，只影響快慢、不影響對錯；加了新遊戲就跑 `node tools/lazy-scan.js` 重新產生再 build，首頁才不會變重。
+- 第一次開時首頁先出來，遊戲還在下載：從首頁打開遊戲一律走 `levels()`／`play()`（`28zz-lazy-gate.js` 會等它下載好）。
 - `index.html` 只剩畫面骨架與 CSS；**不要**再把程式塞回 `index.html`。
 - 改完任何檔案（app/*.js、index.html、net.js、圖示…）**一定要跑** `node tools/build.js`，
-  它會更新 `index.html` 的 `APP_FILES` 和 `sw.js` 的 `FILES` 指紋。沒跑的話 iPhone 抓不到新版（CI 也會擋）。
+  它會重新產生 `pack/`，並更新 `index.html` 的 `APP_FILES` 和 `sw.js` 的 `FILES` 指紋。沒跑的話 iPhone 抓不到新版（CI 也會擋）。
 - 每次發布照舊：`sw.js` 的 `puzzlebox-vN` 加一、`APP_VER`（在 app/ 裡，`grep -n "APP_VER='" app/*.js`）加一，再跑一次 build。
 - 新增程式檔：在 app/ 放新檔（檔名排序決定執行順序），跑 build 即可。
 - 新遊戲要在 `app/28z9-home-groups.js` 的 `GROUPS` 填玩法分類；剛上架的放進 `NEWS` 第一批，卡片會標「新」。
