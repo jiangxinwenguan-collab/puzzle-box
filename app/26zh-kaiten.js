@@ -90,8 +90,8 @@ const KTN=(()=>{
     const say=(x,y,s,c,z)=>PX.txt(x,y,s,c,z||16);
     const ev=()=>{for(const e of S.ev.splice(0)){
       if(e.k==='link')beep(PT[Math.min(9,e.n-1)],.07,'triangle',.06);else if(e.k==='unlink')beep(330,.05);else if(e.k==='few'){beep(200,.08,'sine',.05);say(200,560,'要連 3 盤以上','#ffd9a8',16)}
-      else if(e.k==='serve'){const tx=e.to>=0?KTC.SEAT[e.to]+38:352,ty=e.to>=0?236:604;FX.fly.push({ps:e.ps,tx,ty,t:0,to:e.to,c:e.c,n:e.n});tip=0;if(e.n>=7)FX.shake=.25;if(e.n>=6)JOY.pop(`一疊 ${e.n} 盤！`,'#ffd166',e.n>=12?'全店都站起來看':e.n>=9?'客人倒吸一口氣':'送你一盤萬用金盤');say(e.to>=0?KTC.SEAT[e.to]:300,e.to>=0?160:560,`+${e.v}`,e.hot?'#b8ff8a':'#ffe27a',17+Math.min(9,e.n));if(e.kind==='pack')say(300,582,'沒人點，外帶',"#d8c8b8",13);if(e.combo>2)say(60,560,`連續上菜 ×${e.combo}`,'#8affd8',15);[0,1,2].forEach(k=>beep([660,880,1175][k]*(1+Math.min(e.n,12)*.02),.09,'sine',.05,k*.05))}
-      else if(e.k==='done'){say(KTC.SEAT[e.i],168,`小費 +${e.v}`,'#8affb0',18);[784,988,1319].forEach((f,k)=>beep(f,.14,'triangle',.05,.1+k*.07))}
+      else if(e.k==='serve'){const tx=e.to>=0?KTC.SEAT[e.to]+38:352,ty=e.to>=0?236:604;FX.fly.push({ps:e.ps,tx,ty,t:0,to:e.to,c:e.c,n:e.n});tip=0;if(e.n>=7)FX.shake=.25;if(e.n>=6)JOY.pop(`一疊 ${e.n} 盤！`,'#ffd166',e.n>=12?'全店都站起來看':e.n>=9?'客人倒吸一口氣':'送你一盤萬用金盤');say(e.to>=0?KTC.SEAT[e.to]:300,e.to>=0?150:560,`+${e.v}`,e.hot?'#b8ff8a':'#ffe27a',17+Math.min(9,e.n));if(e.kind==='pack')say(300,582,'沒人點，外帶',"#d8c8b8",13);if(e.combo>2)say(60,560,`連續上菜 ×${e.combo}`,'#8affd8',15);[0,1,2].forEach(k=>beep([660,880,1175][k]*(1+Math.min(e.n,12)*.02),.09,'sine',.05,k*.05))}
+      else if(e.k==='done'){say(KTC.SEAT[e.i],184,`小費 +${e.v}`,'#8affb0',18);[784,988,1319].forEach((f,k)=>beep(f,.14,'triangle',.05,.1+k*.07))}
       else if(e.k==='mad'){FX.shake=.35;beep(150,.3,'sawtooth',.05);say(KTC.SEAT[e.i],168,'氣走了！','#ff8a7a',20)}
       else if(e.k==='come')beep(1047,.06,'sine',.035);else if(e.k==='hurry')beep(440,.08,'square',.02);
       else if(e.k==='fever'){JOY.pop('開賣囉！','#ff9a3a','只剩兩種顏色，盡量連長！');[523,659,784,1047].forEach((f,k)=>beep(f,.14,'square',.03,k*.07))}
