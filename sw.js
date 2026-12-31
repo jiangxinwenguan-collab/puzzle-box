@@ -1,7 +1,7 @@
-const C='puzzlebox-v170';
+const C='puzzlebox-v173';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"dfdb9fd5908f",
+/*FILES*/const FILES={"index.html":"7c0090dc5c41",
  "net.js":"919b431badaf",
  "acct-slot.js":"c1f60518e5ef",
  "manifest.webmanifest":"4a38a523fc93",
@@ -41,7 +41,7 @@ const C='puzzlebox-v170';
  "app/23-tangram-brew-trio-etc.js":"69518f738e6f",
  "app/24-pixshot-sand-bubble-etc.js":"eb8fb72e1ec1",
  "app/25-rail-fab-pin.js":"c0fe943f1ca5",
- "app/26-ring-fly-roll-etc.js":"d058f72e184c",
+ "app/26-ring-fly-roll-etc.js":"f0f11311d50c",
  "app/26b-new43-kit.js":"19d3d3a8ec64",
  "app/26bz-free-lobby.js":"c6db3a7c5fc8",
  "app/26c-new43-logic.js":"31e7e95d008b",
@@ -58,7 +58,7 @@ const C='puzzlebox-v170';
  "app/26n-new43-action.js":"97d7b960b7c7",
  "app/26o-new43-action2.js":"7d8b8027d79b",
  "app/26p-new43-action3.js":"737deeac8af0",
- "app/26q-race-kit.js":"df6cd7a42989",
+ "app/26q-race-kit.js":"f1bddab2fb54",
  "app/26q-race-lobby.js":"8e84894d7dc4",
  "app/26q1-room-back.js":"12be6402b5ed",
  "app/26q2-invite.js":"39de793688df",
@@ -77,7 +77,7 @@ const C='puzzlebox-v170';
  "app/26s-race-golf.js":"7b18567e96d9",
  "app/26s-race-hills1.js":"1e61df300361",
  "app/26s-race-hills2.js":"9e5ceba6c4d0",
- "app/26s-race-pong.js":"c9cc4b574827",
+ "app/26s-race-pong.js":"855769867e16",
  "app/26s-race-rush1.js":"bf774bb4da96",
  "app/26s-race-rush2.js":"70084816d62d",
  "app/26s-race-rush3-tv.js":"5dfe21a7da0f",
