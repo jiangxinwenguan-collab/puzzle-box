@@ -63,6 +63,7 @@ def build():
         K=[(u0,z0)]+C+[(u1,z0)];l=[0]
         for a,b in zip(K,K[1:]):l.append(l[-1]+math.hypot(b[0]-a[0],b[1]-a[1]))
         mid=p(c,z0+hs*.6);o_=k.grid([[p(*a,0) for a in K],[p(*a,-t) for a in K]],[[(x/1.6,0) for x in l],[(x/1.6,t/1.6) for x in l]],L,lambda g:mid-g,False);o_['lw']=lw
+        if back is not None:x=q4(p(u0,z0,-t),p(u1,z0,-t),p(u1,z0),p(u0,z0),FL if L is FA else L,(0,0,1));x['lw']=lw   # 龕裡的地板
         if back is not None:o_=k.grid([[p(*a,-t) for a in K],[p(a[0],z0,-t) for a in K]],[[((s0+a[0])/2.4,a[1]/2.4) for a in K],[((s0+a[0])/2.4,z0/2.4) for a in K]],back,lambda g:n,False);o_['lw']=lw
         A=[p(c-(R+.02)*math.cos(math.pi*i/20),z0+hs+(R+.02)*math.sin(math.pi*i/20)) for i in range(21)];ct=p(c,z0+hs);x=k.sweep(A,[n]*21,[(a-ct).normalized() for a in A],[(0,0),(.05,0),(.05,.06),(.035,.07),(.035,.13),(.07,.15),(.07,.20),(0,.22)],LS,1.,0,False,True);x['lw']=.6
         rot=math.degrees(math.atan2(d.y,d.x))
