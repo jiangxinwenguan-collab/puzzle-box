@@ -1,64 +1,7 @@
-/* 14 卡片輸送帶 */
-const conveyor={id:'conveyor',cat:'act',name:'卡片輸送帶',color:'#ffd166',desc:'點每一疊最上面的卡片送出。顏色和目前的箱子一樣就裝箱，不一樣會先放到暫存區；暫存區滿了就塞住輸了。沒有時間限制，慢慢想。後面會出現冰凍卡（再送出幾張才會融化）、問號神秘卡（送出才知道顏色）、上鎖的卡堆（送出帶鑰匙的卡才打開）。裝完所有箱子就過關。',
-  icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><rect x="24" y="12" width="28" height="18" rx="3" fill="#f8961e"/><rect x="14" y="36" width="48" height="6" rx="3" fill="#3e5575"/><g><rect x="14" y="48" width="12" height="16" rx="2" fill="#4cc9f0"/><rect x="32" y="48" width="12" height="16" rx="2" fill="#ff6f61"/><rect x="50" y="48" width="12" height="16" rx="2" fill="#4cc9f0"/></g>',
-  start(n0,el,ui){const n=hardN(n0,1.6);const XA={};const nE=AE(n);
-    const r=rng(n0*719+3),K=Math.min(3+Math.floor(n/8),8),NB=Math.min(5+Math.floor(n/3),24+lvI(n,0,12)),COLS=n<10?4:5;let DK=n<20?6:5,chain=0;
-    const boxes=[];for(let i=0;i<NB;i++)boxes.push(Math.floor(r()*K));
-    const order=[],rem=boxes.map(()=>3);let dock=0;const sim=[];
-    for(let b=0;b<NB;b++){
-      let got=0;for(let k=sim.length-1;k>=0&&got<3;k--)if(sim[k].b===b){sim.splice(k,1);got++;dock--}
-      while(got<3){const fut=[];for(let j=b+1;j<NB;j++)if(rem[j]>0&&!(j===b))fut.push(j);
-        if(fut.length&&dock<DK-2&&r()<0.35+nE*0.004){const j=pick(r,fut.slice(0,4));rem[j]--;order.push(boxes[j]);sim.push({b:j});dock++}
-        else{rem[b]--;order.push(boxes[b]);got++}}
-    }
-    const cols=Array.from({length:COLS},()=>[]);order.forEach(c=>cols[Math.floor(r()*COLS)].push(c));
-    let cur=0,fill=0,dk=[],moves=0,fly=null;
-    /* v21 企劃①：連鎖閃電郵箱（第 2 章起）：連續 3 張直送，下一個箱子只要 2 張 */
-    let need=3,short=0;
-    // v18：第3章起神秘萬用星卡（金色卡片一定能直接裝進目前的箱子）
-    const WILD=new Set();if(n0>=20){const rw=rng(n0*7+1);cols.forEach((col,i)=>col.forEach((_,j)=>{if(j>0&&rw()<.07)WILD.add(i+','+j)}))}
-    const isW=(i,j)=>WILD.has(i+','+(j+(cols[i].shifted|0)));
-    /* 對照原作 Card Factory!：冰凍卡、神秘卡、鎖與鑰匙 */
-    const ICE=new Map(),MYS=new Set(),KEY=new Set();let LOCK=-1;{const rm=rng(n0*13+5);cols.forEach((col,i)=>col.forEach((_,j)=>{if(j>0&&n>=4&&rm()<.08)ICE.set(i+','+j,2+Math.floor(rm()*2));else if(j>0&&n>=7&&rm()<.1)MYS.add(i+','+j)}));
-      if(n>=11&&COLS>=4){LOCK=Math.floor(rm()*COLS);const others=[...Array(COLS).keys()].filter(i=>i!==LOCK&&cols[i].length>2);if(others.length){const k=pick(rm,others);KEY.add(k+','+(1+Math.floor(rm()*2)))}else LOCK=-1}}
-    const ab=(i,j=0)=>i+','+(j+(cols[i].shifted|0));
-    const tapOK=i=>cols[i].length&&i!==LOCK&&!(ICE.get(ab(i))>0);
-    const CC=k=>COLORS[[0,1,2,3,4,5,6,7][k]];
-    const A=arena(el,{
-      up(x,y){
-        if(fly)return;const w=400/COLS,i=Math.floor(x/w);if(y<360||i<0||i>=COLS||!cols[i].length)return;
-        if(i===LOCK){PX.txt(200,350,'上鎖了！先送出鑰匙卡','#ffd166',15);beep(200,0.08);return}
-        if(ICE.get(ab(i))>0){PX.txt(200,350,`冰凍中，再送 ${ICE.get(ab(i))} 張`,'#bfefff',15);beep(200,0.08);return}
-        const k0=ab(i);if(MYS.has(k0)){MYS.delete(k0);PX.txt(i*w+w/2,360,'打開神秘卡！','#c9a7ff',16)}if(KEY.has(k0)){KEY.delete(k0);LOCK=-1;JOY.pop('鑰匙！','#ffd166','上鎖的卡堆打開了');beep(1320,0.15,'sine',0.06)}
-        ICE.forEach((v,kk)=>{if(v>0)ICE.set(kk,v-1)});
-        const wild=isW(i,0);let c=cols[i].shift();cols[i].shifted=(cols[i].shifted|0)+1;moves++;
-        if(wild&&cur<NB&&c!==boxes[cur]){const want=boxes[cur],k=cols.findIndex(col=>col.includes(want));if(k>=0){const j=cols[k].indexOf(want);cols[k][j]=c;c=want;PX.txt(200,250,'萬用星卡！','#ffd166',22)}}
-        if(c===boxes[cur]){fill++;PX.burst(130+fill*46,105,CC(c),8,120,3);beep(620,0.05);if(++chain%5===0){PX.txt(200,250,`直送 ×${chain}！`,'#ffd166',22);beep(1175,0.1,'sine',0.05)}if(n0>=10&&chain%3===0&&!short){short=1;PX.txt(200,280,'閃電郵箱：下一箱只要 2 張','#7dd8ff',18)}}else{dk.push(c);chain=0;beep(380,0.05)}
-        while(fill>=need){cur++;fill=0;need=short?2:3;short=0;beep(880,0.1,'sine',0.06);if(cur>=NB)break;for(let k=0;k<dk.length&&fill<need;)if(dk[k]===boxes[cur]){dk.splice(k,1);fill++}else k++}
-        if(cur<NB&&!cols.some((_,q)=>tapOK(q))&&cols.some(q=>q.length)){ICE.clear();LOCK=-1;PX.txt(200,300,'卡住了，自動解凍解鎖','#bfefff',16)}
-        if(cur>=NB)A.end(ui,true,lvStars(DK-dk.length,DK-1,2),`裝完 ${NB} 箱`);else if(dk.length>DK)A.end(ui,false,0,`裝了 ${cur} / ${NB} 箱`,'暫存區塞滿了');
-      },
-      update(){},
-      draw(c){if(GX10.on()){GX10.conveyor(c,A,{x:XA,cur,NB,boxes,fill,need,dk,DK,cols,COLS,MYS,ICE,KEY,isW,ab,LOCK,CC});return}
-        D.rr(c,0,0,400,640,0,'#13213a');
-        const sym=(k,x,y,s)=>{c.save();c.fillStyle='#ffffffd0';c.beginPath();c.arc(x,y,s*1.2,0,7);c.fill();c.restore();D.glyph(c,x,y,CC(k),s*1.5)};
-        const card=(x,y,w,h,k,dim)=>{D.rr(c,x,y,w,h,8,CC(k));c.lineWidth=2;c.strokeStyle='#ffffff88';c.beginPath();c.roundRect(x+3,y+3,w-6,h-6,6);c.stroke();if(!dim&&h>24)sym(k,x+w/2,y+Math.min(h/2,22),Math.min(9,h/4))};
-        D.tx(c,`箱子 ${Math.min(cur+1,NB)} / ${NB}`,200,20,14,'#dfeaf7');
-        if(cur<NB){const col=CC(boxes[cur]);SP.shadow(c,200,134,86,8,.5);D.rr(c,110,44,180,90,8,'#b98a52');SP.poly(c,[[110,44],[96,30],[180,30],[190,44]],'#d1a46a');SP.poly(c,[[290,44],[304,30],[220,30],[210,44]],'#d1a46a');D.rr(c,110,60,180,16,0,col);sym(boxes[cur],200,68,6);
-          for(let k=0;k<3;k++){if(k<fill)card(132+k*46,84,40,42,boxes[cur]);else{c.save();c.setLineDash([4,3]);c.lineWidth=2;c.strokeStyle='#5a4028';c.beginPath();c.roundRect(132+k*46,84,40,42,6);c.stroke();c.restore()}}}
-        for(let j=1;j<=4&&cur+j<NB;j++){const x=306+(j-1)*22;D.rr(c,x,74,18,28,4,'#b98a52');D.rr(c,x,82,18,6,0,CC(boxes[cur+j]))}
-        D.rr(c,6,158,388,76,16,'#1a2028');c.lineWidth=2;c.strokeStyle=dk.length>=DK-1?'#ff6f61':'#3e4a5a';c.beginPath();c.roundRect(7,159,386,74,16);c.stroke();D.tx(c,`暫存區 ${dk.length} / ${DK}`,20,146,13,dk.length>=DK-1?'#ff6f61':'#c4d0de','left');
-        for(let k=0;k<DK;k++){const x=16+k*(368/DK),w=368/DK-8;if(k<dk.length)card(x,170,w,52,dk[k]);else{c.fillStyle='#0d1218';c.beginPath();c.roundRect(x,170,w,52,8);c.fill()}}
-        D.rr(c,0,248,400,20,6,'#2a3038');for(let k=0;k<14;k++){const rx=((k*32+A.t*60)%448)-24;D.ci(c,rx,258,7,'#7d8aa0');D.ci(c,rx,258,2,'#2a3038')}D.rr(c,0,246,400,4,2,'#9fb4d0');
-        const w=400/COLS;
-        cols.forEach((col,i)=>{const show=col.slice(0,6).reverse();SP.shadow(c,i*w+w/2,380+show.length*22+86,w*.4,6,.4);show.forEach((cc,j)=>{const top=j===show.length-1,y=380+j*22,kk=ab(i,show.length-1-j);if(MYS.has(kk)){D.rr(c,i*w+8,y,w-16,top?100:28,8,'#5a4a7a');if(top)D.tx(c,'?',i*w+w/2,y+50,34,'#e6d8ff')}else card(i*w+8,y,w-16,top?100:28,cc,!top);
-          if(ICE.get(kk)>0){c.save();c.globalAlpha=.7;D.rr(c,i*w+8,y,w-16,top?100:28,8,'#dff6ff');c.restore();if(top)D.tx(c,'❄'+ICE.get(kk),i*w+w/2,y+70,16,'#2a6a9a')}
-          if(KEY.has(kk)&&top){D.ci(c,i*w+w/2,y+80,11,'#ffd166');D.tx(c,'鑰',i*w+w/2,y+80,12,'#5a3408')}if(isW(i,show.length-1-j)){c.save();c.globalAlpha=top?.85:.6;D.rr(c,i*w+8,y,w-16,top?100:28,8,'#ffd166');c.restore();if(top)D.tx(c,'★',i*w+w/2,y+50,30,'#7a4a0e')}if(!top){c.globalAlpha=0.3;D.rr(c,i*w+8,y,w-16,28,10,'#000');c.globalAlpha=1}});
-          if(i===LOCK&&col.length){c.save();c.globalAlpha=.75;D.rr(c,i*w+4,370,w-8,230,10,'#2a2030');c.restore();D.rr(c,i*w+w/2-14,440,28,24,5,'#ffd166');c.lineWidth=4;c.strokeStyle='#ffd166';c.beginPath();c.arc(i*w+w/2,440,9,Math.PI,0);c.stroke();D.tx(c,'上鎖',i*w+w/2,482,12,'#ffd166')}
-          D.rr(c,i*w+w/2-14,610,28,18,9,'#0a1222');D.tx(c,String(col.length),i*w+w/2,619,12,'#dfeaf7')});
-      }});
-    return{destroy:A.stop,giftAt:[4,10],gift(){if(A.done)return'';DK+=2;return'暫存區多 2 格'}};
-  }};
+/* 14 迴轉壽司夜班（以前是「卡片輸送帶」，代號、存檔不變）：規則與大廳在 26zh-kaiten.js，畫面在 28yx-fx-kaiten.js */
+const conveyor={id:'conveyor',cat:'act',name:'迴轉壽司夜班',color:'#ff8a4a',desc:'四條帶子一直轉，手指滑過同色的盤子把它們連起來，連 3 盤以上放手，就會疊成一疊送到客人面前。客人等太久會生氣走掉，走三位就打烊。',
+  icon:'<rect x="8" y="8" width="60" height="60" rx="8" fill="#4a2818"/><rect x="8" y="24" width="60" height="17" fill="#5a6274"/><rect x="8" y="47" width="60" height="17" fill="#5a6274"/><g stroke="#fff" stroke-width="1.5"><ellipse cx="22" cy="32" rx="9" ry="6" fill="#f0503c"/><ellipse cx="46" cy="32" rx="9" ry="6" fill="#ffc22e"/><ellipse cx="32" cy="55" rx="9" ry="6" fill="#f0503c"/><ellipse cx="56" cy="55" rx="9" ry="6" fill="#2f9fe8"/></g><path d="M22 32L32 55" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="38" cy="16" r="5" fill="#ff8a4a"/>',
+  start(n,el,ui){return KTN.start(n,el,ui)}};
 
 /* 15 六角合併塔防 */
 const hexdef={id:'hexdef',cat:'act',name:'六角塔防',color:'#b388ff',desc:'按「買塔」隨機得到一座砲塔：直射塔（單體）、炸彈塔（範圍爆炸）、火箭塔（一路穿透）。把兩座同種同級的拖在一起合成更強的。每打完一波挑一個技能強化全隊。擋住每一波沿路下來的怪物疊疊樂。',
