@@ -1,7 +1,7 @@
-const C='puzzlebox-v164';
+const C='puzzlebox-v167';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"5e6815a4fd0e",
+/*FILES*/const FILES={"index.html":"3527568913bd",
  "net.js":"7dea4ef31155",
  "acct-slot.js":"c1f60518e5ef",
  "manifest.webmanifest":"4a38a523fc93",
@@ -41,7 +41,7 @@ const C='puzzlebox-v164';
  "app/23-tangram-brew-trio-etc.js":"69518f738e6f",
  "app/24-pixshot-sand-bubble-etc.js":"eb8fb72e1ec1",
  "app/25-rail-fab-pin.js":"c0fe943f1ca5",
- "app/26-ring-fly-roll-etc.js":"15cfc161604d",
+ "app/26-ring-fly-roll-etc.js":"8579ad524852",
  "app/26b-new43-kit.js":"19d3d3a8ec64",
  "app/26bz-free-lobby.js":"c6db3a7c5fc8",
  "app/26c-new43-logic.js":"31e7e95d008b",
@@ -136,11 +136,11 @@ const C='puzzlebox-v164';
  "app/26x1b-pig-tex.js":"b1f5f18a33fb",
  "app/26x2-pig.js":"00ac9e3dd470",
  "app/26x3-pig-hub.js":"3bdb978d23cd",
- "app/26y-hide-files.js":"1bb98d94417a",
- "app/26y0-hide-gl.js":"98a0e65e0109",
- "app/26y1-hide-core.js":"92cdff4b987b",
- "app/26y2-hide.js":"d90bd49c39e4",
- "app/26y3-hide-hub.js":"03032ac8bf03",
+ "app/26y-hide-files.js":"db4533c4f229",
+ "app/26y0-hide-gl.js":"a88623b747ab",
+ "app/26y1-hide-core.js":"441b2bdd5ca2",
+ "app/26y2-hide.js":"6edefbf3aa66",
+ "app/26y3-hide-hub.js":"3a068064e9bd",
  "app/26za-free-town.js":"cc685dba7922",
  "app/26zb-free-tables.js":"7de35af2f03c",
  "app/26zc-free-score.js":"742c3d8c2c87",
@@ -1466,6 +1466,7 @@ const C='puzzlebox-v164';
  "tex/hide-m4.webp":"970aead88857",
  "tex/hide-m5.webp":"e253c39e88ee",
  "tex/hide-m6.webp":"6f11409d3ce2",
+ "tex/hide-m7.webp":"7d3e2b55a842",
  "tex/hill-0.webp":"abc5814d8542",
  "tex/hill-1.webp":"be1abc91b3cc",
  "tex/hill-2.webp":"25ad29ed5af8",
