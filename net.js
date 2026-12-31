@@ -1,12 +1,12 @@
 /* 益智合輯・連線對戰（星蛇大亂鬥）
    1. 好友房間：房主開房拿到 5 碼房號，朋友輸入房號（或點邀請連結）加入，2–8 人同場即時對戰。
-      用 PeerJS 免費公用伺服器只做「牽線」，遊戲資料走手機之間的 WebRTC 直連；房主的手機負責算整場遊戲。
+      房間、斷線接回都用共用的 ROOM（app/26q-race-lobby.js），這裡只管遊戲；房主的手機負責算整場遊戲。
    2. 非同步對戰：今日挑戰（每天同一張地圖、90 秒）＋影子賽（朋友的成績連結裡帶著他的走位，可以跟影子比）。
       成績與影子都塞在分享連結裡，不需要伺服器；今日好友榜存在自己手機。
    需要 index.html 匯出的 window.PBX。離線時只有連線功能不能用，其他照常。 */
 (()=>{
 const P=window.PBX;if(!P)return;
-const {arena,D,PX,beep,play,levels,serpent,hyp,clamp,inR,rng,pattern,JOY}=P;
+const {arena,D,PX,beep,play,levels,serpent,hyp,clamp,inR,rng,pattern,JOY,ROOM,RBACK}=P;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -30,10 +30,11 @@ const BOTMIX=[['wander',0],['coward',1],['hunter',1],['wander',1],['coward',0],[
 const rad=len=>7+Math.min(9,len/14);
 
 function Sim(seed,o){
-  const R=rng(seed>>>0),S=[],F=[];let fid=1,left=o.T;
+  const R=rng(seed>>>0),S=[],F=[],re=o.re;let fid=re?re.fid:1,left=re?re.left:o.T;
   const out={fa:[],fr:[],ev:[]};
   const food=(x,y,v,ci)=>{const f={id:fid++,x:Math.round(x),y:Math.round(y),v:v||1,ci:ci==null?Math.floor(Math.random()*FC.length):ci};F.push(f);out.fa.push(f)};
-  for(let i=0;i<340;i++){const f={id:fid++,x:Math.round(30+R()*(WW-60)),y:Math.round(30+R()*(WW-60)),v:R()<.1?2:1,ci:Math.floor(R()*FC.length)};F.push(f)}
+  if(re){re.F.forEach(([id,x,y,v,ci])=>F.push({id,x,y,v,ci}));re.S.forEach(q=>S.push({...q,inp:{a:null,b:0}}))}
+  else for(let i=0;i<340;i++){const f={id:fid++,x:Math.round(30+R()*(WW-60)),y:Math.round(30+R()*(WW-60)),v:R()<.1?2:1,ci:Math.floor(R()*FC.length)};F.push(f)}
   const place=(s,rr)=>{let best=[WW/2,WW/2],bd=-1;for(let k=0;k<10;k++){const x=150+rr()*(WW-300),y=150+rr()*(WW-300);let d=1e9;for(const q of S)if(q!==s&&q.alive)d=Math.min(d,hyp(q.x-x,q.y-y));if(d>bd){bd=d;best=[x,y]}}
     s.x=best[0];s.y=best[1];s.a=rr()*6.283;s.pts=[];for(let i=0;i<s.len*1.2;i++)s.pts.push([s.x-Math.cos(s.a)*i*SPC,s.y-Math.sin(s.a)*i*SPC]);s.alive=1;s.prot=s.human?2.5:0;s.acc=0;s.boost=0;s.respawn=null};
   const add=a=>{const s={id:a.id,nm:a.nm,ci:a.ci,len:a.len||10,base:a.len||10,kills:0,peak:a.len||10,human:!!a.human,beh:a.beh||'',tier:a.tier||0,sk:a.sk||1,turn:a.human?5.2:[2.8,3.8,4.6][a.tier||0],rg:[180,320,480][a.tier||0],think:0,tx:0,ty:0,inp:{a:null,b:0},noRe:!!a.noRe};place(s,R);S.push(s);return s};
@@ -48,7 +49,7 @@ function Sim(seed,o){
     for(const s of S){
       if(!s.alive){if(s.respawn!=null&&!s.gone&&(s.respawn-=dt)<=0)place(s,Math.random);continue}
       if(s.prot>0)s.prot-=dt;
-      if(s.human){if(s.inp.a!=null)steer(s,s.inp.a,dt);s.boost=!!s.inp.b&&s.len>8}
+      if(s.human&&!s.auto){if(s.inp.a!=null)steer(s,s.inp.a,dt);s.boost=!!s.inp.b&&s.len>8}
       else{
         if((s.think-=dt)<=0){s.think=s.beh==='wander'?.6:.25;let best=-1;s.tx=s.x+Math.cos(s.a)*100;s.ty=s.y+Math.sin(s.a)*100;s.boost=0;
           for(const f of F){const d=Math.abs(f.x-s.x)+Math.abs(f.y-s.y);if(d<s.rg){const v=f.v/(d+30);if(v>best){best=v;s.tx=f.x;s.ty=f.y}}}
@@ -73,7 +74,9 @@ function Sim(seed,o){
         if(!s.alive)break}}
     if(F.length<320&&Math.random()<.5)food(30+Math.random()*(WW-60),30+Math.random()*(WW-60));
   }
-  return{S,F,out,add,step,get left(){return left},flush(){const r={fa:out.fa.splice(0),fr:out.fr.splice(0),ev:out.ev.splice(0)};return r}};
+  return{S,F,out,add,step,get left(){return left},
+  /* 房主整頁重開要接回來的現況 */snap:()=>({fid,left,F:F.map(f=>[f.id,f.x,f.y,f.v,f.ci]),S:S.map(q=>({...q,inp:0,pts:q.pts.map(p=>[Math.round(p[0]),Math.round(p[1])])}))}),
+  flush(){const r={fa:out.fa.splice(0),fr:out.fr.splice(0),ev:out.ev.splice(0)};return r}};
 }
 
 /* ---------- 共用：畫面 ---------- */
@@ -120,97 +123,65 @@ const toScr=(cam,x,y)=>[(x-cam.x)*cam.z+200,(y-cam.y)*cam.z+330];
 const testT=()=>+(localStorage.getItem('puzzlebox.netT')||0);
 const mkGame=(name,start,net)=>Object.assign(Object.create(serpent),{name,start:net?(n,el,ui)=>{const rs=$('reset');if(rs)rs.hidden=true;const c=start(n,el,ui),d=c.destroy;c.destroy=()=>{if(rs)rs.hidden=false;d()};return c}:start});
 
-/* ================= 好友房間 ================= */
-const NET={peer:null,host:false,code:'',conns:new Map(),conn:null,players:[],bots:4,state:'idle',myId:0,nextId:2,game:null,lastRank:null,msg:''};
-const CODECH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const newCode=()=>Array.from({length:5},()=>CODECH[Math.floor(Math.random()*CODECH.length)]).join('');
-const peerId=code=>'pbx-serp-'+code;
-let peerLib=null;
-function loadPeer(){if(window.Peer)return Promise.resolve();if(peerLib)return peerLib;
-  peerLib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=()=>window.Peer?ok():no(new Error('lib'));s.onerror=()=>{peerLib=null;no(new Error('lib'))};document.head.appendChild(s)});return peerLib}
-const peerOpt=()=>{const o={debug:0};try{const x=JSON.parse(localStorage.getItem('puzzlebox.peerhost')||'null');if(x&&typeof x==='object')Object.assign(o,x)}catch(e){}return o};
-const errText=e=>{const t=e&&e.type;return t==='peer-unavailable'?'找不到這個房號，可能打錯或房主已經離開':t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed'?'連不上連線伺服器，請確認手機有網路':t==='browser-incompatible'?'這個瀏覽器不支援連線對戰':t==='unavailable-id'?'房號撞號了，請再按一次開房':'連線出了問題，請再試一次'};
-
-function sendAll(m){for(const c of NET.conns.values())if(c.open)try{c.send(m)}catch(e){}}
-function roomMsg(){return{t:'room',code:NET.code,players:NET.players.map(p=>[p.id,p.nm,p.ci]),bots:NET.bots,playing:NET.state==='playing'}}
-function pushRoom(){sendAll(roomMsg());panel()}
-function leave(silent){
-  const g=NET.game;NET.game=null;if(g&&g.stopLocal)g.stopLocal();
-  try{if(NET.conn)NET.conn.close()}catch(e){}try{for(const c of NET.conns.values())c.close()}catch(e){}
-  try{if(NET.peer)NET.peer.destroy()}catch(e){}
-  Object.assign(NET,{peer:null,host:false,code:'',conn:null,players:[],state:'idle',myId:0,nextId:2,lastRank:null});NET.conns=new Map();
-  if(!silent)panel()}
-async function createRoom(){
-  const nm=myName();if(!nm){if(window.META)META.askName();return panel('menu','先取個暱稱吧')};
-  NET.state='connecting';panel();
-  try{await loadPeer()}catch(e){NET.state='idle';return panel('menu','連線元件下載失敗，請確認有網路')}
-  const tryOpen=k=>{const code=newCode();const pr=new Peer(peerId(code),peerOpt());NET.peer=pr;
-    pr.on('open',()=>{if(NET.peer!==pr)return;/* 重連成功也會再來一次：房間還在，不能把名單清掉 */if(NET.host&&NET.code===code){if(NET.state==='room')pushRoom();return}Object.assign(NET,{host:true,code,state:'room',myId:1,nextId:2,players:[{id:1,nm,ci:0}]});panel()});
-    pr.on('connection',c=>hostConn(c));
-    const redo=()=>{if(NET.peer===pr&&!pr.destroyed&&pr.disconnected){try{pr.reconnect()}catch(e){}setTimeout(redo,3000)}};pr.on('disconnected',()=>setTimeout(redo,300));
-    pr.on('error',e=>{if(NET.peer!==pr)return;if(e.type==='unavailable-id'&&k<3){pr.destroy();return tryOpen(k+1)}if(NET.state==='connecting'){leave(true);panel('menu',errText(e))}else NET.msg=errText(e)})};
-  tryOpen(0)}
-function hostConn(c){
-  c.on('data',m=>{if(!m||typeof m!=='object')return;
-    if(m.t==='hi'){if(c.pid){c.send({t:'you',id:c.pid});pushRoom();return}if(NET.players.length>=8){c.send({t:'full'});setTimeout(()=>c.close(),300);return}
-      const used=new Set(NET.players.map(p=>p.ci));let ci=0;while(used.has(ci))ci++;
-      const p={id:NET.nextId++,nm:cleanName(m.nm)||'玩家',ci,conn:c};c.pid=p.id;NET.players.push(p);NET.conns.set(p.id,c);
-      c.send({t:'you',id:p.id});pushRoom();beep(880,0.1,'sine',0.06)}
-    else if(m.t==='in'&&NET.game&&NET.game.sim){const s=NET.game.sim.S.find(q=>q.id===c.pid);if(s){s.inp.a=typeof m.a==='number'?m.a:null;s.inp.b=m.b?1:0}}});
-  c.on('close',()=>dropPlayer(c.pid));c.on('error',()=>dropPlayer(c.pid))}
-function dropPlayer(id){if(!id||!NET.host)return;const i=NET.players.findIndex(p=>p.id===id);if(i<0)return;const p=NET.players[i];NET.players.splice(i,1);NET.conns.delete(id);
-  if(NET.game&&NET.game.sim){const s=NET.game.sim.S.find(q=>q.id===id);if(s){s.alive=0;s.gone=1}}
-  JOY.pop&&NET.state==='playing'&&JOY.pop(`${p.nm} 離開了`,'#9aa7c0');pushRoom()}
-async function joinRoom(code){
-  const nm=myName();if(!nm){if(window.META)META.askName();return panel('menu','先取個暱稱吧')};
-  code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5)return panel('menu','房號是 5 個英文或數字');
-  NET.state='connecting';panel();
-  try{await loadPeer()}catch(e){NET.state='idle';return panel('menu','連線元件下載失敗，請確認有網路')}
-  const pr=new Peer(peerOpt());NET.peer=pr;let tm=0;
-  pr.on('open',()=>{const c=pr.connect(peerId(code),{reliable:true,serialization:'json'});NET.conn=c;
-    tm=setTimeout(()=>{if(NET.state==='connecting'){leave(true);panel('menu','兩支手機連不起來，請再試一次。還是不行的話，兩邊連同一個 Wi-Fi，或換成行動網路')}},16000);
-    /* 等房主回覆才算進房，沒回就再打一次招呼 */c.on('open',()=>{NET.code=code;const f=()=>{if(NET.conn!==c||NET.state!=='connecting'||!c.open){clearInterval(hi);return}c.send({t:'hi',nm})},hi=setInterval(f,1500);f()});
-    c.on('data',m=>{if(NET.conn!==c)return;if(m&&m.t==='you')clearTimeout(tm);guestData(m)});
-    c.on('close',()=>{if(NET.conn===c){const was=NET.state;leave(true);if(was!=='idle'){if(NET.game==null&&curPlaying())P.levels(serpent);panel('menu',was==='connecting'?'兩支手機連不起來，請再試一次':'房主離開了，房間已關閉')}}})});
-  pr.on('error',e=>{if(NET.peer!==pr)return;clearTimeout(tm);leave(true);panel('menu',errText(e))})}
+/* ================= 好友房間 =================
+   開房、加入、斷線保留位子、自動接回、整頁重開回房間：全部是共用的 ROOM，這裡只接它的通知。
+   房主→朋友：go 開場或補現況（同一場 g 一樣就只更新）、s 每秒 15 次快照、end 結果。朋友→房主：in 操作。
+   打到一半 ROOM.st 也維持 'room'（cfg.live=1），所以別人能先進房等下一場。 */
+const NET={game:null,lastRank:null,msg:'',sim:null,gid:0,
+  get host(){return ROOM.host},get code(){return ROOM.code},get myId(){return ROOM.id},get bots(){return ROOM.cfg.bots|0},
+  get players(){return ROOM.pl.map((p,i)=>({id:p.id,nm:p.nm,zz:p.zz,ci:i}))},
+  get state(){return ROOM.st==='idle'?'idle':ROOM.st==='conn'?'connecting':NET.game?'playing':ROOM.cfg.live?'wait':'room'}};
 const curPlaying=()=>$('play')&&$('play').classList.contains('on');
-function guestData(m){if(!m||typeof m!=='object')return;
-  if(m.t==='you')NET.myId=m.id;
-  else if(m.t==='full'){leave(true);panel('menu','房間已經滿 8 人了')}
-  else if(m.t==='room'){NET.players=m.players.map(([id,nm,ci])=>({id,nm,ci}));NET.bots=m.bots;if(NET.state!=='playing')NET.state=m.playing?'wait':'room';panel()}
-  else if(m.t==='go'){startGuest(m)}
-  else if(m.t==='s'&&NET.game&&NET.game.snap)NET.game.snap(m)
-  else if(m.t==='end'){if(NET.game&&NET.game.over)NET.game.over(m.rk);else{NET.lastRank=m.rk;NET.state='room';panel()}}}
+const goMsg=()=>({t:'go',g:NET.gid,T:NET.sim.left,roster:NET.sim.S.map(s=>[s.id,s.nm,s.ci,s.human?1:0,s.beh]),F:NET.sim.F.map(f=>[f.id,f.x,f.y,f.v,f.ci])});
+const snakeOf=id=>NET.sim&&NET.sim.S.find(q=>q.id===id);
+function hook(){ROOM.at('serp');ROOM.on={
+  ui(){if(box.classList.contains('on')&&view==='menu')panel()},
+  msg(m,from){
+    if(ROOM.host){if(m.t==='in'){const s=snakeOf(from);if(s){s.auto=0;s.inp.a=typeof m.a==='number'?m.a:null;s.inp.b=m.b?1:0}}return}
+    if(m.t==='go'){if(NET.game&&NET.gid===m.g)NET.game.sync(m);else{NET.gid=m.g;startGuest(m)}}
+    else if(m.t==='s'){if(NET.game&&NET.game.snap)NET.game.snap(m)}
+    else if(m.t==='end'){if(NET.game&&NET.game.over)NET.game.over(m.rk);else{NET.lastRank=m.rk;panel()}}},
+  /* 斷線：蛇先交給電腦，回來就還他 */
+  off(p){const s=snakeOf(p.id);if(s){s.auto=1;s.beh='';JOY.pop&&JOY.pop(`${p.nm} 斷線了`,'#9aa7c0','電腦先代打，回來就還他')}},
+  back(id){const s=snakeOf(id);if(s){s.auto=0;s.inp={a:null,b:0};ROOM.to(id,goMsg())}},
+  gone(p){const s=p&&snakeOf(p.id);if(s){s.alive=0;s.gone=1;JOY.pop&&JOY.pop(`${p.nm} 離開了`,'#9aa7c0')}},
+  lost(){if(NET.game)NET.game.cut=1},re(){if(NET.game)NET.game.cut=0},
+  end(){const g=NET.game,was=g||box.classList.contains('on')&&view==='menu';NET.game=NET.sim=NET.lastRank=null;if(g&&g.stopLocal)g.stopLocal();if(g&&curPlaying())P.levels(serpent);if(was)panel('menu',ROOM.err)},
+  resumed(x){if(x&&x.S){NET.gid=x.g;runHost(Sim(1,{T:x.left,re:x}))}else{ROOM.cfg.live=0;ROOM.push();panel('menu')}}}}
+const createRoom=()=>{hook();view='menu';err='';ROOM.create('serp',{},{bots:4,max:8,live:0})};
+const joinRoom=code=>{hook();view='menu';err='';ROOM.join('serp',code,{})};
+RBACK('serp',{name:'星蛇大亂鬥',go(s){P.levels(serpent);hook();ROOM.resume(s);panel('menu')}});
 
 /* 房主開打 */
 function startHost(){
   if(!NET.host||NET.state!=='room')return;
-  const seed=Math.floor(Math.random()*1e9),T=testT()||120;
-  const sim=Sim(seed,{T});
-  NET.players.forEach(p=>sim.add({id:p.id,nm:p.nm,ci:p.ci,human:1}));
-  const used=new Set(NET.players.map(p=>p.ci));let ci=0;
+  const sim=Sim(Math.floor(Math.random()*1e9),{T:testT()||120});
+  NET.players.forEach(p=>{const s=sim.add({id:p.id,nm:p.nm,ci:p.ci,human:1});if(p.zz)s.auto=1});
+  let ci=NET.players.length;
   const names=[...BOTN].sort(()=>Math.random()-.5);
-  for(let i=0;i<NET.bots;i++){while(used.has(ci))ci++;used.add(ci);const [b,t]=BOTMIX[i%BOTMIX.length];sim.add({id:100+i,nm:`${BEH[b]}・${names[i]}`,ci,beh:b,tier:t,len:[6,10,14][t]+Math.floor(Math.random()*4)})}
-  sim.flush();
-  const roster=sim.S.map(s=>[s.id,s.nm,s.ci,s.human?1:0,s.beh]);
-  sendAll({t:'go',T,roster,F:sim.F.map(f=>[f.id,f.x,f.y,f.v,f.ci])});
-  NET.state='playing';hidePanel();
-  NET.rematch=true;play(mkGame('星蛇・好友房',(n,el,ui)=>hostGame(el,sim,T),1),0);NET.rematch=false}
-function hostGame(el,sim,T){
+  for(let i=0;i<NET.bots;i++,ci++){const [b,t]=BOTMIX[i%BOTMIX.length];sim.add({id:100+i,nm:`${BEH[b]}・${names[i]}`,ci,beh:b,tier:t,len:[6,10,14][t]+Math.floor(Math.random()*4)})}
+  NET.gid=Date.now();runHost(sim)}
+function runHost(sim){
+  sim.flush();NET.sim=sim;ROOM.cfg.live=1;
+  /* 要存的時候才算現況：房主整頁重開也能從這裡接著打 */ROOM.x={toJSON:()=>({g:NET.gid,...sim.snap()})};
+  sim.S.forEach(s=>{const p=ROOM.pl.find(q=>q.id===s.id);if(s.human&&s.id!==1){if(!p){s.alive=0;s.gone=1}else if(p.zz)s.auto=1}});
+  ROOM.push();ROOM.send(goMsg());ROOM.save();hidePanel();
+  NET.rematch=true;play(mkGame('星蛇・好友房',(n,el,ui)=>hostGame(el,sim),1),0);NET.rematch=false}
+function hostGame(el,sim){
   const cam={x:WW/2,y:WW/2,z:1};let sendT=0,ended=false;const me=()=>sim.S.find(s=>s.id===1);
   const g={sim};NET.game=g;
   const A=arena(el,{update(dt){
       const m=me(),inp=pd.read();if(m){m.inp.a=inp.a;m.inp.b=inp.b}
       sim.step(dt);camFollow(cam,m,dt);
       if((sendT-=dt)<=0){sendT=1/15;const f=sim.flush();
-        sendAll({t:'s',l:Math.round(sim.left*10)/10,S:sim.S.map(s=>[s.id,Math.round(s.x),Math.round(s.y),Math.round(s.a*100),s.len,s.alive?1:0,s.boost?1:0,s.kills,s.prot>0?1:0,s.gone?1:0]),fa:f.fa.map(q=>[q.id,q.x,q.y,q.v,q.ci]),fr:f.fr,ev:f.ev});
+        ROOM.send({t:'s',l:Math.round(sim.left*10)/10,S:sim.S.map(s=>[s.id,Math.round(s.x),Math.round(s.y),Math.round(s.a*100),s.len,s.alive?1:0,s.boost?1:0,s.kills,s.prot>0?1:0,s.gone?1:0]),fa:f.fa.map(q=>[q.id,q.x,q.y,q.v,q.ci]),fr:f.fr,ev:f.ev});
         events(f.ev,sim.S,1,cam)}
-      if(!ended&&sim.left<=0){ended=true;const rk=rank(sim.S);sendAll({t:'end',rk});finish(rk)}},
+      if(!ended&&sim.left<=0){ended=true;const rk=rank(sim.S);ROOM.send({t:'end',rk});finish(rk)}},
     draw(c){drawWorld(c,cam,sim.S,sim.F,1);drawHud(c,sim.S,1,sim.left,`房號 ${NET.code}`);pd.draw(c);if(A.t<4)D.tx(c,'按住拖曳轉向；綠色名字比你短可以吃！',200,500,13,'#fff')}});
   const pd=pad(A,el);
-  function finish(rk){A.done=true;NET.game=null;NET.state='room';NET.lastRank=rk;resultFx(rk);setTimeout(()=>{panel();pushRoom()},900)}
+  function finish(rk){A.done=true;NET.game=NET.sim=null;NET.lastRank=rk;ROOM.x=0;ROOM.cfg.live=0;ROOM.save();resultFx(rk);setTimeout(()=>{if(ROOM.st==='room'){panel('menu');ROOM.push()}},900)}
   g.stopLocal=()=>A.stop();
-  return{destroy(){A.stop();if(NET.game===g){NET.game=null;if(!NET.rematch)leave(true)}}}}
+  return{destroy(){A.stop();if(NET.game===g){NET.game=null;if(!NET.rematch)ROOM.leave()}}}}
 const rank=S=>S.filter(s=>!s.gone).sort((a,b)=>b.len-a.len).map(s=>[s.id,s.nm,s.len,s.kills,s.human?1:0,s.ci]);
 function events(ev,S,meId,cam){for(const [k,by,v,g] of ev){if(k!=='k')continue;const B=S.find(s=>s.id===by),V=S.find(s=>s.id===v);
   if(by===meId&&V){const [sx,sy]=toScr(cam,V.x,V.y);PX.burst(sx,sy,COLS[V.ci%COLS.length][0],30,260,4);JOY.pop(`吞掉 ${V.nm}！`,COLS[V.ci%COLS.length][0],`+${g} 節`);beep(1320,0.2,'sine',0.07)}
@@ -218,34 +189,37 @@ function events(ev,S,meId,cam){for(const [k,by,v,g] of ev){if(k!=='k')continue;c
 function resultFx(rk){const pos=rk.findIndex(r=>r[0]===NET.myId)+1;if(pos===1){FX_conf();[660,880,1175].forEach((f,k)=>beep(f,0.18,'sine',0.07,k*0.09))}else beep(440,0.2,'sine',0.06)}
 const FX_conf=()=>{try{P.FX&&P.FX.confetti(['#5ee07a','#ffd166','#fff','#4cc9f0'])}catch(e){}};
 
+
 /* 朋友端：收快照畫畫面、送操作 */
 function startGuest(m){
-  const view=new Map(),food=new Map();
-  m.roster.forEach(([id,nm,ci,hu,beh])=>view.set(id,{id,nm,ci,human:!!hu,beh,len:10,x:WW/2,y:WW/2,a:0,pts:[],alive:1,boost:0,kills:0,prot:0,f:null,t:null,t0:0}));
-  m.F.forEach(([id,x,y,v,ci])=>food.set(id,{id,x,y,v,ci}));
-  NET.state='playing';hidePanel();
-  NET.rematch=true;play(mkGame('星蛇・好友房',(n,el,ui)=>guestGame(el,view,food,m.T),1),0);NET.rematch=false}
-function guestGame(el,view,food,T){
-  const cam={x:WW/2,y:WW/2,z:1};let left=T,sendT=0,lastIn='',ended=false;const g={};NET.game=g;
-  g.snap=m=>{left=m.l;const now=performance.now();
+  const view=new Map(),food=new Map();hidePanel();
+  NET.rematch=true;play(mkGame('星蛇・好友房',(n,el,ui)=>guestGame(el,view,food,m),1),0);NET.rematch=false}
+function guestGame(el,view,food,m0){
+  const cam={x:WW/2,y:WW/2,z:1};let left=m0.T,sendT=0,lastIn='',ended=false,got=performance.now();const g={cut:0};NET.game=g;
+  /* 開場和斷線接回都用這個：名單和星屑整份換成房主現在的 */
+  g.sync=m=>{got=performance.now();left=m.T;food.clear();m.F.forEach(([id,x,y,v,ci])=>food.set(id,{id,x,y,v,ci}));
+    m.roster.forEach(([id,nm,ci,hu,beh])=>{if(!view.has(id))view.set(id,{id,nm,ci,human:!!hu,beh,len:10,x:WW/2,y:WW/2,a:0,pts:[],alive:1,boost:0,kills:0,prot:0,f:null,t:null,t0:0})})};
+  g.sync(m0);
+  g.snap=m=>{left=m.l;const now=got=performance.now();
     for(const [id,x,y,a,len,al,b,k,pr,gone] of m.S){const s=view.get(id);if(!s)continue;s.len=len;s.boost=b;s.kills=k;s.prot=pr;s.gone=gone;
       if(!al){s.alive=0;s.pts=[];continue}if(!s.alive){s.alive=1;s.pts=[];s.f=null}
       const tgt=[x,y,a/100];s.f=s.t?[s.x,s.y,s.a]:tgt;s.t=tgt;s.t0=now}
     for(const [id,x,y,v,ci] of m.fa)food.set(id,{id,x,y,v,ci});for(const id of m.fr)food.delete(id);
     events(m.ev,[...view.values()],NET.myId,cam)};
-  g.over=rk=>{ended=true;A.done=true;NET.game=null;NET.state='room';NET.lastRank=rk;resultFx(rk);setTimeout(panel,900)};
+  g.over=rk=>{ended=true;A.done=true;NET.game=null;NET.lastRank=rk;resultFx(rk);setTimeout(()=>{if(ROOM.st==='room')panel('menu')},900)};
   const A=arena(el,{update(dt){
-      left-=dt;const now=performance.now();
-      for(const s of view.values()){if(!s.alive||!s.t)continue;const k=Math.min(1.25,(now-s.t0)/(1000/15));
+      const now=performance.now(),idle=g.cut||now-got>2500;if(!idle)left-=dt;
+      if(!idle)for(const s of view.values()){if(!s.alive||!s.t)continue;const k=Math.min(1.25,(now-s.t0)/(1000/15));
         let da=s.t[2]-s.f[2];while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;s.a=s.f[2]+da*Math.min(1,k);
         trailTo(s,s.f[0]+(s.t[0]-s.f[0])*k,s.f[1]+(s.t[1]-s.f[1])*k)}
       const me=view.get(NET.myId);camFollow(cam,me&&me.alive?me:null,dt);
       const inp=pd.read(),key=(inp.a==null?'n':inp.a.toFixed(2))+inp.b;
-      if((sendT-=dt)<=0||key!==lastIn){if(sendT<=0||key!==lastIn){sendT=.1;lastIn=key;try{NET.conn&&NET.conn.open&&NET.conn.send({t:'in',a:inp.a,b:inp.b})}catch(e){}}}},
+      if((sendT-=dt)<=0||key!==lastIn){sendT=.1;lastIn=key;ROOM.send({t:'in',a:inp.a,b:inp.b})}},
     draw(c){const S=[...view.values()];drawWorld(c,cam,S,food.values(),NET.myId);drawHud(c,S,NET.myId,left,`房號 ${NET.code}`);pd.draw(c);
-      const me=view.get(NET.myId);if(me&&!me.alive&&!ended)D.tx(c,'復活中…',200,300,20,'#ff8fa3');if(A.t<4)D.tx(c,'按住拖曳轉向；綠色名字比你短可以吃！',200,500,13,'#fff')}});
+      const me=view.get(NET.myId);if(!ended&&(g.cut||performance.now()-got>2500)){D.rr(c,50,250,300,84,16,'#0a1222ee');D.tx(c,g.cut?'斷線了，正在接回去…':'等房主回來…',200,278,20,'#ffd447');D.tx(c,g.cut?'接上就回到這一場，不用重開':'他可能切到別的 App，回來就會繼續',200,308,13,'#dfeaf7')}
+      else if(me&&!me.alive&&!ended)D.tx(c,'復活中…',200,300,20,'#ff8fa3');if(A.t<4)D.tx(c,'按住拖曳轉向；綠色名字比你短可以吃！',200,500,13,'#fff')}});
   const pd=pad(A,el);g.stopLocal=()=>A.stop();
-  return{destroy(){A.stop();if(NET.game===g){NET.game=null;if(!NET.rematch)leave(true)}}}}
+  return{destroy(){A.stop();if(NET.game===g){NET.game=null;if(!NET.rematch)ROOM.leave()}}}}
 
 /* ================= 今日挑戰＋影子賽 ================= */
 const DT=90,GS=.25;
@@ -330,13 +304,12 @@ function lbHtml(list,d){if(!lbUrl())return'';const me=pid();
 function lbMount(el,d){if(!el)return;el.innerHTML=lbHtml(LB.cache[d]?LB.cache[d].list:undefined,d);lbFetch(d).then(l=>{if(el.isConnected)el.innerHTML=lbHtml(l,d)})}
 
 /* ================= 分享與收連結 ================= */
-const baseUrl=()=>location.origin+location.pathname;
 async function share(url,text){try{if(navigator.share){await navigator.share({title:'益智合輯・星蛇大亂鬥',text,url});return'已開啟分享'}}catch(e){if(e&&e.name==='AbortError')return''}
   try{await navigator.clipboard.writeText(text+' '+url);return'連結已複製，貼給朋友就好'}catch(e){}prompt('複製這個連結給朋友',url);return''}
 function readHash(){
   const h=location.hash;if(!/^#(room|g)=/.test(h))return;
   const [k,v]=h.slice(1).split('=');history.replaceState(null,'',location.pathname+location.search);
-  if(k==='room'){P.levels(serpent);panel('menu',null,v)}
+  if(k==='room'){P.levels(serpent);panel('menu',null,v);if(myName())joinRoom(v)}
   else{const r=unpackRun(v||'');P.levels(serpent);if(!r)return panel('menu','這個挑戰連結壞掉了');
     if(r.h.d===today())addBoard(r.h.d,{n:r.h.n,s:r.h.s,k:r.h.k,g:v});
     panel('invite',r)}}
@@ -368,7 +341,7 @@ function panel(v,a,code){
   const close='<button class="x" data-k="close" aria-label="關閉">×</button>';
   const dot=ci=>`<i style="background:${COLS[ci%COLS.length][0]}"></i>`;
   if(view==='daily'||view==='invite'){h=view==='daily'?dailyHtml(arg):inviteHtml(arg)}
-  else if(NET.state==='connecting')h=`<h2>連線中…</h2><p>正在連上連線伺服器，大約幾秒鐘。</p><div class="row"><button class="b" data-k="leave">取消</button></div>`;
+  else if(NET.state==='connecting')h=`<h2>連線中…</h2><p>${esc(ROOM.err)||'正在連上連線伺服器，大約幾秒鐘。'}</p><div class="row"><button class="b" data-k="leave">取消</button></div>`;
   else if(NET.state==='idle'){
     h=`${close}<h2>好友房間</h2><p>開一個房間，把房號或邀請連結傳給朋友，2–8 人同場比誰最長。需要網路；房主的手機負責算整場，建議訊號好的人開房。</p>
       <div class="row"><input id="nnm" maxlength="8" readonly placeholder="你的暱稱" value="${esc(myName())}" title="暱稱在首頁右上角修改"></div>
@@ -380,10 +353,10 @@ function panel(v,a,code){
     h=`<h2>${NET.host?'你的房間':'已加入房間'}</h2><div class="code">${esc(NET.code)}</div>
       ${NET.host?`<div class="row"><button class="b" data-k="invite">邀請朋友（分享連結）</button></div>`:''}
       ${rk?`<p><b style="color:#ffd166">上一場結果</b></p><ul>${rk.map((r,i)=>`<li class="${r[0]===NET.myId?'me':''}">${i+1}. ${dot(r[5])}${esc(r[1])}${r[4]?'':' <small>電腦</small>'}<b>${r[2]} 節・吞 ${r[3]}</b></li>`).join('')}</ul>`:''}
-      <p>玩家 ${NET.players.length} / 8</p><ul>${NET.players.map(p=>`<li class="${p.id===NET.myId?'me':''}">${dot(p.ci)}${esc(p.nm)}${p.id===1?' <small>房主</small>':''}</li>`).join('')}</ul>
+      <p>玩家 ${NET.players.length} / 8</p><ul>${NET.players.map(p=>`<li class="${p.id===NET.myId?'me':''}">${dot(p.ci)}${esc(p.nm)}${p.id===1?' <small>房主</small>':p.zz?' <small>暫時沒回應</small>':''}</li>`).join('')}</ul>
       ${NET.host?`<p>再加幾條電腦蛇一起亂鬥：</p><div class="st"><button data-k="bm">−</button><b>${NET.bots} 條</b><button data-k="bp">＋</button></div>
         <div class="row"><button class="b p" data-k="start">${rk?'再來一場':'開始對戰'}（120 秒）</button></div>`
-        :`<p>${NET.state==='wait'?'這場正在進行，下一場就能加入。':'等房主按開始…'}</p>`}
+        :`<p>${ROOM.re?'斷線了，正在接回去…':ROOM.quiet?'房主暫時沒回應，請他回到遊戲畫面。':NET.state==='wait'?'這場正在進行，下一場就能加入。':'等房主按開始…'}</p>`}
       ${NET.msg?`<p class="err">${esc(NET.msg)}</p>`:''}
       <div class="row"><button class="b" data-k="leave">離開房間</button></div>`}
   nc.innerHTML=h;box.classList.add('on');if(view==='daily'&&arg&&$('netlb2'))lbMount($('netlb2'),arg.d)}
@@ -405,22 +378,22 @@ box.addEventListener('click',async e=>{const b=e.target.closest('[data-k]');if(!
   if(k==='close'){if(NET.state==='idle'||view==='daily'||view==='invite'){view='menu';hidePanel()}}
   else if(k==='create')createRoom();
   else if(k==='join'){preCode=($('ncode')||{}).value||'';joinRoom(preCode)}
-  else if(k==='leave'){leave(true);view='menu';err='';panel();if(curPlaying())P.levels(serpent)}
-  else if(k==='bm'){NET.bots=Math.max(0,NET.bots-1);pushRoom()}
-  else if(k==='bp'){NET.bots=Math.min(8-NET.players.length+4,NET.bots+1);pushRoom()}
+  else if(k==='leave'){view='menu';err='';ROOM.leave();if(curPlaying())P.levels(serpent)}
+  else if(k==='bm'){ROOM.cfg.bots=Math.max(0,NET.bots-1);ROOM.push()}
+  else if(k==='bp'){ROOM.cfg.bots=Math.min(8-NET.players.length+4,NET.bots+1);ROOM.push()}
   else if(k==='start')startHost();
-  else if(k==='invite'){const m=await share(`${baseUrl()}#room=${NET.code}`,`來星蛇大亂鬥跟我對戰！房號 ${NET.code}`);NET.msg=m;panel();NET.msg=''}
+  else if(k==='invite'){const m=await P.INV.share('serp','來「星蛇大亂鬥」跟我對戰！',NET.code);NET.msg=m;panel();NET.msg=''}
   else if(k==='again'){view='menu';startDaily(arg&&arg.run||null)}
   else if(k==='lobby'){view='menu';hidePanel();P.levels(serpent)}
   else if(k==='sharerun'){const s=nLoad(),m=s.daily[today()];if(!m)return;const r=unpackRun(m.g);if(r&&myName()&&r.h.n!==myName()){r.h.n=myName();m.g=packRun(r.h,r.smp);nSave(s)}
-    const t=await share(`${baseUrl()}#g=${m.g}`,`我在星蛇大亂鬥今日挑戰長到 ${m.s} 節，敢來跟我的影子比嗎？`);if(t){b.textContent=t}}
+    const t=await share(P.INV.link('#g='+m.g),`我在星蛇大亂鬥今日挑戰長到 ${m.s} 節，敢來跟我的影子比嗎？`);if(t){b.textContent=t}}
   else if(k==='ghost'){const r=unpackRun(b.dataset.g);if(r){view='menu';startDaily(r)}}
   else if(k==='report')lbReport(b.dataset.d,b.dataset.id,b);
   else if(k==='race'){const r=arg;view='menu';startDaily(r)}});
 
 /* ================= 掛進星蛇大廳 ================= */
 const L0=serpent.lobby;
-serpent.lobby=function(pg,go,bx,run){L0.call(serpent,pg,go,bx,run);
+serpent.lobby=function(pg,go,bx,run){ROOM.at('serp');L0.call(serpent,pg,go,bx,run);
   const s=nLoad(),d=today(),mine=s.daily[d];
   const ic1='<path d="M12 24a4 4 0 100-8 4 4 0 000 8zm16 0a4 4 0 100-8 4 4 0 000 8zM6 31c1-4 4-6 6-6s5 2 6 6m4 0c1-4 4-6 6-6s5 2 6 6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
   const ic2='<path d="M20 9l3 8h8l-6 5 2 8-7-5-7 5 2-8-6-5h8z" fill="#fff"/>';
@@ -438,5 +411,5 @@ serpent.lobby=function(pg,go,bx,run){L0.call(serpent,pg,go,bx,run);
     else if(b.dataset.k==='report')lbReport(b.dataset.d,b.dataset.id,b)})};
 window.addEventListener('hashchange',readHash);
 setTimeout(readHash,300);
-window.__NET={NET,lbFetch,lbPost,Sim,packRun,unpackRun,startDaily,createRoom,joinRoom,startHost,panel,leave,addBoard};
+window.__NET={NET,lbFetch,lbPost,Sim,packRun,unpackRun,startDaily,createRoom,joinRoom,startHost,panel,leave:()=>ROOM.leave(),addBoard,ROOM};
 })();

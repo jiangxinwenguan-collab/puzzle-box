@@ -56,21 +56,21 @@ input{width:100%;height:52px;border-radius:14px;border:1px solid #3a4570;backgro
 <div id="fl"></div>
 <script src="peerjs.min.js"></script>
 <script>
-(()=>{const $=i=>document.getElementById(i),B=document.body;let peer=null,con=null,S=null,faces=[],pigs=null,gc=0,uc=0,hd=0,dead=0,joined=0,tries=0,tm=0,q=0,jc=0,lk=-1;
+(()=>{const $=i=>document.getElementById(i),B=document.body;let peer=null,con=null,S=null,faces=[],pigs=null,gc=0,uc=0,hd=0,dead=0,joined=0,tm=0,seen=0,pg1=0,re0=0,q=0,jc=0,lk=-1;
 const get=(k,s=localStorage)=>{try{return s.getItem(k)}catch(e){return null}},put=(k,v,s=localStorage)=>{try{s.setItem(k,v)}catch(e){}};
-let tok=get('pad.tok',sessionStorage);if(!tok){tok=Math.random().toString(36).slice(2)+Date.now().toString(36);put('pad.tok',tok,sessionStorage)}
+/* 這支手機的鑰匙：重新掃 QR、關掉再開都還是原本的位子 */let tok=get('puzzlebox.sync.padtok');if(!tok){tok=Math.random().toString(36).slice(2)+Date.now().toString(36);put('puzzlebox.sync.padtok',tok)}
 let mem={};try{mem=JSON.parse(get('puzzlebox.pad')||'{}')||{}}catch(e){}let nick='';try{nick=JSON.parse(get('puzzlebox.net')||'{}').nm||''}catch(e){}
 $('nm').value=mem.nm||nick;const h=location.hash.slice(1).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);$('code').value=h;if(h.length===5)$('cw').style.display='none';
 const opt=()=>{const o={debug:0};try{const x=JSON.parse(get('puzzlebox.peerhost')||'null');if(x&&typeof x==='object')Object.assign(o,x)}catch(e){}return o};
 const pg=p=>{if(B.dataset.p!==p)B.dataset.p=p},er=t=>{$('er').textContent=t||''},send=m=>{if(con&&con.open)try{con.send(m)}catch(e){}};
-const fail=t=>{joined=0;S=null;clearTimeout(tm);const p=peer;peer=con=null;try{p&&p.destroy()}catch(e){}$('go').disabled=false;$('go').textContent='加入';$('cw').style.display='';er(t);pg('join')};
+const fail=t=>{joined=0;re0=0;mem.at=0;put('puzzlebox.pad',JSON.stringify(mem));S=null;clearTimeout(tm);const p=peer;peer=con=null;try{p&&p.destroy()}catch(e){}$('go').disabled=false;$('go').textContent='加入';$('cw').style.display='';er(t);pg('join')};
 /* 斷線會自己接回去；同一支手機（tok）回去還是原本的位子 */
-const again=()=>{clearTimeout(tm);const p=peer;peer=con=null;try{p&&p.destroy()}catch(e){}if(++tries>12)return fail('連不回大螢幕，請重新掃電視上的 QR 碼');$('tx').textContent=$('st').textContent='重新連線中…';tm=setTimeout(dial,Math.min(4000,600*tries))};
+const again=()=>{clearTimeout(tm);const p=peer;peer=con=null;try{p&&p.destroy()}catch(e){}const n=Date.now();if(!re0)re0=n;/* 3 分鐘都接不回去才放棄 */if(n-re0>18e4)return fail('連不回大螢幕，請重新掃電視上的 QR 碼');$('tx').textContent=$('st').textContent='斷線了，正在接回去…';tm=setTimeout(dial,n-re0<3000?600:3000)};
 function dial(){const code=$('code').value.toUpperCase();if(!window.Peer)return fail('連線元件沒有下載好，請重新整理');const p=peer=new Peer(opt());
-  p.on('open',()=>{if(peer!==p)return;/* 不排隊的通道：掉一包也不會卡住後面的操作 */const c=con=p.connect('pbx-tv-'+code,{reliable:false,serialization:'json'});tm=setTimeout(()=>{if(con===c&&!S)joined?again():fail('連不到大螢幕，請確認電視還開著，再試一次')},12000);
-    c.on('open',()=>{q=0;S=null;send({t:'hi',tok,nm:$('nm').value,lk:mem.lk|0})});c.on('data',m=>{if(con===c)got(m)});c.on('close',()=>{if(con===c)joined?again():fail('大螢幕沒有回應，請再試一次')})});
+  p.on('open',()=>{if(peer!==p)return;/* 不排隊的通道：掉一包也不會卡住後面的操作 */const c=con=p.connect('pbx-tv-'+code,{reliable:false,serialization:'json'});tm=setTimeout(()=>{if(con===c&&!S)joined?again():fail('連不到大螢幕。請確認電視還開著，手機跟電視連同一個 Wi-Fi，再試一次')},joined?7000:12000);
+    c.on('open',()=>{q=0;S=null;send({t:'hi',tok,nm:$('nm').value,lk:mem.lk|0})});c.on('data',m=>{if(con===c){seen=Date.now();got(m)}});c.on('close',()=>{if(con===c)joined?again():fail('大螢幕沒有回應，請再試一次')})});
   p.on('error',e=>{if(peer!==p)return;if(joined)again();else fail(e.type==='peer-unavailable'?'找不到這個代碼，請看電視上的代碼有沒有打錯':'連不上，請確認手機有網路')})}
-function got(m){if(!m||typeof m!=='object')return;if(m.t==='no')return fail(String(m.e||''));if(m.t==='you'){faces=m.faces||[];pigs=m.pigs||null;joined=1;tries=0;jc=gc=uc=hd=0;clearTimeout(tm);mem.nm=$('nm').value;put('puzzlebox.pad',JSON.stringify(mem));lock();return}
+function got(m){if(!m||typeof m!=='object')return;if(m.t==='pg'){pg1=1;if(joined&&Date.now()-(mem.at||0)>9000){mem.at=Date.now();put('puzzlebox.pad',JSON.stringify(mem))}return}if(m.t==='no')return fail(String(m.e||''));if(m.t==='you'){faces=m.faces||[];pigs=m.pigs||null;joined=1;re0=0;mem.code=$('code').value.toUpperCase();mem.at=Date.now();jc=gc=uc=hd=0;clearTimeout(tm);mem.nm=$('nm').value;put('puzzlebox.pad',JSON.stringify(mem));lock();return}
   if(m.t==='v'){const P={hit:[60],fall:[40,40,40],out:[180],win:[60,50,60,50,140],ok:[25]}[m.k];try{P&&navigator.vibrate&&navigator.vibrate(P)}catch(e){}if(m.k!=='ok'){$('fl').animate([{opacity:.35},{opacity:0}],{duration:220});}return}
   if(m.t==='s'){S=m;show()}}
 const BT={jump:'跳',dive:'飛撲',trick:'搗蛋',pull:'往上爬',wait:'等一下',go:'跳',toss:'跳',bun:'跳',fart:'跳',free:'掙脫'},MDT={solo:'賽跑、生存、搶皇冠，三回合比總分。',rope:'全隊一條繩子闖三關，掉下去要互相拉。',pig:'一起逃出廚房。每個人有秘密任務，可以幫忙也可以陷害。',end:'大廚一直追，看全隊能跑多遠。',spy:'每間有一隻內鬼，手機會偷偷告訴他。逃完用手機投票。'};
@@ -90,14 +90,16 @@ const up=e=>{if(!st||e.pointerId!==st.id)return;st=null;X=Z=0;base.style.left=ba
 /* 豬隊友有三顆按鈕：抓最近的那顆，不用按很準 */const near=e=>{if(B.dataset.g!=='pig')return'jb';let b='jb',d0=1e9;for(const k of['jb','gb','ub']){const r=$(k).getBoundingClientRect(),d=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)/r.width;if(d<d0){d0=d;b=k}}return b},hp=new Map();
 $('R').addEventListener('pointerdown',e=>{e.preventDefault();const k=near(e);hp.set(e.pointerId,k);try{$('R').setPointerCapture(e.pointerId)}catch(_){}if(k==='jb'){jc++;hd=1}else if(k==='gb')gc++;else uc++;push();$(k).classList.add('d');try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}});['pointerup','pointercancel'].forEach(k=>$('R').addEventListener(k,e=>{const b=hp.get(e.pointerId);if(!b)return;hp.delete(e.pointerId);$(b).classList.remove('d');if(b==='jb'){hd=0;push()}}));
 setInterval(()=>{if(S&&S.ph!=='lobby'&&performance.now()-sent>300)push()},150);
+/* 互報平安；電視 7 秒沒聲音就重接。剛從別的 App 回來先給 3 秒 */let bt=0;setInterval(()=>{const n=Date.now();if(n-bt>5000)seen=Math.max(seen,n-4000);bt=n;if(!joined)return;send({t:'pg'});if(pg1&&con&&S&&n-seen>7000)again()},2000);
 document.addEventListener('touchmove',e=>{if(B.dataset.p==='play')e.preventDefault()},{passive:false});document.addEventListener('contextmenu',e=>e.preventDefault());
-const lock=()=>{try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(joined)lock();if(joined&&!(con&&con.open))again()}else{X=Z=0;st=null;draw();push()}});
+const lock=()=>{try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(joined)lock();if(joined&&!(con&&con.open))again();else if(joined)send({t:'pg'})}else{X=Z=0;st=null;draw();push()}});
 const go=()=>{if($('go').disabled)return;const c=$('code').value.trim();if(!$('nm').value.trim()){er('先取個名字');$('nm').focus();return}if(!/^[A-Za-z0-9]{5}$/.test(c)){er('代碼是 5 個英文或數字，在電視畫面上');return}er('');$('go').disabled=true;$('go').textContent='連線中…';if(document.activeElement)document.activeElement.blur();dial()};
 $('go').onclick=go;$('nm').onkeydown=$('code').onkeydown=e=>{if(e.key==='Enter')go()};
 $('md').onclick=e=>{const b=e.target.closest('button');if(b)send({t:'cmd',k:'mode',v:b.dataset.v})};$('pm').onclick=e=>{const b=e.target.closest('button');if(b)send({t:'cmd',k:'pm',v:b.dataset.v})};$('bt').onclick=e=>{const b=e.target.closest('button');if(b)send({t:'cmd',k:'bots',v:+b.dataset.v})};
 $('start').onclick=$('nx').onclick=()=>send({t:'cmd',k:'go'});
-/* 離開要按兩下，才不會玩到一半誤觸 */let qt=0;$('quit').onclick=()=>{if(performance.now()-qt<2500){send({t:'bye'});setTimeout(()=>fail('已經離開，要再玩就按加入'),150);qt=0;$('quit').textContent='離開'}else{qt=performance.now();$('quit').textContent='再按一次離開';setTimeout(()=>{$('quit').textContent='離開'},2500)}};
+/* 離開要按兩下，才不會玩到一半誤觸 */let qt=0;$('quit').onclick=()=>{if(performance.now()-qt<2500){send({t:'bye'});joined=0;mem.at=0;put('puzzlebox.pad',JSON.stringify(mem));setTimeout(()=>fail('已經離開，要再玩就按加入'),150);qt=0;$('quit').textContent='離開'}else{qt=performance.now();$('quit').textContent='再按一次離開';setTimeout(()=>{$('quit').textContent='離開'},2500)}};
 addEventListener('pagehide',()=>{try{peer&&peer.destroy()}catch(e){}});
+/* 整頁重開：10 分鐘內玩過同一台電視，就直接接回去 */if(mem.code&&mem.nm&&Date.now()-(mem.at||0)<6e5&&(!h||h===mem.code)){$('code').value=mem.code;$('nm').value=mem.nm;go()}
 })();
 </script>
 </body>
