@@ -10,6 +10,7 @@
        tick(s,X,t)        有時間性的階段，回傳 true＝畫面要更新
        view(s,i,X)        座位 i 看得到的資料
        paint(v,S)         畫面，回傳 {top,mid,bot} 三塊 HTML
+       bmax,pmax          加電腦最多補到幾人、一支手機輪流最多幾人（沒寫＝max）；duel 兩人對下的棋（26t6b）
        on:{動作:(S,值,元素)=>…}  按鈕（data-a="動作" data-v="值"），沒寫就直接送給主機
      s.over={rank:[{i,sc,tx}]} 代表整場結束。
    - 有 data-k 的元素換位置時會自動滑過去；第一次出現時從 data-f 指的元素飛出來。 */
@@ -141,7 +142,7 @@ function guest(m0){const m=clean(m0);
 /* 房主：開打 */
 function goMsg(i){const q=G.seats[i],m={t:'go',gid:N.gid,opt:G.X.opt,me:i,seats:G.seats.map(z=>({nm:z.nm,av:z.av,bot:z.bot?1:0}))};if(q.id===1)open({mode:'net',host:1,gid:N.gid,opt:G.X.opt,me:i,seats:G.seats,send:a=>G&&G.act(i,clean(a))});else tell(cs.get(q.id),m)}
 function begin(keep){const def=DEF[N.gid];if(G)G.stop();let seats,opt;
-  if(keep){seats=keep.seats;opt=keep.opt}else{const live=N.pl.filter(p=>p.on).slice(0,def.max);seats=live.map(p=>({id:p.id,nm:p.nm,av:p.av,uid:p.uid}));const bots=def.bot&&!def.noFill?Math.max(def.min-seats.length,Math.min(def.max-seats.length,N.opt.bots==null?(def.fill||def.min)-seats.length:N.opt.bots|0)):0;for(let k=0;k<bots;k++)seats.push(mkBot(k,N.opt.lv));if(seats.length<def.min){N.msg=`這款至少要 ${def.min} 個人`;ui();return}
+  if(keep){seats=keep.seats;opt=keep.opt}else{const live=N.pl.filter(p=>p.on).slice(0,def.max);seats=live.map(p=>({id:p.id,nm:p.nm,av:p.av,uid:p.uid}));const bots=def.bot&&!def.noFill?Math.max(def.min-seats.length,Math.min((def.bmax||def.max)-seats.length,N.opt.bots==null?(def.fill||def.min)-seats.length:N.opt.bots|0)):0;for(let k=0;k<bots;k++)seats.push(mkBot(k,N.opt.lv));if(seats.length<def.min){N.msg=`這款至少要 ${def.min} 個人`;ui();return}
     if(def.seat!==0)shuf(seats);opt=Object.assign({tl:def.tl==null?40:def.tl},N.opt,{online:1})}
   N.playing=true;N.msg='';const to=(i,m)=>{const q=seats[i];if(q.id===1)return true;tell(cs.get(q.id),m)};
   G=run(N.gid,seats,opt,{view:(i,v)=>{if(to(i,{t:'v',v})&&S&&S.mode==='net')S.got(clean(v))},cast:(i,m)=>{if(seats[i].bot)return;if(to(i,{t:'c',m}))cast(clean(m))},
@@ -160,13 +161,13 @@ const quick=x=>{if(N.st!=='room')return;if(N.host)talk(1,x);else tell(con,{t:'q'
 let S=null;const GM=id=>PT.ALL&&PT.ALL[id]||GAMES.find(g=>g.id===id);
 function open(o){const old=S;S=Object.assign({v:null,ui:{},fresh:true,root:null,got(v){this.v0=this.v;this.v=v;this.at=now();DEF[this.gid].got&&DEF[this.gid].got(this,v,this.v0);draw()},redraw:()=>draw()},o);if(old&&old.stop)old.stop();if(S.mode==='net')play(GM(S.gid),0)}
 /* 單機：自己坐 0 號，其他都是電腦 */
-function solo(gid,opt){const def=DEF[gid],n=clamp((opt.bots==null?(def.fill||def.min)-1:opt.bots)+1,def.min===1?1:def.min,def.max),seats=[{id:1,nm:myName()||'你',av:avMe(),uid:myUid()}];const ks=shuf(BOTS.map((_,i)=>i));for(let k=1;k<n;k++)seats.push(mkBot(ks[k],opt.lv));local('solo',gid,seats,opt)}
+function solo(gid,opt){const def=DEF[gid],n=clamp((opt.bots==null?(def.fill||def.min)-1:opt.bots)+1,def.min===1?1:def.min,def.bmax||def.max),seats=[{id:1,nm:myName()||'你',av:avMe(),uid:myUid()}];const ks=shuf(BOTS.map((_,i)=>i));for(let k=1;k<n;k++)seats.push(mkBot(ks[k],opt.lv));local('solo',gid,seats,opt)}
 function local(mode,gid,seats,opt){const def=DEF[gid];let H;opt=Object.assign({},opt,{tl:0});open({mode,gid,opt,me:0,seats,eye:0,vs:[],send:a=>H&&H.act(S.me,a),stop(){H&&H.stop()}});const me=S;
   H=run(gid,seats,opt,{view:(i,v)=>{if(S!==me)return;if(mode==='solo'){if(i===0)me.got(v)}else{me.vs[i]=v;eye(me)}},cast:(i,m)=>{if(S===me&&(i===me.me||mode==='pass'&&i===0&&m.k!=='err'))cast(m)},end:o=>{if(S===me)finish(o)}});me.H=H;H.poke()}
 /* 一支手機輪流：輪到別人就先蓋住，換人按了才看 */
 function eye(me){const def=DEF[me.gid],w=(me.vs.find(Boolean)||{}).w||[];if(w.length&&!w.includes(me.me)){me.me=w[0];if(!def.openHand)me.cur=1;me.ui={}}const v=me.vs[me.me];if(v)me.got(v)}
-function finish(o){const me=S,id=me.gid,def=DEF[id],k=o.rank.findIndex(r=>r.i===0),win=!!(k===0||o.rank[k]&&o.rank[k].sc===o.rank[0].sc);if(me.mode==='solo'){const r=rec(id,r=>{r.n++;if(win){r.w++;r.st=(r.st|0)+1;r.bs=Math.max(r.bs|0,r.st)}else r.st=0;const sc=o.rank[k]?o.rank[k].sc:0;if(sc>(r.b|0))r.b=sc});
-    const g=GM(id);me.done=setTimeout(()=>{if(S!==me)return;const t=(o.rank[k]&&o.rank[k].tx)||'';g._ot=def.solo1?(o.title||'結束'):win?'第一名！':`第 ${k+1} 名`;g._nx=['再來一場',()=>play(g,0)];const x=`${t}${win&&r.st>1&&me.seats.length>1?`・連贏 ${r.st} 場`:''}`;if(win||k===1&&o.rank.length>3)me.ui0.win(win?3:2,x);else me.ui0.lose(g._ot,`${x}。${def.tip||'再來一場就扳回來'}`)},window.__ptfast?50:2200)}
+function finish(o){const me=S,id=me.gid,def=DEF[id],k=o.rank.findIndex(r=>r.i===0),win=!o.draw&&!!(k===0||o.rank[k]&&o.rank[k].sc===o.rank[0].sc);if(me.mode==='solo'){const r=rec(id,r=>{r.n++;if(win){r.w++;r.st=(r.st|0)+1;r.bs=Math.max(r.bs|0,r.st)}else if(!o.draw)r.st=0;const sc=o.rank[k]?o.rank[k].sc:0;if(sc>(r.b|0))r.b=sc});
+    const g=GM(id);me.done=setTimeout(()=>{if(S!==me)return;const t=(o.rank[k]&&o.rank[k].tx)||'';g._ot=def.duel?(o.draw?'平手':win?'你贏了！':'輸了，差一點'):def.solo1?(o.title||'結束'):win?'第一名！':`第 ${k+1} 名`;g._nx=['再來一場',()=>play(g,0)];const x=`${def.duel&&win?o.why:t}${win&&r.st>1&&me.seats.length>1?`・連贏 ${r.st} 場`:''}`;if(win||k===1&&o.rank.length>3)me.ui0.win(win?3:2,x);else me.ui0.lose(g._ot,`${def.duel?o.why:x}。${def.tip||'再來一場就扳回來'}`)},window.__ptfast?50:2200)}
   else draw()}
 
 /* ---------- 畫面 ---------- */
@@ -276,7 +277,7 @@ function cast(m){if(!S||!S.root)return;const root=S.root,L=root.querySelector('.
   else if(m.k==='snd')snd(m.t);
   else if(m.k==='pop')JOY.pop(m.t,m.c||'#ffd166',m.d||'');
   DEF[S.gid].cast&&DEF[S.gid].cast(m,S)}
-const snd=t=>{if(window.__ptfast)return;if(t==='card'){beep(230,.05,'square',.04);beep(900,.02,'square',.02)}else if(t==='win')[660,880,1175].forEach((f,k)=>beep(f,.18,'sine',.07,k*.09));else if(t==='bad')beep(180,.3,'sawtooth',.05);else if(t==='coin'){beep(1320,.07,'sine',.05);beep(1760,.12,'sine',.05,.06)}else if(t==='tick')beep(1000,.03,'square',.03);else if(t==='dice')for(let i=0;i<7;i++)beep(300+R()*500,.03,'square',.03,i*.05);else if(t==='boom'){beep(90,.6,'sawtooth',.12);beep(60,.8,'square',.09)}};
+const snd=t=>{if(window.__ptfast)return;if(t==='card'){beep(230,.05,'square',.04);beep(900,.02,'square',.02)}else if(t==='chess'){beep(420,.035,'triangle',.12);beep(1500,.018,'square',.025)}else if(t==='chcap'){beep(260,.07,'triangle',.16);beep(120,.14,'sine',.12,.03);beep(1700,.02,'square',.03)}else if(t==='win')[660,880,1175].forEach((f,k)=>beep(f,.18,'sine',.07,k*.09));else if(t==='bad')beep(180,.3,'sawtooth',.05);else if(t==='coin'){beep(1320,.07,'sine',.05);beep(1760,.12,'sine',.05,.06)}else if(t==='tick')beep(1000,.03,'square',.03);else if(t==='dice')for(let i=0;i<7;i++)beep(300+R()*500,.03,'square',.03,i*.05);else if(t==='boom'){beep(90,.6,'sawtooth',.12);beep(60,.8,'square',.09)}};
 
 /* ---------- 撲克牌：c=(點數-2)*4+花色；點數 2～14（A），花色 0 梅花 1 方塊 2 紅心 3 黑桃；52 鬼牌、-1 牌背 ---------- */
 const rk=c=>(c>>2)+2,su=c=>c&3,RN=r=>r<11?String(r):'JQKA'[r-11],SN=['梅花','方塊','紅心','黑桃'],SY=['♣','♦','♥','♠'],cn=c=>c===52?'鬼牌':SY[su(c)]+RN(rk(c));
