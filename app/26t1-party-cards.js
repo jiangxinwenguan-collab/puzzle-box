@@ -27,27 +27,29 @@ document.body.insertAdjacentHTML('beforeend',`<style>
 /* ---------- 大老二 ---------- */
 const q2=c=>({r:rk(c)===2?15:rk(c),s:su(c),c}),v2=c=>{const q=q2(c);return q.r*4+q.s},srt2=a=>a.slice().sort((x,y)=>v2(x)-v2(y));
 const C3=(3-2)*4;/* 梅花 3 */
+/* 步步高：0 關、1 過了整輪不能出、2 過了只能用鐵支同花順回來壓 */
+const bu2=o=>o.bu==null?1:+o.bu,bomb2=(h,cur,a2)=>XK.B2.All(h.map(q2),cur,a2).some(p=>p.t>=7);
 const deal2=(s,X)=>{const n=X.n,per=n===3?17:13;let d=deck();const u=d.slice(0,n*per);if(!u.includes(C3))u[Math.floor(R()*u.length)]=C3;s.h=[...Array(n)].map((_,i)=>srt2(u.slice(i*per,i*per+per)));s.turn=s.h.findIndex(h=>h.includes(C3));s.cur=null;s.own=-1;s.first=1;s.ps=Array(n).fill(0);s.ph='go';s.fin=null};
 def('pbig2',goer({min:2,max:4,fill:4,felt:'green',tl:40,tip:'小牌趁自己先出的時候丟掉，2 留著搶回出牌權',
-  init(X){const s={sc:Array(X.n).fill(0),rd:1,RD:X.opt.rd||3};deal2(s,X);return s},
+  init(X){const s={sc:Array(X.n).fill(0),rd:1,RD:X.opt.rd||3,bu:bu2(X.opt),a2:+X.opt.a2?1:0};deal2(s,X);return s},
   wait:s=>s.ph==='go'?[s.turn]:[],
   act(s,i,a,X){if(s.ph!=='go'||i!==s.turn)return false;
     if(a.k==='pass'){if(!s.cur)return'輪到你先出，不能過';s.ps[i]=1;X.say(i,'過')}
-    else if(a.k==='play'){const cs=Array.isArray(a.v)?[...new Set(a.v)]:[];if(!cs.length||!cs.every(c=>s.h[i].includes(c)))return false;const p=XK.B2.Type(cs.map(q2));if(!p)return'這不是可以出的牌型';if(s.first&&!cs.includes(C3))return'第一手要包含梅花 3';if(!XK.B2.Beat(p,s.cur))return s.cur&&s.cur.n!==cs.length&&p.t<7?`要出 ${s.cur.n} 張`:'沒有比桌上的大';
-      s.cur={t:p.t,k:p.k,n:cs.length,c:p.cs.map(q=>q.c)};s.own=i;s.first=0;s.ps.fill(0);s.h[i]=s.h[i].filter(c=>!cs.includes(c));X.snd('card');if(p.t>1)X.say(i,XK.B2.TN[p.t]+(p.t>=7?'！':''));else if(s.h[i].length===1)X.say(i,'剩一張！');
+    else if(a.k==='play'){const cs=Array.isArray(a.v)?[...new Set(a.v)]:[];if(!cs.length||!cs.every(c=>s.h[i].includes(c)))return false;const p=XK.B2.Type(cs.map(q2),s.a2);if(!p)return'這不是可以出的牌型';if(s.first&&!cs.includes(C3))return'第一手要包含梅花 3';if(s.ps[i]&&p.t<7)return'你這輪過了，只能用鐵支、同花順';if(!XK.B2.Beat(p,s.cur))return s.cur&&s.cur.n!==cs.length&&p.t<7?`要出 ${s.cur.n} 張`:'沒有比桌上的大';
+      s.cur={t:p.t,k:p.k,n:cs.length,c:p.cs.map(q=>q.c)};s.own=i;s.first=0;if(s.bu)s.ps[i]=0;else s.ps.fill(0);s.h[i]=s.h[i].filter(c=>!cs.includes(c));X.snd('card');if(p.t>1)X.say(i,XK.B2.TN[p.t]+(p.t>=7?'！':''));else if(s.h[i].length===1)X.say(i,'剩一張！');
       if(!s.h[i].length){const ls=s.h.map(h=>{const k=h.length;return k*(k>=13?3:k>=10?2:1)*(k>1&&h.some(c=>rk(c)===2)?2:1)});let sum=0;ls.forEach((v,j)=>{if(j!==i){s.sc[j]-=v;sum+=v}});s.sc[i]+=sum;s.fin={i,ls,sum};s.ph='end';s.until=X.wait(5200);X.snd('win');return}}
     else return false;
-    for(let g=0;g<X.n;g++){s.turn=(s.turn+1)%X.n;if(s.turn===s.own){s.cur=null;s.ps.fill(0);break}if(!s.ps[s.turn])break}},
+    for(let g=0;g<X.n;g++){s.turn=(s.turn+1)%X.n;if(s.turn===s.own){s.cur=null;s.ps.fill(0);break}if(!s.ps[s.turn]||s.bu===2&&bomb2(s.h[s.turn],s.cur,s.a2))break}},
   go(s,X){if(s.rd>=s.RD){s.over=total(s,X);return}s.rd++;deal2(s,X)},
-  bot(s,i,X){const lv=X.lv(i),h=s.h[i].map(q2),p=XK.B2.Ai(h,s.cur,{first:s.first,noise:[22,8,2][lv],wise:[.1,.45,.85][lv],min:Math.min(...s.h.filter((_,j)=>j!==i).map(z=>z.length))});return p?{k:'play',v:p.cs.map(q=>q.c)}:{k:'pass'}},
-  view:(s,i)=>({h:s.h[i],n:s.h.map(h=>h.length),cur:s.cur,own:s.own,ps:s.ps,first:s.first,sc:s.sc,rd:s.rd,RD:s.RD,fin:s.fin,left:s.fin?s.h:0}),
+  bot(s,i,X){const lv=X.lv(i),h=s.h[i].map(q2),p=XK.B2.Ai(h,s.cur,{first:s.first,noise:[22,8,2][lv],wise:[.1,.45,.85][lv],bu:s.bu,a2:s.a2,bomb:!!s.ps[i],min:Math.min(...s.h.filter((_,j)=>j!==i).map(z=>z.length))});return p?{k:'play',v:p.cs.map(q=>q.c)}:{k:'pass'}},
+  view:(s,i)=>({h:s.h[i],n:s.h.map(h=>h.length),cur:s.cur,own:s.own,ps:s.ps,bu:s.bu,a2:s.a2,first:s.first,sc:s.sc,rd:s.rd,RD:s.RD,fin:s.fin,left:s.fin?s.h:0}),
   paint(v,S){const my=v.w.includes(v.me),sel=S.ui.sel=(S.ui.sel||[]).filter(c=>v.h.includes(c));
-    const p=sel.length?XK.B2.Type(sel.map(q2)):null,ok=p&&XK.B2.Beat(p,v.cur)&&(!v.first||sel.includes(C3));
+    const p=sel.length?XK.B2.Type(sel.map(q2),v.a2):null,ok=p&&XK.B2.Beat(p,v.cur)&&(!v.ps[v.me]||p.t>=7)&&(!v.first||sel.includes(C3));
     return{top:ring(v,i=>({em:v.n[i],red:v.n[i]<4,sub:v.ps[i]?'過':`${v.sc[i]} 分`})),
       mid:v.fin?table(v,`<h4>${nm(v.fin.i)}先出完了</h4>${v.sc.map((x,i)=>`<div class="lr"><b>${nm(i)}</b><div class="cds">${v.left[i].slice(0,8).map(c=>card(c,{k:0})).join('')}</div><em class="${i===v.fin.i?'p':'m'}">${i===v.fin.i?'+'+v.fin.sum:'-'+v.fin.ls[i]}</em><em>共 ${x}</em></div>`).join('')}`):`<div class="cen"><div class="cds">${v.cur?v.cur.c.map(c=>card(c,{f:v.own===v.me?'.hand':`[data-s="${v.own}"]`})).join(''):''}</div><span class="tag">${v.cur?`${nm(v.own)}・${XK.B2.TN[v.cur.t]}`:my?'換你先出，想出什麼都可以':`等 ${nm(v.w[0])} 出牌`}</span></div>`,
-      bot:`<div class="say">第 ${v.rd}／${v.RD} 局・你 ${v.sc[v.me]} 分${v.first&&my?'・第一手要有梅花 3':''}</div>${hand(v.h,{up:c=>sel.includes(c)})}<div class="row">${btn('pass','過',{off:!my||!v.cur})}${btn('tip','幫我挑',{off:!my})}${btn('play','出牌',{c:'g',off:!my||!ok})}</div>`}},
+      bot:`<div class="say">第 ${v.rd}／${v.RD} 局・你 ${v.sc[v.me]} 分${v.first&&my?'・第一手要有梅花 3':''}${v.ps[v.me]?(my?'・你過了，只能用鐵支、同花順':'・你這輪過了'):v.bu?'・步步高':''}</div>${hand(v.h,{up:c=>sel.includes(c)})}<div class="row">${btn('pass','過',{off:!my||!v.cur})}${btn('tip','幫我挑',{off:!my})}${btn('play','出牌',{c:'g',off:!my||!ok})}</div>`}},
   on:{sel:toggle,play(S){S.send({k:'play',v:S.ui.sel});S.ui.sel=[]},pass(S){S.ui.sel=[];S.send({k:'pass'})},
-    tip(S){const v=S.v,h=v.h.map(q2);let a=XK.B2.All(h,v.cur);if(v.first)a=a.filter(p=>p.cs.some(q=>q.c===C3));if(!a.length){PT.cast({k:'err',t:'沒有牌可以出，按「過」'});return}const b=XK.B2.Ai(h,v.cur,{first:v.first,noise:0,wise:0,min:Math.min(...v.n.filter((_,j)=>j!==v.me))});const ks=p=>p.cs.map(q=>q.c).sort().join();a.sort((x,y)=>(b&&ks(y)===ks(b))-(b&&ks(x)===ks(b))||x.cs.length-y.cs.length||x.k-y.k);S.ui.ti=((S.ui.tk===v.h.length+'|'+v.own?S.ui.ti:-1)+1)%a.length;S.ui.tk=v.h.length+'|'+v.own;S.ui.sel=a[S.ui.ti].cs.map(q=>q.c);S.redraw()}}}));
+    tip(S){const v=S.v,h=v.h.map(q2);let a=XK.B2.All(h,v.cur,v.a2);if(v.first)a=a.filter(p=>p.cs.some(q=>q.c===C3));if(v.ps[v.me])a=a.filter(p=>p.t>=7);if(!a.length){PT.cast({k:'err',t:'沒有牌可以出，按「過」'});return}const b=XK.B2.Ai(h,v.cur,{first:v.first,noise:0,wise:0,bu:v.bu,a2:v.a2,bomb:!!v.ps[v.me],min:Math.min(...v.n.filter((_,j)=>j!==v.me))});const ks=p=>p.cs.map(q=>q.c).sort().join();a.sort((x,y)=>(b&&ks(y)===ks(b))-(b&&ks(x)===ks(b))||x.cs.length-y.cs.length||x.k-y.k);S.ui.ti=((S.ui.tk===v.h.length+'|'+v.own?S.ui.ti:-1)+1)%a.length;S.ui.tk=v.h.length+'|'+v.own;S.ui.sel=a[S.ui.ti].cs.map(q=>q.c);S.redraw()}}}));
 
 /* ---------- 撲克五張牌比大小：回傳數字，越大越強；第一碼是牌型 ---------- */
 const HN=['高牌','一對','兩對','三條','順子','同花','葫蘆','鐵支','同花順'];
