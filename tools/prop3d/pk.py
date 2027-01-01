@@ -7,7 +7,7 @@ sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../sc
 import fetch
 TAU=math.tau;R=math.radians
 def rgb(h):
-    h=h.lstrip('#');f=lambda c:c/12.92 if c<=.04045 else ((c+.055)/1.055)**2.4
+    h=h.lstrip('#');h=h if len(h)>3 else ''.join(c*2 for c in h);f=lambda c:c/12.92 if c<=.04045 else ((c+.055)/1.055)**2.4
     return tuple(f(int(h[i:i+2],16)/255) for i in(0,2,4))
 def reset(sm=40,w=320,h=320,world='studio',rot=0,st=.55,bounce=5):
     bpy.ops.wm.read_factory_settings(use_empty=True);s=bpy.context.scene;MT.clear();s.render.engine='CYCLES';c=s.cycles;c.samples=sm;c.use_adaptive_sampling=True;c.adaptive_threshold=.03
@@ -75,15 +75,15 @@ def box(c,s,m,b=.02,rot=(0,0,0),top=(1,1),sub=0):
     """長方體：c 中心、s 長寬高、top 頂面縮放"""
     me=bpy.data.meshes.new('b');x,y,z=[q/2 for q in s];tx,ty=top
     me.from_pydata([(-x,-y,-z),(x,-y,-z),(x,y,-z),(-x,y,-z),(-x*tx,-y*ty,z),(x*tx,-y*ty,z),(x*tx,y*ty,z),(-x*tx,y*ty,z)],[],[(0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]);return bev(xf(link(me,m),c,rot),min(b,min(s)*.48),3,sub)
-def lathe(pr,m,c=(0,0,0),rot=(0,0,0),s=None,n=40,wob=None,smooth=True):
+def lathe(pr,m,c=(0,0,0),rot=(0,0,0),s=None,n=40,wob=None,smooth=True,cap=True):
     """旋轉體：pr=[(半徑,高),…]；wob(角度,i)→半徑倍率"""
     vs=[];fs=[]
     for i,(r,z) in enumerate(pr):
         for j in range(n):a=j/n*TAU;k=r*(wob(a,i) if wob else 1);vs.append((math.cos(a)*k,math.sin(a)*k,z))
     for i in range(len(pr)-1):
         for j in range(n):k=(j+1)%n;fs.append((i*n+j,i*n+k,(i+1)*n+k,(i+1)*n+j))
-    if pr[0][0]>.001:fs.append(tuple(range(n))[::-1])
-    if pr[-1][0]>.001:fs.append(tuple((len(pr)-1)*n+j for j in range(n)))
+    if cap and pr[0][0]>.001:fs.append(tuple(range(n))[::-1])
+    if cap and pr[-1][0]>.001:fs.append(tuple((len(pr)-1)*n+j for j in range(n)))
     me=bpy.data.meshes.new('l');me.from_pydata(vs,[],fs);o=xf(link(me,m,smooth),c,rot,s)
     bm=bmesh.new();bm.from_mesh(me);bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-4);bm.to_mesh(me);bm.free()
     if smooth:me.polygons.foreach_set('use_smooth',[True]*len(me.polygons));me.set_sharp_from_angle(angle=R(50))

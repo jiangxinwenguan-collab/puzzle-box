@@ -42,7 +42,7 @@ void main(){
   if(!hit){gl_FragColor=vec4(0.);return;}
   vec3 p=ro+rd*d,n=nor(p);M m=M(C,.5,0.,0.,0.);mat(id,p,n,m);n=normalize(n);
   /* 實拍細紋：粗糙的像布、中等的像灰泥、金屬有刮痕；亮面和發光的不加 */
-  float wa=0.;if(RD>.5&&m.em<.5){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;vec3 k=vec3(S(.5,.66,m.ro)*(1.-m.me),0.,S(.3,.8,m.me));k.y=(1.-k.x)*(1.-k.z)*S(.14,.42,m.ro)*.55;k*=${(o.grain===undefined?1:o.grain).toFixed(2)};
+  float wa=0.;if(RD>.5&&m.em<.5){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;vec3 k=vec3(S(.5,.66,m.ro)*(1.-m.me),0.,S(.3,.8,m.me)*.38);k.y=(1.-k.x)*(1.-k.z)*S(.14,.42,m.ro)*.55;k*=${(o.grain===undefined?1:o.grain).toFixed(2)};
     float q=1.05;vec3 z=p*q+id*.37,g0=dt3(z,w)*k;float h=g0.x+g0.y+g0.z,e=.006;vec3 gx=dt3(z+vec3(e,0.,0.),w)*k,gy=dt3(z+vec3(0.,e,0.),w)*k,gz=dt3(z+vec3(0.,0.,e),w)*k;
     vec3 g=vec3(gx.x+gx.y+gx.z,gy.x+gy.y+gy.z,gz.x+gz.y+gz.z)-h;g-=n*dot(g,n);n=normalize(n-g*1.15);wa=h-.5*(k.x+k.y+k.z);m.al*=1.+wa*.42;m.ro=clamp(m.ro-wa*.35,.04,1.);}
   float ao=1.;for(int i=1;i<6;i++){float q=.022*float(i*i);ao-=(q-map(p+n*q).x)*.62/(.35+q*3.2)*.42;}ao=clamp(ao,.10,1.);
