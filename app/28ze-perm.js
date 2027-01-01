@@ -2,7 +2,7 @@
    帳號權限：Google 登入 → 管理者逐個帳號開關「限定項目」 =====
    真正的門在資料庫規則（tools/db-rules.json 的 gate 那一段），這裡只負責畫面和讀寫。
    新增一種限定項目：在 APPS 加一行就會出現在後台，資料庫規則不用改。
-   遊戲用法：PERM.has('代號')、PERM.on(fn)、PERM.state('代號')、PERM.login()、PERM.app('代號').rooms／.bank */
+   遊戲用法：PERM.has('代號')、PERM.on(fn)、PERM.state('代號')、PERM.login()、PERM.app('代號').bank */
 window.PERM=(()=>{
 const APPS={party:['家庭聚會','猜歌、歌詞、台詞，和連線房間']};
 /* Firebase 專案 puzzle-box-rank 的「網路 API 金鑰」。這是公開的專案代號，不是密碼，本來就要放在網頁裡（真正的門是資料庫規則）。空的＝登入功能還沒開 */
@@ -81,13 +81,8 @@ setInterval(()=>{if(S&&!document.hidden)check()},30000);
 document.addEventListener('visibilitychange',()=>{if(S&&!document.hidden)check()});
 addEventListener('online',()=>S&&check());
 
-/* ---------- 給遊戲用：房間清單、題庫 ---------- */
+/* ---------- 給遊戲用：題庫 ---------- */
 const app=k=>({
-  rooms:{put:o=>api(`rooms/${k}/${S?S.uid:'x'}`,'PUT',{id:String(o.id),code:String(o.code),nm:String(o.nm||nick()).slice(0,8),gid:String(o.gid||''),n:o.n|0,t:NOW}).then(()=>{},e=>{if(e.denied)check();throw e}),
-    del:()=>S?api(`rooms/${k}/${S.uid}`,'DELETE').then(()=>{}):Promise.resolve(),
-    watch(cb){let on=true,busy=false;const f=async()=>{if(!on||busy||document.hidden)return;if(!has(k)){cb([]);return}busy=true;
-        try{const j=await api('rooms/'+k)||{};if(on)cb(Object.keys(j).map(u=>({...j[u],mine:!!S&&u===S.uid})).filter(r=>now()-r.t<40000))}catch(e){if(on&&e.denied){cb([]);check()}}busy=false};
-      const t=setInterval(f,4000);f();return()=>{on=false;clearInterval(t)}}},
   bank:{list:async()=>{const j=await api('bank/'+k)||{};return Object.keys(j).map(id=>({id,...j[id],mine:!!S&&j[id].by===S.uid})).sort((a,b)=>a.t-b.t)},
     save:async o=>{if(!S)throw new Error('還沒登入');const id=o.id||rid(12);await api(`bank/${k}/${id}`,'PUT',{kind:String(o.kind),title:String(o.title||'').slice(0,30),text:String(o.text||''),by:S.uid,nm:nick(),t:NOW});return id},
     del:id=>api(`bank/${k}/${encodeURIComponent(id)}`,'DELETE').then(()=>{})}});
@@ -181,7 +176,7 @@ function admin(){H.textContent='管理後台';const keep={};B.querySelectorAll('
   B.querySelectorAll('input').forEach(i=>{if(keep[i.id])i.value=keep[i.id]});B.scrollTop=y}
 const P=k=>encodeURIComponent(k);
 /* 關掉權限時順手把那個人開著的房間拿掉 */
-const setP=async(x,g,on)=>{await api(`perm/${P(x.k)}/${g}`,on?'PUT':'DELETE',on?true:undefined);if(on)x.p[g]=true;else{delete x.p[g];await Promise.all(x.us.map(u=>api(`rooms/${g}/${u}`,'DELETE').catch(()=>{})))}};
+const setP=async(x,g,on)=>{await api(`perm/${P(x.k)}/${g}`,on?'PUT':'DELETE',on?true:undefined);if(on)x.p[g]=true;else{delete x.p[g];}};
 const ACT={x:close,in:()=>goGoogle(),me:()=>{page='me';err='';draw()},adm:()=>{page='adm';D=null;err='';draw();return load()},ld:load,
   cp:async()=>{try{await navigator.clipboard.writeText(S.e);say('已複製')}catch(e){prompt('複製這個 Email',S.e)}},
   re:async()=>{await check();say(state()==='yes'?'已開通':'已重新檢查')},
@@ -190,7 +185,7 @@ const ACT={x:close,in:()=>goGoogle(),me:()=>{page='me';err='';draw()},adm:()=>{p
   sw2:()=>{if(confirm('要換另一個帳號嗎？\n\n目前這份進度會收好，換回來就會恢復。'))goGoogle()},
   bk:async()=>{const r=await SLOT.backup(S.uid);if(!r)return say('這個帳號是從零開始的，沒有登入前的備份');
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'puzzlebox',t:r.t,data:r.d})],{type:'application/json'}));a.download='益智合輯登入前備份.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},
-  out:()=>{if(confirm('要登出帳號嗎？\n\n畫面上的進度會留著，還是屬於這個帳號。登入另一個帳號時才會換掉。')){const u=S.uid;Object.keys(APPS).filter(has).forEach(k=>api(`rooms/${k}/${u}`,'DELETE').catch(()=>{}));err='';wipe();draw()}},
+  out:()=>{if(confirm('要登出帳號嗎？\n\n畫面上的進度會留著，還是屬於這個帳號。登入另一個帳號時才會換掉。')){err='';wipe();draw()}},
   fl:b=>{flt=b.dataset.g;draw()},
   add:async b=>{const e=$('pmE').value.trim().toLowerCase(),m=$('pmM').value.trim();if(!/^[^\s@#$[\]\/,]+@[^\s@#$[\]\/,]+\.[a-z]{2,}$/.test(e)){err='Email 格式不對，請再看一次。';draw();B.scrollTop=0;return}
     const k=ekey(e);await setP({k,us:[],p:{}},b.dataset.g,true);if(m)await api('memo/'+P(k),'PUT',m);$('pmE').value=$('pmM').value='';say('已開通 '+e);await load()},
