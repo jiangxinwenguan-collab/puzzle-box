@@ -196,6 +196,8 @@ document.body.insertAdjacentHTML('beforeend',`<style id="ptcss">
 .pty .bg::before{content:"";position:absolute;inset:12px;border-radius:10px;opacity:.5;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
 .pty .bg::after{content:"";position:absolute;left:14%;right:14%;top:23%;height:34%;border:1.5px solid #ffe2a02e;border-radius:50%;box-shadow:0 0 0 5px #ffe2a010}
 .pty.plain .bg{box-shadow:none;background:var(--k-bg)}.pty.plain .bg::before,.pty.plain .bg::after{display:none}
+.pty .bg.plf{box-shadow:none;background:none}.pty .bg.plf::before{display:none}
+.pty .bg.plb~.mid .pg,.pty .bg.plb~.mid .zq{background:none;text-shadow:0 1px 4px #000c}
 .pty .ptop,.pty .mid,.pty .bot,.pty .fxl{position:absolute;left:0;right:0}
 .pty .ptop{top:0;height:0}.pty .mid{top:0;bottom:0;pointer-events:none}.pty .mid>*{pointer-events:auto}
 .pty .bot{bottom:0;padding:0 14px 14px}
@@ -246,6 +248,8 @@ document.body.insertAdjacentHTML('beforeend',`<style id="ptcss">
 @media (prefers-reduced-motion:reduce){.pty .hot{animation:none}}
 </style>`);
 /* 桌布顏色 */
+/* 沒有牌桌的聚會遊戲：背後放哪一張實景底圖、壓暗多少 */
+const PSC={pline:['cinema',.5],psong:['desk90',.45],psing:['music',.5],pdraw:['desktop',.35],pspy:['saloon',.55],pact:['circus',.5],pbingo:['party',.35],pnum:['bank',.5],pbomb:['machine',.5],pxq:['tatami',.25],pgomo:['tatami',.25],pdark:['teahouse',.3]};
 const FEL={green:'radial-gradient(120% 80% at 50% 34%,#2f8a62,#14573d 55%,#07281d)',red:'radial-gradient(120% 80% at 50% 34%,#a03a48,#661c2c 55%,#300a14)',blue:'radial-gradient(120% 80% at 50% 34%,#3a6aa8,#1c3d70 55%,#0a1a38)',teal:'radial-gradient(120% 80% at 50% 34%,#2f8f94,#135a64 55%,#062a34)',plum:'radial-gradient(120% 80% at 50% 34%,#7a4a9c,#4a2868 55%,#200e34)',wood:'radial-gradient(120% 80% at 50% 34%,#b07a48,#7a4a26 55%,#3a200e)'};
 const ME=(k,x,y)=>`left:${x}%;top:${y}%`;
 /* 對手圍成半圈：回傳每個座位的位置（百分比） */
@@ -256,6 +260,7 @@ const ring=(v,f)=>{const n=S.seats.length,p=ringPos(v,n);return S.seats.map((_,i
 const nm=i=>i===S.v.me&&S.mode!=='pass'?'你':S.seats[i].nm;
 function mount(root,ui0){S.root=root;S.ui0=ui0;const def=DEF[S.gid];root.className='pty'+(def.plain?' plain':'');root.style.setProperty('--fel',FEL[def.felt]||FEL.green);
   root.innerHTML=`<div class="bg"></div><div class="ptop"></div><div class="mid"></div><div class="bot"></div><div class="fxl"></div>${S.mode==='net'?`<button class="qk" data-a="_q" aria-label="快速留言"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg></button>`:''}`;
+  {const b=root.querySelector('.bg'),q=PSC[S.gid];if(q)PLT.css(b,q[0],q[1]);else if(!def.plain)PLT.css(b,'f-'+(def.felt||'green'),0,1)}
   root._h={};root.onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||!S)return;const a=b.dataset.a,x=b.dataset.v,d=DEF[S.gid];
     if(a==='_q'){const o=root.querySelector('.qkl');if(o)o.remove();else root.insertAdjacentHTML('beforeend',`<div class="qkl">${QT.map((t,i)=>`<button data-a="_t" data-v="${i}">${t}</button>`).join('')}</div>`);return}
     if(a==='_t'){quick(+x);const o=root.querySelector('.qkl');o&&o.remove();return}

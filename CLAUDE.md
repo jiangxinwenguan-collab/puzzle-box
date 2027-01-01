@@ -17,3 +17,4 @@
 - 限定項目（要開通才看得到的遊戲）：`app/28ze-perm.js` 的 `APPS` 加一行，遊戲用 `PERM.has('代號')` 判斷、內容放 `PERM.app('代號')` 的資料庫；真正的門是資料庫規則 `tools/db-rules.json`（改了要貼到 Firebase 主控台才生效）。機密內容不要寫進程式庫。
 - 每個登入帳號的進度完全獨立：`acct-slot.js` 在遊戲程式之前執行，換帳號時整份互換、絕不合併。新存檔鍵一律用 `puzzlebox.` 開頭才會跟著帳號走。不要改成在遊戲執行中直接換存檔。
 - 大螢幕模式（電視當畫面、手機當手把）：電視開 `tv.html`（轉到 `#tv`），程式在 `app/26s-race-rush3-tv.js`；手機手把是獨立小頁 `pad.html`（不載入整個合輯、不用登入）。兩邊的訊息格式寫在前者開頭，要一起改。
+- 實景底圖：`scene/*.webp`（Blender 算的桌面、全景照片、`d-*` 細紋），哪款用哪張寫在 `app/28x0-fx-plate.js` 的 `TAB`；新遊戲的場景走 `SOLID.scene` 就能直接加一行套用。做法見 `tools/scene3d/README.md`。

@@ -70,11 +70,11 @@ void main(){
   const need=s=>{if(s.done<s.n&&!s.q){s.q=1;BAKE.QJ.push(s)}return s};
   /* 整張場景：直接寫一段 vec3 scn(vec2 p)，p 是遊戲座標（400×H），一次算好存起來 */
   const SCC2=new Map();
-  function scene(key,H,body,u){const id=key+'|'+Math.round(H);let c=SCC2.get(id);if(c!==undefined)return c;
+  function scene(key,H,body,u){const P=PLT.of(key);if(P&&P.wait)return null;const id=key+(P?'|P':'|')+Math.round(H);let c=SCC2.get(id);if(c!==undefined)return c;
     if(SCC2.size>5)SCC2.delete(SCC2.keys().next().value);
-    const h=Math.round(H),s=BAKE.run('sc|'+key,()=>LIB+`uniform float H;uniform vec4 B0,B1;${body}
-void main(){vec2 p=vec2((v.x*.5+.5)*400.,(.5-v.y*.5)*H);vec3 c=scn(p);c=c/(1.+c*.12)*1.08;c+=(h1(dot(p,vec2(1.3,7.1)))-.5)*.012;gl_FragColor=vec4(clamp(c,0.,1.),1.);}`,800,h*2,Object.assign({H:h,t:0,L:1,A:0},lt('studio'),u||{}));
-    if(!s){SCC2.set(id,null);return null}c=BAKE.can(800,h*2);c.getContext('2d').drawImage(s,0,0);SCC2.set(id,c);return c}
+    const h=Math.round(H),s=BAKE.run('sc|'+key+(P?'|P':''),()=>LIB+`uniform float H;uniform vec4 B0,B1;${P?PLT.src(body,P):body}
+void main(){vec2 p=vec2((v.x*.5+.5)*400.,(.5-v.y*.5)*H);vec3 c=${P?'plt':'scn'}(p);${P&&P.f&&!P.m?'':'c=c/(1.+c*.12)*1.08;'}c+=(h1(dot(p,vec2(1.3,7.1)))-.5)*.012;gl_FragColor=vec4(clamp(c,0.,1.),1.);}`,800,h*2,Object.assign({H:h,t:0,L:1,A:0},lt('studio'),u||{},P?PLT.uni(P):null));
+    if(!s){if(P){P.off=1;return scene(key,H,body,u)}/* 底圖版畫不出來就用原本的 */SCC2.set(id,null);return null}c=BAKE.can(800,h*2);c.getContext('2d').drawImage(s,0,0);SCC2.set(id,c);return c}
   /* 柔邊影子 */
   let SH=null;function shadow(c,x,y,rx,ry,a){if(!SH){SH=BAKE.can(64);const q=SH.getContext('2d'),g=q.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#000');g.addColorStop(.45,'#000b');g.addColorStop(1,'#0000');q.fillStyle=g;q.fillRect(0,0,64,64)}const g=c.globalAlpha;c.globalAlpha=g*a;c.drawImage(SH,x-rx,y-ry,rx*2,ry*2);c.globalAlpha=g}
   const add=(c,f)=>{const o=c.globalCompositeOperation;c.globalCompositeOperation='lighter';f();c.globalCompositeOperation=o};

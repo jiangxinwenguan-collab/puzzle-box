@@ -189,7 +189,7 @@ const serpent={id:'serpent',cat:'act',endless:true,name:'星蛇大亂鬥',color:
     const seen=q=>!(q.me&&(me.prot>0||(tal===1&&A.t<25)));
     /* 多指操控：第一指搖桿/轉向；轉向時再用另一指點畫面任何地方就衝刺（放開就停），不會把搖桿中心重設 */
     const TS={st:null,bo:null};
-    const tp=e=>{const cv=el.querySelector('canvas'),r=cv.getBoundingClientRect(),sc=r.width/400,ext=arenaH(el)-640;return[(e.clientX-r.left)/sc,(e.clientY-r.top)/sc-ext]};
+    const tp=e=>{const cv=el.querySelector('canvas');if(!cv)return[-99,-99];const r=cv.getBoundingClientRect(),sc=r.width/400,ext=arenaH(el)-640;return[(e.clientX-r.left)/sc,(e.clientY-r.top)/sc-ext]};
     const pd=e=>{const [x,y]=tp(e);if(!TS.st)TS.st={id:e.pointerId,sx:x,sy:y,x,y};else if(!TS.bo)TS.bo=e.pointerId};
     const pm=e=>{if(TS.st&&TS.st.id===e.pointerId){const [x,y]=tp(e);TS.st.x=x;TS.st.y=y}};
     const pu=e=>{if(TS.st&&TS.st.id===e.pointerId){TS.st=null;if(TS.bo!=null){TS.bo=null}}if(TS.bo===e.pointerId)TS.bo=null};

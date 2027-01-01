@@ -9,7 +9,7 @@ const STG=(()=>{
       /* 元件在畫布上的位置（不受縮放影響） */
       box(q){const r=q.getBoundingClientRect(),b=cv.getBoundingClientRect(),k=(cv.clientWidth||1)/(b.width||1);return[(r.left-b.left)*k,(r.top-b.top)*k,r.width*k,r.height*k]},
       /* 場景用 400 寬的座標算，換位置才重算 */
-      scene(key,body,u){const z=400/S.w,k=key+[S.x,S.y,S.s,S.w,S.h].map(q=>q.toFixed(1)).join();if(k!==S.k){S.k=k;S.st=SOLID.scene(k,S.h*z,body,Object.assign({GR:[S.x*z,S.y*z,S.s*z,0]},u?u(z):null))}if(S.st)c.drawImage(S.st,0,0,S.w,S.h);else{c.fillStyle='#141a30';c.fillRect(0,0,S.w,S.h)}}};
+      scene(key,body,u){const z=400/S.w,k=key+[S.x,S.y,S.s,S.w,S.h].map(q=>q.toFixed(1)).join();if(k!==S.k){S.k=PLT.wait(k)?'':k;S.st=SOLID.scene(k,S.h*z,body,Object.assign({GR:[S.x*z,S.y*z,S.s*z,0]},u?u(z):null))}if(S.st)c.drawImage(S.st,0,0,S.w,S.h);else{c.fillStyle='#141a30';c.fillRect(0,0,S.w,S.h)}}};
     let last=0,dead=false;
     function frame(now){if(dead||!cv.isConnected){dead=true;return}requestAnimationFrame(frame);S.dt=last?Math.min(.05,(now-last)/1000):0;last=now;S.t+=S.dt;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
       const D=Math.min(2,window.devicePixelRatio||1);if(w!==S.w||h!==S.h||S.D!==D){S.w=w;S.h=h;S.D=D;cv.width=w*D;cv.height=h*D}
