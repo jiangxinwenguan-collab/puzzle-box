@@ -69,13 +69,15 @@ function wear(K){const {cloth,flow,cloak,gear,grid,ell,loft,cap,tube,B,J,sd,TW,T
  K.legs({thigh:'#33384a',tr:.070,boot:'#6e432a',cuffc:'#8a5836',shoe:'#5a3422',strap:'#2e1a14'});
  for(const s of['L','R']){const ul=J['ul'+s],ll=J['ll'+s],d=V.nz(V.sub(ll,ul)),Lg=V.len(V.sub(ll,ul));const c=(x,y,z)=>{const t=V.dot(V.sub([x,y,z],ul),d)/Lg;return D(1.5+.75*Math.sin(t*13+x*60)-.8*ss(.9,1.15,t))};cloth.add(tube(V.add(ul,d,-.01),V.add(ll,d,.0),[[0,.066],[.55,.072],[.85,.074],[1,.060]],18),c,B['ul'+s]);
   const ft=J['ft'+s],e=V.nz(V.sub(ft,ll));cloth.add(ell(V.add(ll,e,.010),[.066,.040,.066],14),c,B['ll'+s])}}
-VAR[24]=Object.assign({},VAR[3],{tw:.56,ts:.72,ll:.60,al:.66,hd:1,nl:-.062,full:{body:'body_f',wear:'wear_sword_f',lk:{hs:'long',hc:'honey',sk:'fair',ey:'teal'}},
+/* 女劍士：照年年給的設計圖（2027-01-01）。pal 是這套衣服的配色，glove 是手套用的布 */
+VAR[24]=Object.assign({},VAR[3],{tw:.58,ts:.72,ll:.60,al:.66,hd:1.12,nl:-.045,full:{body:'body_f',wear:'wear_sword_f',glove:'cream',lk:{hs:'long',hc:'caramel',sk:'porcelain',ey:'amber'},
+ pal:{coat:['#1b2540','#2a3a60','#3d5382','#7088b4'],cream:['#7d7079','#b3a4a6','#dcd1c9','#f6efe6'],boot:['#7a6c70','#ae9f9b','#d6cac0','#f2e9de'],ribbon:['#7f727b','#b8a9aa','#ded3cc','#f7f0e8'],gold:['#74501f','#b38a3e','#dcba6a','#f8e8b0'],leather:['#2a1b19','#49312b','#6a4a3f','#94705f'],lining:['#6e6270','#9a8d98','#c2b5b8','#e0d6d4'],gem:['#8a4812','#cc8a2a','#f2c462','#fff2c8']}},
  /* 頭是 Blender 做的（tools/blender/hero.py）；這裡只放五官的位置：nose 鼻影、mouth 嘴的仰角、mw 嘴放大幾倍 */
- head:{nose:[-29],mouth:-38,mw:1.1},
- eye:{s:'iris',px:1,la:1,w:65,h:83,az:26.5,el:-16,c:'#2f7f9c',bw:1.6,bi:1,bo:3,r:-.04,mo:'smirk'},hc:'#d9a548',sk:'#fbd8ba',hs:24,tail:1,hair,wear,mb:241});
-/* 男劍士：同一套動作，肩膀寬、頭小一點；眼睛小、眉毛粗。人物資料給 lk.g＝'m' 就會換成這個 */
-VAR[241]=Object.assign({},VAR[24],{tw:.64,ts:.75,al:.67,hd:.95,mb:0,full:{body:'body_m',wear:'wear_sword_m',lk:{hs:'short',hc:'chestnut',sk:'light',ey:'teal'}},head:{nose:[-29],mouth:-39,mw:1.25},
- eye:{s:'iris',px:1,nr:1,ml:1,w:58,h:62,az:26,el:-14,c:'#2f7f9c',bw:3.1,bc:'#5a3422',bi:-5,bo:1,r:-.10,mo:'smirk'}});
+ head:{nose:[-28],mouth:-37.5,mw:.95},
+ eye:{s:'iris',px:2,w:76,h:64,az:25,el:-16,c:'#d8982c',bw:1,bc:'rgba(138,84,56,.9)',bi:-1,bo:-3,r:0,mo:'gentle'},hc:'#d9a548',sk:'#fbd8ba',hs:24,tail:1,hair,wear,mb:241});
+/* 男劍士：同一套動作，也照設計圖（2027-01-01）。肩膀寬、眉毛粗、眼睛細長。人物資料給 lk.g＝'m' 就會換成這個 */
+VAR[241]=Object.assign({},VAR[24],{tw:.64,ts:.75,al:.67,hd:1.10,nl:-.066,mb:0,full:{body:'body_m',wear:'wear_sword_m',glove:'leather',lk:{hs:'short',hc:'umber',sk:'porcelain',ey:'slate'},pal:Object.assign({},VAR[24].full.pal,{pant:['#0c0e16','#141824','#1f2533','#3a4254'],leather:['#2c1a16','#4e3027','#744a3a','#a67a5e'],boot:['#331e18','#573629','#805340','#b08468'],steel:['#454e5c','#76818f','#aeb7c2','#eaf0f5'],accent:['#4a131c','#7c1e27','#a63036','#cf6058'],cream:['#7d7079','#b3a4a6','#dcd1c9','#f6efe6']})},head:{nose:[-28],mouth:-38,mw:.98},
+ eye:{s:'iris',px:2,ml:1,w:72,h:55,az:25,el:-15.5,c:'#4f6f9e',bw:2.3,bc:'#3a2a27',bi:-6,bo:1,r:-.05,mo:'gentle'}});
 /* 紅劍鞘斜插在腰後，跑的時候橫著往後伸 */
 A.moves.sheath.HOL[24]={sc:'#a8322c',b:'hip',p:[-.145,.060,.060],d:[-.16,-.42,-.89],n:[1,0,-.16],r:{u:[.05,-.80,.60],f:[-.92,-.22,.30]}};
 })();
