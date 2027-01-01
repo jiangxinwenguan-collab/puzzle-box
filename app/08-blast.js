@@ -85,7 +85,7 @@ const blast={id:'blast',cat:'act',name:'彈球爆破',color:'#ff9fd2',desc:'左�
   }};
 /* 12 背包戰鬥（v46 大改：111 種道具、45 道熔鑄配方、14 系 105 種流派、6 位英雄、36 種魔物、6 區故事） */
 const BGK='puzzlebox.bag';
-const bgLoad=()=>{let s={};try{s=JSON.parse(localStorage.getItem(BGK)||'{}')}catch(e){}if(typeof s!=='object'||!s||Array.isArray(s))s={};['seen','rec','bld','mon','story'].forEach(k=>{if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={}});if(typeof s.hero!=='number')s.hero=-1;if(typeof s.best!=='number')s.best=-1;return s};
+const bgLoad=()=>{let s={};try{s=JSON.parse(localStorage.getItem(BGK)||'{}')}catch(e){}if(typeof s!=='object'||!s||Array.isArray(s))s={};['seen','rec','bld','mon','story'].forEach(k=>{if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={}});if(typeof s.hero!=='number')s.hero=-1;if(typeof s.best!=='number')s.best=-1;s.sewn=s.sewn>0?s.sewn|0:0;s.bagMax=s.bagMax>0?s.bagMax|0:0;return s};
 const bgSave=s=>{try{localStorage.setItem(BGK,JSON.stringify(s))}catch(e){}};
 /* 14 系（每系 2／4／6 件發動三段加成） */
 const BTAG={火:{c:'#ff7a3c',w:'焰',on:'燃燒'},冰:{c:'#7fd8ff',w:'霜',on:'冰寒'},雷:{c:'#ffe14a',w:'雷',on:'感電'},毒:{c:'#8be04e',w:'毒',on:'中毒'},血:{c:'#ff4d6d',w:'血',on:'吸血'},聖:{c:'#fff1b0',w:'聖',on:'聖療'},暗:{c:'#a77bff',w:'影',on:'暴擊'},
