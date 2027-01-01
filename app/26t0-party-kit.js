@@ -97,7 +97,7 @@ async function awake(on){try{if(on&&!lock&&navigator.wakeLock){lock=await naviga
 /* 房主跟連線伺服器斷了：一直試到接回來，斷線的人才找得到這間 */
 const redo=()=>{clearTimeout(rc);const p=peer;if(!p||!N.host||p.destroyed||!p.disconnected)return;try{p.reconnect()}catch(e){}rc=setTimeout(redo,3000)};
 /* 跟連線伺服器的線可能早就死了、手機卻還以為連著（換 Wi-Fi、4G 最常見）：斷開重新登記同一個房號，朋友才找得到。已經連著的人不受影響 */
-let ra=0;const again0=()=>{const p=peer;if(!N.host||N.st!=='room'||!p||p.destroyed||now()-ra<8000)return;ra=now();if(!p.disconnected)try{p.disconnect()}catch(e){}redo()};
+let ra=0,rq=0;const again0=()=>{const p=peer,w=8000-(now()-ra);if(!N.host||N.st!=='room'||!p||p.destroyed)return;/* 剛登記過就晚一點再登記，不能略過：可能是登記完網路才換的 */if(w>0&&w<=8000){clearTimeout(rq);rq=setTimeout(again0,w);return}ra=now();if(!p.disconnected)try{p.disconnect()}catch(e){}redo()};
 /* 切回遊戲、網路回來：馬上接，不用等 */let lt=0/* 上次報平安 */,zz=0/* 睡著過 */;const wake=()=>{if(N.st==='idle'||document.hidden)return;awake(true);if(zz||now()-lt>9000)nap();else if(N.host)again0();else if(N.st==='room'&&now()-seen>9000)lost()};
 /* 螢幕關過（整頁停住）再打開：線多半已經死了，只是手機不一定會說。房主重新登記房號，朋友才找得到；其他人馬上重撥，等待時間重新算，不能拿睡著的時間去扣 */
 const nap=()=>{zz=0;lt=now();if(N.host){const p=peer;if(p&&!p.destroyed&&!p.disconnected&&N.st==='room')try{p.disconnect()}catch(e){}redo();announce()}else if(N.st==='re'){reAt=now();tries=0;clearTimeout(tm);shut();dial()}else if(N.st==='room')lost()};
