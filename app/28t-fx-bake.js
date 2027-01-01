@@ -49,12 +49,23 @@ const BAKE=(()=>{
   function dot(col){let c=GL.get(col);if(!c){c=can(64);const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32),[r,gg,b]=rgb(col).map(q=>Math.round(q*255));
       for(let i=0;i<=8;i++){const t=i/8,a=Math.pow(1-t,2.4);g.addColorStop(t,`rgba(${r},${gg},${b},${a.toFixed(3)})`)}x.fillStyle=g;x.fillRect(0,0,64,64);GL.set(col,c)}return c}
   const glow=(c,x,y,r,col,a)=>{const g=c.globalAlpha;c.globalAlpha=g*Math.min(1,a===undefined?1:a);c.drawImage(dot(col),x-r,y-r,r*2,r*2);c.globalAlpha=g};
+  /* 震波：外緣利、往內慢慢淡的一圈 */
+  const WV=new Map();
+  function wave(c,x,y,r,col,a){let s=WV.get(col);if(!s){s=can(128);const q=s.getContext('2d'),g=q.createRadialGradient(64,64,0,64,64,64),[R,G,B]=rgb(col).map(v=>Math.round(v*255));
+      for(const[t,o,w]of[[.3,0,0],[.62,.12,0],[.8,.42,.1],[.87,1,.85],[.905,.8,.4],[.95,.16,0],[1,0,0]])g.addColorStop(t,`rgba(${[R,G,B].map(v=>Math.round(v+(255-v)*w)).join()},${o})`);q.fillStyle=g;q.fillRect(0,0,128,128);WV.set(col,s)}
+    const g=c.globalAlpha;r/=.87;c.globalAlpha=g*Math.max(0,Math.min(1,a));c.drawImage(s,x-r,y-r,r*2,r*2);c.globalAlpha=g}
+  /* 火星：中間燒白、往飛的反方向拖尾 */
+  const SK=new Map();
+  function spark(c,p,r,col){let s=SK.get(col);if(!s){s=can(48);const q=s.getContext('2d'),[R,G,B]=rgb(col).map(v=>Math.round(v*255)),g=q.createRadialGradient(24,24,0,24,24,24),m=w=>[R,G,B].map(v=>Math.round(v+(255-v)*w)).join();
+      g.addColorStop(0,`rgba(${m(.92)},1)`);g.addColorStop(.2,`rgba(${m(.6)},1)`);g.addColorStop(.4,`rgba(${m(.05)},.95)`);g.addColorStop(.55,`rgba(${m(-.25)},.55)`);g.addColorStop(1,`rgba(${m(0)},0)`);q.fillStyle=g;q.fillRect(0,0,48,48);SK.set(col,s)}
+    const v=Math.hypot(p.vx,p.vy),R=r*2.2,k=Math.min(4,v*.022/(r+.5));if(k<.35){c.drawImage(s,p.x-R,p.y-R,R*2,R*2);return}
+    c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(p.vy,p.vx));c.drawImage(s,-R*(1+k*1.6),-R*.8,R*(2+k*1.6),R*1.6);c.restore()}
   /* 四角星芒 */
   const FL=new Map();
   function flare(c,x,y,r,col,a,rot){let s=FL.get(col);if(!s){s=can(96);const q=s.getContext('2d');q.translate(48,48);q.globalCompositeOperation='lighter';
       for(let k=0;k<2;k++){q.save();q.rotate(k*Math.PI/2);q.scale(1,.07);q.drawImage(dot(col),-48,-48,96,96);q.drawImage(dot('#ffffff'),-38,-38,76,76);q.restore()}q.drawImage(dot('#ffffff'),-9,-9,18,18);FL.set(col,s)}
     const g=c.globalAlpha;c.globalAlpha=g*Math.max(0,Math.min(1,a));if(rot){c.save();c.translate(x,y);c.rotate(rot);c.drawImage(s,-r,-r,r*2,r*2);c.restore()}else c.drawImage(s,x-r,y-r,r*2,r*2);c.globalAlpha=g}
-  return{run,ok:init,can,rgb,strip,work,QJ,dot,glow,flare}})();
+  return{run,ok:init,can,rgb,strip,work,QJ,dot,glow,flare,wave,spark}})();
 
 /* ---------- 寶石：真的光線折射（進入→內部反彈→射出），紅綠藍分開折射所以會有彩虹火光 ---------- */
 const GEMB=(()=>{

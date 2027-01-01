@@ -76,14 +76,22 @@ const srnd=s=>{let a=s;return()=>{a=(a*16807)%2147483647;return a/2147483647}};
 /* 粒子：爆點、飄字、光圈 */
 let PARTS=[];
 const PX={
-  burst(x,y,col,k=10,sp=140,sz=3){if(PARTS.length>260)return;for(let i=0;i<k;i++){const a=Math.random()*6.283,v=sp*(.35+Math.random()*.8);PARTS.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.25,l:.45+Math.random()*.35,ml:.8,c:col,s:sz*(.6+Math.random()*.8),g:300})}},
+  /* 爆點：燒亮的火星＋一朵放射光；火紅色又夠大就是真的爆炸（翻滾的火球和煙） */
+  burst(x,y,col,k=10,sp=140,sz=3){if(PARTS.length>260)return;const q=window.QG&&QG.q<.75?.6:1,n=Math.ceil(k*q);
+    for(let i=0;i<n;i++){const a=Math.random()*6.283,f=i%3===0,v=sp*(f?.9+Math.random()*1.1:.3+Math.random()*.75),l=f?.2+Math.random()*.2:.4+Math.random()*.4;PARTS.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(f?0:sp*.25),l,ml:f?.4:.8,c:f?'#fff2cc':col,s:sz*(f?.45:.5+Math.random()*.7),g:f?60:300,dr:f?3.2:1.4})}
+    if(k>3){const[h,t]=PX.hue(col),bm=k>=14&&t>.5&&(h<37||h>350),l=bm?.55:.26;PARTS.push({x,y,vx:0,vy:0,g:0,l,ml:l,c:col,bm,pl:bm?'fire':PX.pal(h,t),fl:bm?sp*.34+sz*6:sp*.2+sz*5,ro:Math.random()*6.283})}},
+  hue(c){if(!isHex(c))return[0,0];const v=parseInt(c.slice(1),16),r=v>>16,g=v>>8&255,b=v&255,M=Math.max(r,g,b),d=M-Math.min(r,g,b);return[d?((M===r?(g-b)/d:M===g?2+(b-r)/d:4+(r-g)/d)*60+360)%360:0,M?d/M:0]},
+  pal:(h,t)=>t<.22?'steel':h<14||h>345?'blood':h<37?'fire':h<66?'gold':h<165?'leaf':h<195?'water':h<212?'ice':h<245?'elec':h<290?'void':'pink',
   txt(x,y,s,col,z){PARTS.push({x,y,vx:0,vy:-55,l:.8,ml:.8,c:col,t:s,z:z||18,g:0})},
   ring(x,y,col,R){PARTS.push({x,y,vx:0,vy:0,l:.4,ml:.4,c:col,ring:R||30,g:0})},
-  step(c,dt){if(!PARTS.length)return;c.save();
-    for(const p of PARTS){p.l-=dt;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const k=Math.max(0,p.l/p.ml);c.globalAlpha=Math.min(1,k*1.5);
+  step(c,dt){if(!PARTS.length)return;c.save();const V=BAKE.ok()&&SVFX;if(V)BAKE.work(3);
+    for(const p of PARTS){p.l-=dt;p.vy+=p.g*dt;if(p.dr){const q=Math.exp(-p.dr*dt);p.vx*=q;p.vy*=q}p.x+=p.vx*dt;p.y+=p.vy*dt;const k=Math.max(0,p.l/p.ml);c.globalAlpha=Math.min(1,k*1.5);
       if(p.t){c.font=`900 ${p.z}px -apple-system,"PingFang TC",system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=4;c.strokeStyle='#0a1222';c.strokeText(p.t,p.x,p.y);c.fillStyle=p.c;c.fillText(p.t,p.x,p.y)}
-      else if(p.ring){c.beginPath();c.arc(p.x,p.y,p.ring*(1.4-k*.6),0,7);c.lineWidth=4*k+1;c.strokeStyle=p.c;c.stroke()}
-      else{c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,p.s*(.4+k*.6),0,7);c.fill()}}
+      else if(p.ring)BAKE.wave(c,p.x,p.y,p.ring*(1.4-k*.6),p.c,k);
+      else if(p.fl){const s=V&&V.get(p.bm?'boom':'hit',p.pl),R=p.fl;c.globalAlpha=1;
+        if(s)SOLID[p.bm?'over':'add'](c,()=>V.one(c,s,Math.min(.99,1-k),p.x,p.y,R*(p.bm?3.4:2.6),R*(p.bm?3.4:2.6),p.ro));
+        else{BAKE.glow(c,p.x,p.y,R*1.3,p.c,k);BAKE.flare(c,p.x,p.y,R*1.2,p.c,k,p.ro)}}
+      else BAKE.spark(c,p,p.s*(.45+k*.55),p.c)}
     c.restore();PARTS=PARTS.filter(p=>p.l>0)}
 };
 /* 基本筆刷 */

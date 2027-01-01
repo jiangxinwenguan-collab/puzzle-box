@@ -130,8 +130,8 @@ function M3V(grid,cs,N,Q){
       if(f.k==='flash'){BAKE.glow(c,f.x,f.y,st*(.7+e*.5),f.c,k*.75);BAKE.flare(c,f.x,f.y,st*(.5+e*.7),f.c,k)}
       else if(f.k==='beam'){const L=(W+BL*2)*1.2*Math.min(1,e*5),w=st*(.95*f.w)*(k<.7?k/.7:1);c.save();c.translate(f.x,f.y);if(f.v)c.rotate(Math.PI/2);c.globalAlpha=Math.min(1,k*1.6);c.drawImage(beamImg(f.c),-L,-w/2,L*2,w);c.globalAlpha=1;const h=Math.min(1,e*3)*W;BAKE.flare(c,h,0,st*1.3,f.c,k);BAKE.flare(c,-h,0,st*1.3,f.c,k);c.restore();
         if(Math.random()<.7){const q=rand(-1,1)*W*.5;part({x:f.v?f.x:W/2+BL+q,y:f.v?W/2+BL+q:f.y,vx:rand(-60,60),vy:rand(-90,60),l:rand(.2,.5),r:rand(2,4),c:'#ffffff'})}}
-      else if(f.k==='boom'){const q=1-Math.pow(1-e,3);BAKE.glow(c,f.x,f.y,f.R*(.5+q*.7),f.c,k);BAKE.glow(c,f.x,f.y,f.R*.45*k+4,'#ffffff',k);c.globalAlpha=k;c.beginPath();c.arc(f.x,f.y,f.R*q,0,TAU);c.lineWidth=9*k+1;c.strokeStyle=f.c;c.stroke();c.lineWidth=2.5*k+.5;c.strokeStyle='#ffffff';c.stroke();c.globalAlpha=1}
-      else if(f.k==='ring'){c.globalAlpha=k;c.beginPath();c.arc(f.x,f.y,f.R*(.3+e*.8),0,TAU);c.lineWidth=5*k+.5;c.strokeStyle=f.c;c.stroke();c.globalAlpha=1;BAKE.flare(c,f.x,f.y,f.R*1.5,f.c,k,e)}
+      else if(f.k==='boom'){const q=1-Math.pow(1-e,3);BAKE.glow(c,f.x,f.y,f.R*(.5+q*.7),f.c,k);BAKE.glow(c,f.x,f.y,f.R*.45*k+4,'#ffffff',k);BAKE.wave(c,f.x,f.y,f.R*q*1.1,f.c,k);const s=SVFX.get('hit',PX.pal(...PX.hue(f.c)));if(s)SVFX.one(c,s,Math.min(.99,e),f.x,f.y,f.R*2.3,f.R*2.3,f.x)}
+      else if(f.k==='ring'){BAKE.wave(c,f.x,f.y,f.R*(.3+e*.8),f.c,k);BAKE.flare(c,f.x,f.y,f.R*1.5,f.c,k,e)}
       else if(f.k==='arc'){bolt(f.x,f.y,f.x2,f.y2,2.1,f.c,Math.min(1,k*1.8)*(Math.random()<.85?1:.35));BAKE.glow(c,f.x2,f.y2,st*.6,f.c,k)}
       else if(f.k==='met'){const X=f.x+k*st*2.6,Y=f.y-k*st*4.2;c.globalAlpha=1;for(let q=0;q<7;q++)BAKE.glow(c,X+q*st*.13,Y-q*st*.21,st*(.42-q*.045),q?'#4cc9f0':'#ffffff',1-q*.12)}}
     for(const p of PT){const k=p.l/p.m;BAKE.glow(c,p.x,p.y,p.r*2.4*(.4+k*.6),p.c,Math.min(1,k*1.6)*(p.tw?.6+.4*Math.sin(p.l*40):1))}
