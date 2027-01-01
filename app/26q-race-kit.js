@@ -81,6 +81,8 @@ const FB='precision mediump float;varying vec3 vU;varying vec4 vC;void main(){fl
 /* 圖片看板（人物） */
 const VT='attribute vec3 aP;attribute vec2 aU;uniform mat4 uVP;varying vec2 vU;void main(){vU=aU;gl_Position=uVP*vec4(aP,1.);}';
 const FT='precision mediump float;varying vec2 vU;uniform sampler2D uS;uniform vec4 uT;void main(){vec4 c=texture2D(uS,vU);if(c.a<.05)discard;gl_FragColor=vec4(c.rgb*uT.rgb,c.a)*uT.a;}';
+/* 遊戲開 plain:1＝地板桌面不貼實拍細紋（每點少查六次圖），給要求跟手的遊戲用 */
+const PLAIN=FS.replace(/(float pg\([^)]*\)\{).*?\}/,'$1return .5;}').replace(/(vec3 pn\([^)]*\)\{).*?o\*\.38\);\}/,'$1return vec3(0.,0.,.5);}');
 function prog(gl,vs,fs,at){const p=gl.createProgram();[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]].forEach(([t,s])=>{const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))console.error('fx shader',gl.getShaderInfoLog(h));gl.attachShader(p,h)});at.forEach((a,i)=>gl.bindAttribLocation(p,i,a));gl.linkProgram(p);
   const u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name)}return{p,u}}
 /* 環境：天空頂、天空底、霧、太陽色、環境光上下 */
@@ -109,7 +111,7 @@ function open(el,ui,h){
   const up=e=>{const q=mo.get(e.pointerId);if(!q)return;mo.delete(e.pointerId);h.up&&h.up(q)};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   A.fingers=mo;const stop0=A.stop;A.stop=()=>{stop0();hum.stop();if(gl){const x=gl.getExtension('WEBGL_lose_context');x&&x.loseContext()}};
   if(!gl)return A;
-  const p3=prog(gl,VS,FS,['aP','aN','aC']),pk=prog(gl,VK,FK,['aP']),pb=prog(gl,VB,FB,['aP','aU','aC']),pt=prog(gl,VT,FT,['aP','aU']),pd=prog(gl,VD,FD,['aP','aN','aC']);
+  const p3=prog(gl,VS,h.plain?PLAIN:FS,['aP','aN','aC']),pk=prog(gl,VK,FK,['aP']),pb=prog(gl,VB,FB,['aP','aU','aC']),pt=prog(gl,VT,FT,['aP','aU']),pd=prog(gl,VD,FD,['aP','aN','aC']);
   /* 真的影子：從太陽方向拍一張深度圖 */
   const SZ=1024,sx=gl.getExtension('WEBGL_depth_texture');let sT=null,sF=null,sOn=0,SV=M.id(),pass=0;if(sx){sT=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,sT);gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT,SZ,SZ,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]].forEach(([a,b])=>gl.texParameteri(gl.TEXTURE_2D,a,b));const ct=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,ct);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,SZ,SZ,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);sF=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,sF);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,ct,0);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,sT,0);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)sF=null;gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
   /* 實拍細紋：四張灰階併成一張的四個色版；還沒下載好（或離線抓不到）或開了省電，就是一格中間灰 */
