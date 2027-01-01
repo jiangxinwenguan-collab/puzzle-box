@@ -128,4 +128,4 @@ ${o.m?`  float d=pm_(p);if(d>1.)return b*mix(.36,1.,S(-4.,26.,pm_(p-vec2(5.,11.)
   const warm=async()=>{try{const n=navigator.connection;if(n&&(n.saveData||/2g/.test(n.effectiveType||'')))return;if(!window.caches||!navigator.serviceWorker||!navigator.serviceWorker.controller)return;
       for(const f in window.SCN_FILES||{}){if(await caches.match(url(f)))continue;await fetch(url(f));await new Promise(r=>setTimeout(r,400))}}catch(e){}};
   setTimeout(warm,25000);
-  return{img,of,wait,css,pack,tex,rd,stage,src,uni}})();
+  return{img,url,of,wait,css,pack,tex,rd,stage,src,uni}})();
