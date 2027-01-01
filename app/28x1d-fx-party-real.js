@@ -15,6 +15,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .pho .pty .ltr i{width:46px;height:46px;background:var(--pb0) center/100% 100%;color:#4a5168;font-size:18px;filter:drop-shadow(0 3px 3px #0009)}
 .pho .pty .ltr i.on{color:#1a1420;background-color:transparent;animation:prbl .5s cubic-bezier(.3,1.6,.5,1) both}@keyframes prbl{0%{translate:0 -26px;rotate:-160deg}}
 .pho .pty .ltr i.on{background-image:var(--pb1)}.pho .pty .ltr i.on:nth-child(2){background-image:var(--pb2)}.pho .pty .ltr i.on:nth-child(3){background-image:var(--pb3)}.pho .pty .ltr i.on:nth-child(4){background-image:var(--pb4)}.pho .pty .ltr i.on:nth-child(5){background-image:var(--pb5)}
+/* 說明小字：底下是照片，灰字會看不清 */
+.pty .sp{color:#e2e7f5;text-shadow:0 1px 3px #000c}
 /* 終極密碼：金庫面板，鋼鍵按下去會陷進去 */
 .pho .pty.g-pnum .bgw{width:100%;padding:8px 6px;font:800 46px/1.15 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.02em;color:#8dffbe;text-shadow:0 0 14px #1fe07a,0 0 3px #1fe07a;border:15px solid transparent;border-image:var(--pfs) 34 stretch;background:repeating-linear-gradient(0deg,#0000 0 2px,#0004 2px 3px),radial-gradient(90% 120% at 50% 40%,#0c2a1c,#04100a) padding-box;border-radius:8px}
 .pho .pty .rg{height:44px;border-radius:0;border:9px solid transparent;border-image:var(--pfs) 34 stretch;background:#05100b padding-box}
