@@ -24,6 +24,7 @@ const next=(s,X)=>{const live=i=>!X.seats[i].off&&s.p[i].life>0;if(s.p.some(p=>p
   do{s.at=(s.at+1)%X.n}while(!live(s.at));s.k++;cats(s,X)};
 def('psing',{hold:(S,on)=>PT.holdSong(S,on),min:1,max:8,fill:1,plain:1,tl:0,keep:1,noFill:1,openHand:1,seat:0,solo1:1,tip:'先挑自己熟的分類，把「換一首」留到後面',
   init(X){const n=X.n,s={p:X.seats.map(()=>({lv:0,life:3,ok:0,re:1,sw:1,hp:1})),k:0,T:n===1?60:n*(X.opt.rd||5),at:-1,used:((load().seen||{}).si||[]).slice(0,40),res:null};next(s,X);return s},wait:()=>[],
+  mum:v=>v.ph==='wait'&&v.at!==v.me&&!(v.hp>0)?{only:1,t:'先讓他自己唱，按「找人幫唱」才能打字'}:null,
   act(s,i,a,X){const dj=X.online?X.seats[i].id===1:true,me=X.online?i===s.at||dj:true,p=s.p[s.at];
     if(a.k==='cat'){if(s.ph!=='cat'||!me||!s.cat[a.v|0])return false;setQ(s,X,s.cat[a.v|0].id);const h=load().seen||{};h.si=s.used.slice(-40);save({seen:h});return}
     if(!dj)return false;

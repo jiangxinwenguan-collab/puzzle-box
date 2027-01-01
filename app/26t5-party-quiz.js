@@ -6,7 +6,6 @@
 document.body.insertAdjacentHTML('beforeend',`<style>
 .pty .pg{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;padding:12px 14px 16px;pointer-events:auto;background:#11162a;border-radius:20px}
 .pty .pg .hd{display:flex;align-items:center;gap:8px;min-height:42px;font-size:15px;color:#a3abc6}.pty .pg .hd b{color:#f2f4fb;font-size:16px}.pty .pg .hd span{margin-left:auto;background:#22304e;color:#f2f4fb;border-radius:11px;padding:4px 12px;font-size:14px}
-.pty:has(.qk) .pg .hd{padding-left:52px}
 .pty .stp{display:flex;flex-wrap:wrap;gap:6px 4px;justify-content:center}
 .pty .stp>div{position:relative;width:52px;text-align:center;font-size:12px;line-height:1.3}.pty .stp i{display:block;width:36px;height:36px;margin:0 auto 2px;border-radius:50%;background:#2d3757 center/cover}
 .pty .stp b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pty .stp small{display:block;font-size:12px;color:#ffe2a0;font-weight:800}
@@ -110,6 +109,9 @@ const makeLines=(opt,n)=>{const K=opt.src||'mix',use=opt.bank!==0,M=PD.movies,A=
   const mine=shuf(B.line.map(l=>['l',l]).concat(B.quiz.map(q=>['q',q]))).slice(0,K==='bank'?n:Math.ceil(n*.4));mine.forEach(([t,x])=>out.push(t==='l'?lineQ(x,B.line.concat(M.filter(m=>lang(m.t)===lang(x.t))),B.line.length+M.length>3?0:'w'):quizQ(x,B.quiz)));
   const left=n-out.length;if(K==='mix'){const a=Math.ceil(left*.6),b=Math.ceil((left-a)*.6);add('movie',a);add('anime',b);add('poem',left-a-b)}else add(K==='bank'?'movie':K,left);return shuf(out.filter(q=>q.op.length>1)).slice(0,n)};
 const pts=(s,i,ok,l,d)=>{if(!ok){s.st[i]=0;s.gain[i]=0;return}const g=50+Math.round(50*Math.max(0,Math.min(1,l/d)))+Math.min(5,s.st[i])*10;s.st[i]++;s.gain[i]=g;s.sc[i]+=g;s.ok[i]++};
+/* 打字聊天：還在作答時，選項、第幾個都不能講，才不會報答案；出題的人只能用現成短句 */
+const noAns='作答中不能講選項，公布後再聊',mumQ=v=>v.ph!=='q'?null:v.bl?{only:1,t:'這題是你出的，先用現成短句'}:{t:'作答中可以聊天，不能講選項'};
+const hushQ=(s,x)=>{const q=s.Q[s.r];if(s.ph==='q'&&q&&q.op&&(q.op.concat(q.sm||[]).some(o=>CHAT.has(x,o))||/第[一二三四1-4][個题題]?|選[一二三四1-4abcd]|[上下左右中]面?那個/i.test(x)))return noAns};
 const fin=(s,X)=>({rank:s.sc.map((v,i)=>({i,sc:v,tx:`${v} 分・對 ${s.ok[i]} 題`})).sort((a,b)=>b.sc-a.sc)});
 const uid=(X,i)=>X.seats[i].uid||'';
 const block=(s,i,X)=>{const q=s.Q[s.r];return i===s.dj||!!(q&&q.by&&uid(X,i)===q.by)};
@@ -142,7 +144,7 @@ const nextL=(s,X)=>{if(s.r+1>=s.Q.length)s.over=fin(s,X);else{s.r++;ask(s,X,20)}
 def('pline',{min:1,max:12,fill:4,plain:1,tl:0,keep:1,seat:0,tip:'先看情境再看台詞，越快答對分數越高',
   init(X){const s=base(X);s.Q=makeLines(X.opt,X.opt.rd||12);ask(s,X,X.online?30:20);return s},
   wait:(s,X)=>s.ph==='q'?X.seats.map((_,i)=>i).filter(i=>s.an[i]<0&&!block(s,i,X)):[],
-  think:()=>2500+R()*11000,bot:botAns,
+  think:()=>2500+R()*11000,bot:botAns,mum:mumQ,hush:(s,i,x)=>hushQ(s,x),
   act(s,i,a,X){if(a.k==='clap'){if(s.ph!=='act'||i===s.pf||s.vt[i]||![1,2,3].includes(a.v|0))return false;s.vt[i]=a.v|0;X.say(i,CLAP.find(c=>c[1]===s.vt[i])[0]);return}if(a.k==='pass'){if(s.ph!=='act'||i!==s.pf)return false;X.say(i,'我害羞，下次');nextL(s,X);return}return a.k==='ans'?answer(s,i,a,X):false},
   tick(s,X,t){if(s.over)return;if(s.ph==='q'&&(t>=s.until||allIn(s,X))){reveal(s,X,X.opt.slow?7000:4200);return true}if(s.ph==='show'&&t>=s.until){if((s.r+1)%4||!goAct(s,X))nextL(s,X);return true}if(s.ph==='act'){if(X.seats[s.pf].off){nextL(s,X);return true}if(t>=s.until||X.seats.every((_,i)=>i===s.pf||s.vt[i]||!real(X,i))){endAct(s,X);return true}}if(s.ph==='clap'&&t>=s.until){nextL(s,X);return true}},
   view(s,i,X){if(s.ph==='act'||s.ph==='clap')return{ph:s.ph,r:s.r,n:s.Q.length,pf:s.pf,at:s.at,my:s.vt[i],did:s.vt.map(x=>x?1:0),gain:s.gain,sc:s.sc,l:s.ph==='act'?Math.max(0,s.until-X.now()):0,d:s.d};const q=s.Q[s.r],sh=s.ph==='show';return{ph:s.ph,r:s.r,n:s.Q.length,q:{ty:q.ty,c:q.c,L:q.L,op:q.op,sm:q.sm,w1:q.w1,bn:q.bn,a:sh?q.a:-1,inf:sh?q.inf:''},my:s.an[i],did:s.an.map(x=>x>=0?1:0),gain:sh?s.gain:s.gain.map(()=>0),sc:s.sc,dj:-1,bl:block(s,i,X)?1:0,l:Math.max(0,s.until-X.now()),d:s.d}},
@@ -164,6 +166,8 @@ def('psong',{hold:(S,on)=>PT.holdSong(S,on),min:1,max:12,fill:4,plain:1,tl:0,kee
   init(X){const s=base(X),n=X.opt.rd||8;s.m=X.opt.src||'tune';if(!X.online&&s.m!=='tune')s.m='tune';s.hum=s.m==='hum'?1:0;s.Q=makeSongs(Object.assign({},X,{opt:Object.assign({},X.opt,{src:s.m})}),n);s.n=Math.min(n,s.Q.length);s.done=0;s.pz=(load().pz)||{};nextDj(s,X);beginS(s,X);return s},
   wait:(s,X)=>s.ph==='q'?X.seats.map((_,i)=>i).filter(i=>s.an[i]<0&&!block(s,i,X)):[],
   think:()=>2500+R()*13000,bot:botAns,
+  mum:v=>v.dj===v.me&&v.ph!=='show'&&v.m!=='own'?{only:1,t:'你知道答案，先用現成短句，公布後就能打字'}:mumQ(v),
+  hush(s,i,x){const q=s.Q[s.r];if(i===s.dj&&s.ph!=='show'&&q&&q.n&&CHAT.has(x,q.n))return'這句跟歌名太像了';return hushQ(s,x)},
   act(s,i,a,X){const q=s.Q[s.r],dj=i===s.dj;
     if(a.k==='ans')return answer(s,i,a,X);
     if(a.k==='buzz'){if(s.ph!=='buzz'||dj||block(s,i,X)||s.bz.includes(i)||s.wr.includes(i))return false;s.bz.push(i);if(s.bz.length===1){X.snd('coin');X.say(i,'我來！')}return}
