@@ -36,7 +36,7 @@ def mac():    # 馬卡龍：側看，兩片殼夾奶油
     for s in(-1,1):
         o=lathe(cv([(0,s*.86),(.45,s*.84,0),(.78,s*.70,0),(.94,s*.48,0),(.97,s*.31,0),(.92,s*.25,0)]),[sh],96); q=random.Random(5+s)
         for i in range(60): a=i/60*6.2832+q.random()*.05; r=.90+q.uniform(-.01,.03); ico(q.uniform(.055,.085),sh,(r*math.cos(a),s*(.24+q.uniform(-.02,.03)),r*math.sin(a)),sub=2,d=.03,ds=9,seed=i)
-    lathe(cv([(0,-.2),(.84,-.19,0),(.93,-.08,0),(.94,.08,0),(.84,.19,0),(0,.2,0)]),[cm((1,.88,.80),.35,sss=.4,bump=.3,bs=6)],96); face(.47,lambda x,y:math.sqrt(max(0,.93**2-x*x))-.02-.35*max(0,y-.45))
+    lathe(cv([(0,-.2),(.84,-.19,0),(.93,-.08,0),(.94,.08,0),(.84,.19,0),(0,.2,0)]),[cm((1,.88,.80),.35,sss=.4,bump=.3,bs=6)],96); face(.47,lambda x,y:math.sqrt(max(0,.93**2-x*x))+.015-.30*max(0,y-.50))
 def cookie(): # 餅乾
     o=ico(1,cm((1,1,1)),s=(.97,.97,.40),sub=7,d=.07,ds=2.4,seed=3); nz=lambda p:math.sin(p.x*13+math.sin(p.y*11)*2)*math.sin(p.y*12+math.sin(p.x*9)*2)
     vcol(o,lambda p:mix((.82,.46,.15),(.50,.20,.05),st(.55,1,math.hypot(p.x,p.y))+.16*nz(p)),ro=.8,bump=.9,bs=9,sss=.1); q=random.Random(7); ck=cm((.085,.028,.012),.25,coat=.5,bump=.2)
@@ -85,9 +85,15 @@ def daifuku():# 抹茶大福
     for x,y in((-.14,.80),(.10,.84),(.02,.66)): ball(.14,cm((.42,.02,.03),.15,coat=1),(x,y,.52+.2*(.84-y)),(1.12,.9,.9))
     face(-.10,sph(.965,1,.97,.95))
 def pizza():
-    o=ico(1,cm((1,1,1)),s=(.97,.97,.16),sub=7,d=.05,ds=3); nz=lambda p:math.sin(p.x*9+math.sin(p.y*8)*2)*math.sin(p.y*10+math.sin(p.x*7)*2)
+    o=ico(1,cm((1,1,1)),s=(.84,.84,.17),sub=7,d=.04,ds=3); nz=lambda p:math.sin(p.x*9+math.sin(p.y*8)*2)*math.sin(p.y*10+math.sin(p.x*7)*2)
     vcol(o,lambda p:mix((1,.66,.14),(.80,.28,.03),st(.35,.95,nz(p))),ro=.35,coat=.4,sss=.2,bump=.5,bs=6)
-    c=kit.torus((0,0,.03),.86,.135,cm((1,1,1)),(0,0,0)); rough(c,.045,3,1,sub=1); vcol(c,lambda p:mix((.90,.54,.20),(.42,.16,.04),st(.1,.9,.5+.5*math.sin(p.x*8+p.y*5)*math.sin(p.y*9-p.x*3))),ro=.7,bump=.5,bs=10)
+    N=120; V=[]; F=[]
+    for i in range(N):
+        a=i/N*6.2832; R0=.835+.012*math.sin(a*9); r0=.14+.014*math.sin(a*7+1)+.01*math.sin(a*17)
+        for j in range(24): b=j/24*6.2832; V.append(((R0+r0*math.cos(b))*math.cos(a),(R0+r0*math.cos(b))*math.sin(a),.05+r0*1.15*math.sin(b)))
+    for i in range(N):
+        for j in range(24): F.append((i*24+j,((i+1)%N)*24+j,((i+1)%N)*24+(j+1)%24,i*24+(j+1)%24))
+    c=mesh(V,F,cm((1,1,1))); vcol(c,lambda p:mix((.90,.54,.20),(.42,.16,.04),st(.1,.9,.5+.5*math.sin(p.x*8+p.y*5)*math.sin(p.y*9-p.x*3))),ro=.7,bump=.5,bs=10)
     q=random.Random(2)
     for i in range(6):
         a=i/6*6.2832+.5; x,y=.57*math.cos(a),.57*math.sin(a)-(.05 if i==1 else 0); loft(circ(.17,40),[(0,.10),(0,.175,0),(.012,.19,0),(.03,.18,0)],[cm((.70,.06,.03),.28,coat=.5,bump=.5,bs=18,sss=.1)],at=(x,y,0))

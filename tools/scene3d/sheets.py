@@ -28,6 +28,13 @@ def grade(a):
 def curve(a,g):
     """換色用的兩格：反光整片加上去會泛白，把平淡的那層壓下去、只留亮點"""
     q=a.convert('RGB').point([int(255*(i/255)**g+.5) for i in range(256)]*3); q.putalpha(a.split()[3]); return q
+# 併圖時的微調：{造型開頭:(提亮,放大)}。金色的東西縮到 40 點以下會顯得暗
+TUNE={'fustar/k0':(1.55,1.06),'t3cw':(1.45,1.24),'t3m11':(1.35,1),'t3m8':(1.15,1),'t2st':(1.3,1),'t8sb':(2.1,1)}
+def tune(a,key):
+    g,z=next((v for k,v in TUNE.items() if key.startswith(k)),(1,1))
+    if z>1: w=a.width; m=w*(1-1/z)/2; a=a.crop((int(m),int(m),int(w-m),int(w-m)))
+    if g>1: q=a.convert('RGB').point([int(255*(1-(1-i/255)**g)) for i in range(256)]*3); q.putalpha(a.split()[3]); a=q
+    return a
 def pack(names):
     from PIL import Image
     T={}
@@ -38,7 +45,7 @@ def pack(names):
         for k,(key,fn,i,n,ps,o,_) in enumerate(J):
             f=OUT+f'{name}-{fn_(key)}-{i}{ps or ""}.png'
             if not os.path.exists(f): print('缺',f); continue
-            a=Image.open(f).convert('RGBA'); a=a.resize((px,px),Image.LANCZOS); a=grade(a) if not ps else curve(a,1.5 if ps=='S' else 1.2); im.paste(a,(k%w*px,k//w*px))
+            a=Image.open(f).convert('RGBA'); a=tune(a,key); a=a.resize((px,px),Image.LANCZOS); a=grade(a) if not ps else curve(a,1.5 if ps=='S' else 1.2); im.paste(a,(k%w*px,k//w*px))
             if i==0 and ps!='S': ent[key]=[k,n] if not ps else [k,n,1]
         im.save(os.path.join(HERE,'../../scene/'+PRE+name+'.webp'),quality=86,method=6,alpha_quality=92,exact=False); T[PRE+name]={'p':px,'w':w,'k':ent}; print(name,im.size,os.path.getsize(os.path.join(HERE,'../../scene/'+PRE+name+'.webp'))//1024,'KB')
     open(LST,'w').write('/* 實拍級物件圖的登記表：由 tools/scene3d/sheets.py 產生，不要手改。p＝一格邊長、w＝一列幾格、k＝{造型:[第幾格,共幾格,可不可以換色]} */\nPHO.reg('+json.dumps(T,separators=(',',':'),ensure_ascii=False)+');\n')
