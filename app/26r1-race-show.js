@@ -122,4 +122,4 @@ const RC={};
 async function open(A,ti,kinds){try{if(!attach(A))return'這台裝置的瀏覽器太舊，開不了這個場地';const v=A.v;await v.ready;await v.sky(TH[ti].sky);if(A.stopped)return'x';for(const k of kinds||[]){v.skWarm(k);await new Promise(r=>setTimeout(r));if(A.stopped)return'x'}return''}catch(e){console.error(e);return e.message==='old'?'這台裝置的瀏覽器太舊，開不了這個場地':'圖片沒有下載完成，請確認網路後再試一次'}}
 /* 還沒準備好時的畫面 */
 const wait=(c,H,err)=>{c.fillStyle='#14203a';c.fillRect(0,0,400,H);RK.T2(c,err||'場地準備中…',200,H*.45,err?15:20,err?'#ffb0a0':'#ffffff')};
-return{open,wait,env,TH,mb,isle,bones,pose,blend,ML}})();
+return{open,wait,env,TH,mb,isle,bones,pose,blend,ML,bin,geo,num}})();
