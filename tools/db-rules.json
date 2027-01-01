@@ -198,6 +198,52 @@
      ".validate": false
     }
    }
+  },
+  "pub": {
+   ".read": true,
+   "$c": {
+    ".write": "$c.matches(/^[A-Z0-9]{5}$/) && (newData.parent().parent().child('pubk').child($c).child('t').val() === now || (!newData.exists() && (newData.parent().parent().child('pubk').child($c).child('t').val() === 0 || data.child('t').val() < now - 120000)))",
+    ".validate": "newData.hasChildren(['nm','h','gid','n','l','p','t'])",
+    "nm": {
+     ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 12"
+    },
+    "h": {
+     ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 8"
+    },
+    "gid": {
+     ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 16"
+    },
+    "n": {
+     ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99"
+    },
+    "l": {
+     ".validate": "newData.isBoolean()"
+    },
+    "p": {
+     ".validate": "newData.isBoolean()"
+    },
+    "t": {
+     ".validate": "newData.val() === now"
+    },
+    "$x": {
+     ".validate": false
+    }
+   }
+  },
+  "pubk": {
+   "$c": {
+    ".write": "$c.matches(/^[A-Z0-9]{5}$/) && (newData.exists() ? (!data.exists() || data.child('k').val() === newData.child('k').val() || data.child('t').val() < now - 120000) : data.child('t').val() < now - 120000)",
+    ".validate": "newData.hasChildren(['k','t'])",
+    "k": {
+     ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{24}$/)"
+    },
+    "t": {
+     ".validate": "newData.val() === now || (newData.val() === 0 && !newData.parent().parent().parent().child('pub').child($c).exists())"
+    },
+    "$x": {
+     ".validate": false
+    }
+   }
   }
  }
 }

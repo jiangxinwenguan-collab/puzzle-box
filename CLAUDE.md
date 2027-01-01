@@ -20,3 +20,4 @@
 - 實景底圖：`scene/*.webp`（Blender 算的桌面、全景照片、`d-*` 細紋），哪款用哪張寫在 `app/28x0-fx-plate.js` 的 `TAB`；新遊戲的場景走 `SOLID.scene` 就能直接加一行套用。做法見 `tools/scene3d/README.md`。
 - 立體選手、觀眾、場館材質（衝衝淘汰賽、碰碰擂台、大螢幕版）：`app/26r1-race-show.js` 的 `SHOW`，場景與機關畫法共用 `26s-race-rush1b-view.js`（手機版和大螢幕版要一起改）；產圖程式在 `tools/show3d/`、`tools/scene3d/`。
 - `scene/` 的圖是玩到才下載（加上背景慢慢補），`tex/` 是安裝時就存好；大圖放 `scene/`。
+- 線上房間列表（聚會房間）：`app/26t0a-party-list.js`，資料庫 `pub`（公開：房名、人數、有沒有鎖）和 `pubk`（房主鑰匙，讀不到）。密碼只由房主的手機核對，絕不寫進資料庫。
