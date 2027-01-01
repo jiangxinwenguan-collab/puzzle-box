@@ -38,12 +38,12 @@ function but(c,x,y,w,h,label,col,o){o=o||{};col=col||'#ffc857';const off=o.off,d
   if(o.art)o.art(c,x+w/2,y+dn+h/2-(label?h*.14:0));if(label)T(c,label,x+w/2,y+dn+h/2+(o.art?h*.3:1),o.z||Math.min(16,h*.42),lum>140?'#2a1808':'#ffffff');c.restore()}
 /* 共用底層：補間、延遲、按鈕、提示字 */
 function mk(el,ui,h){let q=[],tw=[],tipS=null;const btn=[];let pressed=null;
-  const hh={tall:1,hd:h.hd,
+  const hh={tall:1,hd:h.hd,multi:h.multi,tap:h.tap,
     update(dt){if(tw.length){const dn=[];for(const z of tw){const u=clamp((A.t-z.t0)/z.d,0,1);if(A.t<z.t0)continue;if(!z.f){z.f={};for(const k in z.to)z.f[k]=z.o[k]}const e=z.e(u);for(const k in z.to)z.o[k]=z.f[k]+(z.to[k]-z.f[k])*e;if(u>=1){z.end=1;if(z.cb)dn.push(z.cb)}}tw=tw.filter(z=>!z.end);dn.forEach(f=>f())}
       if(q.length){const r=q.filter(z=>A.t>=z[0]);if(r.length){q=q.filter(z=>A.t<z[0]);r.forEach(z=>z[1]())}}h.update&&h.update(dt)},
     draw(c){c.save();h.draw(c);c.restore();for(const b of btn){if(b.hide&&b.hide())continue;const [x,y,w,hh]=b.r();but(c,x,y,w,hh,typeof b.label==='function'?b.label():b.label,typeof b.col==='function'?b.col():b.col,{off:b.off&&b.off(),on:b.on&&b.on(),down:pressed===b,art:b.art,z:b.z})}h.top&&h.top(c);if(A.modal)A.modal.draw(c)},
     down(x,y){if(A.done)return;if(A.modal){A.modal.down(x,y);return}if(h.pre&&h.pre(x,y))return;for(const b of btn){if(b.hide&&b.hide())continue;const r=b.r();if(inR(x,y,[r[0]-4,r[1]-4,r[2]+8,r[3]+10])){if(b.off&&b.off()){beep(170,.05);return}pressed=b;beep(560,.05);b.fn();return}}h.down&&h.down(x,y)},
-    move(x,y,dx,dy){if(!pressed&&h.move)h.move(x,y,dx,dy)},up(x,y,dx,dy){if(pressed){pressed=null;return}h.up&&h.up(x,y,dx,dy)}},A=arena(el,hh);A.step=dt=>{if(A.done)return;A.t+=dt;hh.update(dt)};
+    move(x,y,dx,dy){if(!pressed&&h.move)h.move(x,y,dx,dy)},up(x,y,dx,dy,lost){if(pressed){pressed=null;return}h.up&&h.up(x,y,dx,dy,lost)}},A=arena(el,hh);A.step=dt=>{if(A.done)return;A.t+=dt;hh.update(dt)};
   A.tip=s=>{if(s!==tipS){tipS=s;ui.tip(s)}};A.after=(t,f)=>q.push([A.t+t,f]);A.tw=(o,to,d,e,cb,dl)=>{tw.push({o,to,d:Math.max(.001,d),e:E[e]||E.out,cb,t0:A.t+(dl||0)})};A.busy=()=>tw.length>0||q.length>0;A.btn=b=>{btn.push(b);return b};A.clear=()=>{btn.length=0};
   /* 三選一（或多選一）面板：list=[{name,desc,tag,col,art(c,x,y,s),fn}]；o.skip 略過鈕文字、o.sub 小字 */
   A.choose=(title,list,o={})=>{const t0=A.t,k=list.length,w=k>3?90:116,H=o.h||206,rx=i=>200+(i-(k-1)/2)*(w+9)-w/2,ry=()=>A.H/2-H/2+14;const close=f=>{A.modal=null;beep(720,.08);f&&f()};
