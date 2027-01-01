@@ -19,6 +19,19 @@ cp /tmp/bl/o/tea.webp ../../scene/ && node ../build.js
 - `pf.py out.jpg 代號…` 可以先看全景照片長什麼樣、角度幾度。
 - 圖還沒下載好或離線抓不到時，遊戲會自動用原本程式畫的場景。
 
+## 棋子、方塊、道具（scene/s-*.webp）
+
+`piece.py` 是造型工具（圓角方塊、車床、圓管、星形、木頭石頭金屬玻璃材質），`sh_*.py` 是每個造型，`sheets.py` 負責算圖、併圖、寫登記表 `app/28x1b-fx-photo-list.js`。
+
+```
+cd tools/scene3d && pip install bpy pillow
+TH=2 python3 sheets.py block only=tyblk sm=20   # 先看一個造型（小圖在 /tmp/bl/p/）
+python3 sheets.py --pack block                  # 併圖並寫登記表，再 node ../build.js
+```
+
+- 造型代號就是遊戲裡 `SOLID.strip` 的第一個參數；登記了就自動換成實拍圖，遊戲程式不用改（`app/28x1a-fx-photo.js`）。
+- 可換色的造型（`t=True`、材質用 `tint()`）只要算一次，遊戲裡要什麼顏色就乘什麼顏色。
+
 ## 素材來源
 
 全部來自 [Poly Haven](https://polyhaven.com)，授權 CC0（公有領域、可商用、免標示）。
