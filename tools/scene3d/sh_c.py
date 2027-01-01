@@ -67,7 +67,7 @@ for k,n in((0,3),(1,1),(2,3)): add(L,f't4hx{k}',(lambda i=0,n=1,k=k:hx(k,i)) if 
 # ---------- 水管 ----------
 T=sheet('pipe',180)
 def pipe(msk,wet):
-    cu=tm('rusty_metal_02' if 0 else 'metal_plate_02',2.4,(1,.52,.32),1.25,me=1,ro=.30,bump=.15) if not wet else None; br=brass(.24); gl=glass((.86,.96,1),.0,1.25) if wet else None; lq=[None,(.05,.75,1),(.55,.35,1)][wet]; ds=[a for i,a in enumerate((90,0,270,180)) if msk>>i&1]
+    cu=tm('rusty_metal_02' if 0 else 'metal_plate_02',2.4,(1,.48,.26),2.1,me=.5,ro=.32,bump=.15) if not wet else None; br=brass(.24); gl=glass((.86,.96,1),.0,1.25) if wet else None; lq=[None,(.05,.75,1),(.55,.35,1)][wet]; ds=[a for i,a in enumerate((90,0,270,180)) if msk>>i&1]
     for a in ds:
         d=Vector((math.cos(R(a)),math.sin(R(a)),0)); M=d.to_track_quat('Z','Y').to_matrix().to_4x4()
         def L_(p,m): o=lathe(p,m,48,'z'); o.matrix_world=M; return o
