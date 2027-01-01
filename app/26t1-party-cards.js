@@ -11,13 +11,6 @@ document.body.insertAdjacentHTML('beforeend',`<style>
 .pty .ovl2 .pn{width:100%;max-width:340px;background:#141b30f2;padding:12px 16px}
 .pty .ovl2 h4{margin:0 0 6px;font-size:19px;text-align:center;color:#ffd166}
 .pty .lr{display:flex;align-items:center;gap:8px;min-height:32px;border-top:1px solid #ffffff14;font-size:15px}.pty .lr b{flex:1;text-align:left}.pty .lr em{font-style:normal;min-width:56px;text-align:right}.pty .lr em.p{color:#7ee0a0}.pty .lr em.m{color:#ff9a8a}.pty .lr .cds{--cw:26px;gap:1px}
-.pty .pot{font-size:20px;font-weight:900;color:#ffe2a0;text-shadow:0 2px 4px #000a}
-.pty .bdr{--cw:56px}.pty .cd.ph{background:#0003;border:2px dashed #ffffff30;border-radius:7px;filter:none}
-.pty .st .cds{--cw:26px;gap:1px;margin-top:2px}.pty .st .cds .cd{margin-left:-6px}.pty .st .cds .cd:first-child{margin-left:0}
-.pty .st .bet{position:absolute;left:50%;top:100%;transform:translateX(-50%);background:#0b1220c0;border-radius:9px;padding:1px 8px;font-size:12.5px;font-weight:800;color:#ffd166;white-space:nowrap;margin-top:2px}
-.pty .mec{display:flex;align-items:flex-end;justify-content:center;gap:12px}.pty .mec .cds{--cw:78px;gap:0}.pty .mec .cds .cd+.cd{margin-left:-20px;rotate:5deg}.pty .mec .cds .cd:first-child{rotate:-5deg}
-.pty .mei{min-width:96px;text-align:left;line-height:1.35}.pty .mei b{display:block;font-size:21px;color:#ffe2a0}.pty .mei small{display:block;font-size:13px}
-.pty .mei.rt{text-align:right}
 .pty .amt{display:flex;align-items:center;gap:8px;margin-top:8px}.pty .amt b{flex:1;text-align:center;font-size:22px;color:#ffe2a0}.pty .amt .bt{flex:none;width:58px;min-height:44px}.pty .amt .bt.w{width:auto;flex:1;font-size:14px}
 .pty .r13{display:flex;align-items:center;gap:8px;margin:0 auto 6px;width:100%;max-width:370px}.pty .r13 .cds{gap:3px;flex:1;justify-content:flex-start;--cw:52px}.pty .r13 span{width:50px;flex:none;font-size:13px;text-align:right;color:#ffe2a0;line-height:1.3}
 .pty .r13 .cd.pk{translate:0 -8px;outline:3px solid #ffd166;border-radius:7px}
@@ -85,7 +78,7 @@ function award(s,X){const L=inn(s),n=X.n,w=Array(n).fill(0);s.turn=-1;s.bet.fill
 /* 電腦：隨機補完公牌試算贏面 */
 const eq=(h,bd,op,N)=>{const u=new Set([...h,...bd]),d=[];for(let c=0;c<52;c++)if(!u.has(c))d.push(c);let w=0;for(let t=0;t<N;t++){const need=5-bd.length+op*2;for(let i=0;i<need;i++){const j=i+Math.floor(R()*(d.length-i)),z=d[i];d[i]=d[j];d[j]=z}const b=[...bd,...d.slice(0,5-bd.length)],me=ev([...h,...b]);let k=5-bd.length,win=1;for(let o=0;o<op;o++){const x=ev([d[k],d[k+1],...b]);k+=2;if(x>me){win=0;break}if(x===me)win=.5}w+=win}return w/N};
 const hdOver=(s,X)=>{const v=s.st.map((x,i)=>x-s.ST*(1+s.buy[i]));return{title:0,rank:s.st.map((x,i)=>({i,sc:x-s.ST*s.buy[i],tx:`${x} 籌碼${s.buy[i]?`・補過 ${s.buy[i]} 次`:''}`})).sort((a,b)=>b.sc-a.sc||(s.out[b.i]||1e9)-(s.out[a.i]||1e9))}};
-def('holdem',{min:2,max:9,fill:6,felt:'red',tl:40,tip:'手牌不好早點蓋掉，有大牌再多下一點',
+def('holdem',{min:2,max:9,fill:6,tl:40,tip:'手牌不好早點蓋掉，有大牌再多下一點',
   init(X){const s={ST:1000,st:Array(X.n).fill(1000),buy:Array(X.n).fill(0),out:Array(X.n).fill(0),btn:-1,hn:0,HN:X.opt.rd==null?15:X.opt.rd};deal(s,X);return s},
   wait:s=>s.turn>=0?[s.turn]:[],
   tick(s,X,t){if(!s.until||t<s.until)return;s.until=0;if(s.ph===9){s.st.forEach((v,i)=>{if(v<=0&&!s.out[i])s.out[i]=s.hn});const al=s.st.filter(v=>v>0).length;if(al<2&&!X.opt.re||s.HN&&s.hn>=s.HN){s.over=hdOver(s,X);return true}deal(s,X)}else street(s,X);return true},
@@ -100,12 +93,7 @@ def('holdem',{min:2,max:9,fill:6,felt:'red',tl:40,tip:'手牌不好早點蓋掉�
     if(e>fair*1.9+.06||e>.8)return R()<.75?rs(e>.85?.9:.55):{k:'call'};if(e>fair*1.35&&R()<[.15,.35,.5][lv]&&s.cur<=s.bb*3)return rs(.5);
     if(!need){return R()<[.03,.08,.14][lv]?rs(.5):{k:'call'}}const big=need>s.st[i]*.35;if(e>odds*(big?1.25:1.02)+(big?.08:-.02)&&e>fair*(big?1.15:.75))return{k:'call'};if(!s.ph&&need<=s.bb&&e>fair*.72)return{k:'call'};return R()<[0,.02,.05][lv]&&!big?rs(.7):{k:'fold'}},
   view(s,i){const m=s.cur-s.bet[i];return{h:s.h[i],bd:s.bd,st:s.st,bet:s.bet,fd:s.fd,in:s.in,la:s.la,pot:s.tot.reduce((a,b)=>a+b,0),btn:s.btn,sb:s.sb,hn:s.hn,HN:s.HN,ph:s.ph,win:s.win,sh:s.show?s.h.map((h,j)=>s.fd[j]?0:h):0,need:Math.min(m,s.st[i]),cur:s.cur,mn:Math.min(s.cur+s.mr,s.bet[i]+s.st[i]),mx:s.bet[i]+s.st[i],cr:s.cr[i],hd:s.h[i].length&&s.bd.length?HN[typ(ev([...s.h[i],...s.bd]))]:s.h[i].length&&rk(s.h[i][0])===rk(s.h[i][1])?'一對':''}},
-  paint(v,S){const my=v.w.includes(v.me),U=S.ui,am=U.am=clamp(U.am||v.mn,v.mn,v.mx);if(!my)U.rs=0;const W=v.win;
-    return{top:ring(v,i=>({out:!v.in[i]||v.fd[i],on:W?W.w[i]>0:v.w.includes(i),em:i===v.btn?'莊':null,sub:v.in[i]?v.st[i]:'出局',x:(v.sh&&v.sh[i]&&v.sh[i].length?`<div class="cds">${v.sh[i].map(c=>card(c,{k:'c'+c})).join('')}</div>`:v.in[i]&&!v.fd[i]&&!v.sh?`<div class="cds">${card(-1,{k:'b'+i+'a'})}${card(-1,{k:'b'+i+'b'})}</div>`:'')+(W&&W.w[i]?`<span class="bet">+${W.w[i]}${W.ty?' '+W.ty[i]:''}</span>`:v.sh&&W&&W.ty&&W.ty[i]?`<span class="bet">${W.ty[i]}</span>`:v.la[i]&&!W?`<span class="bet">${v.la[i]}</span>`:'')})),
-      mid:`<div class="cen" style="top:47%"><div class="pot">底池 ${v.pot}</div><div class="cds bdr">${[0,1,2,3,4].map(k=>v.bd[k]!=null?card(v.bd[k],{f:'.pot',d:k*70}):'<i class="cd ph"></i>').join('')}</div><span class="tag">第 ${v.hn}${v.HN?`／${v.HN}`:''} 手・盲注 ${v.sb}/${v.sb*2}</span></div>`,
-      bot:`${!v.in[v.me]?`<div class="say" style="padding:30px 0">你的籌碼用完了，看其他人打完</div>`:`<div class="mec"><div class="mei"><small>${v.btn===v.me?'莊家・':''}籌碼</small><b>${v.st[v.me]}</b><small>${W&&W.w[v.me]?`贏 ${W.w[v.me]}`:v.bet[v.me]?`這輪下了 ${v.bet[v.me]}`:'&nbsp;'}</small></div><div class="cds" style="${v.fd[v.me]?'opacity:.45':''}">${v.h.map(c=>card(c,{f:'.pot'})).join('')}</div><div class="mei rt"><small>你的牌</small><b>${v.hd||'—'}</b><small>&nbsp;</small></div></div>`}
-      ${U.rs&&my?`<div class="amt">${btn('st','−',{v:-1})}<b>加到 ${am}</b>${btn('st','＋',{v:1})}</div><div class="amt">${[['最小',v.mn],['半池',v.cur+Math.round((v.pot+v.need)*.5)],['一池',v.cur+v.pot+v.need],['全下',v.mx]].map(([t,x])=>`<button class="bt w" data-a="am" data-v="${x}">${t}</button>`).join('')}</div><div class="row">${btn('rs','返回',{v:0})}${btn('ok',am>=v.mx?`全下 ${am}`:`確定加到 ${am}`,{c:'g'})}</div>`
-      :`<div class="row">${btn('fold','蓋牌',{off:!my})}${btn('rs','加注',{v:1,off:!my||!v.cr||v.mx<=v.cur})}${btn('call',v.need?(v.need>=v.st[v.me]?`全下跟 ${v.need}`:`跟 ${v.need}`):'過牌',{c:'g',off:!my})}</div>`}`}},
+  paint:(v,S)=>HT.paint(v,S),after:(v,S,r)=>HT.after(v,S,r),cast:(m,S)=>HT.cast(m,S),bg:b=>HT.bg(b),/* 牌桌畫面在 26t1a */
   on:{rs(S,x){S.ui.rs=+x;S.ui.am=0;S.redraw()},am(S,x){S.ui.am=clamp(+x,S.v.mn,S.v.mx);S.redraw()},st(S,x){S.ui.am=clamp(S.ui.am+x*S.v.sb*2,S.v.mn,S.v.mx);S.redraw()},ok(S){S.ui.rs=0;S.send({k:'raise',v:S.ui.am})}}});
 
 /* ---------- 十三支 ---------- */

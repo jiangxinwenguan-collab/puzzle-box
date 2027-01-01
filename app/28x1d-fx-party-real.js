@@ -1,7 +1,7 @@
 /* ===== 聚會遊戲的實拍道具：賓果木格與號碼球、金庫按鍵與螢幕、大炸彈、拍桌鈕、骰子、籌碼、棋子、畫框 =====
    圖在 scene/s-party.webp、s-pbig.webp（做法 tools/scene3d/sh_p.py）。開桌時才下載，備妥後 <html> 加上 pho，下面的樣式才生效；沒備妥就是 26t 各檔原本的樣式。 */
 const PTREAL=()=>PHO.vars('pho',{pbc0:'pbc/0',pbc1:'pbc/1',pbc2:'pbc/2',pb0:['pbl','#4a5370'],pb1:['pbl','#e8303c'],pb2:['pbl','#ffa41c'],pb3:['pbl','#1fae54'],pb4:['pbl','#1f84ea'],pb5:['pbl','#9a42e0'],
-  pvk0:'pvk/0',pvk1:'pvk/1',pdi1:'pdi/1',pdi2:'pdi/2',pdi3:'pdi/3',pdi4:'pdi/4',pdi5:'pdi/5',pdi6:'pdi/6',pch1:['pch','#e02838'],pch2:['pch','#1f6fe0'],pch3:['pch','#1a9a50'],pch4:['pch','#22262f'],
+  pvk0:'pvk/0',pvk1:'pvk/1',pdi1:'pdi/1',pdi2:'pdi/2',pdi3:'pdi/3',pdi4:'pdi/4',pdi5:'pdi/5',pdi6:'pdi/6',pch1:['pch','#e02838'],pch2:['pch','#1f6fe0'],pch3:['pch','#1a9a50'],pch4:['pch','#22262f'],pch5:['pch','#e8a21e'],
   pcx0:'pcx/0',pcx1:'pcx/1',pgo0:'pgo/0',pgo1:'pgo/1',pbo:'pbomb',psl0:'pslap/0',psl1:'pslap/1',pcu:'pcup',pfs:'pfr/steel',pfh:'pfr/white',
   ...Object.fromEntries(['#1d2233','#e0453a','#f0a020','#2f9e58','#2f74d8','#8a5a3a','#fffdf6'].map((c,i)=>['pcp'+i,['pcp',c]]))});
 document.head.insertAdjacentHTML('beforeend',`<style>
@@ -35,7 +35,6 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .pho .pty .die{scale:1.1;filter:drop-shadow(0 5px 4px #0009)}.pho .pty .die.m{outline:0;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px #ffc43a)}
 .pho .pty .fcs button.on{background:none}.pho .pty .fcs .on .die{outline:3px solid #ffd166;outline-offset:1px;border-radius:9px;filter:drop-shadow(0 0 8px #ffb020)}
 .pho .pty .cup{width:150px;height:150px;border-radius:0;background:var(--pcu) center/100% 100%;box-shadow:none;filter:drop-shadow(0 10px 8px #000a)}
-.pho .pty .pot::before{content:"";display:block;width:132px;height:56px;margin:0 auto -4px;background:${[[1,0,22],[1,0,16],[1,0,10],[2,37,24],[2,37,18],[3,74,22],[3,74,16],[3,74,10],[3,74,4],[4,18,30]].reverse().map(([k,x,y])=>`var(--pch${k}) ${x+10}px ${y-8}px/40px 40px no-repeat`).join(',')};filter:drop-shadow(0 4px 3px #0009)}
 /* 你畫我猜：白板鋁框、筆蓋 */
 .pho .pty .dcv{outline:0;box-shadow:0 10px 22px #000a}
 .pho .pty .dw{position:relative}.pho .pty .dw::before{content:"";position:absolute;inset:-11px;border:16px solid transparent;border-image:var(--pfh) 30 stretch}

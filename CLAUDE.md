@@ -21,6 +21,7 @@
 - 立體選手、觀眾、場館材質（衝衝淘汰賽、碰碰擂台、大螢幕版）：`app/26r1-race-show.js` 的 `SHOW`，場景與機關畫法共用 `26s-race-rush1b-view.js`（手機版和大螢幕版要一起改）；產圖程式在 `tools/show3d/`、`tools/scene3d/`。
 - `scene/` 的圖是玩到才下載（加上背景慢慢補），`tex/` 是安裝時就存好；大圖放 `scene/`。
 - 線上房間列表（聚會房間）：`app/26t0a-party-list.js`，資料庫 `pub`（公開：房名、人數、有沒有鎖）和 `pubk`（房主鑰匙，讀不到）。密碼只由房主的手機核對，絕不寫進資料庫。
+- 圍爐德州的牌桌畫面（橢圓桌、荷官、籌碼、發牌動作）：`app/26t1a-party-holdem.js` 的 `HT`，規則在 `26t1`；圖是 `scene/poker.webp`、`scene/dealer-*.webp`，產圖在 `tools/poker3d/`。聚會遊戲想換掉整個桌面就在 `PT.def` 給 `bg`、`after`、`cast`。
 - 牌桌嘴砲（打字罵電腦）：`app/28zw-table-taunt.js`。新的棋牌遊戲在 `KIND` 補 id；畫布畫的遊戲再回傳 `_tk()`（電腦名字、泡泡位置、剩幾張）。玩家罵電腦的字不存、不傳。
 - 房間打字聊天：`app/28zx-room-chat.js`（聚會房間、星蛇、飄移、桌球、躲貓貓共用，打字框跟嘴砲同一個）。新的聚會遊戲有答案或秘密的，要在 `PT.def` 寫 `mum`（誰只能用短句）和 `hush`（擋洩漏答案），由房主檢查；短句加在 `GAME`、`NOW`。顯示一律用 textContent。
 - 雪原圈暖記：`app/26z0`（模型 WMD、畫圖 WGL）`26z1`（六區、廠房、人名資料 WRD）`26z2`（規則 WRM，不含畫面，可以在 node 單獨跑自動玩家調難度）`26z3`（存檔 WST、畫面 WVW）`26z4`（大廳、無盡長夜、下一個冬天）。改數值後用 `/mnt/project-files/warm-ring/tools/par.sh` 把六區各跑一次，確定都過得了關。

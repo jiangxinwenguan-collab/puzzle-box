@@ -86,7 +86,7 @@ const pick1=a=>a[Math.floor(Math.random()*a.length)];
 let T=null,pan=null,tgt=-1,rmOn=1/* 在房間裡：1 說給全房、0 只罵電腦 */,cat='現在',draft='',seen=[],cnt=0,lastX='',run=0,TK=null,hold=0;
 /* 這一桌現在的樣子：聚會桌讀座位資料，畫布遊戲問 _tk() */
 function table(){if(!T||!inP())return null;if(T.tk){const k=T.tk(),c=$('stage').querySelector('canvas'),b=(c||$('stage')).getBoundingClientRect(),z=b.width/400;return Object.assign({},k,{mine:k.my&&[b.left+k.my[0]*z,b.top+k.my[1]*z],p:k.nm.map((nm,i)=>({nm,i,at:()=>{const[x,y]=k.at(i);return[b.left+x*z,b.top+y*z]}}))})}
-  const S=window.PT&&PT.S;if(!S||!S.root||!S.root.isConnected)return null;const v=S.v||{},me=v.me|0,sc=v.st||v.sc||[],p=[];S.seats.forEach((q,i)=>{if(q.bot)p.push({nm:q.nm,i,at:()=>{const e=S.root.querySelector(`[data-s="${i}"]`);if(!e)return null;const b=e.getBoundingClientRect(),up=b.top>innerHeight*.6;return[b.width>200?b.left+b.width*.42:b.left+b.width/2,up?b.top-54:b.bottom-4]}})});
+  const S=window.PT&&PT.S;if(!S||!S.root||!S.root.isConnected)return null;const v=S.v||{},me=v.me|0,sc=v.st||v.sc||[],p=[];S.seats.forEach((q,i)=>{if(q.bot)p.push({nm:q.nm,i,at:()=>{const e=S.root.querySelector(`[data-s="${i}"]`);if(!e)return null;const b=(e.querySelector('.pl')||e).getBoundingClientRect()/* 德州的座位是一個點，看名牌 */,up=b.top>innerHeight*.6;return[b.width>200?b.left+b.width*.42:b.left+b.width/2,up?b.top-54:b.bottom-4]}})});
   const shed=['pbig2','pcolor','psevens','poldmaid'].includes(S.gid),f=a=>p.map(q=>a[q.i]);/* 棋盤桌自己的名牌在下面，泡泡靠過去才不會蓋住棋子 */const mb=S.root.querySelector(`[data-s="${me}"]`),mr=mb&&mb.getBoundingClientRect();
   return{p,mine:mr?[mr.left+mr.width*.62,mr.top+6]:null,net:S.mode==='net',n:shed&&v.n?f(v.n):null,own:v.cur&&v.own!=null&&v.own!==me?p.findIndex(q=>q.i===v.own):-1,out:!!(v.bu&&v.ps&&v.ps[me]),sc:sc.length?f(sc):null,me:sc[me]}}
 /* 說過的先不再說，全部說完才重來 */
@@ -103,7 +103,8 @@ function reply(x,t,i){TK=TK||talk();const P=TK[who(t.p[i].nm)],c=catOf(x),K=KIND
   return fresh(own&&c!=='any'&&Math.random()<.5?own:P.any)}
 function bub(x,pt,me,nm,ms,rm){const a=$('play').getBoundingClientRect(),e=document.createElement('div');e.className='tb'+(me?' me':'')+(rm?' rm':'');if(nm){const s=document.createElement('small');s.textContent=nm;e.appendChild(s)}e.appendChild(document.createTextNode(x));L.appendChild(e);
   const w=e.offsetWidth/2+8,h=e.offsetHeight;let X=pt?pt[0]-a.left:a.width/2,Y=pt?pt[1]-a.top:a.height*.56;X=Math.max(w,Math.min(a.width-w,X));Y=Math.max(64,Math.min(a.height-h-(me&&pt?70:130),Y));
-  /* 跟別的泡泡疊到就往下排 */for(let k=0;k<5;k++){const o=[...L.children].find(o=>o!==e&&!o.classList.contains('x')&&Math.abs(parseFloat(o.style.left)-X)<o.offsetWidth/2+w-10&&Y<parseFloat(o.style.top)+o.offsetHeight+6&&Y+h+6>parseFloat(o.style.top));if(!o)break;Y=parseFloat(o.style.top)+o.offsetHeight+8}
+  /* 德州的公共牌不能蓋住：往近的那一邊閃，排隊往下擠到時就跳到牌下面 */const q=$('stage').querySelector('.g-holdem .bdr'),B=q&&q.getBoundingClientRect(),shun=dn=>{if(!B||X+w-8<B.left-a.left||X-w+8>B.right-a.left)return;const t=B.top-a.top-4,b=B.bottom-a.top+4;if(Y+h>t&&Y<b)Y=!dn&&Y+h-t<b-Y?t-h:b};shun();
+  /* 跟別的泡泡疊到就往下排 */for(let k=0;k<5;k++){const o=[...L.children].find(o=>o!==e&&!o.classList.contains('x')&&Math.abs(parseFloat(o.style.left)-X)<o.offsetWidth/2+w-10&&Y<parseFloat(o.style.top)+o.offsetHeight+6&&Y+h+6>parseFloat(o.style.top));if(!o)break;Y=parseFloat(o.style.top)+o.offsetHeight+8;shun(1)}
   e.style.left=X+'px';e.style.top=Y+'px';setTimeout(()=>{e.classList.add('x');setTimeout(()=>e.remove(),320)},ms||Math.min(5200,1900+x.length*110));return e}
 function send(x){x=String(x||'').replace(/[\u0000-\u001f\u200b-\u200f\u2028-\u202e]/g,'').trim().slice(0,40);const t=table();draft='';close();if(!x||!t||!t.p.length)return;
   const k=run;cnt++;bub(x,t.mine,1);beep(660,.05);
@@ -152,7 +153,7 @@ btn.onclick=()=>{if(pan)close();else{open();beep(560,.05)}};
 /* 沒送出去（太快、有答案、斷線）：說原因，剛打的字放回去 */
 let last='';const warn=t=>{if(pan){const i=q('input');if(last&&!i.value)i.value=draft=last;hint(t)}else{if(last&&!draft)draft=last;toastR(t)}last='';beep(190,.12)};
 /* 房間的話冒在說話的人旁邊；這一桌找不到他的座位就回傳 false */
-const seat=o=>{const s=window.CHAT&&CHAT.my();if(!s||!inP())return false;const i=o.me?s.v.me:s.seats.findIndex(p=>!p.bot&&p.nm===o.nm);if(i<0)return false;const e=s.root.querySelector(`[data-s="${i}"]`);if(!e&&!o.me)return false;let pt=null;if(e){const b=e.getBoundingClientRect(),up=b.top>innerHeight*.6;pt=[b.width>200?b.left+b.width*.42:b.left+b.width/2,up?b.top-54:b.bottom-4]}
+const seat=o=>{const s=window.CHAT&&CHAT.my();if(!s||!inP())return false;const i=o.me?s.v.me:s.seats.findIndex(p=>!p.bot&&p.nm===o.nm);if(i<0)return false;const e=s.root.querySelector(`[data-s="${i}"]`);if(!e&&!o.me)return false;let pt=null;if(e){const b=(e.querySelector('.pl')||e).getBoundingClientRect(),up=b.top>innerHeight*.6;pt=[b.width>200?b.left+b.width*.42:b.left+b.width/2,up?b.top-54:b.bottom-4]}
   L.querySelectorAll(`[data-r="${i}"]`).forEach(x=>x.remove());bub(o.x,pt,o.me,o.me?'':o.nm,3200+o.x.length*90,1).dataset.r=i;return true};
 /* 按鈕要不要出現、沒看的有幾則 */
 const sync=()=>{const c=rmc(),t=table();btn.hidden=!(c||T&&t&&t.p.length);const n=c?CHAT.unread():0;btn.querySelector('b').textContent=n?n>9?'9+':n:'';if(pan){if(!c&&!(t&&t.p.length)||host()!==pan.parentNode){close();return}log1();turn();if(!q('.h.er'))hint()}};

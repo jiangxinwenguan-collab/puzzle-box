@@ -13,6 +13,7 @@
        bmax,pmax          加電腦最多補到幾人、一支手機輪流最多幾人（沒寫＝max）；duel 兩人對下的棋（26t6b）
        mum(v)             連線打字的限制（v＝那個人的畫面資料）：回傳 {t:說明, only:1 只能用現成短句}，沒限制就不回傳
        hush(s,i,x,X,pre)  房主檢查座位 i 要說的話 x（pre＝現成短句）：回傳文字＝不能說的原因、{to:[座位]} 只給這些人看、{act:動作} 改當成遊戲動作；沒事就不回傳。比對答案用 CHAT.has(x,答案)
+       bg(b),after(v,S,root),cast(m,S)  自己鋪桌面、每次畫完再補動作、收到即時訊息（都可不寫；德州撲克 26t1a 有用）
        on:{動作:(S,值,元素)=>…}  按鈕（data-a="動作" data-v="值"），沒寫就直接送給主機
      s.over={rank:[{i,sc,tx}]} 代表整場結束。
    - 有 data-k 的元素換位置時會自動滑過去；第一次出現時從 data-f 指的元素飛出來。 */
@@ -268,7 +269,7 @@ const ring=(v,f)=>{const n=S.seats.length,p=ringPos(v,n);return S.seats.map((_,i
 const nm=i=>i===S.v.me&&S.mode!=='pass'?'你':S.seats[i].nm;
 function mount(root,ui0){S.root=root;S.ui0=ui0;const def=DEF[S.gid];PTREAL();root.className='pty g-'+S.gid+(def.plain?' plain':'');root.style.setProperty('--fel',FEL[def.felt]||FEL.green);
   root.innerHTML=`<div class="bg"></div><div class="ptop"></div><div class="mid"></div><div class="bot"></div><div class="fxl"></div>`;
-  {const b=root.querySelector('.bg'),q=PSC[S.gid];if(q)PLT.css(b,q[0],q[1]);else if(!def.plain)PLT.css(b,'f-'+(def.felt||'green'),0,1)}
+  {const b=root.querySelector('.bg'),q=PSC[S.gid];if(q)PLT.css(b,q[0],q[1]);else if(def.bg)def.bg(b);else if(!def.plain)PLT.css(b,'f-'+(def.felt||'green'),0,1)}
   root._h={};root.onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||!S)return;const a=b.dataset.a,x=b.dataset.v,d=DEF[S.gid];
     if(a==='_eye'){S.cur=0;beep(620,.05);draw();return}if(a==='_again'){again1();return}if(a==='_room'){if(N.host&&S.mode==='net')stopGame();else levels(GM(S.mode==='net'?'party':S.gid));return}
     beep(560,.04);if(d.on&&d.on[a])d.on[a](S,x,b);else S.send({k:a,v:x==null?undefined:isNaN(x)||x===''?x:+x})};
