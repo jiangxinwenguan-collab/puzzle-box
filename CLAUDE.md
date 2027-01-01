@@ -21,3 +21,4 @@
 - 立體選手、觀眾、場館材質（衝衝淘汰賽、碰碰擂台、大螢幕版）：`app/26r1-race-show.js` 的 `SHOW`，場景與機關畫法共用 `26s-race-rush1b-view.js`（手機版和大螢幕版要一起改）；產圖程式在 `tools/show3d/`、`tools/scene3d/`。
 - `scene/` 的圖是玩到才下載（加上背景慢慢補），`tex/` 是安裝時就存好；大圖放 `scene/`。
 - 線上房間列表（聚會房間）：`app/26t0a-party-list.js`，資料庫 `pub`（公開：房名、人數、有沒有鎖）和 `pubk`（房主鑰匙，讀不到）。密碼只由房主的手機核對，絕不寫進資料庫。
+- 圍爐德州的牌桌畫面（橢圓桌、荷官、籌碼、發牌動作）：`app/26t1a-party-holdem.js` 的 `HT`，規則在 `26t1`；圖是 `scene/poker.webp`、`scene/dealer-*.webp`，產圖在 `tools/poker3d/`。聚會遊戲想換掉整個桌面就在 `PT.def` 給 `bg`、`after`、`cast`。

@@ -11,6 +11,7 @@
        view(s,i,X)        座位 i 看得到的資料
        paint(v,S)         畫面，回傳 {top,mid,bot} 三塊 HTML
        bmax,pmax          加電腦最多補到幾人、一支手機輪流最多幾人（沒寫＝max）；duel 兩人對下的棋（26t6b）
+       bg(b),after(v,S,root),cast(m,S)  自己鋪桌面、每次畫完再補動作、收到即時訊息（都可不寫；德州撲克 26t1a 有用）
        on:{動作:(S,值,元素)=>…}  按鈕（data-a="動作" data-v="值"），沒寫就直接送給主機
      s.over={rank:[{i,sc,tx}]} 代表整場結束。
    - 有 data-k 的元素換位置時會自動滑過去；第一次出現時從 data-f 指的元素飛出來。 */
@@ -262,7 +263,7 @@ const ring=(v,f)=>{const n=S.seats.length,p=ringPos(v,n);return S.seats.map((_,i
 const nm=i=>i===S.v.me&&S.mode!=='pass'?'你':S.seats[i].nm;
 function mount(root,ui0){S.root=root;S.ui0=ui0;const def=DEF[S.gid];PTREAL();root.className='pty g-'+S.gid+(def.plain?' plain':'');root.style.setProperty('--fel',FEL[def.felt]||FEL.green);
   root.innerHTML=`<div class="bg"></div><div class="ptop"></div><div class="mid"></div><div class="bot"></div><div class="fxl"></div>${S.mode==='net'?`<button class="qk" data-a="_q" aria-label="快速留言"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg></button>`:''}`;
-  {const b=root.querySelector('.bg'),q=PSC[S.gid];if(q)PLT.css(b,q[0],q[1]);else if(!def.plain)PLT.css(b,'f-'+(def.felt||'green'),0,1)}
+  {const b=root.querySelector('.bg'),q=PSC[S.gid];if(q)PLT.css(b,q[0],q[1]);else if(def.bg)def.bg(b);else if(!def.plain)PLT.css(b,'f-'+(def.felt||'green'),0,1)}
   root._h={};root.onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||!S)return;const a=b.dataset.a,x=b.dataset.v,d=DEF[S.gid];
     if(a==='_q'){const o=root.querySelector('.qkl');if(o)o.remove();else root.insertAdjacentHTML('beforeend',`<div class="qkl">${QT.map((t,i)=>`<button data-a="_t" data-v="${i}">${t}</button>`).join('')}</div>`);return}
     if(a==='_t'){quick(+x);const o=root.querySelector('.qkl');o&&o.remove();return}
