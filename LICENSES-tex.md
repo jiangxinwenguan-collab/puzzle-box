@@ -7,3 +7,5 @@
 # scene/ 圖片素材來源
 
 - 實景底圖、牌桌與細紋：用 Poly Haven 的實拍材質、模型、全景照片（CC0）在 Blender 算出來或裁切而成，清單與做法見 `tools/scene3d/README.md`。
+- `mascot.bin`（十隻選手）：自己用程式捏的模型。`show-c.webp`、`show-n.webp`：Poly Haven 材質（CC0），清單見 `tools/show3d/README.md`。`show-crowd.webp`：合輯的紙娃娃引擎畫的。
+- `town-*.webp`（小鎮房屋）、`arc-*.webp`（射箭遠景）、`nb-*.webp`（球場）：自己在 Blender 建模算圖，用到的 Poly Haven 材質、樹、天空清單見 `tools/scene3d/README.md`。

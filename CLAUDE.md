@@ -18,3 +18,5 @@
 - 每個登入帳號的進度完全獨立：`acct-slot.js` 在遊戲程式之前執行，換帳號時整份互換、絕不合併。新存檔鍵一律用 `puzzlebox.` 開頭才會跟著帳號走。不要改成在遊戲執行中直接換存檔。
 - 大螢幕模式（電視當畫面、手機當手把）：電視開 `tv.html`（轉到 `#tv`），程式在 `app/26s-race-rush3-tv.js`；手機手把是獨立小頁 `pad.html`（不載入整個合輯、不用登入）。兩邊的訊息格式寫在前者開頭，要一起改。
 - 實景底圖：`scene/*.webp`（Blender 算的桌面、全景照片、`d-*` 細紋），哪款用哪張寫在 `app/28x0-fx-plate.js` 的 `TAB`；新遊戲的場景走 `SOLID.scene` 就能直接加一行套用。做法見 `tools/scene3d/README.md`。
+- 立體選手、觀眾、場館材質（衝衝淘汰賽、碰碰擂台、大螢幕版）：`app/26r1-race-show.js` 的 `SHOW`，場景與機關畫法共用 `26s-race-rush1b-view.js`（手機版和大螢幕版要一起改）；產圖程式在 `tools/show3d/`、`tools/scene3d/`。
+- `scene/` 的圖是玩到才下載（加上背景慢慢補），`tex/` 是安裝時就存好；大圖放 `scene/`。
