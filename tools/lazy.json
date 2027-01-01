@@ -170,7 +170,7 @@
 "28yk2-fx-hexdef.js":["HEXFX.SRC","HEXFX.props","HEXFX.ring","HEXFX.tower","HEXFX.shot","HEXFX.hud","HEXFX.draw"],
 "28ym-fx-games11.js":["GX11.card","GX11.draft","GX11.plane","GX11.paint","GX11.gears","GX11.bot","GX11.fly","GX11.pip","GX11.metro","GX11.drip"],
 "28yo-fx-games12.js":["GX12.BX","GX12.ballx","GX12.prepB","GX12.chestB","GX12.LD","GX12.deco","GX12.arch","GX12.lordG","GX12.prepL","GX12.CF","GX12.crowd","GX12.bld3","GX12.prop3","GX12.hole","GX12.screwUI","GX12.slHud"],
-"28yp-fx-toys12.js":["TOY12.map","TOY12.mat","TOY12.fig"],
+"28yp-fx-toys12.js":["TOY12.map","TOY12.mat","TOY12.fig","TOY12.tinyOf"],
 "28yq-fx-games13.js":["GX13.RING","GX13.pj","GX13.brawl","GX13.FIELD","GX13.kfoe","GX13.jin","GX13.prep","GX13.pickC","GX13.SFL","GX13.skin","GX13.serp","GX13.bmon","GX13.bhero","GX13.bitem","GX13.BRS","GX13.BAGS","GX13.bagd"],
 "28yr-fx-relief.js":["RLF.FS"],
 "28ys-fx-games14.js":["GX14.FS","GX14.put","GX14.mon","GX14.terr","GX14.sv.slash","GX14.sv.holy","GX14.sv.cage","GX14.sv.drawFX","GX14.U.hud"],

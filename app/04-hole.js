@@ -378,8 +378,9 @@ function hGround(C,WW,WH){const GS=1.5,cv=document.createElement('canvas');cv.wi
   return cv}
 /* 行人（各國服裝） */
 const HMHAT={cap:'cap',beret:'beret',helm:'helm',fur:'fur',tuque:'beanie',hood:'long',hijab:'long',shayla:'long',ghutra:'band',turban:'band',peci:'short',bowler:'slick',cowboy:'short',sombrero:'short',conical:'short',scarf:'short',mask:'short',umb:'short'};
-function hDrawMan(c,o,s){if(window.FIG){if(!o._lk){const hr=['#2a1a10','#3a2410','#1e1e28','#6a4020','#c8a060'][((o.ph*10)|0)%5];o._lk={sk:o.skin,hr,hs:HMHAT[o.hat]||(((o.ph*7)|0)%2?'short':'long'),hc:o.c2,tp:o.c,bt:o.c2,acc:'',ex:o.robe?['robe']:(o.hat==='scarf'?['scarf']:[])}}
-    const run=o.flee||o.mv;FIG(c,0,s*.95,s*3.4,o._lk,{pose:o.flee?'hurt':'walk',ph:((o.ph*(run?3:1))|0)%2,face:Math.cos(o.ph)<0?-1:1,noShadow:1});
+function hLook(o){if(!o._lk){const hr=['#2a1a10','#3a2410','#1e1e28','#6a4020','#c8a060'][((o.ph*10)|0)%5];o._lk={sk:o.skin,hr,hs:HMHAT[o.hat]||(((o.ph*7)|0)%2?'short':'long'),hc:o.c2,tp:o.c,bt:o.c2,acc:'',ex:o.robe?['robe']:(o.hat==='scarf'?['scarf']:[])}}return o._lk}
+function hDrawMan(c,o,s){if(window.FIG){hLook(o);
+    const run=o.flee||o.mv,ph=((o.ph*(run?3:1))|0)%2,f=Math.cos(o.ph)<0?-1:1;if(SOLID.on()){if(!TOY12.tiny(c,o._lk,0,s*.95,s*3.4,f,o.flee?'hurt':'walk',ph)){hDrawMan0(c,o,s);return}}else FIG(c,0,s*.95,s*3.4,o._lk,{pose:o.flee?'hurt':'walk',ph,face:f,noShadow:1});
     if(o.hat==='umb'){c.fillStyle=pick(rng(o.ph*77|0),['#1b1f2a','#3a6ad8','#ff5a6e','#f4f4f4']);c.beginPath();c.arc(0,-s*2.5,s*1.2,Math.PI,0);c.fill();c.strokeStyle='#181022';c.lineWidth=.4;c.stroke()}
     else if(o.hat==='sombrero'||o.hat==='conical'||o.hat==='cowboy'){c.fillStyle=o.hat==='cowboy'?'#8a5a32':o.hat==='conical'?'#e8d8a0':'#d8b868';c.beginPath();if(o.hat==='conical'){c.moveTo(-s*.95,-s*2.2);c.lineTo(0,-s*2.95);c.lineTo(s*.95,-s*2.2)}else{c.ellipse(0,-s*2.2,s*.95,s*.22,0,0,7)}c.fill();c.strokeStyle='#181022';c.lineWidth=.35;c.stroke()}
     return}hDrawMan0(c,o,s)}
@@ -511,6 +512,7 @@ const hole={id:'hole',cat:'act',name:'黑洞吞吞',color:'#b388ff',desc:'城市
         /* 旁邊的人車被震開 */for(const q of O)if(q!==o&&q.a>=1&&(q.t==='man'||q.t==='car')){const dx=q.x-o.x,dy=q.y-o.y,d=hyp(dx,dy)||1;if(d<P.H*.8){q.vx+=dx/d*70*f;q.vy+=dy/d*70*f;if(q.t==='man')q.flee=1}}}
       if(o.brk&&lie>1.3&&(P.hit>0||P.zz)){crumble(o);return}
       const tp=HBODY.top(P);
+      /* 洞走了、房子又停回地面上：恢復成一般的房子，別的洞也能吃，也不用每格重畫 */if(o.a<1&&P.zz&&HBODY.low(P)>-1){o.a=1;o.by=null}
       /* 重心沉到洞口以下就回不來了 */
       if(o.a>=1&&m[2]<0&&near){o.a=.999;o.by=near;if(near.me){shk=Math.max(shk,2);dust(near.x,near.y,14,110,2.4);if(o.fr>14&&!P.told){const [sx,sy]=scr(near.x,near.y);PX.txt(sx,sy-20,'整棟掉下去！','#ffd166',14)}}}
       if(o.a<1){if(o.by.dead){o.a=0;return}if(tp<-(o.by.R*.9+14)){o.a=0;eat(o.by,o)}return}

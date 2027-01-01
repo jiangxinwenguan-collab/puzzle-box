@@ -37,8 +37,8 @@ vec3 env(vec3 d,float ro,vec3 am){${o.flat?'d=vec3(d.x,d.z*.9-.1,-d.y);':''}
 vec3 dt3(vec3 p,vec3 w){return texture2D(DT,p.zy).rgb*w.x+texture2D(DT,p.xz).rgb*w.y+texture2D(DT,p.xy).rgb*w.z;}
 void main(){
   vec2 u=v*${(o.ext||1.1).toFixed(3)}${o.ax?`*vec2(${o.ax.toFixed(4)},1.)`:''}${o.cy?`+vec2(0.,${o.cy.toFixed(3)})`:''};float ti=${(o.tilt||0).toFixed(3)};vec3 rd=vec3(0.,-sin(ti),-cos(ti)),up=vec3(0.,cos(ti),-sin(ti));vec3 ro=vec3(u.x,0.,0.)+up*u.y-rd*3.2;
-  float d=0.,id=0.;bool hit=false;
-  for(int i=0;i<${o.steps||96};i++){vec2 h=map(ro+rd*d);if(h.x<.0022){hit=true;id=h.y;break;}d+=h.x*${(o.k||.85).toFixed(2)};if(d>6.4)break;}
+  float d=0.,id=0.;bool hit=false;${o.box?'float far=6.4;'+o.box:''}
+  for(int i=0;i<${o.steps||96};i++){vec2 h=map(ro+rd*d);if(h.x<.0022){hit=true;id=h.y;break;}d+=h.x*${(o.k||.85).toFixed(2)};if(d>${o.box?'far':'6.4'})break;}
   if(!hit){gl_FragColor=vec4(0.);return;}
   vec3 p=ro+rd*d,n=nor(p);M m=M(C,.5,0.,0.,0.);mat(id,p,n,m);n=normalize(n);
   /* 實拍細紋：粗糙的像布、中等的像灰泥、金屬有刮痕；亮面和發光的不加 */
@@ -81,7 +81,9 @@ void main(){
       s=BAKE.strip(n,px,(i,w)=>BAKE.run('sd|'+key,f,w,w,Object.assign({C,C2,t:i/n*Math.PI*2,A:0,L:1},L0,lit(),o.u?o.u(i,n):null)));if(!RDY)LV.push(s);AT.set(id,s)}
     return s}
   /* 一整張正面取景的立體場景（w×h，畫質倍率 q）；沒碰到東西的地方是透明 */
-  function pic(key,map,mat,w,h,o,q){const W=Math.round(w*q),H=Math.round(h*q),ax=w/h,s=BAKE.run('pc|'+key+ax.toFixed(3),src(map,mat,Object.assign({ax,ext:1},o)),W,H,Object.assign({C:[1,1,1],C2:[1,1,1],t:0,A:0,L:1},lt(o.light),lit(),o.u||{}));if(!s)return null;const c=BAKE.can(W,H);c.getContext('2d').drawImage(s,0,0);return c}
+  function pic(key,map,mat,w,h,o,q){const W=Math.round(w*q),H=Math.round(h*q),ax=w/h,s=BAKE.run('pc|'+key+ax.toFixed(3),src(map,mat,Object.assign({ax,ext:1},o)),W,H,Object.assign({C:[1,1,1],C2:[1,1,1],t:0,A:0,L:1},lt(o.light),lit(),o.u||{}));if(!s)return null;/* o.to：每格都要重畫的東西沿用同一張畫布 */let c=o&&o.to,x;if(c&&c.width===W&&c.height===H){x=c.getContext('2d');x.clearRect(0,0,W,H)}else{c=BAKE.can(W,H);x=c.getContext('2d')}x.drawImage(s,0,0);return c}
+  /* 小小的路人：n 個姿勢一次算完，橫排在一張圖上 */
+  function sheet(key,map,mat,px,n,o,at){const s=BAKE.run('sd|'+key,src(map,mat,o),px*1.5,px*1.5,Object.assign({C:[1,1,1],C2:[1,1,1],t:0,A:0,L:1},lt(o.light),lit(),o.u||{}),{n,at});if(!s)return null;const c=BAKE.can(px*n,px),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(s,0,0,px*n,px);return c}
   const need=s=>{if(s.done<s.n&&!s.q){s.q=1;BAKE.QJ.push(s)}return s};
   /* 整張場景：直接寫一段 vec3 scn(vec2 p)，p 是遊戲座標（400×H），一次算好存起來 */
   const SCC2=new Map();
@@ -108,4 +110,4 @@ void main(){vec2 p=vec2((v.x*.5+.5)*400.,(.5-v.y*.5)*H);vec3 c=${P?'plt':'scn'}(
         c.globalAlpha=g0*p.a;if(p.k==='flash')BAKE.glow(c,p.x,p.y,p.r*(1.3-u*.3),p.c,u);else{c.globalAlpha=g0*p.a*Math.min(1,u*2);BAKE.spark(c,p,p.r*(.5+u*.5),p.c)}}
       c.globalAlpha=g0;c.globalCompositeOperation=o0}}}
   let OK=null;const on=()=>{lit();return OK===null?(OK=BAKE.ok()):OK};
-  return{LIB,strip,need,scene,pic,shadow,add,over,fx,on,lt,warm:ms=>MKX.work(ms||6)}})();
+  return{LIB,strip,need,scene,pic,sheet,rdy:()=>RDY,shadow,add,over,fx,on,lt,warm:ms=>MKX.work(ms||6)}})();
