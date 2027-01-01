@@ -15,7 +15,7 @@ const TOY=(()=>{
     `vec3 q=p;float w=wood(q.xy*vec2(1.6,1.5)+C.xy*9.);float g=fb(p*5.);vec3 b=mix(C,C2,mix(g,w,WD));float vein=S(.05,.0,abs(fb(p*2.4+C*5.)-.48))*(1.-WD)*SS;b=mix(b,vec3(1.),vein*.35);m=M(b*(id>.5?.90:1.),RO,ME,SS,EM);`];
   const LV=[['#f3dcae','#c99a5a',.5,0,.05,1],['#d88a4c','#8a4620',.45,0,.05,1],['#e0683c','#b84420',.6,0,.1,0],['#45b98c','#1c7a5c',.12,0,.6,0],['#ff9e5e','#c85a28',.26,.42,0,0],['#ff5668','#b0102e',.06,0,.8,0],['#eef2fa','#a8b2c8',.2,.38,0,0],['#b67aff','#6a30c8',.06,0,.8,0],['#4aa8ff','#1448c0',.05,0,.85,0],['#ffd23c','#e8981c',.16,.40,0,0],['#f4fbff','#a8e4ff',.03,.2,.9,0],['#3a3450','#14101f',.08,.5,.1,0]];
   const tile=v=>{const k=Math.min(11,Math.round(Math.log2(v))-1),q=LV[k];return st('t'+k,()=>S.strip('tytile',TL[0],TL[1],1,220,{light:'tavern',ext:1.0,pre:STG.K,id:'l'+k,C:q[0],C2:q[1],u:()=>({RO:q[2],ME:q[3],SS:q[4],WD:q[5],EM:k===10?.18:.02})}))};
-  const INK=['#6a3c12','#3f1a06','#4a1206','#073a2a','#4a1a04','#4c0014','#3a4258','#2a0a66','#04205e','#6a3a00','#1a5a8a','#ffd76a'];
+  const INK=['#3a1a04','#3f1a06','#4a1206','#073a2a','#4a1a04','#4c0014','#3a4258','#2a0a66','#04205e','#6a3a00','#1a5a8a','#ffd76a'];
   const ink=v=>INK[Math.min(11,Math.round(Math.log2(v))-1)];
   /* 陶瓷數字磚（滑動拼圖） */
   const CER=[`float a=bx(p-vec3(0.,0.,-.10),vec3(.95,.95,.36),.20);float r=abs(bx(vec3(p.xy,0.),vec3(.76,.76,1.),.14));return vec2(a+.05*S(.05,.0,r)*step(.0,p.z),0.);`,`float r=abs(bx(vec3(p.xy,0.),vec3(.76,.76,1.),.14));float g=S(.055,.03,r);float cr=S(.02,.0,abs(fb(p*3.2+C*4.)-.5))*.10;m=M(mix(C*(.92+.16*fb(p*6.)),C2,g)-cr,mix(.10,.22,g),g*.9,.15,0.);`];
