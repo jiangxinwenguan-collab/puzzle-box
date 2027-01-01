@@ -1,0 +1,28 @@
+# 實景底圖（scene/）怎麼做的
+
+`scene/*.webp` 是遊戲盤面外圍、牌桌、舞台的背景圖；`scene/d-*.webp` 是 512 見方的灰階細紋（中間值＝不變），疊在程式畫的場景上。
+程式端在 `app/28x0-fx-plate.js`：要換哪款遊戲的背景，改 `TAB`（或聚會遊戲的 `PSC`，在 `app/26t0-party-kit.js`）就好。
+
+## 重做或加一張
+
+```
+mkdir -p /tmp/bl/o && python3 -m venv /tmp/bl/v && /tmp/bl/v/bin/pip install bpy pillow numpy   # bpy 就是 Blender，不用另外裝
+cd tools/scene3d
+/tmp/bl/v/bin/python tops.py tea          # 俯視桌面、地面（一張約 30～60 秒，只用 CPU）→ /tmp/bl/o/tea.webp
+/tmp/bl/v/bin/python pano.py bank       # 全景照片裁成直式
+/tmp/bl/v/bin/python felts.py && /tmp/bl/v/bin/python felt_tone.py   # 六色牌桌
+/tmp/bl/v/bin/python det.py               # 細紋
+cp /tmp/bl/o/tea.webp ../../scene/ && node ../build.js
+```
+
+- 底圖 800×1800，對應遊戲座標 400×900。高度不足 900 的手機：上半貼上緣、下半貼下緣，所以中間不要放重要的東西，道具放上下兩端。
+- `pf.py out.jpg 代號…` 可以先看全景照片長什麼樣、角度幾度。
+- 圖還沒下載好或離線抓不到時，遊戲會自動用原本程式畫的場景。
+
+## 素材來源
+
+全部來自 [Poly Haven](https://polyhaven.com)，授權 CC0（公有領域、可商用、免標示）。
+
+- 全景照片：circus＝circus_arena、cinema＝cinema_hall、bank＝bank_vault、machine＝boiler_room、music＝music_hall_01、bund＝shanghai_bund、saloon＝cowboy_town_saloon、milky＝dikhololo_night
+- 材質：asphalt_02、black_walnut_veneer_02、brown_leather、brown_mud_dry、brown_planks_05、brown_planks_07、castle_brick_02_red、coast_sand_01、coast_sand_rocks_02、cobblestone_floor_08、concrete_floor_02、concrete_pavement、dark_wood、floral_jacquard、forest_ground_04、forest_leaves_03、gingham_check、herringbone_parquet、hessian_230、knitted_fleece、large_sandstone_blocks_01、leafy_grass、marble_01、medieval_blocks_05、metal_plate、metal_plate_02、mossy_cobblestone、oak_veneer_01、quatrefoil_jacquard_fabric、rock_wall_10、rosewood_veneer1、rough_linen、rusty_metal_02、slate_floor_02、snow_02、sparse_grass、terracotta_floor_tiles、velour_velvet、walnut_veneer、weathered_brown_planks、weathered_planks、white_oak_veneer、white_plaster_02、wood_floor_worn
+- 模型：adjustable_wrench、ammo_box、antique_ceramic_vase_01、binder_notebook、book_encyclopedia_set_01、brass_candleholders、brass_diya_lantern、brass_goblets、brass_pot_01、brass_pot_02、brass_vase_03、cardboard_box_01、carrot_cake、carved_wooden_elephant、carved_wooden_plate、chemistry_set、chinese_stool、cigarette_case、coast_land_rocks_02、coast_land_rocks_04、coast_rocks_01、coast_rocks_03、combination_wrench、croissant、dry_branches_medium_01、fern_02、fir_sapling、fir_sapling_medium、fire_hydrant、fish_knife、food_apple_01、food_avocado_01、food_ginger_01、food_lime_01、food_lychee_01、food_pears_asian_01、food_pomegranate_01、garden_gloves_01、garden_sprinkler_01、hand_plane_no4、hand_truck、handsaw_wood、hatchet、industrial_storage_cart、jug_01、lemon、lifebuoy、mantel_clock_01、measuring_tape_01、metal_toolbox、namaqualand_boulder_03、namaqualand_boulder_05、old_military_crate、ornate_medieval_dagger、ornate_medieval_mace、periwinkle_plant、picke_dirty_01、pipe_wrench、planter_pot_clay、plastic_crate_01、pliers、pot_enamel_01、potted_plant_01、potted_plant_02、potted_plant_04、rock_07、rock_09、rock_moss_set_01、rock_moss_set_02、round_spectacles、sand_rocks_small_01、screwdrivers_02、seadogs_compass、shrub_02、shrub_03、shrub_04、small_oil_can_01、stationery_supplies、stone_fire_pit、strawberry_chocolate_cake、sweet_potato、tea_set_01、throw_pillows_01、tongue_groove_pliers、treasure_chest、tree_stump_01、trowel_01、vintage_binocular、vintage_hand_drill、vintage_pocket_watch、watering_can_metal_01、wicker_basket_01、wicker_basket_02、wooden_bowl_01、wooden_bowl_02、wooden_broom、wooden_bucket_01、wooden_bucket_02、wooden_candlestick、wooden_crate_01、wooden_crate_02、wooden_cutting_board、wooden_hammer_01、wooden_lantern_01、wooden_spoon、yellow_onion

@@ -25,10 +25,11 @@ const BAKE=(()=>{
     if(!init())return null;const p=prog(key,src);if(!p||!gl)return null;
     if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
     gl.viewport(0,0,w,h);gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-    for(const k in u){const val=u[k],l=k in p._u?p._u[k]:(p._u[k]=gl.getUniformLocation(p,k));if(!l)continue;
+    let un=1;const tmp=[];for(const k in u){const val=u[k],l=k in p._u?p._u[k]:(p._u[k]=gl.getUniformLocation(p,k));if(!l)continue;
       if(val&&val.getContext){if(!tx1){tx1=gl.createTexture()}gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tx1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,val);for(const [q,z] of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,q,z);gl.uniform1i(l,0);continue}
+      if(val&&val.naturalWidth){/* 圖檔：用完就丟；邊長是 2 的次方的細紋圖可以重複鋪 */const t=gl.createTexture(),r=val.naturalWidth===val.naturalHeight&&!(val.naturalWidth&val.naturalWidth-1)?gl.REPEAT:gl.CLAMP_TO_EDGE;tmp.push(t);gl.activeTexture(gl.TEXTURE0+un);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,val);for(const [q,z] of[[gl.TEXTURE_WRAP_S,r],[gl.TEXTURE_WRAP_T,r],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,q,z);gl.uniform1i(l,un++);continue}
       if(typeof val==='number')gl.uniform1f(l,val);else if(val.length===2)gl.uniform2fv(l,val);else if(val.length===3)gl.uniform3fv(l,val);else gl.uniform4fv(l,val)}
-    gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3);tmp.forEach(t=>gl.deleteTexture(t));if(un>1)gl.activeTexture(gl.TEXTURE0);
     return gl&&!gl.isContextLost()?cv:null}
   const can=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h||w;return c};
   const rgb=h=>{const n=parseInt(h.slice(1),16);return[(n>>16)/255,(n>>8&255)/255,(n&255)/255]};

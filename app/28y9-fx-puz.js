@@ -10,7 +10,7 @@ const PUZX=(()=>{
 float bo(vec2 p,float m,float r){return rb(p-B0.xy-B0.zw*.5,B0.zw*.5+m,r);}vec2 bu(vec2 p){vec2 u=p-B0.xy-B0.zw*.5,z=u/(B0.zw*.5);return abs(z.x)>abs(z.y)?vec2(sign(u.x)*2.,0.):vec2(0.,sign(u.y)*2.);}`;
   /* 每場一份的畫布狀態，跟 STG 的 S 同樣用法 */
   function stage(c,A,o){const S=o._x||(o._x={fx:SOLID.fx(),l1:layer(),l2:layer(),t:A.t,o:{},w:400,u:1});S.dt=Math.max(0,Math.min(.05,A.t-S.t));S.t=A.t;S.h=A.H;S.D=(c.canvas.width||400)/400;S.x=o.ox||0;S.y=o.oy||0;S.s=o.s||40;
-    S.scene=(key,body,u)=>{const k=key+[S.x,S.y,S.s,S.h].map(q=>q.toFixed(1)).join();if(k!==S.k){S.k=k;S.st=SOLID.scene(k,S.h,body,Object.assign({GR:[S.x,S.y,S.s,0]},u||{}))}if(S.st)c.drawImage(S.st,0,0,400,S.h);else{c.fillStyle='#141a30';c.fillRect(0,0,400,S.h)}};
+    S.scene=(key,body,u)=>{const k=key+[S.x,S.y,S.s,S.h].map(q=>q.toFixed(1)).join();if(k!==S.k){S.k=PLT.wait(k)?'':k;S.st=SOLID.scene(k,S.h,body,Object.assign({GR:[S.x,S.y,S.s,0]},u||{}))}if(S.st)c.drawImage(S.st,0,0,400,S.h);else{c.fillStyle='#141a30';c.fillRect(0,0,400,S.h)}};
     SOLID.warm(5);return S}
   const BX=(S,K,l,t,r,b)=>({B0:[S.x-l*S.s,S.y-t*S.s,(K.W+l+r)*S.s,(K.H+t+b)*S.s]});
   const V={};

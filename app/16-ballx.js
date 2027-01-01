@@ -404,7 +404,7 @@ function play(g,n){
   document.documentElement.style.setProperty('--ac',g.color);
   $('ttl').innerHTML=`${g.name}<small>${lvName(g,n)}</small>`;ui.moves(0);ui.tip('');
   $('oa').onclick=()=>play(curG,curN);
-  ACC=g.color;CURID=g.id;$('play').dataset.g=g.id;if(g.cat==='act')$('mv').textContent='';document.body.classList.toggle('actplay',g.cat==='act');show('play');
+  ACC=g.color;CURID=g.id;$('play').dataset.g=g.id;PLT.stage(g.id);if(g.cat==='act')$('mv').textContent='';document.body.classList.toggle('actplay',g.cat==='act');show('play');
   const it=$('intro');it.firstChild.innerHTML=`<small>${g.name}</small>${lvName(g,n)}`;it.classList.remove('on');void it.offsetWidth;it.classList.add('on');
   ctrl=g.start(n,$('stage'),ui);
   $('undo').hidden=!ctrl.undo;$('hint').hidden=!ctrl.hint;
