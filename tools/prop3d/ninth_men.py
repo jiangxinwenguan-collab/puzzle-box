@@ -4,7 +4,7 @@ python3 ninth_men.py 輸出資料夾 [取樣] [只算哪幾張,…]  → 每張 
 座標：y 朝上、正面 +z、左手在 +x。"""
 import sys,os,json,numpy as np
 H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H);ROOT=os.path.join(H,'../..')
-PPM=dict(mnd=176,bat=112,near=600)
+PPM=dict(hub=200,mnd=176,bat=112,near=600)
 if sys.argv[1]=='--pack':
     from PIL import Image
     D=sys.argv[2];W=2048;N=sorted(f[:-4] for f in os.listdir(D) if f.endswith('.png') and not f.endswith('.m.png'));L=[]
@@ -73,6 +73,7 @@ PARTS=dict(
  pants=('pant',mesh('pants',M_(pants),[-.28,.05,-.2],[.28,1.03,.2],.006,14000,'skin')),belt=('blk',mesh('belt',M_(belt),[-.24,.97,-.2],[.24,1.04,.2],.005,2600,'shorts')),
  shoe=('blk',mesh('shoe',M_(T.shoe),[-.17,-.01,-.11],[.17,.17,.2],.005,4000,'shoe')),sole=('wht',mesh('sole',M_(T.sole),[-.17,-.02,-.11],[.17,.04,.2],.005,1600,'sole')),
  face=('skin',mesh('face',lambda q:T.face(mir(q)),[-.1,-.03,-.12],[.1,.26,.13],.003,12000,hd=True)),hair=('hair',mesh('hair',lambda q:T.hair(q,0),[-.125,-.05,-.22],[.125,.3,.13],.004,8000,hd=True,cull=lambda v:v[:,1]>.19)),
+ hair1=('hair',mesh('hair1',lambda q:T.hair(q,1),[-.125,-.05,-.22],[.125,.3,.13],.004,9000,hd=True,cull=lambda v:(v[:,1]>.2)&(v[:,2]>-.09))),hair2=('hair',mesh('hair2',lambda q:T.hair(q,2),[-.125,-.05,-.22],[.125,.3,.13],.004,12000,hd=True,cull=lambda v:v[:,1]>.17)),hairb=('hair',mesh('hairb',lambda q:T.hair(q,0),[-.125,-.05,-.22],[.125,.3,.13],.0035,12000,hd=True)),
  cap=('bt',mesh('cap',cap,[-.11,.08,-.13],[.11,.29,.19],.003,9000,hd=True)),arms=('skin',mesh('arms',M_(limbs),[-.62,.0,-.16],[.62,1.64,.17],.006,16000,'skin',cull=lambda v:(v[:,1]<.95)|(((mir(v)-joints(1)[2])@joints(1)[3]>.035)&(np.abs(v[:,0])>.3)))),helm=('bt',mesh('helm',helm,[-.13,.02,-.15],[.13,.29,.18],.0035,10000,hd=True)),
  cage=('blk',mesh('cage',cage,[-.13,-.06,.0],[.13,.26,.17],.0026,24000,hd=True)),pad=('bt',mesh('pad',pad,[-.14,-.07,.0],[.14,.28,.18],.004,8000,hd=True)),
  chest=('bt',mesh('chest',M_(chestg),[-.26,.96,-.02],[.26,1.56,.22],.005,9000,'top')),shin=('bt',mesh('shin',M_(shin),[-.24,.08,-.05],[.24,.64,.18],.005,9000,'skin')),
@@ -156,6 +157,11 @@ FR={
  'f3':dict(v='bat',wear=FLD,p=dict(pel=(0,.95,0),cy=8,cl=-8,cs=-4,hy=6,hp=-28,LF=(.18,.12),RF=(-.18,-.1),LH=(.16,1.98,.22),RH=(-.28,1.42,.3),Lp=(.8,0,.2),Rp=(-.8,-.5,0))),
  'r0':dict(v='bat',wear=BTR,p=dict(pel=(0,.8,-.1),pl=24,cl=34,hy=-38,hp=0,LF=(.34,.02),RF=(-.34,.02),Lt=(12,0),Rt=(-12,0),LH=(.34,.74,.28),RH=(-.34,.74,.28),**AR)),
 }
+STD=dict(pel=(0,.975,0),LF=(.15,.03),RF=(-.13,-.02),Lt=(14,0),Rt=(-16,0));HB=lambda k,cap=1,gl=0:{q:0 for q in FLD if q not in('hair','cap','glove')}|{k:0}|({'cap':0} if cap else {})|({'glove':0} if gl else {})
+FR['g0']=dict(v='hub',wear=HB('hair',1,1),ball=1,p=dict(STD,cy=6,hy=4,LH=(.2,1.16,.24),RH=(-.24,1.2,.26),Lp=(.8,-.5,-.4),Rp=(-.8,-.6,-.3)))
+FR['g1']=dict(v='hub',wear=HB('hair2'),p=dict(STD,cy=-8,hy=-4,LH=(.2,1.02,.02),RH=(-.2,1.02,.02),Lp=(1,0,-.6),Rp=(-1,0,-.6),hd={1:(-.8,-.2,.4),-1:(.8,-.2,.4)}))
+FR['g2']=dict(v='hub',wear={q:0 for q in HB('hairb',0) if q!='skin'}|{'arms':0},bat=(A([-.06,1.24,.25]),nz([-.55,.7,-.45])),p=dict(STD,cy=10,hy=6,LH=(-.03,1.2,.22),RH=(-.1,1.28,.19),hd={1:(-.6,.3,.3),-1:(.3,.6,.4)},Lp=(.8,-.7,-.1),Rp=(-.9,-.5,-.2)))
+FR['g3']=dict(v='hub',wear=HB('hair1',1,1),p=dict(STD,cy=-4,hy=8,LH=(.14,1.2,.24),RH=(-.06,1.22,.25),Lp=(.9,-.5,-.2),Rp=(-.9,-.5,-.2),hd={1:(-.5,.5,.4),-1:(.8,.1,.3)}))
 for k,s in(('r1','f1'),('r2','f2')):FR[k]=dict(FR[s],wear=BTR)
 # ---- 近看的手 ----
 def fist(p,c,side):
@@ -202,7 +208,7 @@ def lights():
 for nm,f in FR.items():
     if ONLY and nm not in ONLY:continue
     reset(SPL,64,64,st=.35);lights();M=mats();B=pose(**f['p']);man(B,f['wear'],M,f.get('ov',{}))
-    if 'bat' in f:G=np.eye(4);G[:3,:3]=RY(f['p']['yaw']);bat_(*f['bat'],M,G);h,d=f['bat'];Q=G@fr(h,d,np.cross(nz(A([0,1.3,0])-A(h)),d));[addm((np.c_[q[0],np.ones(len(q[0]))]@(Q@mt(np.eye(3),(0,y,0))).T)[:,:3],q[2],M['bt'],'bt') for q,y in((FIST[0],0.),(FIST[0],.095))]
+    if 'bat' in f:G=np.eye(4);G[:3,:3]=RY(f['p'].get('yaw',0));bat_(*f['bat'],M,G);h,d=f['bat'];Q=G@fr(h,d,np.cross(nz(A([0,1.3,0])-A(h)),d));[addm((np.c_[q[0],np.ones(len(q[0]))]@(Q@mt(np.eye(3),(0,y,0))).T)[:,:3],q[2],M['bt'],'bt') for q,y in((FIST[0],0.),(FIST[0],.095))]
     if f.get('ball'):Q=B[5]@REST[5];ball_((Q@A([0,.13,.03,1]))[:3],M)
     p=PPM[f['v']];w,h=int(2.9*p)//2*2,int(2.6*p)//2*2;cy=1.1;e=4 if f['v']=='mnd' else 2;render(nm,w,h,0,cy,p,w/2,h/2+cy*p,e)
 for nm,f in NEAR.items():
