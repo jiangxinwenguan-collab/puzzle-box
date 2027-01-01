@@ -1,7 +1,7 @@
 const C='puzzlebox-v190';
 /* FILES：檔案 → 內容指紋，由 node tools/build.js 自動產生，不要手改。
    更新時只下載指紋有變的檔案，沒變的從舊快取直接搬過來。 */
-/*FILES*/const FILES={"index.html":"a2a7c5ab12fb",
+/*FILES*/const FILES={"index.html":"11fd790d70b2",
  "net.js":"9f2e7246ab52",
  "acct-slot.js":"c1f60518e5ef",
  "manifest.webmanifest":"4a38a523fc93",
@@ -24,13 +24,13 @@ const C='puzzlebox-v190';
  "pack/a10.js":"97c8f938e86a",
  "pack/a11.js":"dec7f64ce32a",
  "pack/a12.js":"a152028016dc",
- "pack/a13.js":"53af325da279",
+ "pack/a13.js":"6a90e896acf7",
  "pack/a14.js":"a9416040ca1a",
  "pack/a15.js":"b7e4d0389e4f",
  "pack/a16.js":"3da0d914406e",
  "pack/a17.js":"f283045ad7de",
  "pack/a18.js":"d110f95efc42",
- "pack/a19.js":"de915b625121",
+ "pack/a19.js":"646eb7e5994f",
  "pack/a20.js":"f50027bcc9fa",
  "pack/a21.js":"3ed2ff9da1b1",
  "pack/c00.js":"178fc6d7a15e",
@@ -47,7 +47,7 @@ const C='puzzlebox-v190';
  "pack/b10.txt":"f9f1052e4c48",
  "pack/b11.txt":"66487d9502b7",
  "pack/b12.txt":"278120377e24",
- "pack/b13.txt":"51c3af16c6cb",
+ "pack/b13.txt":"63979f174b91",
  "pack/b14.txt":"92663d0b7ecf",
  "pack/b15.txt":"9d5bf226d51f",
  "pack/b16.txt":"adfac95227e8",

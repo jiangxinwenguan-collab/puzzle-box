@@ -50,7 +50,7 @@ m5:'你已經罵第五句了，要不要潤潤喉|第五句！集滿十句送你
 const SAY={any:'你很煩耶|會不會太過分|你是不是作弊|再這樣我拔插頭喔|想很久耶，睡著了喔|運氣好而已啦|拜託讓我一次|笑死，這樣也行|給我等著|你一定有偷看|算你厲害|這局不算',
 card:'一直壓我幹嘛|我又不能出了啦|你們是不是聯手|手上到底還有幾張大牌|給我留條活路好嗎|我這什麼爛牌',chip:'又加注，你有牌嗎|籌碼還我|你根本在偷雞吧|每次都剛好比我大',mj:'又碰？你是碰碰車喔|我的牌被你擋光了|不要再吃我的了|你們是不是套招|我等那張等到天亮了',chess:'不要一直追我啦|那顆棋還我|我要悔棋，剛剛手滑|走這步會不會太狠',dice:'你騙人的吧|最好是有這麼多顆|我聽你在吹牛'};
 document.body.insertAdjacentHTML('beforeend',`<style>
-#tnt[hidden]{display:none}#play .top>#tnt{order:-2}#tnt.on{background:#3a4568}
+#tnt[hidden]{display:none}#play .top>#tnt{order:-2}#tnt:not([hidden])~.mv{display:none}#tnt.on{background:#3a4568}
 #tntl{position:absolute;inset:0;z-index:12;pointer-events:none;overflow:hidden}
 #tntl .tb{position:absolute;transform:translate(-50%,0);max-width:min(236px,62vw);width:max-content;background:#fffaf0;color:#33241a;font-weight:800;font-size:15px;line-height:1.4;padding:8px 13px;border-radius:15px;box-shadow:0 4px 14px #0009;animation:tnb .22s both;overflow-wrap:anywhere}
 #tntl .tb.me{background:#ffd166;color:#2a1c04}#tntl .tb small{display:block;font-size:12px;color:#8a6a4a}
