@@ -22,7 +22,7 @@ const songOf=(X,id)=>pool(X).find(x=>x.id===id);
 const setQ=(s,X,id)=>{const x=songOf(X,id);s.used.push(id);s.q={id,n:x.n,a:x.a,y:x.y||'',bn:x.bn||'',st:x.st||0,pz:(load().pz||{})[id]||x.pz||0};s.ph='load';s.try=(s.try|0)+1;s.hp=-1};
 const next=(s,X)=>{const live=i=>!X.seats[i].off&&s.p[i].life>0;if(s.p.some(p=>p.lv>=10)||s.k>=s.T||!s.p.some((p,i)=>live(i))){s.over={title:X.n===1?`${sum(s.p[0])} 分`:undefined,rank:s.p.map((p,i)=>({i,sc:sum(p),tx:`${sum(p)} 分・唱對 ${p.ok} 首`})).sort((a,b)=>b.sc-a.sc)};X.snd('win');return}
   do{s.at=(s.at+1)%X.n}while(!live(s.at));s.k++;cats(s,X)};
-def('psing',{min:1,max:8,fill:1,plain:1,tl:0,keep:1,noFill:1,openHand:1,seat:0,solo1:1,tip:'先挑自己熟的分類，把「換一首」留到後面',
+def('psing',{hold:(S,on)=>PT.holdSong(S,on),min:1,max:8,fill:1,plain:1,tl:0,keep:1,noFill:1,openHand:1,seat:0,solo1:1,tip:'先挑自己熟的分類，把「換一首」留到後面',
   init(X){const n=X.n,s={p:X.seats.map(()=>({lv:0,life:3,ok:0,re:1,sw:1,hp:1})),k:0,T:n===1?60:n*(X.opt.rd||5),at:-1,used:((load().seen||{}).si||[]).slice(0,40),res:null};next(s,X);return s},wait:()=>[],
   act(s,i,a,X){const dj=X.online?X.seats[i].id===1:true,me=X.online?i===s.at||dj:true,p=s.p[s.at];
     if(a.k==='cat'){if(s.ph!=='cat'||!me||!s.cat[a.v|0])return false;setQ(s,X,s.cat[a.v|0].id);const h=load().seen||{};h.si=s.used.slice(-40);save({seen:h});return}
