@@ -57,14 +57,14 @@ function fx(root){const L=root.querySelector('.fxl'),R0=()=>root.getBoundingClie
   const sync=()=>{const t=performance.now();for(const k in hid){const e=q(k);if(t>=hid[k]){delete hid[k];if(e)e.style.visibility=''}else if(e)e.style.visibility='hidden'}},
   hide=(k,ms)=>{hid[k]=performance.now()+ms;const e=q(k);if(e)e.style.visibility='hidden';setTimeout(sync,ms+8)},
   /* 一個東西從 a 飛到 b，轉 r 度、大小 z0→z1 */
-  fly=(h,a,b,o={})=>{if(!a||!b)return;L.insertAdjacentHTML('beforeend',h);const e=L.lastElementChild;e.classList.add('fl');const T=(p,z,r)=>`translate(${p.x}px,${p.y}px) translate(-50%,-50%) rotate(${r}deg) scale(${z})`;const m=e.animate([{transform:T(a,o.z0||1,o.r0||0),opacity:o.a0==null?1:o.a0},{transform:T(b,o.z1||1,o.r1||0),opacity:o.a1==null?1:o.a1}],{duration:o.d||300,delay:o.w||0,easing:o.e||EZ,fill:'both'});m.onfinish=m.oncancel=()=>e.remove()};
+  fly=(h,a,b,o={})=>{if(!a||!b)return;L.insertAdjacentHTML('beforeend',h);const e=L.lastElementChild;e.classList.add('hfl');const T=(p,z,r)=>`translate(${p.x}px,${p.y}px) translate(-50%,-50%) rotate(${r}deg) scale(${z})`;const m=e.animate([{transform:T(a,o.z0||1,o.r0||0),opacity:o.a0==null?1:o.a0},{transform:T(b,o.z1||1,o.r1||0),opacity:o.a1==null?1:o.a1}],{duration:o.d||300,delay:o.w||0,easing:o.e||EZ,fill:'both'});m.onfinish=m.oncancel=()=>e.remove()};
   return{at,q,hide,sync,fly}}
 const back=w=>`<i class="cd cb" style="--cw:${w}px"></i>`;
 const deck=G=>({x:G.W/2+36*G.dz/.86*.95,y:(CUT+6)*G.dz});
 function dealAnim(A,v,n,G){const o=[];for(let r=0;r<2;r++)for(let j=1;j<=n;j++){const i=(v.btn+j)%n;if(v.in[i])o.push([i,r])}const st=clamp(950/o.length,55,120),D=deck(G);let lk=-999;
   o.forEach(([i,r],k)=>{const key=i===v.me?`.mec [data-k="m${r}"]`:`[data-s="${i}"] [data-k="h${i}${r}"]`,b=A.f.at(A.f.q(key));if(!b)return;const w=k*st,me=i===v.me;A.f.fly(back(me?78:24),D,b,{w,d:me?330:250,z0:me?.3:.9,r0:-20,r1:me?0:200+r*12-6});A.f.hide(key,w+(me?330:250));if(me)setTimeout(()=>{const e=A.f.q(key);e&&e.animate([{transform:'perspective(500px) rotateY(80deg)',filter:'brightness(.6)'},{transform:'none',filter:'none'}],{duration:170,easing:'ease-out'})},w+330);
     if(w-lk>=170){lk=w;A.d.play('deal'+(me?'C':G.P[i].s>0?'L':'R'),Math.max(165,st),w)}});return o.length*st+250}
-const clone=(v,i,sz)=>`<span class="bt_ htc">${chips(v,sz||20,1,5)}</span>`;
+const clone=(v,i,sz,h=5)=>`<span class="bt_ htc">${chips(v,sz||20,1,h)}</span>`;
 function betAnim(A,i,amt,v,w=0){const k=`[data-bt="${i}"]`,b=A.f.at(A.f.q(k+' .chs')),a=i===v.me?A.f.at(A.f.q('.mec .mei b')):A.f.at(A.f.q(`[data-s="${i}"] .a`));if(!b||!a)return;A.f.fly(clone(amt,i),a,b,{w,d:240,a0:.4});A.f.hide(k,w+230)}
 function gather(A,bets,pos,G){const t={x:G.W/2,y:G.py-6};let c=0;bets.forEach((x,i)=>{if(x&&pos[i]){A.f.fly(clone(x,i),pos[i],t,{w:90+c*18,d:360,z1:.9,a1:.2,e:'cubic-bezier(.5,0,.3,1)'});c++}});if(c)A.d.play('gather',520)}
 const says=(A,t,p=1)=>{if(Math.random()<p)A.d.say(t)};
@@ -75,7 +75,7 @@ function street(A,v,G,from){const D=deck(G),nw=v.bd.length-from,s0=A.f.at(A.f.q(
     setTimeout(()=>{const e=A.f.q(key);e&&b&&e.animate([{transform:`translateX(${s0.x-b.x}px) perspective(420px) rotateY(-88deg)`,filter:'brightness(.65)'},{transform:`translateX(${(s0.x-b.x)*.35}px) perspective(420px) rotateY(-20deg)`,offset:.55},{transform:'none',filter:'none'}],{duration:250+k*50,easing:'ease-out'})},292+k*26)}
   const t=look(v.bd);setTimeout(()=>{t?says(A,t,.75):from?says(A,from===3?'第四張':'最後一張',.5):says(A,'三張公牌',.6)},420)}
 function award(A,v,n,G,w){const ws=v.win.w.map((x,i)=>x?i:-1).filter(i=>i>=0),a={x:G.W/2,y:G.py-6};if(!ws.length)return;
-  A.d.play('push'+(ws.length>1?'C':dir(v,ws[0],n)),640,w);ws.forEach((i,j)=>{const b=i===v.me?A.f.at(A.f.q('.mec .mei b')):A.f.at(A.f.q(`[data-s="${i}"] .a`));for(let k=0;k<4;k++)A.f.fly(clone(Math.max(10,Math.round(v.win.w[i]/4)),i,22),{x:a.x+(k-1.5)*14,y:a.y},b,{w:w+230+k*55+j*40,d:430,a1:.35,z1:.8,e:'cubic-bezier(.45,0,.25,1)'})});
+  A.d.play('push'+(ws.length>1?'C':dir(v,ws[0],n)),640,w);ws.forEach((i,j)=>{const b=i===v.me?A.f.at(A.f.q('.mec .mei b')):A.f.at(A.f.q(`[data-s="${i}"] .a`));for(let k=0;k<4;k++)A.f.fly(clone(Math.max(10,Math.round(v.win.w[i]/4)),i,22,2),{x:a.x+(k-1.5)*14,y:a.y},b,{w:w+230+k*55+j*40,d:430,a1:.35,z1:.8,e:'cubic-bezier(.45,0,.25,1)'})});
   clearTimeout(A.pt);A.pt=setTimeout(()=>A.root.classList.add('paid'),w+300);const t=v.win.ty&&v.win.ty[ws[0]];setTimeout(()=>A.d.say(ws.length>1?'平手，底池平分':ws[0]===v.me?t?`${t}，恭喜！`:'這一池是你的':t?`${nm(ws[0])}，${t}`:`${nm(ws[0])}收下底池`,2600),w+200)}
 /* 每次畫面更新後：跟上一次比，少了什麼、多了什麼，補演出來 */
 function after(v,S,root){let A=root._ht;if(!A){root.style.setProperty('--ht',root.clientHeight+'px');A=root._ht={root,f:fx(root),d:dealer(root)}}const n=S.seats.length,G=geo(v,n),p=A.p,win=!!v.win;
@@ -117,7 +117,7 @@ document.body.insertAdjacentHTML('beforeend',`<style>
 .g-holdem .chs{display:block;flex:none;filter:drop-shadow(0 2px 2px #000a)}
 .g-holdem .bt_{position:absolute;display:flex;align-items:flex-end;gap:3px}.g-holdem .bt_ b{display:block;margin:0;font-size:14px;line-height:19px;font-weight:900;color:#fff3cf;text-shadow:0 1px 2px #000,0 0 4px #000a;font-variant-numeric:tabular-nums;overflow:visible}
 .g-holdem .sl .bt_{left:36px;bottom:-39px}.g-holdem .sr .bt_{right:36px;bottom:-39px;flex-direction:row-reverse}.g-holdem .bt_.me{left:50%;transform:translate(-50%,-50%)}.g-holdem .bt_.me b{font-size:16px}
-.g-holdem .fl{position:absolute;left:0;top:0;bottom:auto;right:auto;will-change:transform}
+.g-holdem .hfl{position:absolute;left:0;top:0;bottom:auto;right:auto;will-change:transform}
 .g-holdem .dbtn{position:absolute;width:22px;height:22px;margin:-11px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#fff,#efe6d2 60%,#c9bb9c);color:#5a1420;font:900 12.5px/22px inherit;font-family:inherit;font-style:normal;text-align:center;box-shadow:0 2px 0 #9a8a68,0 4px 5px #0009,inset 0 0 0 1.5px #a8202e}
 .g-holdem .ptp{position:absolute;left:50%;transform:translate(-50%,-50%);display:flex;align-items:flex-end;gap:7px;white-space:nowrap}.g-holdem .ptp b{font-size:23px;line-height:26px;font-weight:900;color:#ffe2a0;text-shadow:0 2px 4px #000c;font-variant-numeric:tabular-nums}.g-holdem .ptp small{display:block;font-size:12.5px;line-height:14px;color:#e9f3ec}
 .g-holdem .ptp,.g-holdem .ptp .chs{transition:opacity .25s}.g-holdem.paid .ptp{opacity:0}
