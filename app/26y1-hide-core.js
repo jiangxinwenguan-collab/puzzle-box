@@ -30,6 +30,8 @@ const gait=(P,f,k,arm)=>{const s=Math.sin(f),c=Math.cos(f);P.fill(0);P[4]=.10*k;
 const SPH=[[0,0,0,.38,.14],[1,0,0,.57,.125],[2,0,0,.80,.155],[4,0,.42,.49,.056],[6,0,-.42,.49,.056],[8,.03,.098,.055,.062],[10,.03,-.098,.055,.062],[7,0,.083,.24,.066],[9,0,-.083,.24,.066]];
 const xf=(B,i,p)=>{const o=i*16;return[B[o]*p[0]+B[o+4]*p[1]+B[o+8]*p[2]+B[o+12],B[o+1]*p[0]+B[o+5]*p[1]+B[o+9]*p[2]+B[o+13],B[o+2]*p[0]+B[o+6]*p[1]+B[o+10]*p[2]+B[o+14]]};
 const FLY=15,EYE=.86*K,RAD=.17*K,SPD0=1.25;
+/* 躲的人至少要露出多少（0~1）：從找的人走得到（或飛得到）的地方看，身體沒被場景擋住的比例 */
+const SHOW=.3,PTS=[[0,0,0],[.75,0,0],[-.75,0,0],[0,.75,0],[0,-.75,0],[0,0,.75],[0,0,-.75]];
 
 /* ---------- 場地：擋路、找路 ---------- */
 function World(v,off){const J=v.J,[NX,NY]=J.vn,rm=new Set(off||[]);
@@ -100,6 +102,24 @@ function Match(v,cfg){
   S.stick=p=>{if(p.wl){p.wl=null;p.on=0;return false}const n=wallAt(p);if(!n)return false;p.wl=n;p.fl=0;p.a=Math.atan2(n[1],n[0]);move(p,0,0,.016,0,0);const e=wallOff(p),h=v.ray([p.x,p.y,p.z+.5*K],[-n[0],-n[1],0],.8);if(h){p.x=h.p[0]+n[0]*(e+.008);p.y=h.p[1]+n[1]*(e+.008)}return true};
   S.setPose=(p,i)=>{p.ps=i;if(p.wl)move(p,0,0,.016,0,0)};
   S.turn=(p,d)=>{p.a=wrap(p.a+d);if(p.wl)move(p,0,0,.016,0,0)};
+
+  /* ---- 露出比例：不能整個人埋在東西裡 ---- */
+  const samples=p=>{const L=[];if(p.pr>=0){const d=J.props[p.pr].dim,c=Math.cos(p.a),s=Math.sin(p.a);for(const i of[-.45,0,.45])for(const j of[-.45,0,.45])for(const k of[.15,.5,.9]){if(!i&&!j&&k===.5)continue;const u=i*d[0],w=j*d[1];L.push([p.x+u*c-w*s,p.y+u*s+w*c,p.z+k*d[2],1])}}else for(const[x,y,z,r]of p.sph)for(const q of PTS)L.push([x+q[0]*r,y+q[1]*r,z+q[2]*r,r*r]);return L};
+  const open_=(e,q)=>{const d=[q[0]-e[0],q[1]-e[1],q[2]-e[2]],l=hyp(...d);return l<.01||!v.ray(e,d.map(x=>x/l),l-.008)};
+  /* 找的人能站的位置往這邊看；躲在高處的再加上飛到同樣高度的視角 */
+  const eyesOn=p=>{const m=p.mid,E=[];for(const d of[.45,1,1.9])for(let i=0;i<12;i++){const a=(i+d)*TAU/12,x=m[0]+Math.cos(a)*d,y=m[1]+Math.sin(a)*d;if(x<0||y<0||x>J.size[0]||y>J.size[1])continue;const k=W.at(x,y);if(!W.fr[k])continue;const z=W.ht(x,y)+EYE;E.push([x,y,z]);if(m[2]>z+.15)E.push([x,y,Math.min(m[2]+.05,J.size[2]-.05)])}return E};
+  /* need 有給：只管過不過門檻，過了就停、確定過不了的視角提早放棄。回傳 {k:露出比例,eye:看得最清楚的位置,at:看得到的那些點的中心} */
+  function expo(p,need){const L=samples(p);let tot=0;for(const q of L)tot+=q[3];const R_={k:0,eye:null,at:null};for(const e of eyesOn(p)){let a=0,left=tot,x=0,y=0,z=0;const min=Math.max(R_.k,need?need-1e-6:0)*tot;for(const q of L){left-=q[3];if(open_(e,q)){a+=q[3];x+=q[0]*q[3];y+=q[1]*q[3];z+=q[2]*q[3]}if(a+left<min)break}if(a/tot>R_.k){R_.k=a/tot;R_.eye=e;R_.at=[x/a,y/a,z/a]}if(need&&R_.k>=need)break}return R_}
+  S.expo=expo;S.SHOW=SHOW;
+  const place=(p,q)=>{p.x=q.x;p.y=q.y;p.z=q.z;p.wl=q.wl;p.vz=0;if(q.ps!==undefined){p.ps=q.ps;p.a=q.a;p.pr=q.pr}p.spd=0;body(p,.016,1)};
+  const passes=p=>expo(p,SHOW).k>=SHOW;
+  /* 露出不夠：近的話退回上一個合格的樣子，不然往旁邊找最近的合格位置 */
+  function enforce(p){if(passes(p)){p.good=snap(p);return false}const old={x:p.x,y:p.y,z:p.z,wl:p.wl,ps:p.ps,a:p.a,pr:p.pr};const g=p.good;if(g&&hyp(g.x-p.x,g.y-p.y,g.z-p.z)<.6){place(p,g);if(passes(p))return true;place(p,old)}
+    for(let r=.04;r<1.2;r+=.04)for(let i=0;i<12;i++){const a=i*TAU/12+r*7,X=old.x+Math.cos(a)*r,Y=old.y+Math.sin(a)*r;if(X<.05||Y<.05||X>J.size[0]-.05||Y>J.size[1]-.05)continue;const Z0=W.ht(X,Y);for(const Z of Math.abs(Z0-old.z)<.01?[old.z]:[old.z,Z0]){p.x=old.x;p.y=old.y;p.z=old.z;if(Z!==Z0&&!p.fl&&!W.hit(X,Y,Z-.04,dimR(p)*.85,.03))continue;if(blocked(p,X,Y,Z))continue;place(p,{x:X,y:Y,z:Z,wl:null});if(passes(p)){p.on=1;p.gz=0;p.good=snap(p);return true}}}
+    /* 附近都不行：到最近的空地站直 */p.pr=old.pr;const c=W.ctr(W.near(old.x,old.y));place(p,{x:c[0],y:c[1],z:W.ht(c[0],c[1]),wl:null,ps:0,a:old.a,pr:old.pr});p.on=1;p.gz=0;return true}
+  S.enforce=enforce;
+  let xT=0;const still=p=>p.spd<.05&&(p.on||p.wl||p.fl)&&!(p.bot&&p.br&&p.br.st!=='stay');
+  function guard(dt){xT-=dt;if(xT>0)return;xT=.25;for(const p of S.P){if(p.role!=='h'||p.gone||!still(p))continue;const s=[p.x,p.y,p.z,p.a].map(x=>Math.round(x*100)).concat(p.ps,p.pr).join();if(s===p.sig)continue;p.sig=s;if(enforce(p)){p.tx=null;p.sig='';send({t:'fx',id:p.id,d:pack(p)});emit('fix',p)}}}
 
   /* ---- 這一格的骨頭 ---- */
   const G=new Float32Array(36);
@@ -202,6 +222,7 @@ function Match(v,cfg){
     else if(m.t==='q'&&!host){for(const d of m.l){const p=by(d[0]);if(p&&p!==S.me)unpack(p,d)}}
     else if(m.t==='k'){const id=host?from:m.id;if(id!==cfg.me||m.l[0]&&m.l[0][0]==='e')S.recv(id,m.l.slice(0,400));if(host)send({t:'k',id:from,l:m.l,x:from})}
     else if(m.t==='h'&&host){const q=by(m.id),p=by(from);if(q&&p&&p.role==='s'&&hyp(q.x-p.x,q.y-p.y)<RNG+1.2)wetHit(q,from,m.p,m.n)}
+    else if(m.t==='fx'&&!host){const p=by(m.id);if(p&&p===S.me&&!p.gone){const d=m.d;p.x=d[1];p.y=d[2];p.z=d[3];p.a=d[4];p.ps=clamp(d[6]|0,0,POSE.length-1);p.wl=d[7]||null;p.pr=clamp(d[8]|0,-1,J.props.length-1);p.gz=d[11];p.vz=0;p.on=1;p.tx=null;emit('fix',p)}}
     else if(m.t==='wt'&&!host){const q=by(m.id);if(q){q.wet=m.w;q.wetT=S.clk;emit('wet',q)}}
     else if(m.t==='c'&&!host){const q=by(m.id);if(q){q.gone=1;q.cT=S.T-S.t;q.at=m.s;const p=by(m.by);if(p)p.catch++;emit('caught',{q,p})}}
     else if(m.t==='j'&&!host){const q=by(m.id);if(q)S.join(q)}
@@ -217,6 +238,7 @@ function Match(v,cfg){
     /* 電腦 */if(host&&run)for(const p of S.P){if(!p.bot||p.gone)continue;if(p.role==='h')hider(p,dt);else if(S.ph==='seek')seeker(p,dt);else p.spd=0;if(p.spd>.05)p.mvT=S.clk}
     /* 別台手機的人：補間 */for(const p of S.P)if(p.tx&&p!==me&&!p.bot||p.tx&&!host&&p!==me){const k=1-Math.exp(-dt*13),t=p.tx;p.x+=(t[0]-p.x)*k;p.y+=(t[1]-p.y)*k;p.z+=(t[2]-p.z)*k;p.a=wrap(p.a+wrap(t[3]-p.a)*k);p.t+=(t[4]-p.t)*k}
     for(const p of S.P){if(p.role==='s'&&(p===me||host&&p.bot)){/* 找人的飛行體力：一次最多飛 FLY 秒，落地 6 秒回滿 */if(p.fl){p.fu=Math.max(0,fuel(p)-dt/FLY);if(p.fu<=0||S.ph!=='seek'){S.fly(p,0);emit('tired',p)}}else if(p.on)p.fu=Math.min(1,fuel(p)+dt/6);if(p.sp)p.soap=Math.max(0,p.soap-dt/6.5);else p.soap=Math.min(1,p.soap+dt/16);if(p.soap<=0)p.sp=0}if(p.role==='h'&&S.clk-(p.wetT||0)>1.2)p.wet=Math.max(0,p.wet-dt*.12);if(p.ach>0)p.ach-=dt;if(!p.gone)body(p,dt)}
+    /* 躲好開始找以後，房主檢查每個人露出夠不夠 */if(host&&S.ph==='seek')guard(dt);
     /* 噴水 */spT-=dt;if(spT<=0&&S.ph==='seek'){spT=.1;for(const p of S.P){if(!p.sp||p.gone||p.role!=='s')continue;const s=spray(p);emit('spray',{p,...s});if(s.who&&(p===me||host&&p.bot)){if(host)wetHit(s.who,p.id,s.h.rp,s.h.rn);else send({t:'h',id:s.who.id,p:s.h.rp&&s.h.rp.map(r3),n:s.h.rn&&s.h.rn.map(r3)})}}}
     /* 分數：活越久越高；鬼就在旁邊還沒被發現，加倍 */if(host&&S.ph==='seek'){bT-=dt;if(bT<=0){bT=.25;for(const q of hs()){if(q.gone)continue;q.sc+=.25;let near=0;for(const p of sk()){if(p.gone)continue;const dx=q.mid[0]-p.x,dy=q.mid[1]-p.y,d=hyp(dx,dy,q.mid[2]-p.z-EYE);if(d<1.8&&Math.abs(wrap(Math.atan2(dy,dx)-p.a))<.6&&sees(S.eye(p),q))near=1}q.near=near;if(near){q.sc+=.9;q.bold+=.25}}}
       if(S.left())S.t0left=S.t;/* 最後 30 秒大家忍不住打噴嚏 */if(S.t<force&&S.left()){force-=14;for(const q of hs())if(!q.gone){S.sneeze(q);send({t:'sz',id:q.id})}}}
@@ -228,4 +250,4 @@ function Match(v,cfg){
   S.free=()=>{S.over=true;for(const p of S.P){v.paintFree(p.paint);v.paintFree(p.op0)}v.setOff&&v.setOff([])};
   S.bones=(P,x,y,z,a)=>bones(BJ,P,x,y,z,a);S.move=move;S.dress=dress;S.wetHit=wetHit;S.ghost=ghost;S.spot=spot;S.others=others;S.bnd=bnd;
   for(const p of S.P){body(p,.016,1)}return S}
-return{FLY,POSE,radOf,Match,World,bones,EYE,wrap}})();
+return{FLY,SHOW,POSE,radOf,Match,World,bones,EYE,wrap}})();
