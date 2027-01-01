@@ -34,6 +34,18 @@ python3 -I ninth.py bat N 0 800 32 && python3 -I ninth_mix.py bat N 0 nb-bat.jpg
 - 圖集版面：房子 400×400 一格共 8 格，第三列樹 5 格＋路燈（220），第四列攤位 3 格＋橋（280）。加房子款式：`town.py` 的 `house(k)`，再改 `app/28ye-fx-games7.js` 的 `town()`。
 - 球場照遊戲座標建（本壘 0,0、中外野 +z），鏡頭數字要跟 `app/26va1-baha-ninth.js` 的 `cam` 一致，地平線固定在 bat 320、mnd 250。
 - 選手與擂台材質在 `tools/show3d/`。
+## 棋子、方塊、道具（scene/s-*.webp）
+
+`piece.py` 是造型工具（圓角方塊、車床、圓管、星形、木頭石頭金屬玻璃材質），`sh_*.py` 是每個造型，`sheets.py` 負責算圖、併圖、寫登記表 `app/28x1b-fx-photo-list.js`。
+
+```
+cd tools/scene3d && pip install bpy pillow
+TH=2 python3 sheets.py block only=tyblk sm=20   # 先看一個造型（小圖在 /tmp/bl/p/）
+python3 sheets.py --pack block                  # 併圖並寫登記表，再 node ../build.js
+```
+
+- 造型代號就是遊戲裡 `SOLID.strip` 的第一個參數；登記了就自動換成實拍圖，遊戲程式不用改（`app/28x1a-fx-photo.js`）。
+- 可換色的造型（`t=True`、材質用 `tint()`）只要算一次，遊戲裡要什麼顏色就乘什麼顏色。
 
 ## 素材來源
 

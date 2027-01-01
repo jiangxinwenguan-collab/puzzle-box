@@ -258,7 +258,7 @@ const ringPos=(v,n)=>{const p=[];for(let j=1;j<n;j++){const a=Math.PI*j/n;p[(v.m
 const seat=(i,pos,o={})=>{const q=S.seats[i],v=S.v;return`<div class="st${(o.on==null?v.w.includes(i):o.on)?' on':''}${o.out?' out':''}${v.off[i]?' off':''}" data-s="${i}" style="left:${pos[0].toFixed(1)}%;top:${pos[1].toFixed(1)}%"><span class="a" style="background-image:url(${q.av})"></span>${o.em!=null?`<em class="${o.red?'r':''}">${o.em}</em>`:''}<b>${q.nm}</b>${o.sub!=null?`<small>${o.sub}</small>`:''}${o.x||''}</div>`};
 const ring=(v,f)=>{const n=S.seats.length,p=ringPos(v,n);return S.seats.map((_,i)=>i===v.me?'':seat(i,p[i],f(i)||{})).join('')};
 const nm=i=>i===S.v.me&&S.mode!=='pass'?'你':S.seats[i].nm;
-function mount(root,ui0){S.root=root;S.ui0=ui0;const def=DEF[S.gid];root.className='pty'+(def.plain?' plain':'');root.style.setProperty('--fel',FEL[def.felt]||FEL.green);
+function mount(root,ui0){S.root=root;S.ui0=ui0;const def=DEF[S.gid];PTREAL();root.className='pty g-'+S.gid+(def.plain?' plain':'');root.style.setProperty('--fel',FEL[def.felt]||FEL.green);
   root.innerHTML=`<div class="bg"></div><div class="ptop"></div><div class="mid"></div><div class="bot"></div><div class="fxl"></div>${S.mode==='net'?`<button class="qk" data-a="_q" aria-label="快速留言"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg></button>`:''}`;
   {const b=root.querySelector('.bg'),q=PSC[S.gid];if(q)PLT.css(b,q[0],q[1]);else if(!def.plain)PLT.css(b,'f-'+(def.felt||'green'),0,1)}
   root._h={};root.onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||!S)return;const a=b.dataset.a,x=b.dataset.v,d=DEF[S.gid];
@@ -319,7 +319,7 @@ const cardSvg=c=>{const W='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 
   let m;if(r===14)m=pip(s,52,74,s===3?62:54);else if(r>10)m=`<rect x="27" y="10" width="64" height="122" rx="4" fill="#fff8e4" stroke="${k}" stroke-opacity=".45"/><g transform="translate(18 7) scale(.82 .875)">${court(r,s)}<g transform="rotate(180 50 73)">${court(r,s)}</g></g>${pip(s,80,24,15)}${pip(s,38,118,15,1)}`;else m=PL[r].map(([x,y])=>pip(s,30+(x-30)*.98+(r===2||r===3?4:5),y,r>8?19:22,y>74)).join('');
   return W+F+m+idx+(r<11||r===14?`<g transform="rotate(180 50 71)">${idx}</g>`:'')+'</svg>'};
 const CSSC=new Set();let shc=null;
-const rule=(cls,u)=>{if(CSSC.has(cls))return cls;CSSC.add(cls);if(!shc){shc=document.createElement('style');document.head.appendChild(shc)}shc.sheet.insertRule(`.pty .${cls}.${cls}{background-image:url("${u}")}`,shc.sheet.cssRules.length);return cls};
+const rule=(cls,u,real)=>{if(CSSC.has(cls))return cls;CSSC.add(cls);if(!shc){shc=document.createElement('style');document.head.appendChild(shc)}shc.sheet.insertRule(`.pty .${cls}.${cls}{background-image:url("${u}")}`,shc.sheet.cssRules.length);if(real)shc.sheet.insertRule(`.pho .pty .${cls}.${cls}{background-image:${real}}`,shc.sheet.cssRules.length);return cls};/* real：實拍圖備妥（<html class=pho>）後改用的底圖 */
 const svgU=s=>'data:image/svg+xml,'+encodeURIComponent(s);
 const cc=c=>rule('c'+(c<0?'b':c),CSSC.has('c'+(c<0?'b':c))?'':svgU(cardSvg(c)));
 /* o：cl 額外 class、k 動畫用的名字、f 從哪飛來、a 按了做什麼、v 值、st 樣式 */

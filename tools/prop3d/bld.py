@@ -207,6 +207,50 @@ def ggate(rn):
     for i in range(9):cyl((-.46+i*.115,0,.48),.03,.96,k,b=0,n=6);lathe([(.045,0),(0,.1)],mat('#c8a040',ro=.4),(-.46+i*.115,0,.95),n=6)
     for z in(.12,.5,.85):b0((0,0,z),(1,.07,.06),k)
     b0((0,-.04,.62),(.3,.05,.3),mat('#c8342c',ro=.4,noise_=.1));b0((0,-.07,.62),(.2,.02,.05),mat('#ffffff'))
+def fuse(L,m,vx=.03,sm=6,tri=2600):
+    """幾塊黏成一塊平滑的造型（黏土感），再減面"""
+    bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get();bm=bmesh.new()
+    for o in L:me=bpy.data.meshes.new_from_object(o.evaluated_get(dg));me.transform(o.matrix_world);bm.from_mesh(me);bpy.data.objects.remove(o)
+    me=bpy.data.meshes.new('f');bm.to_mesh(me);bm.free();o=link(me,m);r=o.modifiers.new('r','REMESH');r.mode='VOXEL';r.voxel_size=vx;q=o.modifiers.new('s','SMOOTH');q.iterations=sm;q.factor=.5
+    bpy.context.view_layer.update();n=len(o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data.polygons)*2;d=o.modifiers.new('d','DECIMATE');d.ratio=min(1,tri/n);me2=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()));bpy.data.objects.remove(o);me2.materials.clear();return link(me2,m)
+LQ=lambda c,**k:mat(c,ro=.3,noise_=.12,nsc=5,dirt=.5,**k)
+def lance(P,w,m,th=.03):
+    """一撮鬃毛：沿曲線由粗到尖"""
+    n=len(P);return tube(P,[w*(1-i/(n-1))**.7+.004 for i in range(n)],m,n=4)
+@bld(512)
+def dhead(rn):
+    red,gold,grn,wh=LQ('#c8202a'),mat('#e8b030',ro=.3,noise_=.12,dirt=.45),LQ('#128a6a'),mat('#fff6e2',ro=.4,dirt=.3);ink=mat('#16101c',ro=.2)
+    Y=lambda f:-f  # f＝往前
+    N=[(0,Y(-.15),0),(0,Y(.12),.35),(0,Y(.3),.75),(0,Y(.28),1.15),(0,Y(.2),1.45),(0,Y(.35),1.72)]
+    tube(N,[.36,.34,.31,.29,.28,.3],red,n=12)
+    for i in range(11):   # 頸部腹甲與鱗片
+        t=i/10*4.4;k=int(t);u=t-k;a,b=V(N[k]),V(N[k+1]);p=a.lerp(b,u);b0((0,p.y-.27,p.z),(.3-.008*i,.12,.1),gold,(18,0,0),b=.03)
+        for s in(-1,1):
+            for j in(0,1):ball((s*(.3-.012*i),p.y-.06+j*.17,p.z+(j%2)*.06),(.045,.085,.07),(grn,gold)[(i+j)%2],n=8)
+    H=[ball((0,Y(.42),1.86),(.34,.38,.31),red),ball((0,Y(.72),1.82),(.25,.34,.17),red),ball((0,Y(1.0),1.84),(.22,.17,.15),red),ball((-.12,Y(1.09),1.93),.085,red),ball((.12,Y(1.09),1.93),.085,red),ball((-.2,Y(.66),2.05),(.13,.17,.1),red),ball((.2,Y(.66),2.05),(.13,.17,.1),red),ball((0,Y(.82),1.96),(.1,.3,.07),red),ball((-.28,Y(.45),1.78),(.12,.2,.17),red),ball((.28,Y(.45),1.78),(.12,.2,.17),red)]
+    fuse(H,red,.028,5,2200);fuse([ball((0,Y(.5),1.58),(.22,.26,.1),red),ball((0,Y(.84),1.52),(.19,.24,.07),red),ball((0,Y(1.0),1.53),(.13,.1,.07),red)],red,.028,4,700)
+    ball((0,Y(.74),1.68),(.17,.34,.08),mat('#5a0a14',ro=.5),n=14);ball((0,Y(.86),1.62),(.1,.27,.03),mat('#f0606a',ro=.3),(8,0,0),n=12);tube([(-.2,Y(.5),1.68),(-.21,Y(.8),1.68),(-.13,Y(1.1),1.7),(0,Y(1.16),1.71),(.13,Y(1.1),1.7),(.21,Y(.8),1.68),(.2,Y(.5),1.68)],.03,gold,n=4);tube([(-.18,Y(.5),1.6),(-.18,Y(.85),1.56),(-.1,Y(1.06),1.57),(0,Y(1.1),1.57),(.1,Y(1.06),1.57),(.18,Y(.85),1.56),(.18,Y(.5),1.6)],.025,gold,n=4)
+    for s in(-1,1):
+        for i in range(5):lathe([(.028 if i else .045,0),(0,-.09 if i else -.17)],wh,(s*(.12+.018*i if i<4 else .19),Y(1.08-i*.12),1.67),n=6)
+        for i in range(4):lathe([(.024,0),(0,.07)],wh,(s*(.1+.02*i),Y(1.02-i*.13),1.6),n=6)
+        ball((s*.21,Y(.76),2.03),.105,wh,n=18);ball((s*.225,Y(.845),2.04),(.058,.03,.062),mat('#e89a10',ro=.15),n=12);ball((s*.228,Y(.868),2.04),(.03,.016,.05),ink,n=10);torus((s*.21,Y(.76),2.035),.11,.022,gold,(-80,0,s*8),n=18,k=5)
+        lance([(s*.1,Y(.84),2.12),(s*.2,Y(.72),2.21),(s*.34,Y(.55),2.24),(s*.46,Y(.36),2.3)],.055,grn);ball((s*.1,Y(1.19),1.94),(.035,.02,.03),ink,n=8)
+        tube([(s*.17,Y(.45),2.1),(s*.25,Y(.25),2.32),(s*.36,Y(.02),2.5),(s*.38,Y(-.2),2.72)],[.06,.052,.04,.008],gold,n=6);tube([(s*.31,Y(.12),2.42),(s*.45,Y(.1),2.56),(s*.5,Y(.02),2.68)],[.035,.026,.006],gold,n=6)   # 鹿角
+        poly([(0,0),(.16,.1),(.36,.1),(.24,0),(.34,-.12),(.14,-.1)],grn,.04,(s*.3,Y(.3),1.98),(0,0,(-35 if s>0 else 215)),b=.012)
+        tube([(s*.16,Y(1.1),1.84),(s*.3,Y(1.24),1.8),(s*.42,Y(1.2),1.62),(s*.46,Y(1.02),1.48),(s*.56,Y(.9),1.44)],[.022,.02,.016,.012,.005],gold,n=4)
+        for i in range(6):   # 兩側鬃毛
+            z=2.06-i*.15;lance([(s*.24,Y(.24),z),(s*(.4+.02*i),Y(.04),z+.05),(s*(.5+.02*i),Y(-.2),z-.03),(s*(.54+.03*i),Y(-.42),z+.07)],.085,(gold,grn,wh)[i%3])
+        for i in range(3):lance([(s*.08*(i+.3),Y(.95-.1*i),1.5),(s*.1*(i+.3),Y(.98-.1*i),1.36),(s*.11*(i+.3),Y(.9-.1*i),1.2)],.045,(wh,gold)[i%2])
+    for i in range(7):z=2.2-i*.27;lance([(0,Y(.22-.02*i),z),(0,Y(-.04-.03*i),z+.1),(0,Y(-.28-.02*i),z+.05),(0,Y(-.46),z+.18)],.1,(grn,gold)[i%2])
+    ball((0,Y(.5),2.2),.12,mat('#e8303a',ro=.5,sheen=1),n=14,disp=.25,ds=.15);ball((0,Y(.63),2.18),.05,gold,n=10)
+@bld(256)
+def dtail(rn):
+    red,gold,grn=LQ('#c8202a'),mat('#e8b030',ro=.3,noise_=.12,dirt=.45),LQ('#128a6a');N=[(0,-.25,0),(0,.1,.32),(0,.3,.72),(0,.22,1.1),(0,.02,1.38)];tube(N,[.28,.24,.19,.13,.08],red,n=10)
+    for i in range(8):
+        t=i/7*3.6;k=int(t);p=V(N[k]).lerp(V(N[k+1]),t-k);r=.27-.022*i
+        for s in(-1,1):ball((s*r*.9,p.y,p.z),(.04,.08,.07),(grn,gold)[i%2],n=8)
+        lance([(0,p.y+r*.6,p.z),(0,p.y+r+.16,p.z+.1),(0,p.y+r+.24,p.z+.26)],.07,(gold,grn)[i%2])
+    for i in range(7):a=(i-3)*.34;lance([(0,.02,1.34),(math.sin(a)*.1,-.06-math.cos(a)*.2,1.5+math.cos(a)*.1),(math.sin(a)*.22,-.02-math.cos(a)*.34,1.66+math.cos(a)*.22),(math.sin(a)*.26,.06-math.cos(a)*.3,1.8+math.cos(a)*.4)],.09,(gold,grn,red)[i%3])
 if __name__=='__main__':
     L=list(B) if sys.argv[1]=='all' else sys.argv[1].split(',');O=sys.argv[2];sm=int(sys.argv[3]) if len(sys.argv)>3 else 48;os.makedirs(O,exist_ok=True)
     for k in L:

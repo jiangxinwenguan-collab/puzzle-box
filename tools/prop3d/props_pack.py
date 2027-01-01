@@ -49,9 +49,14 @@ print('看板',len(I),'縮',round(k,2),'高',h);O=np.zeros((S,S,4),np.uint8);T={
 for q,c in I.items():
     w,g=int(c.width*k),int(c.height*k);a=np.zeros((g+6,w+6,4),np.uint8);a[3:3+g,3:3+w]=np.array(c.resize((w,g),Image.LANCZOS));a=dil(a);x,y=P[q];O[y:y+g+6,x:x+w+6]=a;j=J[q];T[q]=[x+3,y+3,w,g,round(j[0],2),round(j[1],2),round(j[2],2),round(j[3],2)]
 Image.fromarray(O).save(root+'/scene/props.webp',quality=86,alpha_quality=90,exact=True,method=6)
-BL={os.path.basename(f)[:-5]:json.load(open(f)) for f in glob.glob(bs+'/*.json')};P,h=shelf([(k,v['px'],v['px']) for k,v in BL.items()],S);H=S if h>1024 else 1024;print('建築貼圖高',h);assert h<=S,h;O=Image.new('RGB',(S,H));D=[];M={};off=0
+BL={os.path.basename(f)[:-5]:json.load(open(f)) for f in glob.glob(bs+'/*.json')};kb=1.
+while 1:  # 放不下就一起縮小一點
+    Z={k:int(v['px']*kb) for k,v in BL.items()};P,h=shelf([(k,z,z) for k,z in Z.items()],S)
+    if h<=S:break
+    kb*=.98
+H=S if h>1024 else 1024;print('建築貼圖高',h,'縮',round(kb,2));O=Image.new('RGB',(S,H));D=[];M={};off=0
 for k in sorted(BL):
-    px=BL[k]['px'];im=Image.open(f'{bs}/{k}.png');a=np.array(im.convert('RGBA'));a=dil(a,6)[:,:,:3].astype(np.float32)/255;a=np.clip(a**.9*1.06,0,1);O.paste(Image.fromarray((a*255).astype(np.uint8)),P[k]);v=np.fromfile(f'{bs}/{k}.f32',np.float32).reshape(-1,8);u=v.copy();u[:,6]=(v[:,6]*px+P[k][0])/S;u[:,7]=(v[:,7]*px+P[k][1])/H
+    px=Z[k];im=Image.open(f'{bs}/{k}.png').convert('RGBA');im=im if px==im.width else im.resize((px,px),Image.LANCZOS);a=np.array(im);a=dil(a,6)[:,:,:3].astype(np.float32)/255;a=np.clip(a**.9*1.06,0,1);O.paste(Image.fromarray((a*255).astype(np.uint8)),P[k]);v=np.fromfile(f'{bs}/{k}.f32',np.float32).reshape(-1,8);u=v.copy();u[:,6]=(v[:,6]*px+P[k][0])/S;u[:,7]=(v[:,7]*px+P[k][1])/H
     s=float(np.abs(u[:,:3]).max());q=np.zeros((len(u),8),np.int16);q[:,:3]=np.round(u[:,:3]/s*32767);q[:,3:6]=np.round(u[:,3:6]*32767);q[:,6:]=np.round(np.clip(u[:,6:],0,1)*32767);z,ix=np.unique(q,axis=0,return_inverse=True);assert len(z)<65536
     M[k]=[round(s,3),off,len(z),len(ix)];b=z.tobytes()+ix.reshape(-1).astype(np.uint16).tobytes();b+=b'\0'*(-len(b)%4);D.append(b);off+=len(b)
 O.save(root+'/scene/props-b.webp',quality=88,method=6);open(root+'/scene/props-b.bin','wb').write(b''.join(D))
