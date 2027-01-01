@@ -95,7 +95,7 @@ const G0={id:'bump',wing:'sandbox',cat:'act',endless:true,hubBack:'回擂台',na
     /* 王座：頭上有王冠的人得分 */if(mode==='king'){if(crown.o&&(crown.o.out||crown.o.st>.16)){const o=crown.o;crown.o=null;crown.x=clamp(o.x,-3,3);crown.z=clamp(o.z,-3,3);crown.t=.5}if(!crown.o){crown.t-=dt;if(crown.t<=0)for(const c of live())if(Math.hypot(c.x-crown.x,c.z-crown.z)<cr(c)+.5&&c.on){crown.o=c;if(c.me){say('搶到王冠！','#ffd35a',26);beep(988,.15,'triangle',.07)}break}}else crown.o.pts+=dt;if(t>=TL&&!over){const s=all.slice().sort((a,b)=>b.pts-a.pts);won(s[0]===me?1:0)}}
     else if(t>45&&!over){for(const p of PC)if(p.dt>1e8&&p.st===0&&ak!==5&&p.r1){p.r1=Math.max(1.4,p.r1-dt*.12)}}
     for(const w of wave)w.t+=dt;wave=wave.filter(w=>w.t<.45)}
-  const A=RK.open(el,ui,{gl2:1,
+  const A=RK.open(el,ui,{gl2:1,maxd:2,
     down(q){if(!rdy)return;if(ph==='pre'){preTap(q);return}if(ph==='card'){cardTap(q);return}if(ph==='out')return;if(LH?q.x>=200:q.x<200){if(!chg){chg=q;buf=0;if(ph==='run'&&!me.out&&me.da<=0)me.ch=Math.max(me.ch,.01)}return}if(!stick){stick=q;q.ox=q.x;q.oy=q.y}},
     move(q){if(q===stick){const dx=q.x-q.ox,dy=q.y-q.oy,l=Math.hypot(dx,dy);if(l>32){q.ox=q.x-dx/l*32;q.oy=q.y-dy/l*32}}},
     up(q){if(q===stick)stick=null;if(q===chg){chg=null;if(ph==='run'&&!me.out){/* 正在暈、在空中或還在衝：先記著，能動的瞬間就衝出去 */if(me.on&&me.st<=0&&me.da<=0){if(me.ch>0){aim(me);dash(me)}}else{buf=.35;bq=Math.max(me.ch,.25);me.ch=0}}}},

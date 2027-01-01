@@ -74,7 +74,7 @@ const G0={id:'rush',wing:'sandbox',cat:'act',endless:true,hubBack:'回節目表'
   /* ---- 流程與操作 ---- */
   const go=()=>{setup();ph='intro';intro=0;beep(660,.1)};const begin2=()=>{ph='run';cd=2.4;Object.assign(cam,{x:me.x*.6,y:w.arena?6.8:4.7,z:me.z+8,fy:0,t:A.t})};
   const swap=()=>RK.opt('rush','sw',0),bs=()=>RK.opt('rush','big',0)?56:46;const jb=()=>[swap()?66:334,A.H-92,bs()];
-  const A=RK.open(el,ui,{gl2:1,
+  const A=RK.open(el,ui,{gl2:1,maxd:2,
     down(q){if(!rdy)return;if(ph==='pre'){preTap(q);return}if(ph==='mid'){midTap(q);return}if(ph==='intro'){if(intro>.12)intro=9;return}if(ph!=='run')return;const b=jb();if(spec&&trick&&inR(q.x,q.y,[110,A.H-150,180,54])){trick=0;tU=4;say('機關加速！','#ff9a5a',26);beep(300,.3,'sawtooth',.06);return}if(Math.hypot(q.x-b[0],q.y-b[1])<b[2]+26||(swap()?q.x<150:q.x>250)){q.b=1;if(cd<=0)I.j=1;return}if(!st)st=q},
     move(q){},up(q){if(q===st){st=null;I.x=I.z=0}},
     update(dt){A.runQ();if(!rdy)return;spin+=dt;if(ph==='pre'||ph==='mid')return;m.step(dt);if(ph==='intro'){intro+=dt/2.6;if(intro>=1)begin2();return}
