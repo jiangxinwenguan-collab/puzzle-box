@@ -85,7 +85,7 @@ def lamp(v):
     c=[(.03,.10,.42),(1,.05,.34),(1,.30,.015)][v]; loft(circ(.74),[(0,.13),(0,.14,0)],[cm(c,.5,em=[.12,1.1,1.15][v])]); prism(star(.50,.50),.15,.20,.02,cm((.16,.30,.75) if not v else (1,.88,.5),.3,em=0 if not v else 3)); ball(.74,glass((.93,.96,1),.0,1.3),(0,0,.14),(1,1,.42))
 for v in range(3): add(Q,f't2lm/v{v}',lambda v=v:lamp(v))
 def day(nt,kp):
-    b=tm('moon_flat_macro_01',3,(.02,.05,.30) if nt else (.05,.42,.90),1.9,ro=.08,coat=1,bump=0); tile(.94,.94,.16,-.44,.24,.13,[b])
+    b=tm('moon_flat_macro_01',3,(.05,.13,.95) if nt else (.05,.42,.90),2.3 if nt else 1.9,ro=.08,coat=1,bump=0); tile(.94,.94,.16,-.44,.24,.13,[b])
     if nt:
         q=random.Random(3)
         for i in range(16): ball(q.uniform(.012,.026),cm((1,.95,.8),.3,em=1.5),(q.uniform(-.8,.8),q.uniform(-.8,.8),.245),(1,1,.4))
@@ -100,7 +100,7 @@ def day(nt,kp):
         for x in(-.12,.12): ball(.035,cm((.25,.12,.02),.4),(x,.06,.395))
         tube([(-.13,-.07,.385),(-.07,-.125,.39),(0,-.145,.395),(.07,-.125,.39),(.13,-.07,.385)],.016,cm((.25,.12,.02),.4))
     else:
-        s=cm((.86,.88,.94),.18,1,bump=.1,bs=8); P=[(.52*math.cos(R(a))-.06,.52*math.sin(R(a))) for a in range(62,338,8)]; c=(.25,.12); P+=[(.42*math.cos(R(a))+c[0]-.06,.42*math.sin(R(a))+c[1]) for a in range(296,20,-8)]
+        s=cm((1,.94,.78),.3,.35,bump=.1,bs=8,coat=.5,em=.12); P=[(.52*math.cos(R(a))-.06,.52*math.sin(R(a))) for a in range(62,338,8)]; c=(.25,.12); P+=[(.42*math.cos(R(a))+c[0]-.06,.42*math.sin(R(a))+c[1]) for a in range(296,20,-8)]
         prism([(.54*math.cos(R(a))-.06,.54*math.sin(R(a))) for a in range(48,318,9)]+[(.17+.40*math.cos(R(a)),.15+.40*math.sin(R(a))) for a in range(290,68,-9)],.20,.34,.04,s); prism([(x+.24,y+.15) for x,y in star(.19,.45)],.22,.31,.02,gold(.2))
 for nt in(0,1):
     for kp in(0,1): add(Q,f't4dn/{nt}_{kp}',lambda nt=nt,kp=kp:day(nt,kp))

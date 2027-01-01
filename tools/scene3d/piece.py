@@ -79,9 +79,9 @@ def tint(ro=.3,coat=0,t=None,sc=2,rot=(0,0,0),k=.35,gain=1,bump=.25,me=0,sss=0,l
     elif nb: _bump(n,b,nb,ns)
     if PASS!='D': _wear(n,b,ro)
     return m
-def gold(ro=.22,c=(1,.70,.28)): return cm(c,ro,1,bump=.06,bs=14)
-def brass(ro=.30): return cm((.86,.58,.26),ro,1,bump=.12,bs=9)
-def steel(ro=.3): return cm((.62,.64,.68),ro,1,bump=.08,bs=12)
+def gold(ro=.22,c=(1,.68,.16)): return cm(c,max(ro,.2),.6,bump=.05,bs=14,coat=.25)  # 全金屬在小圖上會發黑，留四成本色
+def brass(ro=.30): return cm((.95,.62,.20),ro,.6,bump=.10,bs=9,coat=.2)
+def steel(ro=.3): return cm((.66,.69,.74),ro,.7,bump=.08,bs=12)
 def iron(ro=.5): return cm((.10,.10,.115),ro,.9,bump=.25,bs=7)
 def glass(c=(1,1,1),ro=.02,ior=1.45,bump=0,bs=3): return cm(c,ro,tr=1,ior=ior,bump=bump,bs=bs)
 def under(c=(.95,.95,1),z=-.5,w=1.2,em=.5):
