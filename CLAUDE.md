@@ -21,3 +21,4 @@
 - 立體選手、觀眾、場館材質（衝衝淘汰賽、碰碰擂台、大螢幕版）：`app/26r1-race-show.js` 的 `SHOW`，場景與機關畫法共用 `26s-race-rush1b-view.js`（手機版和大螢幕版要一起改）；產圖程式在 `tools/show3d/`、`tools/scene3d/`。
 - `scene/` 的圖是玩到才下載（加上背景慢慢補），`tex/` 是安裝時就存好；大圖放 `scene/`。
 - 線上房間列表（聚會房間）：`app/26t0a-party-list.js`，資料庫 `pub`（公開：房名、人數、有沒有鎖）和 `pubk`（房主鑰匙，讀不到）。密碼只由房主的手機核對，絕不寫進資料庫。
+- 雪原圈暖記：`app/26z0`（模型 WMD、畫圖 WGL）`26z1`（六區、廠房、人名資料 WRD）`26z2`（規則 WRM，不含畫面，可以在 node 單獨跑自動玩家調難度）`26z3`（存檔 WST、畫面 WVW）`26z4`（大廳、無盡長夜、下一個冬天）。改數值後用 `/mnt/project-files/warm-ring/tools/par.sh` 把六區各跑一次，確定都過得了關。
