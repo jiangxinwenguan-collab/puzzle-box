@@ -4,7 +4,7 @@
    圖還沒下載好就先等一下；抓不到（離線又沒快取）就退回原本算出來的場景，遊戲照玩。
    加一款：在 TAB 加一行 [場景代號規則, {f:檔名, m:盤面範圍（GLSL，負的是盤面內）, d:細紋, ds:細紋大小, dk:細紋強度}]；沒有 m 就是整張換掉；沒有 f 就是不換底圖、只加細紋（w＝哪裡要加、o＝跟著捲動的位移）。 */
 const PLT=(()=>{
-  const IM={},url=f=>'scene/'+f+'.webp'+((window.SCN_FILES||{})[f]?'?h='+SCN_FILES[f]:'');
+  const IM={},url=f=>'scene/'+f+(f.includes('.')?'':'.webp')+((window.SCN_FILES||{})[f]?'?h='+SCN_FILES[f]:'');
   const img=f=>{let q=IM[f];if(!q){q=IM[f]={ok:false,bad:false,t:performance.now()};const i=new Image();i.onload=()=>{q.ok=true;q.im=i};i.onerror=()=>{q.bad=true;setTimeout(()=>{delete IM[f]},20000)};i.src=url(f);q.el=i}return q};
   /* 每款遊戲：[[場景代號開頭, 設定],…]。盤面範圍可用 GR（格子左上角與格寬）、B0、B1（外框位置） */
   const BD=(m,r)=>`bd(p,${m}.,${r}.)`,BO=(m,r)=>`bo(p,${m}.,${r}.)`,GB='length(max(abs(p-GR.xy-GN*GR.z*.5)-GN*GR.z*.5+3.,0.))-12.',RB=(b,m,r)=>`rb(p-${b}.xy-${b}.zw*.5,${b}.zw*.5+${m}.,${r}.)`;
@@ -82,7 +82,6 @@ serpent:[['spf',{d:'grass',ds:140,dk:.55}]],
 shelf:[['sf',{d:'dwood',dk:.6}]],
 water:[['herb',{d:'dwood',dk:.6}]],
 starpool:[['pool',{d:'felt',dk:.6}]],
-archery:[['arc',{d:'stone',dk:.3}]],
 islandtown:[['isle',{d:'grass',dk:.4}]],
 dicearena:[['dice',{d:'wood',dk:.45}]],
 slotrent:[['slot',{d:'leather',dk:.5}]],
@@ -94,7 +93,6 @@ roll:[['tk',{d:'wood',dk:.5}]],
 ring:[['rg',{d:'metal',dk:.45}]],
 screw:[['scb',{d:'metal',dk:.4}]],
 diver:[['bkdv',{d:'rock',ds:150,dk:1,w:'step(ed(vec2(p.x,p.y+B0.x)),0.)',o:'vec2(0.,B0.x)'}]],
-ninth:[['bknb',{d:'grass',ds:130,dk:.5}]],
 bigtwo:[['b2',{d:'felt',ds:120,dk:.6}]],
 spotdiff:[['sp',{d:'plaster',dk:.5}]],
 blast:[['blst',{f:'bund'}]]
@@ -130,4 +128,4 @@ ${o.m?`  float d=pm_(p);if(d>1.)return b*mix(.36,1.,S(-4.,26.,pm_(p-vec2(5.,11.)
   const warm=async()=>{try{const n=navigator.connection;if(n&&(n.saveData||/2g/.test(n.effectiveType||'')))return;if(!window.caches||!navigator.serviceWorker||!navigator.serviceWorker.controller)return;
       for(const f in window.SCN_FILES||{}){if(await caches.match(url(f)))continue;await fetch(url(f));await new Promise(r=>setTimeout(r,400))}}catch(e){}};
   setTimeout(warm,25000);
-  return{of,wait,css,pack,tex,rd,stage,src,uni}})();
+  return{img,url,of,wait,css,pack,tex,rd,stage,src,uni}})();

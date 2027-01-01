@@ -43,7 +43,7 @@ function texFiles() {
 /* 遊戲裡的實景底圖：scene/*.webp，玩到才下載、存在 pbxbg（sw.js），平常在背景慢慢補齊；做法見 tools/scene3d/README.md */
 function scnFiles() {
   const d = path.join(ROOT, 'scene');
-  return fs.existsSync(d) ? fs.readdirSync(d).filter(f => f.endsWith('.webp')).sort() : [];
+  return fs.existsSync(d) ? fs.readdirSync(d).filter(f => /\.(webp|bin)$/.test(f)).sort() : [];
 }
 
 /* 遊戲音樂與音效：snd/*.mp3，進那款遊戲才載入（sw.js 會先存好，離線也有聲音） */
@@ -60,7 +60,7 @@ function loaderScript(P) {
 const APP_FILES=${JSON.stringify({ a: P.a.map(row), c: P.c.map(row), b: P.b.map(row), net: h(rd('net.js')) })};
 window.COS_FILES=${JSON.stringify(Object.fromEntries(cosFiles().map(([n, f]) => [n, [f, h(rd(f))]])))};
 window.TEX_FILES=${JSON.stringify(Object.fromEntries(texFiles().map(f => [f, h(rd('tex/' + f))])))};
-window.SCN_FILES=${JSON.stringify(Object.fromEntries(scnFiles().map(f => [f.slice(0, -5), h(rd('scene/' + f))])))};
+window.SCN_FILES=${JSON.stringify(Object.fromEntries(scnFiles().map(f => [f.replace('.webp', ''), h(rd('scene/' + f))])))};
 window.SND_FILES=${JSON.stringify(Object.fromEntries(sndFiles().map(f => [f, h(rd('snd/' + f))])))};
 /* 載入畫面：第一次開先抓首頁要用的（約 1 MB）就讓首頁出來，其餘在背景補齊；抓不到自動重抓，再不行給重試鈕（抓好的不用重抓） */
 (()=>{const s0=document.currentScript;
