@@ -150,6 +150,7 @@ def('psnap',{min:2,max:8,fill:4,felt:'red',tl:0,keep:1,tip:'聽到數字先看�
   bot:()=>null,
   view:(s,i)=>({n:s.h.map(h=>h.length),c:s.ph==='flip'&&!s.pile.length?null:s.c,k:s.k,pl:s.pile.length,by:s.by,ph:s.ph,cnt:s.cnt,sl:Object.keys(s.sl).map(Number),lo:s.lo,msg:s.msg,rk:s.ph==='take'?s.rk:0}),
   got(S,v,o){if(!o||o.cnt!==v.cnt)S.ui.t=performance.now()},
+  hold(S,on,ms){if(!on)S.ui.t+=ms},/* 反應時間不把暫停算進去 */
   paint(v,S){const T='A 2 3 4 5 6 7 8 9 10 J Q K'.split(' ');return{top:ring(v,i=>({em:v.n[i],red:v.n[i]<4,on:v.by===i&&v.ph==='up'||v.ph==='take'&&v.lo===i,sub:v.rk&&v.rk.find(r=>r[0]===i)?`${(v.rk.find(r=>r[0]===i)[1]/1000).toFixed(2)} 秒`:v.sl.includes(i)?'拍！':'　'})),
       mid:`<div class="cen" style="top:41%"><div class="cnt">${v.k?T[v.k-1]:'預備'}</div><div style="--cw:104px;position:relative;height:150px;width:120px;display:grid;place-items:center">${v.c!=null?card(v.c,{k:'s'+v.cnt,f:v.by===v.me?'.slap':`[data-s="${v.by}"]`}):card(-1,{k:0})}</div><span class="tag">${v.ph==='take'?`${nm(v.lo)}${v.msg}，收走 ${v.pl} 張`:`桌上 ${v.pl} 張`}</span></div>`,
       bot:`<div class="say">你剩 ${v.n[v.me]} 張・先出完的人贏</div><button class="slap" data-a="slap"${v.ph!=='up'||v.sl.includes(v.me)?' style="filter:brightness(.7)"':''}>拍！</button><div style="height:14px"></div>`}},
