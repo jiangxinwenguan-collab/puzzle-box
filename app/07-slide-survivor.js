@@ -151,6 +151,11 @@ function slMeshBuilder(){
 }
 function slUpload(gl,m){const n=m.P.length/3,buf=new Float32Array(n*9);for(let i=0;i<n;i++){buf[i*9]=m.P[i*3];buf[i*9+1]=m.P[i*3+1];buf[i*9+2]=m.P[i*3+2];buf[i*9+3]=m.N[i*3];buf[i*9+4]=m.N[i*3+1];buf[i*9+5]=m.N[i*3+2];buf[i*9+6]=m.C[i*3];buf[i*9+7]=m.C[i*3+1];buf[i*9+8]=m.C[i*3+2]}
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);return{b,n}}
+/* 整座場景照 45 公尺見方切塊，看不到的塊不畫；m.dd 列的三角形段（遊客、躺椅、草叢這些小東西）遠了也不畫 */
+function slChunks(gl,m){const n=m.P.length/9,K=new Map(),P=m.P,B=new Float32Array(n*27);for(let i=0;i<n;i++){const o=i*9,x=(P[o]+P[o+3]+P[o+6])/3,z=(P[o+2]+P[o+5]+P[o+8])/3,d=m.dd.some(q=>i>=q[0]&&i<q[1])?1:0,k=Math.floor(x/45)*64+Math.floor(z/45)+d*9000;let c=K.get(k);if(!c)K.set(k,c={t:[],d,a:[1e9,1e9,1e9],b:[-1e9,-1e9,-1e9]});c.t.push(i);for(let j=0;j<9;j++){const v=P[o+j],q=j%3;if(v<c.a[q])c.a[q]=v;if(v>c.b[q])c.b[q]=v}}
+  let w=0;const L=[];for(const c of K.values()){const s=w*3;for(const i of c.t){for(let j=0;j<3;j++)for(let q=0;q<3;q++){const o=w*27+j*9+q,e=i*9+j*3+q;B[o]=P[e];B[o+3]=m.N[e];B[o+6]=m.C[e]}w++}L.push({s,n:w*3-s,d:c.d,c:c.a.map((v,q)=>(v+c.b[q])/2),r:Math.hypot(...c.a.map((v,q)=>(c.b[q]-v)/2))})}
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,B,gl.STATIC_DRAW);
+  return{b,draw(V,e){/* 視錐六面裡用左右上下四面 */const F=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,c])=>{const f=[0,1,2,3].map(i=>V[i*4+3]+a*V[i*4]+c*V[i*4+1]),l=Math.hypot(f[0],f[1],f[2]);return f.map(v=>v/l)});let s=-1,n=0;for(const c of L){const p=c.c,ok=!(c.d&&Math.hypot(p[0]-e[0],p[1]-e[1],p[2]-e[2])-c.r>60)&&F.every(f=>f[0]*p[0]+f[1]*p[1]+f[2]*p[2]+f[3]>-c.r);if(ok&&s>=0&&s+n===c.s)n+=c.n;else{if(n)gl.drawArrays(gl.TRIANGLES,s,n);if(ok){s=c.s;n=c.n}else{s=-1;n=0}}}if(n)gl.drawArrays(gl.TRIANGLES,s,n)}}}
 function slWorld(G,n){
   const m=slMeshBuilder(),V=S3.V,{N,P,T,Sb,Ub,zone,gap,kick,pad,mark}=G,NS=12;
   const at=(s,ph,rr=SLR)=>{const i=Math.max(0,Math.min(N-2,Math.floor(s))),f=Math.max(0,Math.min(1,s-i)),bw=G.BW[i];
@@ -223,9 +228,11 @@ function slScape(m,G,n){const P=G.P,r=rng(n*31+7),R0=SLPOOL,pt=(a,d)=>[Math.cos(
       for(let k=0;k<9;k++){const a=k/9*6.283+r()*.4,L=2.3+r()*.7,dx=Math.cos(a),dz=Math.sin(a),ry=.5+r()*.5,f=(u,w)=>[p[0]+dx*L*u-dz*w,p[1]+ry*Math.sin(u*2.2)-u*u*1.5,p[2]+dz*L*u+dx*w];for(let i=0;i<3;i++){const u=i/3,v=(i+1)/3,w=.38*Math.sin(u*2.6+.35),t=.38*Math.sin(Math.min(3.1,v*2.6+.5)),c=k%2?'#3c9a48':'#2f8a40';for(const s of[-1,1])m.quad(f(u,0),f(v,0),V0(f(v,s*t),-.18),V0(f(u,s*w),-.18),c)}}
       for(let k=0;k<3;k++)m.sphere(p[0]+Math.cos(k*2.1)*.22,p[1]-.2,p[2]+Math.sin(k*2.1)*.22,.15,.17,.15,'#6a4424',5)};
   const V0=(p,y)=>[p[0],p[1]+y,p[2]];
+  const dd=m.dd=[],nt=()=>m.P.length/9;dd.push([nt()]);
   for(let k=0;k<22;k++){const a=k/22*6.283+.1,[x,z]=pt(a,R0+5.5);if(!low(x,z,5))continue;const c=CL[k%5],f=a+Math.PI/2;para(x,z,c);for(const u of[-1,1]){const[bx,bz]=pt(a+u*.055,R0+4.6);bed(bx,bz,f,pick(['#ffffff','#bfe6ff','#ffe3b0']));if(r()<.6)man(bx,bz,f,.36,1)}}
   for(let k=0;k<46;k++){const[x,z]=pt(r()*6.283,R0+(k<14?1.6:7.6)+r()*2.6);if(low(x,z,3.5))man(x,z,r()*6.283,.05)}
   for(let k=0;k<12;k++){const[x,z]=pt(r()*6.283,R0*(.25+r()*.6));if(!low(x,z,4))continue;const c=pick(CL);m.torus(x,.16,z,.55,.2,c,12,6);m.sphere(x,.42,z,.17,.19,.17,pick(SKN),7);m.sphere(x,.5,z,.18,.15,.18,pick(HR),6)}
+  dd[0].push(nt());
   for(let k=0;k<20;k++){const[x,z]=pt(k/20*6.283,R0+12.6);if(low(x,z,9))palm(x,z,4.6+r()*1.8)}
   /* 更衣亭、點心攤 */
   for(let k=0;k<9;k++){const a=k/9*6.283+.3+r()*.25,d=R0+17+r()*5,[x,z]=pt(a,d);if(!low(x,z,7))continue;const c=CL[k%7];m.box(x,1.25,z,1.9,1.25,1.5,'#fbf3e4');m.box(x,.15,z,2.05,.15,1.65,'#a89c88');m.box(x,1.1,z,.55,1.1,1.53,'#5a86a8');for(const s of[-1,1]){m.box(x+s*1.2,1.5,z,.35,.4,1.53,'#8fd0ee')}
@@ -236,7 +243,9 @@ function slScape(m,G,n){const P=G.P,r=rng(n*31+7),R0=SLPOOL,pt=(a,d)=>[Math.cos(
   const leaf=(x,z,s)=>{const c=pick(['#2f8a3c','#3f9c40','#56a83c','#2a7a44','#74b03e']),h=s*(1.1+r()*.5);m.beam([x,0,z],[x,h+s*.4,z],.13*s,'#7a5638',6);const a=r()*6.283;for(let k=0;k<4;k++){const b=a+k*2.09,d=k<3?s*.62:0;m.sphere(x+Math.cos(b)*d,h+(k<3?s*(.55+r()*.35):s*1.35),z+Math.sin(b)*d,s*(.82+r()*.2),s*(.72+r()*.15),s*(.82+r()*.2),shade(c,k<3?-.08+r()*.08:.1),6)}};
   const fir=(x,z,s)=>{const c=pick(['#1f6a3c','#2a7a46','#256048']);m.beam([x,0,z],[x,s,z],.13*s,'#6a4a30',6);for(let k=0;k<4;k++){const y=s*(.55+k*.72),R=s*(1.15-k*.25),H=s*1.15,a=r()*6.283;for(let q=0;q<9;q++){const b=a+q/9*6.283,e=b+.349,d=b-.349,p=[x+Math.cos(b)*R,y-.14*s,z+Math.sin(b)*R],u=[x+Math.cos(d)*R*.66,y+.12*s,z+Math.sin(d)*R*.66],v=[x+Math.cos(e)*R*.66,y+.12*s,z+Math.sin(e)*R*.66];m.tri([x,y+H,z],u,p,null,shade(c,.03*k));m.tri([x,y+H,z],p,v,null,shade(c,.05+.03*k))}}};
   for(let k=0;k<80;k++){const[cx,cz]=pt(r()*6.283,50+Math.sqrt(r())*122),t=r()<.5,N=3+r()*5|0;for(let i=0;i<N;i++){const x=cx+(r()-.5)*15,z=cz+(r()-.5)*15;if(Math.hypot(x,z)<48||G.near(x,z,()=>true))continue;(t?leaf:fir)(x,z,1.5+r()*1.5)}}
+  dd.push([nt()]);
   for(let k=0;k<70;k++){const[x,z]=pt(r()*6.283,R0+15+r()*60);if(!low(x,z,3))continue;const s=.5+r()*.6,c=pick(['#3c9440','#4fa544']);m.sphere(x,s*.5,z,s*1.1,s*.8,s,c,7);if(r()<.5)for(let q=0;q<5;q++)m.sphere(x+(r()-.5)*s*1.5,s*(.75+r()*.45),z+(r()-.5)*s*1.5,.1,.1,.1,pick(['#ff7ab0','#fff0f4','#ffd23a']),4)}
+  dd[1].push(nt());
   /* 遠山：一圈高低起伏的山脊 */
   const g=[];for(let i=0;i<4096;i++)g.push(r());const ns=(x,y,w)=>{const X=Math.floor(x),Y=Math.floor(y),f=x-X,h=y-Y,u=f*f*(3-2*f),v=h*h*(3-2*h),q=(a,b)=>g[((a%w+w)%w*37+b*131)&4095];return(q(X,Y)*(1-u)+q(X+1,Y)*u)*(1-v)+(q(X,Y+1)*(1-u)+q(X+1,Y+1)*u)*v};
   const A=120,B=11,H=(i,j)=>{const u=i/A,d=j/(B-1);let a=0,k=.55,w=9;for(let o=0;o<4;o++){a+=k*(1-Math.abs(ns(u*w,d*w*.28+o*7,w)*2-1));w*=2;k*=.5}return Math.pow(Math.min(1,d*1.35),1.5)*Math.pow(a,2.3)*105*(.45+.75*ns(u*7,40,7))-(j?0:1)},
@@ -263,7 +272,7 @@ const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'3D �
     const gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false});
     if(!gl){el.innerHTML='<p style="padding:20px">這台裝置不支援 3D 畫面（WebGL）。</p>';return{}}
     gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);gl.enableVertexAttribArray(2);gl.enable(gl.DEPTH_TEST);
-    const PR=GX12.on()?GX12.prog3(gl,'slide'):S3.prog(gl,S3.VS,S3.FS),W3=slWorld(G,n),at=W3.at,world=slUpload(gl,W3.m),RM=slRiderMesh(),mT=slUpload(gl,RM.t),mH=slUpload(gl,RM.h),mG=slUpload(gl,RM.g),SKY=PR.fx?(()=>{const q=slMeshBuilder();q.sphere(0,0,0,1,1,1,'#ffffff',24);return slUpload(gl,q)})():null;
+    const PR=GX12.on()?GX12.prog3(gl,'slide'):S3.prog(gl,S3.VS,S3.FS),W3=slWorld(G,n),at=W3.at,world=slChunks(gl,W3.m),RM=slRiderMesh(),mT=slUpload(gl,RM.t),mH=slUpload(gl,RM.h),mG=slUpload(gl,RM.g),SKY=PR.fx?(()=>{const q=slMeshBuilder();q.sphere(0,0,0,1,1,1,'#ffffff',24);return slUpload(gl,q)})():null;
     let W=1,H=1,dpr=QG.dpr();
     function resize(){dpr=QG.dpr();const r=wrap.getBoundingClientRect();W=Math.max(10,r.width);H=Math.max(10,r.height);cv.width=ov.width=Math.round(W*dpr);cv.height=ov.height=Math.round(H*dpr)}
     /* 參賽者 */
@@ -377,7 +386,7 @@ const slide={id:'slide',cat:'act',name:'水上滑道',color:'#4cc9f0',desc:'3D �
       gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(PR.p);
       gl.uniformMatrix4fv(PR.u.uVP,false,VP);gl.uniform3f(PR.u.uCam,...eye);gl.uniform1f(PR.u.uA,1);gl.uniform1f(PR.u.uU,0);gl.uniform3f(PR.u.uHi,0,0,0);gl.uniformMatrix4fv(PR.u.uM,false,M.id());
       if(SKY){gl.uniform1f(PR.u.uT,t%600);gl.uniform1f(PR.u.uF,1);gl.disable(gl.DEPTH_TEST);gl.uniformMatrix4fv(PR.u.uM,false,M.ch(M.T(...eye),M.S(300)));bind(SKY);gl.drawArrays(gl.TRIANGLES,0,SKY.n);gl.enable(gl.DEPTH_TEST);gl.uniform1f(PR.u.uF,0);gl.uniformMatrix4fv(PR.u.uM,false,M.id())}
-      bind(world);gl.drawArrays(gl.TRIANGLES,0,world.n);
+      bind(world);world.draw(VP,eye);
       for(const R of all){if(R.dead||(R.fin&&!R.air))continue;const m=riderM(R);if(!R.me&&Math.hypot(m[12]-eye[0],m[13]-eye[1],m[14]-eye[2])<3.2)continue;gl.uniformMatrix4fv(PR.u.uM,false,m);gl.uniform1f(PR.u.uU,1);gl.uniform3f(PR.u.uK,...S3.rgb(R.col));
         gl.uniform3f(PR.u.uHi,R.me?.08:0,R.me?.05:0,R.me?.08:0);bind(mT);gl.drawArrays(gl.TRIANGLES,0,mT.n);gl.uniform1f(PR.u.uU,0);gl.uniform3f(PR.u.uHi,0,0,0);bind(mH);gl.drawArrays(gl.TRIANGLES,0,mH.n)}
       if(pred){const p=pred.p,m=M.ch(M.T(p[0],p[1]+.15,p[2]),M.S(1.6+.25*Math.sin(t*10)));gl.uniformMatrix4fv(PR.u.uM,false,m);gl.uniform1f(PR.u.uU,1);

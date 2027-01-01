@@ -177,6 +177,14 @@ float fr(vec3 h){float a=atan(h.x,h.z);return .045*abs(sin(a*4.5+.6))*S(.0,.25,h
   const frame=(pose,ph,t)=>pose==='walk'?2+((ph!==null&&ph!==undefined?ph*2+((t*8|0)%2):(t*9|0))%4):pose==='atk'?(ph?7:7):pose==='wind'||pose==='bow'?6:pose==='bow2'?7:pose==='hurt'?8:pose==='ko'?9:pose==='cast'||pose==='cheer'||pose==='wave'?10:pose==='guard'?6:((t*1.7|0)%2);
   function draw(c,L,x,y,h,f,pose,ph,o){o=o||{};const px=o.px||(h>64?256:h>34?150:92),now=performance.now();if(now-lw>9){lw=now;S.warm(4)}const s=S.need(fig(L,px)),u=h/1.80,z=u*EXT*2;if(!s.at(0))return false;const t=performance.now()/1000+x*.013,i=s.done>=s.n?frame(pose,ph,t):0;
     c.save();c.translate(x,y);if(f<0)c.scale(-1,1);s.draw(c,i,-z/2,-(CY+.95)*u-z/2+0*u+.0,z,z);if(o.flash){c.globalCompositeOperation='lighter';c.globalAlpha=.75;s.draw(c,i,-z/2,-(CY+.95)*u-z/2,z,z)}c.restore();return true}
+  /* 街上的小路人（黑洞吞吞）：畫面上只有三十幾個點高，只算走路四格和逃跑一格，小小一張一次算完。
+     還沒算好回傳 false（先用簡單畫法）；每格算幾個由 tinyWork 控制，不會卡在同一格 */
+  const TN=[2,3,4,5,8],TPX=48,TM=new Map(),TQ=[];
+  function tinyOf(L){let s=L._tn;if(s)return s;const ex=(L.ex||[]).slice(),k=[L.hs,L.acc,ex.join('.'),L.sk,L.hr,L.tp,L.bt,L.hc].join('|');s=TM.get(k);if(!s){if(TM.size>240)TM.delete(TM.keys().next().value);const col=c=>BAKE.rgb(deep(c||'#888888'));
+      TM.set(k,s={im:null,rd:-1,q:0,bake(){s.q=0;s.rd=S.rdy();const im=S.sheet('t12f'+[L.hs,L.acc,ex.join('.'),L.hr==='#1a1a1a'?1:0].join('.'),map(L,ex),mat(L,ex),TPX,TN.length,{light:'day',ext:EXT,cy:CY,tilt:.12,k:.76,steps:110,pre:PRE,u:{CS:BAKE.rgb(L.sk||'#f0c8a0'),CH:col(L.hr),CT:col(L.tp),CB:col(L.bt),CC:col(L.hc||L.hr)}},i=>{const a=F[TN[i]];return{P1:a.slice(0,4),P2:a.slice(4,8),P3:[a[8],a[9],0,0]}});if(im)s.im=im}})}
+    return L._tn=s}
+  const tinyPrep=(L,now)=>{const s=tinyOf(L);if(s.rd!==S.rdy()){if(!s.q){s.q=1;now?TQ.unshift(s):TQ.push(s)}else if(now&&s.q<2){s.q=2;TQ.splice(TQ.indexOf(s),1);TQ.unshift(s)}}return s},tinyWork=n=>{while(n-->0&&TQ.length)TQ.shift().bake();return TQ.length};
+  function tiny(c,L,x,y,h,f,pose,ph){const s=tinyPrep(L,1);if(!s.im)return false;const u=h/1.80,z=u*EXT*2,i=Math.max(0,TN.indexOf(frame(pose,ph,performance.now()/1000+x*.013)));c.save();c.translate(x,y);if(f<0)c.scale(-1,1);c.drawImage(s.im,i*TPX,0,TPX,TPX,-z/2,-(CY+.95)*u-z/2,z,z);c.restore();return true}
   const st=(k,f)=>{let v=mem.get(k);if(!v){v=f();mem.set(k,v)}return v};
   /* 戰馬：4 格奔跑，朝右前方；C 毛色、C2 馬鎧 */
   const HO=[`p.xz=rot(.62)*p.xz;p.y+=.05*sin(t);vec3 q=vec3(abs(p.x),p.yz);vec2 o=vec2(sm(sm(el(p-vec3(0.,.02,-.10),vec3(.30,.31,.52)),el(p-vec3(0.,.10,.28),vec3(.25,.27,.26)),.12),cap(p,vec3(0.,.18,.40),vec3(0.,.58,.66),.19,.13),.12),0.);
@@ -199,4 +207,4 @@ float fr(vec3 h){float a=atan(h.x,h.z);return .045*abs(sin(a*4.5+.6))*S(.0,.25,h
       vec3 h=p-vec3(0.,-.06+.01*sin(t),.22);o=U(o,vec2(length(h)-.19,5.));o=U(o,vec2(el(h-vec3(0.,-.24,-.02),vec3(.20,.16,.15)),3.));o=U(o,vec2(max(el(h-vec3(0.,.03,-.03),vec3(.205,.20,.20)),.05-h.y),6.));o=U(o,vec2(bx(h-vec3(0.,.20,-.02),vec3(.13,.035,.09),.02),1.));return vec2(o.x*.78,o.y);`,
     `if(id<.5){float g=wood(p.xy*vec2(3.,2.));m=M(mix(vec3(.36,.13,.06),vec3(.66,.28,.12),g),.35,0.,.08,.04);}else if(id<1.5)m=M(vec3(1.,.76,.26),.18,.88,0.,.09);else if(id<2.5)m=M(vec3(.72,.08,.06),.28,.1,.05,.06);else if(id<3.5){m=M(vec3(1.,.70,.16)*(.86+.16*sin(p.x*26.)),.5,.1,.15,.10);}else if(id<4.5)m=M(vec3(.90,.10,.14),.6,0.,.2,.08);else if(id<5.5){m=M(vec3(1.,.82,.66),.45,0.,.5,.08);vec2 e=vec2(abs(p.x)-.075,p.y+.055);m.al=mix(m.al,vec3(.08,.04,.05),S(.004,-.004,length(e*vec2(1.,.75))-.032)*step(.2,p.z));m.al=mix(m.al,vec3(1.,.4,.4),.5*S(.05,.01,length(e-vec2(.045,-.06))));m.al=mix(m.al,vec3(.6,.1,.1),S(.004,-.004,length(vec2(p.x,p.y+.135)*vec2(1.,1.6))-.028)*step(.2,p.z));}else m=M(vec3(.09,.06,.07),.35,0.,.1,.03);`];
   const wagon=()=>st('wg',()=>S.strip('t12wg',WG[0],WG[1],6,300,{light:'day',ext:1.10,cy:-.02,tilt:.24,k:.8,steps:110}));
-  return{horse,ram,wagon,fig,draw,F,EXT,CY,HAIR,EX,ACC}})();
+  return{horse,ram,wagon,fig,draw,tiny,tinyPrep,tinyWork,F,EXT,CY,HAIR,EX,ACC}})();

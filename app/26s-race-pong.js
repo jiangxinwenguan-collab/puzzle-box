@@ -266,7 +266,7 @@ const PG={id:'pong',wing:'sandbox',cat:'act',endless:true,hubBack:'回排名榜'
     else if(!sg&&st==='serve'&&!sv&&toss){const g=gest();if(g.sp>450)to=windPose(swingDir(g)).map(x=>x*.6)}
     if(hold)to=[0,0,0,0,0,0],rate=60;const k=Math.min(1,dt*rate);pad.so=pad.so.map((x,i)=>x+(to[i]-x)*k);
     const d=Math.exp(-dt*11);if(!hold)pad.sn=pad.sn.map(x=>x*d);const o=pad.so.map((x,i)=>x+(pad.sn[i]||0));pad.so2=o;pad.st.push([pad.x+o[0],pad.y+o[1],pad.z+o[2]]);if(pad.st.length>9)pad.st.shift()}
-  const A=RK.open(el,ui,{maxd:2,/* 3D 最多用 2 倍解析度，3 倍的手機才不會掉格 */
+  const A=RK.open(el,ui,{plain:1,maxd:2,/* 3D 最多用 2 倍解析度，3 倍的手機才不會掉格 */
     down(q){if(ph==='res'){resTap(q);return}if(ph==='pre'){preTap(q);return}if(rp){rp.i=1e9;return}if(fg&&A.fingers.has(fg.id))return;fg=q;hist=[];feed(q.x,q.y,now())},
     raw(q,x,y,t){if(q===fg)feed(x,y,clk===null?t:clk)},
     up(q){if(q===fg){fg=null;if(ph==='run'&&!rp&&A.t-q.t<.35&&Math.hypot(q.x-q.sx,q.y-q.sy)<14)tossUp()}},
