@@ -108,7 +108,7 @@ def log_palm(i,n):
     for k in range(3): a=k*2.1+.6; ball(.085,cm((.20,.10,.04),.6,bump=.5),(.14+math.cos(a)*.1,.22,math.sin(a)*.1))
 add(L,'t4pm',log_palm,2,ext=1.06,tilt=.35)
 def isle(i,n):
-    s=ico(.98,tm('coast_sand_05',1.5,(1,.84,.56),6.5,ro=.9),(0,-.42,0),(1,.50,1),5,.10,.6,i+1); g=ico(.80,tm('grass_path_2' if 0 else 'aerial_grass_rock',1.6,(.55,1,.28),2.6),(0,-.34,0),(1,.60,1),5,.11,.5,i+4); gr=[cm(c,.55,spec=.3) for c in((.06,.22,.03),(.12,.33,.05),(.20,.44,.08))]
+    s=ico(.98,tm('coast_sand_05',1.5,(1,.84,.56),6.5,ro=.9),(0,-.42,0),(1,.50,1),5,.10,.6,i+1); g=ico(.80,tm('aerial_grass_rock',1.6,(.55,1,.28),2.6),(0,-.34,0),(1,.60,1),5,.11,.5,i+4); gr=[cm(c,.55,spec=.3) for c in((.06,.22,.03),(.12,.33,.05),(.20,.44,.08))]
     for k in range(3):
         a=i*1.37*2.1+.42+k*2.2+.5; c=(math.cos(a)*.66,.10,-math.sin(a)*.62); tube([(c[0],-.05,c[2]),(c[0]*1.04,.15,c[2]*1.04),(c[0]*1.12,.34,c[2]*1.1)],.045,tm('palm_tree_bark',.6)); leaves(190,.21,gr,(c[0]*1.02,.36,c[2]*1.02),.13,(1,.5,1),k+i*5,w=.35,bend=.6)
     a2=i*2.9+5.6; ico(.20,tm('rock_08',1,gain=1.3),(math.cos(a2)*.72,-.10,-math.sin(a2)*.70),(1,.8,1),4,.05,.3,i); leaves(200,.55,gr,(0,-.06,0),.09,(1,.14,1),i+30)
@@ -117,7 +117,7 @@ I=sheet('isle',230,**Y); add(I,'t2is',isle,4,ext=1.06,tilt=1.1)
 BC=[(.20,.52,.72),(.10,.46,.34),(.78,.48,.08),(.80,.27,.10),(.68,.12,.22),(.38,.20,.70),(.15,.25,.75)]
 T=sheet('tower',190,**Y)
 def tower(v,n):
-    H=.20+1.08*v/n; c=BC[(v-1)%7]; wl=tm('concrete_wall_004' if 0 else 'white_stucco',1.2,tuple(.25+.75*x for x in c),1.05); tr=tm('concrete_floor_02',1,(.9,.9,.95),1.3); W=[(.46,0,H)] if v<4 else [(.48,0,H*.68),(.35,H*.68,H)]; box((0,.03,0),(1.10,.06,1.10),tr,.01); q=random.Random(v*7+n)
+    H=.20+1.08*v/n; c=BC[(v-1)%7]; wl=tm('white_stucco',1.2,tuple(.25+.75*x for x in c),1.05); tr=tm('concrete_floor_02',1,(.9,.9,.95),1.3); W=[(.46,0,H)] if v<4 else [(.48,0,H*.68),(.35,H*.68,H)]; box((0,.03,0),(1.10,.06,1.10),tr,.01); q=random.Random(v*7+n)
     for w,y0,y1 in W:
         box((0,(y0+y1)/2,0),(w*2,y1-y0,w*2),wl,.012); nf=max(1,int((y1-max(y0,.07)-.04)/.15)); 
         for f in range(nf):

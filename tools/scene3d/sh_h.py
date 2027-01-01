@@ -151,7 +151,7 @@ for k,f in enumerate((drop,berry,mac,cookie,donut,orange,daifuku,pizza,tart,truf
 
 R_=sheet('rail',200,ext=1.0)
 def station():   # 磚造隧道口小站
-    b=tm('red_brick_03' if 0 else 'brick_wall_001',1.6,gain=1.5,bump=.8); s=tm('concrete_floor_02' if 0 else 'rock_wall_10',1.5,(1,.96,.92),1.3); y0=-.12
+    b=tm('brick_wall_001',1.6,gain=1.5,bump=.8); s=tm('rock_wall_10',1.5,(1,.96,.92),1.3); y0=-.12
     box((0,-.56+y0,0),(1.80,.14,1.32),s,.03); box((-.57,-.17+y0,-.04),(.26,.66,1.0),b,.015); box((.57,-.17+y0,-.04),(.26,.66,1.0),b,.015); box((0,.14+y0,-.04),(.92,.18,1.0),b,.015); box((0,-.2+y0,-.45),(.9,.7,.1),cm((.02,.015,.02),.9),0)
     for i in range(11): a=math.pi*i/10; o=box((.46*math.cos(a),-.20+y0+.30*math.sin(a),.47),(.13,.11,.12),tm('rock_wall_10',.6,(1,.9,.76),1.7),.02,(0,0,math.degrees(a)+90 if 0 else 0))
     for k in range(4): box((-.46,-.30+y0-.07*k,.47),(.11,.065,.1),s,.01); box((.46,-.30+y0-.07*k,.47),(.11,.065,.1),s,.01)

@@ -5,13 +5,13 @@ L=sheet('stone',180)
 def block(i,t,sc=2.2,tn=None,g=1,d=.05,ds=.5,r=.12,bv=.10,rec=None,ro=None,sub=.028,bump=.6):
     o=tile(.95,.95,r,-.5,.28,bv,[tm(t,sc,tn,g,bump=bump,off=(i*.37+.1,i*.21,0),ro=ro)],rec=rec); rough(o,d,ds,i*3+1,sub=sub); return o
 def slab(on,i):
-    block(i,'rock_wall_10' if 0 else 'mossy_rock',2.6,(.80,.88,1),1.15,.07,.55,.22,.16)
+    block(i,'mossy_rock',2.6,(.80,.88,1),1.15,.07,.55,.22,.16)
     m=cm((.10,1,.80),.4,em=5) if on else cm((.05,.06,.07),.9)
     for r,w in((.52,.030),(.36,.026)): ring(r,w,m,(0,0,.325)).scale=(1,1,1.1)
     for k in range(8): a=R(k*45); tube([(.36*math.cos(a),.36*math.sin(a),.33),(.52*math.cos(a),.52*math.sin(a),.33)],.024,m,smooth=False)
     if on: p=kit.pt((0,0,.75),(.2,1,.85),9,.3)
 for on in(0,1): add(L,f't2sl/{on}',lambda i,n,on=on:slab(on,i),3,ext=1.02)
-def bk(bad,i): block(i,'castle_brick_07' if 0 else 'rock_wall_15',3,(1,.42,.45) if bad else (.72,.78,.95),1.25,.03,.4,.08,.07,(.20,.07,0))
+def bk(bad,i): block(i,'rock_wall_15',3,(1,.42,.45) if bad else (.72,.78,.95),1.25,.03,.4,.08,.07,(.20,.07,0))
 for b in(0,1): add(L,f't4bk/b{b}',lambda i,n,b=b:bk(b,i),3)
 def pt(i,n): block(i,'rock_boulder_dry',2.2,(1,.98,.92),1.5,.05,.5,.18,.12)
 add(L,'t3pt',pt,3)
@@ -38,7 +38,7 @@ add(L,'tysod',sod,4,ext=1.02)
 def crate(on):
     w=tm('weathered_brown_planks',2.4,(1,.86,.70),1.45,bump=.8); 
     for k in range(6): box((-.72+k*.288,0,.12),(.278,1.66,.30),tm('weathered_brown_planks',2.0,(1,.84,.66),1.3+.12*(k%3),bump=.8,off=(k*.31,k*.17,0)),.015)
-    f=tm('old_planks_02' if 0 else 'weathered_planks',2,(1,.78,.55),1.25,bump=.8,rot=(0,0,90)); h=tm('weathered_planks',2,(1,.78,.55),1.25,bump=.8)
+    f=tm('weathered_planks',2,(1,.78,.55),1.25,bump=.8,rot=(0,0,90)); h=tm('weathered_planks',2,(1,.78,.55),1.25,bump=.8)
     for s in(-1,1): box((0,s*.80,.33),(1.80,.25,.22),f,.02); box((s*.80,0,.32),(.25,1.80,.20),h,.02)
     b=box((0,0,.31),(2.0,.24,.14),f,.02,(0,0,45)); m=cm((1,.62,.16),.25,1,em=.25) if on else iron(.45)
     for x in(-.80,.80):
@@ -47,12 +47,12 @@ def crate(on):
             for a,c in((-.1,-.1),(.1,.1),(-.1,.1),(.1,-.1)): ball(.032,steel(.3),(x+a,y+c,.475),(1,1,.6))
 for k in(0,1): add(L,f'tycrate/{k}',lambda k=k:crate(k))
 def wall(i,n):
-    box((0,0,-.1),(1.98,1.98,.64),tm('rough_concrete' if 0 else 'concrete_floor_worn_001',2,gain=.55),.02); q=random.Random(i)
+    box((0,0,-.1),(1.98,1.98,.64),tm('concrete_floor_worn_001',2,gain=.55),.02); q=random.Random(i)
     for r in range(4):
         for k in range(-1,3):
             x=-.75+k*.5*2+(.5 if r%2 else 0)*1+(i*.0); x0,x1=max(-.985,x-.48),min(.985,x+.48)
             if x1-x0<.08: continue
-            o=box(((x0+x1)/2,-.74+r*.493,.16+q.uniform(-.02,.02)),(x1-x0-.03,.455,.34),tm('red_brick_03' if 0 else 'rough_block_wall',2.2,(q.uniform(.85,1),q.uniform(.34,.46),q.uniform(.22,.32)),q.uniform(1.0,1.5),bump=1,off=(q.random(),q.random(),0)),.035,(0,0,q.uniform(-1,1)))
+            o=box(((x0+x1)/2,-.74+r*.493,.16+q.uniform(-.02,.02)),(x1-x0-.03,.455,.34),tm('rough_block_wall',2.2,(q.uniform(.85,1),q.uniform(.34,.46),q.uniform(.22,.32)),q.uniform(1.0,1.5),bump=1,off=(q.random(),q.random(),0)),.035,(0,0,q.uniform(-1,1)))
 add(L,'tywall',wall,3)
 # 蜂巢：封蓋、水晶、石頭
 def hx(k,i):
@@ -62,12 +62,12 @@ def hx(k,i):
     elif k==1:
         f=ngon(.90,6,0,.02); loft(f,[(.04,-.4),(0,-.34,0),(0,-.02,0),(.36,.34,0)],[glass((.05,.40,1),.0,1.62)]); loft(ngon(.7,6,0,.02),[(0,-.3),(0,-.28,0)],[cm((.15,.55,1),.4,em=.9)])
     else:
-        o=loft(ngon(.935,6,0,.06),[(.04,-.45),(0,-.38,0),(0,.08,0)]+arc(0,.08,.10,.22,4),[tm('dark_rock' if 0 else 'rock_08',2.4,(.62,.66,.84),1.35,bump=1,off=(i*.4,i*.3,0))]); rough(o,.06,.4,i+2)
+        o=loft(ngon(.935,6,0,.06),[(.04,-.45),(0,-.38,0),(0,.08,0)]+arc(0,.08,.10,.22,4),[tm('rock_08',2.4,(.62,.66,.84),1.35,bump=1,off=(i*.4,i*.3,0))]); rough(o,.06,.4,i+2)
 for k,n in((0,3),(1,1),(2,3)): add(L,f't4hx{k}',(lambda i=0,n=1,k=k:hx(k,i)) if n==1 else (lambda i,n,k=k:hx(k,i)),n,ext=.98)
 # ---------- 水管 ----------
 T=sheet('pipe',180)
 def pipe(msk,wet):
-    cu=tm('rusty_metal_02' if 0 else 'metal_plate_02',2.4,(1,.48,.26),2.1,me=.5,ro=.32,bump=.15) if not wet else None; br=brass(.24); gl=glass((.86,.96,1),.0,1.25) if wet else None; lq=[None,(.05,.75,1),(.55,.35,1)][wet]; ds=[a for i,a in enumerate((90,0,270,180)) if msk>>i&1]
+    cu=tm('metal_plate_02',2.4,(1,.48,.26),2.1,me=.5,ro=.32,bump=.15) if not wet else None; br=brass(.24); gl=glass((.86,.96,1),.0,1.25) if wet else None; lq=[None,(.05,.75,1),(.55,.35,1)][wet]; ds=[a for i,a in enumerate((90,0,270,180)) if msk>>i&1]
     for a in ds:
         d=Vector((math.cos(R(a)),math.sin(R(a)),0)); M=d.to_track_quat('Z','Y').to_matrix().to_4x4()
         def L_(p,m): o=lathe(p,m,48,'z'); o.matrix_world=M; return o

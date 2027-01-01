@@ -52,7 +52,7 @@ def flask(mat_in,full=.05,cork=True,g=None):
     """藥水瓶"""
     gl=g or glass((.94,.98,1),.0,1.4); lathe(cv([(0,-.84),(.34,-.82,0),(.54,-.66,0),(.62,-.40,0),(.58,-.12,0),(.42,.10,0),(.22,.22,0),(.17,.30,0)])+[(.17,.52,0),(.24,.55,0),(.24,.62,0),(.15,.63,0)],[gl]); 
     lathe(cv([(0,-.79),(.30,-.77,0),(.49,-.63,0),(.56,-.40,0),(.545,-.20,0),(.50,-.10+full,0)])+[(0,-.08+full,0)],[mat_in])
-    if cork: lathe([(0,.50),(.145,.50,0),(.17,.84,0),(.15,.88,0),(0,.89,0)],[tm('cork' if 0 else 'hessian_230',.5,(.80,.50,.26),1.4,ro=.85,bump=.9)])
+    if cork: lathe([(0,.50),(.145,.50,0),(.17,.84,0),(.15,.88,0),(0,.89,0)],[tm('hessian_230',.5,(.80,.50,.26),1.4,ro=.85,bump=.9)])
 def potion():
     flask(cm((.95,.02,.42),.1,coat=1,em=.5)); q=random.Random(4)
     for i in range(9): ball(q.uniform(.025,.05),cm((1,.6,.85),.1,em=1.2),(q.uniform(-.35,.35),q.uniform(-.68,-.18),.42))
@@ -112,7 +112,7 @@ def crown(b):
     for i in range(5):
         a=i*1.2566; d=Vector((math.sin(a),0,math.cos(a))); ball(.095,cm((.98,.94,.90),.08,coat=1,sss=.3),d*.72+Vector((0,.64,0)))
         for s in range(2): a2=a+s*.6283; e=Vector((math.sin(a2),0,math.cos(a2))); o=ball(.085 if s==0 else .05,tint(.03,1) if s==0 else cm((.98,.94,.9),.08,coat=1),e*.64+Vector((0,-.23,0)),(1,1.1,.6)); o.rotation_euler=(0,a2,0)
-    o=lathe([(.52,-.40),(.54,-.05,0),(.48,.22,0),(.30,.36,0),(0,.40,0)],[tm('velour_velvet' if 0 else 'rough_linen',.5,(.50,.01,.05) if not b else (.06,.05,.30),1.1,ro=.95)],48); ball(.07,g,(0,.43,0))
+    o=lathe([(.52,-.40),(.54,-.05,0),(.48,.22,0),(.30,.36,0),(0,.40,0)],[tm('rough_linen',.5,(.50,.01,.05) if not b else (.06,.05,.30),1.1,ro=.95)],48); ball(.07,g,(0,.43,0))
 for b in(0,1): add(L,f't3cw/{b}',lambda b=b:crown(b),t=True,tilt=.16,ext=1.0,cy=.06)
 def cauldron():
     i=cm((.055,.05,.06),.42,.8,bump=.45,bs=6); g=brass(.26)
