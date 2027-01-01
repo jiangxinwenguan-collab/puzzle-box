@@ -74,7 +74,7 @@ def cyl(c,r,h,m,rot=(0,0,0),bev=.02,v=48):
     for l in o.data.loops: q=o.data.vertices[l.vertex_index].co; o.data.uv_layers[0].data[l.index].uv=(q.x+q.y*.3,q.z if abs(o.data.polygons[0].normal.z)<.5 else q.y)
     o.rotation_euler=[R(a) for a in rot]; o.data.materials.append(m); return o
 def ball(c,r,m,s=(1,1,1)):
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=r,location=c,segments=40,ring_count=24); o=bpy.context.object; o.scale=s
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=r,location=c,segments=72,ring_count=40); o=bpy.context.object; o.scale=s
     for p in o.data.polygons: p.use_smooth=True
     o.data.materials.append(m); return o
 def torus(c,r,q,m,rot=(0,0,0)):

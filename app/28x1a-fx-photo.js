@@ -27,4 +27,16 @@ const PHO=(()=>{
   SOLID.strip=(key,map,mat,n,px,o)=>{o=o||{};const e=find(key,o);if(!e)return raw(key,map,mat,n,px,o);const k=Object.keys(T).find(q=>T[q]===e),id=key+'|'+(o.id||'')+'|'+(o.C||'');let s=AT.get(id);if(!s)AT.set(id,s=photo(e,k,n,px,o.C,()=>raw(key,map,mat,n,px,o)));return s};
   /* 直接貼：中心 (x,y)、半徑 r。還沒下載好回傳 false */
   const draw=(c,k,x,y,r,C,j)=>{const a=cell(k,j||0,C);if(!a)return false;c.drawImage(a,x-r,y-r,r*2,r*2);return true};
-  return{reg,cell,draw,img,has:k=>!!T[k]}})();
+  /* 給網頁元件用：把造型變成 CSS 變數（--名字），全部備妥後在 <html> 加上 cls；沒下載到就維持原本樣式 */
+  const DONE={};
+  const vars=(cls,m)=>{if(DONE[cls])return;DONE[cls]=1;const L=Object.entries(m).map(([n,a])=>[n,...[].concat(a)]);let t=0;
+    (function go(){if(L.every(a=>T[a[1]]&&img(T[a[1]].f).ok)){Promise.all(L.map(([n,k,C,j])=>new Promise(r=>cell(k,j||0,C).toBlob(b=>{document.documentElement.style.setProperty('--'+n,`url(${URL.createObjectURL(b)})`);r()})))).then(()=>document.documentElement.classList.add(cls));return}
+      if(t++<200)setTimeout(go,150);else DONE[cls]=0})()};
+  /* 打碎：把一格造型沿著歪斜的裂縫切成 3×3 塊，回傳 [{im,x,y,r}]（位置與大小以造型半徑為 1） */
+  const SM=new WeakMap();
+  const shards=im=>{let L=SM.get(im);if(L)return L;L=[];const N=3,w=im.width,P=[];for(let j=0;j<=N;j++)for(let i=0;i<=N;i++)P.push([(i/N+(i%N?(Math.random()-.5)*.17:0))*w,(j/N+(j%N?(Math.random()-.5)*.17:0))*w]);
+    const z=Math.ceil(w*.56);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*(N+1)+i,Q=[P[k],P[k+1],P[k+N+2],P[k+N+1]],cx=(Q[0][0]+Q[1][0]+Q[2][0]+Q[3][0])/4,cy=(Q[0][1]+Q[1][1]+Q[2][1]+Q[3][1])/4,c=BAKE.can(z),x=c.getContext('2d');x.translate(z/2-cx,z/2-cy);x.beginPath();Q.forEach(q=>x.lineTo(...q));x.closePath();x.save();x.clip();x.drawImage(im,0,0);x.restore();x.globalCompositeOperation='source-atop';x.lineWidth=w*.03;x.strokeStyle='rgba(0,0,0,.35)';x.stroke();L.push({im:c,x:cx/w*2-1,y:cy/w*2-1,r:z/w})}
+    SM.set(im,L);return L};
+  /* 從原地裂開、往外飛、掉下去 */
+  const smash=(fx,im,x,y,r,g)=>shards(im).forEach(s=>{const k=r*(2.2+Math.random()*2.4);fx.add({k:'im',im:s.im,x:x+s.x*r,y:y+s.y*r,vx:s.x*k+(Math.random()-.5)*r*2,vy:s.y*k*.8-r*(2.4+Math.random()*2),g:g||r*24,r:s.r*r,rt:0,w:(Math.random()-.5)*11,l:.55+Math.random()*.3})});
+  return{reg,cell,draw,img,vars,smash,has:k=>!!T[k]}})();

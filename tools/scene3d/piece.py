@@ -16,6 +16,7 @@ def scene(px,ext=1,tilt=0,cy=0,sm=40,up='z',sun=3.2,env=.55,fill=.35,warm=(1,.93
     e=n.nodes.new('ShaderNodeTexEnvironment'); e.image=bpy.data.images.load(fetch.hdri(hd)); m=n.nodes.new('ShaderNodeMapping'); t=n.nodes.new('ShaderNodeTexCoord'); m.inputs['Rotation'].default_value=(R(90),0,R(30)) if up=='y' else (0,0,R(140)); n.links.new(t.outputs['Generated'],m.inputs[0]); n.links.new(m.outputs[0],e.inputs[0]); n.links.new(e.outputs[0],b.inputs[0])
     kit.sun(d=(-.4767,.6992,.5328),col=warm,st=sun,soft=soft)
     a=kit.area((-2.6,3.4,4.2),(0,0,0),(1,.97,.92),150*fill,2.2,2.2); a=kit.area((3.5,.8,2.2),(0,0,0),(.75,.85,1),60*fill,1,3)
+    if up=='z': a=kit.area((-1.2,2.2,9),(.4,-.6,0),(1,.98,.95),260*fill,5,7)   # 天花板柔光：平的金屬、釉面才有亮面可以反射
     k=bpy.data.cameras.new('c'); q=bpy.data.objects.new('c',k); s.collection.objects.link(q); s.camera=q; k.type='ORTHO'; k.ortho_scale=ext*2; ti=tilt; U=Vector((0,math.cos(ti),-math.sin(ti))); F=Vector((0,math.sin(ti),math.cos(ti))); q.location=F*12+U*cy; q.rotation_euler=Matrix((Vector((1,0,0)),U,F)).transposed().to_euler()
     if floor: p=kit.plane(30,30,cm((.16,.12,.10),.9),(0,0,-.62)) if up=='z' else kit.plane(30,30,cm((.16,.13,.11),.9),(0,-1.02,0),(-90,0,0)); p.visible_camera=False; p.visible_shadow=False
     return s
@@ -31,7 +32,13 @@ def cm(c,ro=.5,me=0,coat=0,em=0,sss=0,spec=.5,bump=0,bs=8,tr=0,ior=1.45):
     if em: _set(b,'Emission Color',(*c,1)); _set(b,'Emission Strength',em)
     if sss: _set(b,'Subsurface Weight',sss); _set(b,'Subsurface Radius',(.5,.3,.2)); _set(b,'Subsurface Scale',.3)
     if bump: _bump(n,b,bump,bs)
+    if ro>.03 and not tr: _wear(n,b,ro)
     return _black(m) if PASS=='D' else m
+def _wear(n,b,ro,k=.5,sc=3.2):
+    """粗糙度不均勻：手摸過、擦過的痕跡，才不會像塑膠"""
+    t=n.nodes.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value=sc; t.inputs['Detail'].default_value=8; t.inputs['Roughness'].default_value=.7; c=n.nodes.new('ShaderNodeTexCoord'); n.links.new(c.outputs['Object'],t.inputs['Vector'])
+    r=n.nodes.new('ShaderNodeMapRange'); r.inputs['From Min'].default_value=.3; r.inputs['From Max'].default_value=.7; r.inputs['To Min'].default_value=ro*(1-k); r.inputs['To Max'].default_value=min(1,ro*(1+k)); n.links.new(t.outputs[0],r.inputs[0]); n.links.new(r.outputs[0],b.inputs['Roughness'])
+    if b.inputs['Coat Weight'].default_value: n.links.new(r.outputs[0],b.inputs['Coat Roughness'])
 def _bump(n,b,k,sc,src=None):
     q=n.nodes.new('ShaderNodeBump'); q.inputs['Strength'].default_value=k; q.inputs['Distance'].default_value=.05
     if src is None: t=n.nodes.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value=sc; t.inputs['Detail'].default_value=5; c=n.nodes.new('ShaderNodeTexCoord'); n.links.new(c.outputs['Object'],t.inputs['Vector']); src=t.outputs[0]
@@ -70,12 +77,24 @@ def tint(ro=.3,coat=0,t=None,sc=2,rot=(0,0,0),k=.35,gain=1,bump=.25,me=0,sss=0,l
         if PASS!='S': x=n.nodes.new('ShaderNodeMix'); x.data_type='RGBA'; x.inputs[0].default_value=k; x.inputs[6].default_value=(lv,lv,lv,1); n.links.new(h.outputs[0],x.inputs[7]); n.links.new(x.outputs[2],b.inputs['Base Color'])
         if bump: _bump(n,b,bump,1,d)
     elif nb: _bump(n,b,nb,ns)
+    if PASS!='D': _wear(n,b,ro)
     return m
 def gold(ro=.22,c=(1,.70,.28)): return cm(c,ro,1,bump=.06,bs=14)
 def brass(ro=.30): return cm((.86,.58,.26),ro,1,bump=.12,bs=9)
 def steel(ro=.3): return cm((.62,.64,.68),ro,1,bump=.08,bs=12)
 def iron(ro=.5): return cm((.10,.10,.115),ro,.9,bump=.25,bs=7)
-def glass(c=(1,1,1),ro=.02,ior=1.45): return cm(c,ro,tr=1,ior=ior)
+def glass(c=(1,1,1),ro=.02,ior=1.45,bump=0,bs=3): return cm(c,ro,tr=1,ior=ior,bump=bump,bs=bs)
+def under(c=(.95,.95,1),z=-.5,w=1.2,em=.5):
+    """玻璃類底下墊一片亮板，光才透得出來（板子本身拍不到）"""
+    p=kit.plane(w,w,cm(c,.6,em=em),(0,0,z)); p.visible_camera=False; p.visible_shadow=False; return p
+def leaves(n,r,m,at=(0,0,0),s=.16,sq=(1,1,1),seed=1,bend=.35,w=.45):
+    """一叢葉子：沿著球面長出來的小葉片"""
+    q=random.Random(seed); me=bpy.data.meshes.new('lv'); bm=bmesh.new(); ms=m if isinstance(m,list) else [m]
+    for i in range(n):
+        d=Vector((q.gauss(0,1),q.gauss(0,1),q.gauss(0,1))).normalized(); c=Vector((d.x*sq[0],d.y*sq[1],d.z*sq[2]))*r*q.uniform(.72,1.0); t=(d+Vector((q.uniform(-.9,.9),q.uniform(-.9,.9),q.uniform(-.9,.9)))).normalized(); b=t.cross(Vector((q.random(),q.random(),q.random()))).normalized(); k=t.cross(b); L=s*q.uniform(.6,1.25); g=q.randrange(len(ms)); P=[]
+        for u,v in ((0,0),(.3,.8),(.65,.75),(1,0),(.65,-.75),(.3,-.8),(.33,0),(.67,0)): P.append(bm.verts.new(c+t*L*u+b*L*w*v+k*L*(-bend*u*u+.14*abs(v))))
+        for f in((0,1,6),(1,2,7,6),(2,3,7),(3,4,7),(4,5,6,7),(5,0,6)): e=bm.faces.new([P[j] for j in f]); e.material_index=g
+    bm.to_mesh(me); bm.free(); o=_link(me,ms); o.location=at; return o
 # ---------- 造型 ----------
 def _link(me,mats,sm=True):
     o=bpy.data.objects.new('o',me); bpy.context.scene.collection.objects.link(o)
@@ -109,7 +128,8 @@ def loft(f,pr,mats,cap=True,at=(0,0,0),back=True):
     for k in range(1,len(L)):
         mi=pr[k][2] if len(pr[k])>2 else 0
         for i in range(N): q=bm.faces.new((L[k-1][i],L[k-1][(i+1)%N],L[k][(i+1)%N],L[k][i])); q.material_index=mi
-    if cap: q=bm.faces.new(L[-1]); q.material_index=pr[-1][3] if len(pr[-1])>3 else (pr[-1][2] if len(pr[-1])>2 else 0); bmesh.ops.triangulate(bm,faces=[q]) if N>4 else 0
+    if cap:   # 頂點另外開，平面才不會被斜面的法線帶歪
+        q=bm.faces.new([bm.verts.new(v.co) for v in L[-1]]); q.material_index=pr[-1][3] if len(pr[-1])>3 else (pr[-1][2] if len(pr[-1])>2 else 0); bmesh.ops.triangulate(bm,faces=[q]) if N>4 else 0
     if back: bm.faces.new(L[0][::-1])
     bm.to_mesh(me); bm.free(); o=_link(me,mats); md=o.modifiers.new('e','EDGE_SPLIT'); md.split_angle=R(42); return o
 def arc(o0,z0,o1,z1,n=5,m=0,conv=True):
