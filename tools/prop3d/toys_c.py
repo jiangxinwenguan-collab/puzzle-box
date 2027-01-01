@@ -14,11 +14,12 @@ def fm(c,**k):return mat(c,ro=.75,noise_=.28,nsc=5,sheen=.3,**k)
 def fb(c,r,m,ln=.07,n=900,rot=(0,0,0),**k):return hair(ball(c,r,m,rot,n=28),ln,n,**k)
 def eye(x,z,y,r=.085,iris='#e8a020',tilt=12,lid=None,rz=0):
     """左右兩隻：眼白、虹膜、瞳孔、亮點、眼皮"""
+    r*=1.24
     for s in(-1,1):
         def f():
             ball((0,0,0),(r,r*.75,r*1.1),mat('#fffdf6',ro=.08,coat=1),n=26);ball((-s*r*.12,-r*.48,0),(r*.66,r*.36,r*.76),mat(iris,ro=.1,coat=1),n=22);ball((-s*r*.14,-r*.66,0),(r*.38,r*.24,r*.48),mat('#120a10',ro=.06,coat=1),n=18);ball((r*.16,-r*.86,r*.30),(r*.17,r*.08,r*.17),GLW('#ffffff',1.3),n=12)
             if lid:
-                o=ball((0,.004,0),(r*1.16,r*.92,r*1.24),mat(lid,ro=.7),n=26);bm=bmesh.new();bm.from_mesh(o.data);bmesh.ops.bisect_plane(bm,geom=bm.verts[:]+bm.edges[:]+bm.faces[:],plane_co=(0,0,.46),plane_no=(s*.42,-.12,1),clear_inner=True);bm.to_mesh(o.data);bm.free();o.modifiers.new('t','SOLIDIFY').thickness=.08
+                o=ball((0,.004,0),(r*1.16,r*.92,r*1.24),mat(lid,ro=.7),n=26);bm=bmesh.new();bm.from_mesh(o.data);bmesh.ops.bisect_plane(bm,geom=bm.verts[:]+bm.edges[:]+bm.faces[:],plane_co=(0,0,.42),plane_no=(-s*.62,-.12,1),clear_inner=True);bm.to_mesh(o.data);bm.free();o.modifiers.new('t','SOLIDIFY').thickness=.08
         grp(f,(s*x,y,z),rz=s*rz)
 def nose(z,y,c='#1a1216',r=.05):ball((0,y,z),(r,r*.7,r*.75),mat(c,ro=.15,coat=1),n=20)
 def smile(z,y,w=.07,c='#2a1418'):[tube([(0,y,z+.02),(s*w*.4,y+.003,z-.015),(s*w,y+.02,z+.004)],.008,mat(c,ro=.5),n=6) for s in(-1,1)]
@@ -54,7 +55,7 @@ def b3():  # 雷鳥
     for s in(-1,1):
         fb((s*.34,.05,-.02),(.18,.08,.13),Y,.06,500,(0,s*-20,0))
         for i in range(8):
-            t=i/7;a=-16+t*92;L=.56-.20*t
+            t=i/7;a=-34+t*96;L=.40-.14*t
             def fe():
                 sheet(lambda u,v:(u*L,(v-.5)*.03*math.cos(v*9),(v-.5)*.16*(math.sin(min(1,u*1.05+.12)*math.pi))**.55+.02*u*u),16,6,mat(('#ffcf2a','#fff0a8')[i%2],ro=.55,sheen=.5,noise_=.08,ss=.15),.012);tube([(0,0,0),(L*.9,0,.015)],[.010,.003],IV())
             grp(fe,(s*(.34+.10*(1-t)),.03+i*.006,.06-.22*t),ry=-a if s>0 else 180+a)
@@ -69,8 +70,8 @@ def b5():  # 苔石怪
     S=mat('#a89c86',tex='rock_wall_10',sc=.8,ro=.9,mix=.3,dirt=.55);M_=mat('#5ab02c',ro=.95,noise_=.35,nsc=16)
     def rk(c,s,r=(0,0,0),sd=0):
         o=box((0,0,0),s,S,min(s)*.26,sub=2);o.modifiers['b'].segments=2;xf(o,c,r);tx=bpy.data.textures.new('n','CLOUDS');tx.noise_scale=.22;d=o.modifiers.new('d','DISPLACE');d.texture=tx;d.strength=.07;d.texture_coords='GLOBAL';return o
-    rk((0,0,-.32),(.66,.50,.52));rk((0,-.03,.16),(.60,.48,.44));[rk((s*.54,-.02,-.20),(.22,.26,.30),(0,s*6,0)) for s in(-1,1)];[rk((s*.60,-.08,-.54),(.29,.32,.30)) for s in(-1,1)];[rk((s*.19,-.04,-.74),(.26,.34,.24)) for s in(-1,1)];hair(ball((0,.01,.40),(.35,.29,.11),M_),.05,1500,ch=10);hair(ball((-.20,-.14,.32),(.14,.13,.08),M_),.05,500);[hair(ball((s*.56,-.0,-.03),(.12,.13,.05),M_),.04,400) for s in(-1,1)];tube([(.0,0,.46),(.03,0,.60),(.01,0,.68)],.016,mat('#4a9a28'));leafy(.01,-.0,.66,.08,50);leafy(.01,0,.66,.08,-55)
-    eye(.135,.18,-.255,.075,'#58d030',lid='#857a66',rz=6);box((0,-.275,.02),(.24,.04,.06),mat('#3a2c24',ro=.9),.02);[box((x,-.285,.035-.02*(i%2)),(.045,.03,.04),IV(),.008) for i,x in enumerate((-.08,-.03,.02,.07))];[ball((x,-.27,z),.028,mat('#ffb0c8',ro=.7),n=10) for x,z in((.2,-.2),(-.24,-.4))]
+    rk((0,0,-.34),(.84,.64,.72));rk((0,-.03,.16),(.76,.60,.56));[rk((s*.50,-.02,-.20),(.34,.38,.46),(0,s*8,0)) for s in(-1,1)];[rk((s*.58,-.08,-.52),(.38,.42,.40)) for s in(-1,1)];[rk((s*.21,-.04,-.72),(.36,.46,.34)) for s in(-1,1)];hair(ball((0,.01,.40),(.35,.29,.11),M_),.05,1500,ch=10);hair(ball((-.20,-.14,.32),(.14,.13,.08),M_),.05,500);[hair(ball((s*.56,-.0,-.03),(.12,.13,.05),M_),.04,400) for s in(-1,1)];tube([(.0,0,.46),(.03,0,.60),(.01,0,.68)],.016,mat('#4a9a28'));leafy(.01,-.0,.66,.08,50);leafy(.01,0,.66,.08,-55)
+    eye(.135,.18,-.285,.075,'#58d030',lid='#857a66',rz=6);box((0,-.305,.02),(.24,.04,.06),mat('#3a2c24',ro=.9),.02);[box((x,-.315,.035-.02*(i%2)),(.045,.03,.04),IV(),.008) for i,x in enumerate((-.08,-.03,.02,.07))];[ball((x,-.27,z),.028,mat('#ffb0c8',ro=.7),n=10) for x,z in((.2,-.2),(-.24,-.4))]
 def b6():  # 水蛇
     S=mat('#48b4f0',ro=.28,ss=.25,coat=.6,noise_=.12,nsc=10);W=mat('#e4f6ff',ro=.35,ss=.3,coat=.4);D=mat('#1f6ac0',ro=.3,coat=.5)
     P=[(.58*math.cos(a)*(1-.10*a/6),.10+.30*math.sin(a),-.70+.036*a) for a in[i*.22+2.0 for i in range(28)]]+[(-.10,.05,-.42),(0,.02,-.26),(0,0,-.08),(0,0,.06)];tube(P,[.05+.13*min(1,i/9) for i in range(28)]+[.19,.19,.18,.17],S,n=20);[box((0,-.165-.02*math.sin(i),-.44+i*.075),(.19,.05,.05),W,.02,(0,0,0)) for i in range(7)]
@@ -79,7 +80,7 @@ def b6():  # 水蛇
     for i in range(4):tube([(0,.04+.05*i,.46),(0,.08+.06*i,.62-.05*i),(0,.18+.07*i,.74-.09*i)],[.055,.04,.004],(D,W)[i%2])
     tube([(.52,-.10,-.66),(.66,-.12,-.52),(.70,-.12,-.36)],[.07,.05,.035],S);[tube([(.70,-.12,-.36),(.70+d*.09,-.12,-.26),(.70+d*.13,-.12,-.14)],[.04,.035,.004],W) for d in(-1,0,1)]
 def b7():  # 熔岩牛
-    M_=mat('#3a2018',tex='rock_wall_10',sc=.6,ro=.85,mix=.2,dirt=.3);n=M_.node_tree;v=n.nodes.new('ShaderNodeTexVoronoi');v.feature='DISTANCE_TO_EDGE';v.inputs['Scale'].default_value=4.6;tc=n.nodes.new('ShaderNodeTexCoord');z=n.nodes.new('ShaderNodeTexNoise');z.inputs['Scale'].default_value=3;mx=n.nodes.new('ShaderNodeVectorMath');mx.operation='MULTIPLY_ADD';mx.inputs[1].default_value=(.25,.25,.25);n.links.new(tc.outputs['Object'],z.inputs[0]);n.links.new(z.outputs[1],mx.inputs[0]);n.links.new(tc.outputs['Object'],mx.inputs[2]);n.links.new(mx.outputs[0],v.inputs['Vector']);r=n.nodes.new('ShaderNodeValToRGB');e=r.color_ramp.elements;e[0].position=0;e[0].color=(1.6,.75,.12,1);e[1].position=.085;e[1].color=(0,0,0,1);q=e.new(.035);q.color=(1.1,.22,.01,1);n.links.new(v.outputs[0],r.inputs[0]);b=n.nodes['Principled BSDF'];n.links.new(r.outputs[0],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=1.2
+    M_=mat('#3a2018',tex='rock_wall_10',sc=.6,ro=.85,mix=.2,dirt=.3);n=M_.node_tree;v=n.nodes.new('ShaderNodeTexVoronoi');v.feature='DISTANCE_TO_EDGE';v.inputs['Scale'].default_value=2.5;tc=n.nodes.new('ShaderNodeTexCoord');z=n.nodes.new('ShaderNodeTexNoise');z.inputs['Scale'].default_value=3;mx=n.nodes.new('ShaderNodeVectorMath');mx.operation='MULTIPLY_ADD';mx.inputs[1].default_value=(.25,.25,.25);n.links.new(tc.outputs['Object'],z.inputs[0]);n.links.new(z.outputs[1],mx.inputs[0]);n.links.new(tc.outputs['Object'],mx.inputs[2]);n.links.new(mx.outputs[0],v.inputs['Vector']);r=n.nodes.new('ShaderNodeValToRGB');e=r.color_ramp.elements;e[0].position=0;e[0].color=(1.6,.75,.12,1);e[1].position=.06;e[1].color=(0,0,0,1);q=e.new(.024);q.color=(1.1,.22,.01,1);n.links.new(v.outputs[0],r.inputs[0]);b=n.nodes['Principled BSDF'];n.links.new(r.outputs[0],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=1.2
     def g(c,r,s=0):o=ball(c,r,M_,n=40,disp=.28,ds=.45,seed=s);return o
     g((0,.02,-.32),(.40,.32,.38),1);g((0,-.05,.14),(.34,.30,.28),2);[g((s*.44,-.08,-.34),(.15,.17,.28),3+s) for s in(-1,1)];[g((s*.48,-.16,-.66),(.17,.18,.14),6+s) for s in(-1,1)];[g((s*.20,-.10,-.76),(.17,.21,.14),9+s) for s in(-1,1)];ball((0,-.30,.02),(.18,.12,.12),mat('#5a382c',ro=.7,noise_=.3),disp=.2,ds=.3);[ball((s*.06,-.415,.05),(.022,.012,.016),GLW('#ff7a20'),n=10) for s in(-1,1)];fang(.10,-.06,-.37,-.09,.025)
     for s in(-1,1):tube([(s*.24,0,.30),(s*.44,-.02,.36),(s*.56,-.04,.52),(s*.52,-.06,.70)],[.085,.07,.05,.006],mat('#e8cfa8',ro=.4,noise_=.3,nsc=8,dirt=.4))
@@ -97,5 +98,5 @@ def b9():  # 紫惡魔
         tube([(s*.18,0,.28),(s*.30,0,.42),(s*.46,-.02,.50),(s*.52,-.03,.68)],[.07,.06,.045,.005],H);tube([(s*.30,-.05,-.06),(s*.48,-.10,-.16),(s*.60,-.16,-.06)],[.06,.05,.045],D);ball((s*.61,-.17,-.02),.075,D);[tube([(s*.61+d*.05,-.20,.02),(s*.62+d*.08,-.24,.12)],[.022,.003],IV()) for d in(-1,0,1)]
     ball((0,-.27,.30),(.04,.02,.04),GLW('#ff60d0'),n=12)
 def reg(i):
-    toy(f'bst{i}',200,1,fit=1,tilt=7,breath=8,pad=1.10)(lambda t,k:globals()[f'b{i}']());T[f'beast{i}']=T.pop('<lambda>')
+    toy(f'bst{i}',200,1,fit=1,tilt=7,breath=8,pad=1.3)(lambda t,k:globals()[f'b{i}']());T[f'beast{i}']=T.pop('<lambda>')
 for i in range(10):reg(i)
