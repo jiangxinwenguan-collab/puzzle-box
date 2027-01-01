@@ -80,6 +80,9 @@ const duel=(id,G,d)=>{
   const turnOf=(s,i)=>s.p.indexOf(i);
   def(id,Object.assign({min:2,max:12,bmax:2,pmax:2,fill:2,plain:1,tl:60,openHand:1,duel:1,
     init(X){const o=shuf([...Array(X.n).keys()]);/* 有真人觀戰時電腦不佔位子 */o.sort((a,b)=>(X.seats[a].bot?1:0)-(X.seats[b].bot?1:0));const p=shuf(o.slice(0,2));const s={p,q:o.slice(2),sc:Array(X.n).fill(0),w:Array(X.n).fill(0),hit:Array(X.n).fill(0),rd:1,RD:Math.max(X.opt.rd||1,X.n-1)};fresh(s,X);return s},
+    /* 打字聊天：觀棋不語。觀戰的人可以聊天，不能教棋 */
+    mum:v=>v.ph==='go'&&!v.p.includes(v.me)?{t:'觀棋不語：可以聊天，不能教棋'}:null,
+    hush(s,i,x,X,pre){if(!pre&&i>=0&&s.ph==='go'&&turnOf(s,i)<0&&/[車车馬马炮砲包相象士仕帥帅將将兵卒]|走|[下擋堵]這|[下擋堵]那|吃[他它掉這那]|快[擋堵翻跳退逃]|[左右上下中]面|[左右]邊|中間|旁邊|角落|這[顆格裡]|那[顆格裡]|活三|衝四|翻[開這那]/.test(x))return'觀棋不語，下完再講'},
     wait:s=>s.ph!=='go'?[]:s.ask?[s.p[1-s.ask.by]]:[s.p[s.t]],
     act(s,i,a,X){const me=turnOf(s,i);
       if(a.k==='next'){if(s.ph!=='end'||s.fin||X.online&&X.seats[i].id!==1)return false;s.until=1;return}
