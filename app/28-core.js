@@ -197,20 +197,6 @@ const LK={
 };
 window.LK=LK;
 
-/* ---------- 打擊特效：火花拖尾、白色閃光星、衝擊圈 ---------- */
-const burst0=PX.burst;
-PX.burst=function(x,y,col,k=10,sp=140,sz=3){burst0(x,y,col,k,sp,sz);if(PARTS.length>300)return;
-  const n=Math.min(6,2+(k>>2));for(let i=0;i<n;i++){const a=Math.random()*6.283,v=sp*(1+Math.random()*.9);PARTS.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.22+Math.random()*.12,ml:.34,c:'#fff7d6',s:sz,g:0,stk:1})}
-  PARTS.push({x,y,vx:0,vy:0,l:.16,ml:.16,c:col,g:0,fl:sz*4+6})};
-const step0=PX.step;
-PX.step=function(c,dt){const sp=[];for(const p of PARTS)if(p.stk||p.fl)sp.push(p);
-  if(sp.length){for(const p of sp){const k=Math.max(0,(p.l-dt)/p.ml);c.save();c.lineCap='round';c.globalAlpha=Math.min(1,k*1.6);
-    if(p.stk){c.strokeStyle=p.c;c.lineWidth=p.s*.7*k+.6;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x-p.vx*.05,p.y-p.vy*.05);c.stroke()}
-    else{const R=p.fl*(1.3-k*.5);c.translate(p.x,p.y);c.rotate(p.l*8);c.fillStyle='#ffffff';c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,r=i%2?R*.28:R;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath();c.fill();c.globalAlpha*=.6;c.fillStyle=p.c;c.beginPath();c.arc(0,0,R*.35,0,7);c.fill()}
-    c.restore()}}
-  /* 讓原本的 step 只畫非特殊粒子，再一起移動、淘汰 */
-  for(const p of sp){p.l-=dt;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p._h=1}
-  PARTS=PARTS.filter(p=>!p._h);step0(c,dt);const rest=PARTS;PARTS=rest.concat(sp.filter(p=>p.l>0));for(const p of sp)p._h=0};
 })();
 window.CRU=[{sk:'#f2cba6',hr:'#3a2410',hs:'cap',tp:'#4cc9f0',bt:'#2a3a5a',acc:'',ex:['belt']},{sk:'#e8b890',hr:'#1e1e28',hs:'short',tp:'#3a9ad0',bt:'#2a3a5a',acc:'',ex:['belt']},{sk:'#f0c8a0',hr:'#6a4020',hs:'pony',tp:'#5ab8e8',bt:'#2a3a5a',acc:'',ex:['belt']}];
 /* ---------- 場景加料：每款動作遊戲的背景補上道具、光影與層次（快取成圖，不影響效能） ---------- */

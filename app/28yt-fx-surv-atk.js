@@ -4,7 +4,7 @@
 const SVFX=(()=>{
   const P2=Math.PI*2,add=SOLID.add,glow=(...a)=>BAKE.glow(...a),old=Object.assign({},GX14.sv),{txt}=GX9.U;
   /* 配色：外緣、主色、內焰（最裡面一律燒到白） */
-  const PAL={fire:['#8a1804','#ff6a10','#ffd860'],hell:['#5a0038','#ff2048','#ffb060'],star:['#5a22d8','#ff9a28','#ffe890'],gala:['#1a30d8','#8a5aff','#cfe8ff'],ice:['#0a3ac0','#36aaff','#d0f6ff'],elec:['#2a22e0','#4a9aff','#d8f0ff'],gold:['#8a3800','#ffae20','#fff0a0'],blood:['#5a0018','#ff1a4a','#ffb8c8'],steel:['#1a4a9a','#6ab8ff','#f0faff'],void:['#2a0a7a','#8a4aff','#e8d0ff'],pink:['#6a0060','#ff3da0','#ffc8f0'],water:['#0a3a9a','#20b8e8','#c8fbff']};
+  const PAL={fire:['#8a1804','#ff6a10','#ffd860'],hell:['#5a0038','#ff2048','#ffb060'],star:['#5a22d8','#ff9a28','#ffe890'],gala:['#1a30d8','#8a5aff','#cfe8ff'],ice:['#0a3ac0','#36aaff','#d0f6ff'],elec:['#2a22e0','#4a9aff','#d8f0ff'],gold:['#8a3800','#ffae20','#fff0a0'],blood:['#5a0018','#ff1a4a','#ffb8c8'],steel:['#1a4a9a','#6ab8ff','#f0faff'],leaf:['#0a5a20','#3ad860','#e0ffc0'],void:['#2a0a7a','#8a4aff','#e8d0ff'],pink:['#6a0060','#ff3da0','#ffc8f0'],water:['#0a3a9a','#20b8e8','#c8fbff']};
   const LIB=`uniform float k;uniform float t;uniform float sd;uniform vec3 C0,C1,C2;
 #define S smoothstep
 float h(vec2 p){p=fract(p*vec2(.1031,.1137)+sd*.013);p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13+p.y*3.7);}
@@ -136,4 +136,4 @@ void em(vec3 c){c=clamp(c,0.,1.);gl_FragColor=vec4(c,max(c.r,max(c.g,c.b)));}
         else if(f.k==='ring'){const e=1-Math.pow(1-q,2);c.strokeStyle=f.c;for(const [w,a] of[[16,.22],[6,.7],[1.8,1]]){c.globalAlpha=(1-q)*a;c.lineWidth=w*(1-q)+.6;c.beginPath();c.ellipse(x,y,f.r*(.25+e*.75),f.r*(.25+e*.75)*.62,0,0,7);c.stroke()}c.globalAlpha=1;glow(c,x,y,f.r*.9,f.c,(1-q)*(1-q)*.4)}}});
       for(const [f,x,y,q] of V)if(f.k==='n'){const p=q<.18?1+(1-q/.18)*.7:1;c.globalAlpha=Math.min(1,(1-q)*2.2);txt(c,`${f.v}`,x,y-q*24,(f.cr?19:13)*p,f.cr?'#ffe066':'#fff6d8');c.globalAlpha=1}}};
   Object.assign(GX14.sv,sv);
-  return{get,want,ST}})();
+  return{get,one,want,ST}})();

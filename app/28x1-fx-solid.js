@@ -42,7 +42,7 @@ void main(){
   if(!hit){gl_FragColor=vec4(0.);return;}
   vec3 p=ro+rd*d,n=nor(p);M m=M(C,.5,0.,0.,0.);mat(id,p,n,m);n=normalize(n);
   /* 實拍細紋：粗糙的像布、中等的像灰泥、金屬有刮痕；亮面和發光的不加 */
-  float wa=0.;if(RD>.5&&m.em<.5){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;vec3 k=vec3(S(.5,.66,m.ro)*(1.-m.me),0.,S(.3,.8,m.me));k.y=(1.-k.x)*(1.-k.z)*S(.14,.42,m.ro)*.55;k*=${(o.grain===undefined?1:o.grain).toFixed(2)};
+  float wa=0.;if(RD>.5&&m.em<.5){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;vec3 k=vec3(S(.5,.66,m.ro)*(1.-m.me),0.,S(.3,.8,m.me)*.38);k.y=(1.-k.x)*(1.-k.z)*S(.14,.42,m.ro)*.55;k*=${(o.grain===undefined?1:o.grain).toFixed(2)};
     float q=1.05;vec3 z=p*q+id*.37,g0=dt3(z,w)*k;float h=g0.x+g0.y+g0.z,e=.006;vec3 gx=dt3(z+vec3(e,0.,0.),w)*k,gy=dt3(z+vec3(0.,e,0.),w)*k,gz=dt3(z+vec3(0.,0.,e),w)*k;
     vec3 g=vec3(gx.x+gx.y+gx.z,gy.x+gy.y+gy.z,gz.x+gz.y+gz.z)-h;g-=n*dot(g,n);n=normalize(n-g*1.15);wa=h-.5*(k.x+k.y+k.z);m.al*=1.+wa*.42;m.ro=clamp(m.ro-wa*.35,.04,1.);}
   float ao=1.;for(int i=1;i<6;i++){float q=.022*float(i*i);ao-=(q-map(p+n*q).x)*.62/(.35+q*3.2)*.42;}ao=clamp(ao,.10,1.);
@@ -93,6 +93,7 @@ void main(){vec2 p=vec2((v.x*.5+.5)*400.,(.5-v.y*.5)*H);vec3 c=${P?'plt':'scn'}(
   /* 柔邊影子 */
   let SH=null;function shadow(c,x,y,rx,ry,a){if(!SH){SH=BAKE.can(64);const q=SH.getContext('2d'),g=q.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#000');g.addColorStop(.45,'#000b');g.addColorStop(1,'#0000');q.fillStyle=g;q.fillRect(0,0,64,64)}const g=c.globalAlpha;c.globalAlpha=g*a;c.drawImage(SH,x-rx,y-ry,rx*2,ry*2);c.globalAlpha=g}
   const add=(c,f)=>{const o=c.globalCompositeOperation;c.globalCompositeOperation='lighter';f();c.globalCompositeOperation=o};
+  const over=(c,f)=>{const o=c.globalCompositeOperation;c.globalCompositeOperation='source-over';f();c.globalCompositeOperation=o};
   /* 特效粒子：每場一份，dt 由 step 帶入 */
   function fx(){const P=[];return{P,
     add(o){if(P.length<260*(typeof QG!=='undefined'&&QG.q<.75?.5:1))P.push(Object.assign({x:0,y:0,vx:0,vy:0,g:0,dr:0,r:4,c:'#ffffff',l:.5,k:'dot',a:1,w:0,rt:0},o,{m:o.l||.5}))},
@@ -102,9 +103,9 @@ void main(){vec2 p=vec2((v.x*.5+.5)*400.,(.5-v.y*.5)*H);vec3 c=${P?'plt':'scn'}(
         if(p.k==='im'){c.globalCompositeOperation='source-over';c.globalAlpha=g0*Math.min(1,u*2.2)*p.a;c.save();c.translate(p.x,p.y);c.rotate(p.rt);c.scale(1,Math.cos(p.rt*1.7)*.5+.5||.1);c.drawImage(p.im,-p.r,-p.r,p.r*2,p.r*2);c.restore();continue}
         if(p.k==='drop'){c.globalCompositeOperation='source-over';c.globalAlpha=g0*Math.min(1,u*2)*p.a;c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,p.r*(.5+u*.5),0,7);c.fill();c.fillStyle='#ffffffb0';c.beginPath();c.arc(p.x-p.r*.25,p.y-p.r*.3,p.r*.28*u,0,7);c.fill();continue}
         c.globalCompositeOperation='lighter';
-        if(p.k==='ring'){const R=p.r*(1-u*u);c.globalAlpha=g0*u*p.a;c.strokeStyle=p.c;c.lineWidth=1+5*u;c.beginPath();c.arc(p.x,p.y,R,0,7);c.stroke();continue}
+        if(p.k==='ring'){c.globalAlpha=g0;BAKE.wave(c,p.x,p.y,p.r*(1-u*u),p.c,u*p.a);continue}
         if(p.k==='star'){c.globalAlpha=g0;BAKE.flare(c,p.x,p.y,p.r*(.4+u),p.c,u*p.a,p.rt);continue}
-        c.globalAlpha=g0*p.a;if(p.k==='flash')BAKE.glow(c,p.x,p.y,p.r*(1.3-u*.3),p.c,u);else{BAKE.glow(c,p.x,p.y,p.r*2.4*(.5+u*.5),p.c,Math.min(1,u*2))}}
+        c.globalAlpha=g0*p.a;if(p.k==='flash')BAKE.glow(c,p.x,p.y,p.r*(1.3-u*.3),p.c,u);else{c.globalAlpha=g0*p.a*Math.min(1,u*2);BAKE.spark(c,p,p.r*(.5+u*.5),p.c)}}
       c.globalAlpha=g0;c.globalCompositeOperation=o0}}}
   let OK=null;const on=()=>{lit();return OK===null?(OK=BAKE.ok()):OK};
-  return{LIB,strip,need,scene,pic,shadow,add,fx,on,lt,warm:ms=>MKX.work(ms||6)}})();
+  return{LIB,strip,need,scene,pic,shadow,add,over,fx,on,lt,warm:ms=>MKX.work(ms||6)}})();

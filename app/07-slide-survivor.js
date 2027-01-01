@@ -129,9 +129,9 @@ function slGen(n){
 const SLC=['#ff7aa8','#ffc93c','#2bc4c4','#a77bff','#ff9a3c','#4cc9f0'];
 /* 3D 模型工具 */
 function slMeshBuilder(){
-  const P=[],Nn=[],C=[],V=S3.V,rgb=S3.rgb;
-  const tri=(a,b,c,n,col)=>{const k=rgb(col);if(!n)n=V.nrm(V.cross(V.sub(b,a),V.sub(c,a)));for(const p of [a,b,c]){P.push(p[0],p[1],p[2]);Nn.push(n[0],n[1],n[2]);C.push(k[0],k[1],k[2])}};
-  const quad=(a,b,c,d,col,n,n2)=>{if(n2){const k=rgb(col);[[a,n],[b,n],[c,n2],[a,n],[c,n2],[d,n2]].forEach(([p,q])=>{P.push(...p);Nn.push(...q);C.push(...k)})}else{tri(a,b,c,n,col);tri(a,c,d,n,col)}};
+  const P=[],Nn=[],C0=[],V=S3.V,rgb=S3.rgb;
+  const tri=(a,b,c,n,col)=>{const k=rgb(col);if(!n)n=V.nrm(V.cross(V.sub(b,a),V.sub(c,a)));for(const p of [a,b,c]){P.push(p[0],p[1],p[2]);Nn.push(n[0],n[1],n[2]);C0.push(k[0],k[1],k[2])}};
+  const quad=(a,b,c,d,col,n,n2)=>{if(n2){const k=rgb(col);[[a,n],[b,n],[c,n2],[a,n],[c,n2],[d,n2]].forEach(([p,q])=>{P.push(...p);Nn.push(...q);C0.push(...k)})}else{tri(a,b,c,n,col);tri(a,c,d,n,col)}};
   const box=(x,y,z,hx,hy,hz,col)=>{const v=(i,j,k)=>[x+i*hx,y+j*hy,z+k*hz];
     quad(v(-1,1,-1),v(1,1,-1),v(1,1,1),v(-1,1,1),col,[0,1,0]);quad(v(-1,-1,-1),v(1,-1,-1),v(1,-1,1),v(-1,-1,1),shade(col,-.3),[0,-1,0]);
     quad(v(-1,-1,1),v(1,-1,1),v(1,1,1),v(-1,1,1),shade(col,-.05),[0,0,1]);quad(v(-1,-1,-1),v(1,-1,-1),v(1,1,-1),v(-1,1,-1),shade(col,-.12),[0,0,-1]);
@@ -140,11 +140,14 @@ function slMeshBuilder(){
     const p=(ang,rr,yy)=>[x+Math.cos(ang)*rr,yy,z+Math.sin(ang)*rr],na=V.nrm([Math.cos(a),sl,Math.sin(a)]),nb=V.nrm([Math.cos(b),sl,Math.sin(b)]);
     quad(p(a,r0,y),p(b,r0,y),p(b,r1,y+h),p(a,r1,y+h),col,na,nb)}};
   const sphere=(x,y,z,rx,ry,rz,col,seg=10)=>{for(let i=0;i<seg/2;i++)for(let k=0;k<seg;k++){const f=(a,b)=>{const t=a/(seg/2)*Math.PI,u=b/seg*Math.PI*2;return[Math.sin(t)*Math.cos(u),Math.cos(t),Math.sin(t)*Math.sin(u)]};
-    const q=[f(i,k),f(i,k+1),f(i+1,k+1),f(i+1,k)].map(d=>[[x+d[0]*rx,y+d[1]*ry,z+d[2]*rz],d]);const k3=rgb(col);[[0,1,2],[0,2,3]].forEach(t=>t.forEach(j=>{P.push(...q[j][0]);Nn.push(...q[j][1]);C.push(...k3)}))}};
+    const q=[f(i,k),f(i,k+1),f(i+1,k+1),f(i+1,k)].map(d=>[[x+d[0]*rx,y+d[1]*ry,z+d[2]*rz],d]);const k3=rgb(col);[[0,1,2],[0,2,3]].forEach(t=>t.forEach(j=>{P.push(...q[j][0]);Nn.push(...q[j][1]);C0.push(...k3)}))}};
   const torus=(x,y,z,R,r,col,su=16,sv=8)=>{const k3=rgb(col);for(let i=0;i<su;i++)for(let j=0;j<sv;j++){const f=(a,b)=>{const u=a/su*6.283,v=b/sv*6.283,c=[Math.cos(u),0,Math.sin(u)],n=[c[0]*Math.cos(v),Math.sin(v),c[2]*Math.cos(v)];return[[x+c[0]*R+n[0]*r,y+n[1]*r,z+c[2]*R+n[2]*r],n]};
-    const q=[f(i,j),f(i+1,j),f(i+1,j+1),f(i,j+1)];[[0,1,2],[0,2,3]].forEach(t=>t.forEach(m=>{P.push(...q[m][0]);Nn.push(...q[m][1]);C.push(...k3)}))}};
+    const q=[f(i,j),f(i+1,j),f(i+1,j+1),f(i,j+1)];[[0,1,2],[0,2,3]].forEach(t=>t.forEach(m=>{P.push(...q[m][0]);Nn.push(...q[m][1]);C0.push(...k3)}))}};
   const disc=(x,y,z,r0,r1,col,seg=48)=>{for(let k=0;k<seg;k++){const a=k/seg*6.283,b=(k+1)/seg*6.283;quad([x+Math.cos(a)*r0,y,z+Math.sin(a)*r0],[x+Math.cos(b)*r0,y,z+Math.sin(b)*r0],[x+Math.cos(b)*r1,y,z+Math.sin(b)*r1],[x+Math.cos(a)*r1,y,z+Math.sin(a)*r1],col,[0,1,0])}};
-  return{P,N:Nn,C,tri,quad,box,cone,sphere,torus,disc};
+  /* 兩點之間的圓管 */
+  const beam=(a,b,r,col,seg=6)=>{const d=V.nrm(V.sub(b,a)),u=V.nrm(V.cross(d,Math.abs(d[1])>.9?[1,0,0]:[0,1,0])),w=V.cross(d,u),f=k=>{const q=k/seg*6.283;return V.add(V.mul(u,Math.cos(q)),V.mul(w,Math.sin(q)))};
+    for(let k=0;k<seg;k++){const n=f(k),q=f(k+1),A=V.add(a,V.mul(n,r)),B=V.add(a,V.mul(q,r)),C=V.add(b,V.mul(q,r)),D=V.add(b,V.mul(n,r)),k3=rgb(col);for(const[z,o]of[[A,n],[B,q],[C,q],[A,n],[C,q],[D,n]]){P.push(...z);Nn.push(...o);C0.push(...k3)}}};
+  return{P,N:Nn,C:C0,tri,quad,box,cone,sphere,torus,disc,beam};
 }
 function slUpload(gl,m){const n=m.P.length/3,buf=new Float32Array(n*9);for(let i=0;i<n;i++){buf[i*9]=m.P[i*3];buf[i*9+1]=m.P[i*3+1];buf[i*9+2]=m.P[i*3+2];buf[i*9+3]=m.N[i*3];buf[i*9+4]=m.N[i*3+1];buf[i*9+5]=m.N[i*3+2];buf[i*9+6]=m.C[i*3];buf[i*9+7]=m.C[i*3+1];buf[i*9+8]=m.C[i*3+2]}
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);return{b,n}}
@@ -190,21 +193,55 @@ function slWorld(G,n){
   /* 支柱：下面沒有別的滑道才立 */
   for(let i=4;i<N-6;i+=7){if(gap[i]||FC[i]===6||FC[i]===7||G.bowls.some(b=>P[i][1]>b.y&&Math.hypot(P[i][0]-b.x,P[i][2]-b.z)<SLB.R+1))continue;const b=V.sub(P[i],V.mul(Ub[i],.3)),x=b[0],z=b[2];if(Math.hypot(x,z)<SLPOOL+2)continue;
     if(G.near(x,z,j=>P[j][1]<b[1]-1.5&&Math.hypot(P[j][0]-x,P[j][2]-z)<3.6))continue;
-    m.box(x,b[1]/2,z,.22,b[1]/2,.22,'#e9eef5');if(b[1]>8)for(let yy=6;yy<b[1]-1;yy+=9)m.box(x,yy,z,.36,.1,.36,'#b8c6da')}
+    m.beam([x,0,z],[x,b[1]-.9,z],.24,'#e9eef5',8);m.cone(x,0,z,.9,.55,.35,'#b9b4aa',8);for(const k of[-1,1])m.beam([x,b[1]-1.6,z],V.add(b,V.mul(Sb[i],k*1.1)),.13,'#c9d4e4',5);for(let yy=6;yy<b[1]-2;yy+=9)m.cone(x,yy,z,.36,.36,.22,'#a9b8ce',8)}
   /* 起點高塔 */
-  {const p=P[0],t=T[0],c=V.sub(p,V.mul(t,3)),h=p[1]-.4;m.box(c[0],h/2,c[2],2.4,h/2,2.4,'#dfe7f2');for(let y=4;y<h;y+=6)m.box(c[0],y,c[2],2.55,.25,2.55,'#ff7aa8');m.box(c[0],h+.2,c[2],3.4,.25,3.4,'#ff7aa8');
-    m.box(c[0]-3.2,h+1.2,c[2],.12,1,3.4,'#ffffff');m.box(c[0]+3.2,h+1.2,c[2],.12,1,3.4,'#ffffff')}
-  /* 地面、終點泳池、樹、遠山 */
-  m.disc(0,0,0,0,320,'#6cc46a',64);m.disc(0,.01,0,SLPOOL+3.6,SLPOOL+6,'#8fd47f',48);
-  m.disc(0,.05,0,SLPOOL,SLPOOL+3.6,'#f3e3c3',48);m.disc(0,.08,0,SLPOOL,SLPOOL+.6,'#ffffff',48);m.disc(0,.03,0,0,SLPOOL,'#2fb8ef',48);m.disc(0,.035,0,0,SLPOOL*.55,'#4fd0fa',32);
-  for(let k=0;k<10;k++){const a=k/10*6.283;m.sphere(Math.cos(a)*(SLPOOL-1.3),.1,Math.sin(a)*(SLPOOL-1.3),.35,.35,.35,k%2?'#ff6f61':'#ffffff',8)}
-  const r=rng(n*31+7);
-  for(let k=0;k<90;k++){const a=r()*6.283,d=48+r()*110,x=Math.cos(a)*d,z=Math.sin(a)*d;if(G.near(x,z,()=>true))continue;const h=2.2+r()*2;
-    if(r()<.35){m.box(x,h/2,z,.18,h/2,.18,'#9a6a40');for(let q=0;q<5;q++){const b=q/5*6.283;m.tri([x,h+.2,z],[x+Math.cos(b)*2.2,h-.6,z+Math.sin(b)*2.2],[x+Math.cos(b+.5)*2.2,h-.5,z+Math.sin(b+.5)*2.2],null,'#3fae5a')}}
-    else{m.box(x,.8,z,.25,.8,.25,'#8a5a3a');const c=r()<.5?'#2f8f4e':'#3fa35a';m.cone(x,1.4,z,1.9,0,3.2,c,8);m.cone(x,2.9,z,1.4,0,2.6,shade(c,.1),8)}}
-  for(let k=0;k<12;k++){const a=k/12*6.283+r()*.3,d=230+r()*40,h=40+r()*45;m.cone(Math.cos(a)*d,0,Math.sin(a)*d,40+r()*25,0,h,k%2?'#8fc9a0':'#79b78e',12)}
+  {const p=P[0],t=T[0],c=V.sub(p,V.mul(t,3)),h=p[1]-.4,X=c[0],Z=c[2],w=2.3,cr=[[-w,-w],[w,-w],[w,w],[-w,w]],st=5,nl=Math.max(1,Math.round(h/st)),dh=h/nl;
+    cr.forEach(([a,b])=>{m.beam([X+a,0,Z+b],[X+a,h,Z+b],.2,'#eef3fa',8);m.cone(X+a,0,Z+b,.8,.5,.5,'#b9b4aa',8)});
+    for(let y=0;y<nl;y++){const y0=y*dh,y1=y0+dh;cr.forEach(([a,b],k)=>{const[e,f]=cr[(k+1)%4];m.beam([X+a,y1,Z+b],[X+e,y1,Z+f],.12,'#ff7aa8',5);m.beam([X+a,y?y0:.4,Z+b],[X+e,y1,Z+f],.07,'#c3cfdf',4);m.beam([X+e,y?y0:.4,Z+f],[X+a,y1,Z+b],.07,'#c3cfdf',4)});
+      /* 繞著爬的樓梯：一層一段 */
+      const[a,b]=cr[y%4],[e,f]=cr[(y+1)%4],o=.62,L=q=>[X+(a+(e-a)*q)*o,y0+dh*q,Z+(b+(f-b)*q)*o];for(let q=0;q<9;q++){const u=L((q+.5)/9);m.box(u[0],u[1],u[2],.42,.05,.42,'#dfe7f2')}}
+    m.box(X,h+.2,Z,3.4,.2,3.4,'#f3f6fb');m.box(X,h+.02,Z,3.5,.1,3.5,'#ff7aa8');
+    for(const k of[-1,1]){for(let q=0;q<5;q++)m.beam([X+k*3.2,h+.3,Z-3.2+q*1.6],[X+k*3.2,h+1.5,Z-3.2+q*1.6],.06,'#ffffff',5);for(const y of[.9,1.5])m.beam([X+k*3.2,h+y,Z-3.2],[X+k*3.2,h+y,Z+3.2],.07,'#ffffff',5)}}
+  slScape(m,G,n);
   return{m,at};
 }
+/* 滑道外面的樂園：泳池平台、陽傘躺椅、更衣亭、遊客、步道、樹林、遠山 */
+function slScape(m,G,n){const P=G.P,r=rng(n*31+7),R0=SLPOOL,pt=(a,d)=>[Math.cos(a)*d,Math.sin(a)*d],low=(x,z,h)=>!G.near(x,z,j=>P[j][1]<h),pick=a=>a[r()*a.length|0];
+  m.disc(0,0,0,0,330,'#6cc46a',64);
+  m.disc(0,.05,0,R0,R0+11,'#ece5d8',64);for(const d of[3.6,7.3,10.8])m.disc(0,.07,0,R0+d,R0+d+.22,'#c9bda6',64);m.disc(0,.08,0,R0,R0+.7,'#ffffff',64);m.disc(0,.09,0,R0+.7,R0+.95,'#3aa8d8',64);
+  m.disc(0,.03,0,0,R0,'#2fb8ef',48);m.disc(0,.035,0,0,R0*.55,'#4fd0fa',32);
+  for(let k=0;k<26;k++){const[x,z]=pt(k/26*6.283,R0-1.3);m.sphere(x,.1,z,.26,.22,.26,k%2?'#ff6f61':'#ffffff',6)}
+  const SKN=['#ffd9b8','#e8b48a','#b87848','#7a4a2c'],CL=['#ff5a6e','#ffc83a','#3a8aff','#ff8a3a','#a86aff','#f4f4f4','#ff7ac0'],HR=['#2a1c14','#5a3820','#15121a','#8a5a2a'];
+  /* 遊客：站著、坐著、躺在躺椅上 */
+  const man=(x,z,a,y,ly)=>{const c=pick(CL),k=pick(SKN),h=pick(HR),s=.9+r()*.2,q=(u,v,w)=>[x+(Math.cos(a)*u-Math.sin(a)*w)*s,y+v*s,z+(Math.sin(a)*u+Math.cos(a)*w)*s];
+      if(ly){m.beam(q(0,.1,.1),q(0,.32,-.55),.2,c,6);m.beam(q(-.1,.1,.1),q(-.12,.08,.95),.085,k,5);m.beam(q(.1,.1,.1),q(.12,.08,.95),.085,k,5);const e=q(0,.5,-.82);m.sphere(...e,.17,.17,.17,k,7);m.sphere(e[0],e[1]+.05,e[2],.18,.16,.18,h,6);return}
+      for(const u of[-.11,.11])m.beam(q(u,0,0),q(u*.9,.82,0),.085,k,5);m.beam(q(0,.7,0),q(0,.92,0),.2,c,7);m.beam(q(0,.9,0),q(0,1.38,0),.19,r()<.5?c:k,7);const up=r()<.3;for(const u of[-1,1])m.beam(q(u*.22,1.34,0),q(u*(up?.38:.3),up?1.85:.82,up?0:.06),.06,k,5);const e=q(0,1.62,0);m.sphere(...e,.17,.19,.17,k,7);m.sphere(e[0],e[1]+.06,e[2],.19,.17,.19,h,6)};
+  /* 陽傘：八片布，一片一色 */
+  const para=(x,z,c)=>{m.beam([x,0,z],[x,2.7,z],.05,'#e8e2d4',5);for(let k=0;k<8;k++){const a=k/8*6.283,b=(k+1)/8*6.283,A=[x+Math.cos(a)*1.5,2.25,z+Math.sin(a)*1.5],B=[x+Math.cos(b)*1.5,2.25,z+Math.sin(b)*1.5];m.tri([x,2.85,z],A,B,null,k%2?c:'#fffaf0');m.quad(A,B,[B[0],2.05,B[2]],[A[0],2.05,A[2]],k%2?c:'#fffaf0')}m.sphere(x,2.9,z,.08,.08,.08,c,5)};
+  const bed=(x,z,a,c)=>{const q=(u,y,w)=>[x+Math.cos(a)*u-Math.sin(a)*w,y,z+Math.sin(a)*u+Math.cos(a)*w];for(const u of[-.3,.3]){m.beam(q(u,0,.8),q(u,.34,.8),.04,'#f4f0e6',4);m.beam(q(u,0,-.3),q(u,.34,-.3),.04,'#f4f0e6',4)}m.quad(q(-.34,.36,.95),q(.34,.36,.95),q(.34,.36,-.35),q(-.34,.36,-.35),c,[0,1,0]);m.quad(q(-.34,.36,-.35),q(.34,.36,-.35),q(.34,.82,-.95),q(-.34,.82,-.95),c)};
+  const palm=(x,z,h)=>{const b=(r()-.5)*1.6,e=(r()-.5)*1.6;let p=[x,0,z];for(let k=1;k<=5;k++){const u=k/5,q=[x+b*u*u,h*u,z+e*u*u];m.beam(p,q,.24-.02*k,k%2?'#9a7048':'#86603c',7);p=q}
+      for(let k=0;k<9;k++){const a=k/9*6.283+r()*.4,L=2.3+r()*.7,dx=Math.cos(a),dz=Math.sin(a),ry=.5+r()*.5,f=(u,w)=>[p[0]+dx*L*u-dz*w,p[1]+ry*Math.sin(u*2.2)-u*u*1.5,p[2]+dz*L*u+dx*w];for(let i=0;i<3;i++){const u=i/3,v=(i+1)/3,w=.38*Math.sin(u*2.6+.35),t=.38*Math.sin(Math.min(3.1,v*2.6+.5)),c=k%2?'#3c9a48':'#2f8a40';for(const s of[-1,1])m.quad(f(u,0),f(v,0),V0(f(v,s*t),-.18),V0(f(u,s*w),-.18),c)}}
+      for(let k=0;k<3;k++)m.sphere(p[0]+Math.cos(k*2.1)*.22,p[1]-.2,p[2]+Math.sin(k*2.1)*.22,.15,.17,.15,'#6a4424',5)};
+  const V0=(p,y)=>[p[0],p[1]+y,p[2]];
+  for(let k=0;k<22;k++){const a=k/22*6.283+.1,[x,z]=pt(a,R0+5.5);if(!low(x,z,5))continue;const c=CL[k%5],f=a+Math.PI/2;para(x,z,c);for(const u of[-1,1]){const[bx,bz]=pt(a+u*.055,R0+4.6);bed(bx,bz,f,pick(['#ffffff','#bfe6ff','#ffe3b0']));if(r()<.6)man(bx,bz,f,.36,1)}}
+  for(let k=0;k<46;k++){const[x,z]=pt(r()*6.283,R0+(k<14?1.6:7.6)+r()*2.6);if(low(x,z,3.5))man(x,z,r()*6.283,.05)}
+  for(let k=0;k<12;k++){const[x,z]=pt(r()*6.283,R0*(.25+r()*.6));if(!low(x,z,4))continue;const c=pick(CL);m.torus(x,.16,z,.55,.2,c,12,6);m.sphere(x,.42,z,.17,.19,.17,pick(SKN),7);m.sphere(x,.5,z,.18,.15,.18,pick(HR),6)}
+  for(let k=0;k<20;k++){const[x,z]=pt(k/20*6.283,R0+12.6);if(low(x,z,9))palm(x,z,4.6+r()*1.8)}
+  /* 更衣亭、點心攤 */
+  for(let k=0;k<9;k++){const a=k/9*6.283+.3+r()*.25,d=R0+17+r()*5,[x,z]=pt(a,d);if(!low(x,z,7))continue;const c=CL[k%7];m.box(x,1.25,z,1.9,1.25,1.5,'#fbf3e4');m.box(x,.15,z,2.05,.15,1.65,'#a89c88');m.box(x,1.1,z,.55,1.1,1.53,'#5a86a8');for(const s of[-1,1]){m.box(x+s*1.2,1.5,z,.35,.4,1.53,'#8fd0ee')}
+      for(const[s,w]of[[1,0],[-1,0]])m.quad([x-2.3,2.4,z+s*2],[x+2.3,2.4,z+s*2],[x+2.3,3.7,z],[x-2.3,3.7,z],c);for(const s of[-1,1])m.tri([x+s*1.9,2.5,z-1.6],[x+s*1.9,2.5,z+1.6],[x+s*1.9,3.55,z],[s,0,0],'#fbf3e4')}
+  /* 步道：從泳池往外散開 */
+  for(let k=0;k<5;k++){const a=k/5*6.283+r()*.6,w=1.3;let q=null;const f=r()*6;for(let d=R0+10.6;d<150;d+=5){const b=a+Math.sin(d*.03+f)*.28,[x,z]=pt(b,d),L=[x-Math.sin(b)*w,.05,z+Math.cos(b)*w],O=[x+Math.sin(b)*w,.05,z-Math.cos(b)*w];if(q)m.quad(q[0],q[1],O,L,'#e6dcc8',[0,1,0]);q=[L,O]}}
+  /* 樹林：成團長，近的疏、遠的密 */
+  const leaf=(x,z,s)=>{const c=pick(['#2f8a3c','#3f9c40','#56a83c','#2a7a44','#74b03e']),h=s*(1.1+r()*.5);m.beam([x,0,z],[x,h+s*.4,z],.13*s,'#7a5638',6);const a=r()*6.283;for(let k=0;k<4;k++){const b=a+k*2.09,d=k<3?s*.62:0;m.sphere(x+Math.cos(b)*d,h+(k<3?s*(.55+r()*.35):s*1.35),z+Math.sin(b)*d,s*(.82+r()*.2),s*(.72+r()*.15),s*(.82+r()*.2),shade(c,k<3?-.08+r()*.08:.1),6)}};
+  const fir=(x,z,s)=>{const c=pick(['#1f6a3c','#2a7a46','#256048']);m.beam([x,0,z],[x,s,z],.13*s,'#6a4a30',6);for(let k=0;k<4;k++){const y=s*(.55+k*.72),R=s*(1.15-k*.25),H=s*1.15,a=r()*6.283;for(let q=0;q<9;q++){const b=a+q/9*6.283,e=b+.349,d=b-.349,p=[x+Math.cos(b)*R,y-.14*s,z+Math.sin(b)*R],u=[x+Math.cos(d)*R*.66,y+.12*s,z+Math.sin(d)*R*.66],v=[x+Math.cos(e)*R*.66,y+.12*s,z+Math.sin(e)*R*.66];m.tri([x,y+H,z],u,p,null,shade(c,.03*k));m.tri([x,y+H,z],p,v,null,shade(c,.05+.03*k))}}};
+  for(let k=0;k<80;k++){const[cx,cz]=pt(r()*6.283,50+Math.sqrt(r())*122),t=r()<.5,N=3+r()*5|0;for(let i=0;i<N;i++){const x=cx+(r()-.5)*15,z=cz+(r()-.5)*15;if(Math.hypot(x,z)<48||G.near(x,z,()=>true))continue;(t?leaf:fir)(x,z,1.5+r()*1.5)}}
+  for(let k=0;k<70;k++){const[x,z]=pt(r()*6.283,R0+15+r()*60);if(!low(x,z,3))continue;const s=.5+r()*.6,c=pick(['#3c9440','#4fa544']);m.sphere(x,s*.5,z,s*1.1,s*.8,s,c,7);if(r()<.5)for(let q=0;q<5;q++)m.sphere(x+(r()-.5)*s*1.5,s*(.75+r()*.45),z+(r()-.5)*s*1.5,.1,.1,.1,pick(['#ff7ab0','#fff0f4','#ffd23a']),4)}
+  /* 遠山：一圈高低起伏的山脊 */
+  const g=[];for(let i=0;i<4096;i++)g.push(r());const ns=(x,y,w)=>{const X=Math.floor(x),Y=Math.floor(y),f=x-X,h=y-Y,u=f*f*(3-2*f),v=h*h*(3-2*h),q=(a,b)=>g[((a%w+w)%w*37+b*131)&4095];return(q(X,Y)*(1-u)+q(X+1,Y)*u)*(1-v)+(q(X,Y+1)*(1-u)+q(X+1,Y+1)*u)*v};
+  const A=120,B=11,H=(i,j)=>{const u=i/A,d=j/(B-1);let a=0,k=.55,w=9;for(let o=0;o<4;o++){a+=k*(1-Math.abs(ns(u*w,d*w*.28+o*7,w)*2-1));w*=2;k*=.5}return Math.pow(Math.min(1,d*1.35),1.5)*Math.pow(a,2.3)*105*(.45+.75*ns(u*7,40,7))-(j?0:1)},
+    vt=(i,j)=>{const a=i/A*6.283,d=182+j/(B-1)*130;return[Math.cos(a)*d,H((i+A)%A,j),Math.sin(a)*d]},nr=(i,j)=>{const V=S3.V,n=V.nrm(V.cross(V.sub(vt(i,Math.min(B-1,j+1)),vt(i,Math.max(0,j-1))),V.sub(vt(i+1,j),vt(i-1,j))));return n[1]<0?V.mul(n,-1):n};
+  for(let i=0;i<A;i++)for(let j=0;j<B-1;j++){const q=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]],c=S3.rgb('#7ab088');for(const k of[0,1,2,0,2,3]){m.P.push(...vt(...q[k]));m.N.push(...nr(...q[k]));m.C.push(...c)}}}
 function slRiderMesh(){const t=slMeshBuilder(),h=slMeshBuilder();
   t.torus(0,.28,0,.62,.24,'#ffffff');t.sphere(0,.62,.08,.32,.38,.3,'#e6e6e6',10);t.box(.36,.6,-.05,.08,.08,.28,'#dddddd');t.box(-.36,.6,-.05,.08,.08,.28,'#dddddd');
   h.sphere(0,1.12,0,.26,.26,.26,'#ffd9b8',14);
