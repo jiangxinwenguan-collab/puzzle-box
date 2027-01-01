@@ -15,15 +15,6 @@ add(M,'t2pl2',planter)
 def hole():
     o=loft(lambda o_:circ(.97-o_,90,.02,7)(0) if o_<.1 else circ(.97-o_,90,.05,5,1)(0),[(.02,-.3),(0,-.1,0),(.02,.06,0),(.08,.13,0),(.16,.13,0),(.22,.06,0),(.26,-.14,1),(.29,-.40,1)],[cm((.88,.94,1),.7,sss=.6,bump=.7,bs=10),cm((.06,.42,.72),.08,coat=1,sss=.4,bump=.2,bs=5)],cap=False); loft(circ(.75),[(0,-.5),(0,-.40,0)],[cm((.0,.06,.20),.02,coat=1,bump=.25,bs=4)])
 add(M,'t5ho',hole)
-def lava(i,n):
-    o=tile(.95,.95,.18,-.5,.28,.14,[tm('rock_08',1.8,(.34,.24,.25),1.1,bump=1,off=(i*.3,i*.2,0))]); rough(o,.10,.45,i*3+2,sub=.028)
-    V=[]; F=[]; q=random.Random(i*11+5); hot=cm((1,.20,.01),.4,em=5)
-    for k in range(5):
-        x,y=q.uniform(-.8,.8),q.choice((-.85,.85)); a=math.atan2(-y,-x)+q.uniform(-.5,.5); P_=[]
-        for s in range(9): P_.append((max(-.86,min(.86,x)),max(-.86,min(.86,y)),.26+.03*noise.noise(Vector((x*2,y*2,i))))); a+=q.uniform(-.7,.7); x+=.17*math.cos(a); y+=.17*math.sin(a)
-        tube(P_,.032,hot,rs=[q.uniform(.5,1.4) for _ in P_],smooth=False)
-        kit.pt((P_[4][0],P_[4][1],.5),(1,.25,.03),2.5,.1)
-add(M,'t5ba',lava,4)
 def boulder(i,n): o=ico(.80,tm('rock_boulder_dry',1.3,(.80,.74,.78),1.15,bump=.8,off=(i*.3,0,0)),(0,-.04,0),(1,.93,.88),6,.30,.75,i*2+1,1.0)
 add(M,'t5bo',boulder,3)
 def spikes():
@@ -59,7 +50,7 @@ def track(m,fix,en):
                 else: rail([(-R_ if (-1,0) not in S_ else -.0,y*R_,.225),(R_ if (1,0) not in S_ else .0,y*R_,.225)]) if len(on)==1 else None
         [ball(.045,g,(sx_*R_,sy*R_,.225)) for sx_,sy in cor]
     if fix: [ball(.09,g,(x*.76,y*.76,.20),(1,1,.5)) for x in(-1,1) for y in(-1,1)]
-    if en: ring(.46,.075,g,(0,0,.24)); loft(circ(.42),[(0,.20),(0,.222,0)],[grad((.02,.006,.003),(.02,.006,.003),0,1,1)]); ball(.30,cm((1,.42,.06),.4,em=1.6),(0,0,.19),(1,1,.15))
+    if en: ring(.46,.075,g,(0,0,.27)); loft(circ(.42),[(0,.20),(0,.275,0)],[grad((.02,.006,.003),(.02,.006,.003),0,1,1)]); ball(.30,cm((1,.42,.06),.4,em=1.1,coat=1),(0,0,.24),(1,1,.35))
 for m in range(1,16):
     for fx in(0,1): add(M,f't5tk/{m}_{fx}0',lambda m=m,fx=fx:track(m,fx,0))
 for m in(1,2,4,8): add(M,f't5tk/{m}_11',lambda m=m:track(m,1,1))
@@ -85,12 +76,7 @@ def flip(i,n):
     for k in range(4): b=R(k*90); ob.append(ball(.17,d,(.26*math.cos(b),.26*math.sin(b),-.165),(1,1,.16)))
     for o in ob: o.matrix_world=Matrix.Rotation(a,4,'Y')@Matrix.Translation(o.location)@Matrix.Diagonal((*o.scale,1))
 add(M,'t6ch',flip,13,ext=1.02)
-def mirror(k,i,n):
-    c=[brass(.18),steel(.3),cm((.16,.62,.34),.2,.8)][k]; e=[(1,.10,.12),(.10,.14,.3),(.05,1,.45)][k]; loft(rr(.86,.19,.08),[(.02,-.2),(0,-.16,0),(0,.12,0)]+arc(0,.12,.03,.16,3)+[(.055,.16,0),(.065,.12,0)],[c],cap=False); box((0,0,.10),(1.60,.25,.04),cm((.72,.88,1),.02,1,em=.12),0)
-    for x in(-.86,.86): loft(circ(.21,48),[(.02,-.26),(0,-.22,0),(0,.16,0)]+arc(0,.16,.05,.22,4),[c],at=(x,0,0))
-    loft(circ(.20,48),[(0,-.2),(0,.18,0)]+arc(0,.18,.05,.24,4),[c]); ball(.115,cm(e,.06,coat=1,em=.9 if k!=1 else .1),(0,0,.24),(1,1,.5)); turn(Matrix.Rotation(-i/n*math.pi,4,'Z'))
 W=sheet('mirr',136)
-for k,d in enumerate(('','/f','/h')): add(W,'ltmir'+d,lambda i,n,k=k:mirror(k,i,n),24,ext=1.08)
 def prismg(i,n): prism([(.80*math.cos(R(a)),.80*math.sin(R(a))-.06) for a in(90,210,330)],-.4,.34,.05,glass((.92,.96,1),.0,1.7)); ico(.30,cm((.5,.3,1),.2,em=.6),(0,-.08,-.3),(1,1,.1),3); turn(Matrix.Rotation(i*math.pi/2-math.pi/2,4,'Z'))
 add(W,'ltprs',prismg,4,ext=1.05)
 def portal(i,n):

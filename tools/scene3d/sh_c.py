@@ -73,9 +73,9 @@ def pipe(msk,wet):
         def L_(p,m): o=lathe(p,m,48,'z'); o.matrix_world=M; return o
         L_([(.27,0),(.27,1.03,0)],[gl or cu]); L_([(.28,.50),(.335,.52,0),(.345,.55,0),(.345,.65,0),(.335,.68,0),(.28,.70,0)],[br]); L_([(.28,.80),(.38,.82,0),(.40,.85,0),(.40,.98,0),(.38,1.005,0),(.20,1.01,0)],[br])
         for j in range(8): b=ball(.035,br,(0,0,0)); b.matrix_world=M@Matrix.Translation((.395*math.cos(j*.785),.395*math.sin(j*.785),.915))
-        if wet: L_([(.21,0),(.21,1.03,0)],[cm(lq,.2,em=1.1)])
+        if wet: L_([(.21,0),(.21,1.03,0)],[cm((.01,.36,.80) if wet==1 else (.34,.14,.85),.10,coat=1,sss=.2,em=.30)])
     e=len(ds)==1; r=.43 if e else .33; ball(r,cu or gl)
-    if wet: ball(r*.80,cm(lq,.2,em=1.1))
+    if wet: ball(r*.80,cm((.01,.36,.80) if wet==1 else (.34,.14,.85),.10,coat=1,sss=.2,em=.30))
     z=.34 if e else .22; lathe([(0,z-.05),(r*.78,z-.05,0),(r*.80,z+.02,0),(r*.74,z+.055,0),(r*.60,z+.06,0),(r*.58,z+.02,0)],[br],48,'z'); ball(r*.58,cm(lq,.05,coat=1,em=2.5) if wet else glass((.25,.32,.36),.05),(0,0,z+.0),(1,1,.35))
 for w in(0,1,2):
     for m in range(1,16): add(T,f'typip/{m}_{w}',lambda m=m,w=w:pipe(m,w))

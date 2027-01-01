@@ -28,12 +28,14 @@ def grade(a):
 def curve(a,g):
     """換色用的兩格：反光整片加上去會泛白，把平淡的那層壓下去、只留亮點"""
     q=a.convert('RGB').point([int(255*(i/255)**g+.5) for i in range(256)]*3); q.putalpha(a.split()[3]); return q
-# 併圖時的微調：{造型開頭:(提亮,放大)}。金色的東西縮到 40 點以下會顯得暗
-TUNE={'fustar/k0':(1.55,1.06),'t3cw':(1.45,1.24),'t3m11':(1.35,1),'t3m8':(1.15,1),'t2st':(1.3,1),'t8sb':(2.1,1)}
+# 併圖時的微調：{造型開頭:(提亮,放大[,飽和])}，提亮小於 1 就是壓暗。金色的東西縮到 40 點以下會顯得暗
+TUNE={'fustar/k0':(1.55,1.06),'t3cw':(1.45,1.24),'t3m11':(1.35,1),'t3m8':(1.15,1),'t2st':(1.3,1),'t8sb':(2.1,1),
+  't2pr':(1.75,1.06,1.15),'t9sp0':(1.6,1,1.2),'t4bd':(.92,1,1.7),'t4hx0':(.72,1,1.15),'t4tn':(1.45,1.1,1.25),'t2is':(1.2,1,1.2),'t4pi':(1.3,1.08,1.1),'t5sk':(1.2,1.1),'t4dn/1':(1.1,1,1.3),'tysod':(1.25,1,1.15),**{f'typip/{m}_{w}':(1.5,1,1.1) for m in range(1,16) for w in(1,2)}}
 def tune(a,key):
-    g,z=next((v for k,v in TUNE.items() if key.startswith(k)),(1,1))
+    g,z,t=next((tuple(v)+(1,)*(3-len(v)) for k,v in TUNE.items() if key.startswith(k)),(1,1,1))
     if z>1: w=a.width; m=w*(1-1/z)/2; a=a.crop((int(m),int(m),int(w-m),int(w-m)))
-    if g>1: q=a.convert('RGB').point([int(255*(1-(1-i/255)**g)) for i in range(256)]*3); q.putalpha(a.split()[3]); a=q
+    if g!=1: q=a.convert('RGB').point([int(255*(1-(1-i/255)**g)) for i in range(256)]*3); q.putalpha(a.split()[3]); a=q
+    if t!=1: from PIL import ImageEnhance as E; q=E.Color(a.convert('RGB')).enhance(t); q.putalpha(a.split()[3]); a=q
     return a
 def pack(names):
     from PIL import Image

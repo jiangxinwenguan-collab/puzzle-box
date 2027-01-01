@@ -12,7 +12,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .pho .pty .b25 .ln{background-image:var(--pbc2);color:#4a2400;text-shadow:0 1px 0 #ffeaa8}
 .pho .pty .b25 button.lt{outline:0;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 7px #ffd166);z-index:1}
 .pho .pty .b25 .on.lt,.pho .pty .b25 .ln.lt{animation:prst .34s cubic-bezier(.3,1.5,.5,1) both}@keyframes prst{0%{scale:1.5;opacity:.2;rotate:-9deg}60%{scale:.93}}
-.pho .pty .ltr i{width:46px;height:46px;background:var(--pb0) center/100% 100%;color:#4a5168;font-size:18px;filter:drop-shadow(0 3px 3px #0009)}
+.pho .pty .ltr i{width:46px;height:46px;background:var(--pb0) center/100% 100%;color:#1b2030;font-size:18px;filter:drop-shadow(0 3px 3px #0009)}
 .pho .pty .ltr i.on{color:#1a1420;background-color:transparent;animation:prbl .5s cubic-bezier(.3,1.6,.5,1) both}@keyframes prbl{0%{translate:0 -26px;rotate:-160deg}}
 .pho .pty .ltr i.on{background-image:var(--pb1)}.pho .pty .ltr i.on:nth-child(2){background-image:var(--pb2)}.pho .pty .ltr i.on:nth-child(3){background-image:var(--pb3)}.pho .pty .ltr i.on:nth-child(4){background-image:var(--pb4)}.pho .pty .ltr i.on:nth-child(5){background-image:var(--pb5)}
 /* 說明小字：底下是照片，灰字會看不清 */
@@ -33,7 +33,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .pho .pty .slap:active{translate:0;background-image:var(--psl1);box-shadow:none;padding-top:10px}
 /* 骰子、骰盅、籌碼 */
 .pho .pty .die{scale:1.1;filter:drop-shadow(0 5px 4px #0009)}.pho .pty .die.m{outline:0;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px #ffc43a)}
-.pho .pty .fcs button.on{background:radial-gradient(#ffd166 30%,#ffd16600 72%)}
+.pho .pty .fcs button.on{background:none}.pho .pty .fcs .on .die{outline:3px solid #ffd166;outline-offset:1px;border-radius:9px;filter:drop-shadow(0 0 8px #ffb020)}
 .pho .pty .cup{width:150px;height:150px;border-radius:0;background:var(--pcu) center/100% 100%;box-shadow:none;filter:drop-shadow(0 10px 8px #000a)}
 .pho .pty .pot::before{content:"";display:block;width:132px;height:56px;margin:0 auto -4px;background:${[[1,0,22],[1,0,16],[1,0,10],[2,37,24],[2,37,18],[3,74,22],[3,74,16],[3,74,10],[3,74,4],[4,18,30]].reverse().map(([k,x,y])=>`var(--pch${k}) ${x+10}px ${y-8}px/40px 40px no-repeat`).join(',')};filter:drop-shadow(0 4px 3px #0009)}
 /* 你畫我猜：白板鋁框、筆蓋 */
