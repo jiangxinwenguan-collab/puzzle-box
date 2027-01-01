@@ -11,6 +11,8 @@
        view(s,i,X)        座位 i 看得到的資料
        paint(v,S)         畫面，回傳 {top,mid,bot} 三塊 HTML
        bmax,pmax          加電腦最多補到幾人、一支手機輪流最多幾人（沒寫＝max）；duel 兩人對下的棋（26t6b）
+       mum(v)             連線打字的限制（v＝那個人的畫面資料）：回傳 {t:說明, only:1 只能用現成短句}，沒限制就不回傳
+       hush(s,i,x,X,pre)  房主檢查座位 i 要說的話 x（pre＝現成短句）：回傳文字＝不能說的原因、{to:[座位]} 只給這些人看、{act:動作} 改當成遊戲動作；沒事就不回傳。比對答案用 CHAT.has(x,答案)
        on:{動作:(S,值,元素)=>…}  按鈕（data-a="動作" data-v="值"），沒寫就直接送給主機
      s.over={rank:[{i,sc,tx}]} 代表整場結束。
    - 有 data-k 的元素換位置時會自動滑過去；第一次出現時從 data-f 指的元素飛出來。 */
@@ -89,9 +91,9 @@ const ui=()=>{for(const f of UIF)f()},UIF=[];
 const tell=(c,m)=>{if(!c||!c.open)return;try{const j=JSON.stringify(m);if(j.length<4000)c.send(m);else for(let i=0,n=Math.ceil(j.length/4000);i<n;i++)c.send({t:'~',i,n,s:j.slice(i*4000,i*4000+4000)})}catch(e){}};
 const whole=(c,m)=>{if(!m||m.t!=='~')return m;if(typeof m.s!=='string'||!(m.n>0&&m.n<200))return null;if(m.i===0)c.bf=[];if(!c.bf||c.bf.length!==m.i){c.bf=null;return null}c.bf.push(m.s);if(c.bf.length<m.n)return null;const j=c.bf.join('');c.bf=null;try{return JSON.parse(j)}catch(e){return null}};
 /* 頭像只在對方還沒有的時候才送 */
-const pub=c=>({t:'room',pl:N.pl.map(p=>{const q={id:p.id,nm:p.nm,on:p.on,pt:p.pt|0},h=c.sv||(c.sv={});if(h[p.id]!==p.av){h[p.id]=p.av;q.av=p.av}return q}),gid:N.gid,opt:N.opt,playing:N.playing,trip:N.trip,rn:N.rn,sit:!G||G.seats.some(q=>!q.bot&&q.id===c.pid)});
+const pub=c=>({t:'room',pl:N.pl.map(p=>{const q={id:p.id,nm:p.nm,on:p.on,pt:p.pt|0,gg:p.gg|0},h=c.sv||(c.sv={});if(h[p.id]!==p.av){h[p.id]=p.av;q.av=p.av}return q}),gid:N.gid,opt:N.opt,playing:N.playing,trip:N.trip,rn:N.rn,sit:!G||G.seats.some(q=>!q.bot&&q.id===c.pid)});
 let an=0;const push=()=>{cs.forEach(c=>tell(c,pub(c)));keepHost();clearTimeout(an);an=setTimeout(announce,900);ui()};
-let kh=0;const slim=l=>l.map(p=>({id:p.id,nm:p.nm,tk:p.tk,uid:p.uid,pt:p.pt|0,av:p.av}));const keepHost=()=>{if(!N.host||kh)return;kh=setTimeout(()=>{kh=0;if(!N.host)return;try{localStorage.setItem(HK,JSON.stringify({at:now(),uid:myUid(),code:N.code,rid:N.rid,ptk,nid,gid:N.gid,opt:N.opt,pl:slim(N.pl),gp:slim(gp),rn:N.rn,pw:N.pw,trip:N.trip,run:G&&!G.s.over?{id:N.gid,seats:G.seats,opt:G.X.opt,s:G.s}:null}))}catch(e){}},900)};
+let kh=0;const slim=l=>l.map(p=>({id:p.id,nm:p.nm,tk:p.tk,uid:p.uid,pt:p.pt|0,gg:p.gg|0,av:p.av}));const keepHost=()=>{if(!N.host||kh)return;kh=setTimeout(()=>{kh=0;if(!N.host)return;try{localStorage.setItem(HK,JSON.stringify({at:now(),uid:myUid(),code:N.code,rid:N.rid,ptk,nid,gid:N.gid,opt:N.opt,pl:slim(N.pl),gp:slim(gp),rn:N.rn,pw:N.pw,trip:N.trip,run:G&&!G.s.over?{id:N.gid,seats:G.seats,opt:G.X.opt,s:G.s}:null}))}catch(e){}},900)};
 const oldHost=()=>{try{const h=JSON.parse(localStorage.getItem(HK));if(h&&h.code&&h.rid&&h.uid===myUid()&&now()-h.at<LONG)return h}catch(e){}return null};
 async function awake(on){try{if(on&&!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}else if(!on&&lock){lock.release();lock=null}}catch(e){lock=null}}
 /* 房主跟連線伺服器斷了：一直試到接回來，斷線的人才找得到這間 */
@@ -121,18 +123,18 @@ async function create(gid,old,own,o={}){if(noNet())return;const nm=need();if(!nm
     p.on('error',e=>{if(peer!==p)return;if(e.type==='unavailable-id'&&own){leave(`${own} 有人在用了，換一個房號`);return}if(e.type==='unavailable-id'&&k<(old?8:3)){p.destroy();setTimeout(()=>{if(peer===p)go(k+1)},old?4000:50)}else if(N.st==='conn')leave(old&&e.type==='unavailable-id'?'剛才的房號還沒釋放，請重新開一間':etx(e))})};go(0)}
 function hostCon(c){c.at=now();
   const on=m=>{c.at=now();if(!m||typeof m!=='object')return;m=whole(c,m);if(!m)return;
-    if(m.t==='hi'){if(c.pid)return;const tk=String(m.tk||'').slice(0,20),nm0=nmOf(m.nm)||'玩家',ud=/^[\w-]{1,128}$/.test(m.uid||'')?m.uid:'';let p=N.pl.find(q=>q.tk===tk&&tk);
+    if(m.t==='hi'){if(c.pid)return;const tk=String(m.tk||'').slice(0,20),nm0=nmOf(m.nm)||'玩家',ud=/^[\w-]{1,128}$/.test(m.uid||'')?m.uid:'';let p=N.pl.find(q=>q.tk===tk&&tk),was=!!p;
       if(!p){/* 還在名單上的人有自己的鑰匙，不用再打密碼 */if(N.pw&&pwOf(m.pw)!==N.pw){tell(c,{t:'no',pw:1,e:m.pw?'密碼不對，再試一次':'這間要輸入密碼'});setTimeout(()=>c.close(),500);return}
         /* 離開過又回來：認鑰匙。從別的地方打開（LINE、Safari、主畫面各存各的）鑰匙會不同：這一局有同名、正斷線的座位，就是他 */
         p=gp.find(q=>q.tk===tk&&tk)||[...gp,...N.pl.filter(q=>!q.on)].find(q=>q.nm===nm0&&!(ud&&q.uid&&ud!==q.uid)&&G&&!G.s.over&&G.seats.some(z=>z.id===q.id&&z.off));
         if(!(p&&N.pl.includes(p))&&N.pl.length>=MAXP){tell(c,{t:'no',e:`房間滿了（最多 ${MAXP} 人）`});setTimeout(()=>c.close(),500);return}
-        if(p){p.tk=tk;gp=gp.filter(q=>q!==p)}else p={id:nid++,tk,pt:0};
+        if(p){was=true;p.tk=tk;gp=gp.filter(q=>q!==p)}else p={id:nid++,tk,pt:0};
         if(!N.pl.includes(p)){N.pl.push(p);let nm=nm0,k=2;while(N.pl.some(q=>q!==p&&q.nm===nm))nm=nm0.slice(0,6)+k++;p.nm=nm;beep(880,.1)}}
-      p.av=okAv(m.av);p.uid=ud;p.on=true;p.pm=m.pm?1:0;const o=cs.get(p.id);if(o&&o!==c){o.pid=0;try{o.close()}catch(e){}}c.pid=p.id;cs.set(p.id,c);tell(c,{t:'you',id:p.id});push();
+      p.av=okAv(m.av);p.uid=ud;p.on=true;p.pm=m.pm?1:0;const o=cs.get(p.id);if(o&&o!==c){o.pid=0;try{o.close()}catch(e){}}c.pid=p.id;cs.set(p.id,c);tell(c,{t:'you',id:p.id});push();if(was&&window.CHAT)CHAT.back(chan,p.id);/* 斷線時漏掉的話補給他 */
       if(G){const i=G.seats.findIndex(q=>q.id===p.id&&!q.bot);if(i>=0){G.seats[i].off=0;goMsg(i);G.poke();DEF[N.gid].hello&&DEF[N.gid].hello(G.s,i,G.X)}}}
     else if(!c.pid)return;
     else if(m.t==='a'&&G){const i=G.seats.findIndex(q=>q.id===c.pid);if(i>=0)G.act(i,clean(m.a))}
-    else if(m.t==='q')talk(c.pid,m.x|0);else if(m.t==='tc'&&PT.onTrip)PT.onTrip(c.pid,m);
+    else if(m.t==='tx'){if(window.CHAT)CHAT.got(chan,c.pid,m)}else if(m.t==='tc'&&PT.onTrip)PT.onTrip(c.pid,m);
     else if(m.t==='x'||m.t==='gone'){const id=c.pid;c.pid=0;cs.delete(id);drop(id,1)}};c.on('data',on);
   const gone=()=>{if(!c.pid||cs.get(c.pid)!==c)return;cs.delete(c.pid);drop(c.pid)};c.on('close',gone);c.on('error',gone)}
 /* 斷線先保留座位（電腦代打）；自己按離開、被請離的名單上拿掉，但記在 gp，回來還是同一個人 */
@@ -152,10 +154,10 @@ function lost(){if(N.host||N.st!=='room')return;N.st='re';tries=0;reAt=now();shu
 /* 整頁重開：回到剛才加入的房間 */
 function rejoin(){const g=oldGuest();if(!g||N.st!=='idle'||noNet()||!need())return;N.code=g.code;N.rid=g.rid;N.pw=pwOf(g.pw);N.st='re';N.err='';tries=0;reAt=now();ui();peerLib().then(()=>{if(N.st==='re')dial()},()=>leave('連線元件下載失敗，請確認有網路',1))}
 function guest(m0){const m=clean(m0);
-  if(m.t==='p')return;
+  if(m.t==='p')return;if(/^tx/.test(m.t)){if(window.CHAT)CHAT.rx(chan,m);return}
   if(m.t==='you'){N.id=m.id;const re=N.st==='re';N.st='room';N.err='';tries=0;RBACK.last('party',N.code);beat();awake(true);if(re&&S)draw();ui()}
   else if(m.t==='no'){const c=N.code;if(!m.pw)RBACK.last();leave(m.e);if(m.pw)INV.askPw(c,m.e)}else if(m.t==='bye'){RBACK.last();leave('房主關閉了房間')}
-  else if(m.t==='room'&&Array.isArray(m.pl)){const od=N.pl;N.pl=m.pl.map(p=>({id:p.id|0,nm:String(p.nm),on:!!p.on,pt:p.pt|0,av:p.av===undefined?(od.find(q=>q.id===p.id)||{}).av||'':okAv(p.av)}));N.rn=rnOf(m.rn);N.gid=okG(m.gid)?m.gid:'';N.opt=m.opt||{};N.playing=!!m.playing;N.sit=m.sit!==false;N.ov=m.sit===undefined;const t=m.trip;N.trip=t&&EXT[t.gid]&&Array.isArray(t.g)?t:null;ui()}
+  else if(m.t==='room'&&Array.isArray(m.pl)){const od=N.pl;N.pl=m.pl.map(p=>({id:p.id|0,nm:String(p.nm),on:!!p.on,pt:p.pt|0,gg:p.gg|0,av:p.av===undefined?(od.find(q=>q.id===p.id)||{}).av||'':okAv(p.av)}));N.rn=rnOf(m.rn);N.gid=okG(m.gid)?m.gid:'';N.opt=m.opt||{};N.playing=!!m.playing;N.sit=m.sit!==false;N.ov=m.sit===undefined;const t=m.trip;N.trip=t&&EXT[t.gid]&&Array.isArray(t.g)?t:null;ui()}
   else if(m.t==='go'&&DEF[m.gid]&&Array.isArray(m.seats)){N.gid=m.gid;N.playing=true;open({mode:'net',gid:m.gid,opt:m.opt||{},me:m.me|0,seats:m.seats.map(q=>({nm:String(q.nm),av:okAv(q.av),bot:!!q.bot})),send:a=>tell(con,{t:'a',a})})}
   else if(m.t==='v'&&S&&S.mode==='net'){S.got(m.v)}
   else if(m.t==='c'&&m.m){if(S&&S.mode==='net')cast(m.m)}
@@ -176,10 +178,8 @@ function begin(keep){if(!keep&&EXT[N.gid]){PT.goTrip&&PT.goTrip();return}/* 要�
 function stopGame(){if(!N.host)return;if(N.trip){N.trip=null;N.playing=false;push();return}if(G){G.stop();G=null}N.playing=false;cs.forEach(c=>tell(c,{t:'back'}));closeNet();push()}
 function closeNet(){if(S&&S.mode==='net'){S=null;if($('play').classList.contains('on'))levels(GM('party'))}ui()}
 const setGame=(gid,opt)=>{if(!N.host||N.playing)return;if(gid&&gid!==N.gid){N.gid=gid;N.opt=Object.assign({},(load().opt||{})[gid])}if(opt){Object.assign(N.opt,opt);const o=load().opt||{};o[N.gid]=Object.assign({},N.opt);save({opt:o})}push()};
-/* 快速留言 */
-const QT=['快一點啦','太神啦','哈哈哈','手氣真好','拜託拜託','讓我想一下','再來一局','恭喜恭喜'];
-function talk(id,x){if(!QT[x])return;const i=G?G.seats.findIndex(q=>q.id===id):-1;if(i>=0)G.X.cast({k:'say',i,t:QT[x]})}
-const quick=x=>{if(N.st!=='room')return;if(N.host)talk(1,x);else tell(con,{t:'q',x})};
+/* 打字聊天走的線：規則、畫面都在 28zx-room-chat.js */
+const chan={k:'pt',get on(){return N.st==='room'},get re(){return N.st==='re'},get host(){return N.host},get me(){return N.id},get code(){return N.code},get pl(){return N.pl},to:(id,m)=>tell(cs.get(id),m),up:m=>tell(con,m),push:()=>push()};
 
 /* ---------- 這支手機正在玩的一場 S ---------- */
 let S=null;const GM=id=>PT.ALL&&PT.ALL[id]||GAMES.find(g=>g.id===id);
@@ -249,10 +249,6 @@ document.body.insertAdjacentHTML('beforeend',`<style id="ptcss">
 .pty .ovl .rw i{width:36px;height:36px;border-radius:50%;background:#2d3757 center/cover;flex:none}.pty .ovl .rw b{flex:1;min-width:0}.pty .ovl .rw span{color:#ffe2a0;font-size:14px;text-align:right}
 .pty .ovl .rw u{text-decoration:none;width:24px;font-weight:900;font-size:17px;color:#a3abc6}
 .pty .ovl .bt{flex:none;width:100%;max-width:360px}
-.pty .qk{position:absolute;left:12px;top:12px;z-index:6;width:42px;height:42px;border:0;border-radius:50%;background:#0b1220b8;color:#f2f4fb;display:grid;place-items:center;padding:0}
-.pty .qk svg{width:22px;height:22px}
-.pty .qkl{position:absolute;left:12px;top:60px;z-index:7;background:#1b2239;border-radius:16px;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;box-shadow:0 8px 24px #000a}
-.pty .qkl button{border:0;border-radius:10px;background:#2d3757;color:#f2f4fb;font-weight:700;font-size:14px;min-height:44px;padding:0 12px}
 .pty .err{position:absolute;left:50%;bottom:38%;transform:translateX(-50%);background:#e8404a;color:#fff;font-weight:800;padding:9px 16px;border-radius:14px;z-index:10;white-space:nowrap;max-width:94%;animation:ptb 2s both;box-shadow:0 4px 16px #0009}
 .pty .hot{animation:pth 1s infinite alternate}@keyframes pth{to{filter:brightness(1.25)}}
 .pty input,.pty textarea{user-select:text;-webkit-user-select:text;touch-action:auto;width:100%;min-height:48px;border-radius:14px;border:1px solid #3a4568;background:#11162a;color:#f2f4fb;padding:0 14px;font:700 17px inherit;font-family:inherit}
@@ -271,11 +267,9 @@ const seat=(i,pos,o={})=>{const q=S.seats[i],v=S.v;return`<div class="st${(o.on=
 const ring=(v,f)=>{const n=S.seats.length,p=ringPos(v,n);return S.seats.map((_,i)=>i===v.me?'':seat(i,p[i],f(i)||{})).join('')};
 const nm=i=>i===S.v.me&&S.mode!=='pass'?'你':S.seats[i].nm;
 function mount(root,ui0){S.root=root;S.ui0=ui0;const def=DEF[S.gid];PTREAL();root.className='pty g-'+S.gid+(def.plain?' plain':'');root.style.setProperty('--fel',FEL[def.felt]||FEL.green);
-  root.innerHTML=`<div class="bg"></div><div class="ptop"></div><div class="mid"></div><div class="bot"></div><div class="fxl"></div>${S.mode==='net'?`<button class="qk" data-a="_q" aria-label="快速留言"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg></button>`:''}`;
+  root.innerHTML=`<div class="bg"></div><div class="ptop"></div><div class="mid"></div><div class="bot"></div><div class="fxl"></div>`;
   {const b=root.querySelector('.bg'),q=PSC[S.gid];if(q)PLT.css(b,q[0],q[1]);else if(!def.plain)PLT.css(b,'f-'+(def.felt||'green'),0,1)}
   root._h={};root.onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||!S)return;const a=b.dataset.a,x=b.dataset.v,d=DEF[S.gid];
-    if(a==='_q'){const o=root.querySelector('.qkl');if(o)o.remove();else root.insertAdjacentHTML('beforeend',`<div class="qkl">${QT.map((t,i)=>`<button data-a="_t" data-v="${i}">${t}</button>`).join('')}</div>`);return}
-    if(a==='_t'){quick(+x);const o=root.querySelector('.qkl');o&&o.remove();return}
     if(a==='_eye'){S.cur=0;beep(620,.05);draw();return}if(a==='_again'){again1();return}if(a==='_room'){if(N.host&&S.mode==='net')stopGame();else levels(GM(S.mode==='net'?'party':S.gid));return}
     beep(560,.04);if(d.on&&d.on[a])d.on[a](S,x,b);else S.send({k:a,v:x==null?undefined:isNaN(x)||x===''?x:+x})};
   root.oninput=e=>{const b=e.target.closest('[data-i]');if(b)S.ui[b.dataset.i]=b.value};
@@ -362,7 +356,7 @@ const QR=t=>{const D=[...new TextEncoder().encode(t)],CAP=[0,19,34,55,80,108],EC
 const link=()=>INV.url('party',N.code);
 
 const def=(id,d)=>{DEF[id]=d;d.id=id};
-return{OPEN,can,rnOf,pwOf,get roomsOk(){return roomsOk},lack:id=>{const g=PT.ALL&&PT.ALL[id];if(!OPEN||!g||!g.gate)return'';const l=may()?N.pl.filter(p=>p.on&&p.id!==1&&!p.pm).map(p=>p.nm):['你'];return l.length?`這款要管理者開通，${l.join('、')}還沒開通`:''},EXT,okG,toHost:m=>{if(!N.host)tell(con,m)},may,get rooms(){return rooms},watchRooms,announce,def,DEF,N,create,join,leave,begin,stopGame,setGame,kick,oldHost,push,quick,onUI:f=>UIF.push(f),solo,local,mount,open,get S(){return S},set S(v){S=v},get G(){return G},draw,load,save,recOf,rec,myName,nmOf,avMe,avBot,mkBot,shuf,pickN,one,rng2,now,fast,clean,
+return{OPEN,can,rnOf,pwOf,get roomsOk(){return roomsOk},lack:id=>{const g=PT.ALL&&PT.ALL[id];if(!OPEN||!g||!g.gate)return'';const l=may()?N.pl.filter(p=>p.on&&p.id!==1&&!p.pm).map(p=>p.nm):['你'];return l.length?`這款要管理者開通，${l.join('、')}還沒開通`:''},EXT,okG,toHost:m=>{if(!N.host)tell(con,m)},may,get rooms(){return rooms},watchRooms,announce,def,DEF,N,create,join,leave,begin,stopGame,setGame,kick,oldHost,push,chan,onUI:f=>UIF.push(f),solo,local,mount,open,get S(){return S},set S(v){S=v},get G(){return G},draw,load,save,recOf,rec,myName,nmOf,avMe,avBot,mkBot,shuf,pickN,one,rng2,now,fast,clean,
   ring,ringPos,seat,nm,card,cc,hand,btn,deck,byRank,rk,su,RN,SN,SY,cn,cardSvg,rule,svgU,QR,link,snd,cast,run,FEL,resume:()=>{const o=oldHost();if(o)create('',o)},rejoin,resit,oldGuest,forget,GM}})();
 window.PT=PT;
 /* 管理者關掉權限：馬上離開房間（28ze-perm.js 比這裡晚載入，所以等一下再接） */

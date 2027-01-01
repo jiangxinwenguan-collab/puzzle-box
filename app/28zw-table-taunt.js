@@ -1,6 +1,7 @@
-/* ===== 牌桌嘴砲：打字罵電腦，電腦會回嘴 TAUNT =====
+/* ===== 打字框：罵電腦（電腦會回嘴）、連線房間聊天，共用同一個 TAUNT =====
+   在房間裡（CHAT.cur()）預設「說給全房」，傳話和規則在 28zx-room-chat.js；桌上有電腦時可以切到「只罵電腦」。下面講的是罵電腦的部分。
    有電腦對手的棋牌桌，上方返回鍵旁邊多一顆對話鈕：可以自己打字，也有現成短句。
-   - 打的字只在這支手機上算，不存、不傳；連線房間裡也只有自己看得到。回嘴全部是這裡寫好的句子，不連外面的服務。
+   - 罵電腦的字只在這支手機上算，不存、不傳；連線房間裡也只有自己看得到。回嘴全部是這裡寫好的句子，不連外面的服務。
    - 聚會桌（PT）直接讀座位；畫布遊戲（大老二、巷口麻將、暗棋、三城暗牌）由遊戲回傳的 _tk() 提供：
        {nm:[電腦名字], at:i=>[x,y] 泡泡位置（400 寬座標）, n:[剩幾張], own:桌上的牌是第幾家出的, out:我這輪不能出, sc:[分數], me:我的分數, pre:還沒開打, my:我的泡泡位置（沒給就放中間偏下）}
    - 加新棋牌遊戲：在 KIND 補一個 id；畫布遊戲再補 _tk。加句子：往 talk() 裡加，一格裡用 | 分開。 */
@@ -50,31 +51,41 @@ m5:'你已經罵第五句了，要不要潤潤喉|第五句！集滿十句送你
 const SAY={any:'你很煩耶|會不會太過分|你是不是作弊|再這樣我拔插頭喔|想很久耶，睡著了喔|運氣好而已啦|拜託讓我一次|笑死，這樣也行|給我等著|你一定有偷看|算你厲害|這局不算',
 card:'一直壓我幹嘛|我又不能出了啦|你們是不是聯手|手上到底還有幾張大牌|給我留條活路好嗎|我這什麼爛牌',chip:'又加注，你有牌嗎|籌碼還我|你根本在偷雞吧|每次都剛好比我大',mj:'又碰？你是碰碰車喔|我的牌被你擋光了|不要再吃我的了|你們是不是套招|我等那張等到天亮了',chess:'不要一直追我啦|那顆棋還我|我要悔棋，剛剛手滑|走這步會不會太狠',dice:'你騙人的吧|最好是有這麼多顆|我聽你在吹牛'};
 document.body.insertAdjacentHTML('beforeend',`<style>
-#tnt[hidden]{display:none}#play .top>#tnt{order:-2}#tnt:not([hidden])~.mv{display:none}#tnt.on{background:#3a4568}
+#tnt{position:relative}#tnt b{position:absolute;right:-3px;top:-4px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#e8404a;color:#fff;font:800 12px/20px system-ui,sans-serif}#tnt b:empty{display:none}#tnt[hidden]{display:none}#play .top>#tnt{order:-2}#tnt:not([hidden])~.mv{display:none}#tnt.on{background:#3a4568}
 #tntl{position:absolute;inset:0;z-index:12;pointer-events:none;overflow:hidden}
 #tntl .tb{position:absolute;transform:translate(-50%,0);max-width:min(236px,62vw);width:max-content;background:#fffaf0;color:#33241a;font-weight:800;font-size:15px;line-height:1.4;padding:8px 13px;border-radius:15px;box-shadow:0 4px 14px #0009;animation:tnb .22s both;overflow-wrap:anywhere}
-#tntl .tb.me{background:#ffd166;color:#2a1c04}#tntl .tb small{display:block;font-size:12px;color:#8a6a4a}
+#tntl .tb.me{background:#ffd166;color:#2a1c04}#tntl .tb.rm{background:#e3f2ff;color:#12263a}#tntl .tb.rm.me{background:#8fd0ff}#tntl .tb.rm small{color:#1f5f96}#tntl .tb small{display:block;font-size:12px;color:#8a6a4a}
 #tntl .tb.x{opacity:0;transition:opacity .3s}
 @keyframes tnb{from{opacity:0;scale:.7}}
-#tntp{position:absolute;left:10px;right:10px;z-index:13;max-width:460px;margin:0 auto;background:var(--k-card,#1b2239);color:var(--k-ink,#f2f4fb);border-radius:18px;padding:12px;box-shadow:0 10px 34px #000c,inset 0 0 0 1px #ffffff1f;touch-action:manipulation}
-#tntp .w{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px;scrollbar-width:none;touch-action:pan-x}#tntp .w::-webkit-scrollbar{display:none}
+#tntp{--tc:#e6b84c;position:absolute;left:10px;right:10px;z-index:13;max-width:460px;margin:0 auto;background:var(--k-card,#1b2239);color:var(--k-ink,#f2f4fb);border-radius:18px;padding:12px;box-shadow:0 10px 34px #000c,inset 0 0 0 2px var(--tc);touch-action:manipulation;text-align:left;box-sizing:border-box;max-height:calc(100dvh - 66px);overflow-y:auto;scrollbar-width:none}
+#tntp.fx{position:fixed;z-index:9002}
+#tntp.rm{--tc:#4fb0f0}
+#tntp>*{margin:0 0 8px}#tntp>:empty{display:none!important}#tntp>:last-child{margin:0}
 #tntp button{border:0;border-radius:11px;background:var(--k-card2,#2d3757);color:inherit;font:700 14.5px/1.25 inherit;font-family:inherit;min-height:44px;padding:0 12px}
+#tntp .w{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}#tntp .w::-webkit-scrollbar{display:none}
 #tntp .w button{flex:none;border-radius:22px;background:none;box-shadow:inset 0 0 0 1.5px #ffffff30}#tntp .w button.on{background:#f2f4fb;color:#1b2239;box-shadow:none}
-#tntp .q{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
-#tntp form{display:flex;gap:6px;margin:0}
-#tntp input{flex:1;min-width:0;height:46px;border-radius:12px;border:1px solid #ffffff38;background:#0e1326;color:#f2f4fb;padding:0 12px;font:600 16px inherit;font-family:inherit;user-select:text;-webkit-user-select:text;touch-action:auto}
-#tntp form button{min-height:46px}#tntp .go{background:var(--k-gold,#e6b84c);color:#2a1c04;padding:0 18px}
-#tntp p{margin:8px 2px 0;font-size:12.5px;color:var(--k-dim,#aab2cc)}
-@media (max-height:620px){#tntp .q button:nth-child(n+5){display:none}}
+#tntp .m{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#0e1326;border-radius:13px;padding:4px}#tntp .m button{background:none;color:#a3abc6;min-height:40px}#tntp .m button.on{background:var(--tc);color:#10182c}
+#tntp .lg{max-height:min(118px,18vh);overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;font-size:15px;line-height:1.45;user-select:text;-webkit-user-select:text}#tntp.big .lg{max-height:30vh}
+#tntp .lg div{padding:2px 0;overflow-wrap:anywhere}#tntp .lg button{min-height:0;padding:3px 9px;margin-right:7px;border-radius:9px;font-size:13.5px;color:#a9dbff}#tntp .lg .me button{color:#ffe2a0}#tntp .lg small{color:#a3abc6;font-size:12.5px;margin-left:6px}
+#tntp .lg .act{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 8px}#tntp .lg .act button{min-height:40px;padding:0 12px;margin:0;color:inherit}
+#tntp .q{display:grid;grid-template-columns:1fr 1fr;gap:6px}#tntp .q.e{grid-template-columns:repeat(6,1fr)}#tntp .q.e button{font-size:24px;padding:0}
+#tntp form{display:flex;gap:6px}
+#tntp input{flex:1;min-width:0;height:46px;border-radius:12px;border:1px solid #ffffff38;background:#0e1326;color:#f2f4fb;padding:0 12px;font:600 16px inherit;font-family:inherit;user-select:text;-webkit-user-select:text;touch-action:auto}#tntp input:disabled{opacity:.55}
+#tntp form button{min-height:46px}#tntp .go{background:var(--tc);color:#10182c;padding:0 18px}
+#tntp p{font-size:13px;line-height:1.45;color:var(--k-dim,#aab2cc)}#tntp p b{color:var(--tc)}#tntp p.er{color:#ffb0b0;font-weight:700}
+#tntp .tn{display:block;width:100%;background:#ffd166;color:#2a1c04}
+/* 正在打字（手機鍵盤開著）：先收起短句；點分類會收鍵盤、露出短句 */#tntp.kb .q,#tntp.kb .bt{display:none}
+@media (max-height:620px){#tntp .q:not(.e) button:nth-child(n+5){display:none}}
+@media (orientation:landscape) and (max-height:500px){#tntp{max-width:620px;padding:8px 10px}#tntp>*{margin-bottom:6px}#tntp .lg{max-height:46px}#tntp .q:not(.e){grid-template-columns:repeat(3,1fr)}#tntp .q.e{grid-template-columns:repeat(9,1fr)}#tntp .q:not(.e) button:nth-child(n+4){display:none}#tntp p:not(.er){display:none}#tntp .m button{min-height:32px}#tntp .tn{min-height:30px}}
 @media (prefers-reduced-motion:reduce){#tntl .tb{animation:none}}
 </style>`);
-const btn=document.createElement('button');btn.id='tnt';btn.className='rb';btn.hidden=true;btn.setAttribute('aria-label','罵電腦');
-btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.500h16v12h-8.500L7 20.500v-4H4z"/><path d="M12 7.500v3.200M12 13.400v.1"/></svg>';
+const btn=document.createElement('button');btn.id='tnt';btn.className='rb';btn.hidden=true;btn.setAttribute('aria-label','打字聊天');
+btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.500h16v12h-8.500L7 20.500v-4H4z"/><path d="M8.300 10.500h.1M12 10.500h.1M15.700 10.500h.1"/></svg><b></b>';
 $('back').after(btn);const L=document.createElement('div');L.id='tntl';$('play').appendChild(L);
 const pick1=a=>a[Math.floor(Math.random()*a.length)];
-let T=null,pan=null,tgt=-1,seen=[],cnt=0,lastX='',run=0,TK=null,hold=0;
+let T=null,pan=null,tgt=-1,rmOn=1/* 在房間裡：1 說給全房、0 只罵電腦 */,cat='現在',draft='',seen=[],cnt=0,lastX='',run=0,TK=null,hold=0;
 /* 這一桌現在的樣子：聚會桌讀座位資料，畫布遊戲問 _tk() */
-function table(){if(!T)return null;if(T.tk){const k=T.tk(),c=$('stage').querySelector('canvas'),b=(c||$('stage')).getBoundingClientRect(),z=b.width/400;return Object.assign({},k,{mine:k.my&&[b.left+k.my[0]*z,b.top+k.my[1]*z],p:k.nm.map((nm,i)=>({nm,i,at:()=>{const[x,y]=k.at(i);return[b.left+x*z,b.top+y*z]}}))})}
+function table(){if(!T||!inP())return null;if(T.tk){const k=T.tk(),c=$('stage').querySelector('canvas'),b=(c||$('stage')).getBoundingClientRect(),z=b.width/400;return Object.assign({},k,{mine:k.my&&[b.left+k.my[0]*z,b.top+k.my[1]*z],p:k.nm.map((nm,i)=>({nm,i,at:()=>{const[x,y]=k.at(i);return[b.left+x*z,b.top+y*z]}}))})}
   const S=window.PT&&PT.S;if(!S||!S.root||!S.root.isConnected)return null;const v=S.v||{},me=v.me|0,sc=v.st||v.sc||[],p=[];S.seats.forEach((q,i)=>{if(q.bot)p.push({nm:q.nm,i,at:()=>{const e=S.root.querySelector(`[data-s="${i}"]`);if(!e)return null;const b=e.getBoundingClientRect(),up=b.top>innerHeight*.6;return[b.width>200?b.left+b.width*.42:b.left+b.width/2,up?b.top-54:b.bottom-4]}})});
   const shed=['pbig2','pcolor','psevens','poldmaid'].includes(S.gid),f=a=>p.map(q=>a[q.i]);/* 棋盤桌自己的名牌在下面，泡泡靠過去才不會蓋住棋子 */const mb=S.root.querySelector(`[data-s="${me}"]`),mr=mb&&mb.getBoundingClientRect();
   return{p,mine:mr?[mr.left+mr.width*.62,mr.top+6]:null,net:S.mode==='net',n:shed&&v.n?f(v.n):null,own:v.cur&&v.own!=null&&v.own!==me?p.findIndex(q=>q.i===v.own):-1,out:!!(v.bu&&v.ps&&v.ps[me]),sc:sc.length?f(sc):null,me:sc[me]}}
@@ -90,11 +101,11 @@ function reply(x,t,i){TK=TK||talk();const P=TK[who(t.p[i].nm)],c=catOf(x),K=KIND
   if(m.length&&r<.84)return fresh(pick1(m));if(r<.93&&P!==TK.mute)return fresh(ALL[K]);
   /* 沒聽懂的短句，偶爾把原話丟回去；帶髒字的不重複 */if(c==='any'&&x.length<9&&P!==TK.mute&&Math.random()<.6)return fresh(ALL.back).replace('{x}',x);
   return fresh(own&&c!=='any'&&Math.random()<.5?own:P.any)}
-function bub(x,pt,me,nm,ms){const a=$('play').getBoundingClientRect(),e=document.createElement('div');e.className='tb'+(me?' me':'');if(nm){const s=document.createElement('small');s.textContent=nm;e.appendChild(s)}e.appendChild(document.createTextNode(x));L.appendChild(e);
+function bub(x,pt,me,nm,ms,rm){const a=$('play').getBoundingClientRect(),e=document.createElement('div');e.className='tb'+(me?' me':'')+(rm?' rm':'');if(nm){const s=document.createElement('small');s.textContent=nm;e.appendChild(s)}e.appendChild(document.createTextNode(x));L.appendChild(e);
   const w=e.offsetWidth/2+8,h=e.offsetHeight;let X=pt?pt[0]-a.left:a.width/2,Y=pt?pt[1]-a.top:a.height*.56;X=Math.max(w,Math.min(a.width-w,X));Y=Math.max(64,Math.min(a.height-h-(me&&pt?70:130),Y));
   /* 跟別的泡泡疊到就往下排 */for(let k=0;k<5;k++){const o=[...L.children].find(o=>o!==e&&!o.classList.contains('x')&&Math.abs(parseFloat(o.style.left)-X)<o.offsetWidth/2+w-10&&Y<parseFloat(o.style.top)+o.offsetHeight+6&&Y+h+6>parseFloat(o.style.top));if(!o)break;Y=parseFloat(o.style.top)+o.offsetHeight+8}
   e.style.left=X+'px';e.style.top=Y+'px';setTimeout(()=>{e.classList.add('x');setTimeout(()=>e.remove(),320)},ms||Math.min(5200,1900+x.length*110));return e}
-function send(x){x=String(x||'').replace(/[\u0000-\u001f\u200b-\u200f\u2028-\u202e]/g,'').trim().slice(0,40);const t=table();close();if(!x||!t||!t.p.length)return;
+function send(x){x=String(x||'').replace(/[\u0000-\u001f\u200b-\u200f\u2028-\u202e]/g,'').trim().slice(0,40);const t=table();draft='';close();if(!x||!t||!t.p.length)return;
   const k=run;cnt++;bub(x,t.mine,1);beep(660,.05);
   /* 沒指定就回給正在壓你的那家；句子裡有叫名字就是叫到的那家 */
   let i=t.p.findIndex(p=>x.includes(p.nm));if(i<0)i=tgt>=0&&tgt<t.p.length?tgt:t.own>=0?t.own:Math.floor(Math.random()*t.p.length);
@@ -102,24 +113,56 @@ function send(x){x=String(x||'').replace(/[\u0000-\u001f\u200b-\u200f\u2028-\u20
   const c=catOf(x),ms=c==='help'?'':cnt===5?ALL.m5:cnt===12?ALL.m12:cnt===25?ALL.m25:'',r=ms?fresh(ms):reply(x,t,i);lastX=x;say(i,r,650+Math.random()*350);
   /* 別家插話 */if(t.p.length>1&&c!=='help'&&!t.pre){const o=t.p.map((_,j)=>j).filter(j=>j!==i),grp=/你們|大家|全部|聯手|串通|套招/.test(x);if(grp||Math.random()<.38){const j=pick1(o);say(j,fresh(grp?ALL.all:ALL.join).replace('{t}',t.p[i].nm),1900+Math.random()*500)}}}
 /* ---------- 輸入框：放在畫面上緣，手機鍵盤從下面出來才不會蓋住它 ---------- */
-const lock=()=>{const p=$('play');clearTimeout(hold);if(!p.style.height)p.style.height=p.offsetHeight+'px'},/* 鍵盤出來時整頁高度固定住，牌桌不會被擠扁 */free=()=>{clearTimeout(hold);hold=setTimeout(()=>{$('play').style.height='';scrollTo(0,0)},350)};
-function close(){if(!pan)return;const p=pan;pan=null;btn.classList.remove('on');const f=p.contains(document.activeElement);if(f)document.activeElement.blur();p.remove();if($('play').style.height)free()}
-function open(){const t=table();if(!t||!t.p.length)return;if(tgt>=t.p.length)tgt=-1;const d=pan=document.createElement('div');d.id='tntp';btn.classList.add('on');
-  const chips=()=>{const a=SAY[KIND[T.id]].split('|'),b=SAY.any.split('|'),g=(l,n)=>l.sort(()=>Math.random()-.5).slice(0,n);return g([...g(a,3),...g(b,3)],6).map(x=>`<button type="button" data-s>${x}</button>`).join('')};
-  const esc=s=>String(s).replace(/[<>&"]/g,'');
-  d.innerHTML=(t.p.length>1?`<div class="w">${[['-1','誰惹我罵誰'],...t.p.map((p,i)=>[i,esc(p.nm)])].map(([i,n])=>`<button type="button" data-w="${i}"${+i===tgt?' class="on"':''}>${n}</button>`).join('')}</div>`:'')+`<div class="q">${chips()}</div><form><input maxlength="40" enterkeyhint="send" autocomplete="off" autocapitalize="off" placeholder="想罵什麼自己打" aria-label="想罵什麼"><button type="button" data-r aria-label="換一批短句">換一批</button><button class="go">送出</button></form>${t.net?'<p>只有你看得到，房間裡的朋友看不到。</p>':''}`;
-  const a=$('play').getBoundingClientRect();d.style.top=btn.getBoundingClientRect().bottom-a.top+8+'px';$('play').appendChild(d);
-  const q=d.querySelector('input');q.onfocus=lock;q.onblur=()=>{if($('play').style.height)free()};
-  for(const k of['keydown','keyup','keypress'])q.addEventListener(k,e=>{e.stopPropagation();if(k==='keydown'&&e.key==='Escape')close()});
-  d.querySelector('form').onsubmit=e=>{e.preventDefault();if(q.value.trim())send(q.value);else q.focus()};
-  d.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s!==undefined)send(b.textContent);else if(b.dataset.r!==undefined){d.querySelector('.q').innerHTML=chips();beep(520,.04)}else if(b.dataset.w){tgt=+b.dataset.w;d.querySelectorAll('.w button').forEach(o=>o.classList.toggle('on',o===b));beep(520,.04)}}}
+const PL=$('play'),inP=()=>PL.classList.contains('on'),/* 蓋住整個畫面的：假裝我不在的 3D 畫面、星蛇的房間頁 */over=()=>$('hgo')||$('netp')&&$('netp').classList.contains('on'),host=()=>over()?document.body:$('pz').classList.contains('on')?$('pz'):inP()?PL:$('levels');
+const lock=()=>{clearTimeout(hold);if(inP()&&!PL.style.height)PL.style.height=PL.offsetHeight+'px'},/* 鍵盤出來時整頁高度固定住，牌桌不會被擠扁 */free=()=>{clearTimeout(hold);hold=setTimeout(()=>{PL.style.height='';scrollTo(0,0)},350)};
+const rmc=()=>window.CHAT&&CHAT.cur(),room=()=>!!pan&&!!rmc()&&isRm();
+function isRm(){const t=table();return!!rmc()&&(rmOn||!t||!t.p.length)}
+function close(){if(!pan)return;const p=pan;pan=null;btn.classList.remove('on');const f=p.contains(document.activeElement);if(f)document.activeElement.blur();p.remove();if(PL.style.height)free()}
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;if(t==='button')e.type='button';return e},q=k=>pan.querySelector(k);
+function chips(){const b=q('.q'),rm=isRm(),n=6;let l;if(rm)l=CHAT.lines(cat,n);else if(cat==='現在'){const g=(l,n)=>l.sort(()=>Math.random()-.5).slice(0,n);l=g([...g(SAY[KIND[T.id]].split('|'),3),...g(SAY.any.split('|'),3)],6)}else l=CHAT.lines(cat,n);
+  b.className='q'+(cat==='表情'?' e':'');b.replaceChildren(...l.map(x=>{const e=el('button',x);e.dataset.s='';return e}))}
+function cats(){q('.ct').replaceChildren(...CHAT.cats().map(k=>{const e=el('button',k,k===cat?'on':'');e.dataset.c=k;return e}))}
+/* 聊天內容：點名字可以靜音，房主還能不讓他打字 */
+let sel=0;function log(){const b=q('.lg');if(!isRm()){b.replaceChildren();return}const end=b.scrollHeight-b.scrollTop-b.clientHeight<30,me=rmc().host;
+  b.replaceChildren(...CHAT.muted().map(([id,nm])=>{const d=el('div'),u=el('button',`已靜音 ${nm}，點一下恢復`);u.dataset.u=id;d.append(u);return d}),...CHAT.log().flatMap((o,i)=>{const d=el('div',null,o.me?'me':''),n=el('button',o.me?'你':o.nm);if(!o.me)n.dataset.n=i+1;d.append(n,o.x);if(o.p)d.append(el('small','部分人看得到'));if(sel!==o||o.me)return[d];
+    const a=el('div',null,'act'),m=el('button',`不看${o.nm}的話`);m.dataset.m=o.id;a.append(m);const w=CHAT.who(o.id);if(me&&w){const g=el('button',w.gg?'讓他打字':'不讓他打字');g.dataset.g=o.id;g.dataset.v=w.gg?0:1;a.append(g)}return[d,a]}));if(end||!sel)b.scrollTop=b.scrollHeight}
+/* 一眼看出說給誰聽：藍色＝全房、金色＝只罵電腦 */
+function hint(er){const rm=isRm(),p=q('.h'),i=q('input'),u=rm&&CHAT.rule();p.className='h'+(er?' er':'');p.replaceChildren();if(er){p.textContent=er;return}
+  i.disabled=!!(u&&u.only);q('.go').disabled=i.disabled;i.placeholder=!rm?'想罵什麼自己打':i.disabled?u.only>1?'不能打字':'先點下面的現成短句':'說給全房聽';
+  p.append(el('b',!rm?'只罵電腦':u?'':`全房 ${CHAT.count()} 人看得到`),u?u.t:!rm&&rmc()?'　只有你看得到，朋友看不到':'');p.hidden=!p.textContent||!rmc()}
+function turn(){const s=rmc()&&inP()&&CHAT.my(),e=q('.tn');e.hidden=!(s&&!s.v.over&&(s.v.w||[]).includes(s.v.me)&&(s.v.w.length===1||s.v.tl))}
+/* 整個重畫（輸入框留著，鍵盤才不會收掉） */
+function draw(){const t=table(),B=t?t.p:[],rm=isRm();pan.classList.toggle('rm',rm);pan.classList.toggle('big',!inP()&&innerHeight>560);
+  const m=q('.m');m.replaceChildren();if(rmc()&&B.length)m.append(...[['1','說給全房'],['0','只罵電腦']].map(([v,n])=>{const e=el('button',n,+v===(rm?1:0)?'on':'');e.dataset.o=v;return e}));
+  const w=q('.bt');w.replaceChildren();if(!rm&&B.length>1)w.append(...[[-1,'誰惹我罵誰'],...B.map((p,i)=>[i,p.nm])].map(([i,n])=>{const e=el('button',n,i===tgt?'on':'');e.dataset.w=i;return e}));cats();chips();log();hint();turn()}
+function open(inRoom){const t=table(),B=t?t.p:[];if(!rmc()&&!B.length)return;close();if(tgt>=B.length)tgt=-1;if(inRoom)rmOn=1;sel=0;const P=host(),d=pan=el('div');d.id='tntp';d.className=P===document.body?'fx':'';btn.classList.add('on');
+  d.innerHTML='<button type="button" class="tn" data-x hidden>輪到你了，點這裡回去</button><div class="m"></div><div class="w bt"></div><div class="lg"></div><form><input maxlength="40" enterkeyhint="send" autocomplete="off" autocapitalize="off" aria-label="打字"><button type="button" data-r aria-label="換一批短句">換一批</button><button class="go">送出</button></form><p class="h"></p><div class="w ct"></div><div class="q"></div>';
+  const top=P===PL?btn.getBoundingClientRect().bottom-PL.getBoundingClientRect().top+8:0;d.style.top=top>20?top+'px':'calc(env(safe-area-inset-top) + 62px)';P.appendChild(d);if(window.CHAT)CHAT.hide();const i=q('input');i.value=draft;draw();
+  i.onfocus=()=>{lock();d.classList.add('kb');const l=q('.lg');l.scrollTop=l.scrollHeight};i.onblur=()=>{d.classList.remove('kb');if(PL.style.height)free()};i.oninput=()=>{draft=i.value;if(q('.h.er'))hint()};
+  for(const k of['keydown','keyup','keypress'])i.addEventListener(k,e=>{e.stopPropagation();if(k==='keydown'&&e.key==='Escape')close()});
+  /* 按鈕不搶走輸入框，鍵盤才不會一直收放 */d.onmousedown=e=>{if(!e.target.closest('input'))e.preventDefault()};
+  q('form').onsubmit=e=>{e.preventDefault();const x=i.value;if(i.disabled)return;if(!x.trim()){i.focus();return}if(!isRm()){send(x);return}if(CHAT.say(x)){last=x;if(pan&&pan===d){i.value=draft='';hint()}else draft=''}};
+  d.onclick=e=>{e.stopPropagation();const b=e.target.closest('button'),D=b&&b.dataset;if(!b)return;
+    if(D.s!==undefined){if(!isRm())send(b.textContent);else if(CHAT.say(b.textContent)){last='';if(inP()&&pan&&!q('.h.er'))close()}}
+    else if(D.r!==undefined){chips();beep(520,.04)}else if(D.x!==undefined)close()
+    else if(D.c){cat=D.c;q('input').blur();cats();chips();beep(520,.04)}else if(D.o){rmOn=+D.o;if(!+D.o&&!KIND[T&&T.id])rmOn=1;cat='現在';draw();beep(520,.04)}
+    else if(D.w){tgt=+D.w;draw();beep(520,.04)}
+    else if(D.n){const o=CHAT.log()[D.n-1];sel=sel===o?0:o;log()}else if(D.m){sel=0;CHAT.mute(+D.m,1)}else if(D.u)CHAT.mute(+D.u,0);else if(D.g){sel=0;CHAT.gag(+D.g,+D.v)}}}
 btn.onclick=()=>{if(pan)close();else{open();beep(560,.05)}};
+/* 沒送出去（太快、有答案、斷線）：說原因，剛打的字放回去 */
+let last='';const warn=t=>{if(pan){const i=q('input');if(last&&!i.value)i.value=draft=last;hint(t)}else{if(last&&!draft)draft=last;toastR(t)}last='';beep(190,.12)};
+/* 房間的話冒在說話的人旁邊；這一桌找不到他的座位就回傳 false */
+const seat=o=>{const s=window.CHAT&&CHAT.my();if(!s||!inP())return false;const i=o.me?s.v.me:s.seats.findIndex(p=>!p.bot&&p.nm===o.nm);if(i<0)return false;const e=s.root.querySelector(`[data-s="${i}"]`);if(!e&&!o.me)return false;let pt=null;if(e){const b=e.getBoundingClientRect(),up=b.top>innerHeight*.6;pt=[b.width>200?b.left+b.width*.42:b.left+b.width/2,up?b.top-54:b.bottom-4]}
+  L.querySelectorAll(`[data-r="${i}"]`).forEach(x=>x.remove());bub(o.x,pt,o.me,o.me?'':o.nm,3200+o.x.length*90,1).dataset.r=i;return true};
+/* 按鈕要不要出現、沒看的有幾則 */
+const sync=()=>{const c=rmc(),t=table();btn.hidden=!(c||T&&t&&t.p.length);const n=c?CHAT.unread():0;btn.querySelector('b').textContent=n?n>9?'9+':n:'';if(pan){if(!c&&!(t&&t.p.length)||host()!==pan.parentNode){close();return}log1();turn();if(!q('.h.er'))hint()}};
+let lk='';const log1=()=>{const k=isRm()?CHAT.log().length+'.'+(CHAT.log().at(-1)||{}).x+CHAT.muted().length+JSON.stringify(CHAT.log().map(o=>(CHAT.who(o.id)||{}).gg|0)):'';if(k!==lk){lk=k;log()}};
 /* 點到牌桌就收起來，那一下照樣算出牌 */
-$('play').addEventListener('pointerdown',e=>{if(pan&&!pan.contains(e.target)&&!btn.contains(e.target))close()},true);
-addEventListener('orientationchange',()=>{if(!pan||!pan.contains(document.activeElement))$('play').style.height=''});
-const reset=()=>{run++;close();L.textContent='';tgt=-1;lastX=''};
-/* 每次開一局：這款有電腦對手才出現按鈕 */
-const P0=play;play=function(g,n){reset();T=null;btn.hidden=true;const r=P0(g,n);if(KIND[g.id]&&curG===g){T={id:g.id,tk:ctrl&&ctrl._tk};const t=table();btn.hidden=!(t&&t.p.length);if(btn.hidden)T=null}return r};
+document.addEventListener('pointerdown',e=>{if(pan&&!pan.contains(e.target)&&!btn.contains(e.target)&&!(e.target.closest&&e.target.closest('#rcpill')))close()},true);
+addEventListener('orientationchange',()=>{if(!pan||!pan.contains(document.activeElement))PL.style.height=''});
+const reset=()=>{run++;close();L.textContent='';tgt=-1;lastX='';cat='現在'};
+/* 每次開一局：這款有電腦對手、或人在房間裡，才出現按鈕 */
+const P0=play;play=function(g,n){reset();T=null;btn.hidden=true;const r=P0(g,n);if(KIND[g.id]&&curG===g){T={id:g.id,tk:ctrl&&ctrl._tk};const t=table();if(!(t&&t.p.length))T=null}sync();return r};
 const V0=levels;levels=function(...a){reset();btn.hidden=true;return V0(...a)};
-return{catOf,reply:(x,i)=>reply(x,table(),i),table,send,lines:()=>({talk:talk(),ALL,SAY}),KIND,who}})();
+return{open,close,over,toggle:()=>pan?close():open(1),room,warn,seat,sync,catOf,reply:(x,i)=>reply(x,table(),i),table,send,lines:()=>({talk:talk(),ALL,SAY}),KIND,who}})();
 window.TAUNT=TAUNT;
