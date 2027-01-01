@@ -15,7 +15,7 @@
      s.over={rank:[{i,sc,tx}]} 代表整場結束。
    - 有 data-k 的元素換位置時會自動滑過去；第一次出現時從 data-f 指的元素飛出來。 */
 const PT=(()=>{
-const KEY='puzzlebox.party',HK='puzzlebox.sync.partyhost',GK='puzzlebox.sync.partyguest'/* 我加入的房間：整頁重開要回得去 */,HOLD=3e5/* 斷線最多等 5 分鐘 */,DEF={},R=Math.random,now=()=>Date.now();
+const KEY='puzzlebox.party',HK='puzzlebox.sync.partyhost',GK='puzzlebox.sync.partyguest'/* 我加入的房間：整頁重開要回得去 */,HOLD=6e5/* 亮著螢幕一直接不回去，10 分鐘才停 */,LONG=216e5/* 關螢幕、關網頁之後，6 小時內都能一鍵回房 */,DEF={},R=Math.random,now=()=>Date.now();
 const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object')return s}catch(e){}return{}};
 const save=o=>{const s=Object.assign(load(),o);try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}return s};
 const rec=(id,f)=>{const s=load(),a=s.rec=s.rec||{},r=a[id]=a[id]||{n:0,w:0,b:0};f(r);save({rec:a});return r};
@@ -88,16 +88,19 @@ const whole=(c,m)=>{if(!m||m.t!=='~')return m;if(typeof m.s!=='string'||!(m.n>0&
 const pub=c=>({t:'room',pl:N.pl.map(p=>{const q={id:p.id,nm:p.nm,on:p.on,pt:p.pt|0},h=c.sv||(c.sv={});if(h[p.id]!==p.av){h[p.id]=p.av;q.av=p.av}return q}),gid:N.gid,opt:N.opt,playing:N.playing,trip:N.trip});
 let an=0;const push=()=>{cs.forEach(c=>tell(c,pub(c)));keepHost();clearTimeout(an);an=setTimeout(announce,900);ui()};
 let kh=0;const keepHost=()=>{if(!N.host||kh)return;kh=setTimeout(()=>{kh=0;if(!N.host)return;try{localStorage.setItem(HK,JSON.stringify({at:now(),uid:myUid(),code:N.code,rid:N.rid,ptk,nid,gid:N.gid,opt:N.opt,pl:N.pl.map(p=>({id:p.id,nm:p.nm,tk:p.tk,uid:p.uid,pt:p.pt|0,av:p.av})),own:N.own,trip:N.trip,run:G&&!G.s.over?{id:N.gid,seats:G.seats,opt:G.X.opt,s:G.s}:null}))}catch(e){}},900)};
-const oldHost=()=>{try{const h=JSON.parse(localStorage.getItem(HK));if(h&&h.code&&h.rid&&h.uid===myUid()&&now()-h.at<18e5)return h}catch(e){}return null};
+const oldHost=()=>{try{const h=JSON.parse(localStorage.getItem(HK));if(h&&h.code&&h.rid&&h.uid===myUid()&&now()-h.at<LONG)return h}catch(e){}return null};
 async function awake(on){try{if(on&&!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}else if(!on&&lock){lock.release();lock=null}}catch(e){lock=null}}
 /* 房主跟連線伺服器斷了：一直試到接回來，斷線的人才找得到這間 */
 const redo=()=>{clearTimeout(rc);const p=peer;if(!p||!N.host||p.destroyed||!p.disconnected)return;try{p.reconnect()}catch(e){}rc=setTimeout(redo,3000)};
-/* 切回遊戲、網路回來：馬上接，不用等 */const wake=()=>{if(N.st==='idle'||document.hidden)return;awake(true);if(N.host)redo();else if(N.st==='re'){clearTimeout(tm);shut();dial()}else if(N.st==='room'&&now()-seen>9000)lost()};
-document.addEventListener('visibilitychange',wake);addEventListener('online',wake);
-const keepGuest=()=>{if(!N.host&&N.st==='room')try{localStorage.setItem(GK,JSON.stringify({at:now(),uid:myUid(),code:N.code,rid:N.rid}))}catch(e){}},oldGuest=()=>{try{const g=JSON.parse(localStorage.getItem(GK));if(g&&g.code&&g.rid&&g.uid===myUid()&&now()-g.at<HOLD)return g}catch(e){}return null},forget=()=>{try{localStorage.removeItem(GK);localStorage.removeItem(HK)}catch(e){}};
+/* 切回遊戲、網路回來：馬上接，不用等 */let lt=0/* 上次報平安 */,zz=0/* 睡著過 */;const wake=()=>{if(N.st==='idle'||document.hidden)return;awake(true);if(zz||now()-lt>9000)nap();else if(N.host)redo();else if(N.st==='room'&&now()-seen>9000)lost()};
+/* 螢幕關過（整頁停住）再打開：線多半已經死了，只是手機不一定會說。房主重新登記房號，朋友才找得到；其他人馬上重撥，等待時間重新算，不能拿睡著的時間去扣 */
+const nap=()=>{zz=0;lt=now();if(N.host){const p=peer;if(p&&!p.destroyed&&!p.disconnected&&N.st==='room')try{p.disconnect()}catch(e){}redo()}else if(N.st==='re'){reAt=now();tries=0;clearTimeout(tm);shut();dial()}else if(N.st==='room')lost()};
+document.addEventListener('visibilitychange',wake);addEventListener('online',wake);addEventListener('pageshow',wake);
+const keepGuest=()=>{if(!N.host&&N.st==='room')try{localStorage.setItem(GK,JSON.stringify({at:now(),uid:myUid(),code:N.code,rid:N.rid}))}catch(e){}},oldGuest=()=>{try{const g=JSON.parse(localStorage.getItem(GK));if(g&&g.code&&g.rid&&g.uid===myUid()&&now()-g.at<LONG)return g}catch(e){}return null},forget=()=>{try{localStorage.removeItem(GK);localStorage.removeItem(HK)}catch(e){}};
 addEventListener('pagehide',keepGuest);
 function shut(slow){clearTimeout(tm);clearInterval(hb);const p=peer,o=con,l=[...cs.values()];peer=null;con=null;cs=new Map();const f=()=>{for(const c of[o,...l])try{c&&c.close()}catch(e){}try{p&&p.destroy()}catch(e){}};if(slow)setTimeout(f,400);else f()}/* slow：最後一句話（再見、離開）送得出去才關 */
-function leave(msg){clearInterval(rb);clearTimeout(rc);if(N.st!=='idle')try{localStorage.removeItem(GK)}catch(e){}/* 跟房主說是真的要走，不是斷線 */if(!N.host)tell(con,{t:'x'});if(N.host){try{may()&&PERM.rooms.del(N.rid).catch(()=>{})}catch(e){}cs.forEach(c=>tell(c,{t:'bye'}));try{localStorage.removeItem(HK)}catch(e){}}if(G){G.stop();G=null}const inRoom=N.st!=='idle';shut(inRoom);Object.assign(N,{st:'idle',host:false,code:'',rid:'',id:0,pl:[],gid:'',playing:false,trip:null,own:0,asks:[],wait:0,err:msg||''});awake(false);if(S&&S.mode==='net'){const m=S.root;S=null;if(m&&$('play').classList.contains('on'))levels(GM('party'))}if(inRoom)ui();else ui()}
+/* keep：不是自己要走的，留著紀錄，之後還能按「回到剛剛的房間」 */
+function leave(msg,keep){clearInterval(rb);clearTimeout(rc);if(N.st!=='idle'&&!keep)try{localStorage.removeItem(GK)}catch(e){}/* 跟房主說是真的要走，不是斷線 */if(!N.host)tell(con,{t:'x'});if(N.host){try{may()&&PERM.rooms.del(N.rid).catch(()=>{})}catch(e){}cs.forEach(c=>tell(c,{t:'bye'}));try{localStorage.removeItem(HK)}catch(e){}}if(G){G.stop();G=null}const inRoom=N.st!=='idle';shut(inRoom);Object.assign(N,{st:'idle',host:false,code:'',rid:'',id:0,pl:[],gid:'',playing:false,trip:null,own:0,asks:[],wait:0,err:msg||''});awake(false);if(S&&S.mode==='net'){const m=S.root;S=null;if(m&&$('play').classList.contains('on'))levels(GM('party'))}if(inRoom)ui();else ui()}
 const myName=()=>{try{return nmOf(JSON.parse(localStorage.getItem('puzzlebox.net')||'{}').nm)}catch(e){return''}};
 const need=()=>{const nm=myName();if(!nm){if(window.META)META.askName();N.err='先取個暱稱，家人才認得你';ui();return''}return nm};
 const noNet=()=>{if(!window.TRIAL&&can())return false;if(!window.TRIAL){N.err='連線房間要先由管理者開通帳號';ui();return true}N.err='試玩頁不能連線，正式上線後才能開房';ui();return true};
@@ -128,7 +131,7 @@ const answer=(i,ok)=>{const a=N.asks[i];if(!a)return;N.asks=N.asks.filter(x=>x!=
 function drop(id,out){const p=N.pl.find(q=>q.id===id);if(!p)return;p.on=false;if(out||!N.playing)N.pl=out?N.pl.filter(q=>q!==p):N.pl;if(G){const q=G.seats.find(q=>q.id===id);if(q){q.off=1;G.poke()}}push()}
 function kick(id){if(!N.host||id===1)return;const c=cs.get(id);if(c){tell(c,{t:'no',e:'房主請你先離開房間'});c.pid=0;cs.delete(id);setTimeout(()=>{try{c.close()}catch(e){}},400)}drop(id,1)}
 /* 每 4 秒互相報平安；12 秒沒消息就當斷線 */
-function beat(){clearInterval(hb);seen=now();let lt=now();keepGuest();hb=setInterval(()=>{const t=now();/* 自己剛剛睡著（切到別的 App）：不能怪別人沒聲音，再給幾秒 */if(t-lt>9000){seen=Math.max(seen,t-8000);cs.forEach(c=>{c.at=t-8000})}lt=t;keepGuest();if(N.host){cs.forEach((c,id)=>{tell(c,{t:'p'});if(t-c.at>14000){cs.delete(id);c.pid=0;try{c.close()}catch(e){}drop(id)}})}else{tell(con,{t:'p'});if(N.st==='room'&&t-seen>13000)lost()}},4000)}
+function beat(){clearInterval(hb);seen=lt=now();zz=0;keepGuest();hb=setInterval(()=>{const t=now();/* 自己剛剛睡著（切到別的 App）：不能怪別人沒聲音，再給幾秒 */if(t-lt>9000){if(!document.hidden){cs.forEach(c=>{c.at=t-8000});nap();return}zz=1;seen=Math.max(seen,t-8000);cs.forEach(c=>{c.at=t-8000})}lt=t;keepGuest();if(N.host){cs.forEach((c,id)=>{tell(c,{t:'p'});if(t-c.at>14000){cs.delete(id);c.pid=0;try{c.close()}catch(e){}drop(id)}})}else{tell(con,{t:'p'});if(N.st==='room'&&t-seen>13000)lost()}},4000)}
 async function join(code){if(noNet())return;const nm=need();if(!nm)return;code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5){N.err='房號是 5 個英文或數字';ui();return}const w=INV.kind(code);if(w&&w!=='party'){INV.go(w,code);return}if(N.st!=='idle')leave();N.st='conn';N.err='';N.code=code;tries=0;ui();
   /* 房號對到清單裡的連線代號；清單 4 秒更新一次，剛開的房等一下就有 */
   if(OPEN)N.rid=ridOf(code);else{watchRooms(true);for(let k=0;k<24&&!rooms.some(r=>r.code===code);k++){await new Promise(r=>setTimeout(r,window.__ptfast?100:400));if(N.st!=='conn'||N.code!==code)return}
@@ -139,14 +142,14 @@ function dial(){const rid=N.rid,p=peer=new Peer(popt());clearTimeout(tm);tm=setT
     c.on('open',()=>{if(con!==c)return;clearTimeout(tm);tell(c,{t:'hi',nm:myName(),av:avMe(),tk:tok(),uid:may()?myUid():'',pm:may()?1:0})});
     c.on('data',m=>{if(con!==c||!m||typeof m!=='object')return;seen=now();const w=whole(c,m);w&&typeof w==='object'&&guest(w)});c.on('close',()=>{if(con===c)lost()})});
   p.on('error',e=>{if(peer!==p)return;again(etx(e))})}
-function again(msg){const re=N.st==='re';if(!re){leave(msg);return}if(now()-reAt>HOLD){leave('接不回去，房主可能已經離開');return}shut();tm=setTimeout(dial,Math.min(6000,1500+500*++tries))}
+function again(msg){const re=N.st==='re';if(!re){leave(msg);return}if(now()-reAt>HOLD){leave('接不回去，房主可能已經離開',1);return}shut();tm=setTimeout(dial,Math.min(6000,1500+500*++tries))}
 function lost(){if(N.host||N.st!=='room')return;N.st='re';tries=0;reAt=now();shut();ui();S&&S.mode==='net'&&draw();tm=setTimeout(dial,700)}
 /* 整頁重開：回到剛才加入的房間 */
-function rejoin(){const g=oldGuest();if(!g||N.st!=='idle'||noNet()||!need())return;N.code=g.code;N.rid=g.rid;N.st='re';N.err='';tries=0;reAt=now();ui();peerLib().then(()=>{if(N.st==='re')dial()},()=>leave('連線元件下載失敗，請確認有網路'))}
+function rejoin(){const g=oldGuest();if(!g||N.st!=='idle'||noNet()||!need())return;N.code=g.code;N.rid=g.rid;N.st='re';N.err='';tries=0;reAt=now();ui();peerLib().then(()=>{if(N.st==='re')dial()},()=>leave('連線元件下載失敗，請確認有網路',1))}
 function guest(m0){const m=clean(m0);
   if(m.t==='p')return;if(m.t==='wait'){N.wait=1;ui();return}
-  if(m.t==='you'){N.id=m.id;N.wait=0;const re=N.st==='re';N.st='room';N.err='';tries=0;beat();awake(true);if(re&&S)draw();ui()}
-  else if(m.t==='no'){leave(m.e)}else if(m.t==='bye'){leave('房主關閉了房間')}
+  if(m.t==='you'){N.id=m.id;N.wait=0;const re=N.st==='re';N.st='room';N.err='';tries=0;RBACK.last('party',N.code);beat();awake(true);if(re&&S)draw();ui()}
+  else if(m.t==='no'){RBACK.last();leave(m.e)}else if(m.t==='bye'){RBACK.last();leave('房主關閉了房間')}
   else if(m.t==='room'&&Array.isArray(m.pl)){const od=N.pl;N.pl=m.pl.map(p=>({id:p.id|0,nm:String(p.nm),on:!!p.on,pt:p.pt|0,av:p.av===undefined?(od.find(q=>q.id===p.id)||{}).av||'':okAv(p.av)}));N.gid=okG(m.gid)?m.gid:'';N.opt=m.opt||{};N.playing=!!m.playing;const t=m.trip;N.trip=t&&EXT[t.gid]&&Array.isArray(t.g)?t:null;ui()}
   else if(m.t==='go'&&DEF[m.gid]&&Array.isArray(m.seats)){N.gid=m.gid;N.playing=true;open({mode:'net',gid:m.gid,opt:m.opt||{},me:m.me|0,seats:m.seats.map(q=>({nm:String(q.nm),av:okAv(q.av),bot:!!q.bot})),send:a=>tell(con,{t:'a',a})})}
   else if(m.t==='v'&&S&&S.mode==='net'){S.got(m.v)}
