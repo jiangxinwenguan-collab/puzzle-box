@@ -2,7 +2,7 @@
    scene/*.webp 是用 Blender（Cycles）把實拍材質、真的光影先算好的場景圖，產圖程式在 tools/scene3d/。
    SOLID.scene 算場景時，盤面外圍（或整張）換成實景底圖，盤面的影子照樣落在上面；盤面本身再加一層實拍材質的細紋。
    圖還沒下載好就先等一下；抓不到（離線又沒快取）就退回原本算出來的場景，遊戲照玩。
-   加一款：在 TAB 加一行 [場景代號規則, {f:檔名, m:盤面範圍（GLSL，負的是盤面內）, d:細紋, ds:細紋大小, dk:細紋強度}]；沒有 m 就是整張換掉；沒有 f 就是不換底圖、只加細紋（w＝哪裡要加、o＝跟著捲動的位移）。 */
+   加一款：在 TAB 加一行 [場景代號規則, {f:檔名, m:盤面範圍（GLSL，負的是盤面內）, d:細紋, ds:細紋大小, dk:細紋強度}]；沒有 m 就是整張換掉；a:1 是從上面整張貼，不上下各貼一半（中間看得到底圖的遊戲用，才不會有接縫）；沒有 f 就是不換底圖、只加細紋（w＝哪裡要加、o＝跟著捲動的位移）。 */
 const PLT=(()=>{
   const IM={},url=f=>'scene/'+f+(f.includes('.')?'':'.webp')+((window.SCN_FILES||{})[f]?'?h='+SCN_FILES[f]:'');
   const img=f=>{let q=IM[f];if(!q){q=IM[f]={ok:false,bad:false,t:performance.now()};const i=new Image();i.onload=()=>{q.ok=true;q.im=i};i.onerror=()=>{q.bad=true;setTimeout(()=>{delete IM[f]},20000)};i.src=url(f);q.el=i}return q};
@@ -43,6 +43,7 @@ codebox:[['cb',{f:'vault',m:RB('B0',11,13),d:'felt'}]],
 iceslide:[['ic',{f:'snow',m:BD(4,14),d:'snow',dk:.35}]],
 hellpush:[['hl',{d:'rock',dk:.5}]],
 jellychain:[['jl',{f:'candy',m:BD(13,20)}]],
+sweetdrop:[['candy',{f:'marble',g:1.08,a:1}]],
 dyecarpet:[['cp',{f:'parquet',m:BD(8,5),d:'linen'}]],
 twinlink:[['tw',{f:'teahouse',m:'ob(p,16.,14.)',d:'felt'}]],
 jigsaw:[['jg',{f:'jig',m:'min(bq(p,B0,13.,6.),bq(p,B1,7.,12.))',d:'wood',dk:.4}]],
@@ -118,7 +119,7 @@ ${body}
 vec3 plt(vec2 p){float e=texture2D(DT,(p${o.o?'+'+o.o:''})/${(o.ds||160).toFixed(1)}).r*2.;return scn(p)*mix(1.,e,${(o.dk||.6).toFixed(2)}${o.w?'*'+o.w:''});}`:`uniform sampler2D PT,DT;
 ${o.m?body:''}
 ${o.m?`float pm_(vec2 p){return ${o.m};}`:''}
-vec3 plt(vec2 p){float PH=900.,k=max(1.,H/PH);vec2 q=vec2((p.x-200.)/k+200.,p.y<H*.5?p.y/k:PH-(H-p.y)/k);
+vec3 plt(vec2 p){float PH=900.,k=max(1.,H/PH);vec2 q=vec2((p.x-200.)/k+200.,${o.a?'p.y/k':'p.y<H*.5?p.y/k:PH-(H-p.y)/k'});
   vec3 b=texture2D(PT,vec2(q.x/400.,q.y/PH)).rgb${o.g?`*${o.g.toFixed(2)}`:''};
 ${o.m?`  float d=pm_(p);if(d>1.)return b*mix(.36,1.,S(-4.,26.,pm_(p-vec2(5.,11.))));
   vec3 c=scn(p);${o.d?`float e=texture2D(DT,p/${(o.ds||160).toFixed(1)}).r*2.;c*=mix(1.,e,${(o.dk||.6).toFixed(2)});`:''}
@@ -128,4 +129,4 @@ ${o.m?`  float d=pm_(p);if(d>1.)return b*mix(.36,1.,S(-4.,26.,pm_(p-vec2(5.,11.)
   const warm=async()=>{try{const n=navigator.connection;if(n&&(n.saveData||/2g/.test(n.effectiveType||'')))return;if(!window.caches||!navigator.serviceWorker||!navigator.serviceWorker.controller)return;
       for(const f in window.SCN_FILES||{}){if(await caches.match(url(f)))continue;await fetch(url(f));await new Promise(r=>setTimeout(r,400))}}catch(e){}};
   setTimeout(warm,25000);
-  return{img,of,wait,css,pack,tex,rd,stage,src,uni}})();
+  return{img,url,of,wait,css,pack,tex,rd,stage,src,uni}})();

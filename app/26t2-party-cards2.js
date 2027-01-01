@@ -164,7 +164,7 @@ const fin=(s,X)=>{s.over={rank:s.h.map((h,i)=>({i,sc:-h.length,tx:h.length?`剩 
 
 /* ---------- 吹牛骰 ---------- */
 const dSvg=n=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e2dac8"/></linearGradient></defs><rect x="3" y="7" width="94" height="91" rx="20" fill="#a89a80"/><rect x="3" y="3" width="94" height="90" rx="20" fill="url(#g)"/>${({1:[[50,48]],2:[[28,26],[72,70]],3:[[27,25],[50,48],[73,71]],4:[[28,26],[72,26],[28,70],[72,70]],5:[[27,25],[73,25],[50,48],[27,71],[73,71]],6:[[28,22],[72,22],[28,48],[72,48],[28,74],[72,74]]})[n].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${n===1?17:9.5}" fill="${n===1||n===4?'#cc2f38':'#22304a'}"/><circle cx="${x-2}" cy="${y-3}" r="${n===1?5:2.6}" fill="#fff" opacity=".35"/>`).join('')}</svg>`;
-const die=(n,c)=>`<i class="die ${rule('d'+n,svgU(dSvg(n)))} ${c||''}"></i>`;PT.K.die=die;
+const die=(n,c)=>`<i class="die ${rule('d'+n,svgU(dSvg(n)),`var(--pdi${n})`)} ${c||''}"></i>`;PT.K.die=die;
 const roll=(s,X)=>{s.d=s.lf.map(k=>k>0?Array.from({length:5},()=>1+Math.floor(R()*6)).sort():[]);s.bid=null;s.one=1;s.ph='bid';s.res=null;X.snd('dice')};
 const cntF=(s,f)=>s.d.reduce((a,h)=>a+h.filter(x=>x===f||s.one&&x===1).length,0),alive=s=>s.lf.map((k,i)=>k>0?i:-1).filter(i=>i>=0),nxA=(s,n,i)=>{do i=(i+1)%n;while(s.lf[i]<=0);return i};
 def('pliar',{min:2,max:8,fill:4,felt:'wood',tl:30,tip:'自己有幾顆就從那個點數喊起，別人喊太多就抓',

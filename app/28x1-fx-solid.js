@@ -24,37 +24,52 @@ float fb(vec3 p){return ns(p)*.5+ns(p*2.1+7.)*.27+ns(p*4.3+3.)*.15+ns(p*8.7)*.08
 /* 木紋：回傳 0～1 深淺，g 是沿著紋路的方向座標 */
 float wood(vec2 p){float w=fb(vec3(p.x*.35,p.y*2.2,1.));float r=sin((p.y*5.+w*7.+sin(p.x*.6)*.6)*3.);float f=ns(vec3(p.x*2.,p.y*46.,4.));return clamp(.5+.28*r+.35*(w-.5)+.30*(f-.5),0.,1.);}
 `;
+  /* 打光：EV＝實拍攝影棚全景（scene/sd-env，四種粗糙度直向疊），DT＝實拍細紋（scene/sd-det：布、灰泥、金屬刮痕）；RD＝兩張圖好了沒。做法 tools/scene3d/sdenv.py */
   const MAIN=o=>`
+uniform sampler2D EV,DT;uniform float RD;
 vec3 nor(vec3 p){vec2 e=vec2(.0035,-.0035);return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x);}
 const vec3 KL=${o.flat?'vec3(-.05,.10,.9937)':'vec3(-.4767,.6992,.5328)'};
-vec3 env(vec3 d){${o.flat?`float u=d.z;vec3 c=mix(GC,SK,S(-.2,1.,u));c+=LC*.9*S(.90,.97,u);return c;`:`
-  float u=d.y*.5+.5;vec3 c=mix(GC,SK,S(.1,1.,u));
-  c+=LC*2.1*S(.80,.90,dot(d,vec3(-.4767,.6992,.5328)));c+=RC*1.1*S(.90,.955,dot(d,vec3(.8885,.2345,.3943)));
-  c+=SK*.6*S(.10,.02,abs(d.y+.30))*step(0.,d.z);return c;`}}
+vec3 evr(vec2 q,float r){vec3 c=texture2D(EV,vec2(q.x,(clamp(q.y,.012,.988)+r)*.25)).rgb;return c*c*6.;}
+vec3 env(vec3 d,float ro,vec3 am){${o.flat?'d=vec3(d.x,d.z*.9-.1,-d.y);':''}
+  if(RD<.5){vec3 c=mix(GC,SK,S(.1,1.,d.y*.5+.5));return c+LC*1.9*S(.80-.3*ro,.90+.1*ro,dot(d,vec3(-.4767,.6992,.5328)))*(1.-ro);}
+  vec2 q=vec2(fract(atan(d.z,d.x)/TAU+.264),acos(clamp(d.y*.82-.26,-1.,1.))/3.14159);float r=clamp(ro*3.4,0.,3.),f=min(floor(r),2.);vec3 e=mix(evr(q,f),evr(q,f+1.),r-f);
+  float l=dot(e,vec3(.33));return e*mix(am*1.25+.06,LC,S(.9,3.,l))*.92;}
+vec3 dt3(vec3 p,vec3 w){return texture2D(DT,p.zy).rgb*w.x+texture2D(DT,p.xz).rgb*w.y+texture2D(DT,p.xy).rgb*w.z;}
 void main(){
   vec2 u=v*${(o.ext||1.1).toFixed(3)}${o.ax?`*vec2(${o.ax.toFixed(4)},1.)`:''}${o.cy?`+vec2(0.,${o.cy.toFixed(3)})`:''};float ti=${(o.tilt||0).toFixed(3)};vec3 rd=vec3(0.,-sin(ti),-cos(ti)),up=vec3(0.,cos(ti),-sin(ti));vec3 ro=vec3(u.x,0.,0.)+up*u.y-rd*3.2;
-  float d=0.,id=0.,cov=9.;bool hit=false;
-  for(int i=0;i<${o.steps||96};i++){vec2 h=map(ro+rd*d);if(h.x<.0022){hit=true;id=h.y;break;}cov=min(cov,h.x);d+=h.x*${(o.k||.85).toFixed(2)};if(d>6.4)break;}
+  float d=0.,id=0.;bool hit=false;
+  for(int i=0;i<${o.steps||96};i++){vec2 h=map(ro+rd*d);if(h.x<.0022){hit=true;id=h.y;break;}d+=h.x*${(o.k||.85).toFixed(2)};if(d>6.4)break;}
   if(!hit){gl_FragColor=vec4(0.);return;}
   vec3 p=ro+rd*d,n=nor(p);M m=M(C,.5,0.,0.,0.);mat(id,p,n,m);n=normalize(n);
-  float ao=1.;for(int i=1;i<5;i++){float q=.075*float(i);ao-=(q-map(p+n*q).x)*1.25/float(i);}ao=clamp(ao,.18,1.);
-  float sh=1.;${o.noshadow||o.flat?'':`{float s=.05;for(int i=0;i<16;i++){float q=map(p+KL*s).x;sh=min(sh,8.*q/s);s+=clamp(q,.035,.22);if(sh<.02||s>2.2)break;}sh=clamp(sh,0.,1.);}`}
-  float nl=dot(n,KL),df=mix(max(0.,nl)*sh,(nl*.5+.5)*mix(.55,1.,sh),.28+m.ss*.5);
+  /* 實拍細紋：粗糙的像布、中等的像灰泥、金屬有刮痕；亮面和發光的不加 */
+  float wa=0.;if(RD>.5&&m.em<.5){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;vec3 k=vec3(S(.5,.66,m.ro)*(1.-m.me),0.,S(.3,.8,m.me));k.y=(1.-k.x)*(1.-k.z)*S(.14,.42,m.ro)*.55;k*=${(o.grain===undefined?1:o.grain).toFixed(2)};
+    float q=1.05;vec3 z=p*q+id*.37,g0=dt3(z,w)*k;float h=g0.x+g0.y+g0.z,e=.006;vec3 gx=dt3(z+vec3(e,0.,0.),w)*k,gy=dt3(z+vec3(0.,e,0.),w)*k,gz=dt3(z+vec3(0.,0.,e),w)*k;
+    vec3 g=vec3(gx.x+gx.y+gx.z,gy.x+gy.y+gy.z,gz.x+gz.y+gz.z)-h;g-=n*dot(g,n);n=normalize(n-g*1.15);wa=h-.5*(k.x+k.y+k.z);m.al*=1.+wa*.42;m.ro=clamp(m.ro-wa*.35,.04,1.);}
+  float ao=1.;for(int i=1;i<6;i++){float q=.022*float(i*i);ao-=(q-map(p+n*q).x)*.62/(.35+q*3.2)*.42;}ao=clamp(ao,.10,1.);
+  float sh=1.;${o.noshadow||o.flat?'':`{float s=.045;for(int i=0;i<18;i++){float q=map(p+n*.012+KL*s).x;sh=min(sh,6.*q/s);s+=clamp(q,.03,.20);if(sh<.02||s>2.2)break;}sh=clamp(sh,0.,1.);sh=sh*sh*(3.-2.*sh);}`}
+  float nl=dot(n,KL),wr=m.ss*.45+.06;vec3 sc3=mix(vec3(sh),pow(vec3(sh),vec3(.62,1.05,1.2)),.35+.6*m.ss);
+  vec3 df=vec3(max(0.,(nl+wr)/(1.+wr)))*sc3;df+=max(0.,nl*.5+.5)*vec3(.22,.20,.22)*mix(.5,1.,sh);
   float th=0.;if(m.ss>.01){for(int i=1;i<5;i++){float q=.15*float(i);th+=max(0.,-map(p+(rd*.65-n*.45)*q).x);}th=exp(-th*1.7);}
-  vec3 r=reflect(rd,n),e=env(r),h=normalize(KL-rd);float nv=max(0.,-dot(n,rd)),fr=pow(1.-nv,5.);
-  vec3 amb=mix(GC,SK,n.y*.5+.5);
-  vec3 c=m.al*(LC*df*1.02+amb*ao*.92);
-  c+=m.al*m.ss*th*(.62+.5*max(0.,dot(n,normalize(vec3(.7,-.35,-.4)))+.4))*LC;
-  float gl=1.-m.ro;float f0=mix(.045,1.,m.me);
-  vec3 sc=mix(vec3(1.),m.al,m.me);vec3 er=mix(amb*.9+LC*.12*S(-.2,.8,r.y),e,gl*gl);
-  c=mix(c,vec3(0.),m.me*.86);
-  c+=er*sc*(f0+(1.-f0)*fr*gl)*mix(.5,1.,ao)*mix(1.,.45+.55*sh,m.me)*mix(gl,1.,m.me);
-  c+=LC*sc*pow(max(0.,dot(n,h)),mix(9.,260.,gl*gl))*sh*mix(.05,1.25,gl);
-  c+=RC*pow(1.-nv,2.6)*max(0.,dot(n,normalize(vec3(.75,.30,-.55)))+.25)*(.30+.35*gl)*ao;
+  float nv=clamp(-dot(n,rd),.001,1.),fr=pow(1.-nv,5.),gl=1.-m.ro;vec3 r=reflect(rd,n);
+  vec3 amb=mix(GC,SK,S(-1.,1.,n.y)),ma=m.al*(1.-m.me*.94);
+  vec3 aoc=max(vec3(ao),((ao*(2.04*m.al-.332)-(4.796*m.al-.642))*ao+(2.755*m.al+.69))*ao);/* 凹處的反光帶一點物體自己的顏色 */
+  vec3 c=ma*(LC*df*1.16+amb*aoc*.90);
+  /* 地面、旁邊反上來的光 */
+  c+=ma*ma*LC*max(0.,-n.y*.6+.25)*.16*ao;
+  c+=m.al*m.ss*th*(.55+.5*max(0.,dot(n,normalize(vec3(.7,-.35,-.4)))+.4))*LC;
+  float f0=mix(.04,1.,m.me);vec3 F0=mix(vec3(.04),m.al,m.me),F=F0+(max(vec3(gl),F0)-F0)*fr;
+  float so=clamp(pow(nv+ao,2.)-1.+ao,0.,1.);
+  c+=env(r,m.ro,amb)*F*mix(mix(.35,1.,so),1.,0.)*mix(.55+.45*sh,1.,gl*.4)*mix(1.,1.12,m.me);
+  vec3 h=normalize(KL-rd);float nh=max(0.,dot(n,h)),a2=max(m.ro*m.ro,.035);a2*=a2;float D=a2/(3.14159*pow(nh*nh*(a2-1.)+1.,2.)),nlp=max(0.,nl),vs=.25/mix(nlp*nv,nlp+nv+.02,.6);
+  c+=LC*F*min(D*vs*nlp,7.)*sh*2.4;
+  /* 後側輪廓光 */
+  c+=RC*pow(1.-nv,2.4)*max(0.,dot(n,normalize(vec3(.75,.30,-.55)))+.25)*(.26+.5*gl)*ao;
   c=mix(c,m.al*1.1,clamp(m.em,0.,1.));if(m.em>1.)c+=m.al*(m.em-1.)*.7;
-  ${o.edge===0?'':`c*=mix(${(o.edge||.66).toFixed(2)},1.,S(0.,.30,nv));`}
-  c=c/(1.+c*.20)*1.13;c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,${(o.sat||1.12).toFixed(2)});
+  ${o.edge===0?'':`c*=mix(${(o.edge||.62).toFixed(2)},1.,S(0.,.26,nv));`}
+  c=max(c,0.);c=mix(c/(1.+c*.20)*1.13,(c*(2.51*c*.62+.03))/(c*(2.43*c*.62+.59)+.14)*1.02,.45);c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,${((o.sat||1.12)+.02).toFixed(2)});
   gl_FragColor=vec4(clamp(c,0.,1.),1.);}`;
+  /* 打光要用的兩張圖：開遊戲前就先抓；烘好之後才到的話，已經烘的物件重烘一次 */
+  const LV=[];let RDY=0,SI=null;const lit=()=>{if(!SI){SI={};['sd-env','sd-det'].forEach((f,i)=>{const im=new Image();im.onload=()=>{im.keep=i?2:1;SI[i?'DT':'EV']=im;if(SI.EV&&SI.DT){RDY=1;for(const s of LV)if(s.done){s.done=0;if(!s.q){s.q=1;BAKE.QJ.push(s)}}LV.length=0}};im.onerror=()=>{};im.src=PLT.url(f)})}return RDY?{EV:SI.EV,DT:SI.DT,RD:1}:{RD:0}};
   /* 燈光：每款遊戲挑一組，才不會全部同一個味道 */
   const LT={studio:['#fff6e8','#8c98c4','#2a2540','#9fb4ff'],candy:['#fff4ea','#d8b0d8','#7a4468','#ffc8e8'],tavern:['#ffe2b0','#a08070','#3a2018','#ffb070'],jungle:['#fff2c8','#7fae98','#1c3428','#8affc0'],night:['#dfe6ff','#6470b8','#1c1838','#b08cff'],lab:['#e6f4ff','#6a90b8','#1c2038','#7ad8ff'],hall:['#fff0c8','#9a90a8','#2c2236','#ffb060'],day:['#fff8e6','#a8c8f0','#5a5c50','#dcecff']};
   const lt=k=>{const q=LT[k||'studio'].map(BAKE.rgb);return{LC:q[0],SK:q[1],GC:q[2],RC:q[3]}};
@@ -63,10 +78,10 @@ void main(){
   const AT=new Map();
   function strip(key,map,mat,n,px,o){o=o||{};const id=key+'|'+(o.C||'')+(o.C2||'')+'|'+n+'|'+px+'|'+(o.id||'');let s=AT.get(id);
     if(!s){const L0=lt(o.light),C=BAKE.rgb(o.C||'#ffffff'),C2=BAKE.rgb(o.C2||o.C||'#ffffff'),f=src(map,mat,o);
-      s=BAKE.strip(n,px,(i,w)=>BAKE.run('sd|'+key,f,w,w,Object.assign({C,C2,t:i/n*Math.PI*2,A:0,L:1},L0,o.u?o.u(i,n):null)));AT.set(id,s)}
+      s=BAKE.strip(n,px,(i,w)=>BAKE.run('sd|'+key,f,w,w,Object.assign({C,C2,t:i/n*Math.PI*2,A:0,L:1},L0,lit(),o.u?o.u(i,n):null)));if(!RDY)LV.push(s);AT.set(id,s)}
     return s}
   /* 一整張正面取景的立體場景（w×h，畫質倍率 q）；沒碰到東西的地方是透明 */
-  function pic(key,map,mat,w,h,o,q){const W=Math.round(w*q),H=Math.round(h*q),ax=w/h,s=BAKE.run('pc|'+key+ax.toFixed(3),src(map,mat,Object.assign({ax,ext:1},o)),W,H,Object.assign({C:[1,1,1],C2:[1,1,1],t:0,A:0,L:1},lt(o.light),o.u||{}));if(!s)return null;const c=BAKE.can(W,H);c.getContext('2d').drawImage(s,0,0);return c}
+  function pic(key,map,mat,w,h,o,q){const W=Math.round(w*q),H=Math.round(h*q),ax=w/h,s=BAKE.run('pc|'+key+ax.toFixed(3),src(map,mat,Object.assign({ax,ext:1},o)),W,H,Object.assign({C:[1,1,1],C2:[1,1,1],t:0,A:0,L:1},lt(o.light),lit(),o.u||{}));if(!s)return null;const c=BAKE.can(W,H);c.getContext('2d').drawImage(s,0,0);return c}
   const need=s=>{if(s.done<s.n&&!s.q){s.q=1;BAKE.QJ.push(s)}return s};
   /* 整張場景：直接寫一段 vec3 scn(vec2 p)，p 是遊戲座標（400×H），一次算好存起來 */
   const SCC2=new Map();
@@ -91,5 +106,5 @@ void main(){vec2 p=vec2((v.x*.5+.5)*400.,(.5-v.y*.5)*H);vec3 c=${P?'plt':'scn'}(
         if(p.k==='star'){c.globalAlpha=g0;BAKE.flare(c,p.x,p.y,p.r*(.4+u),p.c,u*p.a,p.rt);continue}
         c.globalAlpha=g0*p.a;if(p.k==='flash')BAKE.glow(c,p.x,p.y,p.r*(1.3-u*.3),p.c,u);else{BAKE.glow(c,p.x,p.y,p.r*2.4*(.5+u*.5),p.c,Math.min(1,u*2))}}
       c.globalAlpha=g0;c.globalCompositeOperation=o0}}}
-  let OK=null;const on=()=>OK===null?(OK=BAKE.ok()):OK;
+  let OK=null;const on=()=>{lit();return OK===null?(OK=BAKE.ok()):OK};
   return{LIB,strip,need,scene,pic,shadow,add,fx,on,lt,warm:ms=>MKX.work(ms||6)}})();

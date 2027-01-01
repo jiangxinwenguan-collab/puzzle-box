@@ -11,7 +11,7 @@ const BAKE=(()=>{
       gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true});
       if(!gl){bad=9;return false}
       const pf=gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT);if(!pf||!pf.precision){gl=null;bad=9;return false}
-      cv.addEventListener('webglcontextlost',()=>{gl=null;progs=new Map();bad++});
+      cv.addEventListener('webglcontextlost',()=>{gl=null;progs=new Map();KT=new Map();tx1=null;bad++});
       buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
       return true}catch(e){gl=null;bad=9;return false}}
   function prog(key,src){let p=progs.get(key);if(p!==undefined)return p;
@@ -20,13 +20,14 @@ const BAKE=(()=>{
     p=null;if(a&&b){p=gl.createProgram();gl.attachShader(p,a);gl.attachShader(p,b);gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))p=null;else p._u={}}
     progs.set(key,p);return p}
   /* 畫一張 w×h 的圖，回傳畫布（要立刻 drawImage 走，下一次 run 會蓋掉）；失敗回傳 null */
-  let tx1=null;/* 貼圖：uniform 給一張畫布就會上傳（同時只用一張） */
+  let tx1=null,KT=new Map();/* 貼圖：uniform 給一張畫布就會上傳（同時只用一張） */
   function run(key,src,w,h,u){
     if(!init())return null;const p=prog(key,src);if(!p||!gl)return null;
     if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
     gl.viewport(0,0,w,h);gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
     let un=1;const tmp=[];for(const k in u){const val=u[k],l=k in p._u?p._u[k]:(p._u[k]=gl.getUniformLocation(p,k));if(!l)continue;
       if(val&&val.getContext){if(!tx1){tx1=gl.createTexture()}gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tx1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,val);for(const [q,z] of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,q,z);gl.uniform1i(l,0);continue}
+      if(val&&val.keep){/* 一直會用到的圖：只上傳一次；keep＝2 要縮小細節圖 */let t=KT.get(val);gl.activeTexture(gl.TEXTURE0+un);if(!t){t=gl.createTexture();KT.set(val,t);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,val);if(val.keep>1)gl.generateMipmap(gl.TEXTURE_2D);for(const [q,z] of[[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.REPEAT],[gl.TEXTURE_MIN_FILTER,val.keep>1?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,q,z)}else gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(l,un++);continue}
       if(val&&val.naturalWidth){/* 圖檔：用完就丟；邊長是 2 的次方的細紋圖可以重複鋪 */const t=gl.createTexture(),r=val.naturalWidth===val.naturalHeight&&!(val.naturalWidth&val.naturalWidth-1)?gl.REPEAT:gl.CLAMP_TO_EDGE;tmp.push(t);gl.activeTexture(gl.TEXTURE0+un);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,val);for(const [q,z] of[[gl.TEXTURE_WRAP_S,r],[gl.TEXTURE_WRAP_T,r],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,q,z);gl.uniform1i(l,un++);continue}
       if(typeof val==='number')gl.uniform1f(l,val);else if(val.length===2)gl.uniform2fv(l,val);else if(val.length===3)gl.uniform3fv(l,val);else gl.uniform4fv(l,val)}
     gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3);tmp.forEach(t=>gl.deleteTexture(t));if(un>1)gl.activeTexture(gl.TEXTURE0);
