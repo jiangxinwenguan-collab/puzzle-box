@@ -3,20 +3,21 @@
 const WRD=(()=>{
 /* 貨物：價錢、名字 */
 const IT={log:{n:'木頭',p:2},meat:{n:'生肉',p:5},fish:{n:'魚',p:5},coal:{n:'煤',p:7},wool:{n:'羊毛',p:8},bbq:{n:'烤肉串',p:15},coat:{n:'大衣',p:26},gem:{n:'冰晶',p:40}},IK=Object.keys(IT);
-/* 廠房：st 每級幾個人手、mk 產什麼、ne 吃什麼、c 造價（乘地區倍率）、mx 最高級 */
+/* 廠房：st 第 1、2、3…級各要幾個人手、pw 每級多少工作量（平分給那幾個人）、mk 產什麼、ne 吃什麼、c 造價（乘地區倍率）、mx 最高級 */
 const BD={
- saw:{n:'伐木場',d:'幫手自己砍樹，木頭先給爐子升級，夠了才拿去賣',st:2,c:40,mx:3},
- lodge:{n:'獵人小屋',d:'獵人自己去圈裡抓雪豬',st:1,c:60,mx:3},
- mine:{n:'礦坑',d:'礦工挖礦，礦車一路開回營地',st:2,c:160,mx:3,mk:'coal'},
- dock:{n:'漁網台',d:'圈進來的河面越大，魚越多',st:1,c:90,mx:3,mk:'fish'},
+ saw:{n:'伐木場',d:'幫手自己砍樹，木頭先給爐子升級，夠了才拿去賣',st:[1,1,2],pw:2,c:40,mx:3},
+ lodge:{n:'獵人小屋',d:'獵人自己去圈裡抓雪豬',st:[1,1,1],pw:1,c:60,mx:3},
+ mine:{n:'礦坑',d:'礦工挖礦，礦車一路開回營地',st:[1,2,2],pw:2,c:160,mx:3,mk:'coal'},
+ dock:{n:'漁網台',d:'圈進來的河面越大，魚越多',st:[1,1,1],pw:1,c:90,mx:3,mk:'fish'},
  loom:{n:'剃毛機',d:'羊走進去，光溜溜出來',st:0,c:140,mx:3,mk:'wool'},
  grill:{n:'烤肉架',d:'生肉變烤肉串，價錢三倍',st:0,c:80,mx:3,mk:'bbq',ne:'meat'},
  tailor:{n:'裁縫鋪',d:'羊毛變大衣，價錢三倍',st:0,c:260,mx:3,mk:'coat',ne:'wool'},
  tower:{n:'箭塔',d:'自己射靠近的敵人',st:0,c:70,mx:4},
  cata:{n:'雪球投石機',d:'丟大雪球，一次打一片',st:0,c:200,mx:4},
  house:{n:'小屋',d:'住得暖，客人多給一成錢',st:0,c:60,mx:3},
- camp:{n:'守衛營',d:'拿彈弓巡邏，有敵人就趕過去；沒事幫爐子找料',st:2,c:90,mx:4},
- port:{n:'挑夫站',d:'你背包快滿時來拿一趟，平常幫忙搬貨',st:1,c:22,mx:4},
+ camp:{n:'守衛營',d:'拿彈弓巡邏，有敵人就趕過去；沒事幫爐子找料',st:[1,2,2,3],pw:2,c:90,mx:4},
+ port:{n:'挑夫站',d:'你背包快滿時來拿一趟，平常幫忙搬貨',st:[1,1,2,2],pw:1,c:22,mx:4},
+ ware:{n:'倉庫',d:'每個人一趟多搬 5 樣，倉庫也多放 60 個',st:0,c:45,mx:6},
  bank:{n:'帳房',d:'攤子的錢自動收進口袋',st:0,c:220,mx:1},
  truck:{n:'貨車站',d:'大單一次收一車，價錢加五成',st:0,c:120,mx:1},
  bridge:{n:'木橋',d:'過河不濕腳',st:0,c:0,mx:1},
@@ -26,24 +27,24 @@ const BD={
 const GR={axe:{n:'斧頭',d:'更痛，每三級多轉一把',b:5,g:1.62,mx:30},bag:{n:'背架',d:'多背 8 樣',b:8,g:1.58,mx:30},boot:{n:'雪靴',d:'跑更快',b:12,g:1.85,mx:15},coat:{n:'大衣',d:'在外面更耐冷',b:10,g:1.66,mx:25}};
 /* 暖心點換的長期加成 */
 const PK_={cash:['好人緣','客人多給 6%',10,[3,2]],arm:['臂力','打擊力多 8%',10,[3,2]],warm:['熱血','體溫掉得慢 6%',8,[3,2]],legs:['長腿','跑步快 3%',5,[5,4]],save:['省木頭','圍籬少用 5% 木頭',8,[4,3]],crew:['好幫手','幫手做事快 6%',10,[4,3]],bear:['熊語','圈到的熊多住 1 隻、力氣大 10%',5,[6,5]],idle:['守夜人','離線收入多 15%、多算 1 小時',8,[4,3]],seed:['出發行李','新地區開場多 30 木頭和一桌錢',5,[5,4]]};
-/* need：爐子每一級要餵什麼。T：外面溫度。k：價錢和造價倍率、h：敵人血量倍率 */
+/* need：爐子每一級要餵什麼。ppl：救得到幾個人、crew：同時留下來幫忙的最多幾個。T：外面溫度。k：價錢和造價倍率、h：敵人血量倍率 */
 const RG=[
- {id:'pine',n:'松林口',s:'第一座爐子，先把人救回來',T:-18,k:1,h:1,seed:11,ppl:12,bears:5,boars:4,sheep:0,g1:'#8a5c46',g2:'#b98764',boss:'bear',bn:'大白熊阿肥',
+ {id:'pine',n:'松林口',s:'第一座爐子，先把人救回來',T:-18,k:1,h:1,seed:11,ppl:12,crew:7,bears:5,boars:4,sheep:0,g1:'#8a5c46',g2:'#b98764',boss:'bear',bn:'大白熊阿肥',
   stalls:['log','meat','bbq'],need:[{log:18},{log:45,meat:8},{log:90,meat:25},{log:160,meat:40,bbq:12}],
   sites:[['saw',-9,-13],['lodge',10,-14],['tower',0,-20],['grill',-17,-3],['house',17,-3],['house',-19,-22],['tower',18,-24],['house',3,-32]],dens:[['bear',-26,-38],['bear',26,-40]],chests:[[-28,-12],[30,-16],[-8,-44],[12,-46]]},
- {id:'river',n:'冰河灣',s:'河裡全是魚，把河也圈起來',T:-28,k:1.7,h:1.7,seed:23,ppl:16,bears:5,boars:3,sheep:0,g1:'#80604e',g2:'#b08a6c',boss:'wal',bn:'海象大王',river:1,
+ {id:'river',n:'冰河灣',s:'河裡全是魚，把河也圈起來',T:-28,k:1.7,h:1.7,seed:23,ppl:16,crew:9,bears:5,boars:3,sheep:0,g1:'#80604e',g2:'#b08a6c',boss:'wal',bn:'海象大王',river:1,
   stalls:['log','fish','meat','bbq'],need:[{log:40},{log:80,fish:30},{log:140,fish:60,meat:25},{log:220,fish:110,bbq:25},{log:320,fish:180,bbq:60}],
   sites:[['dock',-6,-17],['saw',12,-11],['lodge',-15,-9],['grill',17,-2],['tower',2,-27],['bridge',8,-19],['house',-18,-27],['cata',18,-28],['house',-27,-16],['dock',22,-18],['tower',-10,-38],['house',12,-40]],dens:[['bear',-30,-42],['bear',5,-54],['bear',32,-36]],chests:[[-33,-6],[34,-8],[-22,-52],[22,-52],[0,-44]]},
- {id:'coal',n:'黑石谷',s:'挖煤、鋪軌道，爐子燒得更旺',T:-38,k:2.8,h:2.8,seed:37,ppl:20,bears:6,boars:4,sheep:0,g1:'#64565a',g2:'#96807a',boss:'gol',bn:'煤炭巨人',rocks:1,
+ {id:'coal',n:'黑石谷',s:'挖煤、鋪軌道，爐子燒得更旺',T:-38,k:2.8,h:2.8,seed:37,ppl:20,crew:10,bears:6,boars:4,sheep:0,g1:'#64565a',g2:'#96807a',boss:'gol',bn:'煤炭巨人',rocks:1,
   stalls:['log','coal','meat','bbq'],need:[{log:60},{log:110,coal:25},{coal:60,meat:30},{log:180,coal:100,bbq:20},{coal:170,bbq:40},{log:280,coal:240,bbq:60}],
   sites:[['mine',-2,-15],['saw',14,-9],['lodge',-15,-8],['tower',-12,-22],['grill',17,-20],['tower',8,-27],['mine',-20,-32],['house',24,-10],['cata',0,-36],['house',-27,-18],['mine',20,-38],['house',-8,-48],['tower',30,-28]],dens:[['gol',-32,-46],['bear',34,-46],['gol',4,-58]],chests:[[-34,-10],[36,-16],[-20,-56],[20,-56],[-38,-30]]},
- {id:'wool',n:'羊毛坡',s:'滿山的羊，還有一隻愛撞山的',T:-46,k:4.6,h:4.4,seed:53,ppl:22,bears:6,boars:3,sheep:9,g1:'#6f6650',g2:'#a59670',boss:'ram',bn:'撞山大公羊',
+ {id:'wool',n:'羊毛坡',s:'滿山的羊，還有一隻愛撞山的',T:-46,k:4.6,h:4.4,seed:53,ppl:22,crew:11,bears:6,boars:3,sheep:9,g1:'#6f6650',g2:'#a59670',boss:'ram',bn:'撞山大公羊',
   stalls:['log','meat','bbq','wool','coat'],need:[{log:80},{log:150,wool:20},{wool:50,meat:40},{log:240,wool:90,bbq:25},{wool:130,coat:20},{log:340,coat:45,bbq:60}],
   sites:[['loom',0,-15],['saw',-14,-10],['tower',13,-13],['tailor',-10,-25],['lodge',20,-5],['grill',-22,-3],['cata',8,-30],['house',24,-22],['loom',-24,-30],['tower',-4,-40],['house',18,-42],['house',-32,-16],['tower',34,-32]],dens:[['bear',-34,-44],['ram',12,-58],['ram',36,-46]],chests:[[-37,-6],[38,-12],[-16,-54],[28,-58],[0,-50]]},
- {id:'monkey',n:'猴子寨',s:'錢要看好，牠們會偷',T:-54,k:7.5,h:7,seed:71,ppl:26,bears:5,boars:4,sheep:3,g1:'#705a66',g2:'#a5848a',boss:'mon',bn:'猴山寨主',river:1,
+ {id:'monkey',n:'猴子寨',s:'錢要看好，牠們會偷',T:-54,k:7.5,h:7,seed:71,ppl:26,crew:12,bears:5,boars:4,sheep:3,g1:'#705a66',g2:'#a5848a',boss:'mon',bn:'猴山寨主',river:1,
   stalls:['log','fish','bbq','coal','coat'],need:[{log:100},{log:200,fish:50},{coal:70,bbq:35},{fish:140,coal:120,bbq:60},{log:360,coat:30},{coal:240,coat:60,bbq:100}],
   sites:[['tower',0,-14],['dock',-13,-17],['saw',13,-10],['mine',20,-28],['grill',-20,-4],['lodge',23,-3],['loom',-24,-28],['bridge',4,-19],['tailor',2,-31],['cata',-8,-40],['tower',16,-40],['house',-32,-14],['house',33,-16],['mine',-30,-44],['tower',32,-38]],dens:[['mon',-18,-54],['mon',24,-54],['bear',-38,-36],['mon',2,-62]],chests:[[-40,-6],[40,-8],[-36,-56],[38,-58],[10,-48],[-4,-56]]},
- {id:'aurora',n:'極光峰',s:'最冷的山頂，熊王在等你',T:-66,k:12,h:11,seed:97,ppl:26,bears:8,boars:4,sheep:6,g1:'#525c7a',g2:'#8490ac',boss:'king',bn:'冰冠熊王',gems:1,
+ {id:'aurora',n:'極光峰',s:'最冷的山頂，熊王在等你',T:-66,k:12,h:11,seed:97,ppl:26,crew:12,bears:8,boars:4,sheep:6,g1:'#525c7a',g2:'#8490ac',boss:'king',bn:'冰冠熊王',gems:1,
   stalls:['gem','coat','bbq','coal','log'],need:[{log:140},{log:260,coal:70},{coal:130,coat:20},{gem:30,bbq:80},{coal:250,coat:55},{gem:70,bbq:130},{gem:130,coat:100,coal:380}],
   sites:[['mine',-2,-14],['tower',12,-15],['saw',-15,-10],['loom',17,-5],['tailor',-22,-20],['grill',-24,-2],['lodge',26,-12],['cata',4,-27],['mine',-12,-34],['tower',20,-30],['tower',-30,-32],['house',34,-24],['cata',-2,-46],['house',-36,-12],['mine',26,-46],['house',-20,-50]],dens:[['bear',-38,-46],['gol',36,-52],['ram',-6,-62],['mon',16,-62]],chests:[[-42,-4],[42,-6],[-30,-60],[30,-62],[8,-54],[-40,-28]]}];
 /* 救得到的人：名字、醒來第一句話 */
@@ -51,6 +52,6 @@ const PP=[['阿凍','我只是出來倒個垃圾'],['小雪','外送還熱著嗎
 const CL=['#3f8ad8','#e8643a','#4caf6a','#b25ad8','#e8b83a','#3ab8b0','#d84a6a','#7a8a3a','#5a6ad8','#d8783a','#8a5a3a','#c84ab0'];
 /* 每晚過後挑一張（無盡長夜用） */
 const CD={dmg:['磨斧頭','打擊力 +25%'],axe:['多一把','多轉一把斧頭'],bag:['大背架','多背 30 樣'],spd:['熱湯','跑步快 10%'],warm:['暖暖包','體溫掉得慢 25%'],cash:['年終獎金','立刻拿一大疊錢'],ppl:['有人來投靠','立刻多 3 個幫手'],bear:['熊來應徵','立刻多 1 隻熊'],wall:['鐵箍圍籬','圍籬耐打 50%'],twr:['神射手','箭塔、投石機火力 +30%'],heal:['添大柴','爐火補滿、上限 +25%'],sell:['殺價高手','東西多賣 20%']};
-const NIGHT={id:'night',n:'無盡長夜',s:'每天換一張地圖，看你撐幾晚',T:-30,k:2,h:1.6,ppl:18,bears:4,boars:4,sheep:3,g1:'#4e5478',g2:'#7f86a8',boss:'bear',bn:'長夜熊王',stalls:['log','meat','bbq','fish','coal'],need:[{log:30},{log:60,meat:20},{log:100,coal:30},{log:160,bbq:30},{coal:120,bbq:60},{log:300,coal:200}],chestN:5,
+const NIGHT={id:'night',n:'無盡長夜',s:'每天換一張地圖，看你撐幾晚',T:-30,k:2,h:1.6,ppl:18,crew:10,bears:4,boars:4,sheep:3,g1:'#4e5478',g2:'#7f86a8',boss:'bear',bn:'長夜熊王',stalls:['log','meat','bbq','fish','coal'],need:[{log:30},{log:60,meat:20},{log:100,coal:30},{log:160,bbq:30},{coal:120,bbq:60},{log:300,coal:200}],chestN:5,
  sites:[['saw',-10,-13],['tower',0,-15],['lodge',11,-13],['mine',-4,-25],['grill',-18,-3],['cata',14,-25],['tower',18,-10],['tower',-19,-18],['house',20,-34],['cata',-16,-34],['house',-28,-10],['tower',2,-38]],dens:[['bear',-28,-44],['gol',28,-46],['mon',0,-56],['ram',38,-24]],chests:[[-34,-6],[34,-6],[-12,-50],[14,-52],[-38,-26]]};
 return{IT,IK,BD,GR,PK:PK_,RG,PP,CL,CD,NIGHT}})();
