@@ -25,8 +25,8 @@ let rd=0;const ready=()=>{if(rd)return;rd=1;parse();Object.values(EV).filter(e=>
 /* ---------- 條件 ---------- */
 const LM=()=>SEG.mod(R.lv|0);
 const debt=()=>Math.max(0,1000+LM().debt-80*up('key')-(R.paid|0));
-const val=k=>{if(k in R.st)return R.st[k];if(k in R.rel)return R.rel[k];switch(k){case'世':return M.life+1;case'年':return Math.floor(R.t/12)+1;case'季':return Math.floor(R.t%12/3)+1;case'武':return R.sk.length;case'睡':return R.cn.room|0;case'山':return R.cn.hill|0;case'工':return R.cn.town|0;case'欠':return debt()}return R[k]||0};
-const ok=c=>{let m;if((m=c.match(/^分:(.)$/)))return R.ro===m[1];if((m=c.match(/^(!?)(m|f|e|r):(.+)$/))){const v=m[2]==='m'?M.mem[m[3]]:m[2]==='f'?R.f[m[3]]:m[2]==='e'?R.dn[m[3]]:M.ev[m[3]];return m[1]?!v:!!v}
+const val=k=>{if(k in R.st)return R.st[k];if(k in R.rel)return R.rel[k];switch(k){case'世':return M.life+1;case'年':return Math.floor(R.t/12)+1;case'季':return Math.floor(R.t%12/3)+1;case'武':return R.sk.length;case'睡':return R.cn.room|0;case'山':return R.cn.hill|0;case'工':return R.cn.town|0;case'旬':return R.t+1;case'欠':return debt()}return R[k]||0};
+const ok=c=>{let m;if((m=c.match(/^分:(.)$/)))return R.ro===m[1];if(c.startsWith('抽:'))return!!(R.pk&&R.pk[c.slice(2)]);if((m=c.match(/^(!?)(m|f|e|r):(.+)$/))){const v=m[2]==='m'?M.mem[m[3]]:m[2]==='f'?R.f[m[3]]:m[2]==='e'?R.dn[m[3]]:M.ev[m[3]];return m[1]?!v:!!v}
  if((m=c.match(/^世道(.)$/)))return R.wd===m[1];if((m=c.match(/^(年|季)(\d)$/)))return val(m[1])===+m[2];
  if((m=c.match(/^(.+?)(>=|<=)(-?\d+)$/))){const v=m[1].split('+').reduce((a,k)=>a+val(k),0);return m[2]==='>='?v>=+m[3]:v<=+m[3]}return false};
 const all=L=>L.every(ok);
@@ -57,16 +57,30 @@ const start=o=>{get();const dy=o.day?SEG.daily(HD()):null;if(dy)o=Object.assign(
  const ro=dy?'半':o.ro&&RO[o.ro]&&M.life>=RO[o.ro][2]?o.ro:'半';M.ro[ro]=1;
  R={ro,lv,qs:d.qs||[],day:dy?HD():0,lost:0,rr:0,gn:0,bn:0,t:0,st:{},rel:{},精:100,銀:30+40*up('sil')+(O.銀||0),名:0,良:O.良||0,臉:2*up('face')+(O.臉||0),勤:0,勤總:0,職:0,f:{},dn:{},sk:[],eq:[],cn:{},q:[],or,wd,tr,ap:2,prog:0,study:null,gift:{},buy:{},paid:0,ev:0,new:0,win:0,log:[]};
  for(const k of KS)R.st[k]=8+SEG.mod(lv).st+2*up('st')+rp('st')+(O[k]||0)+(tv.st||0)+Math.floor(rnd()*4);for(const k in NP)R.rel[k]=tv[k]||0;if(O.f)R.f[O.f]=1;if(O.f==='舊識')R.rel.更=2;if(tv.sk)learn(tv.sk);
- (o.sk||[]).slice(0,up('sk')).forEach(k=>M.sk[k]&&learn(k));M.wd[wd]=1;R.精=mxE();R.ap=aps();jobs();R.q=[RO[ro][3]];mkt();M.dr=null;save();return R};
+ (o.sk||[]).slice(0,up('sk')).forEach(k=>M.sk[k]&&learn(k));M.wd[wd]=1;R.精=mxE();R.ap=aps();jobs();R.q=[RO[ro][3]];if(M.life&&!dy){draw();plan()}mkt();M.dr=null;save();return R};
 const aps=()=>2+(ta('ap')&&R.t%3===0?1:0)+(R.t%12===0?up('ap'):0);
 const jobs=()=>{const y=Math.floor(R.t/12),L=JB.map((j,i)=>i).filter(i=>i<5+y*4||rnd()<.25),o=[];while(o.length<3){const i=pick(L);if(!o.includes(i))o.push(i)}R.jb=o};
 const jobPay=i=>Math.round(JB[i][1]*(.75+R.st[JB[i][2]]/60)*(wm('pay')||1));
 /* 固定日子的大事 */
 /* 同一天的大事換版本：第一次一定是原本那個，之後沒看過的先出來 */
 const alt=id=>{const A=AL[id];if(!A||!M.ev[id])return id;const u=A.filter(k=>!M.ev[k]);if(u.length)return pick(u);const L=[id,...A].filter(k=>!M.last.includes(k));return pick(L.length?L:[id])};
-const beats=t=>[...(RO[R.ro||'半'][4][t]?[RO[R.ro][4][t]]:[]),...({2:['預算'],5:['債主'],8:[R.f.聽風?'來訪聽風':'來訪'],11:['年終','過年'],14:['送信'],17:['歸西誤會'],20:['小會'],23:['半本'],24:['休息日'],26:['失竊'],29:['金不換再來','大選擇'],31:R.f.赴考?['考官']:[],32:['武林大會'],35:['債期','收尾']})[t]||[]].map(alt);
+const DAY={2:['預算'],5:['債主'],8:['來訪'],11:['年終','過年'],14:['送信'],17:['歸西誤會'],20:['小會'],23:['半本'],24:['休息日'],26:['失竊'],29:['金不換再來','大選擇'],32:['武林大會'],35:['債期','收尾']};
+const beats=t=>{const D=R.sd||DAY,G=+Object.keys(D).find(k=>D[k].includes('大選擇'));return[...(RO[R.ro||'半'][4][t]?[RO[R.ro][4][t]]:[]),...(D[t]||[]).map(k=>k==='來訪'&&R.f.聽風?'來訪聽風':k),...(t===Math.min(34,G+2)&&R.f.赴考?['考官']:[])].map(alt)};
+/* 第二生起，大事的日期每一生重排，再加幾件這一生才有的大事。先後有關係的（債主→再來、來訪→送信、書出現→書不見）順序不變 */
+const least=(L,n,k=x=>x)=>{const o=[],a=L.map(x=>[x,(M.ev[k(x)]?10:0)+(M.last.includes(k(x))?10:0)+rnd()*6]).sort((x,y)=>x[1]-y[1]);for(const q of a)if(o.length<n)o.push(q[0]);return o};
+const plan=()=>{const D={11:['年終','過年'],35:['債期','收尾']},ro=R.ro==='半'?{}:RO[R.ro][4],put=(k,a,b)=>{const F=[];for(const lo of[a,1]){for(let t=lo;t<=b;t++)if(!D[t]&&!ro[t])F.push(t);if(F.length)break}const W=F.filter(t=>!D[t-1]&&!D[t+1]),t=pick(W.length?W:F);D[t]=k;return t};
+ put(['債主'],3,9);put(['金不換再來','大選擇'],22,30);put(['武林大會'],26,33);const mo=Object.keys(R.pk).find(k=>/^鬼.$/.test(k));if(mo)put([mo+'末'],18,28);
+ const v=put(['來訪'],3,15),b=put(['半本'],6,21);put(['送信'],v+1,24);put(['失竊'],b+2,32);
+ const X={預算:[1,12],歸西誤會:[5,30],小會:[6,28],休息日:[12,33]},xs=Object.keys(X).sort(()=>rnd()-.5);xs.slice(0,2).forEach(k=>put([k],...X[k]));least(Object.keys(SVBIG),3).forEach(k=>put([k],SVBIG[k][1],SVBIG[k][2]));R.sd=D};
+/* 這一生抽到的祕密（一個要查或要勸的，兩個別人的心事，人不重複）和十四件麻煩 */
+const draw=()=>{const A=SVSCL(),w=x=>x[0]+'一',o=[],add1=f=>{const L=A.filter(x=>f(x)&&!o.some(q=>q[1]===x[1]||[...q[2]].some(c=>x[2].includes(c))));if(L.length)o.push(least(L,1,w)[0])};
+ add1(x=>x[1]===(rnd()<.55?'鬼':'仇'));if(!o.length)add1(x=>'鬼仇'.includes(x[1]));add1(x=>!'鬼仇'.includes(x[1])&&(M.life>1||x[1]!=='記'));if(M.life>1)add1(x=>!'鬼仇'.includes(x[1]));
+ R.pk={};o.forEach(x=>R.pk[x[0]]=1);const c={};least(SVMXL(),40,x=>'麻'+x[0]).filter(x=>!c[x[1]]&&(c[x[1]]=1)).slice(0,14).forEach(x=>R.pk[x[0]]=1)};
+const secs=()=>Object.keys((R&&R.pk)||{}).filter(k=>/^[欠記離藏替鬼仇]/.test(k)&&R.dn[k+'一']);
+const clues=()=>{const k=secs().find(k=>k[0]==='鬼');return k?['一','二','三'].map((n,i)=>R.dn[k+n]?SVD().CLU[k[1]][i]:'').filter(Boolean):[]};
 const NEXT=[[5,'債主上門'],[8,'絕頂宗來訪'],[11,'年終考核'],[14,'掌門託你送信'],[17,'一封白色的帖子'],[20,'半山小會'],[23,'祖師堂的牆'],[26,'有東西不見了'],[29,'金不換再來'],[32,'武林大會'],[35,'三年到了']];
-const coming=()=>{const n=NEXT.find(q=>q[0]>=R.t);return n?{n:n[1],d:n[0]-R.t}:null};
+const nextOf=()=>{const o=[];for(const t in R.sd)for(const k of R.sd[t])if(k!=='過年'&&k!=='大選擇'&&k!=='收尾'){const d=+Object.keys(DAY).find(x=>DAY[x].includes(k)),q=NEXT.find(x=>x[0]===d);o.push([+t,SVBIG[k]?SVBIG[k][0]:/^鬼/.test(k)?'抓出內鬼':q?q[1]:k==='預算'?'門派報帳':'放假一天'])}return o.sort((a,b)=>a[0]-b[0])};
+const coming=()=>{const n=(R.sd?nextOf():NEXT).find(q=>q[0]>=R.t);return n?{n:n[1],d:n[0]-R.t}:null};
 const need=()=>[2,2,1,1,0][R.職]+LM().duty;
 /* 可以做這件事嗎 */
 const cost=p=>{let e=PL[p].e;if(p==='yard')e=Math.min(0,e+ta('yd')+(wm('yd')||0));return e};
@@ -178,4 +192,4 @@ const upBuy=k=>{get();const c=upc(k);if(up(k)>=UP[k][2]||M.fp<c)return false;M.f
 const orBuy=k=>{get();if(M.or[k]||M.fp<OR[k][2])return false;M.fp-=OR[k][2];M.or[k]=1;save();return true};
 const acv=k=>({life:M.life,end:Object.keys(M.end).length,ev:Object.keys(M.ev).length,sk:Object.keys(M.sk).length,bond:Object.keys(M.bond).length,mem:Object.keys(M.mem).length,tell:Object.keys(M.tell).length,lv:M.lv,star:Object.keys(M.end).reduce((a,k)=>a+star(k),0),rp:M.rp,rc:Object.keys(M.rc).length,ring:M.ring,nd:M.nd,ro:Object.keys(M.ro).length,oc:Object.values(M.oc).reduce((a,v)=>a+(v&1)+(v>>1&1),0),best:M.best,dn:M.dn,qn:M.qn})[k]??(M.ct[k]||0);
 const acGot=i=>!!M.ac[AC[i][0]+AC[i][1]],acTake=i=>{const a=AC[i];if(acGot(i)||acv(a[0])<a[1])return false;M.ac[a[0]+a[1]]=1;M.fp+=a[4];M.fpT+=a[4];save();return true};
-return{KEY,T,NE:47,ready,get EV(){ready();return EV},get ED(){ready();return ED},KS,get,save,run:()=>(get(),R),phase,draft,start,act,can,cost,nextTurn,advance,coming,need,opts,test,settle,reroll,reCost,chance,duel,finals,finish,val,debt,price,buy,gift,repay,setStudy,studyable,equip,slots,learn,mxE,jobPay,upc,upBuy,orBuy,acv,acGot,acTake,up,quit(){R=null;M.run=null;save()},drop(){M=null;R=null},rng(f){rnd=f},rp,rpC,rpBuy,star,HD,open,nRisk,nGo,nEnd,rFoe,rPick,rTake,rEnd}})();
+return{secs,clues,KEY,T,NE:47,ready,get EV(){ready();return EV},get ED(){ready();return ED},KS,get,save,run:()=>(get(),R),phase,draft,start,act,can,cost,nextTurn,advance,coming,need,opts,test,settle,reroll,reCost,chance,duel,finals,finish,val,debt,price,buy,gift,repay,setStudy,studyable,equip,slots,learn,mxE,jobPay,upc,upBuy,orBuy,acv,acGot,acTake,up,quit(){R=null;M.run=null;save()},drop(){M=null;R=null},rng(f){rnd=f},rp,rpC,rpBuy,star,HD,open,nRisk,nGo,nEnd,rFoe,rPick,rTake,rEnd}})();
