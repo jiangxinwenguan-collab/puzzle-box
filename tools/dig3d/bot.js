@@ -1,0 +1,27 @@
+/* 自動玩家：照「看得到的礦就去挖、電快不夠就回家、有錢就升級」玩，印出每一層花多少時間。
+   node tools/dig3d/bot.js [最多幾分鐘] [種子] [第幾顆星球] [v 看每一趟] */
+const {DGD,DGM}=require('./load.js'),{LH,W:WD,OR,UP,DH,N}=DGD,H=DGM.H,[MAX=600,SEED=5,PL=0,V]=process.argv.slice(2);
+const M={up:{},pt:{},eq:[],rl:{},pl:{},sk:{},pal:null,best:0},sv={};let cash=0,tot=0,trips=0,st={},best=0,inv={};const log=[];
+if(+PL){Object.assign(M.up,{drill:60+26*(PL-1),batt:36+18*(PL-1),cargo:36+18*(PL-1),hull:42+18*(PL-1),motor:16,lamp:12,winch:11,radar:6,bomb:10,cool:12+4*(PL-1)});M.best=11;M.sk={dmg:2*PL}}
+const val=q=>DGM.valOf(q,+PL);
+function buy(){const need={};for(let g=0;g<400;g++){let b=null;const W=(k,w)=>{const l=M.up[k]|0;if(l>=DGM.upMax(k,+PL))return;const c=DGM.cost(k,l)/w;if(k==='drill'&&l<60&&l%5===4){const q=DH[(l+1)/5];if(q&&!q.slice(1).every(([a,n])=>(inv[a]|0)>=n)){q.slice(1).forEach(([a,n])=>need[a]=n);return}}if(!b||c<b[0])b=[c,k,DGM.cost(k,l)]};
+  W('drill',1.7);W('batt',1);W('cargo',1);W('hull',hullW);W('motor',.7);W('lamp',.5);W('winch',.5);W('bomb',.35);if(best>=6)W('cool',3);if(!b||b[2]>cash)break;cash-=b[2];const l=M.up[b[1]]=(M.up[b[1]]|0)+1;if(b[1]==='drill'&&l<60&&l%5===0)DH[l/5].slice(1).forEach(([a,n])=>inv[a]-=n)}return need}
+let at0=0,need={},hullW=.7,grind=0,gy=1e9;const tT0={};
+while(tot<MAX*60){const at=best,W=DGM.make({p:+PL,seed:+SEED,M,sv,at:at0=W0()});function W0(){let b=0;for(const k in sv.stn||{})b=Math.max(b,+k);const q=Object.keys(need).filter(o=>(inv[o]|0)<need[o]);if(q.length){let n=Math.min(b,Math.floor(+q[trips%q.length]/2));while(n&&!sv.stn[n])n--;if(n<b){grind=Math.max(grind,1);gy=(n+1)*LH+(n%2?0:16)}return n}return b}trips++;const P=W.P,c0=cash;let tgt=null,tT=0,stuck=0,lx=0,ly=0;const ban=new Map();let bs=null;let sx=Math.random()<.5?-1:1,row=0,vd=1;
+  while(!W.over&&W.t<900){
+    if(tT<=0||!tgt){tT=.5;const cx=Math.round(P.x),cy=Math.round(P.y),e=W.st.eye+1.5;
+      if(W.boss){const b=W.boss;const near=Math.hypot(b.x-P.x,b.y-P.y);const fl=(W.beams||[]).find(q=>Math.abs((q.h?P.y:P.x)-q.at)<1.2);const rk=W.rocks.find(r=>Math.abs(r.x-P.x)<1&&r.y<P.y);tgt=fl?(fl.h?[P.x,P.y+(P.y>b.y?3:-3)]:[P.x+3*(P.x<16?1:-1),P.y]):rk?[P.x+2*(P.x<16?1:-1),P.y]:b.st==='wind'||b.st==='dash'?[P.x+(-(b.y-P.y))/near*4,P.y+(b.x-P.x)/near*4]:[b.x,b.y];tT=.1}
+      else{let B=null;for(let y=Math.max(0,cy-5);y<Math.min(grind>0?gy-19:H,cy+7);y++)for(let x=1;x<WD-1;x++){const d=Math.hypot(x-P.x,y-P.y);if(d>e)continue;const k=y*WD+x,o=W.O[k];if(!o||W.T[k]===10)continue;let v=o===40?val(Math.min(23,2*W.lay(y)))*12:val(o-1);if(need[o-1])v*=3;v/=(1.2+d)*(y<cy?1.5:1);if(ban.has(k))continue;if(!B||v>B[0])B=[v,x,y]}
+        for(const q of W.E)if(!q.gone&&!q.on&&['chest','batt','stat','pal','lever','coin'].includes(q.k)){const d=Math.hypot(q.x-P.x,q.y-P.y);if(d<e&&W.T[Math.round(q.y)*WD+q.x]<10){let w=val(2*W.lay(q.y))*10/(1+d);if(!B||w>B[0])if(!ban.has(q.id))B=[w,q.x,q.y,q.id]}}
+        const full=P.n>=W.st.cap*.95;if(full||!B){if(grind>0){if(!row)row=cy+3+Math.floor(Math.random()*25);row=Math.min(row,gy-20);if((cx<4&&sx<0||cx>28&&sx>0)&&Math.abs(cy-row)<2){sx*=-1;if(row>gy-25)vd=-1;row+=vd*5}}tgt=grind>0?(Math.abs(cy-row)>1?[cx,row,0,'d']:[cx+sx*3,cy,0,'d']):[cx<14?cx+1:cx>18?cx-1:cx,cy+3,0,'d']}else{tgt=[B[1],B[2],B[3]];if(tT0.k!==B[1]+','+B[2]){tT0.k=B[1]+','+B[2];tT0.t=W.t}else if(W.t-tT0.t>9){ban.set(B[3]||B[2]*WD+B[1],1)}}
+        if(full&&P.y>DGD.LH*.2&&Math.random()<.02||full)if(W.home())break}}
+    if(P.en<=W.ret()+W.st.en*.1){if(W.home())break}if(P.hp<W.st.hp*.3&&!W.boss){if(W.home())break}
+    let dx=tgt[0]-P.x,dy=tgt[1]-P.y;if(!W.boss){if(W.ax===undefined||Math.abs(W.ax?dy:dx)<.12)W.ax=W.ax?0:1;if(Math.abs(W.ax?dy:dx)<.12)W.ax^=1;if(W.ax)dx=0;else dy=0;const t=Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)];const T=W.solid(Math.round(P.x)+t[0],Math.round(P.y)+t[1]);if(Math.hypot(P.x-lx,P.y-ly)<.02&&!P.dr)stuck+=.04;else stuck=0;lx=P.x;ly=P.y;if(T>=10&&T!==11||stuck>.5){W.dt=.5;W.dd=Math.abs(dx)>Math.abs(dy)?[0,Math.random()<.7?1:-1]:[Math.random()<.5?1:-1,0];stuck=0}if(W.dt>0){W.dt-=.04;[dx,dy]=W.dd}}
+    W.step(.04,...(n=>[dx/n,dy/n])(Math.max(Math.hypot(dx,dy),W.boss?.01:.5)));tT-=.04;
+    for(const ev of W.ev){if(ev.t==='stat')W.bless(ev.o[0]);if(ev.t==='bdie')log.push([tot+W.t,'頭目'+ev.b]);if(ev.t==='boss')bs=ev.e}W.ev.length=0}
+  if(bs){if(V)console.log('  boss',bs.b,bs.gone?'贏':'剩 '+(bs.hp/bs.mh*100).toFixed(0)+'%');if(!bs.gone){grind=3;gy=(bs.i+1)*LH}}else grind=Math.max(0,grind-1);
+  tot+=W.t+14;W.save();if(P.ores<4&&P.dug<40&&!bs)DGM.regrow(sv,at0);for(const q in P.bag){const n=P.bag[q],kp=Math.max(0,Math.min(n,(need[q]|0)-(inv[q]|0)));inv[q]=(inv[q]|0)+kp;cash+=(n-kp)*val(+q)*W.st.pay}cash+=P.cash;(W.np||[]).forEach(i=>{M.pt[i]=(M.pt[i]|0)+1});M.eq=Object.keys(M.pt).map(Number).sort((a,b)=>M.pt[b]-M.pt[a]).slice(0,DGM.slots(M));(W.nr||[]).forEach(j=>M.rl[j]=1);if(W.npl!==undefined){M.pl[W.npl]=1;M.pal=W.npl}
+  if(P.mx>best){for(let i=best+1;i<=P.mx;i++)log.push([tot,'第 '+(i+1)+' 層',trips]);best=M.best=P.mx}
+  const g=cash-c0;hullW=W.over==='hull'?3:Math.max(.7,hullW*.8);need=buy();if(V)console.log((tot/60).toFixed(1),'層',(P.deep/LH+1).toFixed(2),W.over,'t',W.t.toFixed(0),'挖',P.dug,'礦',P.ores+'/'+W.st.cap,'賺',g.toExponential(1),JSON.stringify(M.up).replace(/["{}]/g,''),'剩',cash.toExponential(1),JSON.stringify(need));
+  if((sv.bs||{})[11])break}
+console.log('種子',SEED,'總時間',(tot/60).toFixed(0)+' 分','趟數',trips,'鑽頭',M.up.drill,'遺物',Object.keys(M.rl).length,'零件',Object.keys(M.pt).length,'\n'+log.map(l=>(l[0]/60).toFixed(0)+'分 '+l[1]+(l[2]?'（'+l[2]+' 趟）':'')).join('、'));
