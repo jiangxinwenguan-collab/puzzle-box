@@ -13,8 +13,8 @@ const LPRE=['石橋','橡木','霧谷','鷹岩','狼牙','銀泉','黑松','白�
 const lLoad=()=>{let s=null;try{s=JSON.parse(localStorage.getItem(LKEY))}catch(e){}if(!s||typeof s!=='object')s={};if(!(s.gold>=0))s.gold=0;if(!Array.isArray(s.b)||s.b.length!==4)s.b=[0,0,0,0];return s};
 const lSave=s=>{try{localStorage.setItem(LKEY,JSON.stringify(s))}catch(e){}};
 const lCost=lv=>Math.round(30*Math.pow(1.55,lv));
-const lApply=(c,o)=>o[0]==='聖殿'||o[0]==='弓箭'?c:o[0]==='+'?c+o[1]:o[0]==='−'?c-o[1]:o[0]==='×'?c*o[1]:Math.ceil(c/o[1]);
-const lGood=o=>o[0]==='+'||o[0]==='×'||o[0]==='聖殿'||o[0]==='弓箭';
+const lApply=(c,o)=>o[0]==='聖殿'||o[0]==='弓箭'||o[0]==='盟'?c:o[0]==='+'?c+o[1]:o[0]==='−'?c-o[1]:o[0]==='×'?c*o[1]:Math.ceil(c/o[1]);
+const lGood=o=>o[0]==='+'||o[0]==='×'||o[0]==='聖殿'||o[0]==='弓箭'||o[0]==='盟';
 /* 關卡產生：門、敵軍、陷阱、金幣，並用最佳路線推算守軍人數 */
 function lordGen(n){
   const nE=AE(n),r=rng(n*131+17),need=n<3?1:n<10?2:3,L=1500+Math.min(nE,110)*45+need*230,S=[];let y=430,c=5,k=0,foes=0;
@@ -70,7 +70,7 @@ function lGate(c,y,g,t,used){
   [0,1].forEach(s=>{const o=g.o[s],gd=lGood(o),x0=s?204:64,w=132,col=gd?'#3fa0ff':'#ff4d5e',sel=used&&g.side===s,dim=used&&g.side!==s;
     c.save();c.globalAlpha=dim?.25:.38+.12*Math.sin(t*5+s*2)+(sel?.3:0);const gg=c.createLinearGradient(0,y-30,0,y+8);gg.addColorStop(0,col+'00');gg.addColorStop(.6,col);gg.addColorStop(1,col+'40');c.fillStyle=gg;c.fillRect(x0,y-30,w,38);c.restore();
     c.save();c.globalAlpha=dim?.4:1;D.rr(c,x0+20,y-52,w-40,30,10,gd?'#1f5fc0':'#b3122a');c.lineWidth=2;c.strokeStyle=gd?'#9bd0ff':'#ffb0b8';c.beginPath();c.roundRect(x0+20,y-52,w-40,30,10);c.stroke();
-    c.font='900 22px -apple-system,system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=5;c.strokeStyle='#0a1222';c.strokeText(o[0]+o[1],x0+w/2,y-36);c.fillStyle='#fff';c.fillText(o[0]+o[1],x0+w/2,y-36);c.restore()});
+    c.font='900 22px -apple-system,system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=5;c.strokeStyle='#0a1222';const tx=g.hide?'？':o[0]==='盟'?o[1]:o[0]+o[1];c.strokeText(tx,x0+w/2,y-36);c.fillStyle='#fff';c.fillText(tx,x0+w/2,y-36);c.restore()});
   [62,200,338].forEach(px=>{SP.shadow(c,px,y+6,10,4,.4);D.rr(c,px-7,y-58,14,64,3,'#8a93a6');D.rr(c,px-9,y-64,18,10,3,'#b8c0d0');c.fillStyle='#00000030';for(let k=0;k<4;k++)c.fillRect(px-7,y-46+k*13,14,1.5)})}
 function lSaw(c,x,y,t){SP.shadow(c,x+3,y+6,22,6,.35);c.save();c.translate(x,y);c.rotate(t*12);c.beginPath();for(let i=0;i<24;i++){const a=i*Math.PI/12,r=i%2?16:22;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath();const g=c.createRadialGradient(-5,-5,2,0,0,22);g.addColorStop(0,'#ffffff');g.addColorStop(.5,'#c9d2de');g.addColorStop(1,'#6a7488');c.fillStyle=g;c.fill();c.lineWidth=1.5;c.strokeStyle='#2a3040';c.stroke();D.ci(c,0,0,5,'#c1121f');c.restore()}
 function lLog(c,x,y,t){SP.shadow(c,x,y+12,66,6,.35);D.rr(c,x-64,y-11,128,22,11,'#8a5a32');c.fillStyle='#6a4024';for(let i=-52;i<56;i+=18){c.fillRect(x+i,y-11,2,22)}
@@ -304,9 +304,14 @@ const lord={id:'lord',cat:'act',name:'領主遠征',color:'#ffb703',
     const fc=FREE.run('lord');if(fc)n=fc.lv;const S=lLoad(),lv=lordGen(n),ch=Math.min(5,Math.floor(n/10)),T=LCH[ch];
     /* v21 企劃①：兵種轉化門（第 2 章起）：聖殿門＝騎兵戰力 ×1.5，弓箭門＝下一隊敵軍先被射掉一半 */
     let archers=0;if(n>=10){const gs=lv.S.filter(s=>s.t==='gate');[[1,'聖殿'],[3,'弓箭']].forEach(([k,nm])=>{const g=gs[k];if(!g)return;const bad=lGood(g.o[0])?1:0;g.o[bad]=[nm,'']})}
-    let ph='prep',cnt=0,pow=1,d=0,ax=200,horn=0,gold0=0,coins=0,fight=null,G=lv.G,owned=false,endT=0,res=null,flash=0,msg='',msgT=0;
+    if(fc&&fc.gk&&!(fc.w&&fc.w.r.length))lv.G=Math.max(5,Math.round(lv.G*fc.gk));if(fc&&fc.w&&fc.w.r.length){/* 敵軍跟著你的實力走一部分：新手和你各用最划算的走法同步走一遍，敵軍佔的比例照原本、再依領先幅度打折 */
+      const z=S.b,po=fc.w.po,st=(v,o,gm)=>o.map(q=>q[0]==='聖殿'?[v[0],v[1]*1.5]:q[0]==='弓箭'?v:[lApply(v[0],q)+(gm&&q[0]==='+'?q[1]*.15:0),v[1]]).sort((a,b)=>b[0]*b[1]-a[0]*a[1])[0];
+      let u=[5,1],v=[5+z[0]*3+(po.includes('start')?8:0)+(po.includes('vet')?Math.min(40,Math.floor((fc.w.vet|0)*.1)):0),1+z[1]*.15];
+      for(const s of lv.S){if(s.t==='gate'){u=st(u,s.o);v=st(v,s.o,po.includes('gate'))}else if(s.t==='foe'){const U=u[0]*u[1],V=v[0]*v[1],k=Math.min(.4,s.n/U),e=Math.max(3,Math.round(k*V*Math.pow(U/V,1-LWAR.PWR)));u[0]=Math.max(1,u[0]*(1-k));v[0]=Math.max(1,v[0]-e/v[1]);s.e=s.n=e}}
+      const U=u[0]*u[1],V=v[0]*v[1];lv.G=Math.max(8,Math.round(V*Math.pow(U/V,1-LWAR.PWR)*LWAR.fit(fc.w)))}
+    let ph='prep',cnt=0,pow=1,hornN=1,d=0,ax=200,horn=0,gold0=0,coins=0,fight=null,G=lv.G,owned=false,endT=0,res=null,flash=0,msg='',msgT=0;
     /* 原作關底：每 5 關城門有巨人守將；攻下後剩下的士兵爬「終點階梯」，爬越高金幣倍數越高 */
-    const GI=n>=4&&n%5===4?Math.max(6,Math.round(lv.G*.35)):0;
+    let GI=n>=4&&n%5===4||fc&&fc.w&&fc.w.k?Math.max(6,Math.round(lv.G*.35)):0;const KN=fc&&fc.w&&fc.w.k;
     const U=[];const AY=500;
     const title=()=>LTITLE[Math.min(6,Math.floor(S.b.reduce((a,b)=>a+b,0)/6))];
     const stats=()=>({st:5+S.b[0]*3,pw:1+S.b[1]*.15,gb:1+S.b[2]*.2,hr:S.b[3]*8});
@@ -315,8 +320,9 @@ const lord={id:'lord',cat:'act',name:'領主遠征',color:'#ffb703',
     const sync=(fx,fy)=>{const m=Math.max(0,Math.min(50,Math.ceil(cnt)));while(U.length<m){const i=U.length;U.push({x:fx!=null?fx+(Math.random()-.5)*30:ax,y:fy!=null?fy:AY+20,i})}
       while(U.length>m){const u=U.pop();PX.burst(u.x,u.y-6,'#9bd0ff',3,80,2)}};
     const off=i=>{if(i===0)return[0,6];const a=i*2.39996,rr=6.2*Math.sqrt(i+.5);return[Math.cos(a)*rr,10+Math.abs(Math.sin(a))*rr*.95]};
+    const WR=fc&&fc.w?LWAR.make(fc.w,{lv,n,get A(){return A},get ax(){return ax},set ax(v){ax=v},get cnt(){return cnt},set cnt(v){cnt=v;sync(ax,AY+20)},get d(){return d},hurt(k,x,why){const l=Math.max(1,Math.ceil(cnt*k));cnt-=l;PX.txt(ax,AY-60,`−${l}`,'#ff8a8a',22);flash=1;beep(150,.15,'sawtooth',.05);if(cnt<=0){cnt=0;sync();msg=why;ph='end';finish(false)}else sync();return l}}):null;if(WR&&GI)GI=Math.round(WR.giant(GI));
     const toast=(s)=>{msg=s;msgT=1.2};
-    const go=()=>{const st=stats();cnt=st.st;pow=st.pw;horn=st.hr;ph='run';U.length=0;sync();beep(520,0.1);beep(780,0.12,'triangle',0.07,0.1)};
+    const go=()=>{const st=stats();cnt=WR?WR.begin(st.st):st.st;pow=st.pw;horn=st.hr;hornN=WR&&WR.po('horn')?2:1;ph='run';U.length=0;sync();beep(520,0.1);beep(780,0.12,'triangle',0.07,0.1)};
     const finish=ok=>{const st=stats();if(res)return;
       const base=ok?25+n*6+Math.min(240,Math.ceil(cnt)*.6):10;let earn=Math.round((base+coins*3)*st.gb);
       const stars=ok?lvStars(cnt*pow/lv.G,1,.3):0;if(ok&&stars===3)earn+=Math.round(10*st.gb);
@@ -329,36 +335,36 @@ const lord={id:'lord',cat:'act',name:'領主遠征',color:'#ffb703',
           for(let i=0;i<4;i++){const b=bRects[i],br=[b[0]+12,b[1]+100,b[2]-24,32];if(inR(x,y,br)){const c=lCost(S.b[i]);if(S.b[i]>=10){toast('已經滿級');return}if(S.gold<c){toast('金幣不夠，先去打仗賺');beep(200,0.12);return}
             S.gold-=c;S.b[i]++;lSave(S);PX.burst(b[0]+b[2]/2,b[1]+50,'#ffd166',16,160,3);PX.txt(b[0]+b[2]/2,b[1]+40,`${LBLD[i].k} Lv${S.b[i]}`,'#ffd166',18);beep(660,0.1);beep(990,0.12,'triangle',0.07,0.08);return}}
           if(inR(x,y,goR))go();return}
-        if(ph==='run'&&horn>0&&hyp(x-352,y-588)<30){cnt+=horn;PX.ring(ax,AY,'#ffd166',60);PX.txt(ax,AY-60,`援軍 +${horn}`,'#ffd166',22);sync(ax,AY+80);horn=-1;beep(392,0.2,'sawtooth',0.05);beep(523,0.3,'sawtooth',0.05,0.15)}},
+        if(ph==='run'&&horn>0&&hyp(x-352,y-588)<30){cnt+=horn;PX.ring(ax,AY,'#ffd166',60);PX.txt(ax,AY-60,`援軍 +${horn}`,'#ffd166',22);sync(ax,AY+80);horn=--hornN>0?horn:-1;beep(392,0.2,'sawtooth',0.05);beep(523,0.3,'sawtooth',0.05,0.15)}},
       move(x,y,dx){if(ph==='run'||ph==='fight')ax=clamp(ax+dx*1.15,78,322)},
       update(dt){
         if(msgT>0)msgT-=dt;flash=Math.max(0,flash-dt*3);
         if(ph==='prep'||ph==='end'){if(ph==='end'&&(endT+=dt)>1.1&&!A.done){if(res.ok)A.end(ui,true,res.stars,`攻下${lv.name}！剩 ${Math.ceil(cnt)} 名士兵爬上終點階梯第 ${res.steps} 階（×${res.mult.toFixed(1)}），得到 ${res.earn} 金幣${fc&&fc.tax?`（含稅收 ${fc.tax}）`:''}`);else A.end(ui,false,0,`得到 ${res.earn} 金幣。回領地升級兵營和鍛造所再來。`,msg||'部隊全滅')}return}
-        if(ph==='run'){d+=165*dt;
+        if(ph==='run'){d+=165*dt;if(WR){WR.run(dt);if(ph!=='run')return}
           for(const s of lv.S){if(s.done)continue;
-            if(s.t==='gate'&&d>=s.y-16){s.done=1;s.side=ax<200?0:1;const o=s.o[s.side],before=Math.ceil(cnt);cnt=lApply(Math.ceil(cnt),o);const gd=lGood(o);
+            if(s.t==='gate'&&d>=s.y-16){s.done=1;s.side=WR?WR.side(s):ax<200?0:1;const o=s.o[s.side],before=Math.ceil(cnt);cnt=lApply(Math.ceil(cnt),o);if(WR)cnt=WR.gate(s,cnt,o);const gd=lGood(o);
               if(o[0]==='聖殿'){pow*=1.5;JOY.pop('聖殿門：化身騎兵','#ffd166','衝鋒戰力 ×1.5')}else if(o[0]==='弓箭'){archers=1;JOY.pop('弓箭門','#8ac926','下一隊敵軍先被射掉一半')}
               PX.txt(ax,AY-70,`${o[0]}${o[1]}`,gd?'#9bd0ff':'#ff8a8a',26);PX.ring(ax,AY-10,gd?'#3fa0ff':'#ff4d5e',50);beep(gd?880:220,0.12,'triangle',0.08);if(!gd)flash=1;
               if(cnt<=0){cnt=0;sync();msg='部隊被門吃光了';ph='end';finish(false);return}sync(ax,AY-30);if(Math.ceil(cnt)>before)PX.burst(ax,AY-20,'#9bd0ff',8,120,2)}
-            else if(s.t==='foe'&&d>=s.y-34){if(archers){archers=0;s.n*=.5;s.e=s.n;PX.txt(ax,AY-90,'箭雨！','#8ac926',22)}ph='fight';fight=s;s.done=1;break}
+            else if(s.t==='foe'&&d>=s.y-34){if(archers){archers=0;s.n*=.5;s.e=s.n;PX.txt(ax,AY-90,'箭雨！','#8ac926',22)}if(WR&&!WR.foe(s)){s.done=1;continue}ph='fight';fight=s;s.done=1;break}
             else if((s.t==='saw'||s.t==='log')&&Math.abs(d-s.y)<R()&&!s.hit){const hx=200+Math.sin(A.t*s.sp+s.ph)*(s.t==='saw'?110:78);const hitp=s.t==='saw'?Math.abs(hx-ax)<R()+18:Math.abs(hx-ax)<R()+60;
-              if(hitp){s.hit=1;const loss=Math.max(1,Math.ceil(cnt*.18));cnt-=loss;PX.txt(ax,AY-60,`−${loss}`,'#ff8a8a',22);PX.burst(hx,AY,'#ff6f61',14,180,3);flash=1;beep(150,0.15,'sawtooth',0.05);if(cnt<=0){cnt=0;sync();msg='被陷阱打散了';ph='end';finish(false);return}sync()}}
-            else if(s.t==='coin'&&!s.got&&Math.abs(d-s.y)<20&&Math.abs(s.x-ax)<R()+26){s.got=1;coins+=5;PX.txt(s.x,AY-20,'+5 金幣','#ffd166',16);PX.burst(s.x,AY,'#ffd166',10,120,2);beep(1200,0.06);beep(1500,0.06,'triangle',0.06,0.05)}}
+              if(hitp){s.hit=1;const loss=Math.max(1,Math.ceil(cnt*(WR&&WR.tr('shield')?.09:.18)));cnt-=loss;PX.txt(ax,AY-60,`−${loss}`,'#ff8a8a',22);PX.burst(hx,AY,'#ff6f61',14,180,3);flash=1;beep(150,0.15,'sawtooth',0.05);if(cnt<=0){cnt=0;sync();msg='被陷阱打散了';ph='end';finish(false);return}sync()}}
+            else if(s.t==='coin'&&!s.got&&Math.abs(d-s.y)<20&&Math.abs(s.x-ax)<R()+26){s.got=1;const cg=WR&&WR.po('coin')?15:5;coins+=cg;PX.txt(s.x,AY-20,`+${cg} 金幣`,'#ffd166',16);PX.burst(s.x,AY,'#ffd166',10,120,2);beep(1200,0.06);beep(1500,0.06,'triangle',0.06,0.05)}}
           if(ph==='run'&&d>=lv.L-60){d=lv.L-60;ph='siege';
             /* v21 企劃③：攻城器械（第 3 章起）：抵達城門先用投石車轟掉一部分守軍 */
             if(n>=20&&cnt>0){const k=Math.min(G*.35,Math.ceil(cnt)*.5);G=Math.max(1,G-k);PX.burst(200,AY-200,'#ff9f40',36,260,5);JOY.pop('投石車攻城！','#ff9f40','守軍 −'+Math.round(k))}
-            fight={n:G,e:G,siege:1}}}
-        if(ph==='fight'||ph==='siege'){const f=fight,k=Math.max(1,f.e*dt/0.9),kk=Math.min(k,f.n);f.n-=kk;cnt-=kk/pow;
+            if(WR)G=WR.siege(G);fight={n:G,e:G,siege:1}}}
+        if(ph==='fight'||ph==='siege'){const f=fight,sl=WR?WR.slow(f):1,k=Math.max(sl>1?.05:1,f.e*dt/0.9/sl),kk=Math.min(k,f.n);if(WR){WR.fight(dt,f);if(ph==='end')return}f.n-=kk;cnt-=kk/(WR?WR.pow(pow):pow);
           if(Math.random()<.5){const fx=ax+(Math.random()-.5)*R()*2;PX.burst(fx,AY-R()-(ph==='siege'?28:8),Math.random()<.5?'#fff3b0':'#ff9f80',3,120,2);if(Math.random()<.15)beep(300+Math.random()*400,0.03,'square',0.025)}
           if(ph==='siege')G=f.n;
           if(cnt<=0.0001){cnt=0;sync();msg=ph==='siege'?'攻城失敗':'被敵軍擊潰';ph='end';finish(false);return}
           sync();
-          if(f.n<=0){if(ph==='siege'&&GI&&!f.giant){fight={n:GI,e:GI*1.4,siege:1,giant:1};G=GI;JOY.pop('巨人守將出現！','#ff6f61',`要再拚掉 ${GI} 兵力`);beep(110,.4,'sawtooth',.07);return}
-            if(ph==='siege'){owned=true;G=0;ph='end';finish(true);PX.burst(200,AY-200,'#ffd166',30,240,4);beep(523,.2,'triangle',.08);beep(659,.2,'triangle',.08,.12);beep(784,.3,'triangle',.08,.24)}else{ph='run';fight=null;PX.txt(ax,AY-70,'擊破！','#fff3b0',22)}}}
+          if(f.n<=0){if(ph==='siege'&&GI&&!f.giant){fight={n:GI,e:GI*1.4,siege:1,giant:1};G=GI;JOY.pop(KN?`${KN}親自上陣！`:'巨人守將出現！','#ff6f61',`要再拚掉 ${GI} 兵力`);beep(110,.4,'sawtooth',.07);return}
+            if(ph==='siege'){owned=true;G=0;ph='end';finish(true);PX.burst(200,AY-200,'#ffd166',30,240,4);beep(523,.2,'triangle',.08);beep(659,.2,'triangle',.08,.12);beep(784,.3,'triangle',.08,.24)}else{ph='run';fight=null;if(WR)WR.won();PX.txt(ax,AY-70,'擊破！','#fff3b0',22)}}}
         for(const u of U){const [ox,oy]=off(u.i);const tx=ax+ox,ty=AY+oy;u.x+=(tx-u.x)*Math.min(1,dt*(9-u.i*.08));u.y+=(ty-u.y)*Math.min(1,dt*(9-u.i*.08))}
       },
       draw(c){
-        if(GX12.on()){GX12.lord(c,A,{x:XA,ph,ch,d,AY,ax,U,lv,cnt,fight,sy,TH:T,owned,G,flash,coins,horn,msg,msgT,Rf:R,S,st:stats(),n,GI,title:title(),bR:bRects,goR,cost:lCost,LB:LBLD});return}
+        if(GX12.on()){GX12.lord(c,A,{x:XA,ph,ch,d,AY,ax,U,lv,cnt,fight,sy,TH:T,owned,G,flash,coins,horn,msg,msgT,Rf:R,S,st:stats(),n,GI,KN,WR,title:title(),bR:bRects,goR,cost:lCost,LB:LBLD});return}
         if(ph==='prep'){drawPrep(c);return}
         const t=A.t;
         c.fillStyle=pattern(c,'lg'+ch,120,120,(x,w,h)=>{const r=srnd(ch*7+3);x.fillStyle=T.g;x.fillRect(0,0,w,h);for(let i=0;i<40;i++){x.fillStyle=shade(T.g,(r()-.5)*.25);x.beginPath();x.ellipse(r()*w,r()*h,4+r()*10,2+r()*5,r()*3,0,7);x.fill()}x.lineWidth=1.2;for(let i=0;i<70;i++){const px=r()*w,py=r()*h;x.strokeStyle=shade(T.g,r()<.5?.2:-.25);x.beginPath();x.moveTo(px,py);x.lineTo(px+(r()-.5)*3,py-4);x.stroke()}});
@@ -370,22 +376,22 @@ const lord={id:'lord',cat:'act',name:'領主遠征',color:'#ffb703',
         for(const o of lv.D){const y=sy(o.y);if(y<-40-X||y>680)continue;lDeco(c,o.k,o.x,y,o.s,ch,t)}
         const cy=sy(lv.L);if(cy>-60-X)lCastle(c,cy+40,G,fight&&fight.siege?fight.n:G,owned,ch,t);
         const ahead=[];for(const s of lv.S){const y=sy(s.y);if(y<-80-X||y>700)continue;ahead.push([s,y])}
-        for(const [s,y] of ahead){
-          if(s.t==='gate')lGate(c,y,s,t,s.done);
+        if(WR)WR.under(c,sy);for(const [s,y] of ahead){
+          if(s.t==='gate'){c.save();c.translate(s.dx||0,0);lGate(c,y,s,t,s.done);c.restore()}
           else if(s.t==='coin'&&!s.got){for(let k=0;k<5;k++)SP.coin(c,s.x-12+(k%3)*12,y-(k>2?10:0)+Math.sin(t*4+k)*1.5,6)}
           else if(s.t==='saw'){D.ln(c,70,y,330,y,4,'#4a4a58');lSaw(c,200+Math.sin(t*s.sp+s.ph)*110,y,t)}
           else if(s.t==='log')lLog(c,200+Math.sin(t*s.sp+s.ph)*78,y,t)}
         for(const [s,y] of ahead){if(s.t!=='foe'||s.n<=0)continue;const m=Math.min(24,Math.ceil(s.n)),cols=8,rows=Math.ceil(m/cols),by=y-rows*20-52;
-          for(let i=m-1;i>=0;i--){const row=Math.floor(i/cols),w=Math.min(cols,m-row*cols),x=200+(i%cols-(w-1)/2)*32;c.save();c.translate(x,y-6-row*20);c.scale(1.5,1.5);lSoldier(c,0,0,'#c1121f',Math.floor(t*6+i)%2,1);c.restore()}
-          D.rr(c,164,by,72,30,10,'#2a0f14');c.lineWidth=2;c.strokeStyle='#ff6f61';c.beginPath();c.roundRect(164,by,72,30,10);c.stroke();D.tx(c,String(Math.ceil(s.n)),200,by+15,20,'#ffe1d6')}
-        if(fight&&fight.giant&&fight.n>0){const gy=AY-150+Math.sin(t*3)*3;SP.glow(c,200,gy,70,'#ff4d5e',.3);c.save();c.translate(200,gy);c.scale(3.2,3.2);lSoldier(c,0,0,'#7a0f1a',Math.floor(t*4)%2,1);c.restore();D.rr(c,150,gy-92,100,26,9,'#2a0f14');D.tx(c,`巨人 ${Math.ceil(fight.n)}`,200,gy-79,15,'#ffb0a6')}
+          for(let i=m-1;i>=0;i--){const row=Math.floor(i/cols),w=Math.min(cols,m-row*cols),x=200+(s.px||0)+(i%cols-(w-1)/2)*32;c.save();c.translate(x,y-6-row*20);c.scale(1.5,1.5);lSoldier(c,0,0,'#c1121f',Math.floor(t*6+i)%2,1);c.restore()}
+          c.save();c.translate(s.px||0,0);D.rr(c,164,by,72,30,10,'#2a0f14');c.lineWidth=2;c.strokeStyle='#ff6f61';c.beginPath();c.roundRect(164,by,72,30,10);c.stroke();D.tx(c,String(Math.ceil(s.n)),200,by+15,20,'#ffe1d6');c.restore()}
+        if(fight&&fight.giant&&fight.n>0){const gy=AY-150+Math.sin(t*3)*3;SP.glow(c,200,gy,70,'#ff4d5e',.3);c.save();c.translate(200,gy);c.scale(3.2,3.2);lSoldier(c,0,0,'#7a0f1a',Math.floor(t*4)%2,1);c.restore();D.rr(c,150,gy-92,100,26,9,'#2a0f14');D.tx(c,`${KN||'巨人'} ${Math.ceil(fight.n)}`,200,gy-79,15,'#ffb0a6')}
         lLord(c,ax,AY-R()+2,t);
         const us=U.slice().sort((a,b)=>a.y-b.y),fr=Math.floor(t*9);for(const u of us)lSoldier(c,u.x,u.y,'#2f6fd8',(fr+u.i)%2,0);
         const bw=Math.max(54,String(Math.ceil(cnt)).length*12+28);D.rr(c,ax-bw/2,AY-R()-62,bw,26,10,'#0a2a6a');c.lineWidth=2;c.strokeStyle='#9bd0ff';c.beginPath();c.roundRect(ax-bw/2,AY-R()-62,bw,26,10);c.stroke();D.tx(c,String(Math.ceil(cnt)),ax,AY-R()-49,17,'#fff');
         if(flash>0){c.fillStyle=`rgba(255,40,60,${flash*.18})`;c.fillRect(0,0,400,640)}
         D.rr(c,12,10,376,34,14,'#0a1222cc');D.tx(c,lv.name,24,27,13,'#dfeaf7','left');D.bar(c,96,22,200,10,Math.min(1,d/(lv.L-60)),'#ffb703');c.save();c.translate(316,27);SP.coin(c,0,0,8);c.restore();D.tx(c,`+${coins}`,328,27,14,'#ffd166','left');
         if(horn>0&&ph!=='end'){SP.glow(c,352,588,40,'#ffd166',.4+.2*Math.sin(t*4));D.ci(c,352,588,26,'#3a2a10');c.lineWidth=3;c.strokeStyle='#ffd166';c.beginPath();c.arc(352,588,26,0,7);c.stroke();lBld(c,3,352,600,t);D.tx(c,`+${horn}`,352,624,13,'#ffd166')}
-        if(t<3&&ph==='run')D.tx(c,'左右拖動，帶部隊走進划算的門',200,600,16,'#fff');
+        if(WR)WR.over(c,0);if(t<3&&ph==='run')D.tx(c,'左右拖動，帶部隊走進划算的門',200,600,16,'#fff');
         if(msgT>0)D.tx(c,msg,200,300,18,'#fff');
       }});
     function drawPrep(c){const t=A.t;scene(c,'lord');
@@ -403,6 +409,6 @@ const lord={id:'lord',cat:'act',name:'領主遠征',color:'#ffb703',
       SP.btn(c,goR[0],goR[1]+Math.sin(t*3)*2,goR[2],goR[3],'出征！','#ffb703','#2a0f14');
       D.tx(c,'打仗會拿到金幣，輸了也有一點',200,602,12,'#dfeaf7');
       if(msgT>0)D.tx(c,msg,200,500,15,'#fff')}
-    return{destroy:A.stop};
+    return{destroy:A.stop,_L:()=>({lv,n,WR,go,GI,get ph(){return ph},get cnt(){return cnt},get ax(){return ax},set ax(v){ax=v},get d(){return d},get G(){return G},get fight(){return fight},horn(){return horn}})};
   }};
 
