@@ -3,7 +3,7 @@
    S 是整份存檔：裝備只記款式、稀有度、等級、詞條品相，能力全部由 aff()／stat() 算出來，改數值不用改存檔。 */
 const JKC=(()=>{const M=JKM,D=JKD,{EK,AF,AK,SL,BS,RR,UN,SE,HR,SY,EN,AR,TR,RC}=D,R=Math.random,cl=(v,a,b)=>v<a?a:v>b?b:v,pick=a=>a[R()*a.length|0],HI={};HR.forEach((h,i)=>HI[h.k]=i);
 /* eye 正在看說明的那一件，不要在眼前被拆掉；ex 深夜加班拿到的牌 */const T={eye:0,ex:null};const G=l=>Math.pow(1.075,l),GH=s=>Math.pow(1.17,s),GA=s=>Math.pow(1.13,s),GC=s=>Math.pow(1.125,s);
-const base=()=>({v:1,c:0,p:0,fe:0,feT:0,tk:3,lv:1,xp:0,st:0,best:0,top:0,rb:0,rc:0,ro:null,hs:[1,1,1,0,0,0,0,0],tm:[0,1,2],eq:HR.map(()=>[0,0,0,0,0,0]),ta:HR.map(()=>[-1,-1,-1]),sl:[0,0,0,0,0,0],bag:[],id:1,tr:{},fu:{},fs:{},kl:{},bx:AR.map(()=>0),ct:{},md:{},dq:null,tot:0,o:{f:1,push:1,ae:0,sp:1,ult:1},rt:null,tm_:0,seen:{},kb:0,arT:0,sg:{},ch:[],rc2:0,stk:{},al:HR.map(()=>0),ex:[],nb:0,ms:0});
+const base=()=>({v:1,c:0,p:0,fe:0,feT:0,tk:3,lv:1,xp:0,st:0,best:0,top:0,rb:0,rc:0,ro:null,hs:[1,1,1,0,0,0,0,0],tm:[0,1,2],eq:HR.map(()=>[0,0,0,0,0,0]),ta:HR.map(()=>[-1,-1,-1]),sl:[0,0,0,0,0,0],bag:[],id:1,tr:{},fu:{},fs:{},kl:{},bx:AR.map(()=>0),ct:{},md:{},dq:null,tot:0,o:{f:1,push:1,ae:0,sp:1,ult:1},rt:null,tm_:0,seen:{},kb:0,arT:0,sg:{},bf:null,ro_:[],ch:[],rc2:0,stk:{},al:HR.map(()=>0),ex:[],nb:0,ms:0});
 const tl=(S,k)=>S.tr[k]|0,rc=S=>RC[S.rc]||RC[0],bagN=S=>80+20*tl(S,'bag'),slots=S=>3+(S.top>=8?1:0)+(tl(S,'slot5')?1:0);
 /* ---------- 裝備 ---------- */
 const baseOf=i=>BS[i.s][i.b],imgOf=i=>baseOf(i)[0],nameOf=i=>i.u!==undefined?UN[i.u][2]:i.t!==undefined?SE[i.t][0]+'・'+baseOf(i)[1]:baseOf(i)[1];
@@ -22,10 +22,16 @@ const TL=[5,18,40];
 /* 貼紙：每個人只有前一張（回爐 15 次後兩張）有效 */const stMx=S=>S.rb>=15?2:1,stOn=(S,eq,i)=>{let n=0;for(const q of eq)if(q&&q.x!==undefined){if(q===i)return n<stMx(S);n++}return false};
 const rip=(S,it)=>{const c=Math.round(200+S.best*6);if(it.u===undefined||S.p<c)return 0;const j=S.bag.indexOf(it);if(j<0)return 0;S.p-=c;S.bag.splice(j,1);S.stk[it.u]=(S.stk[it.u]|0)+1;return 1},ripC=S=>Math.round(200+S.best*6),stick=(S,it,u)=>{if(it.u!==undefined||!S.stk[u])return 0;if(it.x!==undefined)S.stk[it.x]=(S.stk[it.x]|0)+1;if(--S.stk[u]<1)delete S.stk[u];it.x=+u;return 1};
 /* 怪癖：第 41 站起每段一條，101 站起兩條，301 站起三條；每次回爐換一批。岔路的險路多一條，加碼的整路都有 */
-const segK=(S,a)=>{const q=S.sg[a];return q?q.o[q.c][1]:0},areaI=(S,st)=>{const a=st/10|0,q=S.sg[a];return q?q.o[q.c][0]:a%10};
-function quirks(S,st){const a=st/10|0,n=(st<40?0:st<100?1:st<300?2:3)+(segK(S,a)===1?1:0),o=S.ch.slice(),P=M.QK.map((q,i)=>i);let h=(a*2654435761+S.rb*40503+17)>>>0;for(let i=0;i<n;i++){h=(h*1103515245+12345)>>>0;let j=(h>>>8)%P.length;while(o.includes(P[j]))j=(j+1)%P.length;o.push(P[j])}return o}
-function fork(S,a){if(S.rb<1||S.sg[a])return;const c=(a-1)*10,p=areaI(S,c),A=[a%10].filter(x=>x!==p),o=[];while(A.length<3){const x=R()*10|0;if(x!==p&&!A.includes(x))A.push(x)}const K=[1,2,3,4];o.push([A[0],0]);for(let i=1;i<3;i++)o.push([A[i],K.splice(R()*K.length|0,1)[0]]);S.sg[a]={o,c:0}}
-function mods(S,h,eq,tm){tm=tm||S.tm;eq=eq||S.eq[h];const m={};for(const k in D.ST)m[k]=0;add(m,rc(S)[2]);if(S.rc2&&S.rb>=12)add(m,RC[S.rc2][2]);if(T.ex)add(m,T.ex);
+const segK=(S,a)=>{const q=S.sg[a];return q?q.o[q.c][1]:0},areaI=(S,st)=>{const a=st/10|0,q=S.sg[a];return q?q.o[q.c][0]:arB(S,a)};
+/* 每次回爐重新洗牌（第一趟照原本的順序）：hs 是看回爐次數固定的亂數，同一趟重來結果一樣 */
+const hs=(S,a,k)=>{let h=Math.imul(a+1,2654435761)^Math.imul(S.rb+1,1597334677)^Math.imul(k+1,3812015801);h=Math.imul(h^h>>>15,2246822519);h=Math.imul(h^h>>>13,3266489917);return(h^h>>>16)>>>0};
+const shuf=(S,l,rb)=>{const P=[0,1,2,3,4,5,6,7,8,9],s={rb};if(rb)for(let i=9;i>0;i--){const j=hs(s,l*16+i,1)%(i+1);[P[i],P[j]]=[P[j],P[i]]}return P};
+function arB(S,a){const P=shuf(S,a/10|0,S.rb);if(S.rb&&a<10&&P[0]===shuf(S,0,S.rb-1)[0])[P[0],P[5]]=[P[5],P[0]];return P[a%10]}
+/* 這一趟這個地方怕什麼、不怕什麼 */const aO=(S,i)=>{if(!S.rb)return AR[i];const w=hs(S,i,2)%5,r=(w+1+hs(S,i,3)%4)%5;return Object.assign({},AR[i],{w:EK[w],r:EK[r]})},arO=(S,st)=>aO(S,areaI(S,st));
+/* 頭目這一趟多會的一招 */const BK=AR.map(a=>a.b[0]),bs2=(S,a,k)=>{if(!S.rb)return null;const L=BK.filter(x=>x!==k);return L[hs(S,a,4)%L.length]};
+function quirks(S,st){const a=st/10|0,n=(st<(S.rb?10:40)?0:st<100?1:st<300?2:3)+(segK(S,a)===1?1:0),o=S.ch.slice(),P=M.QK.map((q,i)=>i);let h=(a*2654435761+S.rb*40503+17)>>>0;for(let i=0;i<n;i++){h=(h*1103515245+12345)>>>0;let j=(h>>>8)%P.length;while(o.includes(P[j]))j=(j+1)%P.length;o.push(P[j])}return o}
+function fork(S,a){if(S.rb<1||S.sg[a])return;const c=(a-1)*10,p=areaI(S,c),A=[arB(S,a)].filter(x=>x!==p),o=[];while(A.length<3){const x=R()*10|0;if(x!==p&&!A.includes(x))A.push(x)}const K=[1,2,3,4];o.push([A[0],0]);for(let i=1;i<3;i++)o.push([A[i],K.splice(R()*K.length|0,1)[0]]);S.sg[a]={o,c:0}}
+function mods(S,h,eq,tm){tm=tm||S.tm;eq=eq||S.eq[h];const m={};for(const k in D.ST)m[k]=0;add(m,rc(S)[2]);if(S.rc2&&S.rb>=12)add(m,RC[S.rc2][2]);if(T.ex)add(m,T.ex);if(S.bf)add(m,S.bf.m);
   const sc={};for(let s=0;s<6;s++){const i=eq[s];if(!i)continue;const k=(1+.1*S.sl[s])*Math.pow(1.25,S.sl[s]/25|0),q=mainOf(i);for(const a in q)m[a]+=q[a]*k;add(m,baseOf(i)[2]);i.a.forEach(a=>m[AF[a[0]][0]]+=aff(i,a));if(i.u!==undefined)add(m,UN[i.u][4]);if(i.x!==undefined&&stOn(S,eq,i))add(m,UN[i.x][4]);if(i.t!==undefined)sc[i.t]=(sc[i.t]|0)+1}
   for(const t in sc){if(sc[t]>1)add(m,SE[t][1]);if(sc[t]>3)add(m,SE[t][3])}m._sc=sc;
   for(let t=0;t<3;t++)if(S.lv>=TL[t])for(const v of taOf(S,h,t))add(m,HR[h].ta[t][v][2]);
@@ -60,12 +66,12 @@ function reroll(S,it,j){const c=rrC(it);if(S.p<c)return 0;S.p-=c;it.w=(it.w|0)+1
 function polish(S,it){const c=upC(it);if(it.r>3||S.p<c)return 0;S.p-=c;it.r++;const P=SL[it.s].ai.filter(x=>!it.a.some(a=>a[0]===x));it.a.push([pick(P),Math.max(25,rq())]);return 1}
 /* ---------- 回爐 ---------- */
 const feK=S=>1+.25*S.ch.length,feOf=b=>b<20?0:Math.floor(Math.pow((b-8)/8,1.75)*Math.pow(1.012,b));
-function rebirth(S,keep,r,r2,ch){const g=Math.round(feOf(S.best)*feK(S)),n=base();S.fe+=g;S.feT+=g;S.rb++;S.rc=r|0;S.rc2=r2|0;S.ch=S.rb>10||S.rb>=10&&ch?(ch||[]).slice(0,3):[];S.sg={};const K=[];const all=[...S.bag,...S.eq.flat().filter(Boolean)];for(const i of keep)if(all.includes(i)&&K.length<2+2*tl(S,'keep'))K.push(i);let p=0;for(const i of all)if(!K.includes(i))p+=scrap(i)*.5;S.p+=Math.round(p);S.st=Math.floor(S.best*.08*tl(S,'start'));S.c=S.st?Math.round(80*GC(S.st)):0;S.lv=Math.max(1,Math.floor(S.st*.8));S.xp=0;S.best=S.st;S.eq=HR.map(()=>[0,0,0,0,0,0]);S.bag=K;K.forEach(i=>i.n=0);S.sl=n.sl.slice();S.rt=null;S.ro=null;S.arT=0;return g}
+function rebirth(S,keep,r,r2,ch){const g=Math.round(feOf(S.best)*feK(S)),n=base();S.fe+=g;S.feT+=g;S.rb++;S.rc=r|0;S.rc2=r2|0;S.ch=S.rb>10||S.rb>=10&&ch?(ch||[]).slice(0,3):[];S.sg={};S.bf=null;const K=[];const all=[...S.bag,...S.eq.flat().filter(Boolean)];for(const i of keep)if(all.includes(i)&&K.length<2+2*tl(S,'keep'))K.push(i);let p=0;for(const i of all)if(!K.includes(i))p+=scrap(i)*.5;S.p+=Math.round(p);S.st=Math.floor(S.best*.08*tl(S,'start'));S.c=S.st?Math.round(80*GC(S.st)):0;S.lv=Math.max(1,Math.floor(S.st*.8));S.xp=0;S.best=S.st;S.eq=HR.map(()=>[0,0,0,0,0,0]);S.bag=K;K.forEach(i=>i.n=0);S.sl=n.sl.slice();S.rt=null;S.ro=null;S.arT=0;return g}
 const recipes=S=>{if(!S.ro){const L=RC.map((x,i)=>i).slice(1),o=[];while(o.length<3+tl(S,'rec'))o.push(L.splice(R()*L.length|0,1)[0]);S.ro=o}return S.ro};
 /* ---------- 走路打怪 ---------- */
-function make(S,opt){opt=opt||{};const W={S,ev:[],en:[],hs:[],sm:[],t:0,wv:0,st:S.st,ph:'walk',wt:.4,x:0,fail:0,ok:0,bx:opt.bx||null,cat:null,ct:25+R()*30,rk:0,rg:0,rx:0,ri:0,rT:0,buff:{}},E=(k,o)=>{if(W.ev.length<400)W.ev.push(Object.assign({k},o))};W.emit=E;const L0=()=>W.lvl();
+function make(S,opt){opt=opt||{};const W={S,ev:[],en:[],hs:[],sm:[],t:0,wv:0,st:S.st,ph:'walk',wt:.4,x:0,fail:0,ok:0,bx:opt.bx||null,cat:null,ct:25+R()*30,rk:0,rg:0,rx:0,ri:0,rT:0,buff:{},ro:null,rr:null,rw:70+R()*60,am:0},E=(k,o)=>{if(W.ev.length<400)W.ev.push(Object.assign({k},o))};W.emit=E;const L0=()=>W.lvl();
   const PX=[150,116,84,52,22];
-  const NT=!!opt.nt;W.nt=NT;W.nw=0;W.cs=[];W.sp=NT||!!W.bx;const ar=()=>W.bx?AR[W.bx.i]:NT?AR[(W.a0+(W.nw/5|0))%10]:AR[areaI(S,W.st)],lvl=()=>W.bx?W.bx.i*3+6+W.bx.t*11:NT?Math.max(5,S.best*.8)+W.nw*2.2:W.st;W.a0=R()*10|0;W.qk=[];let Q={},rk=0;const qset=()=>{W.qk=W.bx?[]:NT?W.qn||[]:quirks(S,W.st);rk=W.sp?0:segK(S,W.st/10|0);Q={};for(const i of W.qk)Q[M.QK[i][0]]=1};W.qset=qset;W.ar=ar;W.lvl=lvl;
+  const NT=!!opt.nt;W.nt=NT;W.nw=0;W.cs=[];W.sp=NT||!!W.bx;const ar=()=>W.bx?AR[W.bx.i]:NT?aO(S,(W.a0+(W.nw/5|0))%10):arO(S,W.st),lvl=()=>W.bx?W.bx.i*3+6+W.bx.t*11:NT?Math.max(5,S.best*.8)+W.nw*2.2:W.st;W.a0=R()*10|0;W.qk=[];let Q={},rk=0;const qset=()=>{W.qk=W.bx?[]:NT?W.qn||[]:quirks(S,W.st);rk=W.sp?0:segK(S,W.st/10|0);Q={};for(const i of W.qk)Q[M.QK[i][0]]=1};W.qset=qset;W.ar=ar;W.lvl=lvl;
   /* 從存檔重新讀能力（換裝備、升級之後），血量照比例 */
   function sync(){qset();T.ex=W.ex||null;const o={};W.hs.forEach(h=>o[h.h]=h);W.hs=S.tm.filter(h=>h>=0).slice(0,slots(S)).map((h,i)=>{const s=stat(S,h),q=o[h]||{h,hpR:1,en:30,at:R(),sk:2+R()*2,sh:0,b:{},c:0,hard:0,kill:0,fv:0,drn:0},r=q.mx?q.hp/q.mx:1;return Object.assign(q,{s,m:s.m,k:HR[h].k,mx:s.hp,hp:s.hp*r,x:PX[i],i})});T.ex=null}W.sync=sync;
   const fill=()=>W.hs.forEach(h=>{h.hp=h.mx;h.dead=0;h.sh=0;h.nd=h.m.xNoDie?1:0;h.lf=h.m.xLife?1:0;h.kill=0;h.hard=0});
@@ -73,7 +79,8 @@ function make(S,opt){opt=opt||{};const W={S,ev:[],en:[],hs:[],sm:[],t:0,wv:0,st:
   function spawn(){const a=ar(),L=lvl(),last=W.bx||NT||W.wv===4,bs=NT?W.nw%5===4:last&&(W.bx||W.st%10===9),n=(bs?(W.bx?0:2):last?5:3+(R()*3|0))*(Q.crowd&&!W.bx?2:1),H=GH(L)*58*(rk===2?1.2:1)*(Q.rush?.75:1),A=GA(L)*7.2;
     const mk=(k,o)=>{const q=o&&o.boss?[o.n,1,1,20]:EN[k],e=Object.assign({id:W.id=(W.id|0)+1,k,n:q[0],mh:H*q[1],atk:A*q[2],sp:q[3]*(Q.rush?1.9:1),rg:q[4]|0,tr:q[5],x:400+R()*50,w:Q.swap?EK[(W.wv+W.nw)%5]:a.w,r:Q.swap?EK[(W.wv+W.nw+2)%5]:a.r,at:.5+R(),bu:0,bt:0,bd:0,wet:0,stun:0,diz:0,dent:0,sl:1,z:R()},o);e.hp=e.mh;if(W.hs.some(h=>h.m.xSlip))e.stun=Math.max(...W.hs.map(h=>h.m.xSlip||0)),e.slip=1;W.en.push(e);return e};W.mk=mk;
     for(let i=0;i<n;i++){const k=pick(a.en),el=!bs&&R()<.045+.0004*Math.min(100,L)+(rk===4?.16:0);const e=mk(k,{x:395+i*(Q.crowd?15:26)+R()*14});if(Q.crowd){e.mh*=.5;e.hp=e.mh}if(Q.shell)e.shl=4;if(el){e.el=1;e.mh*=3.6;e.hp=e.mh;e.atk*=1.5;e.n='大隻的'+e.n}}
-    if(bs){const two=!W.sp&&W.st>=200,BB=[a.b];if(two)BB.push(AR[(AR.indexOf(a)+1+(W.st/10|0)%8)%10].b);BB.forEach((b,i)=>{const e=mk(b[0],{boss:1,x:405+i*34,n:b[1]});e.mh*=(W.bx?34:NT?9:13)*(two?.6:1);e.hp=e.mh;e.atk*=2.1*(two?.7:1);e.cast=6+i*3.5;if(Q.shell)e.shl=12;if(!i)E('boss',{e,n:two?BB.map(x=>x[1]).join('、'):b[1]})})}}
+    if(bs){const two=!W.sp&&W.st>=200,BB=[a.b];if(two)BB.push(AR[(BK.indexOf(a.b[0])+1+(W.st/10|0)%8)%10].b);BB.forEach((b,i)=>{const e=mk(b[0],{boss:1,x:405+i*34,n:b[1]});e.mh*=(W.bx?34:NT?9:13)*(two?.6:1);e.hp=e.mh;e.atk*=2.1*(two?.7:1);e.cast=6+i*3.5;if(!W.bx)e.k2=bs2(S,NT?100+W.nw:(W.st/10|0)+i*50,b[0]);if(Q.shell)e.shl=12;if(!i)E('boss',{e,n:two?BB.map(x=>x[1]).join('、'):b[1],s:e.k2&&!two?'這次還會「'+M.BA[e.k2][0]+'」':''})})}
+    if(W.am&&!bs){for(let i=0;i<W.am;i++){const e=mk(pick(a.en),{x:430+i*40});e.el=1;e.mh*=3;e.hp=e.mh;e.atk*=1.4;e.n='大隻的'+e.n}W.am=0}}
   const mini=e=>{for(let i=0;i<2;i++){const q=Object.assign({},e,{id:++W.id,mh:e.mh*.28,atk:e.atk*.5,x:e.x+i*16,mini:1,el:0,dead:0,bu:0,wet:0,stun:.3,dent:0,shl:0,z:R()});q.hp=q.mh;W.en.push(q)}};
   /* 打一下。o：el 屬性、sk 技能、ul 絕招、ao 範圍、ba 普攻、sm 小螺絲、cr 一定暴擊、ec 已經是回聲 */
   function hit(h,e,mu,o){if(!e||e.dead)return 0;o=o||{};if(Q.fog&&!o.ao&&R()<.3){E('fog',{e});return 0}const s=h.s,m=h.m,el=o.el||s.el;let dm=s.dm+(m.xAllEl?s.best:m[el]||0)+(o.sk?m.skd:0)+(o.ul?m.ult:0)+(o.ao?m.aoe:0)+(e.boss?m.boss:0);
@@ -120,14 +127,14 @@ function make(S,opt){opt=opt||{};const W={S,ev:[],en:[],hs:[],sm:[],t:0,wv:0,st:
     one();if(Q.spike&&!rg)h.hp=Math.max(1,h.hp-h.mx*.022);if(R()*100<m.multi)W.q.push([.12,one]);if(m.multi>100&&R()*100<m.multi-100)W.q.push([.2,one]);
     if(m.xLady&&h.c%15===0){hl().forEach(q=>heal(h,q,q.mx*m.xLady/100));care()}if(m.xDuck&&h.c%9===0){E('duck',{h});aoe(h,m.xDuck,{el:'wat'})}if(m.xChime&&h.c%12===0){E('ring',{h});aoe(h,m.xChime,{el:'snd'})}if(m.xPull)live().forEach(e=>{if(!e.boss)e.x+=(f.x+18-e.x)*.35});h.en+=3.2*en_(m);return true}
   /* 每隻頭目自己的招 */
-  function bossAct(e,A,dt){const k=e.k,all=v=>{for(const h of hl())hurt(h,A*v,e,1)};
+  function bossAct(e,A,dt){let k=e.k;const all=v=>{for(const h of hl())hurt(h,A*v,e,1)};
     if(e.doom>0&&(e.doom-=dt)<=0){e.bs=0;e.an=.8;E('cast',{e,n:'噹！'});all(1.9)}
     if(e.oven>0){e.oven-=dt;if(e.wet>0){e.oven=0;E('brk',{e,t:'熄了'})}else if((e.ot=(e.ot||0)+dt)>.5){e.ot=0;all(.13)}}
     if(e.zap>0&&(e.zt=(e.zt||0)+dt)>1){e.zt=0;E('zap',{e});all(.24)}
     for(const q of['lid','opn','gho'])if(e[q]>0)e[q]-=dt;if(e.lid<=0&&e.lid>-9){e.lid=-10;e.opn=4;E('brk',{e,t:'打開了'})}
     if(e.wind>0&&(e.wind-=dt)<=0){e.an=.8;E('cast',{e,n:''});hl().slice(0,2).forEach((h,i)=>{hurt(h,A*(i?1:1.6),e,1);if(!i)h.frz=1.2})}
     if(e.eatT>0&&(e.eatT-=dt)<=0){const L=live().filter(q=>q.fd===e.id);if(L.length){L.forEach(q=>q.dead=.3);e.hp=Math.min(e.mh,e.hp+e.mh*.035*L.length);e.atk*=1.12;E('brk',{e,t:'吃掉了'})}}
-    if((e.cast-=dt)>0)return;e.cast=8;const nm=M.BA[k][0];
+    if((e.cast-=dt)>0)return;e.cast=8;if(e.k2&&(e.cn=(e.cn|0)+1)%2===0)k=e.k2;const nm=M.BA[k][0];
     if(k==='clock'){e.doom=5;e.bs=e.mh*(W.bx?.035:.06);E('tell',{e,n:nm})}else if(k==='stove'){e.oven=5;e.wet=0;E('cast',{e,n:nm});all(.3)}else if(k==='dking'||k==='furn'){E('tell',{e,n:nm});all(.35);if(live().length<9)for(let i=0;i<(k==='furn'?2:3);i++){const q=W.mk(k==='furn'?'tyre':'duck',{x:e.x+30+i*18});q.mini=1;q.mh*=.8;q.hp=q.mh;if(k==='furn')q.fd=e.id}if(k==='furn')e.eatT=6}
     else if(k==='aircon'){E('cast',{e,n:nm});all(.5);const L=hl().filter(h=>HR[h.h].el!=='fire');if(L.length){const h=pick(L);h.frz=2.5;E('icy',{h})}}else if(k==='cat'){e.gho=2;e.an=.8;E('tell',{e,n:nm});const L=hl();for(const h of L.slice(-2))hurt(h,A*1.3,e,1)}
     else if(k==='gene'){e.bs=e.mh*(W.bx?.03:.05);e.zap=1;e.zt=0;E('tell',{e,n:nm})}else if(k==='press'){E('cast',{e,n:nm});const h=hl()[0];if(h){h.sh*=.5;hurt(h,A*2.4*Math.max(.3,1-e.dent*.035),e,1)}all(.3)}
@@ -177,10 +184,18 @@ function make(S,opt){opt=opt||{};const W={S,ev:[],en:[],hs:[],sm:[],t:0,wv:0,st:
   W.ult=i=>W.hs[i]&&W.ph==='fight'&&ult(W.hs[i],1);
   /* 貓小偷：揹著袋子跑過去，點到牠就把東西吐出來 */
   W.catHit=()=>{const c=W.cat;if(!c||c.hit)return 0;c.hit=1;ct('cat');const L=Math.max(1,S.best),g=GC(L)*40*(1+.5*tl(S,'cat'));gain_(g,0);const n=1+(R()<.3+.12*tl(S,'cat')?1:0);E('catg',{g});for(let i=0;i<n;i++)drop(roll(S,L+2,{mf:mfA()+60+40*tl(S,'cat'),lk:1}),{x:c.x,k:'cat'});if(R()<.25){S.tk++;E('tick',{e:{x:c.x}})}return 1};
+  /* 路上的小事：40 秒沒選就當作 B。自動玩家亂選 */
+  const rdOk=o=>{const c=o[2];return!c||!(c.c&&S.c<rdC(c.c))&&!(c.p&&S.p<rdP(c.p))&&!(c.tk&&S.tk<c.tk)},rdC=v=>Math.round(GC(Math.max(1,S.best))*v),rdP=v=>Math.round((20+S.best*2.4)*v);W.rdC=rdC;W.rdP=rdP;W.rdOk=rdOk;
+  function road(){const n=M.RE.length,L=[];for(let i=0;i<n;i++)if(!S.ro_.includes(i))L.push(i);const i=pick(L);S.ro_.push(i);if(S.ro_.length>9)S.ro_.shift();W.ro={i,t:40};W.rr=null;E('road',{i});if(opt.auto)W.road(R()*2|0)}
+  W.road=j=>{const q=W.ro;if(!q)return 0;const e=M.RE[q.i],o=e[3+j];if(!rdOk(o)){if(opt.auto)return W.road(1);return 0}const c=o[2]||{};if(c.c)S.c-=rdC(c.c);if(c.p)S.p-=rdP(c.p);if(c.tk)S.tk-=c.tk;
+    const hp=o[3]&&W.hs.some(h=>HR[h.h].el===o[3]),w=o[4].map((x,i)=>x[0]*(hp&&!i?2.5:1));let x=R()*w.reduce((a,b)=>a+b,0),i=0;while(i<w.length-1&&(x-=w[i])>0)i++;const f=o[4][i][2],g=[];W.ro=null;W.rw=150+R()*110;ct('road');
+    if(f.c){const v=rdC(f.c);S.c+=v;g.push(['c',v])}if(f.p){const v=rdP(f.p);S.p+=v;g.push(['p',v])}if(f.tk){S.tk+=f.tk;g.push(['tk',f.tk])}if(f.it)for(let n=0;n<(f.n||1);n++){const it=roll(S,Math.max(1,S.best)+1+R()*2,{mf:mfA()+f.it,lk:1}),k=drop(it,{x:330,k:''});g.push(['it',it,k])}
+    if(f.bf){S.bf={n:f.bf[0],m:f.bf[1],l:f.bf[2]};g.push(['bf',f.bf[2]]);sync()}if(f.am){W.am=f.am;g.push(['am',f.am])}if(f.hp)hl().forEach(h=>h.hp=Math.min(h.hp,h.mx*f.hp));if(f.en){hl().forEach(h=>h.en=Math.min(100,h.en+f.en));g.push(['en',f.en])}
+    if(f.sl){const s=R()*6|0;S.sl[s]+=f.sl;g.push(['sl',s,f.sl]);sync()}if(f.cat)W.ct=0;W.rr={i:q.i,s:o[4][i][1],g,t:9};E('roadr',{s:o[4][i][1]});return 1};W.roadGo=road;
   function next(win){if(W.bx){W.over=win?1:-1;W.ph='over';E(win?'bxw':'bxl',{});return}
     if(NT){if(!win){W.over=1;W.ph='over';E('ntl',{});return}W.nw++;ct('nt');W.en=[];W.hs.forEach(h=>{if(h.dead){h.dead=0;h.hp=h.mx*.25}else h.hp=Math.min(h.mx,h.hp+h.mx*.3)});deal();return}
-    if(win){ct('stop');W.ok++;const c=S.st;if(c+1>S.best){S.best=c+1;if(S.best>S.top)S.top=S.best;for(let i=0;i<8;i++)if(!S.hs[i]&&S.best>=HR[i].un){S.hs[i]=1;const fr=S.tm.length<slots(S);if(fr)S.tm.push(i);E('join',{h:i})}E('best',{s:S.best});
-        /* 第一次到：給一張清運單；前面幾站保證有東西 */if(c%10===9){S.tk++;fork(S,(c+1)/10|0);E('area',{a:AR[areaI(S,c+1)],r:(c+1)/100|0,q:quirks(S,c+1)})}if(c===2&&!S.rb)drop(roll(S,4,{r:2}),{x:330,k:''});if(c===9&&!S.rb)drop(roll(S,12,{u:UN.findIndex(u=>u[1]==='pan')}),{x:330,k:''})}
+    if(win){ct('stop');W.ok++;if(S.bf&&--S.bf.l<1)S.bf=null;const c=S.st;if(c+1>S.best){S.best=c+1;if(S.best>S.top)S.top=S.best;for(let i=0;i<8;i++)if(!S.hs[i]&&S.best>=HR[i].un){S.hs[i]=1;const fr=S.tm.length<slots(S);if(fr)S.tm.push(i);E('join',{h:i})}E('best',{s:S.best});
+        /* 第一次到：給一張清運單；前面幾站保證有東西 */if(c%10===9){S.tk++;fork(S,(c+1)/10|0);E('area',{a:arO(S,c+1),r:(c+1)/100|0,q:quirks(S,c+1)})}if(c===2&&!S.rb)drop(roll(S,4,{r:2}),{x:330,k:''});if(c===9&&!S.rb)drop(roll(S,12,{u:UN.findIndex(u=>u[1]==='pan')}),{x:330,k:''})}
       if(c%10===9){fork(S,(c+1)/10|0);if(S.rb&&!(c+1<S.best))E('fork',{})}const canGo=S.o.push&&(!W.fail||W.ok>=W.fail);if(canGo){S.st=c+1;if(W.fail&&S.st>W.fs)W.fail=0;W.ok=0}}
     else{W.fs=S.st;W.fail=Math.min(12,(W.fail||1)*2);W.ok=0;ct('fail');E('lose',{});if(S.o.push&&S.st>0)S.st--}
     W.st=S.st;W.wv=0;W.en=[];W.sm=[];W.ph='walk';W.wt=win?.7:1.6;sync();fill();W.hs.forEach(h=>{h.nU=0;if(!win)h.en*=.5});W.buff.start=0;E('stop',{s:S.st})}
@@ -193,6 +208,7 @@ function make(S,opt){opt=opt||{};const W={S,ev:[],en:[],hs:[],sm:[],t:0,wv:0,st:
     for(const q of W.q)q[0]-=dt;const qn=W.q.filter(q=>q[0]<=0);if(qn.length){W.q=W.q.filter(q=>q[0]>0);qn.forEach(q=>q[1]())}
     for(const k in W.buff)if(k!=='careV'&&k!=='songC'&&k!=='choir')W.buff[k]-=dt;
     if(!W.sp){if(W.cat){W.cat.x+=dt*(W.cat.hit?260:95)*W.cat.d;if(W.cat.x<-40||W.cat.x>440)W.cat=null}else if((W.ct-=dt*(1+.25*tl(S,'cat'))*(rk===2?3.5:1))<0){W.ct=70+R()*50;const d=R()<.5?1:-1;W.cat={x:d>0?-30:430,d};E('cat',{})}}
+    if(!W.sp){if(W.ro){if((W.ro.t-=dt)<0)W.road(1)}else if(W.rr){if((W.rr.t-=dt)<0)W.rr=null}else if(S.top>=5&&(W.rw-=dt)<0)road()}
     if(W.ph==='walk'){W.x+=dt*120;W.wt-=dt;for(const h of W.hs){if(!h.dead)h.hp=Math.min(h.mx,h.hp+h.mx*dt*.12)}if(W.wt<=0){if(W.wv===0&&!(NT&&W.nw)){fill();W.buff.start=6}W.ph='fight';W.wT=0;spawn()}return}
     W.wT+=dt;const L=live();if(!L.length){W.ph='walk';W.wv++;W.wt=1;W.hs.forEach(h=>{if(h.sh>0)h.sh*=.7});if(W.wv>4||W.sp)next(1);return}
     if(Q.mend&&(W.md=(W.md||0)+dt)>1){W.md=0;if(L.length>1)for(const e of L)if(!(e.bu>0)&&e.hp<e.mh){e.hp=Math.min(e.mh,e.hp+e.mh*(e.boss?.006:.025));if(R()<.4)E('mend',{e})}}
@@ -236,4 +252,4 @@ const daily=S=>{const d=DY();if(!S.dq||S.dq.d!==d){const L=DQ.map((q,i)=>i),o=[]
 function count(S,k,n=1){S.ct[k]=(S.ct[k]||0)+n;const d=daily(S);d.c[k]=(d.c[k]||0)+n}
 const MD=[['nb',[5,10,16,24,34,50],'自願加班','深夜加班最多撐幾波'],['combo',[5,60,400,2000,8000,3e4],'默契','放過幾次合體絕招'],['send',[3,15,50,150,400,1000],'跑腿','派遣回來幾次'],['top',[10,30,60,100,160,240],'走得很遠','最遠走到第幾站'],['kill',[200,3000,3e4,2e5,1e6,5e6],'打打打','打倒幾隻'],['boss',[3,20,80,300,1000,3000],'專治大隻的','打倒幾隻頭目'],['loot',[50,500,4000,2e4,1e5,5e5],'撿破爛','撿過幾件'],['rb',[1,3,8,15,30,60],'回爐重造','回爐幾次'],['uni',[3,10,20,30,40,46],'傳家之寶','找到幾種傳家寶'],['haul',[3,15,50,150,400,1000],'清運大隊','清運幾次'],['cat',[3,15,50,150,400,1000],'貓的天敵','抓到貓小偷幾次'],['ult',[50,500,3000,15000,6e4,2e5],'大絕不用錢','放過幾次絕招'],['forge',[10,60,250,1000,4000,12000],'敲敲打打','改造幾次'],['down',[5,50,300,1500,5000,2e4],'插頭又掉了','倒下過幾次'],['perf',[1,3,8,20,40,80],'全新未拆','撿過幾件品相 90 以上的老件或更好']];
 const mdv=(S,k)=>k==='top'?S.top:k==='rb'?S.rb:k==='nb'?S.nb:k==='uni'?Object.keys(S.fu).length:S.ct[k]||0,mdR=[2,5,12,30,70,150];
-return{base,make,roll,aff,mainOf,nameOf,imgOf,baseOf,qual,scrap,sell,stat,mods,power,pwr,team,gain,ups,wear,off,best,slC,lvX,trC,trMx,rrC,upC,mkC,fgC,reroll,polish,feOf,rebirth,recipes,take,trim,junk,offline,bxWin,daily,DQ,MD,mdv,mdR,count,tl,bagN,slots,TL,taOf,HI,pw,T,quirks,areaI,segK,fork,rip,ripC,stick,stMx,stOn,exGo,exGet,exOut,exFit,ntEnd,feK}})();
+return{arO,aO,bs2,base,make,roll,aff,mainOf,nameOf,imgOf,baseOf,qual,scrap,sell,stat,mods,power,pwr,team,gain,ups,wear,off,best,slC,lvX,trC,trMx,rrC,upC,mkC,fgC,reroll,polish,feOf,rebirth,recipes,take,trim,junk,offline,bxWin,daily,DQ,MD,mdv,mdR,count,tl,bagN,slots,TL,taOf,HI,pw,T,quirks,areaI,segK,fork,rip,ripC,stick,stMx,stOn,exGo,exGet,exOut,exFit,ntEnd,feK}})();
