@@ -252,6 +252,12 @@ const screwHead=(x,y,c,r=19)=>`<g transform="translate(${x} ${y})"><circle cy="3
    物件由程式組裝（30 種物件 × 隨機尺寸、配色、層數），關卡無限，每關一個種子。 */
 const S3SAVE='puzzlebox.screw3d';
 const s3Load=()=>{try{return Object.assign({lv:0,done:0,col:{},best:0},JSON.parse(localStorage.getItem(S3SAVE)||'{}'))}catch(e){return{lv:0,done:0,col:{},best:0}}};
+/* 目前進度（已過幾關）。v140～v195 過關時把難度換算後的關卡（hardN）存進 lv，會從第 50 關跳到第 75 關；
+   改存新欄位 at（雲端合併是數字取大，改小 lv 會被舊備份蓋回來）。舊的 lv 只拿來推算：有被跳過的關就接回第一個沒過的關 */
+const s3At=s=>{const b=best(screws),L=s.lv|0;let g=0;while(g<L&&b[g]!==undefined)g++;
+  if(g<7)g=L;/* 前 6 關不會跳，缺紀錄就照舊進度 */
+  if(L>7&&b[L-1]===undefined)for(let m=6;m<L-1;m++)if(b[m]!==undefined&&hardN(m,1.6)+1===L){g=Math.min(g,m+1);break}
+  return Math.max(s.at|0,g)};
 const s3Save=s=>{try{localStorage.setItem(S3SAVE,JSON.stringify(s))}catch(e){}};
 const S3=(()=>{const S3={};
   /* ---- 向量與矩陣（column-major） ---- */
@@ -803,13 +809,13 @@ const s3Icon='<rect x="8" y="8" width="60" height="60" rx="8" fill="#1f3150"/><p
 const screws={id:'screw',endless:true,name:'立體拆螺絲',color:'#9fb4d0',
   desc:'3D 立體拆解：拖曳可以 360 度轉動房子、水果、車子、火箭、蛋糕…各種物件，點螺絲把它拆下來。螺絲往外拔的路被別的零件擋住就拆不動，要先拆外面那層。顏色對上方箱子就直接裝進去，不對會先放暫存格，暫存格滿了就輸。零件的螺絲要全部拆光才會掉下來，露出裡面一層又一層：水果籃裡一顆顆水果、小屋拆開還有床、沙發、書櫃，冰箱打開有一層層食物。越後面一關會同時擺 2～4 個物件、螺絲越來越多，還有冰凍、炸彈、多組鎖與鑰匙。關卡無限，每關都是新組裝的物件。',
   icon:s3Icon,
-  prog(){const s=s3Load();return`<span class="new">第 ${s.lv+1} 關・收藏 ${Object.keys(s.col).length}/${S3.LIB.length}</span>`},
+  prog(){const s=s3Load();return`<span class="new">第 ${s3At(s)+1} 關・收藏 ${Object.keys(s.col).length}/${S3.LIB.length}</span>`},
   lvName:n=>`第 ${n+1} 關`,
   lobby(pg,go,box,run){
-    const s=s3Load(),cn=Object.keys(s.col).length;
-    pg.innerHTML=`<div><b>${s.lv+1}</b><small>目前關卡</small></div><div class="sv"><b>${s.done}</b><small>拆完的物件</small></div><div><b>${cn}/${S3.LIB.length}</b><small>收藏種類</small></div>`;
-    go.textContent=s.lv?`繼續第 ${s.lv+1} 關`:'開始第 1 關';go.onclick=()=>play(screws,s.lv);
-    const rec=[];for(let k=Math.max(0,s.lv-6);k<s.lv;k++)rec.push(k);
+    const s=s3Load(),cn=Object.keys(s.col).length,at=s3At(s),b=best(screws);
+    pg.innerHTML=`<div><b>${at+1}</b><small>目前關卡</small></div><div class="sv"><b>${s.done}</b><small>拆完的物件</small></div><div><b>${cn}/${S3.LIB.length}</b><small>收藏種類</small></div>`;
+    go.textContent=at?`繼續第 ${at+1} 關`:'開始第 1 關';go.onclick=()=>play(screws,at);
+    const rec=[];for(let k=Math.max(0,at-6);k<at;k++)rec.push(k);/* 跳關時先過掉的後面幾關也留著可以重玩 */for(let k=at;k<s.lv;k++)if(b[k]!==undefined)rec.push(k);
     box.innerHTML=`<section class="chap"><h3><div><span>收藏館</span>拆過的物件會收進來</div><small>${cn} / ${S3.LIB.length}</small></h3><div class="s3col">${S3.LIB.map(L=>{const k=s.col[L.k]||0;return`<div class="${k?'on':''}"><i>${k?L.e:'？'}</i><b>${k?L.n:'未發現'}</b>${k?`<small>×${k}</small>`:''}</div>`}).join('')}</div></section>`+
       (rec.length?`<section class="chap"><h3><div><span>重玩</span>最近過的關</div></h3><div class="s3rec">${rec.map(k=>`<button data-n="${k}">第 ${k+1} 關</button>`).join('')}</div></section>`:'')+
       `<section class="chap"><h3><div><span>小訣竅</span>怎麼拆</div></h3><p class="dxp">一根手指拖曳可以把物件轉到任何角度，兩根手指可以放大縮小，兩指一起拖可以移動畫面（一關有好幾個物件時很好用）。螺絲要沿著自己的方向往外拔，前面有零件擋住會抖一下、擋路的零件會閃紅色。先看清楚上面兩個箱子的顏色，優先拆能直接裝箱的螺絲，暫存格留著救急。</p></section>`;
@@ -928,7 +934,7 @@ const screws={id:'screw',endless:true,name:'立體拆螺絲',color:'#9fb4d0',
       beep(inBox?720:440,0.06);hud();kick();
       if(Q.next>n0){for(let q=0;q<Q.next-n0;q++)JOY.sparkAt(svg,106+q*188,48,'#ffd166',q+2);if(Q.next-n0>=2&&rem.size)JOY.pop('連續裝箱！','#9fb4d0',`一次裝好 ${Q.next-n0} 箱`)}
       if(!rem.size)finish()}
-    function finish(){won=true;const s=s3Load();s.lv=Math.max(s.lv,n+1);s.done+=G.Ls.length;const fresh=G.Ls.filter(x=>!s.col[x.k]);G.Ls.forEach(x=>s.col[x.k]=(s.col[x.k]||0)+1);s3Save(s);winFx();
+    function finish(){won=true;const s=s3Load();s.at=Math.max(s3At(s),n0+1);s.done+=G.Ls.length;const fresh=G.Ls.filter(x=>!s.col[x.k]);G.Ls.forEach(x=>s.col[x.k]=(s.col[x.k]||0)+1);s3Save(s);winFx();
       if(fresh.length)JOY.pop(`收藏：${fresh.map(x=>x.e+' '+x.n).join('、')}`,'#ffd166','新物件放進收藏館了');ui.win(jamStars(Q.peak,G.peak,hints),`拆完${G.name}！暫存格最多用到 ${Q.peak} 格`)}
     function tryTake(i){if(won||dead||!rem.has(i))return;
       if(locked(i)){beep(140,0.06,'sine',0.05);shakeI=i;shakeT=.3;kick();ui.tip(ICE.get(i)>0?`冰凍中：再拆 ${ICE.get(i)} 顆別的螺絲就會融化`:`上鎖了：先拆掉帶🔑${LOCK.size>1?LOCK.get(i).no:''}的螺絲`);return}
