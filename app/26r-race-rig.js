@@ -8,11 +8,15 @@ const bone=(p,q)=>{const d=V.sub(q,p),L=V.len(d)||1e-4,y=V.mul(d,1/L),x=V.nrm(V.
 const ik=(a,t,l1,l2,pole)=>{let d=V.sub(t,a),L=V.len(d);const mx=(l1+l2)*.995;if(L>mx){d=V.mul(d,mx/L);L=mx;t=V.add(a,d)}if(L<.02){d=[0,-.02,0];L=.02}const u=V.mul(d,1/L),x=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(Math.max(0,l1*l1-x*x));let p=V.sub(pole,V.mul(u,V.dot(pole,u)));p=V.nrm(p);return[V.add(V.add(a,V.mul(u,x)),V.mul(p,h)),t]};
 /* 站姿預設值 */
 const P0=()=>({hip:[0,.4,0],lean:0,side:0,tw:0,ht:[0,0,0],hl:[-.24,.5,.1],hr:[.24,.5,.1],fl:[-.09,.03,0],fr:[.09,.03,0],pl:0,pr:0});
-/* 跑步姿勢：ph 步伐相位（弧度）、s 速度 0~1 */
-const run=(ph,s,o={})=>{const p=P0(),a=Math.sin(ph),b=Math.cos(ph),st=.2*s;p.hip=[0,.4+Math.abs(b)*.05*s-.02*s,0];p.lean=.1+.28*s;p.tw=a*.18*s;p.fl=[-.075,.03+Math.max(0,-b)*.19*s,a*st+.0];p.fr=[.075,.03+Math.max(0,b)*.19*s,-a*st];p.pl=clamp(-b,0,1)*.9*s;p.pr=clamp(b,0,1)*.9*s;const u=1-s*.25;p.hl=[-.25*u,.52+.1*s-a*.1*s,.08-a*.26*s];p.hr=[.25*u,.52+.1*s+a*.1*s,.08+a*.26*s];return Object.assign(p,o)};
+/* 走跑、騰空：GAIT 的動作縮到吉祥物的短腿短手（腿 .4、手 .33），手往外讓開圓肚子 */
+const KL=.4/.865,KA=.6,fit=(g,o)=>{const p=P0();p.hip=[0,(g.hy-.12)*KL+.072,g.hz*KL];p.lean=g.lean;p.tw=g.tw*.8;p.py=g.py*.8;p.side=g.side;p.ht=[0,-p.tw*.7,0];const tm=M.ch(M.T(0,p.hip[1]+.03,p.hip[2]),M.R([0,1,0],p.tw),M.R([1,0,0],p.lean),M.R([0,0,1],-p.side));
+  for(const[x,k]of[[1,'r'],[-1,'l']]){const q=g[k],S=M.xp(tm,[x*.165,.29,0]);p['h'+k]=[S[0]+q.a[0]*KA+x*.055,S[1]+q.a[1]*KA,S[2]+q.a[2]*KA];p['f'+k]=[x*.075+(q.f[0]-x*.092)*KL,(q.f[1]-.08)*KL+.007,q.f[2]*KL];p['p'+k]=q.p}return Object.assign(p,o)};
+/* 跑步姿勢：ph 步伐相位（弧度）、s 速度 0~1（慢的時候會變成走路） */
+const run=(ph,s,o)=>fit(GAIT.at(ph/TAU,GAIT.sp(s)),o);
+/* 騰空：u 0 剛離地～1 快落地；髖固定，腳相對髖部 */
+const air=(u,o)=>{const g=GAIT.air(u);for(const k of['r','l'])g[k].f[1]+=.9;g.hy=.9;g.hz=0;return fit(g,o)};
 const mix=(a,b,u)=>{const o={};for(const k in Object.assign({},a,b)){const x=a[k],y=b[k];o[k]=x===undefined?y:y===undefined?x:Array.isArray(x)?x.map((q,i)=>q+(y[i]-q)*u):x+(y-x)*u}return o};
-const PS={run:i=>run(i/8*TAU,1),idle:()=>P0(),
-  jump:()=>Object.assign(P0(),{hip:[0,.44,0],lean:.12,hl:[-.33,.82,.08],hr:[.33,.82,.08],fl:[-.09,.2,.14],fr:[.09,.12,-.16],pr:.9}),
+const PS={idle:()=>P0(),
   dive:()=>Object.assign(P0(),{hip:[0,.4,-.1],lean:1.35,ht:[-.7,0,0],hl:[-.14,.52,.62],hr:[.14,.52,.62],fl:[-.09,.34,-.48],fr:[.09,.3,-.5],pl:1.4,pr:1.4}),
   fall:i=>Object.assign(P0(),{hip:[0,.42,0],lean:-.2,hl:[-.36,i%2?.95:.6,.05],hr:[.36,i%2?.6:.95,.05],fl:[-.16,i%2?.2:.06,.12],fr:[.16,i%2?.06:.2,-.1]}),
   /* 划船：i 0~7 左邊槳、8~15 右邊槳；0 入水、3 出水、之後往前送 */
@@ -20,4 +24,4 @@ const PS={run:i=>run(i/8*TAU,1),idle:()=>P0(),
   /* 坐著打鼓 */drum:i=>Object.assign(P0(),{hip:[0,.34,0],lean:.12,hl:[-.17,i%2?.5:.86,.33],hr:[.17,i%2?.86:.5,.33],fl:[-.2,.02,.3],fr:[.2,.02,.3]}),
   sit:()=>Object.assign(P0(),{hip:[0,.3,0],lean:.1,hl:[-.17,.42,.28],hr:[.17,.42,.28],fl:[-.1,.02,.34],fr:[.1,.02,.34]}),
   cheer:i=>Object.assign(P0(),{hip:[0,i%2?.46:.4,0],hl:[-.26,.98,.05],hr:[.26,.98,.05],fl:[-.09,i%2?.09:.03,0],fr:[.09,i%2?.09:.03,0],ht:[-.15,0,0]})};
-return{PS,run,mix,P0,bone,ik}})();
+return{PS,run,air,mix,P0,bone,ik}})();

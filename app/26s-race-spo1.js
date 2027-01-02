@@ -21,12 +21,9 @@ function bones(m,p){const H=p.hip,tm=M.ch(M.T(H[0],H[1]+.06,H[2]),M.R([0,1,0],p.
 const BM=new WeakMap();
 function draw(v,P,m,p,o){/* 影子和本人是同一個姿勢物件，只算一次 */let b=BM.get(p);if(!b||b.m!==m)BM.set(p,b=Object.assign(bones(m,p),{m}));v.skm(P.get(o.sw?4:o.hs||0,o.sd?1:0),b.F,{c1:o.k,c2:o.k2,c3:o.sk,c4:o.hr,c5:o.sh,num:o.num,by:1.3});return b.hands}
 /* 跑步：ph 0～1 一個完整循環（左腳 0 落地、右腳 .5 落地），s 速度 0～1 */
-/* 動作資料 SPRUN（26s-race-spo0-run.js）：慢跑、快跑、起跑加速三段照速度混合；dr 起跑加速 1→0 */
-const run=(ph,s,o,dr=0)=>{const q=(ph+.5)*TAU,f=sm(.38,.85,s),W=[(1-dr)*(1-f),(1-dr)*f,dr],D=[SPRUN.jog,SPRUN.fast,SPRUN.drive],C=[],S=[];for(let k=1;k<=SPRUN.H;k++){C[k]=Math.cos(k*q);S[k]=Math.sin(k*q)}
-  /* 第 i 個量；h＝另一邊（晚半圈，奇數諧波變號） */const at=(i,h)=>{let y=0;for(let j=0;j<3;j++){if(!W[j])continue;const c=D[j][i];let e=c[0];for(let k=1;k<=SPRUN.H;k++){const g=h&&k&1?-1:1;e+=g*(c[2*k-1]*C[k]+c[2*k]*S[k])}y+=e*W[j]}return y/1e4};
-  let p=P0();p.hip=[0,at(0)-.03*dr,at(1)];p.lean=at(2)+.3*dr*dr;p.tw=at(3);p.py=at(4);p.side=at(5);p.ht=[-.25*p.lean,-p.tw,0];
-  const tm=M.ch(M.T(p.hip[0],p.hip[1]+.06,p.hip[2]),M.R([0,1,0],p.tw),M.R([1,0,0],p.lean),M.R([0,0,1],-p.side));
-  for(const[x,n,f2,h]of[[1,'hr','fr',0],[-1,'hl','fl',1]]){const S0=M.xp(tm,[x*.2,.43,0]);p[n]=[S0[0]+x*at(11,h),S0[1]+at(12,h),S0[2]+at(13,h)];p[f2]=[x*at(7,h),at(8,h),at(9,h)];p[x>0?'pr':'pl']=at(10,h)}
+/* 動作在 GAIT（26q9-gait.js）；dr 起跑加速 1→0 */
+const run=(ph,s,o,dr=0)=>{const f=sm(.38,.85,s),g=GAIT.at(ph,[0,(1-dr)*(1-f),(1-dr)*f,dr]);let p=P0();p.hip=[0,g.hy-.03*dr,g.hz];p.lean=g.lean+.3*dr*dr;p.tw=g.tw;p.py=g.py;p.side=g.side;p.ht=[-.25*p.lean,-p.tw,0];
+  const tm=M.ch(M.T(p.hip[0],p.hip[1]+.06,p.hip[2]),M.R([0,1,0],p.tw),M.R([1,0,0],p.lean),M.R([0,0,1],-p.side));for(const[x,k]of[[1,'r'],[-1,'l']]){p['h'+k]=V.add(M.xp(tm,[x*.2,.43,0]),g[k].a);p['f'+k]=g[k].f;p['p'+k]=g[k].p}
   p.el=[.45,-.35,-1];if(s<.38){const k=Math.pow(s/.38,.7)*(1-dr)+dr;p=Object.assign(mix(P0(),p,k),{py:p.py*k,el:p.el})}return o?Object.assign(p,o):p};
 const PO={
  mark:{hip:[0,.62,-.42],lean:1.32,side:0,tw:0,ht:[.5,0,0],hl:[-.24,.06,.18],hr:[.24,.06,.18],fl:[-.1,.1,-.38],fr:[.1,.12,-.72],pl:.7,pr:1,el:[.6,.1,-.5]},
