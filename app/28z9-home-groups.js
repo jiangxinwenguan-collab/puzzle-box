@@ -4,7 +4,7 @@ const HOMEG=(()=>{
 const{WINGS}=window.__W;
 const GROUPS=[
 ['競速競技','drift hills pong rush dragon golf bump carve ten shift sports beast slide plane archery starpool ninth serpent brawl'],
-['動作射擊','pigs crowd hole survivor blast bounce ballx kings starbarrage beatdash bombcave hopcross cover sling drip linesamurai rushkitchen'],
+['動作射擊','lowtide pigs crowd hole survivor blast bounce ballx kings starbarrage beatdash bombcave hopcross cover sling drip linesamurai rushkitchen'],
 ['策略塔防','pinfort draft paint gears hexdef lord mmk jinnang gardenline push tactics gridmechs bag dicearena runedeck pegquest orbduel fab metro'],
 ['消除合成','blocks match merge hexa brew trio shelf pixshot sand bubble sweetdrop dragonbead jellychain twinlink bus water hue dyecarpet'],
 ['動腦邏輯','light stroke sudoku link mine crown nono bridge lumen loop tents akari takuzu plots skyline kakuro hexcell nuri domino codebox'],
