@@ -25,7 +25,7 @@
  run=(s,i,ex,mn,nm,ban)=>{const q=SH[i],m=mul(ex);FREE.go(ID,{nm,sh:i,ban,tip:Math.round(q[2]*m*100)/100,pat:q[3]*(ex.includes('twin')?.8:1),gap:q[4],menu:mn,sp:sp(s),par:par(i,m),gm:[...new Set([...q[7],...ex])],hp:hps(s)})},
  go=i=>{const s=FREE.of(ID);run(s,i,mds(s).filter(k=>!SH[i][7].includes(k)),menu(s),SH[i][0])},
  /* 巡迴宴會：每天一組，店、兩個狀況、菜單都指定好，三個難度 */
- ban=(s,k)=>{let a=FREE.today()*7+k*131;const r=()=>(a=(a*16807+11)%2147483647)/2147483647;r();r();const i=Math.floor(r()*(top(s)+1)),L=MD.filter(m=>top(s)>=m[3]&&!SH[i][7].includes(m[0])).map(m=>[r(),m[0]]).sort((x,y)=>x[0]-y[0]).slice(0,k+1).map(x=>x[1]),o=own(s).map(x=>[r(),x]).sort((x,y)=>x[0]-y[0]).slice(0,2+Math.min(2,k)).map(x=>x[1]);return{i,L,o}},bk=k=>FREE.today()+'_'+k,
+ ban=(s,k)=>{let a=(FREE.today()*48271+k*9176263+77)%2147483647;const r=()=>(a=(a*16807+11)%2147483647)/2147483647;r();r();const i=Math.floor(r()*(top(s)+1)),L=MD.filter(m=>top(s)>=m[3]&&!SH[i][7].includes(m[0])).map(m=>[r(),m[0]]).sort((x,y)=>x[0]-y[0]).slice(0,k+1).map(x=>x[1]),o=own(s).map(x=>[r(),x]).sort((x,y)=>x[0]-y[0]).slice(0,2+Math.min(2,k)).map(x=>x[1]);return{i,L,o}},bk=k=>FREE.today()+'_'+k,
  nx=(s,k)=>{const d=(s.bn||{});return d[bk(k)]|0};
  FREE.add(ID,{desc:'開一家自己的小店，一路開到八家，每家店的做法都不一樣：蒸籠、趕列車、鐵板翻面、套餐、兩個窗口、會傾斜的遊輪、自助吧。賺到的錢拿去買新菜，店的評價夠高就有幫手來上班。',
   prog:s=>s.tot?`${SH[top(s)][0]}・最高一晚 ${num((s.b||{}).c)}`:'',stat:s=>[[num((s.b||{}).c),'一晚最高收入'],[num(s.coin),'金幣'],[`${SH.reduce((a,_,i)=>a+star(s,i),0)}/${SH.length*3}`,'店家評價']],main:s=>[`${SH[cur(s)][0]}開門營業`,()=>go(cur(s))],
