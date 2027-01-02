@@ -18,7 +18,7 @@ const share=(k,t,c)=>HUB.share(`${t}\n房號 ${c}\n主畫面有裝益智合輯�
 const nm=()=>{try{return JSON.parse(localStorage.getItem('puzzlebox.net')||'{}').nm||''}catch(e){return''}};
 /* 走各遊戲原本收邀請連結的路，直接加入。第一次玩的人要先取暱稱，取好再自動接著加入 */
 let pass=0,wt=0,bt=0;/* 正要進朋友的房間：先不要跳出捏角色蓋住 */const busy=()=>Date.now()-bt<3000;
-const first=f=>{clearInterval(wt);META.askName(true);let n=0;wt=setInterval(()=>{bt=Date.now();if(nm()&&!$('mnmov').classList.contains('on')){clearInterval(wt);f()}else if(++n>600)clearInterval(wt)},300)};
+const first=f=>{clearInterval(wt);META.askName(true,'inv');let n=0;wt=setInterval(()=>{bt=Date.now();if(nm()&&!$('mnmov').classList.contains('on')){clearInterval(wt);f()}else if(++n>600)clearInterval(wt)},300)};
 const go=(k,c)=>{clearInterval(wt);if(!nm()&&window.META){first(()=>go(k,c));return}
   if(ROOM.st!=='idle'){if(ROOM.code===c)return;ROOM.leave()}pass=1;history.replaceState(history.state,'',location.pathname+location.search+'#'+by(k)[1]+'='+c);window.dispatchEvent(new Event('hashchange'));pass=0};
 

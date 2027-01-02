@@ -288,7 +288,7 @@ async function lbFetch(d,force){const u=lbUrl();if(!u)return null;const c=LB.cac
     const [rep,ban]=await Promise.all([fetch(`${u}/rep/${d}.json`,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch(`${u}/ban.json`,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]);
     /* 防作弊第 3 層：黑名單直接拿掉；3 人以上檢舉先隱藏，等管理員處理 */
     const nRep=id=>rep&&rep[id]&&typeof rep[id]==='object'?Object.keys(rep[id]).length:0;
-    const list=Object.entries(j).filter(([k,v])=>v&&typeof v.s==='number'&&v.s<=LBMAX&&!(ban&&ban[k])&&nRep(k)<3).map(([k,v])=>({id:k,n:cleanName(v.n)||'玩家',s:v.s|0,k:v.k|0,g:typeof v.g==='string'?v.g:''})).sort((a,b)=>b.s-a.s);
+    let list=Object.entries(j).filter(([k,v])=>v&&typeof v.s==='number'&&v.s<=LBMAX&&!(ban&&ban[k])&&nRep(k)<3).map(([k,v])=>({id:k,n:cleanName(v.n)||'玩家',s:v.s|0,k:v.k|0,g:typeof v.g==='string'?v.g:''}));if(window.META)list=META.lbOne(list);list.sort((a,b)=>b.s-a.s);
     LB.cache[d]={at:Date.now(),list};return list}catch(e){return c?c.list:null}finally{LB.busy[d]=null}})();return LB.busy[d]}
 async function lbPost(d,e){if(window.META){if(!META.nickOk())await META.nickCheck();if(!META.nickOk())return false}
   const u=lbUrl();if(!u||!lbCanWrite()||d!==today()||!(e.s>0&&e.s<=LBMAX)||!e.g||e.g.length<40)return false;
