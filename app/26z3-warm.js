@@ -47,7 +47,7 @@ function start(el,ui,cfg){const S=WST.get(),rg=cfg.rg,NT=!!cfg.night,M=NT?{cash:
   for(let z=0;z<N;z++)for(let x=0;x<N;x++){const i=z*N+x;heat[i]=grow[i]=W.own[i];mk[i*4]=heat[i]*255;mk[i*4+1]=W.wat[i]?255:0;mk[i*4+2]=z>=BZ+9&&z<BZ+14?255:0;mk[i*4+3]=x>=W.MK.x0&&x<W.MK.x1&&z>=BZ+6&&z<BZ+10?255:0}
   /* 地圖邊的岩壁 */const CLF=[];{const r=rng(rg.seed+5);for(let z=-3;z<N+1;z+=2.5)for(let x=-3;x<N+3;x+=2.5){const X=x+(r()-.5)*1.2,Z=z+(r()-.5)*1.2,rk=(a,b)=>a<1||b<1||a>=N-1||(b<N&&W.rok[(b|0)*N+(a|0)]===1);if(!rk(X,Z)||Z>BZ+8)continue;let e=9;for(let i=0;i<8;i++)for(const d of[2,4.5,7])if(!rk(X+Math.sin(i*.785)*d,Z+Math.cos(i*.785)*d))e=Math.min(e,d);if(e<9)CLF.push([X,Z,r()*6.3,(e<3?.8:e<5?1.15:1.5)+r()*.35])}}
   const real=()=>{if(!NT)S.hp+=M.hp_,S.hpT+=M.hp_;else{S.hp+=M.hp_;S.hpT+=M.hp_}M.hp_=0};
-  const keep=()=>{real();if(!NT){S.cash=Math.round(M.cash);S.gr=M.gr;S.rg[rg.id]=W.save();S.last=rg.id}S.tm=Date.now();WST.save()};
+  const keep=()=>{real();if(!NT){S.cash=Math.round(M.cash+W.tran());S.gr=M.gr;S.rg[rg.id]=W.save();S.last=rg.id}S.tm=Date.now();WST.save()};
   const pop=(x,y,z,s,c='#ffffff',k=17,o)=>{if(pops.length>40)pops.shift();pops.push(Object.assign({x,y,z,s,c,k,t:0},o))},bp=(...a)=>beep(...a);let pit=0,pitT=0,bT={};const once=(k,d,f)=>{if(A.t-(bT[k]||-9)>d){bT[k]=A.t;f()}};
   const send=(k,a,b,o)=>{if(fly.length<90)fly.push(Object.assign({k,a,b,t:-(fly.length%6)*.02,T:.34,h:1.6},o))},back=()=>{const h=.62+Math.min(H.n,70)*.13;return[H.x-Math.sin(H.h)*.38+bend[0]*h*h*.05,h,H.z-Math.cos(H.h)*.38+bend[1]*h*h*.05]};
   const num=v=>v<10?String(Math.round(v*10)/10):fmt(v);
@@ -66,6 +66,7 @@ function start(el,ui,cfg){const S=WST.get(),rg=cfg.rg,NT=!!cfg.night,M=NT?{cash:
     full(){once('full',1.6,()=>{pop(H.x,2.6,H.z,'背滿了','#ffd08a',19);bp(200,.1,'square',.03)})},
     pay(e){const b=back();send(e.k,b,[e.x+(Math.random()-.5)*.5,e.y,e.z],{h:1.3});if(A.t-pitT>.5)pit=0;pitT=A.t;pit=Math.min(24,pit+1);bp((e.k==='cash'?560:340)*Math.pow(1.045,pit),.045,'triangle',.05)},
     cash(e){WST.ct('earn',e.v);scP=1;send('cash',[e.x+(Math.random()-.5),.3,e.z],back,{d:1});if(A.t-pitT>.5)pit=0;pitT=A.t;pit=Math.min(20,pit+1);bp(700*Math.pow(1.04,pit),.05,'sine',.06)},
+    purse(e){WST.ct('earn',e.v);scP=1;for(let i=0;i<6;i++)send('cash',[e.x,.9,e.z],back,{h:1});pop(e.x,1.9,e.z,'+'+fmt(e.v),'#b8ffb0',20);[700,880,1050].forEach((f,i)=>bp(f,.06,'sine',.06,i*.05))},
     auto(e){WST.ct('earn',e.v);if(Math.random()<.4)send('cash',[e.x,.4,e.z],[BX+7.2,1.4,BZ+.4],{T:.7,h:3})},
     hand(e){for(let i=0;i<Math.min(5,e.n);i++)send(e.k,back(),()=>[e.w.x,.9,e.w.z],{h:1})},
     give(e){if(near(e.x,e.z))for(let i=0;i<e.n;i++)send(e.k,[e.x,1.1,e.z],[e.to.x+(Math.random()-.5)*.4,e.to.ty===3?2.2:.9,e.to.ty===3?BZ:e.to.z+.9],{h:1})},
