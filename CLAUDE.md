@@ -25,3 +25,4 @@
 - 牌桌嘴砲（打字罵電腦）：`app/28zw-table-taunt.js`。新的棋牌遊戲在 `KIND` 補 id；畫布畫的遊戲再回傳 `_tk()`（電腦名字、泡泡位置、剩幾張）。玩家罵電腦的字不存、不傳。
 - 房間打字聊天：`app/28zx-room-chat.js`（聚會房間、星蛇、飄移、桌球、躲貓貓共用，打字框跟嘴砲同一個）。新的聚會遊戲有答案或秘密的，要在 `PT.def` 寫 `mum`（誰只能用短句）和 `hush`（擋洩漏答案），由房主檢查；短句加在 `GAME`、`NOW`。顯示一律用 textContent。
 - 雪原圈暖記：`app/26z0`（模型 WMD、畫圖 WGL）`26z1`（六區、廠房、人名資料 WRD）`26z2`（規則 WRM，不含畫面，可以在 node 單獨跑自動玩家調難度）`26z3`（存檔 WST、畫面 WVW）`26z4`（大廳、無盡長夜、下一個冬天）。改數值後用 `/mnt/project-files/warm-ring/tools/par.sh` 把六區各跑一次，確定都過得了關。
+- 全能運動會的跑步動作：係數在 `app/26s-race-spo0-run.js`（由 `tools/motion/run_cycle.py` 從 Ajian Motion 的 BVH 產生，MIT，不要手改），用法在 `26s-race-spo1.js` 的 `ATH.run(相位,速度,覆寫,起跑加速)`。換別段動作改腳本裡的 `CLIPS` 再跑；授權聲明不可拿掉。
