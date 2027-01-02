@@ -209,7 +209,7 @@ const SYNC={legacy:'puzzlebox-save.json',owned:'puzzlebox-save-acct.json',st:'',
 const GDRV={get(){try{return JSON.parse(sessionStorage.getItem('puzzlebox.drv'))}catch(e){return null}},set(v){try{v?sessionStorage.setItem('puzzlebox.drv',JSON.stringify(v)):sessionStorage.removeItem('puzzlebox.drv')}catch(e){}},
   tok(){const v=GDRV.get(),o=SLOT.own();return v&&o&&v.t&&v.e===o.e&&Date.now()<v.x?v.t:null}};
 const isSaveKey=k=>k.indexOf('puzzlebox.')===0&&k.indexOf('puzzlebox.sync')!==0&&!/^puzzlebox\.(lburl|peerhost|netT)$/.test(k);
-const snapshot=()=>{const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(isSaveKey(k))d[k]=localStorage.getItem(k)}}catch(e){}return{app:'puzzlebox',t:Date.now(),data:d}};
+const snapshot=()=>{const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(isSaveKey(k))d[k]=localStorage.getItem(k)}}catch(e){}const o=SLOT.own();return{app:'puzzlebox',t:Date.now(),data:d,...(o&&o.u?{own:o.u}:{})}};
 function mergeVal(a,b){ // 數字取大；物件逐項合併；其他以本機為主
   if(typeof a==='number'&&typeof b==='number')return Math.max(a,b);
   if(a&&b&&a._t&&b._t)return a._t>=b._t?a:b; // 會花掉的錢：整份選較新的
@@ -218,12 +218,18 @@ function mergeVal(a,b){ // 數字取大；物件逐項合併；其他以本機�
   return a===undefined||a===null?b:a}
 function applySnap(sn){ // 合併進本機
   if(!sn||sn.app!=='puzzlebox'||!sn.data)return false;
+  const was=localStorage.getItem('puzzlebox.net');
   for(const k in sn.data){if(!isSaveKey(k)||typeof sn.data[k]!=='string'||sn.data[k].length>3e6)continue;let nv=sn.data[k];
     if(k!=='puzzlebox.mute'){const lo=localStorage.getItem(k);if(lo!==null){try{nv=JSON.stringify(mergeVal(JSON.parse(lo),JSON.parse(sn.data[k])))}catch(e){nv=lo}}}
     try{localStorage.setItem(k,nv)}catch(e){}}
+  linkId(sn,was);
   try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object')save=s}catch(e){}
   try{FREE.reload()}catch(e){}
   return true}
+/* 兩份進度合併了＝兩個玩家編號是同一個人。把用過的編號都記在 net.old，排行榜只留一筆（27-core.js 的 lbOne）。檔案寫明是別的帳號的就不連 */
+function linkId(sn,was){try{const me=SLOT.own();if(sn.own&&me&&me.u!==sn.own)return;const c=JSON.parse(sn.data['puzzlebox.net']||'{}'),l=JSON.parse(was||'{}'),s=JSON.parse(localStorage.getItem('puzzlebox.net')||'{}');
+  const old=[...new Set([c,l].flatMap(x=>[...(Array.isArray(x.old)?x.old:[]),x.nm&&x.pid]))].filter(x=>/^[a-z0-9]{12}$/.test(x||'')).slice(-9);
+  if(old.length>1){s.old=old;localStorage.setItem('puzzlebox.net',JSON.stringify(s))}}catch(e){}}
 const cfgMsg=t=>{$('cfgst').textContent=t};
 function dl(){const b=new Blob([JSON.stringify(snapshot())],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='益智合輯存檔.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 async function drive(path,opt,tok){const r=await fetch('https://www.googleapis.com'+path,Object.assign({},opt,{headers:Object.assign({Authorization:'Bearer '+tok},opt&&opt.headers)}));if(!r.ok)throw new Error('雲端硬碟錯誤 '+r.status);return r}
@@ -239,8 +245,8 @@ async function syncNow(interactive){
     /* 這份進度只准存進同一個 Google 帳號的雲端 */
     if(who!==own.e){GDRV.set(null);throw new Error('這份進度是 '+own.e+' 的，剛才選到 '+who+'。請重新選 '+own.e)}
     const find=async n=>{const l=await(await drive('/drive/v3/files?spaces=appDataFolder&fields=files(id)&q='+encodeURIComponent("name='"+n+"'"),{},tok)).json();return l.files&&l.files[0]&&l.files[0].id},load=async i=>(await drive('/drive/v3/files/'+i+'?alt=media',{},tok)).json();
-    const id=await find(SYNC.owned),take=(r,f)=>{const b=canon();applySnap(r);if(f)f();again=interactive&&b!==canon()};
-    if(id){const r=await load(id);if(r.own!==own.u)throw new Error('雲端這份存檔不是這個帳號的，先不動它');const was=localStorage.getItem('puzzlebox.net');take(r,()=>sameId(r,was))}
+    const id=await find(SYNC.owned),take=r=>{const b=canon(),was=localStorage.getItem('puzzlebox.net');applySnap(r);/* 舊存檔也要沿用帳號原本的編號和暱稱，不然先取了別的名字再登入會變成兩個人 */sameId(r,was);again=interactive&&b!==canon()};
+    if(id){const r=await load(id);if(r.own!==own.u)throw new Error('雲端這份存檔不是這個帳號的，先不動它');take(r)}
     else{const o=await find(SYNC.legacy);if(o){const r=await load(o);
       if(own.cl)take(r);
       else{if(!interactive)return false;/* 要問本人的事，不在背景做 */let nm='';try{nm=JSON.parse(r.data['puzzlebox.net']).nm||''}catch(e){}
