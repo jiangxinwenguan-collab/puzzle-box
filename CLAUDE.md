@@ -13,6 +13,7 @@
 - 測試要單一檔案時：`node tools/build.js --bundle /tmp/one.html` 會輸出跟以前一樣的單檔版。
 - 合併仍是單檔 index.html 的舊分支：先在那個分支上跑 `node tools/build.js --split` 拆好，再合併。
 - 排行榜：只有正式網址上的真人瀏覽器會寫進正式榜（`lbCanWrite`）。測試要驗寫入時，用假資料庫網址（`puzzlebox.lburl`），不要對正式榜寫任何資料。
+- 排行榜一人一筆：合併過的存檔會把用過的玩家編號記在 `puzzlebox.net` 的 `old`，跟成績一起上傳（`o`），看榜時 `META.lbOne` 同一組只留最高分；新的排行榜讀資料後也要過 `META.lbOne`。取暱稱畫面 `META.askName(first, 模式)`：`true`＝剛開遊戲三選一（含單機遊玩，記在 `net.solo`）、`'inv'`＝邀請進來只問名字。測試 `/mnt/project-files/perm-admin/lb.js`。
 - 存檔都在 localStorage（`puzzlebox.*`），拆檔不影響存檔。
 - 限定項目（要開通才看得到的遊戲）：`app/28ze-perm.js` 的 `APPS` 加一行，遊戲用 `PERM.has('代號')` 判斷、內容放 `PERM.app('代號')` 的資料庫；真正的門是資料庫規則 `tools/db-rules.json`（改了要貼到 Firebase 主控台才生效）。機密內容不要寫進程式庫。
 - 每個登入帳號的進度完全獨立：`acct-slot.js` 在遊戲程式之前執行，換帳號時整份互換、絕不合併。新存檔鍵一律用 `puzzlebox.` 開頭才會跟著帳號走。不要改成在遊戲執行中直接換存檔。

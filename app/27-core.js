@@ -437,20 +437,31 @@ const META=(()=>{
   const netS=()=>{let s={};try{s=JSON.parse(localStorage.getItem('puzzlebox.net'))||{}}catch(e){}return s};
   const pid=()=>{const s=netS();if(!/^[a-z0-9]{12}$/.test(s.pid||'')){s.pid=Array.from({length:12},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random()*36)]).join('');try{localStorage.setItem('puzzlebox.net',JSON.stringify(s))}catch(e){}}return s.pid};
   const myName=()=>String(netS().nm||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,8);
-  const setName=(n,ok)=>{const s=netS();s.nm=nickClean(n);s.nt=Date.now();s.nk=ok?nickKey(n)+':'+pid():'';s.pid=pid();try{localStorage.setItem('puzzlebox.net',JSON.stringify(s))}catch(e){}};
+  const setName=(n,ok)=>{const s=netS();s.nm=nickClean(n);s.nt=Date.now();s.nk=ok?nickKey(n)+':'+pid():'';s.pid=pid();delete s.solo;try{localStorage.setItem('puzzlebox.net',JSON.stringify(s))}catch(e){}};
   const myAv=()=>{try{const a=window.AV&&window.AV.mine();return a?{a}:{}}catch(e){return{}}};const lbT={},lbQ=new Set();let lbTm=0;const LB={on:null,cache:{}};
   function lbPush(gid){lbQ.add(gid);lbQ.add('all');lbQ.add('prof');clearTimeout(lbTm);lbTm=setTimeout(lbFlush,2500)}
-  async function lbFlush(){if(!navigator.onLine||!lbCanWrite())return;const wk=M.wk.id;if(!wk)return;if(!nickOk()){await nickCheck();if(!nickOk())return}const nm=nickClean(myName()),tt=title();
+  /* 改名後每一張榜都要換成新名字。記住「哪個名字已經全部換好」（net.pn），上傳到一半關掉，下次開會接著補 */
+  let lbRe=null;const lbRename=()=>{lbRe=new Set(['all',...Object.keys(M.wk.g||{})]);lbRe.forEach(lbPush)};
+  const lbDone=g=>{if(!lbRe)return;lbRe.delete(g);if(lbRe.size)return;lbRe=null;const s=netS();s.pn=nickMark();try{localStorage.setItem('puzzlebox.net',JSON.stringify(s))}catch(e){}};
+  /* 同一個人只留一筆：自己用過的編號（net.old）跟著成績一起上傳（o），看榜時同一組只留分數最高的那筆。
+     SAME＝這個做法之前就分成兩筆、程式自己認不出來的 */
+  const SAME=[['vz7ufl3wxcxi','da2hwwqh39m8']],LINK=new Map(),idOk=x=>/^[a-z0-9]{12}$/.test(x||'');
+  const lbRoot=i=>{while(LINK.has(i))i=LINK.get(i);return i},lbLink=(a,b)=>{a=lbRoot(a);b=lbRoot(b);if(a!==b)LINK.set(b,a)};SAME.forEach(x=>lbLink(...x));
+  const oldIds=()=>{const o=netS().old,me=pid();return(Array.isArray(o)?o:[]).filter(x=>idOk(x)&&x!==me).slice(-8)};
+  const lbOne=L=>{const me=pid(),by=new Map();oldIds().forEach(i=>lbLink(me,i));L.forEach(x=>(x.o||[]).forEach(i=>lbLink(x.id,i)));
+    [...L].sort((a,b)=>b.s-a.s).forEach(x=>{const r=lbRoot(x.id);if(!by.has(r))by.set(r,r===lbRoot(me)?{...x,id:me,me:true,n:myName()||x.n}:x)});return[...by.values()]};
+  async function lbFlush(){if(!navigator.onLine||!lbCanWrite())return;const wk=M.wk.id;if(!wk)return;if(!nickOk()){await nickCheck();if(!nickOk())return}const tt=title();
     for(const gid of[...lbQ]){if(gid==='prof'){lbQ.delete(gid);try{await profPush()}catch(e){}continue}if(Date.now()-(lbT[gid]||0)<25e3){clearTimeout(lbTm);lbTm=setTimeout(lbFlush,26e3);continue}
-      lbQ.delete(gid);lbT[gid]=Date.now();const s=gid==='all'?M.wk.all:(M.wk.g[gid]|0);if(!s)continue;
-      const put=async(k,g2,v,mx)=>{try{const r=await fetch(`${LBU()}/lb/${k}/${g2}/${pid()}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({n:nm,s:Math.min(v,mx),ti:tt.slice(0,8),t:{'.sv':'timestamp'}},myAv()))});LB.on=r.ok}catch(e){LB.on=false}};
-      await put(wk,gid,s,gid==='all'?200000:50000);
-      if(gid==='all'){if(M.mo&&M.mo.id===moId()&&M.mo.all>0)await put(M.mo.id,'all',M.mo.all,900000);const tv=Math.max(M.tot==null?0:M.tot,M.life|0);if(tv>0)await put('ALL','all',tv,20000000)}}}
+      lbQ.delete(gid);lbT[gid]=Date.now();const nm=nickClean(myName()),s=gid==='all'?M.wk.all:(M.wk.g[gid]|0),old=oldIds();if(!s&&gid!=='all'){lbDone(gid);continue}let fail=0;
+      const put=async(k,g2,v,mx)=>{try{const r=await fetch(`${LBU()}/lb/${k}/${g2}/${pid()}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({n:nm,s:Math.min(v,mx),ti:tt.slice(0,8),t:{'.sv':'timestamp'}},old.length?{o:old}:{},myAv()))});LB.on=r.ok}catch(e){LB.on=false}if(!LB.on)fail=1};
+      if(s)await put(wk,gid,s,gid==='all'?200000:50000);
+      if(gid==='all'){if(M.mo&&M.mo.id===moId()&&M.mo.all>0)await put(M.mo.id,'all',M.mo.all,900000);const tv=Math.max(M.tot==null?0:M.tot,M.life|0);if(tv>0)await put('ALL','all',tv,20000000)}
+      if(!fail&&nm===nickClean(myName()))lbDone(gid)}}
   const perId=per=>per==='mo'?moId():per==='tot'?'ALL':wkInfo().id;
   async function lbGet(gid,per){const wk=perId(per),k=wk+'/'+gid;
     try{const r=await fetch(`${LBU()}/lb/${wk}/${gid}.json?orderBy=${encodeURIComponent('"s"')}&limitToLast=50`,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json()||{};
       let ban={};try{ban=await fetch(`${LBU()}/ban.json`,{cache:'no-store'}).then(r=>r.ok?r.json():{})||{}}catch(e){}
-      LB.on=true;return LB.cache[k]=Object.entries(j).filter(([id])=>!ban[id]).map(([id,v])=>({id,n:String(v.n||'玩家').slice(0,8),s:v.s|0,ti:String(v.ti||'').slice(0,8),a:v.a&&typeof v.a==='object'?v.a:null,me:id===pid()}))}
+      LB.on=true;return LB.cache[k]=lbOne(Object.entries(j).filter(([id])=>!ban[id]).map(([id,v])=>({id,n:String(v.n||'玩家').slice(0,8),s:v.s|0,ti:String(v.ti||'').slice(0,8),a:v.a&&typeof v.a==='object'?v.a:null,o:Object.values(v.o||{}).filter(idOk).slice(0,8),me:id===pid()})))}
     catch(e){LB.on=false;return null}}
   /* ---------- 暱稱不重複：nick/<統一寫法> 只能新建，先搶到的人擁有；排行榜規則也只收「自己登記的暱稱」 ----------
      大小寫、全形半形、空白、看不見的字元都視為同一個。取名時沒網路先收下，連上後再確認，被用掉就請玩家改名（進度不動）。
@@ -473,10 +484,10 @@ const META=(()=>{
       const j2=await get(u);return j2?own(j2):'bad'}catch(e){return'off'}}
   let nickAsk=false,nickP=null;
   const nickCheck=()=>nickP||(nickP=(async()=>{const nm=myName();if(!nm)return;const st=await nameClaim(nm);if(myName()!==nm)return;
-    if(st==='ok'){const f=!nickOk();nickAsk=false;nickSet(nickMark());if(f){lbPush('all');Object.keys(M.wk.g||{}).forEach(lbPush)}}
+    if(st==='ok'){nickAsk=false;nickSet(nickMark());if(netS().pn!==nickMark())lbRename()}
     else if(st!=='off'){nickSet('');nickAsk=true;nickShow()}})().finally(()=>{nickP=null}));
   /* 正在玩的時候不打斷，回到首頁才問 */
-  const nickShow=()=>{if(!nickAsk||!$('home').classList.contains('on')||$('mnmov').classList.contains('on'))return;nickAsk=false;const nm=myName();askName(false);$('mnmt').textContent='請換一個暱稱';$('mnmd').textContent=`「${nm}」已經有人用了。換一個就好，進度和收藏都不會變。`;$('mnmx').textContent='稍後再改（先不上排行榜）'};
+  const nickShow=()=>{if(!nickAsk||!$('home').classList.contains('on')||$('mnmov').classList.contains('on'))return;nickAsk=false;const nm=myName();askName(false);$('mnmt').textContent='請換一個暱稱';$('mnmd').textContent=`「${nm}」已經有人用了。如果那就是你，登入帳號就能拿回來；不是的話換一個就好，進度和收藏都不會變。`;$('mnmx').textContent='稍後再改（先不上排行榜）'};
   window.addEventListener('online',()=>nickCheck());
   const BOTS=['觀星貓','銅齒輪','月光藥師','沙盤騎士','流星郵差','琉璃狐','發條鴞','極光旅人','夜航員','泡泡博士','星砂小鬼','黃銅鷹'];
   function bots(gid){const W=wkInfo(),f=Math.min(1,(Date.now()-W.start)/(7*DAY)*1.15),base=gid==='all'?2600:260;
@@ -704,11 +715,12 @@ const META=(()=>{
   const qRow=q=>{const tg=qTarget(q);return`<div class="${q.ok?'on':''}${tg?' qgo':''}" style="--tc:#7dffcf"${tg?` data-qg="${[...M.q.list,M.q.week].indexOf(q)}"`:''}><i>${q.ok?'✓':''}</i><span><b>${esc(q.t)}</b><small>${q.ok?'已完成':`進度 ${Math.floor(q.p*10)/10} / ${q.goal}`}</small></span>${tg?`<em>${q.k==='chain'?'去下一款':'去玩'} ›</em>`:''}</div>`};
   async function drawLb(){const g=lbG,l=$('mlbl');if(!l)return;const per=lbP,pre=LB.cache[perId(per)+'/'+g];l.innerHTML=lbRows(board(g,pre||null,per));
     const on=await lbGet(g,per);if(lbG!==g||lbP!==per||!$('mlbl'))return;$('mlbl').innerHTML=lbRows(board(g,on,per));
-    $('mlbn').textContent=on?(per==='mo'?`本月（${moId()}）全球排行：所有遊戲賺到的星塵，每月 1 號重置。`:per==='tot'?'總榜：累積賺到的星塵，不重置。':`本週（${wkInfo().id}）全球排行：比的是在${g==='all'?'所有遊戲':'這款遊戲'}賺到的星塵，每週一重置。`):`目前連不上全球排行，先跟星軌電腦對手比（他們的分數會隨著這週慢慢變高）。連上網後成績會自動上傳。`}
+    $('mlbn').textContent=on?(per==='mo'?`本月（${moId()}）全球排行：所有遊戲賺到的星塵，每月 1 號重置。`:per==='tot'?'總榜：累積賺到的星塵，不重置。':`本週（${wkInfo().id}）全球排行：比的是在${g==='all'?'所有遊戲':'這款遊戲'}賺到的星塵，每週一重置。`):`目前連不上全球排行，先跟星軌電腦對手比（他們的分數會隨著這週慢慢變高）。連上網後成績會自動上傳。`;
+    if(!myName()){$('mlbn').insertAdjacentHTML('beforeend','<br>你還沒取暱稱，成績先存在這支手機。<button class="mlbme" id="mlbnm">取暱稱或登入，把成績放上榜</button>');$('mlbnm').onclick=()=>askName(true)}}
   const lbRows=L=>{lbLast=L.slice(0,40);const AVM=window.__LBAV||(window.__LBAV={});lbLast.forEach(x=>{if(x.a)AVM[x.id]=x.a});return lbLast.map((x,i)=>`<div class="${x.me?'me':''}" data-pi="${i}" data-pid="${esc(x.id)}"><b>${i+1}</b><span>${esc(x.n)}${x.me?'（你）':''}<small>${esc(x.ti||'')}</small></span><em>✦ ${x.s}</em></div>`).join('')};
 
   /* ---------- 暱稱：第一次進遊戲就要取，全合輯（排行榜、星蛇、好友房、影子賽）共用 ---------- */
-  document.body.insertAdjacentHTML('beforeend',`<div id="mnmov"><div class="mnmc"><div class="mnmi">✦</div><h2 id="mnmt">歡迎來到星軌工坊</h2><p id="mnmd">先取一個暱稱，排行榜、星蛇對戰、好友房間都會用這個名字。</p><input id="mnmin" maxlength="8" placeholder="暱稱（1～8 個字）" autocomplete="nickname"><p class="mnme" id="mnme"></p><button id="mnmgo" class="mgo">開始冒險</button><button id="mnmx" class="mnmx">取消</button></div></div>`);
+  document.body.insertAdjacentHTML('beforeend',`<div id="mnmov"><div class="mnmc"><div class="mnmi">✦</div><h2 id="mnmt">歡迎來到星軌工坊</h2><p id="mnmd">先取一個暱稱，排行榜、星蛇對戰、好友房間都會用這個名字。</p><input id="mnmin" maxlength="8" placeholder="暱稱（1～8 個字）" autocomplete="nickname"><p class="mnme" id="mnme"></p><button id="mnmgo" class="mgo">開始冒險</button><button id="mnmlog" class="mnmb"><b>登入已有的帳號</b><small>接回原本的暱稱、進度和排名</small></button><button id="mnmsolo" class="mnmb"><b>單機遊玩</b><small>不取暱稱、不上排行榜，進度存在這支手機</small></button><button id="mnmx" class="mnmx">取消</button></div></div>`);
   document.head.insertAdjacentHTML('beforeend',`<style>
 #mnmov{position:fixed;inset:0;z-index:97;display:none;align-items:center;justify-content:center;padding:22px;background:#07051acc}
 #mnmov.on{display:flex}
@@ -717,19 +729,26 @@ const META=(()=>{
 .mnmc h2{margin:0 0 6px;font-size:21px;color:#ffe9b8}.mnmc p{margin:0 0 12px;font-size:13.5px;line-height:1.5;color:#cfc2f5}
 #mnmin{width:100%;box-sizing:border-box;padding:13px;border-radius:14px;border:2px solid #ffd98a88;background:#120c34;color:#fff;font-size:18px;text-align:center}
 .mnme{min-height:18px;margin:6px 0 0!important;color:#ff9fb0!important;font-size:12.5px!important}
+.mnmb{display:block;width:100%;margin-top:10px;min-height:52px;padding:7px 12px;border-radius:16px;background:#ffffff14;color:#f4ecff;font-size:15px;line-height:1.35}.mnmb b{display:block}.mnmb small{display:block;font-size:12px;color:#c9b8ff}.mnmb[hidden],.mnmx[hidden]{display:none}
 .mnmx{display:block;width:100%;margin-top:8px;min-height:40px;border-radius:999px;background:transparent;color:#b9acdf;font-weight:700}
 .mnmv{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:6px 12px;border-radius:12px;background:#1d1550;box-shadow:0 0 0 1.5px #ffd98a66 inset;font-weight:800;font-size:15px}
 .mnmv small{font-size:11px;color:#b9acdf;font-weight:600}
 #mnmchip{display:inline-flex!important;align-items:center;gap:4px;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:9em;margin-left:6px;padding:9px 13px!important;min-height:36px!important;margin-top:-6px;margin-bottom:-6px;line-height:1.3;border-radius:999px;font-size:11.5px;font-weight:800;color:#ffe9b8;background:#ffffff18;box-shadow:0 0 0 1px #ffd98a66 inset;vertical-align:middle;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 </style>`);
   const BAD=/[\u0000-\u001f<>]/;
-  function askName(first){const ov=$('mnmov'),inp=$('mnmin');const cur=myName();first=first||!cur;
+  /* boot＝剛開遊戲：三選一（取暱稱、登入、單機遊玩）。其他地方要名字（連線、改名）就不給單機，但可以取消 */
+  let askB=false;
+  function askName(first,boot){const ov=$('mnmov'),inp=$('mnmin');const cur=myName();first=first||!cur;askB=boot===true;$('mnmsolo').hidden=!askB;$('mnmlog').hidden=boot==='inv'||!(window.PERM&&PERM.state()==='out');/* 從邀請連結進來：登入會離開頁面、斷掉邀請，只問名字就好 */
     $('mnmt').textContent=first?'歡迎來到星軌工坊':'修改暱稱';$('mnmd').textContent=first?'先取一個暱稱，排行榜、星蛇對戰、好友房間都會用這個名字。':'改完之後，排行榜、星蛇對戰、好友房間都會一起換成新名字。';
-    $('mnmgo').textContent=first?'開始冒險':'儲存';$('mnmx').hidden=first;$('mnmx').textContent='取消';inp.value=cur;$('mnme').textContent='';ov.classList.add('on');setTimeout(()=>{try{inp.focus()}catch(e){}},250)}
+    $('mnmgo').textContent=first?'開始冒險':'儲存';$('mnmx').hidden=!!boot;$('mnmx').textContent='取消';inp.value=cur;$('mnme').textContent='';ov.classList.add('on');if(!boot)setTimeout(()=>{try{inp.focus()}catch(e){}},250)}
+  /* 剛登入回來、還在接雲端進度時先不問：帳號原本的暱稱馬上就會回來 */
+  function askBoot(n){if(myName()||netS().solo||$('mnmov').classList.contains('on'))return;const v=GDRV.get();if($('permov').classList.contains('on')||((v&&v.n||SYNC.st)&&n<40))return void setTimeout(()=>askBoot(n+1),500);askName(true,true)}
+  $('mnmlog').onclick=()=>{$('mnmov').classList.remove('on');PERM.login();if(askB)setTimeout(()=>askBoot(0),500)};
+  $('mnmsolo').onclick=()=>{const s=netS();s.solo=1;try{localStorage.setItem('puzzlebox.net',JSON.stringify(s))}catch(e){}$('mnmov').classList.remove('on');nameChip();toast('單機遊玩','想上排行榜或跟朋友連線時，點上面的「取暱稱」就好，進度都會留著','#ffd166')};
   $('mnmgo').onclick=()=>{const v=$('mnmin').value.trim();if(!v){$('mnme').textContent='請輸入暱稱';return}if(BAD.test(v)){$('mnme').textContent='暱稱不能有 < > 等符號';return}if(/[.#$[\]\/]/.test(v)){$('mnme').textContent='暱稱不能有 . # $ [ ] / 這些符號';return}if([...v].length>8){$('mnme').textContent='最多 8 個字';return}
     const go=$('mnmgo');if(go.disabled)return;go.disabled=true;$('mnme').textContent='確認名稱中…';
-    nameClaim(v).then(st=>{go.disabled=false;if(st==='taken'){$('mnme').textContent=`「${nickClean(v)}」已經有人用了，換一個吧`;return}if(st==='bad'){$('mnme').textContent='這個名稱不能用，換一個吧';return}$('mnme').textContent='';
-    nickAsk=false;setName(v,st==='ok');$('mnmov').classList.remove('on');toast('你好，'+myName()+'！',st==='ok'?'暱稱已設定，全合輯都會用這個名字':'現在沒有網路，連上後會再確認有沒有人用','#ffd166');beep(784,.12);lbPush('all');Object.keys(M.wk.g||{}).forEach(lbPush);nameChip();if($('meta').classList.contains('on'))render()})};
+    nameClaim(v).then(st=>{go.disabled=false;if(st==='taken'){$('mnme').textContent=`「${nickClean(v)}」已經有人用了。${$('mnmlog').hidden?'換一個吧':'如果那就是你，按下面登入；不是就換一個'}`;return}if(st==='bad'){$('mnme').textContent='這個名稱不能用，換一個吧';return}$('mnme').textContent='';
+    nickAsk=false;setName(v,st==='ok');$('mnmov').classList.remove('on');toast('你好，'+myName()+'！',st==='ok'?'暱稱已設定，全合輯都會用這個名字':'現在沒有網路，連上後會再確認有沒有人用','#ffd166');beep(784,.12);lbRename();nameChip();if($('meta').classList.contains('on'))render()})};
   $('mnmin').addEventListener('keydown',e=>{if(e.key==='Enter')$('mnmgo').click()});
   $('mnmx').onclick=()=>$('mnmov').classList.remove('on');
   function nameChip(){const h=document.querySelector('.L .who h1');if(!h)return;let c=$('mnmchip');if(!c){c=document.createElement('button');c.id='mnmchip';c.onclick=e=>{e.stopPropagation();askName(false)};}c.textContent='👤 '+(myName()||'取暱稱');if(c.parentNode!==h)h.appendChild(c)}
@@ -747,7 +766,7 @@ const META=(()=>{
   if(!M.boot){M.boot=1;GAMES.forEach(registerWing);let tot=0;GAMES.forEach(g=>{const p=prog(g);if(!p.stars)return;tot+=p.stars;M.wE[g.wing]=(M.wE[g.wing]||0)+p.stars*5;S.g[g.id]=S.g[g.id]||{f:p.done,d:0,w:p.done}});
     M.dust+=tot*3;M.life+=tot*3;sv();if(tot)setTimeout(()=>toast('星軌工坊開放！',`依你已拿到的 ${tot} 顆星，送 ${tot*3} 星塵與分館能量`,'#ffd166'),1200)}
   setTimeout(()=>checkAch(true),0);
-  if(!myName())setTimeout(()=>askName(true),600);
+  if(!myName())setTimeout(()=>askBoot(0),600);
   window.addEventListener('online',()=>{lbQ.add('all');lbFlush()});
   /*PROF_START*/
   /* ---------- v84 玩家資料頁：排行榜點人看名片（得意之作、展示櫃、紙娃娃、最常玩、徽章、動態、一鍵挑戰） ---------- */
@@ -930,5 +949,5 @@ body:not(:has(#play.on)) #pfch{display:none}
     if(e.target.id==='mlbme')openProf({id:pid(),n:myName()||'你',me:1,s:M.wk.id===wkInfo().id?(M.wk.all|0):0,ti:title()})});
   window.__PF={myProf,openProf,PF,challenge,get CH(){return CH}};
   /*PROF_END*/
-  return{nickOk,nickCheck,nickClean,M,toast,open,askName,finish,omen,quests,restore,ACH,CUR,SER,grant,assemble,_sv:sv,hub,board,wkInfo,_ui:ui,lvl,SZ,szRoll,passAdd,fest,festList,evt,lgClaim,upgrade,starOf,upTot,szCheck};
+  return{lbOne,nickOk,nickCheck,nickClean,M,toast,open,askName,finish,omen,quests,restore,ACH,CUR,SER,grant,assemble,_sv:sv,hub,board,wkInfo,_ui:ui,lvl,SZ,szRoll,passAdd,fest,festList,evt,lgClaim,upgrade,starOf,upTot,szCheck};
 })();
