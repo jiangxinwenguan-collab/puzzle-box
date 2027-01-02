@@ -6,14 +6,15 @@ const arr=(a,b,w)=>a.map((v,i)=>lp(v,b[i],w));
 /* 手肘彎曲變化大時，前臂從身體前面繞過去（人的手肘就是往前彎），不會穿過身體或瞬間翻面 */
 function arm(a,b,w){a=canon(a);b=canon(b);const q=arr(a,b,w);q[4]+=.95*Math.sin(Math.PI*w)*ss(30,150,Math.abs(a[1]-b[1]));return q}
 /* 兩個姿勢之間取 w（0～1） */
-function mix(a,b,w){if(w<=0)return a;if(w>=1)return b;const P=Object.assign({},w<.5?a:b);for(const k of['e','b','m'])P[k]=(w<.5?a:b)[k];P.l=arm(a.l,b.l,w);P.r=arm(a.r,b.r,w);for(const k of['L','R','gL','gR'])P[k]=arr(a[k]||Z3,b[k]||Z3,w);for(const k of['dy','ln','tl','wk','br','sx','ak'])P[k]=lp(a[k]||0,b[k]||0,w);return P}
+function mix(a,b,w){if(w<=0)return a;if(w>=1)return b;const P=Object.assign({},w<.5?a:b);for(const k of['e','b','m'])P[k]=(w<.5?a:b)[k];P.l=arm(a.l,b.l,w);P.r=arm(a.r,b.r,w);for(const k of['L','R','gL','gR'])P[k]=arr(a[k]||Z3,b[k]||Z3,w);for(const k of['dy','ln','tl','wk','br','sx','ak','fw'])P[k]=lp(a[k]||0,b[k]||0,w);return P}
 /* 活著的感覺：呼吸、重心和頭微微動。t 是 0～1 的一輪，頭尾相接 */
 function life(P,t,k=1){P=Object.assign({},P);P.br=sin(t)*k;P.ln=(P.ln||0)+.35*k*sin(t,.15);P.tl=(P.tl||0)+.8*k*sin(t,-.12);for(const s of['l','r']){const q=canon(P[s]).slice();q[0]+=.7*k*sin(t,-.06);q[1]+=1.4*k*sin(t,-.14)*(q[1]<0?-1:1);P[s]=q}return P}
-/* ---------- 走路：腳踩著地往後推、抬起來往前擺；手和腳左右相反 ---------- */
-const ST=.58;
-function foot(p){p-=Math.floor(p);if(p<ST){const u=p/ST,h=ss(.62,1,u);return[.24-.50*u,.015*(1-ss(0,.2,u))+.075*h,-14*(1-ss(0,.2,u))+34*h]}
-  const v=(p-ST)/(1-ST),v2=v*v,v3=v2*v,m=-.5/ST*(1-ST);return[-.26*(2*v3-3*v2+1)+.24*(3*v2-2*v3)+m*(2*v3-3*v2+v),.075+(.015-.075)*ss(0,1,v)+.035*Math.sin(Math.PI*v)**2,34-48*ss(0,.9,v)]}
-function walk(t,hd){const P=poseOf('idle',0,0),c=Math.cos(PI2*(t-.02)),W=k=>[8,4,0,.42*c*k,.27+.35*c*k];P.l=W(1);P.r=W(-1);if(hd){P.r=poseOf('walk',0,hd).r;P.hd=hd}P.wk=Math.cos(PI2*t);P.gL=foot(t);P.gR=foot(t+.5);P.dy=3.1+1.3*Math.cos(PI2*2*(t-.05));P.sx=.010*sin(t,-.04);P.tl=.8*sin(t,-.1);return P}
+/* ---------- 走路、跑步、騰空：動作在 GAIT（26q9-gait.js），換成人偶的角度和腳的位置 ---------- */
+const LK=.92,R2D=180/Math.PI,dirA=d=>{const h=Math.max(.38,Math.hypot(d[0],d[1]));return[Math.atan2(Math.abs(d[0])<.02?.02:Math.abs(d[0]),-d[1])*R2D,d[2]/h]};
+function gait(g,hd){const P=poseOf('idle',0,0);for(const[x,h,f]of[['l','l','gL'],['r','r','gR']]){const q=g[h],[u,w]=GAIT.arm(q.a),[a,i]=dirA(u),[b,j]=dirA(w);P[x]=[a,b-a,0,i,j,.3,0,0,0,0];P[f]=[q.f[2]*LK,(q.f[1]-.08)*LK,q.p*R2D]}
+  P.dy=Math.max(0,.925-g.hy)*LK/.0098;P.wk=g.py*R2D/5;P.fw=g.lean*R2D;if(hd){P.r=poseOf('walk',0,hd).r;P.hd=hd}return P}
+const walk=(t,hd)=>Object.assign(gait(GAIT.at(t,[1,0,0,0]),hd),{fw:0,sx:.010*sin(t,-.04),tl:.8*sin(t,-.1)}),run=(t,hd)=>gait(GAIT.at(t,[0,.2,.8,0]),hd);
+function air(u){const g=GAIT.air(u);g.hy=.925;for(const k of['l','r'])g[k].f[1]+=.9;return gait(g)}
 /* ---------- 節奏曲線：0～1 的一輪 → 兩個關鍵姿勢之間的比重 ---------- */
 const beat=t=>{const q=.5-.5*Math.cos(PI2*t);return lp(q,q*q*(3-2*q),.35)};
 const hit=t=>ss(.24,.48,t)*(1-ss(.58,1,t));/* 出手快、收手慢 */
@@ -30,10 +31,10 @@ function two(a,b,t,name){/* 其中一格是跳起來：蹲→騰空→落地緩�
   if(la!==lb||ra!==rb){const wa=ss(.42,1,1-w),wb=ss(.42,1,w);if(w>0&&w<1)for(const s of['L','R'])P[s]=[P[s][0],a[s][1]*wa+b[s][1]*wb,P[s][2]];P.dy=Math.max(P.dy,0)+1.2+2*(1-wa-wb)}return P}
 const key=(o,hd)=>Object.assign(poseOf('idle',0,hd),o);
 /* 一輪幾秒 */
-function period(pose){if(pose==='walk')return 1.04;if(pose==='wave')return .9;if(pose==='cheer')return .95;if(pose==='atk')return 1.15;
+function period(pose){if(pose==='walk')return 1.04;if(pose==='run')return .62;if(pose==='wave')return .9;if(pose==='cheer')return .95;if(pose==='atk')return 1.15;
   if(pose.startsWith('act:')){const r=(window.AVACT||[])[+pose.slice(4)|0];if(r&&r[3]){if(PER[r[0]])return PER[r[0]];const a=poseOf(pose,0,0),b=poseOf(pose,1,0);let d=0;for(const s of['l','r']){const x=canon(a[s]),y=canon(b[s]);d=Math.max(d,Math.abs(x[0]-y[0]),Math.abs(x[1]-y[1]))}return Math.min(1.6,.8+d/220)}}return LIFE}
 /* 一輪裡的第 t（0～1）瞬間。hd 是手上拿的東西 */
-function cyc(pose,t,hd){t-=Math.floor(t);if(pose==='walk')return walk(t,hd);if(pose==='wave')return Object.assign(mix(poseOf(pose,0,hd),poseOf(pose,1,hd),beat(t)),{tl:3+1.2*sin(t,-.1),br:.5*sin(t)});
+function cyc(pose,t,hd){t-=Math.floor(t);if(pose==='walk')return walk(t,hd);if(pose==='run')return run(t,hd);if(pose==='air')return air(t);if(pose==='wave')return Object.assign(mix(poseOf(pose,0,hd),poseOf(pose,1,hd),beat(t)),{tl:3+1.2*sin(t,-.1),br:.5*sin(t)});
   if(pose==='cheer')return two(key({l:[104,142],r:[104,142],m:1},hd),Object.assign(poseOf(pose,0,hd),{dy:-7,L:[1,-7,1],R:[1,-7,1]}),t,'');
   if(pose==='atk')return mix(key({l:[24,-135,9],r:[30,-110,8],L:[6,0,0],R:[5,0,0],dy:3,ln:-2,b:4},hd),poseOf(pose,0,hd),hit(t));
   if(pose.startsWith('act:')){const r=(window.AVACT||[])[+pose.slice(4)|0];if(r&&r[3])return two(poseOf(pose,0,hd),poseOf(pose,1,hd),t,r[0])}

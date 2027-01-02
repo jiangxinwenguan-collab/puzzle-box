@@ -2,7 +2,7 @@
    建在 RR（寫實光影）上面：
    SHOW.open(A,ti)→Promise：換成寫實畫面並下載材質、天空；之後 v.skd／v.crowd 可用，最後要自己叫 v.skyNow()。
    SHOW.mb()：跟 RK.mb 一樣的拼模型工具，方塊、圓柱都有圓角；材質 0 皮面軟墊 7 亮面烤漆 8 原木（可染色） 5 岩壁；100+層 直接指定實拍材質。
-   SHOW.pose(動作,u)→姿勢；v.skd(種類,姿勢,矩陣,{c1 上衣,c2 短褲,num 號碼,glow,far,a})：畫一位選手。
+   SHOW.pose(動作,u,錯開,速度 0～1)→姿勢（jump 的 u：0 離地～1 落地）；v.skd(種類,姿勢,矩陣,{c1 上衣,c2 短褲,num 號碼,glow,far,a})：畫一位選手。
    模型、材質、觀眾圖都由 tools/show3d/ 產生。 */
 const SHOW=(()=>{const {V,M,lerp,TAU}=RK,rgb=RK.rgb,G=RR.GL;
 /* 實拍材質：0 皮面 1 帆布 2 紅木甲板 3 舊木板 4 花紋鋼板 5 橡膠地墊 6 冰裂 7 火山岩 8 岩壁 9 混凝土 10 鐵皮 11 原木（可染色）
@@ -51,7 +51,7 @@ const A1=.165,L1=.2,BP=(()=>{const c=Math.cos(40*Math.PI/180)*.33,s=Math.sin(40*
 const rotM=m=>{const q=new Float32Array(m);q[12]=q[13]=q[14]=0;return q};
 /* 把 a 方向轉到 b 方向的最短旋轉 */
 const arc=(a,b)=>{const c=V.dot(a,b);if(c>.99999)return M.id();let x=V.cross(a,b);if(c<-.9999)x=Math.abs(a[0])<.9?V.cross(a,[1,0,0]):V.cross(a,[0,1,0]);return M.R(V.nrm(x),Math.acos(clamp(c,-1,1)))};
-function joints(p){const H=p.hip,hm=M.ch(M.T(...H),M.R([0,1,0],(p.tw||0)*.4)),tm=M.ch(M.T(H[0],H[1]+.03,H[2]),M.R([0,1,0],p.tw||0),M.R([1,0,0],p.lean||0),M.R([0,0,1],-(p.side||0))),h=p.ht||[0,0,0],hd=M.ch(tm,M.T(0,.36,0),M.R([0,1,0],h[1]),M.R([1,0,0],h[0]-(p.lean||0)*.7),M.R([0,0,1],h[2])),o=[];
+function joints(p){const H=p.hip,hm=M.ch(M.T(...H),M.R([0,1,0],p.py===undefined?(p.tw||0)*.4:p.py)),tm=M.ch(M.T(H[0],H[1]+.03,H[2]),M.R([0,1,0],p.tw||0),M.R([1,0,0],p.lean||0),M.R([0,0,1],-(p.side||0))),h=p.ht||[0,0,0],hd=M.ch(tm,M.T(0,.36,0),M.R([0,1,0],h[1]),M.R([1,0,0],h[0]-(p.lean||0)*.7),M.R([0,0,1],h[2])),o=[];
   for(const [n,s] of[['hl',-1],['hr',1]]){const a=M.xp(tm,[s*.165,.29,0]),[e,t]=RIG.ik(a,p[n],A1,A1,[s*.7,-.55,-.6]);o.push([a,e,t])}
   for(const [n,s] of[['fl',-1],['fr',1]]){const a=M.xp(hm,[s*.08,-.02,0]),[e,t]=RIG.ik(a,[p[n][0],p[n][1]+.045,p[n][2]],L1,L1,[s*.15,.1,1]);o.push([a,e,t])}return{hm,tm,hd,o}}
 const inv=m=>{/* 剛體矩陣的反矩陣 */const q=M.id();for(let i=0;i<3;i++)for(let j=0;j<3;j++)q[i*4+j]=m[j*4+i];for(let i=0;i<3;i++)q[12+i]=-(m[i*4]*m[12]+m[i*4+1]*m[13]+m[i*4+2]*m[14]);return q};
@@ -61,7 +61,7 @@ function bones(p,m){const J=joints(p),T=M.mul(J.tm,I0.tm),Hp=M.mul(J.hm,I0.hm),B
   for(const k of[0,1]){const[x,y]=limb(k,T);B.push(x,y,y)}for(const [k,pt] of[[2,p.pl],[3,p.pr]]){const[x,y]=limb(k,Hp),t=J.o[k][2],u=J0.o[k][2];B.push(x,y,M.ch(M.T(...t),M.R([0,1,0],(p.fy||0)+(p.tw||0)*.3),M.R([1,0,0],pt||0),M.T(-u[0],-u[1],-u[2])))}
   const F=new Float32Array(180);B.forEach((b,i)=>{const q=M.mul(m,b);for(let r=0;r<3;r++)for(let c=0;c<4;c++)F[i*12+r*4+c]=q[c*4+r]});return F}
 /* ---- 姿勢：名稱＋0~1 的一輪 ---- */
-const PS=RIG.PS,pose=(n,u=0,k=0)=>{if(n==='run')return RIG.run(u*TAU,1,{});const s=Math.sin(u*TAU);if(n==='idle'){const p=RIG.P0();p.hip=[0,.462+s*.006,0];p.fl=[-.09,.007,.01];p.fr=[.09,.007,.01];p.hl=[-.27,.53+s*.012,.1];p.hr=[.27,.53+s*.012,.1];p.ht=[s*.03,Math.sin(u*TAU*.5+k)*.18,0];return p}
+const PS=RIG.PS,pose=(n,u=0,k=0,sp=1)=>{if(n==='run')return RIG.run(u*TAU,sp);if(n==='jump')return RIG.air(u);const s=Math.sin(u*TAU);if(n==='idle'){const p=RIG.P0();p.hip=[0,.462+s*.006,0];p.fl=[-.09,.007,.01];p.fr=[.09,.007,.01];p.hl=[-.27,.53+s*.012,.1];p.hr=[.27,.53+s*.012,.1];p.ht=[s*.03,Math.sin(u*TAU*.5+k)*.18,0];return p}
   if(n==='cheer'){const a=Math.abs(s),p=RIG.P0();p.hip=[0,.44+a*.1,0];p.hl=[-.3-.04*s,1.06+a*.08,.06];p.hr=[.3-.04*s,1.06+a*.08,.06];p.fl=[-.1,.007+a*.09,0];p.fr=[.1,.007+a*.09,0];p.side=s*.08;p.ht=[-.16,0,s*.1];return p}
   if(n==='fall'){const p=PS.fall(0),a=Math.cos(u*TAU);p.hl=[-.36,.78+a*.2,.05];p.hr=[.36,.78-a*.2,.05];p.fl=[-.16,.13+a*.07,.12];p.fr=[.16,.13-a*.07,-.1];return p}
   /* 蓄力：壓低重心、縮拳 */if(n==='wind'){const p=RIG.P0();p.hip=[0,.4-u*.05,-.02];p.lean=.3+u*.25;p.hl=[-.24,.5,-.14-u*.06];p.hr=[.24,.5,-.14-u*.06];p.fl=[-.12,.007,.1];p.fr=[.12,.007,-.14];p.ht=[-.1,0,0];return p}

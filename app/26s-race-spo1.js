@@ -8,12 +8,12 @@ async function parts(v){const J=await load(),P={},G={};/* 身體和髮型合成�
   P.get=(h,lv)=>P[h+'_'+lv]||(P[h+'_'+lv]=(()=>{const a=g('b'+lv),b=g('h'+h+lv),n=a.v.length/20,V2=new Uint8Array(a.v.length+b.v.length),I=new Uint16Array(a.I.length+b.I.length);V2.set(a.v);V2.set(b.v,a.v.length);I.set(a.I);for(let i=0;i<b.I.length;i++)I[a.I.length+i]=b.I[i]+n;return v.upSk({v:V2,I})})());
   for(let h=0;h<5;h++){P.get(h,0);P.get(h,1)}return P}
 const ik=(a,t,l1,l2,pole)=>{let d=V.sub(t,a),L=V.len(d);const mx=(l1+l2)*.997;if(L>mx){d=V.mul(d,mx/L);L=mx;t=V.add(a,d)}if(L<.04){d=[0,-.04,0];L=.04;t=V.add(a,d)}const u=V.mul(d,1/L),x=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(Math.max(0,l1*l1-x*x));let p=V.sub(pole,V.mul(u,V.dot(pole,u)));p=V.nrm(p);return[V.add(V.add(a,V.mul(u,x)),V.mul(p,h)),t]};
-/* 姿勢：hip 髖位置、lean 前傾、side 側傾、tw 肩轉、ht 頭 [點頭,轉頭,歪頭]、hl hr 手、fl fr 腳踝、pl pr 腳尖下壓；el 手肘朝向、kn 膝蓋朝向 */
+/* 姿勢：hip 髖位置、lean 前傾、side 側傾、tw 肩轉、ht 頭 [點頭,轉頭,歪頭]、hl hr 手、fl fr 腳踝、pl pr 腳尖下壓；el 手肘朝向、kn 膝蓋朝向、py 骨盆轉（沒給就跟肩膀反向） */
 const P0=()=>({hip:[0,.93,0],lean:0,side:0,tw:0,ht:[0,0,0],hl:[-.26,.86,.06],hr:[.26,.86,.06],fl:[-.1,.08,0],fr:[.1,.08,0],pl:0,pr:0});
 const mix=(a,b,t)=>{const o={};for(const k in a){const x=a[k],y=b[k]===undefined?x:b[k];o[k]=typeof x==='number'?lerp(x,y,t):Array.isArray(x)?x.map((q,i)=>lerp(q,y[i],t)):y}return o};
 /* 骨頭：休息姿勢（模型檔裡的站姿）→現在的姿勢；順序 骨盆 胸 頭 左手3 右手3 左腿3 右腿3 */
 const AN=.62,R0=s=>{const sh=[s*.2,1.475,0],d=[s*Math.sin(AN),-Math.cos(AN),0],e=V.add(sh,V.mul(d,UA)),w=V.add(e,V.mul(d,FA)),h=[s*.092,.945,0];return{sh,e,w,d,h,k:[h[0],h[1]-TH,0],a:[h[0],h[1]-TH-CA,0]}},RL=R0(-1),RT=R0(1),DN=[0,-1,0],back=(b,c)=>M.ch(b,M.T(-c[0],-c[1],-c[2]));
-function bones(m,p){const H=p.hip,tm=M.ch(M.T(H[0],H[1]+.06,H[2]),M.R([0,1,0],p.tw),M.R([1,0,0],p.lean),M.R([0,0,1],-p.side)),hy=p.tw*.35,hm=M.ch(M.T(...H),M.R([0,1,0],-hy),M.R([1,0,0],p.lean*.35),M.R([0,0,1],-p.side*.5)),h=p.ht,hd=M.ch(tm,M.T(0,.545,.01),M.R([0,1,0],h[1]),M.R([1,0,0],h[0]-p.lean*.75),M.R([0,0,1],h[2])),L=[back(hm,[0,.985,0]),back(tm,[0,1.045,0]),back(hd,[0,1.59,.01])],hands=[];
+function bones(m,p){const H=p.hip,tm=M.ch(M.T(H[0],H[1]+.06,H[2]),M.R([0,1,0],p.tw),M.R([1,0,0],p.lean),M.R([0,0,1],-p.side)),hy=p.py===undefined?p.tw*.35:-p.py,hm=M.ch(M.T(...H),M.R([0,1,0],-hy),M.R([1,0,0],p.lean*.35),M.R([0,0,1],-p.side*.5)),h=p.ht,hd=M.ch(tm,M.T(0,.545,.01),M.R([0,1,0],h[1]),M.R([1,0,0],h[0]-p.lean*.75),M.R([0,0,1],h[2])),L=[back(hm,[0,.985,0]),back(tm,[0,1.045,0]),back(hd,[0,1.59,.01])],hands=[];
   const turn=(base,d0,d)=>M.mul(SHOW.arc(V.nrm(V.sub(M.xp(base,d0),M.xp(base,[0,0,0]))),d),base),rot=b=>{const q=new Float32Array(b);q[12]=q[13]=q[14]=0;return q},tr=rot(tm),hr=rot(hm);
   for(const[n,s,r]of[['hl',-1,RL],['hr',1,RT]]){const S=M.xp(tm,[s*.2,.43,0]),[e,t]=ik(S,p[n],UA,FA,p.el?[s*p.el[0],p.el[1],p.el[2]]:[s*.5,-.6,-.9]),a=turn(tr,r.d,V.nrm(V.sub(e,S))),f=turn(a,r.d,V.nrm(V.sub(t,e)));L.push(back(M.ch(M.T(...S),a),r.sh),back(M.ch(M.T(...e),f),r.e),back(M.ch(M.T(...t),f),r.w));hands.push(M.xp(m,V.add(t,V.mul(V.nrm(V.sub(t,e)),.07))))}
   for(const[n,s,pt,r]of[['fl',-1,p.pl,RL],['fr',1,p.pr,RT]]){const S=M.xp(M.ch(M.T(...H),M.R([0,1,0],-hy)),[s*.092,-.04,0]),[e,t]=ik(S,p[n],TH,CA,p.kn?[s*p.kn[0],p.kn[1],p.kn[2]]:[s*.1,.25,1]),a=turn(hr,DN,V.nrm(V.sub(e,S))),f=turn(a,DN,V.nrm(V.sub(t,e)));L.push(back(M.ch(M.T(...S),a),r.h),back(M.ch(M.T(...e),f),r.k),back(M.ch(M.T(...t),M.R([1,0,0],pt)),r.a))}
@@ -21,8 +21,10 @@ function bones(m,p){const H=p.hip,tm=M.ch(M.T(H[0],H[1]+.06,H[2]),M.R([0,1,0],p.
 const BM=new WeakMap();
 function draw(v,P,m,p,o){/* 影子和本人是同一個姿勢物件，只算一次 */let b=BM.get(p);if(!b||b.m!==m)BM.set(p,b=Object.assign(bones(m,p),{m}));v.skm(P.get(o.sw?4:o.hs||0,o.sd?1:0),b.F,{c1:o.k,c2:o.k2,c3:o.sk,c4:o.hr,c5:o.sh,num:o.num,by:1.3});return b.hands}
 /* 跑步：ph 0～1 一個完整循環（左腳 0 落地、右腳 .5 落地），s 速度 0～1 */
-const fp=(q,s)=>{q-=Math.floor(q);const st=.34-.06*s;if(q<st){const u=q/st;return[lerp(.3,-.46,u)*s,.08+(u>.6?(u-.6)*.22*s:0),u>.5?(u-.5)*1.5*s:-.08*s]}const u=(q-st)/(1-st);return[lerp(-.46,.3,sm(0,1,u*1.02))*s+Math.sin(u*Math.PI)*.06*s,.08+Math.sin(Math.PI*Math.pow(u,.72))*(.14+.4*s),lerp(.9,-.1,sm(.1,.9,u))*s]};
-const run=(ph,s,o)=>{const p=P0(),a=Math.cos(ph*TAU),l=fp(ph,s),r=fp(ph+.5,s);p.hip=[0,.885+Math.abs(Math.sin(ph*TAU))*.05*s,0];p.lean=.06+.12*s;p.tw=a*.2*s;p.fl=[-.07,l[1],l[0]];p.fr=[.07,r[1],r[0]];p.pl=l[2];p.pr=r[2];const w=(k)=>[lerp(1.02,1.3,k)-.1*(1-s),lerp(-.24,.36,k)*s+.05*(1-s),lerp(.24,.13,k)],k1=(1-a)/2,k2=(1+a)/2,h1=w(k1),h2=w(k2);p.hl=[-h1[2]-.04,h1[0],h1[1]];p.hr=[h2[2]+.04,h2[0],h2[1]];p.el=[.45,-.35,-1];return o?Object.assign(p,o):p};
+/* 動作在 GAIT（26q9-gait.js）；dr 起跑加速 1→0 */
+const run=(ph,s,o,dr=0)=>{const f=sm(.38,.85,s),g=GAIT.at(ph,[0,(1-dr)*(1-f),(1-dr)*f,dr]);let p=P0();p.hip=[0,g.hy-.03*dr,g.hz];p.lean=g.lean+.3*dr*dr;p.tw=g.tw;p.py=g.py;p.side=g.side;p.ht=[-.25*p.lean,-p.tw,0];
+  const tm=M.ch(M.T(p.hip[0],p.hip[1]+.06,p.hip[2]),M.R([0,1,0],p.tw),M.R([1,0,0],p.lean),M.R([0,0,1],-p.side));for(const[x,k]of[[1,'r'],[-1,'l']]){p['h'+k]=V.add(M.xp(tm,[x*.2,.43,0]),g[k].a);p['f'+k]=g[k].f;p['p'+k]=g[k].p}
+  p.el=[.45,-.35,-1];if(s<.38){const k=Math.pow(s/.38,.7)*(1-dr)+dr;p=Object.assign(mix(P0(),p,k),{py:p.py*k,el:p.el})}return o?Object.assign(p,o):p};
 const PO={
  mark:{hip:[0,.62,-.42],lean:1.32,side:0,tw:0,ht:[.5,0,0],hl:[-.24,.06,.18],hr:[.24,.06,.18],fl:[-.1,.1,-.38],fr:[.1,.12,-.72],pl:.7,pr:1,el:[.6,.1,-.5]},
  set:{hip:[0,.84,-.36],lean:1.55,side:0,tw:0,ht:[.35,0,0],hl:[-.24,.06,.2],hr:[.24,.06,.2],fl:[-.1,.12,-.4],fr:[.1,.16,-.78],pl:.8,pr:1.1,el:[.6,.1,-.5]},

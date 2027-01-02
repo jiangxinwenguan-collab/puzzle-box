@@ -25,7 +25,12 @@ const PAR=[-1,0,1,1,3,1,5,0,7,0,9];
 const rot=(x,y,z)=>{let m=x?M.RX(x):null;if(y)m=m?M.mul(M.RY(y),m):M.RY(y);if(z)m=m?M.mul(M.RZ(z),m):M.RZ(z);return m};
 function bones(J,P,x,y,z,a,out){out=out||new Float32Array(176);const W=[];for(let i=0;i<11;i++){const j=J[i],q=PAR[i],o=3+i*3;let m;if(q<0){m=M.mul(M.mul(M.T(x,y,z),M.mul(M.RZ(a),M.S(K))),M.T(j[0],j[1],j[2]));const r=rot(P[0],P[1],P[2]);if(r)m=M.mul(m,r)}else{const k=J[q];m=M.mul(W[q],M.T(j[0]-k[0],j[1]-k[1],j[2]-k[2]))}const r=rot(P[o],P[o+1],P[o+2]);if(r)m=M.mul(m,r);W.push(m);out.set(M.mul(m,M.T(-j[0],-j[1],-j[2])),i*16)}return out}
 /* 走路、跑步、噴水的動作 */
-const gait=(P,f,k,arm)=>{const s=Math.sin(f),c=Math.cos(f);P.fill(0);P[4]=.10*k;P[7]=.06*k;P[8]=.10*s*k;const L=(b,u,h)=>{P[3+b*3+1]=-u*.85*k;P[3+(b+1)*3+1]=Math.max(0,h)*1.15*k+.08};L(7,s,-c);L(9,-s,c);P[12]=-1.08;P[14]=.62*s*k;P[15]=-.1;P[17]=-.35*k;P[18]=1.08;P[20]=.62*s*k;P[21]=.1;P[23]=.35*k;if(arm){P[18]=.42;P[20]=1.32;P[21]=.1;P[23]=.18}return P};
+/* f 步伐（一圈 2π）、k 速度 0～1（慢走→快跑）、arm 右手端著噴霧、go 0 站著；回傳這一刻腳離地多高（人高的幾倍） */
+const LEG=.31,gait=(P,f,k,arm,go)=>{P.fill(0);const g=GAIT.at(go?f/TAU:0,GAIT.sp(k)),N=Math.hypot;let up=9;P[7]=g.lean;P[5]=-g.py;P[8]=g.py-g.tw;
+  /* 手臂：世界方向→胸口座標→骨頭角度（e：左 1、右 -1） */const A=(i,e,q)=>{const cl=Math.cos(g.lean),sl=Math.sin(g.lean),loc=d=>{const F=d[2],U=d[1];return[F*cl-U*sl,Math.max(.22,Math.abs(d[0])),F*sl+U*cl]},[u,w]=GAIT.arm(q.a),ang=d=>{const n=N(...d);return[e*Math.asin(d[2]/n),Math.atan2(-e*d[0],d[1])]},a=loc(u),[rx,rz]=ang(a),n=N(...a),o=i*3+3;P[o]=rx;P[o+2]=rz;
+    /* 前臂要換到上臂的座標 */const v=loc(w),y=e*v[1],c=Math.cos(-rz),s=Math.sin(-rz),X=v[0]*c-y*s,Y=v[0]*s+y*c,c2=Math.cos(-rx),s2=Math.sin(-rx),r2=ang([X,e*(Y*c2-v[2]*s2),Y*s2+v[2]*c2]);P[o+3]=r2[0];P[o+5]=r2[1]};
+  A(3,1,g.l);A(5,-1,g.r);for(const[i,q]of[[7,g.l],[9,g.r]]){const[t,n]=GAIT.leg(g.hy,q.f,g.hz);P[i*3+4]=-t;P[i*3+7]=n;up=Math.min(up,q.f[1]-.08)}
+  if(!go){for(let i=0;i<36;i++)P[i]=0;P[12]=-1.08;P[15]=-.1;P[18]=1.08;P[21]=.1;up=0}if(arm){P[18]=.42;P[20]=1.32;P[21]=.1;P[23]=.18}return Math.max(0,up)*LEG/.865};
 /* 身體上幾顆球：壓暗地板、擋路、判斷看不看得到 */
 const SPH=[[0,0,0,.38,.14],[1,0,0,.57,.125],[2,0,0,.80,.155],[4,0,.42,.49,.056],[6,0,-.42,.49,.056],[8,.03,.098,.055,.062],[10,.03,-.098,.055,.062],[7,0,.083,.24,.066],[9,0,-.083,.24,.066]];
 const xf=(B,i,p)=>{const o=i*16;return[B[o]*p[0]+B[o+4]*p[1]+B[o+8]*p[2]+B[o+12],B[o+1]*p[0]+B[o+5]*p[1]+B[o+9]*p[2]+B[o+13],B[o+2]*p[0]+B[o+6]*p[1]+B[o+10]*p[2]+B[o+14]]};
@@ -125,11 +130,12 @@ function Match(v,cfg){
   const G=new Float32Array(36);
   function body(p,dt,snap){
     if(p.pr>=0){const d=J.props[p.pr].dim;p.m=M.mul(M.T(p.x,p.y,p.z+(p.on||p.wl?p.gz:0)),M.RZ(p.a));p.mid=[p.x,p.y,p.z+d[2]*.5];p.air=!p.on||!!p.fl;p.sph=[];return}
-    const mv=p.spd>.25&&!p.wl&&!p.fl,tg=mv||!p.on&&!p.wl?gait(G,p.f,clamp(p.spd/1.6,.25,1),p.role==='s'):p.role==='s'?gait(G,0,.0,1):POSE[p.ps].p;if(mv)p.f+=dt*(4.5+p.spd*12);else if(p.role==='s'){G[8]=Math.sin(performance.now()*.002+p.id)*.03}
-    const k=snap?1:1-Math.exp(-dt*(mv?16:11));let df=0;for(let i=0;i<36;i++){const d=tg[i]-p.P[i];df=Math.max(df,Math.abs(d));p.P[i]+=d*k}if(df<.002)p.P.set(tg);
+    const mv=p.spd>.25&&!p.wl&&!p.fl,wk=mv||!p.on&&!p.wl,up=wk||p.role==='s'?gait(G,p.f,clamp(p.spd/1.3,.1,1),p.role==='s',wk):0,tg=wk||p.role==='s'?G:POSE[p.ps].p;if(mv)p.f+=dt*TAU*p.spd/(GAIT.cyc(GAIT.sp(clamp(p.spd/1.3,.1,1)))*LEG/.865*K);else if(p.role==='s'){G[8]=Math.sin(performance.now()*.002+p.id)*.03}
+    const k=snap?1:1-Math.exp(-dt*(mv?32:11));let df=0;for(let i=0;i<36;i++){const d=tg[i]-p.P[i];df=Math.max(df,Math.abs(d));p.P[i]+=d*k}if(df<.002)p.P.set(tg);
     if(p.role==='s'){p.P[7]=lerp(p.P[7],-p.t*.0,.2);p.P[10]=-p.t*.6}
-    const gh=mv||p.role==='s'||p.wl?0:-bnd(p.ps,0).lo[2]-(p.ps?.002:0);p.ph=snap||p.ph===undefined?gh:p.ph+(gh-p.ph)*k;const bob=mv?Math.abs(Math.sin(p.f))*.018*K:0;
-    p.dz=p.ph+bob+(p.on?p.gz:0);bones(BJ,p.P,p.x,p.y,p.z+p.dz,p.a,p.B);p.sph=SPH.map(s=>[...xf(p.B,s[0],[s[1],s[2],s[3]]),s[4]*K]);const a=p.sph[1],b=p.sph[2];p.mid=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2]}
+    const gh=mv||p.role==='s'||p.wl?0:-bnd(p.ps,0).lo[2]-(p.ps?.002:0);p.ph=snap||p.ph===undefined?gh:p.ph+(gh-p.ph)*k;p.dz=p.ph+(p.on?p.gz:0);bones(BJ,p.P,p.x,p.y,p.z+p.dz,p.a,p.B);
+    /* 膝蓋彎的時候身體跟著降，踩地的那隻腳貼著地；騰空就浮起來 */if(mv){let lo=9;for(const i of[8,10])for(const x of[-.02,.1]){const o=i*16,y=i===8?.098:-.098;lo=Math.min(lo,p.B[o+2]*x+p.B[o+6]*y+p.B[o+10]*.005+p.B[o+14])}const d=p.z+p.dz+up*K-lo;p.dz+=d;for(let i=0;i<11;i++)p.B[i*16+14]+=d}
+    p.sph=SPH.map(s=>[...xf(p.B,s[0],[s[1],s[2],s[3]]),s[4]*K]);const a=p.sph[1],b=p.sph[2];p.mid=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2]}
   S.body=body;
   /* 畫面要的格式 */
   S.char=p=>({B:p.B,paint:p.paint,ref:p.ref||(p.ref=v.lum(p.mid,[0,0,0])),sph:p.sph,mid:p.mid,tint:p.tint,wet:clamp(p.wet*1.4,0,1),face:1});
