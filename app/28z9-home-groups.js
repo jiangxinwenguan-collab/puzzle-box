@@ -14,7 +14,7 @@ const GROUPS=[
 ['家庭聚會','party hide psing psong pline pmj pbig2 holdem thirteen pcolor psevens poldmaid predten psnap pliar pdraw pspy pact pbingo pnum pbomb']];
 /* 新上架：只有最前面那一批「已經在合輯裡」的會標「新」 */
 const NEWS=[
-'junkcrew sect digdown warmring conveyor pxq pgomo pdark hide',
+'junkcrew sect digdown lowtide warmring conveyor pxq pgomo pdark hide',
 'pigs',
 'pinfort',
 'party psing psong pline pmj pbig2 holdem thirteen pcolor psevens poldmaid predten psnap pliar pdraw pspy pact pbingo pnum pbomb',
